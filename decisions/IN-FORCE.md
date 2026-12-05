@@ -148,6 +148,32 @@ The full list, with what later slices must honor, is in `items/FEAT-001-S1/build
 - **The guard's scope** (R1 to R7) as `context/CONTRACTS.md` records it, including the type-checker
   resolution of R6 and R7 and the deterministic-only `crypto` allow-list.
 
+### D-007: FEAT-001-S2's store choices and its additions to the C2 record shapes
+
+Reach: module · Item: FEAT-001-S2 · Decider: coordinator, under the owner's mandate · Disposition: adopt
+Authority: `AUTHORITY.md` (resolve gaps by design and record justified decisions; deviations allowed for the better, not shortcuts)
+
+Slice S2 settled what C2, C3 and C3a leave open (`items/FEAT-001-S2/build/S2-DESIGN-NOTES.md`, choices 1 to 16,
+two amended after the scenario review) and hardened the store through six review cycles. The rules later
+slices build on, and their obligations, are in `context/CONTRACTS.md`. In short:
+
+- **Additions to C2's shapes** (C3 requires every bill-scoped record to name its bill): `Decision.billId` and
+  `Decision.occurrence`, both nullable; `offers.usualRange` takes the same three values as
+  `offers.assumeAutopay`; `StoreMeta.cycleFloors` keeps a removed cycle's last revisions so a cycle created
+  again under its key starts above them; `DecisionInputs` is plain JSON until S3 defines its fields.
+- **One store kernel**: the C3 transaction rule is written once (`src/store/kernel.ts`) over a small storage
+  backend; S7's SQLite store is a backend of it, not a second implementation.
+- **Strictness beyond the handoff's letter, each found necessary in review**: store-managed revisions are never
+  lowered; a cycle cannot be removed while records name it; the finalizer may only stamp cards written in the
+  commit, mark open cards stale and set plan fields; unawaited writer calls fail the transaction; instants and
+  maps have one stored encoding.
+- **C3a readings**: a decision changes money, a hold or a closure when its result is `applied`, `held` or
+  `resolved_by_user`; any sender field (not only the binding's revision) guards open cycles; only stripping
+  evidence is bookkeeping; an `Overlay` raises its bill only until S6 links overlays to occurrences.
+- **Process departure, recorded**: the store suite and codec tests were written by a delegated Opus worker from
+  the settled scenarios (figures from the scenarios only), not by the build session itself as the implement
+  skill prescribes; the implementation and every disposition are the build session's.
+
 ## Item rulings for items still open or queued
 
 None.

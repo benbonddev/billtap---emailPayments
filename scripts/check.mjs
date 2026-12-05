@@ -53,7 +53,7 @@ const CLOCK_IMPORTERS = new Set(['src/index.ts']);
 
 /** Where the email store may be constructed (R7): the composition root and the store suite. */
 const STORE_ROOT_FILES = new Set(['src/app/openStore.ts', 'src/testing/storeSuite.ts']);
-const STORE_CLASSES = new Set(['MemoryEmailStore', 'SqliteEmailStore']);
+const STORE_CLASSES = new Set(['MemoryEmailStore', 'SqliteEmailStore', 'StoreKernel']);
 
 /** ML and language-model packages (R3): exact names, and scopes or prefixes. */
 const ML_EXACT = new Set([
