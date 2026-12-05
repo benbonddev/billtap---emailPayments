@@ -1,0 +1,26 @@
+{
+  "name": "email-payments",
+  "version": "0.1.0",
+  "private": true,
+  "description": "BillTap Email Payment Detection module (emailPayments): on-device, rule-based, no AI.",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p scripts/tsconfig.json",
+    "test": "jest",
+    "check": "node scripts/check.mjs"
+  },
+  "devDependencies": {
+    "@babel/core": "7.29.17",
+    "@babel/preset-env": "7.29.17",
+    "@babel/preset-typescript": "7.29.17",
+    "@types/jest": "29.5.14",
+    "@types/node": "22.20.7",
+    "babel-jest": "29.7.0",
+    "better-sqlite3": "11.10.0",
+    "jest": "29.7.0",
+    "typescript": "5.8.3"
+  }
+}
