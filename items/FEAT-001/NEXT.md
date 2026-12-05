@@ -2,22 +2,25 @@
 
 ## Where work stopped
 
-Stage design, move 4b. Owner ruling D-004 raised the review ceilings (lineage 18, total 23); DC-1 is
-resolved. The M-17 class sweep re-derived the host contract from BillTap's code; cycles 1 to 14 are
-folded into `DESIGN.md` revision 16 (sha256 `1bdcc2c0…`). Counters: lineage L1, 14 of 18; total 16 of 23.
-Findings per cycle: 13, 11, 13, 6, 3, 3, 2, 6, 3, 3, 3, 4, 3, 2.
+Stage design **frozen**: `design/DESIGN.md` revision 17 (sha256 `773f5c87…`), `design/APPROVAL.yaml`
+review-cleared, `design/08_HANDOFF.md` rendered (commit `00af04e`). The design gate passed under the
+standing mandate (`authorized_by: AUTHORITY.md`). Review: 15 substantive cycles on lineage L1 (ceiling 18
+by D-004), 17 of 23 in total; frozen under the fuel gauge after cycles 13 to 15 found nothing
+architectural.
+
+Cut into nine slice items, `items/FEAT-001-S1.md` to `items/FEAT-001-S9.md`, one per handoff slice; S6 is
+built in two parts (S6.1, S6.2) under one item.
 
 ## Next action
 
-Disposition cycle 15. With no High and nothing architectural: fold with a focused preflight, then freeze (fuel gauge). If clean, freeze (`APPROVAL.yaml`, render `08_HANDOFF.md`), clear the design gate
-under the standing mandate, record the departure rulings, cut slices S1..S9.
+The parent is **parked, waiting for its slices**. Build the first slice in the queue whose dependencies
+are complete (FEAT-001-S1 first), as `_shared/module-build.md` says. When every slice is complete,
+resume this item for the stage terminal review.
 
 ## In flight
 
-- Cycle 15, closing confirmation: `plan-review-ultimate` (Opus, blind) against revision 16 (sha256
-  `1bdcc2c052ae752505d98831ce410fb12e7b12322e1f4cf7dba2b55db999d768`); output
-  `design/07_CYCLES/C15-ultimate.md`.
+Nothing.
 
 ## Decision cards
 
-None open. DC-1 (finishing after the review ceiling) was answered by the owner: D-004.
+None open.
