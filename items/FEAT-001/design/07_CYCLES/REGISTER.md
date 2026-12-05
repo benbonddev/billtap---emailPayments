@@ -130,3 +130,22 @@ Source verbatim: `07_CYCLES/C5-ultimate.md`.
 Fuel gauge: cycles 4 and 5 added nothing architectural; after this fold no blocker is open. A clean
 confirmation on the folded bytes is still required, because the approval record binds to the exact
 bytes a reviewer read.
+
+## Cycle 6 (closing confirmation, lineage L1): `plan-review-ultimate`, Opus, blind, DESIGN.md revision 7 sha256 `61dfeff6…`, verdict Good with targeted amendments (1 High, 2 Medium)
+
+Source verbatim: `07_CYCLES/C6-ultimate.md`.
+
+| Raise | Finding (short) | Truth | Relationship | Closure (revision 8) | Gear | Escape |
+| --- | --- | --- | --- | --- | --- | --- |
+| C6-F1 (High) | Derived decision IDs restart after the evidence store is erased or a store is recreated; BillTap keeps request IDs forever, so an `operationId` can collide | confirmed: subjects carry no store component; the supersede chain is in the erasable evidence store; BillTap replays or throws `payment_request_conflict` on a reused ID (M-1, `billPaymentLifecycle.ts:110-114`) | owed: MN-65, 06 "Fixed identity" | addressed: `StoreMeta.identitySalt` = SHA-256 of the installation ID and a `storeEpoch` raised by every data control that erases decisions; in every decision-ID preimage; `operationId` = `op:` + decision ID, never reused; a C10 identity row | G2 | decide |
+| C6-F2 | `act` applies one staleness rule to every card, with no order; breaks three of S6's own tests | confirmed | owed: 07 "One token per card", SEQ-29, exercise 38, 01:161 | addressed: C3 `act` order (already answered with this action → superseded → stamps per kind → decide) and a per-card-kind stamp table; refusal behavior stated | G2 (method change: exhaustive table) | decide |
+| C6-F3 | C5's account of BillTap's `recordUserPayment` does not match the code (replays carry the stored status; a missing target usually returns `terminal`; most refusals are throws) | confirmed: M-1 sections 2 and 3 list every result kind and thrown error | owed: MN-65, H-05 | addressed: one exhaustive mapping table from every BillTap lifecycle result and thrown error to the port's result, built from M-1's full lists (method change); deterministic refusals are results, only non-deterministic errors throw; fake host and host suite follow the table | G2 (method change: exhaustive table) | research |
+| C6-rec | Name the suite cases in S5's and S8's ship criteria | confirmed | owed: proof | addressed | G2 | decide |
+| C6-risk | Reminder-plan revisions after data controls; BillTap's newest-wins ordering; one store instance per file; the test kit inside BillTap's app type-check | confirmed as FEAT-002 and Phase 2 obligations | owed by FEAT-002 / host | addressed: Residual Risks and H-13, H-15 | G1 (routed) | none |
+
+**Assessment after cycle 6.** The `recordUserPayment` host mapping recurred (cycles 3, 4, 5, 6), each
+time corrected case by case. **Method change:** an exhaustive mapping table built from M-1's complete
+lists of BillTap's lifecycle results and thrown errors replaces the prose; the `act` staleness rule
+likewise becomes a per-card-kind table. Findings are shrinking (13, 11, 13, 6, 3, 3) and the
+architecture has been confirmed in four consecutive cycles. Counters after this cycle: lineage 6 of 10,
+total 8 of 15.

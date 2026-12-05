@@ -15,10 +15,10 @@
 | Interaction mode | `autonomous-park`, under the owner's standing mandate: ordinary gaps are resolved by research and recorded rulings; a genuine product or scope fork becomes a decision card in `NEXT.md` with the affected parts marked `provisional-on` |
 | Park state | not parked |
 | Lineage basis | L1 (initial) |
-| Substantive cycles, this lineage | 5 of the 10 ceiling |
-| `substantive_cycles_total` | 7 of 15 (one unit per substantive review returned; the standalone default) |
+| Substantive cycles, this lineage | 6 of the 10 ceiling |
+| `substantive_cycles_total` | 8 of 15 (one unit per substantive review returned; the standalone default) |
 | `substantive_cycle_debt` | 0 |
-| Material folds | 5 |
+| Material folds | 6 |
 | Roles (from `roles/claude.yaml`) | researcher: sonnet/high; gate, red-team, design-reviewer: opus/high; coordinator and designer: this session (Claude Opus 5.5). Judge independence: **same-model** (the coordinator runs on Opus) |
 
 ## Item boundary the design must hold
@@ -53,3 +53,4 @@
 - 2026-12-05: cycle 3 (both lenses vs revision 4): ultimate Good with targeted amendments (1 blocking, 5 medium, notes), red-team needs-changes (2 HIGH, 5 MED). Grouped in `07_CYCLES/REGISTER.md` with the assessment (plan bookkeeping moved inside the transaction; a projection-lint miss found, rerun over every DD row). One consolidated fold → `DESIGN.md` revision 5; DD-21, DD-23, DD-24 revised, DD-28 added. Both lenses call the architecture sound. Next: the closing confirmation (`plan-review-ultimate`).
 - 2026-12-05: cycle 4 (closing confirmation vs revision 5): Good with targeted amendments, not clean (1 High, 3 Medium, 2 notes); architecture confirmed again. Fold → `DESIGN.md` revision 6 (DD-29 reminder plan split; statement amounts list; public read types defined; nullable cycle-state decision refs; withdrawn lifecycle). Next: closing confirmation again.
 - 2026-12-05: cycle 5 (closing confirmation vs revision 6): Good with targeted amendments, 3 Medium, nothing blocking. G2 fold → `DESIGN.md` revision 7. Fuel gauge met (two cycles adding nothing architectural, no open blocker), but the approval must bind to reviewed bytes, so one more confirmation on revision 7.
+- 2026-12-05: cycle 6 (closing confirmation vs revision 7): Good with targeted amendments (1 High, 2 Medium). Assessment: the host-mapping proposition recurred, so it became an exhaustive table from M-1's lists; `act` staleness became a per-card-kind table; identity salt added. Fold → `DESIGN.md` revision 8 (960 lines; growth since revision 2 is 45%, from tables and seams: length earned; the next fold opens with an accretion audit). Next: closing confirmation.
