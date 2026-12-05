@@ -277,9 +277,14 @@ export interface StoreMeta {
   readonly schemaVersion: number;
   readonly installationId: string;
   readonly idCounters: Readonly<Partial<Record<RecordKind, number>>>;
+  /**
+   * The last revisions of each occurrence whose CycleState was removed, so a cycle created again
+   * under the same key starts above them and no old stamp can match it (S2 review cycle 3).
+   */
+  readonly cycleFloors?: Readonly<Record<string, { readonly cycleRevision: number; readonly planRevision: number }>>;
 }
 
 export const StoreMetaSchema = obj({
   identitySalt: str, storeNonce: str, eventSeq: int, storeEpoch: int, schemaVersion: int, installationId: str,
-  idCounters: dict(int),
+  idCounters: dict(int), cycleFloors: opt(dict(obj({ cycleRevision: int, planRevision: int }))),
 });

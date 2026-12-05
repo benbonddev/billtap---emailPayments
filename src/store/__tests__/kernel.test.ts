@@ -294,3 +294,102 @@ describe('[memory-store] store kernel: misuse and integrity (review cycle 2)', (
     })).rejects.toThrow(RangeError);
   });
 });
+
+describe('[memory-store] store kernel: monotonic and canonical (review cycle 3)', () => {
+  it('[logic] a cycle removed and created again starts above its last revisions', async () => {
+    const store = await open(async (w, raised) => {
+      for (const occurrence of Object.keys(raised.occurrences)) {
+        const c = (await w.get('CycleState', occurrence)) as CycleState;
+        await w.put('CycleState', { ...c, planRevision: c.planRevision + 1 });
+      }
+    });
+    await commit(store, async (w) => w.put('CycleState', cycle('occ-9')));
+    for (let i = 0; i < 2; i++) {
+      await commit(store, async (w) => {
+        const c = (await w.get('CycleState', 'occ-9')) as CycleState;
+        await w.put('CycleState', { ...c, holdEndsAt: `2026-12-0${i + 2}T12:00:00.000Z` });
+      });
+    }
+    const gone = (await read(store, async (r) => r.get('CycleState', 'occ-9'))) as CycleState;
+    expect([gone.cycleRevision, gone.planRevision]).toEqual([3, 3]);
+    await commit(store, async (w) => {
+      await w.get('CycleState', 'occ-9');
+      await w.remove('CycleState', 'occ-9');
+    });
+    await commit(store, async (w) => w.put('CycleState', cycle('occ-9')));
+    const again = (await read(store, async (r) => r.get('CycleState', 'occ-9'))) as CycleState;
+    expect(again.cycleRevision).toBe(4);
+    expect(again.planRevision).toBe(4);
+  });
+
+  it('[logic] an instant in another spelling of the same moment is an identical write, stored canonically', async () => {
+    const store = await open();
+    await commit(store, async (w) => w.put('CycleState', { ...cycle('occ-8'), holdEndsAt: '2026-12-05T10:00:00Z' }));
+    const stored = (await read(store, async (r) => r.get('CycleState', 'occ-8'))) as CycleState;
+    expect(stored.holdEndsAt).toBe('2026-12-05T10:00:00.000Z');
+    const b0 = (await read(store, async (r) => r.get('BillEmailState', 'B1')))?.emailRevision;
+    await commit(store, async (w) => {
+      const c = (await w.get('CycleState', 'occ-8')) as CycleState;
+      await w.put('CycleState', { ...c, holdEndsAt: '2026-12-05T10:00:00.0Z' });
+    });
+    expect((await read(store, async (r) => r.get('BillEmailState', 'B1')))?.emailRevision).toBe(b0);
+  });
+
+  it('[logic] the finalizer may not change anything but cards and plan fields', async () => {
+    let bad: 'content' | 'attempt' | null = null;
+    const store = await open(async (w, raised) => {
+      for (const occurrence of Object.keys(raised.occurrences)) {
+        const c = (await w.get('CycleState', occurrence)) as CycleState;
+        if (bad === 'content') await w.put('CycleState', { ...c, closedBy: 'skipped' });
+      }
+      if (bad === 'attempt') {
+        const a = (await w.get('PaymentAttempt', 'pa-1')) as PaymentAttempt;
+        await w.put('PaymentAttempt', { ...a, amountCents: 1 });
+      }
+    });
+    await seed(store);
+    for (const kind of ['content', 'attempt'] as const) {
+      bad = kind;
+      await expect(store.transact({ bills: [] }, [], async (w) => {
+        const c = (await w.get('CycleState', 'occ-1')) as CycleState;
+        await w.put('CycleState', { ...c, holdEndsAt: '2026-12-09T12:00:00.000Z' });
+      })).rejects.toThrow(/finalizer may/);
+    }
+  });
+
+  it('[logic] a sender field change alone raises the open cycles', async () => {
+    const store = await open();
+    const binding = {
+      id: 'bind-1', billId: 'B1', accountId: 'acc-1', revision: 1, kind: 'biller' as const, senderDomain: 'a.example',
+      signingDomains: ['a.example'], subjectPatterns: [], ignoreSubjects: [], positionCandidates: [], statementSeen: false,
+      probation: false, boundBy: 'user' as const, autoLevel: 'ask' as const, assumeAutopay: false, rangeIsWholeBill: false,
+      demotedCyclesLeft: 0 as const, consecutiveMisses: 0, status: 'active' as const,
+      offers: { assumeAutopay: 'unoffered' as const, usualRange: 'unoffered' as const },
+    };
+    await commit(store, async (w) => {
+      await w.put('BillEmailBinding', binding);
+      await w.put('CycleState', cycle('occ-7'));
+    });
+    await commit(store, async (w) => {
+      await w.get('BillEmailBinding', 'bind-1');
+      await w.put('BillEmailBinding', { ...binding, senderDomain: 'b.example' });
+    });
+    expect((await read(store, async (r) => r.get('CycleState', 'occ-7')))?.cycleRevision).toBe(2);
+  });
+
+  it('[logic] a reader cannot change the store meta it is given', async () => {
+    const store = await open();
+    await commit(store, async (w) => {
+      await w.newId('Card');
+    });
+    await store.read(async (r) => {
+      const m = await r.meta();
+      (m.idCounters as Record<string, number>).Card = 0;
+    });
+    let id = '';
+    await commit(store, async (w) => {
+      id = await w.newId('Card');
+    });
+    expect(id).toBe('inst-1:Card:2');
+  });
+});

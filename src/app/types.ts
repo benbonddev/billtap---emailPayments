@@ -7,6 +7,7 @@ import type {
   BillId, CardToken, Cents, CivilDate, Clock, EmailPaymentRef, Instant, OccurrenceKey, PaymentId, SecretStore, ZoneCalendar,
 } from '../core/types';
 import type { CardActionKind, CardKind, Outcome, Verdict } from '../records/records';
+import type { MONITORING_KINDS } from '../records/records';
 import type { RecordUserPaymentRefusal, BillTapEmailHost } from '../ports/host';
 import type { DirectorySource, MailConnector, SignatureVerifier } from '../ports/feat002';
 import type { EmailStore } from '../store/port';
@@ -121,9 +122,11 @@ export interface AttentionItem {
   readonly notify: boolean;
 }
 
-export type MonitoringKind =
-  | 'payment_failed' | 'payment_reopened' | 'payment_corrected' | 'payment_needs_review' | 'payment_missing_after_due'
-  | 'amount_changed' | 'binding_broken' | 'payment_confirmed' | 'payment_assumed' | 'payment_scheduled';
+export type MonitoringKind = (typeof MONITORING_KINDS)[number];
+
+/** Compile-time check that `CardAction`'s kinds and the stored `CARD_ACTION_KINDS` are the same set. */
+type Same<A, B> = [Exclude<A, B> | Exclude<B, A>] extends [never] ? true : false;
+export const CARD_ACTION_KINDS_MATCH: Same<CardAction['kind'], CardActionKind> = true;
 
 export interface EmailMonitoringEvent {
   readonly effectId: string;

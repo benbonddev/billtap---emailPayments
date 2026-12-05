@@ -314,3 +314,116 @@ The open risks:
 | P3 the finalizer writes raw | confirmed | Fixed: in the finalizer's phase a put keeps every store-managed field the commit already gave the record, except `planRevision` and `planDigest`, and `BillEmailState` is refused. Test: a finalizer that tries to lower `cycleRevision` cannot, sets the plan fields, and is refused when it writes `BillEmailState`. |
 | P3 reader outside the queue; nested store calls hang | confirmed in part | Fixed: the reader `read` gives refuses use after its callback returns (test added). Not fixed: a nested `read`/`transact` from inside a store callback cannot be told apart from an independent concurrent caller (which must queue, S-15) without async context; `EmailStore` now documents that a store callback must never call the store, and code review is the backstop. |
 | P3 `compositeKey` and U+0000 | confirmed | Fixed: a key part containing U+0000 is refused (`RangeError`), so composite keys cannot collide; FEAT-002's DKIM parsing validates domains and selectors before they reach the store. Test added. |
+
+## Cycle 3: candidate `50beea8`
+
+Verdict: P0 0, P1 0, P2 4, P3 3. Overall residual risk MEDIUM. Returned verbatim below; dispositions after it.
+
+````text
+# Risk Review: FEAT-001-S2, records, store kernel and memory store (branch `item/FEAT-001-S2`, HEAD 50beea8)
+
+**Change intent**: This slice adds the persisted record model and its strict codecs, the email-store port, the write-effect table and the transaction kernel that all stores share. On top of those it adds the in-memory store, the host, FEAT-002 and Random port types, the public API types, and the executable store-contract suite. The R7 guard now also refuses constructing `StoreKernel` directly.
+
+**Files reviewed**: all 14 named files in full, plus the existing tests (`src/records/__tests__/codec.test.ts`, `src/store/__tests__/kernel.test.ts`, `src/store/__tests__/memory.test.ts`) and the imported helpers in `src/core/time.ts` and `src/core/digest.ts`.
+
+**Scope limit**: I followed the CLAUDE.md worker rule and did not open `items/` (scenarios, design, earlier reviews) or `context/specs`. No `context/REVIEW.md` or `.claude/REVIEW.md` exists. So I checked expected values in `storeSuite.ts` for internal consistency only, not against the scenario files.
+
+**Checks run**: `tsc` passes on both tsconfigs. Jest passes for records, store and scripts (186 tests). `npm run check` passes. I also ran throwaway probe tests from `/tmp/claude-0/-home-claude/6323970c-3468-5bb3-b4bd-a660c9cbf42b/scratchpad/probe/probe.test.ts` (outside the repo), and they confirmed findings 1 to 3 and 5. Nothing in the repo was written.
+
+**Findings**: no P0 or P1; 4 P2 and 3 P3.
+
+---
+
+### [P2] An occurrence's cycle and plan revisions restart at 0 when its CycleState is removed and created again, so old card stamps can match again
+**Impact**: Removing a CycleState and later creating one under the same occurrence key starts `cycleRevision`, `planRevision` and `planDigest` from 0 / `''` again. The key is host-defined, so it can come back. After as many raises as before, a `Card.cycleRevisions` stamp (`records.ts:155`) or a plan revision handed out earlier matches a cycle with different content. A stale card or reminder plan then counts as current. That is an ABA problem on a money path.
+**Evidence**:
+- `kernel.ts:75-85`: `withManaged` gives a creation with no committed record the starting values 0 / `''`.
+- `kernel.ts:280-283`: the "never lowered" guarantee only covers remove-then-put inside one transaction.
+- `kernel.ts:379-390`: a cycle can be removed once no Allocation, PendingManualPayment or money-changing Decision names it. Cards, Overlays and non-money Decisions that name it do not block removal.
+- Probe: raised to 3, removed, recreated, raised twice: `cycleRevision` is 3 again.
+- The kernel test "a cycle can be removed with its allocations and attempt in one commit" shows removal is a supported path.
+
+**Fix direction**: Keep managed revisions monotonic across removal, for example with a per-occurrence high-water mark in the store or meta. Alternatively, refuse to remove a cycle while an open Card names it, and record which of the two is the contract.
+**Confidence**: medium (the behaviour is confirmed; whether the spec allows a cycle key to come back is not checked).
+
+---
+
+### [P2] The codec stores instants that are not in canonical form, which raises revisions for no change and breaks text ordering
+**Impact**: `src/core/time.ts:1-4` says the module writes only the canonical form `YYYY-MM-DDTHH:MM:SS.sssZ` so that stored instants sort correctly as text. But the record schema's `instant` uses `isInstant`, which accepts any fraction or none. `encode` neither normalises nor refuses. Two consequences:
+- The identical-write check compares text (`kernel.ts:396`), so re-saving the same moment in another form is treated as a change and raises bill and cycle revisions. Cards go stale for nothing.
+- Stored instants stop sorting correctly as text: `"…T10:00:00Z"` sorts after `"…T10:00:00.100Z"`.
+
+**Evidence**: `schema.ts:65-67` uses `isInstant`, not `isCanonicalInstant` (`time.ts:36`). Probe: re-putting `confirmedAt` `'2026-12-05T10:00:00.000Z'` as `'2026-12-05T10:00:00Z'` raised B1 from 1 to 2 and stored the non-canonical text. No codec test covers non-canonical instants.
+**Fix direction**: Make `encode` refuse non-canonical instants (or normalise them with `canonicalInstant`). Decide whether `decode` stays lenient.
+**Confidence**: medium (the behaviour is confirmed; how much harm it does depends on whether any producer, such as FEAT-002 header parsing, writes a non-canonical instant).
+
+---
+
+### [P2] The finalizer can change any record without raising any revision
+**Impact**: `port.ts:66-71` says the finalizer "alone sets `planRevision`, `planDigest` and card stamps" and that its writes carry no write effects. The kernel enforces this only for the managed fields and for `BillEmailState`. A finalizer write to a binding's `status`, a Decision, a PaymentAttempt's content, or a newly created CycleState (which gets `cycleRevision` 0) is committed with no raise. That breaks C3a without any error.
+**Evidence**: `kernel.ts:287-295`: finalize mode applies `withManaged` and the plan fields, and writes everything else as given. `raisesOf` runs before the finalizer (`kernel.ts:408`). Probe: a finalizer that set `bind-1.status = 'paused'` committed it while B1's `emailRevision` stayed at 1. The kernel test "the finalizer sets plan fields but cannot lower a raised revision or write BillEmailState" shows partial enforcement was intended.
+**Fix direction**: In finalize mode, accept only CycleState writes whose non-plan fields equal the working copy, and Card writes. Refuse everything else.
+**Confidence**: medium.
+
+---
+
+### [P2] Every filtered list and every guard is a full scan, and the SQLite store will inherit that
+**Impact**: `StoreBackend` (`kernel.ts:24-31`) offers only `get` and `all`. Every `list(kind, field, value)` therefore decodes every record of the kind (`kernel.ts:142-150` and `241-250`). Each transaction carrying a stamp or directory expectation lists every FreshnessStamp and DirectoryVersion (`217-226`). Each PaymentAttempt change lists every Allocation (`effects.ts:104`). Each removed cycle lists every Decision (`kernel.ts:383-385`). The kernel says S7's SQLite store will differ only in its backend, so it cannot use indexes. Tables that grow with each email (Decision, Observation, Claim, ReadLogEntry, ProcessedMessage) become a cost that grows on the device.
+**Evidence**: as cited above.
+**Fix direction**: Add an indexed `list(kind, field, value)` (and an aggregate for the stamp and directory guards) to `StoreBackend` before S7 fixes the interface.
+**Confidence**: medium (the scans are certain; how large the tables get is not known).
+
+---
+
+### [P3] `read`'s `meta()` hands out the kernel's own `idCounters` object
+**Impact**: The reader returns `{ ...metaCache }`, a shallow copy (`kernel.ts:151`), so `idCounters` is the same object as the cache. A caller that mutates it, which is possible only by bypassing `Readonly`, corrupts the counters, and `newId` then hands out IDs again. The writer's `meta()` copies deeply (`kernel.ts:268`).
+**Evidence**: Probe: after `(m.idCounters as any).Card = 0` inside a read, the next `newId('Card')` returned `i:Card:1` a second time.
+**Fix direction**: Copy `idCounters` in the reader's `meta()` as the writer does.
+**Confidence**: high (that it happens); the impact needs a type violation.
+
+### [P3] A sender change raises open occurrences only when the binding's `revision` field changes
+**Impact**: `effects.ts:90-91` raises open cycles and `bindingSettingsBills` on a change to `revision`, `status`, `assumeAutopay` or `rangeIsWholeBill`. It does not do so on `senderDomain`, `signingDomains`, `kind` or `accountId`. `revision` is not store-managed, so a writer that changes the sender without bumping it raises the bill only. S-20 changes both at once, so the suite cannot tell the two cases apart.
+**Fix direction**: Either name the sender fields in the guarding set, or make it a store rule that a sender change must bump `revision`.
+**Confidence**: low (I could not read the C3a row).
+
+### [P3] Lists that are kept in sync by hand
+- `kernel.ts:385` repeats `MONEY_RESULTS` from `effects.ts:47`.
+- `app/types.ts:124-126` (`MonitoringKind`) and `app/types.ts:19-40` (`CardAction` kinds) repeat `MONITORING_KINDS` and `CARD_ACTION_KINDS` (`records.ts:34-45`) with no compile-time check. They match today.
+
+**Confidence**: high.
+
+---
+
+## Test Gaps
+- Codec: no test that a non-canonical instant is refused or normalised (finding 2).
+- Kernel: no test that `cycleRevision` and `planRevision` stay monotonic when a cycle is removed and recreated (finding 1).
+- Kernel: no test that a finalizer write outside plan fields and card stamps is refused (finding 3).
+- `storeSuite` S-20: changes `revision` and `senderDomain` together, so it does not pin down which one triggers the cycle raise.
+
+## Residual Risk
+**Overall**: MEDIUM
+
+I found no merge-blocking defect. The queue, the identity order, expectations, read-before-write, rollback, unawaited-call detection and the identical-write drop all hold under review and in the probes. The open assumptions are these:
+- whether an occurrence key can come back after its CycleState is removed (finding 1 would become P1 if it can);
+- whether any producer writes instants that are not canonical (finding 2);
+- whether the S2 suite's expected values match the scenario files, which this review did not open by rule.
+
+## Dismissed
+- **The user removing `BillEmailState`**: the commit fails safely, because `raisesOf` throws on any BillEmailState change (`effects.ts:143-144`).
+- **Unawaited writer calls after `fn` throws**: they only touch the discarded working copy. `track` attaches handlers, so no rejection goes unhandled.
+- **A `__proto__` key in `dict` or `json`**: it is refused with `bad_value` (`schema.ts:107`, `178`), and a probe confirmed it.
+- **The R7 change to `check.mjs:56`**: `isStoreType` walks base types, so subclasses of `StoreKernel` are caught. `super()` and `new MemoryBackend()` are not flagged, and `check` passes.
+- **Choosing among `union` variants that share a tag**: some error paths are misleading (for example `bad_value` on `prompt` when the real problem is an extra `attemptId`), but the error is still a typed refusal.
+````
+
+### Dispositions (implementer)
+
+| Finding | Verdict | Action |
+| --- | --- | --- |
+| P2 cycle and plan revisions restart when a cycle is removed and created again | confirmed (a repeat of cycle 2's P3, so re-grounded rather than accepted) | Fixed at the root, the reviewer's first direction: a removed `CycleState` leaves its last `cycleRevision` and `planRevision` as a floor in `StoreMeta.cycleFloors`, and a cycle created again under that key starts from the floor (then raised by one), so no old card stamp or plan revision can match a new life of the cycle. Test: raised to 3, removed, re-created: 4. The CONTRACTS obligation planned in cycle 2 is no longer needed. |
+| P2 non-canonical instants stored | confirmed | Fixed: the `instant` schema writes every instant canonically, on encode and decode, so one moment has one stored spelling and stored instants compare as text (C1). Test: another spelling of the same moment is an identical write, stored canonically. |
+| P2 the finalizer can change any record unraised | confirmed | Fixed, the reviewer's direction: in the finalizer's phase only a `Card` write, or a `CycleState` write whose content (managed fields aside) equals the commit's copy, is accepted; its plan fields are taken; anything else throws. Test: a finalizer that changes a cycle's content, or an attempt, is refused. |
+| P2 every filtered list is a full scan | confirmed | Fixed in the backend interface before S7 fixes it: `StoreBackend.find(kind, field, value)` is an index lookup that the kernel uses for every filtered list (reader and writer, the working set overlaid); the memory backend scans, and S7's SQLite backend serves it from indexes. The stamp and directory guards list two small tables (the highest stamp is kept; directory versions are few), left as is. |
+| P3 the reader's `meta()` shares the counters | confirmed | Fixed: the reader copies `idCounters` and `cycleFloors` as the writer does. Test added. |
+| P3 a sender change without a revision bump raises the bill only | confirmed | Fixed: `senderDomain`, `signingDomains`, `kind` and `accountId` join `revision`, `status` and the two settings as changes that raise every open occurrence. Test: a `senderDomain` change alone raises the open cycle. |
+| P3 lists kept in sync by hand | confirmed | Fixed: the kernel imports `MONEY_RESULTS`; `MonitoringKind` is derived from `MONITORING_KINDS`; a compile-time check fails the type-check if `CardAction`'s kinds and `CARD_ACTION_KINDS` differ. |

@@ -6,7 +6,7 @@ import { sha256Hex, stableStringify } from '../core/digest';
 import { decodeMeta, decodeStored, encode, encodeMeta } from '../records/codec';
 import { keyOf, RECORD_KINDS, SCHEMA_VERSION } from '../records/records';
 import type { RecordKind, RecordOf, StoreMeta } from '../records/records';
-import { MANAGED_FIELDS, raisesOf } from './effects';
+import { changedFields, MANAGED_FIELDS, MONEY_RESULTS, raisesOf } from './effects';
 import type { RecordChange } from './effects';
 import type {
   ChangedGuard, CommitIdentity, EmailStore, Finalizer, IndexValue, RaisedRevisions, StoreExpectation, StoreReader,
@@ -25,6 +25,8 @@ export interface StoreBackend {
   get(kind: RecordKind, key: string): Promise<string | undefined>;
   /** Every record of a kind as [key, text], in key order. */
   all(kind: RecordKind): Promise<readonly (readonly [string, string])[]>;
+  /** The records of a kind whose field (or dotted path) equals the value, in key order (an index lookup). */
+  find(kind: RecordKind, field: string, value: IndexValue): Promise<readonly (readonly [string, string])[]>;
   meta(): Promise<string | undefined>;
   commit(writes: readonly BackendWrite[], meta: string): Promise<void>;
   close(): Promise<void>;
@@ -59,7 +61,7 @@ function freshMeta(installationId: string, random: RandomBytes): StoreMeta {
 
 const slot = (kind: RecordKind, key: string): string => `${kind}\u0000${key}`;
 
-function readPath(record: unknown, path: string): unknown {
+export function readPath(record: unknown, path: string): unknown {
   let value: unknown = record;
   for (const part of path.split('.')) {
     if (typeof value !== 'object' || value === null) return undefined;
@@ -68,8 +70,6 @@ function readPath(record: unknown, path: string): unknown {
   return value;
 }
 
-const matches = (record: unknown, field: string | undefined, value: IndexValue | undefined): boolean =>
-  field === undefined || readPath(record, field) === value;
 
 /** Applies a kind's store-managed fields from `source` (or their starting values) onto `record`. */
 function withManaged<K extends RecordKind>(kind: K, record: RecordOf<K>, source: RecordOf<K> | undefined): RecordOf<K> {
@@ -142,13 +142,15 @@ export abstract class StoreKernel implements EmailStore {
       list: async <K extends RecordKind>(kind: K, field?: string, value?: IndexValue) => {
         check();
         const out: RecordOf<K>[] = [];
-        for (const [, text] of await backend.all(kind)) {
-          const record = decodeStored(kind, text);
-          if (matches(record, field, value)) out.push(record);
-        }
+        const rows = field === undefined ? await backend.all(kind) : await backend.find(kind, field, value ?? null);
+        for (const [, text] of rows) out.push(decodeStored(kind, text));
         return out;
       },
-      meta: async () => (check(), { ...(await this.loadMeta()) }),
+      meta: async () => {
+        check();
+        const m = await this.loadMeta();
+        return { ...m, idCounters: { ...m.idCounters }, ...(m.cycleFloors === undefined ? {} : { cycleFloors: { ...m.cycleFloors } }) };
+      },
     };
   }
 
@@ -238,13 +240,16 @@ export abstract class StoreKernel implements EmailStore {
       if (w !== undefined) return w.text ?? undefined;
       return backend.get(kind, key);
     };
-    const currentAll = async (kind: RecordKind): Promise<[string, string][]> => {
+    const currentAll = async (kind: RecordKind, field?: string, value?: IndexValue): Promise<[string, string][]> => {
       const merged = new Map<string, string>();
-      for (const [key, text] of await backend.all(kind)) merged.set(key, text);
+      const rows = field === undefined ? await backend.all(kind) : await backend.find(kind, field, value ?? null);
+      for (const [key, text] of rows) merged.set(key, text);
       for (const w of working.values()) {
         if (w.kind !== kind) continue;
-        if (w.text === null) merged.delete(w.key);
-        else merged.set(w.key, w.text);
+        merged.delete(w.key);
+        if (w.text !== null && (field === undefined || readPath(JSON.parse(w.text) as unknown, field) === (value ?? null))) {
+          merged.set(w.key, w.text);
+        }
       }
       return [...merged.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
     };
@@ -257,15 +262,16 @@ export abstract class StoreKernel implements EmailStore {
       },
       list: async <K extends RecordKind>(kind: K, field?: string, value?: IndexValue) => {
         const out: RecordOf<K>[] = [];
-        for (const [key, text] of await currentAll(kind)) {
+        for (const [key, text] of await currentAll(kind, field, value)) {
           const record = decodeStored(kind, text);
-          if (!matches(record, field, value)) continue;
           seen.add(slot(kind, key));
           out.push(record);
         }
         return out;
       },
-      meta: async () => ({ ...meta, idCounters: { ...meta.idCounters } }),
+      meta: async () => ({
+        ...meta, idCounters: { ...meta.idCounters }, ...(meta.cycleFloors === undefined ? {} : { cycleFloors: { ...meta.cycleFloors } }),
+      }),
       put: async (kind, record) => {
         const callMode = mode;
         if (!(RECORD_KINDS as readonly string[]).includes(kind)) throw new Error(`unknown record kind ${String(kind)}`);
@@ -280,18 +286,32 @@ export abstract class StoreKernel implements EmailStore {
         // Store-managed fields always come from the committed record, so no sequence of writes within a
         // transaction (remove, then put back) can lower them.
         const committedText = await backend.get(kind, key);
-        const stored = committedText === undefined ? undefined : decodeStored(kind, committedText);
+        let stored: RecordOf<typeof kind> | undefined = committedText === undefined ? undefined : decodeStored(kind, committedText);
+        const floor = meta.cycleFloors?.[key];
+        if (stored === undefined && kind === 'CycleState' && floor !== undefined) {
+          // A cycle created again under a removed cycle's key starts from that cycle's last revisions.
+          const floored: RecordOf<'CycleState'> = {
+            ...(record as RecordOf<'CycleState'>), cycleRevision: floor.cycleRevision, planRevision: floor.planRevision, planDigest: '',
+          };
+          stored = floored as unknown as RecordOf<typeof kind>;
+        }
         let value: RecordOf<typeof kind>;
         if (callMode === 'kernel') {
           value = record;
         } else if (callMode === 'finalize') {
-          // The finalizer sets plan fields and card stamps only: every other managed field keeps the
-          // value this commit has already given it.
+          // The finalizer sets plan fields and card stamps only (C3 "Finalizer"): it may write a Card,
+          // or a CycleState whose other content is unchanged; every other write is refused.
           const current = before === undefined ? undefined : decodeStored(kind, before);
-          value = withManaged(kind, record, current);
-          if (kind === 'CycleState') {
+          if (kind === 'Card') {
+            value = record;
+          } else if (kind === 'CycleState' && current !== undefined) {
+            if (changedFields(kind, current, record).size > 0) {
+              throw new Error('the finalizer may change only a cycle\'s plan fields');
+            }
             const r = record as RecordOf<'CycleState'>;
-            value = { ...(value as RecordOf<'CycleState'>), planRevision: r.planRevision, planDigest: r.planDigest } as typeof value;
+            value = { ...(current as RecordOf<'CycleState'>), planRevision: r.planRevision, planDigest: r.planDigest } as typeof value;
+          } else {
+            throw new Error(`the finalizer may write cards and plan fields only, not ${kind}`);
           }
         } else {
           value = withManaged(kind, record, stored);
@@ -382,7 +402,7 @@ export abstract class StoreKernel implements EmailStore {
       const naming = [
         ...(await writer.list('Allocation', 'occurrence', w.key)),
         ...(await writer.list('PendingManualPayment', 'occurrence', w.key)),
-        ...(await writer.list('Decision', 'occurrence', w.key)).filter((d) => ['applied', 'held', 'resolved_by_user'].includes(d.result)),
+        ...(await writer.list('Decision', 'occurrence', w.key)).filter((d) => MONEY_RESULTS.has(d.result)),
       ];
       if (naming.length > 0) {
         throw new Error(`occurrence ${w.key}'s CycleState is removed while ${naming.length} record(s) still name it`);
@@ -402,6 +422,24 @@ export abstract class StoreKernel implements EmailStore {
         before: beforeText === undefined ? undefined : decodeStored(w.kind, beforeText),
         after: w.text === null ? undefined : decodeStored(w.kind, w.text),
       });
+    }
+
+    // A removed cycle leaves its last revisions as a floor, so a cycle created again under its key
+    // starts above them (no ABA on card stamps or plan revisions).
+    for (const change of changes) {
+      if (change.kind !== 'CycleState' || change.before === undefined || change.after !== undefined) continue;
+      const gone = change.before as RecordOf<'CycleState'>;
+      const prior = meta.cycleFloors?.[change.key];
+      meta = {
+        ...meta,
+        cycleFloors: {
+          ...(meta.cycleFloors ?? {}),
+          [change.key]: {
+            cycleRevision: Math.max(gone.cycleRevision, prior?.cycleRevision ?? 0),
+            planRevision: Math.max(gone.planRevision, prior?.planRevision ?? 0),
+          },
+        },
+      };
     }
 
     // Raise the C3a revisions, each at most once and by exactly 1 (S2 choice 7).

@@ -3,7 +3,7 @@
 // so a decoded or encoded record never shares structure with its input.
 
 import { isCivilDate } from '../core/civilDate';
-import { isInstant } from '../core/time';
+import { canonicalInstant, isInstant } from '../core/time';
 
 export type CodecErrorCode = 'unknown_field' | 'missing_field' | 'wrong_type' | 'bad_value';
 
@@ -62,8 +62,10 @@ export const civilDate: Schema<string> = {
   check: (v, p) => (typeof v !== 'string' ? fail('wrong_type', p) : isCivilDate(v) ? v : fail('bad_value', p)),
 };
 
+/** An instant, accepted in any ISO 8601 UTC form and always written canonically (C1), so stored
+ * instants compare as text and one moment has one stored spelling. */
 export const instant: Schema<string> = {
-  check: (v, p) => (typeof v !== 'string' ? fail('wrong_type', p) : isInstant(v) ? v : fail('bad_value', p)),
+  check: (v, p) => (typeof v !== 'string' ? fail('wrong_type', p) : isInstant(v) ? canonicalInstant(v) : fail('bad_value', p)),
 };
 
 export function lit<const L extends string | number | boolean>(...values: readonly L[]): Schema<L> {

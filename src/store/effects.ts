@@ -44,7 +44,7 @@ const BOOKKEEPING: Partial<Record<RecordKind, readonly string[]>> = {
 };
 
 /** Money-changing results: a decision that changes money, a hold or a closure (S2 choice 10). */
-const MONEY_RESULTS = new Set(['applied', 'held', 'resolved_by_user']);
+export const MONEY_RESULTS = new Set(['applied', 'held', 'resolved_by_user']);
 
 /** The names of the top-level fields whose values differ (by JSON value), ignoring managed fields. */
 export function changedFields(kind: RecordKind, before: object | undefined, after: object | undefined): Set<string> {
@@ -88,7 +88,9 @@ export async function raisesOf(changes: readonly RecordChange[], view: EffectVie
         if (!created && !removed && onlyBookkeeping('BillEmailBinding', fields)) break;
         each('billId', (b) => r.bills.add(b));
         const guardingCycles = created || removed ||
-          ['revision', 'status', 'assumeAutopay', 'rangeIsWholeBill'].some((f) => fields.has(f));
+          // The sender (its revision or any field that names it), its pause and its settings.
+          ['revision', 'senderDomain', 'signingDomains', 'kind', 'accountId', 'status', 'assumeAutopay', 'rangeIsWholeBill']
+            .some((f) => fields.has(f));
         if (guardingCycles) {
           each('billId', (b) => {
             r.openOccurrencesOf.add(b);

@@ -2,7 +2,8 @@
 // `openEmailStore` (C14-2) and the store suite; `npm run check` enforces it (R7).
 
 import type { RecordKind } from '../records/records';
-import { StoreKernel } from './kernel';
+import type { IndexValue } from './port';
+import { readPath, StoreKernel } from './kernel';
 import type { BackendWrite, KernelOptions, StoreBackend } from './kernel';
 
 class MemoryBackend implements StoreBackend {
@@ -17,6 +18,10 @@ class MemoryBackend implements StoreBackend {
     const table = this.tables.get(kind);
     if (table === undefined) return [];
     return [...table.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  }
+
+  async find(kind: RecordKind, field: string, value: IndexValue): Promise<readonly (readonly [string, string])[]> {
+    return (await this.all(kind)).filter(([, text]) => readPath(JSON.parse(text) as unknown, field) === value);
   }
 
   async meta(): Promise<string | undefined> {
