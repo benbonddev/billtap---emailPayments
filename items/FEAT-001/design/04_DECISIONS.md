@@ -119,3 +119,12 @@ required by D-001; none drops an acceptance condition.
 | The scenario catalog moves wholly to FEAT-002 | DD-10 | D-001 assigns it there; this stage's tests cite IDs in the format its check reads |
 | Extra ports (`ZoneCalendar`, `SecretStore`, `SignatureCrypto`), the `resume()` entry point and the staged `EmailPaymentsCore` export | DD-05, DD-19, DD-26 | Isolates unverified platform facts from the engine |
 | Handback location outside `src/services/email-payments/` | DD-04 | That path is occupied (D-003) |
+
+## Cycle 8 amendments (revision 10)
+
+| ID | Ruling | Basis |
+| --- | --- | --- |
+| DD-26 (clarified) | "Same digest" means the **input digest** (host fingerprints, cycle revisions, binding revision, settings, owner-resolution inputs). The store finalizer only marks cards whose stamps moved `stale`; it never creates or re-stamps a card. A replacement card comes only from a new decision made with a fresh host read (`act` step 3, or `reevaluate`). | C8-1: a finalizer has no engine or host access, so any card it "replaced" could only re-stamp the old one and bypass the staleness check that protects the user's tap |
+| DD-31 | `HostBill.recurrence { frequency, cycleDays }` is a proposed new host field (H-01). Window opening: the verified statement date, else the later of the day after the previous paid mark and D−21 (monthly) or D−round(0.7×cycleDays) (other cadences); extra checks close at D+5. The watch read spans from the earlier of the oldest watched payment and today−35 days through today+cycleDays. | 03 "Check windows", 07 "Two reads"; C8-2 |
+| DD-32 | S2 lands every contract type declaration (records, store, host, public, engine `Outcome`, FEAT-002 ports); S5 and S8 depend on S2. | C8-3: S2/S3/S6 otherwise import types from slices not yet built |
+| DD-33 | A commit carries `identities: CommitIdentity[]` (all of a commit's decisions written together, checked together). Monitoring events carry a store `seq`; BillTap reads with overlap and dedupes by effect ID. Ingest allocates observation and claim IDs in its first transaction. | C8 lower risks |

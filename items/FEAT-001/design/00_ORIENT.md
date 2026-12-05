@@ -15,10 +15,10 @@
 | Interaction mode | `autonomous-park`, under the owner's standing mandate: ordinary gaps are resolved by research and recorded rulings; a genuine product or scope fork becomes a decision card in `NEXT.md` with the affected parts marked `provisional-on` |
 | Park state | not parked |
 | Lineage basis | L1 (initial) |
-| Substantive cycles, this lineage | 7 of the 10 ceiling |
-| `substantive_cycles_total` | 9 of 15 (one unit per substantive review returned; the standalone default) |
+| Substantive cycles, this lineage | 8 of the 10 ceiling |
+| `substantive_cycles_total` | 10 of 15 (one unit per substantive review returned; the standalone default) |
 | `substantive_cycle_debt` | 0 |
-| Material folds | 7 |
+| Material folds | 8 |
 | Roles (from `roles/claude.yaml`) | researcher: sonnet/high; gate, red-team, design-reviewer: opus/high; coordinator and designer: this session (Claude Opus 5.5). Judge independence: **same-model** (the coordinator runs on Opus) |
 
 ## Item boundary the design must hold
@@ -55,3 +55,5 @@
 - 2026-12-05: cycle 5 (closing confirmation vs revision 6): Good with targeted amendments, 3 Medium, nothing blocking. G2 fold → `DESIGN.md` revision 7. Fuel gauge met (two cycles adding nothing architectural, no open blocker), but the approval must bind to reviewed bytes, so one more confirmation on revision 7.
 - 2026-12-05: cycle 6 (closing confirmation vs revision 7): Good with targeted amendments (1 High, 2 Medium). Assessment: the host-mapping proposition recurred, so it became an exhaustive table from M-1's lists; `act` staleness became a per-card-kind table; identity salt added. Fold → `DESIGN.md` revision 8 (960 lines; growth since revision 2 is 45%, from tables and seams: length earned; the next fold opens with an accretion audit). Next: closing confirmation.
 - 2026-12-05: cycle 7 (closing confirmation vs revision 8): Good with targeted amendments (1 High, 1 Medium). Accretion audit recorded (length earned: tables and seams). Fold → `DESIGN.md` revision 9 (DD-30 linked pair as one transfer; `act` refreshes host-stale cards and allows retry after refusal). Next: closing confirmation.
+
+- 2026-12-05: cycle 8 (closing confirmation, `plan-review-ultimate`, blind) returned Good with targeted amendments: 1 High (finalizer card succession bypassed `act`'s staleness check, introduced by the cycle 3 fold), 2 Medium (HostBill cadence; slice type dependencies), 3 lower risks and the H-05 BillTap facts. All addressed in DESIGN.md revision 10 (sha256 `ebbd303d…`, 988 lines, +13). Disposition in `07_CYCLES/REGISTER.md`. Fuel: lineage 8/10, total 10/15. Next: cycle 9 closing confirmation.

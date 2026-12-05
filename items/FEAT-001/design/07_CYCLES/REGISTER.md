@@ -168,3 +168,15 @@ length earned. No presentation residue around a correct mechanism was found; not
 
 Changelog line for cycle 7: a linked pair now lives and dies as one transfer, and `act` refreshes a
 card that BillTap's own change made stale.
+
+## Cycle 8 (closing confirmation, lineage L1): `plan-review-ultimate`, Opus, blind, DESIGN.md revision 9 sha256 `07aff72f…`, verdict Good with targeted amendments (1 High, 2 Medium, 3 lower risks)
+
+Source verbatim: `07_CYCLES/C8-ultimate.md`.
+
+| Raise | Finding (short) | Truth | Relationship | Closure (revision 10) | Gear | Escape |
+| --- | --- | --- | --- | --- | --- | --- |
+| C8-1 (High) | The finalizer's "fresh card" can only re-stamp the old card, bypassing `act`'s staleness check | confirmed: introduced by the cycle 3 fold (card succession inside a finalizer that has no engine or host access) | owed: MN-16, MN-31 | addressed: the finalizer only marks cards whose stamps moved `stale`; a replacement card comes only from a new decision made with a fresh host read (`act` step 3, or `reevaluate`'s re-decision, whose input digest includes host fingerprints and cycle revisions); "same digest" in DD-26 means the input digest | G2 (a simplification) | decide |
+| C8-2 | `HostBill` carries no cadence, which 03's window rule and the watch read need | confirmed: 07's `HostBill` has none; BillTap has `BillRecurrence` | owed: 03 "Check windows" (D−21 monthly, 70% otherwise), 07 "Two reads" | addressed: `HostBill.recurrence { frequency, cycleDays }` (`proposed — new`, H-01); the window rule and the watch range stated from it | G2 | decide |
+| C8-3 | Slice order misses type dependencies (S2/S3 need host and public types; S6 needs S8's port types) | confirmed | owed: buildable order | addressed: S2 lands every contract type declaration (records, store, host, public, FEAT-002 ports); S5 and S8 depend on S2 | G2 | decide |
+| C8-low | One `CommitIdentity` for commits holding several decisions; `monitoringEvents(since)` can skip after a clock correction; observation ID allocation timing | confirmed | owed | addressed: `identities[]`; events carry a store `seq` and BillTap reads with overlap, deduping by effect ID (H-12); observation and claim IDs allocated in ingest's first transaction | G2 | decide |
+| C8-facts | BillTap facts for the host-obligations text (identical retry request; display fingerprint; two `terminal` cases) | confirmed (M-1) | owed: H-05 | addressed: H-05 text | G2 | decide |
