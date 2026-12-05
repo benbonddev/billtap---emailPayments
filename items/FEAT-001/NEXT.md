@@ -2,9 +2,8 @@
 
 ## Where work stopped
 
-Stage design, move 4b. Cycles 1 and 2 folded; `DESIGN.md` revision 4 (sha256 `ed933266…`). Counters:
-lineage L1, 2 substantive cycles of 10; total 3 of 15. Cycle 2's assessment changed the method for the
-time and revision rules to exhaustive tables (C3a, C4a).
+Stage design, move 4b. Cycles 1 to 3 folded; `DESIGN.md` revision 5 (sha256 `a6548fcc…`). Counters:
+lineage L1, 3 substantive cycles of 10; total 5 of 15. Both cycle-3 lenses called the architecture sound.
 
 ## Next action
 
@@ -14,8 +13,9 @@ confirmation.
 
 ## In flight
 
-- Cycle 3, both lenses against revision 4 (sha256 `ed9332668deb8ba6e1ef244a1563dbc0cc0924363731fe544174de7bc6574d61`, commit `797e007`):
-  `plan-review-ultimate` → `design/07_CYCLES/C3-ultimate.md`; `vet4-redteam` → `design/07_CYCLES/C3-redteam.md`.
+- Cycle 4, closing confirmation: `plan-review-ultimate` (Opus, blind) against revision 5 (sha256
+  `a6548fcc0307587f36de25141accf840d281ffaca2179c667f0fc2cc40afe41b`, commit `ccd72c6`); output
+  `design/07_CYCLES/C4-ultimate.md`.
 
 ## Decision cards
 
