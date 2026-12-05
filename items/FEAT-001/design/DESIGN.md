@@ -1,5 +1,5 @@
 ---
-revision: 6
+revision: 7
 item: FEAT-001
 method: design-plan-next 0.3.2
 rung: heavy
@@ -226,8 +226,8 @@ store, **K** kept ledger (04 "Data model and storage"). Field meanings are 04's;
 | `Overlay` | K | billId; paymentId; evidenceIds; amountCents?; effectiveDate?; status? `'confirmed'\|'failed'`; failedOn?; decisionId `string \| null` (null after Disconnect strips evidence) |
 | `Allocation` | K | billId; attemptId; occurrence `OccurrenceKey`; amountCents; reversedAt `Instant?`; suspendedAt `Instant?` (DD-09); mergedAt `Instant?` (DD-27); a live allocation has none of the three |
 | `PendingManualPayment` | K | operationId (key); billId; occurrence; amountCents; amountSource `'user'\|'host_remaining'` (DD-25); paidOn; paidAt `Instant`; timeZone; settlementIntent `'partial'\|'settled'`; expectedFingerprint; state `'saving'\|'recorded'\|'already_paid'\|'refused'` (DD-26); result? `{paymentId?, reason?}`; decisionId `string \| null` (DD-21) |
-| `Decision` | E | subject `{kind: 'claim', eventKey, observationId} \| {kind: 'cycle', occurrence, prompt: 're_ask'\|'earlier_open'\|'displaced_payment'\|'missing_after_due'}` (DD-22); revision; ruleId; rulesVersion; templateDigest?; current `boolean`; owner?; candidates `[]`; acceptedSigner?; ownerLocator?; outcome (03's twelve); result `'applied'\|'held'\|'asked'\|'reviewed'\|'rejected'\|'resolved_by_user'\|'ignored'\|'shadow'`; reasons `{code, params}[]`; inputs `DecisionInputs`; contentDigest; supersedes?; userAssertion?; decidedAt `Instant` |
-| `Card` | E | kind (07's card list); decisionId; decisionRevision; billIds; occurrences; cycleRevisions `Record<OccurrenceKey, number>` (post-commit values, DD-23); bindingRevision?; actions `CardAction['kind'][]`; state `'open'\|'answered'\|'stale'`; wording `{reasonCode, params}` (rendered by FEAT-002's wording rule) |
+| `Decision` | E | subject `{kind: 'claim', eventKey, observationId} \| {kind: 'cycle', occurrence, prompt: 're_ask'\|'earlier_open'\|'missing_after_due'} \| {kind: 'cycle', occurrence, prompt: 'displaced_payment', attemptId}` (DD-22; one picker per suspended payment); revision; ruleId; rulesVersion; templateDigest?; current `boolean`; owner?; candidates `[]`; acceptedSigner?; ownerLocator?; outcome (03's twelve); result `'applied'\|'held'\|'asked'\|'reviewed'\|'rejected'\|'resolved_by_user'\|'ignored'\|'shadow'`; reasons `{code, params}[]`; inputs `DecisionInputs`; contentDigest; supersedes?; userAssertion?; decidedAt `Instant` |
+| `Card` | E | kind (07's card list); decisionId; decisionRevision; billIds; occurrences; cycleRevisions `Record<OccurrenceKey, number>` (post-commit values, DD-23); hostFingerprints `Record<OccurrenceKey, string>` (from the same host read that supplied the card's amount); attemptRevision? (picker and payment-row cards); bindingRevision?; actions `CardAction['kind'][]`; state `'open'\|'answered'\|'stale'`; wording `{reasonCode, params}` (rendered by FEAT-002's wording rule) |
 | `CompletedCheck` | E | accountId; generation; senders `{bindingId, revision, from, through}[]`; historyFrom; historyTo; cutoffAt; clockSkewMs; spamIncluded; allPagesFetched; gaps `{bindingId, from, through, reason}[]`; bindingVersion; rulesVersion; completedAt |
 | `DkimKeyCache` | E | 04's fields, keyed by (domain, selector) |
 | `ProcessedMessage` | E | key (accountId, providerMessageId, location); processedAt |
@@ -336,7 +336,12 @@ transaction (C3 "Finalizer").
   open question cards) of each occurrence whose `cycleRevision` rose or whose bill's binding settings
   changed, and raises `planRevision` when it differs; stamps every card written in the transaction with the post-commit
   revisions; and replaces each open card that became stale while its question still stands with a fresh
-  card on the same subject. Nothing else writes `planRevision`, `planDigest` or card stamps.
+  card on the same subject.
+- **`act` and the host** (DD-13, DD-25): `act` reads the card, then re-reads the host occurrences it
+  shows (outside the store queue), and answers `stale` with the current card when a host fingerprint
+  differs from the card's stamp, when a stamped revision moved, or when its decision is no longer current
+  (07 "One token per card"). An `i_paid` amount and its `expectedFingerprint` both come from the read
+  stamped on the card. Nothing else writes `planRevision`, `planDigest` or card stamps.
 - **No store callback awaits the host**: neither `read`'s nor `transact`'s function, nor `finalize`, may
   call the host or any port other than the driver (P-3: `guardedCommit` holds BillTap's locks around
   `transact`).
@@ -490,6 +495,13 @@ pending payment `saving`, and the next `resume` or `reevaluate` retries it with 
 (the host recognizes it, H-05); a throw from `guardedCommit` or `listOccurrences` ends that run's money
 decisions, which are taken up again at the next run.
 
+**`recordUserPayment` check order** (BillTap's, `billPaymentLifecycle.ts:107-146`, with H-05's one
+departure): (1) account changed → `refused: account_changed`; (2) a known `operationId` →
+`already_applied` with its `paymentId`; (3) the target occurrence missing → `refused: target_changed`
+(BillTap today throws `payment_obligation_changed`; H-05); (4) nothing owed → `already_paid`;
+(5) fingerprint mismatch → `refused: bill_changed`; (6) another payment attempt active → retried after its
+Undo window (H-05), else `refused: conflict`; then the payment is recorded → `applied`.
+
 ### C6. The evidence seam (`src/app/ingest.ts`): module-internal (DD-07, DD-16)
 
 ```ts
@@ -603,11 +615,10 @@ Shapes are frozen now; FEAT-002 may extend them only by ruling.
   `editReconciliation`, `editBill` (including an anchor or frequency change that re-keys upcoming
   occurrences, with or without `replaces`), `deleteBill`, `holdLocks`, `failNext('commit' | 'reconcile' |
   'record_user_payment', when?: 'before_write' | 'after_write')` (a throw before or after the host's own
-  write), and per-call `recordUserPayment` behaviors (refusals by reason); its `recordUserPayment` first looks
-  up the `operationId` (a known one answers `already_applied`), then checks `expectedFingerprint` against
-  the occurrence's current fingerprint and refuses `bill_changed` on a mismatch, in BillTap's order
-  (`billPaymentLifecycle.ts:110` before `:146`).
-- `describeBillTapEmailHost(name, makeHost)`: 07's list, plus DD-09 and DD-21 cases (a re-keying edit
+  write), and per-call `recordUserPayment` behaviors (refusals by reason); its `recordUserPayment` follows C5's
+  check order exactly (account, `operationId`, missing target, nothing owed, fingerprint, active attempt).
+- `describeBillTapEmailHost(name, makeHost)`: 07's list, plus C5's check order case by case (a full hand
+  payment before a resume answers `already_paid`, a partial one `bill_changed`), plus DD-09 and DD-21 cases (a re-keying edit
   after an email close with and without `replaces`; a missing target answers `refused: target_changed`,
   never `already_paid`; a repeat after a bill edit; a partial amount; a debt-linked bill's refusal).
 - `describeEmailStore(name, makeStore)`: C3's rules, atomicity under an injected throw, reopen.
@@ -788,7 +799,10 @@ re-grounds against the code that exists by then (altitude contract).
   a stamp activation or a generation raise between a decision's read and its commit makes the commit
   answer `email_changed` and rerun (exercise 35, SEQ-38, MN-69); a `reevaluate` with nothing changed
   writes nothing; a host throw after its own write leaves the payment `saving` and the retry records it once;
-  an Undo token stays actionable after an unrelated money change on the same cycle; a stale Ask is replaced
+  an Undo token stays actionable after an unrelated money change on the same cycle; a card goes `stale`
+  after a BillTap edit to its occurrence (07 "One token per card"); two payments displaced from one
+  occurrence get two pickers, each placing its own payment; a repeat tap after a restart answers
+  `already_applied` (SEQ-29); a stale Ask is replaced
   by a fresh card; a linked payment counts once; displacement never touches a deleted bill; after every exercise step, every committed decision
   replays to the same outcome and rule ID with the host and store disconnected; `[EX-21]`'s restart
   awaits `resume()`.
@@ -898,6 +912,8 @@ Host obligations for the owner's Phase 2 (BillTap is not changed in this work). 
 | Assumption or risk | Flip cost | When checked |
 | --- | --- | --- |
 | Disconnect (FEAT-002) erases evidence some kept records reference (cards behind Undo tokens) | kept decision references are nullable in schema 1; FEAT-002 must leave every kept reference valid or null | FEAT-002's data-controls design |
+| `already_paid` from BillTap while an email balance assertion still says the cycle owes (a 07 tension, narrow) | the "Yes, I paid" card closes; the combined view keeps the asserted amount and its past-due card stays until answered | S6 test; FEAT-002 wording |
+| Decision IDs re-derived for a re-fetched email after Disconnect (FEAT-002) | FEAT-002 confirms no kept reference collides with a re-derived ID | FEAT-002's data-controls design |
 | P-5: stricter settings compile under BillTap's | a compile fix at handback | Phase 2 compile |
 | P-6: `Intl` IANA zones (verified in use by BillTap) | one `ZoneCalendar` adapter | Phase 2 device test (H-10) |
 | P-7: the specs are consistent where relied on | a recorded decision per inconsistency | during S3 and S4 (Risk Checkpoints) |

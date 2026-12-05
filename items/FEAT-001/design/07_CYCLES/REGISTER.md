@@ -113,3 +113,20 @@ Source verbatim: `07_CYCLES/C4-ultimate.md`.
 
 Changelog line for cycle 4: the reminder plan split into an email-side digest and a read-time
 combination; statements carry several amounts; the public read types are defined.
+
+## Cycle 5 (closing confirmation, lineage L1): `plan-review-ultimate`, Opus, blind, DESIGN.md revision 6 sha256 `2cf4b062…`, verdict Good with targeted amendments (3 Medium, nothing blocking)
+
+Source verbatim: `07_CYCLES/C5-ultimate.md`.
+
+| Raise | Finding (short) | Truth | Relationship | Closure (revision 7) | Gear | Escape |
+| --- | --- | --- | --- | --- | --- | --- |
+| C5-1 | Displaced-payment picker decisions collide (the subject has no payment) | confirmed: rev 6 subject `{occurrence, prompt}`; two payments on one occurrence give one ID | owed: DD-09, DD-12 | addressed: the `displaced_payment` subject carries `attemptId`; picker cards stamp the attempt's `revision`; a two-payment test | G2 | decide |
+| C5-2 | The fake host checks the fingerprint before "nothing owed" | confirmed: BillTap returns `terminal` at `billPaymentLifecycle.ts:130,137` before the fingerprint check at `:145-146` (read firsthand at lines 104-140) | owed: C11's resume row, MN-65 | addressed: C5 and C9 state the full check order; a host-suite case | G2 | decide |
+| C5-3 | A BillTap change never stales a card; amount and `expectedFingerprint` not tied to one read | confirmed: 07 `CardToken` carries "its decision, revisions and fingerprint"; 07 "One token per card" | owed: 07, DD-25, DD-21 | addressed: cards stamp the host fingerprint of each occurrence they show, from the same read that supplied their amount; `act` re-reads the host before deciding and answers `stale` on a differing fingerprint; a stale-after-BillTap-edit test | G2 | decide |
+| C5-rec | SEQ-29 should also cover a repeat tap after a restart | confirmed | owed: SEQ-29, MN-52 | addressed: S6 test | G2 | decide |
+| C5-risk | `already_paid` while the combined view still owes by an email balance assertion (a 07 tension) | confirmed-in-different-form: narrow (needs a past-due assertion on a cycle BillTap counts paid) | owed: principle 7 | addressed: residual-risk row with the rule: the card closes; the combined view keeps the asserted amount and its past-due card stays until answered | G2 | decide |
+| C5-risk | Decision IDs re-derived after Disconnect (FEAT-002) | inferred, narrow | owed by FEAT-002's data controls | addressed: residual-risk row for FEAT-002 | G1 (routed) | none |
+
+Fuel gauge: cycles 4 and 5 added nothing architectural; after this fold no blocker is open. A clean
+confirmation on the folded bytes is still required, because the approval record binds to the exact
+bytes a reviewer read.
