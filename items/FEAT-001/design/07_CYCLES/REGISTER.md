@@ -28,3 +28,41 @@ Source verbatim: `07_CYCLES/C1.md` (committed with this register).
 Changelog line for cycle 1: the revision model, the interpretation seam, the residency of the only
 write into BillTap, and the store's isolation were under-specified; each is now a stated contract
 with tests, and the contract inventory was re-derived from 06 in full.
+
+## Cycle 2 (middle, lineage L1, heavy: both lenses), DESIGN.md revision 3 sha256 `0454c782…`
+
+Sources verbatim: `07_CYCLES/C2-redteam.md` (verdict needs-changes, class needs-focused-rethink) and
+`07_CYCLES/C2-ultimate.md` (verdict Good with targeted amendments, class minor-local). Both read the
+same digest. Findings grouped by shared proposition.
+
+| Raise(s) | Proposition | Truth | Relationship | Closure (revision 4) | Gear | Escape |
+| --- | --- | --- | --- | --- | --- | --- |
+| C2R-H2, C2U-1 | Runs with no anchor and what `reevaluate`/`resume` re-decide | confirmed: rev 3 gates stamp freshness on an anchor that `reevaluate` never has, and "inputs moved" is undefined while inputs include the clock | owed: 03 "Scheduling and reminders", 07 `reevaluate`, 04 "A step that changes nothing writes nothing" | addressed: DD-15 replaced by the transition table (C4a); DD-26 re-decision eligibility and the carried-forward time facts; `runDeadlines(now)` named as the anchored entry point | G4 (method change, see assessment) | decide |
+| C2R-H3, C2U-2 | Revision rules: raisers, card stamps, plan-revision owner | confirmed: rev 3 C3 omits pauses and settings; `Card` stores bill revisions; plan revision owner unclear | owed: 06 `commitDecision`, `resolveReview`; MN-69 | addressed: DD-23 replaced by the write-effect table (C3a); cards stamped with post-commit cycle revisions; plan revision owned by the app's commit wrapper | G4 (method change) | decide |
+| C2R-H4, C2U-3 | Displacement cannot know an occurrence's due date | confirmed: no record stores it; the key embeds the originally projected day, not the current due date | owed: DD-09's purpose | addressed: `CycleState.dueDate` and `lastListedAt` from each watch read; displacement only for stored due date ≥ today and absent from a read whose window covers it; `needsPlacing` attaches to the bill's open occurrences offered by the picker | G2 | decide |
+| C2R-H1 | A BillTap payment landing after an email payment cannot be linked | confirmed: no field, change kind or status for the link | owed: 07 "How a decision is applied" (link recorded by `reevaluate`), 01 H.3, C11 row 4 | addressed: DD-27 (`PaymentAttempt.linkedPaymentId`; allocation `mergedAt`; change `link_user_payment`; overlay confirms the user's entry; amounts differing → Ask) | G4 (new state) | decide |
+| C2U-4 | "Yes, I paid" default from BillTap's remaining overstates after email part-payment | confirmed: BillTap's remaining ignores email payments | owed: principle 1 and BillTap's own records being right | addressed: DD-25 revised (no default when the cycle has a counted email payment, expected amount or balance assertion: the user types the amount) | G2 | decide |
+| C2U-5 | Slices never run `typecheck`/`check`; validation empty until S9 | confirmed | owed: module-build "check a builder's claim" | addressed: every ship criterion includes `npm run typecheck && npm run check`; validation commands recorded at S1's landing | G2 | decide |
+| C2R-M6, C2U-6 | Record IDs after restart; `put` overwrites | confirmed | owed: 06 "Fixed identity" | addressed: IDs allocated inside `transact` from store-held counters; `put` of a new record with an existing ID throws | G2 | decide |
+| C2R-M1 | S6's pause, setting, stamp and generation cases have no writer here | confirmed | owed: exercise 35, SEQ-38, MN-69 | addressed: `setBillSettings` built here (mail-independent, 07); testbed privileged writers for stamp activation and generation raise, through `transact` | G2 | decide |
+| C2R-M2 | `decide` returns one proposal but decides several claims | confirmed | owed: C4 consistency | addressed: `decide` returns the ordered array | G2 | decide |
+| C2R-M3, C2U-small | `EmailCycleFacts` undefined; `combineCycle` should take what the host receives | confirmed | owed: DD-06 | addressed: exported `combineCycle(host, view: EmailDerived<EmailCycleView>)`; internal facts form defined | G2 | decide |
+| C2R-M4 | Statement-set expected amount has no home | confirmed | owed: 07 `expected`, 04 kept per-cycle state | addressed: `CycleState.expected` with basis and decision; change `set_expected`; kept through Disconnect | G2 | decide |
+| C2R-M5 | Attempt status mixes source and lifecycle | confirmed | owed: 07 `EmailCycleView` needs both | addressed: `source` and `lifecycle` fields | G2 | decide |
+| C2R-M7 | S9 omits H-17 | confirmed | owed | addressed | G2 | decide |
+| C2U-small | A store callback must never await the host | confirmed (the reverse of C5's rule) | owed: deadlock freedom with P-3 | addressed: C3 rule | G2 | decide |
+| C2U-small | Adapter should retry `payment_pending` after the Undo window | confirmed | owed: exercise 21 on a bill with a provisional payment | addressed: H-05 | G2 | decide |
+| C2U-small | S4's app-level tests belong in S6 | confirmed | owed: slice coherence | addressed: moved | G2 | decide |
+| C2U-risk | Disconnect erases evidence some kept records point at (cards for Undo) | confirmed as a FEAT-002 design obligation | owed by FEAT-002's data controls | addressed: Residual Risks row with the rule "every kept record's references stay valid or become null after Disconnect" for FEAT-002 | G1 (routed) | none |
+| C2R-widener | `guardedCommit` holds BillTap's global writer lock while the store queue runs | confirmed (P-3) | owed: host responsiveness | addressed: Risk Checkpoints note; C3 keeps transactions short (no host calls, no reads outside the queue) | G1 | none |
+
+**Assessment after cycle 2 (required before any third).** Recurring propositions: the time rule
+(gate M3, re-gate M2, cycle 1 M4, cycle 2) and the revision rules (cycle 1 H1, M8; cycle 2). Each fold
+patched cases one by one. **Failed method:** incremental rules written from examples. **Changed
+method for this fold:** each is now an exhaustive model built from the record list and the transition
+list (C3a write-effect table: every record kind against every revision; C4a transition table: every
+engine transition with its trigger and anchor requirement), so a later reviewer checks a table, not a
+rule. Earlier corrections remain intact. Other cycle 2 findings are new evidence, not recurrence.
+
+Changelog line for cycle 2: the time and revision rules became exhaustive tables; the BillTap-after-
+email link, displacement's due date, expected amounts and record IDs gained homes.

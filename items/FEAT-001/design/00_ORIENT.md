@@ -15,10 +15,10 @@
 | Interaction mode | `autonomous-park`, under the owner's standing mandate: ordinary gaps are resolved by research and recorded rulings; a genuine product or scope fork becomes a decision card in `NEXT.md` with the affected parts marked `provisional-on` |
 | Park state | not parked |
 | Lineage basis | L1 (initial) |
-| Substantive cycles, this lineage | 1 of the 10 ceiling |
-| `substantive_cycles_total` | 1 of 15 (the standalone default; no other resource policy recorded) |
+| Substantive cycles, this lineage | 2 of the 10 ceiling |
+| `substantive_cycles_total` | 3 of 15 (one unit per substantive review returned; the standalone default) |
 | `substantive_cycle_debt` | 0 |
-| Material folds | 1 |
+| Material folds | 2 |
 | Roles (from `roles/claude.yaml`) | researcher: sonnet/high; gate, red-team, design-reviewer: opus/high; coordinator and designer: this session (Claude Opus 5.5). Judge independence: **same-model** (the coordinator runs on Opus) |
 
 ## Item boundary the design must hold
@@ -49,3 +49,4 @@
 - 2026-12-05: re-gate (round 2 of 2, blind Opus): verdict (d), six missing elements; gate budget spent. All dispositioned in `05_GATE.md` "Resolution Record" and folded into `04_DECISIONS.md` (DD-05, DD-09, DD-10, DD-12, DD-15 revised; DD-22 added; P-6 verified in use) and `DESIGN.md` revision 2. Next: preflight (move 4a), then the opening cycle (`vet4-redteam`).
 - 2026-12-05: preflight clean (`06_PREFLIGHT.md`). Cycle 1 (opening, lineage L1): `vet4-redteam`, blind Opus, against DESIGN.md sha256 `f766a32f…`, output `07_CYCLES/C1.md`.
 - 2026-12-05: cycle 1 returned needs-changes (3 HIGH, 10 MED, 2 notes); every raise dispositioned in `07_CYCLES/REGISTER.md`; one consolidated fold → `DESIGN.md` revision 3 (sha256 `0454c782…`), DD-04/15/17/20/09 revised, DD-23..DD-26 added; focused preflight clean. Cycle 2 (heavy middle cycle): both lenses against revision 3.
+- 2026-12-05: cycle 2 (both lenses vs revision 3): red-team needs-changes (4 blocking, 7 tightening), ultimate Good with targeted amendments (2 High, 4 Medium). Grouped by proposition in `07_CYCLES/REGISTER.md`; assessment recorded (time and revision rules recurred → method changed to exhaustive tables C3a and C4a). One consolidated fold → `DESIGN.md` revision 4; DD-05, DD-15, DD-23, DD-25, DD-26 revised, DD-27 added. Next: the closing confirmation (`plan-review-ultimate`).
