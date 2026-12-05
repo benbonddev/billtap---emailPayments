@@ -8,7 +8,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p scripts/tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.test.json",
     "test": "jest",
     "check": "node scripts/check.mjs"
   },
@@ -16,6 +16,7 @@
     "@babel/core": "7.29.17",
     "@babel/preset-env": "7.29.17",
     "@babel/preset-typescript": "7.29.17",
+    "@types/better-sqlite3": "7.6.13",
     "@types/jest": "29.5.14",
     "@types/node": "22.20.7",
     "babel-jest": "29.7.0",

@@ -10,8 +10,8 @@ same-model, as `roles/claude.yaml` records).
 
 - `package.json` — the module package: no `dependencies`; dev dependencies pinned exactly (TS 5.8.3, Jest 29.7.0, babel-jest, Babel 7 presets, better-sqlite3 11.10.0, Jest and Node types); the three validation commands.
 - `package-lock.json` — the resolved dev toolchain.
-- `tsconfig.json` — strict-plus compiler settings of DD-02 over `src/`, Jest globals only.
-- `scripts/tsconfig.json` — type-checks the guard script's tests with Node types, kept away from `src/`.
+- `tsconfig.json` — strict-plus compiler settings of DD-02 over production `src/` (test kit and tests excluded; no ambient types).
+- `tsconfig.test.json` — the same settings over the test kit, every test and the guard's tests, with Jest and Node types.
 - `babel.config.js` — TypeScript transform for Jest (Node target).
 - `jest.config.js` — test files are `*.test.ts` under `src/` and `scripts/`.
 - `scripts/check.mjs` — the guard behind `npm run check`: rules R1 to R7 (imports, runtime dependencies, no-AI, ambient time and randomness, test-kit fence, public API, store composition root), parsed with the TypeScript compiler.
@@ -29,7 +29,8 @@ same-model, as `roles/claude.yaml` records).
 ## Ship criterion
 
 `npm ci && npm run typecheck && npm test && npm run check` exits 0 on the commit this report is committed
-with: 177 tests at the first review's candidate (`1767dfe`), 183 after the cycle-1 fixes, 187 after cycle 2. The coordinator
+with: 177 tests at the first review's candidate (`1767dfe`), 183 after the cycle-1 fixes, 187 after cycle 2,
+189 after cycle 3. The coordinator
 re-runs it on a clean checkout before each review.
 
 ## Design choices settled in this slice (the handoff left them open; none changes a goal)
@@ -59,19 +60,33 @@ re-runs it on a clean checkout before each review.
    `optionalDependencies`, `peerDependencies` or bundled) is allowed only through `RULED_DEPENDENCIES` naming
    its ruling; R4 also refuses `Date()`, `crypto.randomUUID`, `performance.now` and `format()` /
    `formatToParts()` without a date, aliases of those globals and named randomness imports from `crypto` or
-   `perf_hooks`; R6 and R7 resolve bindings with the TypeScript type checker over `src/` (aliases, barrels,
-   namespaces, `.js` specifiers); dot-named and build folders are skipped at the repository root only.
+   `perf_hooks` (from `crypto`, only its deterministic functions may be imported); R5 also refuses a
+   production import of a test file; R6 resolves bindings with the TypeScript type checker over `src/`
+   (aliases, barrels, namespaces, `.js` specifiers); R7 judges each `new` by the type it constructs
+   (variables, conditionals, lookups and subclasses included); dot-named and build folders are skipped at the
+   repository root only.
 9. **Zone names (review cycles 1 and 2):** `isValidZone` accepts a zone the runtime knows whose every
    segment starts with a capital letter, as IANA names do, and refuses a name the runtime resolves to one
    differing only in case; offsets and lower-case variants are refused on every runtime; links are accepted
    as written.
-10. **`npm run typecheck`** runs `tsc --noEmit -p tsconfig.json` (DD-03) and then the scripts project, so the
-   guard's tests are type-checked without giving `src/` Node's types.
+10. **`npm run typecheck`** runs `tsc --noEmit -p tsconfig.json` (DD-03: production `src/`, no Node or Jest
+   types, so production code cannot reach a Node API even by type) and then `tsc --noEmit -p
+   tsconfig.test.json` (the test kit and all tests, with Jest and Node types, so `src/testing/` can use the
+   built-ins and dev dependencies the Conventions give it).
+
+## Residual risks accepted
+
+- **Zone spelling:** `isValidZone` refuses offsets and lower-case variants but accepts an upper-case variant
+  of a link the runtime resolves to another zone (`US/EASTERN`). The module stores the device's own zone in
+  the runtime's spelling (P-6, H-10) and never compares two spellings; a slice that needs to compare zones
+  canonicalizes through the runtime then.
+- **R6 and wrappers:** a function wrapping `ingestEvidence`, exported through `src/index.ts`, is not
+  detectable without call analysis; S6's code review is the backstop.
 
 ## Deviations from the design
 
-None that changes a contract. The three extra dev dependencies (`@babel/core`, `@types/jest`,
-`@types/node`) are what DD-02's toolchain needs to run; `@babel/preset-env` and `@babel/preset-typescript`
+None that changes a contract. The four extra dev dependencies (`@babel/core`, `@types/jest`,
+`@types/node`, `@types/better-sqlite3`) are what DD-02's toolchain needs to run; `@babel/preset-env` and `@babel/preset-typescript`
 are pinned to Babel 7, which babel-jest 29 requires.
 
 ## Not performed

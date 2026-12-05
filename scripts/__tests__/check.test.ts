@@ -161,6 +161,7 @@ describe('[logic] check.mjs R4: ambient time and randomness', () => {
     fails({ 'src/testing/k.ts': "import { randomBytes as rb } from 'crypto';\nexport const b = rb(4);\n" }, 'R4 ambient');
     fails({ 'src/testing/k.ts': "import * as c from 'node:crypto';\nexport const h = c.createHash;\n" }, 'R4 ambient');
     fails({ 'src/testing/k.ts': "import { performance } from 'node:perf_hooks';\nexport const t = performance;\n" }, 'R4 ambient');
+    fails({ 'src/testing/k.ts': "import { generateKeyPairSync } from 'node:crypto';\nexport const g = generateKeyPairSync;\n" }, 'R4 ambient');
     passes({ 'src/testing/k.ts': "import { createHash } from 'node:crypto';\nexport const h = createHash;\n" });
     passes({ 'src/engine/x.ts': 'export const isDate = (x: unknown): boolean => x instanceof Date;\n' });
   });
@@ -230,11 +231,24 @@ describe('[logic] check.mjs R5 to R7: test kit fence, public API, store construc
       'src/store/index.ts': "export { MemoryEmailStore as Mem } from './memory';\n",
       'src/app/x.ts': "import { Mem } from '../store';\nexport const s = new Mem();\n",
     }, 'R7 store-root'));
+  it('[logic] R7 judges what a new expression constructs: variables, conditionals, lookups, subclasses', () => {
+    const store = { 'src/store/memory.ts': 'export class MemoryEmailStore { readonly kind = 1; }\nexport class SqliteEmailStore { readonly kind = 2; }\n' };
+    const head = "import { MemoryEmailStore, SqliteEmailStore } from '../store/memory';\n";
+    fails({ ...store, 'src/app/x.ts': `${head}const S = MemoryEmailStore;\nexport const s = new S();\nexport const t = SqliteEmailStore;\n` }, 'R7 store-root');
+    fails({ ...store, 'src/app/x.ts': `${head}class Mine extends MemoryEmailStore {}\nexport const s = new Mine();\nexport const t = SqliteEmailStore;\n` }, 'R7 store-root');
+    fails({ ...store, 'src/testing/testbed.ts': `${head}export const open = (kind: string) => { const Store = kind === 'memory' ? MemoryEmailStore : SqliteEmailStore; return new Store(); };\n` }, 'R7 store-root');
+    fails({ ...store, 'src/testing/testbed.ts': `${head}export const open = (k: 'memory' | 'sqlite') => new ({ memory: MemoryEmailStore, sqlite: SqliteEmailStore }[k])();\n` }, 'R7 store-root');
+    passes({ ...store, 'src/app/openStore.ts': `${head}export const open = (k: 'memory' | 'sqlite') => new ({ memory: MemoryEmailStore, sqlite: SqliteEmailStore }[k])();\n` });
+  });
   it('[logic] R7 catches an aliased store class', () =>
     fails({
       'src/store/memory.ts': 'export class MemoryEmailStore { }\n',
       'src/app/other.ts': "import { MemoryEmailStore as M } from '../store/memory';\nexport const s = new M();\n",
     }, 'R7 store-root'));
+  it('[logic] R5: a production file may not import a test file, which may import the kit', () => {
+    fails({ ...kit, 'src/app/__tests__/fixtures.ts': "export { fake } from '../../testing/fake';\n", 'src/app/x.ts': "import { fake } from './__tests__/fixtures';\nexport const x = fake;\n" }, 'R5 test-kit');
+    fails({ 'src/app/a.test.ts': 'export const t = 1;\n', 'src/app/x.ts': "import { t } from './a.test';\nexport const x = t;\n" }, 'R5 test-kit');
+  });
   it('[logic] a non-test file outside src importing the test kit fails', () =>
     fails({ ...kit, 'scripts/tool.ts': "import { fake } from '../src/testing/fake';\nexport const t = fake;\n" }, 'R5 test-kit'));
 });

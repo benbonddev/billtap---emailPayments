@@ -17,14 +17,16 @@
 //                 `crypto.getRandomValues`, `crypto.randomUUID`, `performance.now`, a
 //                 `format()` / `formatToParts()` call without a date, an alias of `Date`,
 //                 `Math`, `crypto` or `performance`, or platform randomness or clocks imported
-//                 from `crypto` or `perf_hooks`, in `src/` outside the Clock implementation.
-//  R5 test-kit    A runtime import of `src/testing/` from a non-test file outside it (test
-//                 files are `**/__tests__/**` and `*.test.ts`). `import type` is not runtime.
+//                 from `crypto` (anything but its deterministic functions) or `perf_hooks`, in
+//                 `src/` outside the Clock implementation.
+//  R5 test-kit    A runtime import of `src/testing/`, or of a test file, from a non-test file
+//                 outside `src/testing/` (test files are `**/__tests__/**` and `*.test.ts`).
+//                 `import type` is not runtime.
 //  R6 public-api  An export of `ingestEvidence` or of any `src/testing/` symbol from
 //                 `src/index.ts`, resolved with the type checker through aliases, barrels,
 //                 namespaces and `.js` specifiers.
-//  R7 store-root  `new MemoryEmailStore` or `new SqliteEmailStore`, resolved with the type
-//                 checker through aliases and barrels, outside `src/app/openStore.ts` and the
+//  R7 store-root  Constructing a `MemoryEmailStore` or `SqliteEmailStore` (judged by the type the
+//                 `new` constructs, subclasses included) outside `src/app/openStore.ts` and the
 //                 store suite.
 //
 // Source is parsed with the TypeScript compiler (a dev dependency; this script is outside
@@ -168,6 +170,8 @@ function tailName(expr) {
 const AMBIENT_GLOBALS = new Set(['Date', 'Math', 'crypto', 'performance']);
 const CRYPTO_MODULES = new Set(['crypto', 'node:crypto']);
 const PERF_MODULES = new Set(['perf_hooks', 'node:perf_hooks']);
+/** What `src/` may import from `crypto` by name: deterministic functions only. */
+const CRYPTO_ALLOWED = new Set(['createHash', 'createHmac', 'timingSafeEqual', 'hash', 'getHashes', 'constants']);
 
 /** Strips parentheses and type assertions around an expression. */
 function bare(expr) {
@@ -220,7 +224,7 @@ function ambientUses(sf) {
           ? bindings.elements.filter((el) => !el.isTypeOnly).map((el) => (el.propertyName ?? el.name).text)
           : [];
         const banned = CRYPTO_MODULES.has(spec)
-          ? names.filter((n) => /^(random|getRandomValues$|webcrypto$)/.test(n))
+          ? names.filter((n) => !CRYPTO_ALLOWED.has(n))
           : names.filter((n) => n === 'performance');
         const whole = clause !== undefined && (clause.name !== undefined || (bindings !== undefined && ts.isNamespaceImport(bindings)));
         if (banned.length > 0 || (whole && PERF_MODULES.has(spec))) {
@@ -372,15 +376,29 @@ function publicApiViolations(root, rel, ctx) {
   return out;
 }
 
-/** R7 with the checker: a `new` whose class resolves to one of the store classes. */
+/** True when a type is, or derives from, one of the store classes (unions: any member). */
+function isStoreType(checker, type, seen = new Set()) {
+  if (seen.has(type)) return false;
+  seen.add(type);
+  if (type.isUnionOrIntersection()) return type.types.some((t) => isStoreType(checker, t, seen));
+  const symbol = type.getSymbol();
+  if (symbol !== undefined && STORE_CLASSES.has(symbol.name) && (symbol.flags & ts.SymbolFlags.Class) !== 0) return true;
+  if (type.isClassOrInterface()) return checker.getBaseTypes(type).some((t) => isStoreType(checker, t, seen));
+  return false;
+}
+
+/**
+ * R7 with the checker: a `new` is judged by what it constructs, so a class held in a variable, a
+ * conditional, a lookup object or a subclass is caught as well as the class name itself.
+ */
 function storeConstructionsResolved(sf, checker) {
   const found = [];
   function visit(node) {
     if (ts.isNewExpression(node)) {
       const sym = checker.getSymbolAtLocation(node.expression);
-      const name = sym !== undefined ? resolveAlias(checker, sym).name : tailName(node.expression);
-      if (name !== undefined && STORE_CLASSES.has(name)) {
-        found.push({ line: sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1, what: `new ${name}` });
+      const named = sym !== undefined ? resolveAlias(checker, sym).name : tailName(node.expression);
+      if ((named !== undefined && STORE_CLASSES.has(named)) || isStoreType(checker, checker.getTypeAtLocation(node))) {
+        found.push({ line: sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1, what: `new ${node.expression.getText(sf)} (an email store)` });
       }
     }
     ts.forEachChild(node, visit);
@@ -460,6 +478,10 @@ export function check(root) {
       if (relative && !ref.typeOnly && !isTest && !inTesting(rel)) {
         const target = resolveRelative(rel, ref.specifier);
         if (inTesting(target)) add(rel, ref.line, 'R5 test-kit', `runtime import of the test kit "${ref.specifier}" from a non-test file`);
+        // A test file may import the kit, so production code importing a test file would reach it.
+        else if (TEST_FILE.test(target) || TEST_FILE.test(`${target}.ts`)) {
+          add(rel, ref.line, 'R5 test-kit', `runtime import of a test file "${ref.specifier}" from a non-test file`);
+        }
       }
     }
 

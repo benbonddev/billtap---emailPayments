@@ -210,3 +210,160 @@ TypeScript checker, which follows aliases, barrels, `export *`, namespaces, loca
 | P3 `isValidZone` accepts lower-case link variants | confirmed | Fixed with one runtime-independent rule: every segment must start with a capital letter (as every IANA zone and link name does), and a name the runtime resolves to one differing only in case is refused. Tests for every variant named. Links are accepted as written; comparing a link with its target is left to the caller (recorded in S1-REPORT item 9). |
 | P3 R4 misses ambient sources through bindings | confirmed | Fixed: aliases and destructuring of `Date`, `Math`, `crypto`, `performance`; `globalThis.Date()`; `format(undefined)`; named randomness imports from `crypto`/`node:crypto` (`random*`, `getRandomValues`, `webcrypto`), whole-module imports of them, and `performance` from `perf_hooks`. `createHash` stays importable in `src/testing/`; `x instanceof Date` passes. Tests for each. |
 | Residual: R7 gives test files no exemption | design choice | Kept (S1-REPORT item 8); S2 records any change to the allow-list. |
+
+## Cycle 3: candidate `670d303`
+
+Verdict: P0 0, P1 0, P2 2, P3 2. Overall residual risk LOW to MEDIUM. Returned verbatim below; dispositions
+after it.
+
+````text
+# Risk Review: FEAT-001-S1 cycle 3 (package, toolchain and core, candidate `670d303`)
+
+**Change Intent**: This is slice S1 of `items/FEAT-001/design/08_HANDOFF.md`. It delivers the package and toolchain, the guard `scripts/check.mjs` (rules R1 to R7) and `src/core/`: types, civil dates, instants, the `EmailDerived` box, SHA-256, HMAC and `stableStringify`, the banking calendar, the Intl zone calendar and the system clock. This candidate also contains the cycle-2 fixes: R6 and R7 now resolve names with the TypeScript checker, the skip list applies at the repository root only, R4 catches aliases of the time and randomness globals, and `isValidZone` checks capitalisation.
+
+**Files Reviewed**: all 15 dispatched files, read in full, plus the five test files. For the specification I read the handoff sections Conventions, C1, C6, C9, S1 and S7, plus `S1-REPORT.md` and `S1-REVIEW.md`. There is no `context/REVIEW.md` or `.claude/REVIEW.md`.
+
+**Findings**: P0 0 · P1 0 · P2 2 · P3 2
+
+**Ship criterion (built)**: on this checkout, Node 22.23.5:
+- `npm run typecheck` exits 0.
+- `npx jest` exits 0: 187 tests in 5 suites pass.
+- `npm run check` exits 0 and reports `ok (17 source files)`.
+
+`package.json`, `package-lock.json` and `tsconfig.json` have not changed since `1767dfe`, and cycle 2 ran a clean `npm ci` on them. I did not run `npm ci` again.
+
+**Independent spot checks**: I compiled `src/core` to CommonJS in the scratchpad and checked outputs against expected values I worked out by hand from the Federal Reserve rule, not from the code:
+- **Sunday holidays** close the Monday after: 2022-06-20 and 2027-07-05 are not banking days.
+- **Saturday holidays** leave the Friday before open: 2026-07-03, 2027-12-24, 2027-12-31, 2028-11-10 and 2032-12-31 are banking days.
+- **Business-day arithmetic**:
+  - `endOfNthBankingDayAfter('2026-11-25', 3)` is `2026-12-01`.
+  - `addBankingDays('2026-12-31', 1)` is `2027-01-04`.
+- **New York spring-forward gap**: 02:30 on 2026-03-08 gives `07:30Z`.
+- **New York fall-back overlap**: 01:30 on 2026-11-01 gives `05:30Z`, the earlier of the two instants.
+- **Lord Howe** (30-minute DST): 02:30 on 2026-10-04 gives `15:30Z` on the day before.
+- **`stableStringify`**: writes `-0` as `0`, omits `undefined` properties and sorts keys by UTF-16 code units.
+
+All of these match. I wrote and ran every guard fixture below myself; the scratchpad copies are at `/tmp/claude-0/-home-claude/6323970c-3468-5bb3-b4bd-a660c9cbf42b/scratchpad/fx/`.
+
+---
+
+### [P2] `src/testing/` cannot type-check the Node built-ins or dev dependencies that the Conventions and R1 allow it; S7's `betterSqliteDriver.ts` will fail `npm run typecheck`
+
+**Impact**:
+- **Specified:** the Conventions say Node built-ins and dev dependencies are allowed in `src/testing/`, and `better-sqlite3` 11.10.0 is the dev dependency. S7 plans `src/testing/betterSqliteDriver.ts` on `better-sqlite3`.
+- **Built:** the S1 toolchain refuses both at type-check time, while `npm run check` passes the same file. S7 will hit a typecheck failure. S7's file list does not include `package.json` or `tsconfig.json`, so fixing it there means a deviation. Any test-kit use of `node:crypto` or another built-in in S2, S5, S6 or S8 fails the same way.
+
+**Evidence**:
+- `tsconfig.json:17` sets `"types": ["jest"]` and includes all of `src`. `S1-REPORT.md` item 10 confirms this is deliberate ("without giving `src/` Node's types").
+- `package.json:14-24` has no `@types/better-sqlite3`, and `better-sqlite3` ships no declarations.
+- **Reproduced (built):**
+  - `src/testing/zzprobe.ts` with `import { createHash } from 'node:crypto'` fails `tsc -p tsconfig.json` with TS2307 (cannot find module).
+  - The same file with `import Database from 'better-sqlite3'` fails with TS7016 (no declaration file). For that file, `node scripts/check.mjs` reports `check: ok`.
+- I removed both probe files; `git status` is clean.
+
+**Fix direction**: Give `src/testing/` and the tests their own type-check project with Node types, so production `src/` stays free of them. Add `@types/better-sqlite3`, pinned, as a dev dependency.
+
+**Confidence**: high that the conflict exists (reproduced). Medium on timing: it bites when S7, or an earlier test-kit file, first imports a built-in or `better-sqlite3`.
+
+---
+
+### [P2] R7 still misses construction through a class held in a variable, a conditional, a lookup object or a subclass
+
+**Impact**:
+- **Specified:** C14-2 says the store is opened one way only, and C9 says the testbed's store goes through `openEmailStore`, the store's composition root, with its finalizer.
+- **Built:** the natural way to write S7's `createTestbed({ store: 'sqlite' })` gets past the guard. If `src/testing/testbed.ts` picks the class with `const Store = kind === 'memory' ? MemoryEmailStore : SqliteEmailStore; new Store()`, the store is built outside `openEmailStore`. That bypasses card stamping and the `planRevision` finalizer, so scenario tests would run against a store wired differently from production while the guard reports ok.
+- This is the third cycle with an R7 alias gap. The cycle-2 disposition and `S1-REPORT.md` item 8 say R7 "resolve[s] the class of every `new`", which is broader than what is built.
+
+**Evidence**:
+- `scripts/check.mjs:376-390` takes `checker.getSymbolAtLocation(node.expression)` and follows import aliases only. A local `const`, a conditional, an element access or a subclass resolves either to a different name or to nothing.
+- Each of these fixtures reports `check: ok`:
+  - `const S = MemoryEmailStore; new S()` in `src/app/x.ts`.
+  - `class Mine extends MemoryEmailStore {}; new Mine()`.
+  - `new (kind === 'memory' ? MemoryEmailStore : SqliteEmailStore)()` in `src/testing/testbed.ts`, written as a `const Store = …` first.
+  - `new ({ memory: MemoryEmailStore, sqlite: SqliteEmailStore }[k])()`.
+- The tests at `scripts/__tests__/check.test.ts:189-237` cover only the literal class name, a barrel rename and an import alias.
+
+**Fix direction**: Decide by what the `new` expression constructs, not by the name of the callee. Use `checker.getTypeAtLocation(newExpr)`, or the resolved signature's return type, and walk its symbol and base types for the two store classes.
+
+**Confidence**: high (reproduced).
+
+---
+
+### [P3] `isValidZone` still accepts case variants whose link the runtime renames (`US/EASTERN`, `Canada/EASTERN`)
+
+**Impact**:
+- **Specified:** `S1-REPORT.md` item 9 says one zone is not stored under two spellings, and that the rule does not depend on the runtime.
+- **Built:**
+  - On Node 22.23.5, `US/Eastern` and `US/EASTERN` are both accepted.
+  - The result depends on the runtime. `Asia/CALCUTTA` is refused because ICU returns `Asia/Calcutta`, a name that differs only in case. `US/EASTERN` is accepted because ICU returns `America/New_York`.
+  - A runtime that returns links unchanged would refuse `US/EASTERN`.
+- This is the third cycle on the same defect class.
+
+**Evidence**:
+- `src/core/zoneCalendar.ts:16` checks only that each segment starts with a capital letter.
+- `src/core/zoneCalendar.ts:89` refuses only when the resolved name differs from the input in case alone.
+- On Node 22.23.5 the same expressions accept `US/EASTERN` (resolves to `America/New_York`) and `Canada/EASTERN` (resolves to `America/Toronto`). They refuse `AMERICA/NEW_YORK`, `Asia/CALCUTTA` and `Europe/KIEV`.
+
+**Fix direction**: Stop judging spelling by heuristic. Either store and compare `resolvedOptions().timeZone`, or accept a name only when it exactly matches a known IANA spelling. A third rule tweak would not settle it.
+
+**Confidence**: high on the behaviour. Low on impact, which depends on how S2 and later slices store and compare zones.
+
+---
+
+### [P3] R5 does not catch a production file reaching the test kit through a file under `__tests__/`
+
+**Impact**:
+- **Specified:** DD-16 fences the test kit from release.
+- **Built:** a non-test file can import a helper under `__tests__/`, and the helper can import `src/testing/`. The test kit is then in the release graph, and Metro would bundle it, with `check: ok`. Production importing a file under `__tests__/` is not refused either.
+
+**Evidence**:
+- `scripts/check.mjs:460-463` checks only whether a file's own relative specifier points into `src/testing/`. Files matching `TEST_FILE` (`:72`) may import the kit, but nothing stops a production file from importing them.
+- Two fixtures pass:
+  - `src/app/__tests__/fixtures.ts` imports `../../testing/fake`, and `src/app/x.ts` imports `./__tests__/fixtures`.
+  - The same layout with a re-export (`export { fake } from '../../testing/fake'`).
+
+**Fix direction**: Also refuse a runtime import of a test file from a non-test file. Or resolve R5 transitively with the program R6 and R7 already build.
+
+**Confidence**: high on the behaviour. Low on likelihood.
+
+---
+
+## Test Gaps
+- **No test that `src/testing/` type-checks a Node built-in or `better-sqlite3` import** (first P2 above). The guard tests check what `check.mjs` allows, not what `tsc` accepts.
+- **`scripts/__tests__/check.test.ts`, R7:** no case for a variable-held, conditional, lookup-object or subclassed store class.
+- **`scripts/__tests__/check.test.ts`, R5:** no case for a production import of a file under `__tests__/`.
+- **`src/core/__tests__/zoneCalendar.test.ts`:** no case for an upper-case variant of a link (`US/EASTERN`).
+
+## Residual Risk
+
+**Overall**: LOW to MEDIUM. The core arithmetic, digests and calendars are right on every point I checked, and nothing found affects money or dates at run time. Both P2s land in later slices. The toolchain gap blocks S7 at type-check. The R7 gap lets the testbed bypass `openEmailStore` without the guard noticing.
+
+Open assumptions and limits:
+- **R6 cannot catch a wrapper.** `export const go = (…) => ingestEvidence(…)` or `ingestEvidence.bind(null)` in an intermediate module, reached through `export * from './app'`, passes. I reproduced this. The guard cannot tell such a wrapper from a legitimate internal caller without analysing calls, so I treat it as a limit of the guard. Code review in S6 is the backstop.
+- **R4 import gaps, latent for now.** R4 bans only `random*`, `getRandomValues` and `webcrypto` from `crypto`. `generateKeySync` and other key- or prime-generation calls pass (reproduced). Today that cannot reach a type-checked file because of the first P2; it can once that is fixed.
+- **Hermes is unverified.** Its behaviour for `formatToParts` with `hourCycle` and for `resolvedOptions().timeZone` is host obligation H-10.
+
+**Status of these claims:**
+- **Specified:** the handoff's Conventions, C1, C6, C9, S1 and S7.
+- **Built:** everything above, read at `670d303`.
+- **Available:** nothing has a consumer yet; there is no `src/index.ts`.
+
+## Dismissed
+- **Banking calendar past year 9999 and very large `n`:** `addBankingDays` throws a `RangeError` past 9999-12-31 and loops for a huge `n`. Both are programming-error inputs, and the year limit matches the documented range.
+- **`stableStringify` ignores extra properties on an array (`a.extra`):** `JSON.stringify` does the same, and no data from `JSON.parse` carries them.
+- **R6 through a default export in a barrel:** caught. `export { default as go } from './app'` is refused (reproduced).
+- **R4 for `randomInt as ri` from `node:crypto`:** caught (reproduced).
+- **Inconsistent comparator in the violation sort (`check.mjs:480`):** it affects only output order for equal entries, not the result.
+- **`systemClock` calls `performance.now()` through a captured reference:** the call keeps `performance` as `this`, so it works.
+````
+
+### Dispositions (implementer)
+
+| Finding | Verdict | Action |
+| --- | --- | --- |
+| P2 `src/testing/` cannot type-check Node built-ins or `better-sqlite3` | confirmed | Fixed in the toolchain: `tsconfig.json` now type-checks production `src/` only (test kit and tests excluded, no ambient types at all), and `tsconfig.test.json` type-checks the test kit, every test and the guard's tests with Jest and Node types; `npm run typecheck` runs both. `@types/better-sqlite3` 7.6.13 added, pinned. Probed: a `src/testing/` file importing `node:crypto` and `better-sqlite3` type-checks; a production file importing `node:crypto` fails TS2307. `scripts/tsconfig.json` is removed (folded into `tsconfig.test.json`). |
+| P2 R7 misses classes held in variables, conditionals, lookups, subclasses | confirmed | Fixed by the reviewer's direction: R7 now judges each `new` by the type it constructs (union members and base classes walked), besides the resolved callee name. Tests for all four fixtures, and the composition root still passes. |
+| P3 `isValidZone` accepts upper-case link variants | confirmed; residual accepted | Not patched a third time. `isValidZone` answers whether the runtime knows a zone and refuses offsets and lower-case variants; it is not a spelling canonicalizer. The zone the module stores is the device's own zone, which BillTap reads from `Intl.DateTimeFormat().resolvedOptions().timeZone` (P-6; H-10), so it arrives in the runtime's own spelling. Comparing two spellings of one zone is not done anywhere in the module; if S2 or a later slice needs it, it canonicalizes through the runtime at that point. Recorded as residual risk in `S1-REPORT.md`. |
+| P3 R5: production reaching the kit through a test file | confirmed | Fixed: a runtime import of a test file (`**/__tests__/**`, `*.test.ts`) from a non-test file outside `src/testing/` fails R5, which closes the route because production files cannot import the kit directly either. Tests for both fixtures. |
+| Residual: R4 `crypto` import gaps (`generateKeyPairSync`) | confirmed | Fixed: R4 now allows only deterministic `crypto` functions by name (`createHash`, `createHmac`, `timingSafeEqual`, `hash`, `getHashes`, `constants`); anything else imported from `crypto` fails. Test added. |
+| Residual: R6 cannot see a wrapper function around `ingestEvidence` | accepted limit | A wrapper is indistinguishable from a legitimate internal caller without call analysis; S6's code review is the backstop, as the reviewer says. Recorded in `S1-REPORT.md`. |
