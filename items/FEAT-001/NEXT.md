@@ -2,10 +2,8 @@
 
 ## Where work stopped
 
-Stage design, move 4b. Cycles 1 to 6 folded; `DESIGN.md` revision 8 (sha256 `1fa73fcc…`). Counters:
-lineage L1, 6 substantive cycles of 10; total 8 of 15. The architecture has been confirmed in four
-consecutive cycles; findings are shrinking (13, 11, 13, 6, 3, 3). The next fold, if any, opens with an
-accretion audit (960 lines).
+Stage design, move 4b. Cycles 1 to 7 folded; `DESIGN.md` revision 9 (sha256 `07aff72f…`). Counters:
+lineage L1, 7 substantive cycles of 10; total 9 of 15. Findings per cycle: 13, 11, 13, 6, 3, 3, 2.
 
 ## Next action
 
@@ -15,9 +13,9 @@ confirmation.
 
 ## In flight
 
-- Cycle 7, closing confirmation: `plan-review-ultimate` (Opus, blind) against revision 8 (sha256
-  `1fa73fcc456e5c2a1084240fa296cbeeac90f1879b26dc60e8fc79455221a980`, commit `5a77b8d`); output
-  `design/07_CYCLES/C7-ultimate.md`.
+- Cycle 8, closing confirmation: `plan-review-ultimate` (Opus, blind) against revision 9 (sha256
+  `07aff72f2054db7de060aea17c5e26275688fdae8dd3a8904caba60142f2e501`, commit `5c50c11`); output
+  `design/07_CYCLES/C8-ultimate.md`.
 
 ## Decision cards
 
