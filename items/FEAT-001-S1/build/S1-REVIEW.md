@@ -458,3 +458,79 @@ Specified, built and available, as the workspace rules ask:
 Gate decision: cycle 4 found nothing above P3. Because the fixes changed reviewed code and a gate names the
 commit it cleared, one more cycle runs on the final code; if it finds only P3, they are recorded as residuals
 without changing the code, and the gate passes on that cycle's commit.
+
+## Cycle 5: candidate `07cb774`
+
+Verdict: P0 0, P1 0, P2 1, P3 0 (observations listed under residual risk). Returned verbatim below;
+dispositions after it.
+
+````text
+# Risk Review: FEAT-001-S1, package, toolchain and core (`item/FEAT-001-S1` at `07cb774`, review cycle 5)
+
+**Change Intent**: This slice adds the emailPayments package. It has no runtime dependencies and a pinned dev toolchain. It adds the guard `scripts/check.mjs` (rules R1 to R7) and `src/core/`: value types and ports, civil-date and instant arithmetic, the EmailDerived box, in-module SHA-256, HMAC-SHA-256 and canonical JSON, the Federal Reserve banking calendar, the Intl zone calendar and the system clock. Since cycle 4, `07cb774` changes R4 so that it strips parentheses and assertions from `new`, and so that it checks re-exports, `require`, import-equals and dynamic `import()` of `crypto` and `perf_hooks`. `civilDateOfDay` now throws outside years 0001 to 9999.
+
+**Files Reviewed**: all 15 dispatched files, read in full. I also read the five test files, handoff sections Conventions, C1, C7 (the `createEmailPayments` dependencies), C9 and S1, `S1-REPORT.md`, the scenario index, and the cycle 1 to 4 record in `build/S1-REVIEW.md` so I would not repeat settled points. There is no `context/REVIEW.md` or `.claude/REVIEW.md`.
+
+**Validation run**: on a fresh clone of `07cb774`, `npm ci && npm run typecheck && npm test && npm run check` exits 0. That covers 394 packages, 5 suites with 189 tests, and `check: ok (17 source files)`. The working checkout gives the same result.
+
+**Findings**: P0 0 · P1 0 · P2 1 · P3 0 raised. The P3-level observations are listed under Residual Risk, as the skill asks when a higher finding exists.
+
+---
+
+### [P2] The ambient-time guard can be bypassed by importing the Clock implementation: any `src/` file, including the pure engine, can call `systemClock().now()` and `npm run check` still passes
+
+**Impact**: The handoff's Conventions say there is "no ambient time or randomness in `src/` outside the `Clock` implementation; enforced by `npm run check`". C4 says `src/engine/` is pure. C7 says the clock reaches the module as an injected dependency (`createEmailPayments(deps: { …; clock: Clock; … })`). R4 exempts one file, `src/core/systemClock.ts`, and the core barrel re-exports that file's factory to every component. So an engine, records or store file can read device time with one ordinary import, and the guard reports ok. Decisions would then depend on the device clock, not on the anchored time and injected clock, so they could not be reproduced on replay. That breaks spec principle 3 ("The same email, rules and stored verdict always give the same result"), and the gate that is supposed to catch it stays green. This is the most natural mistake for S3 or S4 (engine time) to make, because `systemClock` sits in the same `../core` barrel those slices import everything else from. It needs no unusual syntax, unlike the R4 bypasses found in cycles 1 to 4.
+
+**Evidence**:
+- `src/core/index.ts:40` has `export { systemClock } from './systemClock';`.
+- `src/core/systemClock.ts:15-16` reads `Date.now()` and `performance.now()`.
+- The R4 exemption is by file only. `scripts/check.mjs:48` has `CLOCK_FILES = new Set(['src/core/systemClock.ts'])`, and `:508` has `if (inSrc && !CLOCK_FILES.has(rel))`. Nothing in R1 to R7 looks at who imports that file.
+- I reproduced it on a copy of `src/core/` plus `src/engine/due.ts` = `import { systemClock } from '../core'; export function isOverdue(dueAt: string) { return systemClock().now() > dueAt; }` and `src/records/stamp.ts` = `import { systemClock } from '../core/systemClock'; …`. `node scripts/check.mjs --root <fixture>` prints `check: ok (11 source files)` and exits 0.
+- Today nothing in `src/` imports `systemClock` except the barrel (grep). Per C7, the only legitimate consumer is BillTap, through the public entry point, which passes it in as `deps.clock`.
+
+**Fix direction**: Make R4 also refuse a runtime import of the Clock implementation (directly or through a barrel; R6's checker-based resolution already does this kind of tracing) from any `src/` file except the public entry point. Also consider dropping it from the internal core barrel so only `src/index.ts` exports it. Add a fixture showing that an engine import fails and an `src/index.ts` export passes.
+
+**Confidence**: high. The bypass is reproduced. Whether a later slice would actually write it is an inference.
+
+---
+
+## Test Gaps
+
+- `scripts/__tests__/check.test.ts` has no fixture where a non-root `src/` file imports `systemClock`, directly or through `src/core/index.ts`. This relates to the P2 above.
+- No other gaps raise risk. Scenarios S-01 to S-21 are each cited by ID in tests, and their figures come from the scenarios gate, not from the code.
+
+## Residual Risk
+
+**Overall**: LOW to MEDIUM. It is MEDIUM only until the P2 is closed, because R4 is the enforcement the Conventions name for engine determinism. Every later slice relies on it.
+
+I found no defect in core logic. I re-traced SHA-256 padding and bit length, the HMAC key handling (including subarray keys), `utf8Bytes`, `stableStringify`'s refusals, the Federal Reserve rules and Saturday/Sunday observance, the year-boundary lookup, the closure precedence and version digest, and `instantAt`'s bracket, gap and overlap logic. All are consistent with the earlier cycles' independent comparisons. I also checked `isValidZone`: it accepts all 418 zones `Intl.supportedValuesOf('timeZone')` lists on Node 22, plus legacy links such as `Asia/Calcutta`, `Europe/Kiev` and `US/Eastern`. It refuses `Factory` and unknown names.
+
+Observations at P3 level or below, not raised as findings. All are reproduced with fixtures:
+- **R5 directory import of `__tests__`.** `import { fake } from './__tests__'` from a production file passes when `src/core/__tests__/index.ts` re-exports `../../testing/fake`. `TEST_FILE` (`check.mjs:74`) needs a `/` after `__tests__`, and `:502` only tries appending `.ts`. With a trailing slash the import is caught. This route is narrow.
+- **R6 through a call wrapper.** `export const internals = Object.freeze({ ingestEvidence })` in `src/app/index.ts`, reached by `export * from './app'` in `src/index.ts`, passes. `forbiddenValue` (`:344-366`) looks into object literals but not into call arguments, and `Object.freeze(...)` is this module's usual way of returning objects. This is a narrower case of the wrapper limit already accepted in cycle 3. S6's code review is the backstop.
+- **R4 remains a deny-list of syntactic forms.** All of these pass: `new Date(...[])`, `Reflect.construct(Date, [])`, `const { performance: p } = globalThis; p.now()`, a parameter default `(D = Date) => new D()`, `[Date].map(D => new D())`, the assignment `D = Date; new D()`, and `fmt.format(undefined as unknown as number)`. Each needs deliberate code. I list them only so the record shows the rule is not complete.
+- **Not verified**: Intl behaviour on Hermes (`formatToParts` with `hourCycle`, `resolvedOptions().timeZone`), which is host obligation H-10. The `ZoneCalendar` has no tzdata version, so a zone-rule update can change `civilDate` for the same instant. That is a design-level matter for replay in later slices, not an S1 defect.
+
+Specified, built and available:
+- **Specified**: the handoff's Conventions, C1, C4 (engine purity), C7 (`clock` injected) and S1.
+- **Built**: everything above, read and exercised at `07cb774`.
+- **Available**: nothing has a consumer yet. There is no `src/index.ts`, so the core is reachable only through the internal barrel `src/core/index.ts`, which is exactly what makes the P2 reachable from every component.
+
+## Dismissed
+
+- **Cycle-4 fixes.** Verified. `new (Date)()` and `new (globalThis.Date as DateConstructor)()` fail. `require`, `import x = require()`, `import()`, `export {…} from`, `export *` and `export * as` of `crypto` or `perf_hooks` fail. `export { createHash } from 'node:crypto'` passes. `addDays` past 9999-12-31 or before 0001-01-01 throws. No caller depends on years outside that range: `bankingCalendar` calls `civilDateOfDay` only on in-range days, and on the contradiction message.
+- **R7 through `Reflect.construct(MemoryEmailStore, [])`.** It passes, but it is deliberate evasion. A static factory on the class, which S2 would decide, is a design matter for that slice.
+- **R6 through `export default ingestEvidence`.** Caught, both the import and the default export (reproduced).
+- **R5 through `.js` specifiers, directory `../testing`, and `import { type F }` from the kit.** All caught. The last one is refused conservatively, which is safe.
+- **`isValidZone` and the device zone.** Every runtime-listed zone is accepted. How the module reacts to a device zone outside IANA names (an Android custom `GMT+05:30`) is a later slice's behaviour, not S1's.
+````
+
+### Dispositions (implementer)
+
+| Finding | Verdict | Action |
+| --- | --- | --- |
+| P2 any `src/` file can import the Clock implementation and read device time | confirmed | Fixed both ways the reviewer suggested: `systemClock` is no longer re-exported from `src/core/index.ts`, and R4 refuses a runtime import of `src/core/systemClock` (any form: import, re-export, `require`, `import()`, `.js` specifier) from every non-test `src/` file except `src/index.ts`. A barrel re-exporting it is itself such an import, so no route through barrels remains. Tests: an engine import, a core barrel re-export and a dynamic `.js` import fail; `src/index.ts` exporting it, a test importing it and a type-only import pass. |
+| Observation: R5 directory import of `__tests__` | confirmed | Fixed: a specifier naming a `__tests__` directory counts as a test file. Test added. |
+| Observation: R6 through `Object.freeze({ ingestEvidence })` and other call wrappers | accepted limit | The wrapper limit accepted in cycle 3; S6's code review is the backstop. |
+| Observation: R4 is a deny-list of syntactic forms (spread `new Date(...[])`, `Reflect.construct`, parameter defaults, assignments) | accepted limit | Each needs deliberate code; recorded so the rule is not claimed complete. Code review in each slice is the backstop. |
+| Observation: no tzdata version on `ZoneCalendar` | noted for later slices | Replay stores computed deadlines and civil dates with each decision (C1 "Banking calendar"; DD-05), so a later zone-rule update does not recompute a stored date; FEAT-002 and S3/S4 keep that rule. |

@@ -18,7 +18,8 @@
 //                 `format()` / `formatToParts()` call without a date, an alias of `Date`,
 //                 `Math`, `crypto` or `performance`, or platform randomness or clocks imported
 //                 from `crypto` (anything but its deterministic functions) or `perf_hooks`, in
-//                 `src/` outside the Clock implementation.
+//                 `src/` outside the Clock implementation; and a runtime import of the Clock
+//                 implementation from any non-test `src/` file but the public entry point.
 //  R5 test-kit    A runtime import of `src/testing/`, or of a test file, from a non-test file
 //                 outside `src/testing/` (test files are `**/__tests__/**` and `*.test.ts`).
 //                 `import type` is not runtime.
@@ -46,6 +47,8 @@ const RULED_DEPENDENCIES = Object.freeze({});
 
 /** The Clock implementation: the one file allowed to read device time (R4). */
 const CLOCK_FILES = new Set(['src/core/systemClock.ts']);
+/** The only production file that may import the Clock implementation: the public entry point. */
+const CLOCK_IMPORTERS = new Set(['src/index.ts']);
 
 /** Where the email store may be constructed (R7): the composition root and the store suite. */
 const STORE_ROOT_FILES = new Set(['src/app/openStore.ts', 'src/testing/storeSuite.ts']);
@@ -499,12 +502,23 @@ export function check(root) {
         const target = resolveRelative(rel, ref.specifier);
         if (inTesting(target)) add(rel, ref.line, 'R5 test-kit', `runtime import of the test kit "${ref.specifier}" from a non-test file`);
         // A test file may import the kit, so production code importing a test file would reach it.
-        else if (TEST_FILE.test(target) || TEST_FILE.test(`${target}.ts`)) {
+        else if (TEST_FILE.test(target) || TEST_FILE.test(`${target}.ts`) || TEST_FILE.test(`${target}/`)) {
           add(rel, ref.line, 'R5 test-kit', `runtime import of a test file "${ref.specifier}" from a non-test file`);
         }
       }
     }
 
+    // The Clock implementation reaches the module only as the injected `Clock`: no `src/` file but
+    // the public entry point (and tests) may load it, so no component can read device time through it.
+    if (inSrc && !isTest && !CLOCK_FILES.has(rel) && !CLOCK_IMPORTERS.has(rel)) {
+      for (const ref of moduleReferences(sf)) {
+        if (ref.typeOnly || !isRelative(ref.specifier)) continue;
+        const target = resolveRelative(rel, ref.specifier).replace(SOURCE_EXT, '');
+        if ([...CLOCK_FILES].some((f) => f.replace(SOURCE_EXT, '') === target)) {
+          add(rel, ref.line, 'R4 ambient', `imports the Clock implementation "${ref.specifier}"; take a Clock as a dependency`);
+        }
+      }
+    }
     if (inSrc && !CLOCK_FILES.has(rel)) {
       for (const use of ambientUses(sf)) add(rel, use.line, 'R4 ambient', `${use.what} outside the Clock implementation`);
     }

@@ -30,7 +30,7 @@ same-model, as `roles/claude.yaml` records).
 
 `npm ci && npm run typecheck && npm test && npm run check` exits 0 on the commit this report is committed
 with: 177 tests at the first review's candidate (`1767dfe`), 183 after the cycle-1 fixes, 187 after cycle 2,
-189 after cycle 3. The coordinator
+189 after cycle 3, 191 after cycle 5. The coordinator
 re-runs it on a clean checkout before each review.
 
 ## Design choices settled in this slice (the handoff left them open; none changes a goal)
@@ -51,7 +51,9 @@ re-runs it on a clean checkout before each review.
 6. **`ZoneCalendar.instantAt`** resolves a skipped wall minute forward by the gap and a repeated one to the
    earlier instant (Temporal's "compatible" disambiguation); minutes outside 0..1439 throw.
 7. **The Clock implementation** is `src/core/systemClock.ts` (the module supplies it; the handoff names no
-   host obligation for `Clock`).
+   host obligation for `Clock`). It is not in the core barrel: only the public entry point (`src/index.ts`,
+   S6) may import it, and R4 enforces that, so device time reaches every component only as the injected
+   `Clock` (C7).
 8. **Guard scope:** R1 binds test files in `src/` too (they use relative imports and Jest globals); inside
    `src/testing/`, only Node built-ins and devDependencies; R3 checks every dependency section of
    `package.json`, every package in `package-lock.json` and every import specifier in the repository (not a
@@ -80,8 +82,10 @@ re-runs it on a clean checkout before each review.
   of a link the runtime resolves to another zone (`US/EASTERN`). The module stores the device's own zone in
   the runtime's spelling (P-6, H-10) and never compares two spellings; a slice that needs to compare zones
   canonicalizes through the runtime then.
-- **R6 and wrappers:** a function wrapping `ingestEvidence`, exported through `src/index.ts`, is not
-  detectable without call analysis; S6's code review is the backstop.
+- **R6 and wrappers:** a function or call wrapping `ingestEvidence` (`Object.freeze({ ingestEvidence })`),
+  exported through `src/index.ts`, is not detectable without call analysis; S6's code review is the backstop.
+- **R4 is a deny-list of syntactic forms:** deliberate evasions (`Reflect.construct(Date, [])`, spread
+  arguments, parameter defaults holding `Date`) pass; code review in each slice is the backstop.
 
 ## Deviations from the design
 

@@ -174,6 +174,16 @@ describe('[logic] check.mjs R4: ambient time and randomness', () => {
     passes({ 'src/engine/x.ts': 'export const isDate = (x: unknown): boolean => x instanceof Date;\n' });
   });
 
+  it('[logic] only the public entry point (and tests) may import the Clock implementation', () => {
+    const clock = { 'src/core/systemClock.ts': 'export const systemClock = (): number => Date.now();\n' };
+    fails({ ...clock, 'src/engine/due.ts': "import { systemClock } from '../core/systemClock';\nexport const now = systemClock;\n" }, 'R4 ambient');
+    fails({ ...clock, 'src/core/index.ts': "export { systemClock } from './systemClock';\n" }, 'R4 ambient');
+    fails({ ...clock, 'src/records/x.ts': "export const load = () => import('../core/systemClock.js');\n" }, 'R4 ambient');
+    passes({ ...clock, 'src/index.ts': "export { systemClock } from './core/systemClock';\n" });
+    passes({ ...clock, 'src/core/__tests__/c.test.ts': "import { systemClock } from '../systemClock';\nexport const c = systemClock;\n" });
+    passes({ ...clock, 'src/engine/t.ts': "import type { systemClock } from '../core/systemClock';\nexport type C = typeof systemClock;\n" });
+  });
+
   it('[logic] the Clock implementation is the one exempt file; scripts are out of scope', () => {
     passes({ 'src/core/systemClock.ts': 'export const now = (): number => Date.now();\n' });
     passes({ 'scripts/x.mjs': 'export const t = Date.now();\n' });
@@ -257,6 +267,8 @@ describe('[logic] check.mjs R5 to R7: test kit fence, public API, store construc
     fails({ ...kit, 'src/app/__tests__/fixtures.ts': "export { fake } from '../../testing/fake';\n", 'src/app/x.ts': "import { fake } from './__tests__/fixtures';\nexport const x = fake;\n" }, 'R5 test-kit');
     fails({ 'src/app/a.test.ts': 'export const t = 1;\n', 'src/app/x.ts': "import { t } from './a.test';\nexport const x = t;\n" }, 'R5 test-kit');
   });
+  it('[logic] R5: importing a __tests__ directory index from production fails', () =>
+    fails({ ...kit, 'src/core/__tests__/index.ts': "export { fake } from '../../testing/fake';\n", 'src/core/x.ts': "import { fake } from './__tests__';\nexport const x = fake;\n" }, 'R5 test-kit'));
   it('[logic] a non-test file outside src importing the test kit fails', () =>
     fails({ ...kit, 'scripts/tool.ts': "import { fake } from '../src/testing/fake';\nexport const t = fake;\n" }, 'R5 test-kit'));
 });

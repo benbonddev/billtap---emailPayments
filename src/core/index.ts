@@ -37,4 +37,5 @@ export {
   federalReserveHolidays,
 } from './bankingCalendar';
 export { intlZoneCalendar } from './zoneCalendar';
-export { systemClock } from './systemClock';
+// `systemClock` is deliberately not re-exported: only the public entry point (`src/index.ts`) may
+// import it, so device time reaches the module only as the injected `Clock` (C7; R4).
