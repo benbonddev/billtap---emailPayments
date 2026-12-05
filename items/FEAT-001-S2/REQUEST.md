@@ -1,13 +1,3 @@
----
-id: FEAT-001-S2
-type: slice
-title: "FEAT-001 slice S2: Records and the store contract, on the memory store"
-state: queued
-groups: []
-found_by: owner
-parent: FEAT-001
----
-
 ## Request
 
 Build slice **S2** of the FEAT-001 stage design: the 04 record model exists with codecs, every contract type is declared, and the EmailStore contract is executable and met by MemoryEmailStore.
