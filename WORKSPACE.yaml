@@ -9,11 +9,14 @@ source_path: "src"
 # The module's key checks. The coordinator re-runs them before any review, and verification
 # applies them to the exact candidate entering main.
 validation:
-  []
+  - npm ci
+  - npm run typecheck
+  - npm test
+  - npm run check
 
 # How work returns to the app: a patch against a named app base, replacement of a defined
 # module subtree, or a package version. Null until chosen; owed before the first final merge.
-handback: null
+handback: "subtree: the whole src/ tree copied as-is to a BillTap folder the owner chooses in Phase 2 (never src/services/email-payments/), with a manifest listing every file and its SHA-256 in a runtime section and a test-only section (src/testing/), the source commit, and the compiler and Jest settings verified under (DD-04; the manifest is built by FEAT-001-S9)"
 
 git:
   main: main

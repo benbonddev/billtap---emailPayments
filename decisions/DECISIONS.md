@@ -136,3 +136,35 @@ types is listed in one table in DESIGN.md C7. In short:
 
 Every new or changed host field remains `proposed — new` and is a Phase 2 host obligation (DESIGN.md
 "Required Downstream Updates"); nothing here changes BillTap, which stays a read-only reference.
+
+## D-006: FEAT-001-S1's build choices and its one departure from DD-03's command text
+- Decider: coordinator, under the owner's mandate
+- Authority: `AUTHORITY.md` (resolve gaps by design and record justified decisions; deviations allowed for the better, not shortcuts)
+- Advice: seven blind `review-with-risk` cycles of the slice (`items/FEAT-001-S1/build/S1-REVIEW.md`); the scenario review (`items/FEAT-001-S1/scenarios/REVIEW.md`)
+- Disposition: adopt
+- Reach: module
+- Item: FEAT-001-S1
+- Supersedes: none
+
+Slice S1 settled what the frozen design left open, and changed one detail of it; each passes the Upgrade
+Test (goals intact, strictly better, fits the code, fully built) and none weakens an acceptance condition.
+The full list, with what later slices must honor, is in `items/FEAT-001-S1/build/S1-REPORT.md` and
+`context/CONTRACTS.md`. In short:
+
+- **`npm run typecheck` runs two projects** (departure from DD-03's literal `tsc --noEmit -p tsconfig.json`):
+  `tsconfig.json` now checks production `src/` with no ambient types, and `tsconfig.test.json` checks the
+  test kit and every test with Jest and Node types. The single project could not type-check the Node
+  built-ins and `better-sqlite3` the Conventions give `src/testing/` (review cycle 3), and the split also
+  stops production code from using a Node API even by type. The command name and its claim are unchanged.
+- **Dev dependencies DD-02's toolchain needs to run:** `@babel/core`, `@types/jest`, `@types/node`,
+  `@types/better-sqlite3`, all pinned; Babel presets pinned to 7, which babel-jest 29 requires. Still no
+  runtime dependency of any kind.
+- **Instants are written in one canonical form** (`YYYY-MM-DDTHH:MM:SS.sssZ`), so module-written instants
+  compare lexically as the Conventions assume.
+- **`addBankingDays(d, n)` equals `endOfNthBankingDayAfter(d, n)`** for whole n ≥ 1 (the scenario reading
+  of S-07); the calendar `version` digests the sorted, de-duplicated closure lists; a date both added and
+  removed is refused.
+- **The Clock implementation** (`src/core/systemClock.ts`) is the module's own and is importable only by the
+  public entry point; every component takes time as the injected `Clock`.
+- **The guard's scope** (R1 to R7) as `context/CONTRACTS.md` records it, including the type-checker
+  resolution of R6 and R7 and the deterministic-only `crypto` allow-list.

@@ -19,16 +19,16 @@ Nothing.
 
 | Item | Type | Title | State | Gates passed | Next action | Branch |
 | --- | --- | --- | --- | --- | --- | --- |
-| FEAT-001 | feature | Email Payment Detection foundation stage from design v2.13 (slices: 0 of 9 complete) | parked | 1 of 2 | The parent is **parked, waiting for its slices**. Build the first slice in the queue whose dependencies | item/FEAT-001 |
-| FEAT-001-S1 | slice of FEAT-001 | FEAT-001 slice S1: Package, toolchain and core | active | 1 of 3 | Code-review cycle 7 on the branch tip. When a cycle finds nothing above P3, record any P3s as residuals | item/FEAT-001-S1 |
+| FEAT-001 | feature | Email Payment Detection foundation stage from design v2.13 (slices: 1 of 9 complete) | parked | 1 of 2 | The parent is **parked, waiting for its slices**. Build the first slice in the queue whose dependencies | item/FEAT-001 |
+| FEAT-001-S1 | slice of FEAT-001 | FEAT-001 slice S1: Package, toolchain and core | complete | 3 of 3 | None for this item. The module's next item is FEAT-001-S2 (its dependency, S1, is complete). | item/FEAT-001-S1 |
 
 ## Queue
 
 | # | Item | Type | Severity | Title | State | Investigation | Waits on | Reason |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | FEAT-001 | feature | — | Email Payment Detection foundation stage from design v2.13 (slices: 0 of 9 complete) | parked | — | — | The supplied design: the foundation stage (D-001). |
-| 2 | FEAT-001-S1 | slice of FEAT-001 | — | FEAT-001 slice S1: Package, toolchain and core | active | — | — | FEAT-001 slice S1: package, toolchain and core. |
-| 3 | FEAT-001-S2 | slice of FEAT-001 | — | FEAT-001 slice S2: Records and the store contract, on the memory store | queued | — | FEAT-001-S1 | FEAT-001 slice S2: records and the store contract. |
+| 1 | FEAT-001 | feature | — | Email Payment Detection foundation stage from design v2.13 (slices: 1 of 9 complete) | parked | — | — | The supplied design: the foundation stage (D-001). |
+| 2 | FEAT-001-S1 | slice of FEAT-001 | — | FEAT-001 slice S1: Package, toolchain and core | complete | — | — | FEAT-001 slice S1: package, toolchain and core. |
+| 3 | FEAT-001-S2 | slice of FEAT-001 | — | FEAT-001 slice S2: Records and the store contract, on the memory store | queued | — | — | FEAT-001 slice S2: records and the store contract. |
 | 4 | FEAT-001-S3 | slice of FEAT-001 | — | FEAT-001 slice S3: Engine I: ownership, outcomes and money | queued | — | FEAT-001-S2 | FEAT-001 slice S3: engine I. |
 | 5 | FEAT-001-S4 | slice of FEAT-001 | — | FEAT-001 slice S4: Engine II: time | queued | — | FEAT-001-S3 | FEAT-001 slice S4: engine II, time. |
 | 6 | FEAT-001-S5 | slice of FEAT-001 | — | FEAT-001 slice S5: Host port, fake host and the host contract suite | queued | — | FEAT-001-S2 | FEAT-001 slice S5: host port, fake host and host suite. |
