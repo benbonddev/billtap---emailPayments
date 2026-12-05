@@ -106,3 +106,18 @@ Verdict: clean. Cycle 14 may be dispatched.
 | Plan digest inputs all raise a cycle revision when they change | yes: question cards removed from the inputs |
 
 Verdict: clean. Cycle 15 may be dispatched.
+
+## Freeze preflight (revision 17, sha256 `773f5c87…`): the cycle 15 fold
+
+| Check | Result |
+| --- | --- |
+| Ingest leaves no email without decisions | yes: one guarded commit; derived IDs make a re-ingest the same write; C11 row added |
+| A downgraded outcome has an anchored path back | yes: `runDeadlines` re-decides eligible open claims; the inputs that change it are in the digest |
+| `transact` answers the displacement race with `email_changed`, never a throw | yes: rule (2) precedes (4) |
+| Shadow and Ask never share an ID | yes: `role` in the preimage |
+| Exercise 20's past-due claim lands on the paid cycle | yes, by hand: two $50 payments settle the October cycle; the Nov 1 statement's past-due claim takes October (the occurrence before the statement's), 03 rule 6 reopens it for $20 |
+| No new term without a definition or a test | yes |
+
+Freshness at freeze: the design roots are unchanged since GROUND (specs at source commit `5367f540…`; BillTap at `e7a512b0…`, a pinned read-only checkout); every BillTap cite added since cycle 10 was verified firsthand or by the cycle that raised it. Accretion: 1221 lines (+26), contract text.
+
+Verdict: clean. Freeze under the fuel gauge (cycles 13, 14 and 15 added nothing architectural; no open blocker).

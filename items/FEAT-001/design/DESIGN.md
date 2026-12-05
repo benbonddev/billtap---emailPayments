@@ -1,5 +1,5 @@
 ---
-revision: 16
+revision: 17
 item: FEAT-001
 method: design-plan-next 0.3.2
 rung: heavy
@@ -308,10 +308,11 @@ export interface EmailStore {
   operationId, by state); `StoreWriter` extends it with `put(record)` and `remove(id)`.
 - **Transaction rule** (DD-08, DD-17, DD-23): every store operation, `read` included, runs through one
   queue, so a read never observes a transaction in progress or a rolled-back write. `transact` checks
-  `identities` first (a repeated decision ID within one commit throws: a programming error, DD-47; some
-  present and some absent throws too, since a commit's decisions are always written together; all
-  present with the same digests answers `already_applied`; any present with another
-  digest answers `email_changed: ['identity']`; the decisions of one commit are always written together), then each expectation, then runs `fn`. `fn`
+  `identities` first, in this order (C15-3): (1) a decision ID repeated within the commit throws, a
+  programming error (DD-47); (2) any identity present in the store with another digest answers
+  `email_changed: ['identity']`; (3) all present with equal digests answers `already_applied`; (4) some
+  present with equal digests and some absent throws, since a commit's decisions are always written
+  together; then each expectation, then runs `fn`. `fn`
   may await only the driver, never the host or any other port (the reverse of C5's rule). Then it
   compares each written record with its stored content: an identical write is dropped; the revisions in
   C3a are raised; the finalizer runs; it commits everything at once, or nothing on any throw. `StoreWriter.newId(kind)`
@@ -464,24 +465,31 @@ export interface DecisionProposal {
   under watch and today − 35 days, through today + `cycleDays` (so the next cycle is always included).
 - **Re-decision eligibility** (DD-26): `reevaluate` and `resume` re-decide a claim only when its current
   decision is open (asked, held, noticed, reviewed) and the digest of its non-clock inputs (the input
-  digest: host fingerprints, cycle revisions, binding revision, settings and every owner-resolution input)
-  differs from the stored one; an open card the finalizer marked stale is replaced this way; a
+  digest: host fingerprints, cycle revisions, binding revision, settings, every owner-resolution input,
+  the freshness stamp's sequence and whether it is fresh, and the occurrence's `uncertain` and its bill's
+  `captureComplete`) differs from the stored one; `runDeadlines(now)` also re-decides every eligible open
+  claim, anchored, which is where outcomes downgraded for freshness or BillTap certainty return without a
+  tap (C15-2); `reevaluate` and `resume`, which carry no anchor, re-decide only to the outcomes C4a row 1
+  allows and leave the rest to the next anchored run; an open card the finalizer marked stale is replaced this way; a
   decision whose pending payment ended `refused` with no superseding card is re-decided (DD-43); never an applied, rejected, resolved or ignored decision; a same-digest result writes
   nothing.
 - **Owner resolution with interpretations** (DD-24, DD-47): `resolveOwner` runs once per `eventIndex`,
   over every interpretation's candidates, using interpretation-independent facts and each candidate's
   own interpretation. With a single final owner, that owner's claims for the event are decided, each keyed
-  `eventIndex:kind`. With no single owner (several candidates remain, whether their readings agree or
+  `eventIndex:kind`, each placed on its cycle by DD-28's rule. With no single owner (several candidates remain, whether their readings agree or
   differ in kind), the event is one decision keyed `eventIndex:owner` that asks or notices per 03 and is
   never Auto and never a hold, so one email never records on one bill while holding another's reminder.
-- **Past-due statements** (DD-28): a statement with a past-due amount above $0.00 arrives as two claims,
-  a past-due claim for the previous cycle and a statement claim carrying no past-due amount; 03's
-  Statement row reads the statement claim's own fields.
+- **Past-due statements** (DD-28): a statement with a past-due amount above $0.00 arrives as two claims
+  of one event, a past-due claim and a statement claim carrying no past-due amount; 03's Statement row
+  reads the statement claim's own fields. **Cycle placement** (C15-4): `resolveOwner` runs once per
+  `eventIndex` and yields the owner and the event's occurrence; each claim of the event takes that
+  occurrence, except the past-due claim, which takes the owner's occurrence immediately before it, so
+  03 rule 6 reopens the paid cycle (exercise 20) rather than alerting on the open one.
 ### C4a. Transition table (DD-15): every engine transition, its trigger and its time
 
 | Transition | Trigger | Time it uses | With no anchor |
 | --- | --- | --- | --- |
-| Auto, Record, attach to a manual payment, Ask, Notice, Statement, Alert, Reopen, Correct, Reconcile, Review, Ignore | a claim (evidence ingest) | anchored at ingest (FEAT-002's runs always have one) | a re-decision never newly produces an outcome that needs a fresh stamp (Auto, Pending, Autopay assumed, a template statement amount) and never withdraws one on freshness grounds |
+| Auto, Record, attach to a manual payment, Ask, Notice, Statement, Alert, Reopen, Correct, Reconcile, Review, Ignore | a claim (evidence ingest) | anchored at ingest (FEAT-002's runs always have one) | a re-decision without an anchor produces only Ask, Notice, Alert, Reopen, Correct, Reconcile, Review, Ignore, or a statement's window opening; it never newly produces an outcome that needs a fresh stamp (Auto, Pending, Autopay assumed, a template statement amount) and never withdraws one on freshness grounds; those wait for `runDeadlines` |
 | Any user answer through `act` | event | device (record timestamps) | unaffected |
 | A close by any route ends every hold and backup on its cycle | event | none | unaffected (MN-25) |
 | Pause, setting change, sender move end holds and re-decide | event | none | unaffected |
@@ -679,12 +687,19 @@ export function ingestEvidence(
 ): Promise<IngestResult>;
 // ObservationInput and ClaimInput are Observation and Claim (C2) without ids, eventKey and attemptId.
 // The seam computes each eventKey (DD-47) and answers { kind: 'ignored', reason: 'malformed_evidence' }
-// when one interpretation repeats a key.
+// when one interpretation repeats a key, and { kind: 'ignored', reason: 'duplicate' } per the text below.
 // IngestResult = { kind: 'decided'; decisionIds: string[] } | { kind: 'ignored'; reason } | { kind: 'deferred'; reason }
 ```
 
-Not exported from `src/index.ts`. Callers: FEAT-002's pipeline; `src/testing/`. It allocates the
-observation's and claims' IDs inside its first transaction (`newId`).
+Not exported from `src/index.ts`. Callers: FEAT-002's pipeline; `src/testing/`. **One commit**
+(C15-1): the observation's ID is derived from the message key (`sha256Hex(stableStringify({salt:
+identitySalt, accountId, providerMessageId, location}))`), each claim's from the observation ID, its
+`eventKey` and its interpretation index; `ingestEvidence` reads the host, decides, and writes the
+observation, its claims, their decisions and `ProcessedMessage` in one `guardedCommit`, so a failure
+leaves nothing and the pipeline's next run ingests the message again. **Repeated ingest** of a message
+already stored answers `ignored: 'duplicate'`, except when the stored verdict was temporary
+(`key_unavailable`, 02 line 128) and the new one differs: then the new claims supersede the stored ones
+and their decisions are decided again in the same kind of single commit.
 
 ### C7. The public API built in this stage (`src/index.ts`)
 
@@ -692,7 +707,8 @@ observation's and claims' IDs inside its first transaction (`newId`).
 zones: ZoneCalendar; secrets: SecretStore; switches: Switches; mail?: MailConnector; verifier?:
 SignatureVerifier; directory?: DirectorySource }): EmailPayments` (the optional dependencies are
 FEAT-002's), returning `EmailPaymentsCore`: the methods built in this stage, with 07's signatures,
-plus `resume(): Promise<ResumeReport>` (DD-26). FEAT-002 completes 07's `EmailPayments` by adding the
+plus `resume(): Promise<ResumeReport>` (DD-26), which walks every pending payment still `saving`,
+whatever its binding's status. FEAT-002 completes 07's `EmailPayments` by adding the
 mail-dependent methods; nothing is stubbed.
 Built and behaving in this stage: `resume`, `reevaluate`, `setBillSettings` (mail-independent), `markShown`, `act`, `cycleViews`,
 `billStatus`, `reminderPlans`, `attention`, `monitoringEvents`, `readLog`, `onChange`.
@@ -801,7 +817,8 @@ until the owner's Phase 2 adopts it):
 
 `Switches`: `{ autoEnabled: boolean; assumeAutopayAvailable: boolean; processorBindings: boolean;
 usualRangeAvailable: boolean }` (00 "Phasing and rollout"); with `autoEnabled: false` an Auto decision
-is stored with result `shadow` and the claim becomes an Ask.
+is stored with result `shadow` and the claim becomes an Ask; the shadow decision's ID adds `role:
+'shadow'` to the ID preimage, so it never shares its Ask's ID (C15-3).
 
 ### C8. Contracts defined here, built in FEAT-002 (`src/ports/`)
 
@@ -882,6 +899,7 @@ Shapes are frozen now; FEAT-002 may extend them only by ruling.
 | Background decision commit (Auto) | `act(record)` on the same claim | B's card is stale (decision changed) → `stale`, no second payment (SEQ-08) | A's decision for the same claim is superseded by the user's; A's `transact` sees the bill's email revision moved → `email_changed` → recompute sees the attempt → no second payment | A committed: payment, allocation, processed mark together (MN-53) | nothing pending; a re-run of A is `already_applied` (DD-12) |
 | `act(record)` from the sheet | `act(record)` from a notification, same token | second answers `already_applied` (SEQ-29) | symmetric | first committed | repeat answers `already_applied` |
 | `act(i_paid)` commit | `recordUserPayment` resume | resume finds `saving` and calls host with the same `operationId` | resume before commit cannot exist: nothing pending | pending record saved, host not called | every run and cold start resumes `saving` records (exercise 21, SEQ-37) |
+| `ingestEvidence` | a crash or throw before its commit | nothing written; the pipeline's next run ingests the message again and decides once | n/a | nothing | the next pipeline run (FEAT-002), or the testbed's second ingest |
 | Host `payByHand` | email decision commit | `guardedCommit` sees the fingerprint moved → `changed: billtap` → rerun (SEQ-36) | the hand payment lands after commit; `reevaluate` links it by the same-payment test (07 "How a decision is applied") | email commit done; host payment then arrives | `reevaluate` after `BILL_PAYMENT_STATUS_CHANGED` (host obligation H-12) |
 | Undo (`act(undo)`) | delivery of an older plan | the reference engine drops the older revision (exercise 22) | the newer plan replaces the older | Undo committed; plan revision raised | next `reminderPlans` read returns the newer revision |
 | Displacement (re-keying edit) | `act` on a card for the displaced occurrence | card is stale (`cycle_changed` raises the email revision) | the user's answer commits first; displacement then suspends its allocations | displacement committed | the cycle-picker card stays until answered |
@@ -962,7 +980,9 @@ re-grounds against the code that exists by then (altitude contract).
   (CYC-29); one email with two
   candidate interpretations decides identically in both discovery orders; one event read as received by
   bill A's binding and as scheduled by bill B's, with both candidates left, is one `eventIndex:owner`
-  decision that asks, with no payment recorded and no hold (DD-47); with the amount from the
+  decision that asks, with no payment recorded and no hold (DD-47); exercise 20's statement (two $50
+  payments, then a Nov 1 statement with $20 past due) yields a statement claim on the open cycle and a
+  past-due claim that reopens the paid cycle for $20 (DD-28); with the amount from the
   final owner's interpretation (DD-24, MN-59); `combineCycle` on 07's worked example and CYC-41's steps,
   and on a settled-short BillTap payment, a partial one, a reconciled remaining, a failed settling payment,
   and an expected amount that outranks BillTap's settle (DD-38); scenarios for CYC-01..03,
@@ -1047,7 +1067,11 @@ re-grounds against the code that exists by then (altitude contract).
   entry stays accepted (DD-34, DD-35); a bill read with `captureComplete: false` gets no money decision,
   keeps its reminders and shows the note, and on an `uncertain` occurrence an Auto-eligible receipt asks,
   a verified return reopens the cycle with its reminder on, and a user's "Yes, I paid" applies as usual
-  (DD-42); exercise 37's $10 cleared by `i_paid` as a `manual` payment with no host call (DD-46); a
+  (DD-42); an ingest that throws before its commit leaves nothing and a second ingest decides once; a
+  repeated ingest answers `duplicate`, and a `key_unavailable` Ask is replaced when the same message is
+  ingested again with a verified verdict; an Ask downgraded by a stale stamp or `uncertain` returns to
+  Auto at the next `runDeadlines` once the stamp is fresh or the occurrence certain, with no tap (C15-2);
+  exercise 37's $10 cleared by `i_paid` as a `manual` payment with no host call (DD-46); a
   statement with past-due and statement claims commits two decisions with distinct IDs (DD-47); the D+5 re-ask after `t.completeCheck` (app layer); an unanchored close (`payByHand` then `reevaluate`) and an unanchored
   `act(record)` on the autopay Ask end the hold and clear the backup at once (MN-25); a BillTap payment
   landing after an email payment on the same cycle is linked into one payment with an overlay, and a
@@ -1111,6 +1135,8 @@ re-grounds against the code that exists by then (altitude contract).
 ### S9. Context, host obligations and handback (depth 6)
 - **Intent:** what was built is recorded for its consumers, and the handback can be produced and
   checked.
+- **Shapes:** `reminderPlans`, `createEmailPayments` and the other public shapes are taken from C7 as
+  written, together with C7's table of departures from 07.
 - **Files:** `context/CONTRACTS.md`, `context/HOST-OBLIGATIONS.md`, `scripts/handback-manifest.mjs`,
   `WORKSPACE.yaml` (`validation`, `handback`), tests.
 - **Contracts touched:** DD-04, DD-18.

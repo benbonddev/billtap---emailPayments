@@ -1,0 +1,39 @@
+# aos-approval-record-v1: design stage testimony (review-cleared, NOT approved).
+# The four flat contractual-core keys are top-level; the extension blocks sit alongside them.
+
+schema: aos-approval-record-v1
+design_path: DESIGN.md
+design_digest: sha256:773f5c87d12b9e0818c52d288a41260fcc36c45b8ee6b4286e9eb9a0f0b98c07
+state: review-cleared
+
+# --- extensions ---------------------------------------------------------------
+
+item: FEAT-001
+method: design-plan-next 0.3.2
+agent_os_commit: 7956a2931a082567eda67bb1bea927310bc1b834
+design:
+  revision: 17
+  lines: 1221
+  rung: heavy
+  interaction_mode: autonomous-park
+  parked: false
+source_state:
+  specs_commit: 5367f5409d2e372d9a73e71f9b2a758678488f0c
+  host_reference: benbonddev/BillTap claud_system e7a512b0aaf8094ba3b731859a12f80146a06fd5 (read-only)
+  dirty_paths_reviewed: none
+cycles:
+  lineage: L1
+  substantive_this_lineage: 15
+  lineage_ceiling: 18   # raised from 10 by owner ruling D-004
+  substantive_total: 17
+  total_ceiling: 23     # raised from 15 by owner ruling D-004
+  substantive_cycle_debt: 0
+  last_reviewed_revision: 16
+  last_review: 07_CYCLES/C15-ultimate.md (plan-review-ultimate, Opus, blind; Good with targeted amendments; 0 High, 4 Medium)
+  freeze_basis: >-
+    Fuel gauge: cycles 13, 14 and 15 added nothing architectural and no blocker is open after the
+    cycle 15 fold. Revision 17 is that fold, checked by the freeze preflight in 06_PREFLIGHT.md, not
+    by a further review cycle; the build's slice reviews and tests carry its verification.
+gate:
+  design: passes on this record and 08_HANDOFF.md; the build is authorized under the standing
+    mandate (authorized_by AUTHORITY.md), which is not the owner's review of the design

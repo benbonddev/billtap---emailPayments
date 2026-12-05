@@ -196,3 +196,12 @@ Assessment: cycles 11 and 12 recurred on one proposition (when BillTap's settle-
 | C3 composition root | `openEmailStore({ driver?, random, secrets })` is the only way to open a store outside the store suites and always installs the module's finalizer; the installation ID comes from `SecretStore` at creation and `StoreMeta` after | C14-2 |
 | DD-29 (narrowed) | Question cards are not plan-digest inputs | C14 residual; cycle 12 acceptance |
 | `i_paid` date | `paidOn` default and the request's `timeZone` are the home zone | C14 should |
+
+## Cycle 15 amendments (revision 17)
+
+| ID | Ruling | Basis |
+| --- | --- | --- |
+| C6 one commit | Observation and claim IDs derived from the message key; observation, claims, decisions and `ProcessedMessage` in one guarded commit; repeated ingest `duplicate` unless a temporary verdict changed, which supersedes and re-decides | C15-1; 02 line 128 |
+| DD-26 (extended) | The eligibility digest includes the freshness stamp's sequence and freshness, `uncertain` and `captureComplete`; `runDeadlines` re-decides eligible open claims anchored; unanchored re-decisions are limited to C4a row 1's list | C15-2; 03 line 75 |
+| C3 identity order | Repeat in commit → throw; present with another digest → `email_changed`; all equal → `already_applied`; partial equal → throw. The shadow decision's ID carries `role: 'shadow'` | C15-3 |
+| DD-28 (cycle placement) | Per-event owner resolution yields the occurrence; the split past-due claim takes the owner's previous occurrence | C15-4; exercise 20 |
