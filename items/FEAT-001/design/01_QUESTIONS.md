@@ -1,9 +1,9 @@
 ---
 phase: questions
 rung: heavy
-drafted_by: pending
-missions: pending
-human_questions: pending
+drafted_by: dispatch
+missions: 15
+human_questions: 0
 date: 2026-12-05
 ---
 
@@ -176,3 +176,25 @@ contracts they constrain are designed.
 | Q-14 | Port, adapt or rebuild the prior implementation, per component? | design decision (main), after Q-05 | no | Recorded as a ruling with evidence |
 
 No human questions at this point. No consultant is bound for this module.
+
+## Part 3: mission adjudication (drafted_by: dispatch)
+
+A blind Sonnet drafter (payload: REQUEST.md, SCOPE.md, HOST-REFERENCE.md, the specs and a
+read-only browse of BillTap; no access to this file) returned 14 candidate missions. Adjudication:
+
+| Drafted | Became | Change |
+| --- | --- | --- |
+| M-1..M-7 | M-1..M-7 | Adopted; light edits (M-4 asks for balance with revision and as-of; M-6 adds `exactOptionalPropertyTypes`) |
+| M-8 (prior tree, public surface) | M-8 + M-9 | Split: M-8 public surface, ports, state, storage and commit boundaries; new M-9 traces the prior tree's domain records and decision logic in depth (Q-05). Removed the anchoring phrase "should be none" from the boundary-import check |
+| M-9 | M-10 | Adopted (Q-06) |
+| M-10..M-13 | M-11..M-14 | Adopted; M-14 adds a database-encryption finding (Q-08) |
+| M-14 (ratchet and paid-field readers) | dropped | Its subject (routing BillTap's paid-field readers through a combined reader) is a host Phase 2 obligation, not a fact this stage's design depends on; the design records it as a future host obligation citing the spec's figure as unverified |
+| none | M-15 | Added: the prior tree's detection, directory and connector components, since this stage designs the whole module's architecture and contracts (Q-05) |
+
+Register mapping: Q-01 → M-2, M-5; Q-02 → M-3; Q-03 → M-1; Q-04 → M-7; Q-05 → M-8, M-9, M-15;
+Q-06 → M-10; Q-07 → M-6; Q-08 → M-14; Q-09 → M-11; Q-10 → M-13; Q-11 → M-4, M-5; Q-12 → M-12.
+Q-13 and Q-14 remain the main designer's decisions after research.
+
+Sanitization: every block re-read as a researcher would; `tools/validate_missions.py` exit 0
+(15 missions, 0 fails) with forbidden tokens `receipt`, `Auto`, `foundation`, `the feature`,
+`the module`, `the design`, `detection pipeline`, `late fee`, `on-device`, `privacy`.
