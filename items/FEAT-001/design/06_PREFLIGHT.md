@@ -37,3 +37,21 @@ Scope: the seams the cycle 9 fold touched (C5 port and mapping table, C7 `i_paid
 Accretion: DESIGN.md is 1,022 lines (+34 over revision 10), crossing the ~1,000 line mark. Where the lines came from: the C5 mapping rows, the C7 `i_paid` rules, the fake-host fingerprint model and their proving tests, all contract text for the one module write into BillTap. Classification: tables and seams, `length earned`; no presentation residue or compensating guard found.
 
 Verdict: clean. The closing confirmation (cycle 10) may be dispatched.
+
+## Focused preflight before cycle 11 (revision 12, sha256 `c3dcc4a8…`)
+
+Scope: C5 (host shapes, the DD-39 procedure), `combineCycle` (DD-38), the `i_paid` intent rule, DD-40 to DD-42, the fake host and testbed, S3, S5 and S6 tests, H-01, H-02, H-04, H-05, H-12.
+
+| Check | Result |
+| --- | --- |
+| No consumer still reads a removed field (`adjustmentCents`, `pendingPayment`, `monitoringEvents(since)`) | yes: grep finds each only in the line that records its removal |
+| Every BillTap claim the fold rests on verified firsthand at `e7a512b` | yes: the five cites listed in 03's M-17 section |
+| `combineCycle` is deterministic and total over its inputs | yes: three branches (expected or statement or closed; no expected with every BillTap payment counting; no expected with a failed or flagged BillTap payment), each a closed formula |
+| No attempt can be stranded by the adapter | yes: one transaction, rolled back unless applied; lookup first |
+| No request retries forever | yes: transient set closed; any other error with nothing written is `refused: other` |
+| Every new behavior has a proving test | yes: S3 (the four `combineCycle` cases and the expected-outranks case), S5 (settlement law; one case per DD-39 step and class), S6 (`partial` intent with counted email payments; incomplete capture; app-layer D+5 re-ask) |
+| Class sweep coverage | C5 is the only contract resting on another party's behavior; the rest are the module's own ports |
+
+Accretion: 1,084 lines (+63). The growth is the C5 shapes, the DD-39 procedure and the `combineCycle` branch, all contract text (`length earned`).
+
+Verdict: clean. Cycle 11 (closing confirmation) may be dispatched.

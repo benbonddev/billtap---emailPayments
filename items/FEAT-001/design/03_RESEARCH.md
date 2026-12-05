@@ -127,3 +127,7 @@ in the email store. (a) to (c) are established. (d) depended on whether existing
 their identifiers across schedule edits and whether any lineage link exists: M-16 established that
 none exists and that upcoming occurrences are re-keyed, which DD-09 now designs for. Research is
 sufficient for the gate.
+
+## M-17 (class sweep, after cycle 10)
+
+`research/M-17.md`: every field and method of 07's host contract against BillTap at `e7a512b`, and every return kind and thrown code on BillTap's payment path, classified. Firsthand re-verification by the coordinator: `billPaymentTarget.ts:211-249` (settlement law), `billPaymentLifecycle.ts:145-146, 292-318, 641-656, 866-885`, `paymentOrchestrationService.ts:625-665`, `billPaymentAttemptRepository.ts:100-118`. Folded as DD-38 to DD-42. Remaining open in M-17: errors thrown inside shared helpers it did not open are classed "unenumerated"; DD-39's final rule (`refused: other` when nothing was written) covers them without enumerating them.

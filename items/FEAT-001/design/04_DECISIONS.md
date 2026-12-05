@@ -137,3 +137,21 @@ required by D-001; none drops an acceptance condition.
 | DD-35 | `i_paid` pre-fills BillTap's remaining only when it is above zero and equals the combined remaining. An amount above `userPaymentCeilingCents` (proposed — new host field) is refused in the module before anything is saved. The intent is `settled` at or above BillTap's remaining; below it, the user's `paidInFull` answer (proposed — new on 07's `CardAction`) decides. The adapter withdraws (A5) an attempt it started that finalize stranded for an amount or intent error. | C9-2; principle 4 (BillTap stays authoritative over its own amounts), principle 7 (a refused tap beats a wrong record). The owner fork the reviewer left open was judged not genuine: refusing keeps every existing contract and costs one tap |
 | DD-36 | The port carries one fingerprint meaning, the full occurrence fingerprint (H-02). The adapter checks it inside begin's transaction and passes BillTap's display fingerprint read there. | C9-1 |
 | DD-37 | `act` chooses its stale reason by fixed precedence: `sender_changed`, then `cycle_changed`, then `decision_changed`. | C9 note; principle 3 |
+
+## Cycle 10 and the M-17 class sweep (revision 12)
+
+Owner ruling D-004 raised the ceilings (lineage 18, total 23); L1 continues, no re-cut.
+
+**Premise flipped.** P-9 (implicit until now, recorded here): "07's host contract describes BillTap's behavior, apart from the absences P-4 lists." M-17 contradicts it: BillTap settles an occurrence on any dated payment not classed partial; it has no adjustment field; reconciliation facts replace remaining; `terminal` covers five cases; a `needs_reconciliation` attempt has no production exit; the request is seventeen fields and replays only byte-identical. Gear: G4 scoped re-entry in the host contract (C5) and its dependents (`combineCycle`, DD-34, DD-35, the fake host and the suites). The class sweep covers every contract that rests on another party's behavior; C5 is the only one (C2, C8 and the store, secret and zone ports are the module's own, and P-6 is verified).
+
+| ID | Ruling | Basis |
+| --- | --- | --- |
+| P-9 (replaced) | The host port is the module's contract, written from BillTap's code: C5's HostBill and HostOccurrence as revision 12 states them | M-17 |
+| DD-38 | BillTap's `remainingCents` is authoritative for its own side. `combineCycle` keeps 07's arithmetic when there is an expected amount, a statement balance or a closed state (verified evidence of what was owed outranks BillTap's settle-by-date default); without one it starts from BillTap's remaining, recomputed by BillTap's own law when an overlay fails or flags a BillTap payment, and subtracts the email payments BillTap does not hold. `adjustmentCents` and `pendingPayment` leave the port; `reconciled`, `payments[].intent`, `blockedBy`, `deferred`, `cancelling` and `captureComplete` join it | M-17 1.0-1.3; C10-1 |
+| DD-35 (amended) | Intent is `partial` whenever the decision counted an email payment in the cycle, so a later return still reopens it against BillTap's law; a `paidInFull` answer there is kept as `settledAmount` (basis `user`) on the email side | C10-1 |
+| DD-39 | The adapter's `recordUserPayment` is a procedure: look up by `operationId`; check and record in one writer transaction with source `reconciliation`, begin and finalize, rolled back unless applied (no attempt is ever stranded, replacing cycle 9's A5 withdraw); outcomes by class; a closed transient set; `refused: other` when nothing was written. `reconciliation` is chosen because it stores the user's civil paid date and accepts a back date, which `in_app` does not | M-17 Parts 1.6, 2, 3; C10-2 |
+| DD-40 | `identitySalt` includes a random `storeNonce` drawn at store creation | C10 open item (repeated IDs after a restore) |
+| DD-41 | `monitoringEvents(afterSeq)` replaces 07's `since: Instant` | C10-3 |
+| DD-42 | `captureComplete: false` for a bill → no money decision for it that run, no card from its stamps, reminders normal | M-17 1.4; principle 7 |
+
+Spec departures added to section 5's list for the freeze rulings: C5's re-derived host shapes (DD-38), `monitoringEvents(afterSeq)` (DD-41), and the `reconciliation` source for "Yes, I paid" (DD-39).

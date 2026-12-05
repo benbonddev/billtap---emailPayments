@@ -13,12 +13,12 @@
 | Host reference (read-only) | BillTap `benbonddev/BillTap` branch `claud_system` at `e7a512b0aaf8094ba3b731859a12f80146a06fd5`, checked out at `/home/claude/billtap` |
 | Rung | **heavy**: shared contracts, persistence, money, privacy and security triggers all apply. Heavy adds the readiness gate (seam tables section 3) and the two-lens middle cycles |
 | Interaction mode | `autonomous-park`, under the owner's standing mandate: ordinary gaps are resolved by research and recorded rulings; a genuine product or scope fork becomes a decision card in `NEXT.md` with the affected parts marked `provisional-on` |
-| Park state | **parked: `NOT READY — needs decision`** (lineage L1 exhausted with two open Highs; decision card in `NEXT.md`) |
+| Park state | not parked (DC-1 resolved by D-004) |
 | Lineage basis | L1 (initial) |
-| Substantive cycles, this lineage | 10 of the 10 ceiling (exhausted) |
-| `substantive_cycles_total` | 12 of 15 (one unit per substantive review returned; the standalone default) |
+| Substantive cycles, this lineage | 10 of 18 (ceiling raised by owner ruling D-004) |
+| `substantive_cycles_total` | 12 of 23 (D-004) (one unit per substantive review returned; the standalone default) |
 | `substantive_cycle_debt` | 0 |
-| Material folds | 9 |
+| Material folds | 10 |
 | Roles (from `roles/claude.yaml`) | researcher: sonnet/high; gate, red-team, design-reviewer: opus/high; coordinator and designer: this session (Claude Opus 5.5). Judge independence: **same-model** (the coordinator runs on Opus) |
 
 ## Item boundary the design must hold
@@ -59,3 +59,4 @@
 - 2026-12-05: cycle 8 (closing confirmation, `plan-review-ultimate`, blind) returned Good with targeted amendments: 1 High (finalizer card succession bypassed `act`'s staleness check, introduced by the cycle 3 fold), 2 Medium (HostBill cadence; slice type dependencies), 3 lower risks and the H-05 BillTap facts. All addressed in DESIGN.md revision 10 (sha256 `ebbd303d…`, 988 lines, +13). Disposition in `07_CYCLES/REGISTER.md`. Fuel: lineage 8/10, total 10/15. Next: cycle 9 closing confirmation.
 - 2026-12-05: cycle 9 (closing confirmation, blind) returned Good with targeted amendments, minor-local: 0 High, 3 Medium, all on the `i_paid` write into BillTap (fingerprint meaning; amount ceiling, intent and stranded attempts; count-once with earlier email payments), plus a stale-reason precedence note. All addressed in DESIGN.md revision 11 (sha256 `704546d6…`, 1,022 lines). Focused preflight clean; accretion audit recorded (`length earned`). Fuel: lineage 9/10, total 11/15; cycles 8 and 9 added nothing architectural. Next: cycle 10, the last on this lineage. If it returns with no blocker, freeze under the fuel gauge.
 - 2026-12-05: cycle 10 (the last on L1) returned 2 High, 1 Medium: BillTap's settlement law contradicts 07's host arithmetic; the `recordUserPayment` mapping is incomplete; `monitoringEvents` by time. Both Highs verified firsthand. Assessment: one proposition recurring since cycle 8 (host-contract fidelity), so the method changes to a class sweep (M-17, dispatched). Parked `NOT READY — needs decision` at the lineage ceiling.
+- 2026-12-05: owner ruling D-004 raised every review ceiling by eight (lineage 18, total 23); unparked. M-17 class sweep returned; premise P-9 (07's host contract is BillTap's behavior) flipped; G4 re-entry in C5 and its dependents. Folded with cycle 10 into DESIGN.md revision 12 (sha256 `c3dcc4a8…`, 1,084 lines). Focused preflight clean. Next: cycle 11.
