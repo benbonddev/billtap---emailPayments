@@ -1,13 +1,3 @@
----
-id: FEAT-001
-type: feature
-title: Email Payment Detection foundation stage from design v2.13
-state: queued
-groups: []
-found_by: owner
-parent: null
----
-
 ## Request
 
 Owner request:

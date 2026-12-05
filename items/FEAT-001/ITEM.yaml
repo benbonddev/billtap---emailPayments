@@ -1,0 +1,25 @@
+schema: module-item-v1
+id: FEAT-001
+type: feature
+title: Email Payment Detection foundation stage from design v2.13
+state: active
+parent: null
+branch: item/FEAT-001
+started_on:
+  agent_os_commit: 7956a2931a082567eda67bb1bea927310bc1b834
+  method: design-plan-next
+  source_commit: 5367f5409d2e372d9a73e71f9b2a758678488f0c
+groups: []
+found_by: owner
+gates:
+  - gate: design
+    result: pending
+    cleared_commit: null
+    record: null
+    authorized_by: null
+  - gate: terminal-review
+    result: pending
+    cleared_commit: null
+    record: null
+unfinished: []
+exceptions: []
