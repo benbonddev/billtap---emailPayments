@@ -1,0 +1,460 @@
+# S3 design notes: choices the handoff leaves to the slice
+
+The implementer's settlement of what `08_HANDOFF.md` C4 and slice S3 leave open, made before the build so the
+scenarios can be judged against stated choices. Each is a choice inside the slice's placement, not a change to
+a contract, unless it says "addition" or "exception"; those are ruled on at the slice's close. Sources: 03
+(Decisions and scheduling), 05 (catalog rows), 07 ("How a decision is applied", "The combined view"), C4, C4a,
+DD-06, DD-09, DD-24, DD-27, DD-28, DD-30, DD-34, DD-38, DD-42, DD-45..47, and `context/CONTRACTS.md`.
+
+Sections 1 and 2 are the vocabulary. Section 3 is the rule table. A reader who must stay independent of the rule
+table (the outcome oracle's writer) reads sections 0 to 2 only.
+
+## 0. What S3 decides, and what it leaves to S4 and S6
+
+1. **S3 is pure and untimed.** `decide`, `resolveOwner`, `acceptSigner`, the rule table, matching, allocation,
+   balance-as-of, `cycleFacts`, `combineCycle`, `displace` and `replay` read only their arguments. No function in
+   `src/engine/` reads a clock, the store or the host. Dates are compared as civil dates; "today" is never needed
+   by S3 except by `displace`, which takes it as an argument (C4a: displacement uses the device date).
+2. **Left to S4 (time):** the hold's end and backup instants (S3's `set_hold` carries the scheduled date only),
+   telling an autopay from a one-time scheduled payment, settlement end, when Autopay assumed fires (S3 builds its
+   rule row, section 3, and S4 drives it), shadow results (`autoEnabled: false`; S3 returns `applied` for Auto),
+   freshness by stamp age (S3 takes `freshness: { sequence, fresh }` as an input; S4 computes `fresh` under C4a's
+   no-anchor rule), the 72-hour `key_unavailable` wait, Undo periods, demotion countdown, cycle-level decisions
+   (DD-22) and every deadline.
+3. **Left to S6 (application):** IDs (`${decisionId}:${localIndex}`), content digests, identities, the processed
+   mark, fingerprints and copy detection (S3 takes the result as `copyOf`), `guardedCommit` and reruns, the DD-27
+   link commit in `reevaluate` (S3 exports the same-payment test it uses), card tokens and links, what a card's
+   answer does (`act`), and DD-42's note for an unreadable bill.
+4. **Pure date math is S3's even where C4a calls the event a deadline:** whether a claim's date falls in a
+   window, or in a payment's watch period, is a comparison of civil dates. The watch period of a payment marked on
+   date M ends on `min(M + 35, max(nextWindowOpen, M + 14))` (03 "Watch period"); M is the payment's effective
+   date. S4 owns when the watch's checks stop; S3 owns whether a claim's date is inside it.
+
+## 1. Inputs
+
+`decide(input: DecideInput): DecisionProposal[]`, one proposal per decision, in 03's order.
+
+```ts
+interface DecideInput {
+  observation: Observation;                       // stored record (C2), with id
+  events: readonly {                              // the email's events, by eventIndex (DD-24, DD-47)
+    eventIndex: number;
+    interpretations: readonly { binding: { bindingId: string; revision: number }; claims: readonly Claim[] }[];
+  }[];
+  copyOf: { rejected: boolean } | null;           // identity keys matched a processed email (S6 computes)
+  bindings: readonly BindingRevisionView[];       // every revision an interpretation names, and every active binding on the account
+  host: readonly HostBill[];                      // the watch read of every candidate bill
+  cycles: readonly CycleState[]; attempts: readonly PaymentAttempt[]; allocations: readonly Allocation[];
+  overlays: readonly Overlay[]; pending: readonly PendingManualPayment[];   // of those bills
+  freshness: { sequence: number; fresh: boolean } | null;                 // null: no stamp ever activated (counts as not fresh)
+  calendar: { closuresAdded: CivilDate[]; closuresRemoved: CivilDate[] };  // the active directory's closures
+  homeZone: IanaZone;
+  now: { device: Instant; anchored: AnchoredInstant };
+}
+interface BindingRevisionView {                    // one revision of a binding (C4 names the type)
+  bindingId; billId; accountId; revision; current: boolean;             // current: the binding's live revision
+  status: 'active' | 'broken' | 'paused'; senderDomain; signingDomains; accountSuffix?;
+  amountLocator?; statementLabel?; autoBasis?; directoryEntryId?;
+  statementSeen; probation; autoLevel; demotedCyclesLeft; assumeAutopay; rangeIsWholeBill;
+}
+```
+
+5. **An earlier revision's view** is the caller's to supply (FEAT-002 keeps revision history; S6 obligation). With
+   only the current revision known, an interpretation naming an older revision is judged with the current
+   revision's signing domains and probation, and `revision` reads `earlier`.
+6. **Bound** means the interpretation's binding is `active` or `broken`; `paused` is not bound (03 "Turn off email
+   checking: the binding pauses").
+7. **Verdict.** `verified` with a signer accepted by the candidate's revision is the only trusted reading.
+   `acceptSigner(verdict, b)` is true iff `verdict.class === 'verified'` and some `verdict.verifiedSigners[i].domain`
+   is in `b.signingDomains` (compared lower-case). "Failed for a duplicated header" is `class: 'failed'` with reason
+   code `duplicated_header` in `reasonCodes` (FEAT-002's verifier must write that code; recorded as an obligation).
+   Every other non-verified class is "not verified"; `key_unavailable` is a separate value only because S4 times its
+   Ask (02's table).
+8. **Amount used.** A received claim uses its amount whose meaning is `paid`; a scheduled claim, `scheduled`; a
+   failed, returned or cancelled claim, its one amount whatever its meaning; a credit, `credit`. An amount with
+   `currency: 'unsupported'` or no `amountCents` is no amount. A received claim with no `paid` amount uses its first
+   amount for display and reads "not a paid amount" (MN-27).
+9. **Amount source.** `locator` is the binding's own captured label; `template` is a directory template, and it is
+   **Auto-eligible** iff its `templateDigest` equals the owner revision's `autoBasis.digest`; `generic` is neither
+   (MN-18, MN-40). A template binding is one with `autoBasis` or `directoryEntryId` set. A template-supplied amount
+   needs a fresh stamp; on a template binding, Pending and a statement's amount need one whatever the amount's source
+   (03's rows).
+
+## 2. The facts the rule table reads (`OutcomeFacts`)
+
+The engine reduces each decision to one `OutcomeFacts` value; `OUTCOME_RULES` reads only it. It is a union by
+`role` (and `trigger` for the settlement-end row), so each role carries only the dimensions 03 gives it. The
+enumerator (section 3) runs every combination of each variant.
+
+```ts
+type Trust = 'verified_accepted' | 'verified_unaccepted' | 'unverified' | 'key_unavailable' | 'dup_header';
+type Mail = 'inbox' | 'spam' | 'trash' | 'set_aside' | 'copy';      // trash, set aside and copy precede spam (03 rule 1)
+type Owner = 'one' | 'early' | 'several' | 'none';
+interface Common {
+  trigger: 'claim'; trust: Trust; mail: Mail; bound: boolean; revision: 'current' | 'earlier';
+  owner: Owner; uncertain: boolean; agrees: boolean;
+}
+type Source = 'label' | 'template_fresh' | 'template_stale' | 'other_template' | 'generic';
+type OutcomeFacts =
+  | Common & { role: 'received';
+      relation: 'new' | 'same_payment' | 'user_payment_same' | 'user_payment_differs' | 'other_accepted'
+              | 'failed_on_or_before' | 'failed_after';
+      source: Source; paid: boolean;
+      match: 'equal' | 'in_range_on' | 'in_range_off' | 'below' | 'above' | 'out_of_range' | 'no_basis';
+      history: boolean; demoted: boolean }
+  | Common & { role: 'scheduled'; source: Source; templateBinding: boolean; stampFresh: boolean;
+      money: 'equal' | 'in_range' | 'below' | 'above' | 'no_basis'; current: boolean }
+  | Common & { role: 'statement'; templateBinding: boolean; stampFresh: boolean;
+      amount: 'none' | 'generic' | 'qualifying' | 'qualifying_zero' }
+  | Common & { role: 'failed' | 'returned' | 'cancelled'; probation: boolean;
+      link: 'one' | 'several' | 'none'; cycle: 'open' | 'closed'; coverage: 'covered' | 'uncovered';
+      target: 'scheduled_or_assumed' | 'accepted'; dateKnown: boolean }
+  | Common & { role: 'past_due'; probation: boolean; cycle: 'open' | 'closed'; contradicts: boolean }
+  | Common & { role: 'credit'; matchesPayment: boolean }
+  | Common & { role: 'other' }
+  | { trigger: 'settlement_end'; setting: boolean; checkCovers: boolean; failureClaim: boolean;
+      stampOk: boolean; uncertain: boolean };
+```
+
+Meanings, each derived by the engine from the inputs (sections 4 and 5):
+
+- `owner`: the final owner count of 03 "Who owns a claim" after the suffix rule; `early` is one owner as an early
+  payment. For a correction it is the count of bills whose payments or cycles could own it.
+- `uncertain`: the owner's occurrence has `uncertain: true`, or its bill has `captureComplete: false` (DD-42; S3
+  treats an unreadable bill as uncertain, so it gets no protection-removing outcome; S6 adds the note).
+- `agrees`: the claim's `plainTextAgrees`.
+- `relation` (received): how the receipt relates to payments already known (section 4, "Relations").
+- `source`: section 1 item 9, with stamp freshness folded in: `template_fresh` / `template_stale` is an
+  Auto-eligible template under a fresh / stale stamp; `other_template` a template that is not Auto-eligible.
+- `paid`: the amount used has meaning `paid`.
+- `match`: section 4, "Matching". `in_range_on` / `in_range_off` is a usual-range match with the owner revision's
+  `rangeIsWholeBill` on / off.
+- `history`: the owner revision's `autoLevel` is `auto` (the binding has a recorded payment).
+- `demoted`: `demotedCyclesLeft > 0`.
+- `money` (scheduled): section 4, "The hold's amount".
+- `current` (scheduled): no claim of this email or a stored current decision cancels or changes this scheduled
+  payment (03 "Still current"). In S3 it is false only when the same email also carries a cancellation tied to it.
+- `stampFresh` (scheduled, statement): `freshness?.fresh === true`.
+- `amount` (statement): `qualifying` when a `due`, `statement_balance` or `minimum_due` amount comes from the owner's
+  label or an Auto-eligible template; `qualifying_zero` when that amount is exactly $0.00; `generic` for any other
+  amount; `none` for no amount.
+- `link`: how many payments a failure, return or cancellation could belong to (section 4, "Corrections").
+- `cycle`: the state of the cycle the claim corrects before it is applied: `closed` when its combined remaining
+  is $0 with no flagged payment, or it is closed by `closedBy`; otherwise `open`.
+- `coverage`: whether the cycle's other counted payments still cover it once the linked payment (and, by DD-30,
+  its user-entered pair) is taken out.
+- `target`: whether the linked payment is scheduled or assumed, or an accepted reported, recorded or manual one.
+- `dateKnown`: false only for a return or failure dated by its sent time, after the cycle's statement date, on a
+  cycle with a balance assertion (03 "Balance as of the statement").
+- `contradicts` (past due): the past-due amount exceeds the counted payments that took effect after the statement
+  date (03 "Statements"; SEQ-13).
+- `matchesPayment` (credit): its amount equals an accepted payment of the owner's bill whose watch period covers
+  the credit's date, or it names that payment's confirmation number.
+- `settlement_end` facts (S4 drives this trigger): `setting` is the binding's `assumeAutopay`; `checkCovers` a
+  completed check through settlement's end with spam and no coverage gap; `failureClaim` a failed, returned or
+  cancellation claim for the payment; `stampOk` a label binding or a fresh stamp.
+
+Not dimensions: identifier meaning acts only through `owner` (the suffix rule, enumerated in the owner tests);
+the copy flag, trash and set-aside are one `mail` dimension because 03 rule 1 decides all three the same way
+before spam is read (a copy in spam is a copy).
+
+## 3. The rule table (`OUTCOME_RULES`)
+
+First match decides; the order is 03's. `C` is the correction kinds {failed, returned, cancelled, past_due}. Rule
+IDs are stable.
+
+| # | Rule ID | Outcome | When |
+| --- | --- | --- | --- |
+| 1 | `R1.trash` | ignore | mail trash |
+| 2 | `R1.copy` | ignore | mail copy (reason `copy`; param `inherits_rejection` when `copyOf.rejected`) |
+| 3 | `R1.set_aside` | ignore | mail set_aside |
+| 4 | `R2.spam` | ignore | mail spam, unless role ∈ C and trust verified_accepted |
+| 5 | `R3.duplicated_header` | ignore | trust dup_header |
+| 6 | `R4.unbound` | ignore | not bound |
+| 7 | `R4.other` | ignore | role other |
+| 8 | `R4.earlier_sender` | ignore | revision earlier and role ∉ C |
+| 9 | `R4.credit.ask` | ask | role credit, trust verified_accepted, matchesPayment, owner one |
+| 10 | `R4.credit.ignore` | ignore | role credit |
+| 11 | `R5.review` | review | role ∈ C, owner ≠ none, and (trust ≠ verified_accepted or probation) |
+| 12 | `R6.no_owner` | ignore | role ∈ C, owner none |
+| 13 | `R6.several` | reconcile | role ∈ C and owner several, or role ∈ {failed, returned, cancelled} and link several |
+| 14 | `R6.date_unknown` | reconcile | role ∈ {failed, returned}, link one, not dateKnown |
+| 15 | `R6.failed.reopen` | reopen | role ∈ {failed, returned}, link one, cycle closed, uncovered |
+| 16 | `R6.failed.correct` | correct | role ∈ {failed, returned}, link one, cycle closed, covered |
+| 17 | `R6.failed.reconcile` | reconcile | role ∈ {failed, returned}, link none, cycle closed |
+| 18 | `R6.past_due.reopen` | reopen | role past_due, owner one, cycle closed, contradicts |
+| 19 | `R6.cancelled.reopen` | reopen | role cancelled, link one, cycle closed, target scheduled_or_assumed |
+| 20 | `R6.cancelled.accepted` | reopen | role cancelled, link one, cycle closed, target accepted, uncovered |
+| 21 | `R6.cancelled.correct` | correct | role cancelled, link one, cycle closed, target accepted, covered |
+| 22 | `R6.open.alert` | alert | role ∈ C, cycle open (past due: with contradicts) |
+| 23 | `R6.not_contradicted` | ignore | role ∈ C |
+| 24 | `R7.unverified` | ignore | role statement, trust ≠ verified_accepted |
+| 25 | `R7.ambiguous` | ignore | role statement, owner several |
+| 26 | `R7.no_owner` | ignore | role statement, owner none |
+| 27 | `R7.statement` | statement | role statement |
+| 28 | `R8.pending` | pending | role scheduled, trust verified_accepted, owner one, not uncertain, agrees, money ∈ {equal, in_range}, current, source ∈ {label, template_fresh}, and (not templateBinding or stampFresh) |
+| 29 | `R8.notice` | notice | role scheduled, owner ∈ {one, early, several} |
+| 30 | `R8.no_owner` | ignore | role scheduled |
+| 31 | `R9.same_payment` | auto | role received, relation same_payment, trust verified_accepted, owner one |
+| 32 | `R9.user_payment` | auto | role received, relation user_payment_same, trust verified_accepted, owner one |
+| 33 | `R9.kept_as_evidence` | ignore | role received, relation failed_on_or_before |
+| 34 | `R9.unverified_evidence` | ignore | role received, relation ∈ {same_payment, user_payment_same, user_payment_differs}, trust ≠ verified_accepted |
+| 35 | `R9.auto` | auto | role received, relation new, trust verified_accepted, owner one, not uncertain, agrees, paid, source ∈ {label, template_fresh}, match ∈ {equal, in_range_on}, (history or (source template_fresh and match equal)), not demoted |
+| 36 | `R9.ask` | ask | role received, owner ∈ {one, early, several} |
+| 37 | `R9.no_owner` | ignore | role received |
+| 38 | `RA.assumed` | autopay_assumed | trigger settlement_end, setting, checkCovers, not failureClaim, stampOk, not uncertain |
+| 39 | `RA.backup_ask` | ask | trigger settlement_end |
+
+Rule 28's source condition reads: a scheduled amount from the owner's label or an Auto-eligible template under a
+fresh stamp (02 "The final owner's rules": a hold is an automatic action), and a template binding's stamp fresh (the
+Pending row). Rule 35's `owner one` excludes `early` (MN-15, MN-68), and its
+match excludes everything but an exact remaining or an in-range amount with the setting on (MN-61).
+
+**Recorded exceptions to the 03 oracle.** The S3 ship criterion allows a first-match outcome that violates its 03
+row only with a recorded decision. These are the ones this design makes, each ruled at the slice's close:
+
+- **E1 (attach, rules 31 and 32):** a verified receipt that the same-payment test ties to a known payment (an
+  email payment, or the user's own entry) is applied to it as evidence with outcome Auto, not a new payment: 03
+  "How emails relate" (same payment), "A verified receipt for the same cycle and amount as a payment the user
+  marked by hand ... attaches", SEQ-10, CYC-06, CYC-39. The Auto row's "exactly one bill and open cycle", "amount
+  matches the remaining" and "no other accepted payment" are read against the payment it attaches to.
+- **E2 (rules 33, 34):** a receipt tied to a failed payment and dated on or before the failure, and an unverified
+  receipt about a known payment, are kept as evidence and change nothing: Ignore (03 "Watch period", "An unverified
+  receipt is kept as evidence and changes nothing"; SEQ-39). The Ignore row does not list them.
+- **E3 (rules 12, 26, 30, 37):** no owner is Ignore, logged (03 "Who owns a claim": "No owner ... is logged and
+  changes nothing"). The Ignore row does not list it.
+- **E4 (rule 14):** a return whose date can't be told against the statement goes to Reconcile (03 "Balance as of
+  the statement"), though it is tied to one payment.
+- **E5 (rules 13, 20, 21):** a cancellation is treated as a failure of the payment it cancels when that payment was
+  accepted (03 "Failed and cancelled are final"), and an ambiguous one reconciles; 03's Reopen row names only a
+  cancellation of a scheduled or assumed payment, and its Correct and Reconcile rows only failed or returned claims.
+- **E6 (rule 4, rule 2 of 03):** none: kept literal.
+- **DD-28** (handoff): a past-due statement is two claims; the statement claim never carries a past-due amount above
+  $0.00, and the past-due claim decides on the paid cycle before the statement's.
+- **E7 (rule 9):** a verified credit matching a payment asks only with one owner; with several it is Ignore (03 rule
+  4 reads one bill).
+
+**The enumerator** runs every combination of every `OutcomeFacts` variant (section 2's domains; about 3.2 million
+for `received`, far fewer for the rest), evaluates every rule, and checks: exactly one first match (the last rule
+of each role is unconditional for it); the first match's outcome satisfies an independent oracle of 03's "All of
+these must hold" table, written from 03's text by a hand that has not read this section or `rules.ts`, except for
+combinations covered by a recorded exception (each exception is a predicate in the test, named E1..E7 or DD-28);
+an overlap (two matching rules whose 03 rows both hold) is reported, and the test asserts the report equals the
+recorded list, which is empty at the start.
+
+## 4. Ownership, relations and money
+
+**Suffix rule** (03 "Only a biller account rules out"; MN-58). The distinct `biller_account` identifier values of
+the event's claims (all interpretations): exactly one value rules out every candidate revision whose
+`accountSuffix` is set and differs (string equality after trimming); two or more differing values, or none, rule
+nothing out. `funding`, `processor_customer` and `unknown` never rule out.
+
+**Candidates.** Every bound revision named by an interpretation of the event, plus every other active binding of
+the account whose sender domain equals the observation's discovering binding's (twin bindings, 03), each judged
+with its own interpretation (an active binding with no interpretation of its own does not read the email and is
+not a candidate). Discovery is provenance only: the candidate list is sorted by `(billId, bindingId)` before
+anything reads it, so the result does not depend on which search found the email (BND-19, DD-24).
+
+**One owner per event** (DD-47). Per candidate: corrections resolve to the payment or cycle they correct; new
+payments to an open cycle; statements to the statement's cycle. The candidates left with an owner decide it: one
+→ that owner, its claims keyed `eventIndex:kind`; several → one decision keyed `eventIndex:owner`, decided with
+`owner: 'several'` and the role of the first reading in the order failed, returned, cancelled, past_due, received,
+scheduled, statement, credit, and `trust` verified_accepted only if every remaining candidate accepts the signer;
+it records no payment and holds nothing (rules 13, 25, 29, 36). None left → `owner: 'none'`.
+
+**Windows** (03 "Check windows"). A cycle's window opens at its `statementDate` (addition, section 9) when a verified
+statement set one; otherwise at the later of the day after the previous occurrence's paid mark (its latest counted
+payment's date) and D − 21 for a monthly bill, or D − round(0.7 × `cycleDays`) for any other frequency. A date d is
+"in" a cycle's window when the window opened on or before d.
+
+**New payments** (received with relation `new`, scheduled). Among the bill's open cycles (combined not settled, host
+state not `canceled`): those whose window opened by the claim's date. One → `one`. Two or more → `candidates` over
+those cycles (CYC-05: Ask which month). None → the oldest open cycle as `early` (MN-68). No open cycle at all → for a
+received claim, the latest cycle whose window opened by its date and has an accepted payment, with relation
+`other_accepted`; otherwise `none`.
+
+**Relations** (received), checked in this order against the candidate's bill:
+
+1. **Confirmation number.** An attempt (not withdrawn) with the claim's confirmation number: failed or cancelled →
+   `failed_on_or_before` when the claim's date is on or before its `endedOn`, else `failed_after` (SEQ-35, SEQ-39);
+   scheduled or accepted → `same_payment`.
+2. **Same payment** (03 "How emails relate"), with no conflicting confirmation number (both set and different; a
+   schedule ID never conflicts with a transaction ID): an accepted reported or recorded attempt of equal amount with
+   effective dates within 5 calendar days; a scheduled or assumed attempt of equal amount dated from 2 days before
+   its date through the end of the 5th banking day after it (the input's calendar). Exactly one → `same_payment`;
+   several → `other_accepted`. "Same cycle" is the matched attempt's cycle: the test never re-assigns a receipt to a
+   later cycle (MN-16).
+3. **A failed payment** of equal amount with no conflicting confirmation number, dated within 5 days of the
+   receipt: as in step 1 (SEQ-39's undated-number case).
+4. **The user's entries.** The receipt's home cycle is the latest occurrence whose window opened by its date (the
+   earliest one when none has). A BillTap payment on it, without a confirming overlay and not excluded by DD-34, of
+   equal amount within 5 days → `user_payment_same`; any other BillTap payment on it → `user_payment_differs`
+   (SEQ-21).
+5. **Another accepted email payment** on the home cycle → `other_accepted` (SEQ-14, SEQ-19).
+6. Otherwise `new`.
+
+**Corrections** (failed, returned, cancelled). Candidates are the candidate bill's attempts, restricted for an
+earlier revision to attempts with that `bindingRevision` whose watch period covers the claim's date (03 "An earlier
+sender"; BND-18). Linked: the attempt with the claim's confirmation number (or schedule ID, for a cancellation),
+else the accepted (or, for a cancellation or failure of a scheduled payment, scheduled) attempts of equal amount,
+dated on or before the claim, within 35 days, with no conflicting number. Exactly one → `link: 'one'`, owner its
+cycle (its live or latest allocation); several → `several`; none → `none`, owner the home cycle. MN-03: a correction
+is never matched by the copy or same-payment tests.
+
+**Matching** (received, 03 "Matching rules"), against the owner cycle before the claim, with R its combined
+remaining (section 5):
+
+- **Fixed or statement-backed** (the cycle has an expected or settled amount or a balance assertion, or the bill's
+  amount kind is `fixed` or `unset`): A = R > 0 → `equal`; A < R → `below` (a card bill whose cycle has a minimum due
+  and A ≥ it gets the `card_below_balance` card); A > R → `above`.
+- **Variable** (`varies`), no statement history (`statementSeen` false): within the user's range when set, else
+  within ±15% of the last paid amount, bounds inclusive in integer cents (100·A between 85·L and 115·L) →
+  `in_range_on` / `in_range_off` by `rangeIsWholeBill`; outside → `out_of_range`; no range and no last paid →
+  `no_basis`.
+- **Variable with statement history** and no statement this cycle → `no_basis` (CYC-26).
+
+**The hold's amount** (scheduled): the same comparison against R, with `in_range` regardless of the usual-range
+setting (03's hold rule does not read it); `below` and `above` are Notice (MN-05).
+
+**Expected amount** (statement). A card bill (`cardTarget` set) with target `minimum_due` takes the minimum due as
+expected (basis `minimum_due`); otherwise the statement balance, else the amount due (basis `statement`). A minimum
+due is kept as `minimumDue` whenever present (CYC-03, exercise 39). An expected amount, or an explicit $0.00 that
+closes the cycle as `nothing_due` (CYC-18), needs `amount: qualifying(_zero)`, `agrees`, not `uncertain`, and a fresh
+stamp on a template binding; otherwise the statement only opens the window (03 freshness; DD-42; MN-40).
+
+**Old open cycles** (CYC-29, CYC-30). A verified statement carrying an explicit $0.00 past-due amount from an
+Auto-eligible template with a locator ID, under a fresh stamp, closes each earlier open cycle whose due date is
+before the statement date as `settled_per_statement`, with no payment; on a card bill whose target is the
+statement balance it asks instead (`earlier_open` card).
+
+**Balance as of the statement** (past due). The past-due claim sets the balance assertion `{ amount, statementDate }`
+on its cycle when it reopens or alerts (03 "Balance as of the statement" is unconditional); not contradicted sets
+nothing. The statement date is the claim's effective date whatever its `dateMeaning`.
+
+**Allocation.** Auto allocates the receipt's whole amount to its cycle; Pending and a verified single-owner Notice
+allocate the scheduled amount, which counts only once the attempt is accepted (a scheduled attempt is tied to its
+cycle by its allocation, since `PaymentAttempt` names no occurrence). A failure or cancellation reverses the
+attempt's live allocations (never deletes them).
+
+## 5. The combined view (`cycleFacts`, `combineFacts`, `combineCycle`)
+
+10. `combineCycle(host, view: EmailDerived<EmailCycleView>): EmailDerived<CombinedCycle>` unboxes and calls
+    `combineFacts(host, facts)`, where `EmailCycleFacts` is `EmailCycleView` without `card`, `link` and `undoUntil`.
+    `cycleFacts(occurrence, records)` builds the facts from stored records; S6's `cycleViews` adds cards and links
+    to the same mapping. So the engine's remaining and every surface's remaining are one computation (DD-06).
+11. **`CombinedCycle`** = `{ owedCents, remainingCents, settled, countedPayments, flaggedPayments,
+    notYetScheduledCents, totalsCents, basis: 'closed' | 'balance' | 'expected' | 'billtap' }`.
+12. **Record mapping.** An email payment row per (attempt, allocation on this occurrence), at the allocation's
+    amount: live → `accepted` (if the attempt is accepted); reversed with the attempt failed or cancelled → that
+    status with `endedOn`; scheduled attempts are not rows; withdrawn ones go to `withdrawnPayments`; suspended
+    allocations go to `needsPlacing` of every other open occurrence of the bill; merged ones are rows with
+    `linkedTo`. `expected` is the settled amount (basis `user` read as `whole_bill`) else `CycleState.expected`;
+    `balanceAsOf` the assertion; `closed` the `closedBy` reason, or `details_removed` when `closedRedacted`;
+    `scheduled` the sum of verified scheduled attempts allocated here, dated at the latest; `toCheck`
+    `openRedacted.paymentsToCheck`; `manualPayments` the pending payments recorded with a payment ID, with their
+    `countedEmailPayments`.
+13. **Arithmetic**, 07 steps 1 to 8 with DD-38 and DD-45: BillTap payments take an overlay's amount and date; a
+    failed overlay or `toCheck` makes one count nothing; accepted email payments count unless linked; an unlinked
+    BillTap payment without an overlay and an accepted email payment of equal amount within 5 days count once (the
+    BillTap one), paired greedily by date then ID, never a pair DD-34 excludes; manual email payments count and never
+    pair. Closed → $0, settled. Balance → balance + payments dated on or before the statement date that ended after
+    it − counted payments dated after it. Expected → expected − counted. Otherwise BillTap's side − counted email
+    payments BillTap does not hold, where BillTap's side is DD-45's: reconciled → `remainingCents` plus the amounts of
+    BillTap payments that no longer count or were reduced, capped at `owedCents`; else $0 if a BillTap payment with
+    intent `settled` still settles, else `owedCents` − its counted payments. P (intent settled) still settles iff it
+    counts at its own amount and every payment of either side dated on or before it counts at its full amount (not
+    failed, cancelled, withdrawn, displaced to `needsPlacing`, or reduced). Floors at $0. Settled = $0 and nothing
+    flagged. Not yet scheduled = remaining − scheduled, floored at $0. Totals = counted payments.
+14. **Owed** reported: the expected amount when there is one, else BillTap's `owedCents`; $0 when closed.
+
+## 6. What a proposal carries
+
+15. **`DecisionProposal`** as C4 gives it, plus `subject`, `billId`, `occurrence` (D-007's additions), `candidates`,
+    `acceptedSigner`, `ownerLocator` and `templateDigest`. `result`: auto, statement, reopen, correct, alert →
+    `applied`; pending → `held`; ask, reconcile, notice → `asked`; review → `reviewed`; ignore → `ignored`. Notice is
+    `asked` because it is shown on the bill for the user and changes no money or hold.
+16. **`Change`** (exact list; S6 maps each to record writes, and the engine's own `applyChanges` applies the same
+    list to its in-memory state between an email's claims): `create_attempt`, `attach_evidence` (adds the
+    observation to an attempt; with `upgrade` it becomes accepted and reported, CYC-39), `set_attempt_status`
+    (failed or cancelled, `endedOn`), `allocate`, `reverse_allocation`, `suspend_allocation`, `reallocate`,
+    `set_settled_amount`, `apply_statement` (statement date, expected, minimum due), `set_balance_assertion`,
+    `set_closure`, `set_hold` (scheduled date and attempt; S4 adds the instants), `end_hold`, `put_overlay`,
+    `update_binding` (`statementSeen`). New records are referred to as `{ local: n }` within a proposal and
+    `{ proposal: i, local: n }` across proposals of one call; S6 gives them `${decisionId}:${n}`. Not produced by the
+    engine: `create_pending_manual_payment`, `supersede_decision`, `close_card`, `mark_processed`, `put_fingerprint`
+    (S6, by `act` and ingest); `put_card` is the proposal's `cards` list. Instants a change needs (`reversedAt`,
+    `suspendedAt`) take `now.device` (C4a: event-time writes use the device).
+17. **Effects**: `monitoring_event` with 03's kind and priority: auto and attach that changes a payment →
+    `payment_confirmed` (silent); pending and notice → `payment_scheduled` (silent); alert → `payment_failed` (high);
+    reopen → `payment_reopened` (high); correct → `payment_corrected` (medium); reconcile and review →
+    `payment_needs_review` (medium); autopay assumed → `payment_assumed` (silent).
+18. **Cards** (`CardSpec`: kind, billIds, occurrences, actions, amountCents, paidOn, verified, priority, wording
+    reason code and params, the attempt and options it concerns):
+
+| Decision | Card | Actions | Priority |
+| --- | --- | --- | --- |
+| Auto creating a payment | `payment_row` | undo, remove | low |
+| Ask, several bills | `two_bills` | pick, reject | medium |
+| Ask, several cycles of one bill | `two_cycles` | pick, reject | medium |
+| Ask, early | `early_payment` | record, reject | medium |
+| Ask, below | `partial` | record_partial, whole_bill | medium |
+| Ask, below at or above the minimum on a card | `card_below_balance` | paid_minimum, record_partial, whole_bill | medium |
+| Ask, user_payment_differs | `receipt_differs` | update_entry, separate_payment, reject | medium |
+| Ask, other_accepted | `another_payment_email` | same_payment, separate_payment | medium |
+| Ask, failed_after | `receipt_after_return` | record, reject | medium |
+| Ask, in_range_off, out_of_range, no_basis | `ask` (reason `whole_bill_prefilled` for in range and no basis) | record, whole_bill, record_partial, reject | medium |
+| Ask, any other | `ask` | record, reject | medium |
+| Ask, credit | `refund_matches` | still_paid, not_paid | medium |
+| Review | `failure_unverified` | didnt_go_through, did_pay | medium |
+| Reconcile | `which_payment_failed` | didnt_go_through, reject | medium |
+| Reopen for a past-due amount | `past_due_after_payments` | didnt_go_through, will_pay | high |
+| Statement asking about an earlier cycle | `earlier_open` | i_paid, not_yet, skip | medium |
+| Displacement | `displaced_payment` | pick, reject | medium |
+| Autopay backup Ask | `autopay_unconfirmed` | record, not_yet | medium |
+
+    An unverified email's card has `verified: false` and never a link (05 "No links from unverified mail"). Notice,
+    Correct, Alert, Reopen for a failure, Statement and Ignore make no card.
+
+## 7. Displacement (DD-09)
+
+19. `displace({ bills, cycles, allocations, attempts, watchRead, window, today }): { proposals, moves }`. An
+    occurrence is displaced when its stored `CycleState.dueDate` is on or after `today`, inside the watch read's
+    `window`, it holds email state (a live allocation, an expected or settled amount, a balance assertion, a
+    closure or a hold), its bill is in the read with status other than `deleted` or `canceled`, and its key is
+    absent from the read. With a `replaces` lineage naming it, the result is a **move** (not a decision: a plain write
+    that re-keys its allocations and moves its CycleState fields to the new key); otherwise one proposal per payment
+    with live allocations there: `suspend_allocation` for each, `end_hold`, `displacedAt` on its cycle, and a
+    `displaced_payment` card offering the bill's open occurrences (subject `cycle`, prompt `displaced_payment`,
+    `attemptId`). The return type adds `moves` to C4's `DecisionProposal[]` (a structural change recorded here): a
+    lineage move asks nothing, so it is not one of 03's outcomes. Re-deciding claims with reason `cycle_changed` is
+    S6's (`reevaluate`).
+
+## 8. Replay and `DecisionInputs`
+
+20. **`DecisionInputs`** = `{ version: 1, facts: OutcomeFacts, context }`, where `context` is the normalized part of
+    `DecideInput` this decision read, as the state its claim saw (after earlier claims of the email): the candidate
+    revisions, the host facts of the candidate bills, their cycles, attempts, allocations, overlays and pending
+    payments, `copyOf`, freshness, the calendar closures, home zone and both instants. `replay(claims, verdict,
+    inputs)` rebuilds the input from the context and runs the same per-decision pipeline, returning outcome and rule
+    ID; the test replays every decision every S3 test produces and compares. The C2 `inputs` field gets a schema
+    (addition, section 9): `version`, `facts` (strict), `context` (JSON, checked by `replay`).
+
+## 9. Additions to C2 and other recorded changes
+
+- **`CycleState.statementDate?: CivilDate`** (addition): the date of the verified statement that opened the cycle's
+  window. C2 has no field for it, and 03's window and S4's checks need it.
+- **`Decision.inputs`** tightened from plain JSON to the schema above (CONTRACTS.md, S2 obligation).
+- **`Change` kinds** `attach_evidence` and `apply_statement` added to the handoff's list; `put_card` is the `cards`
+  list (section 6).
+- **`displace` returns `{ proposals, moves }`** (section 7).
+- **Oracle exceptions E1..E7** (section 3).
+
+## 10. Obligations this slice places on others
+
+- **S4:** fills `set_hold`'s instants, decides autopay versus one-time (needs a claim field or a binding fact: S4's
+  design choice), computes `freshness.fresh` under C4a, drives `RA.*`, adds shadow results and the `key_unavailable`
+  wait, and decides when a correction's watch period has ended for scheduling (S3 compares dates only).
+- **S6:** supplies `copyOf`, earlier revisions' views, and stored decisions' supersede; maps `Change`s to records
+  with `applyChanges`; builds Notice display from Notice decisions (no card); adds DD-42's note; links (DD-27) with
+  the engine's same-payment test.
+- **FEAT-002:** the verifier writes reason code `duplicated_header`; the binding history keeps revision views.
