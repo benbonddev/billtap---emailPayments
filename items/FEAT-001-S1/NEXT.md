@@ -2,22 +2,17 @@
 
 ## Where work stopped
 
-Scenarios gate passed (`a8d1c3d`; `scenarios/REVIEW.md`). The slice is built (`build/S1-REPORT.md`) and in
-its per-slice code review: six blind `review-with-risk` cycles folded (`build/S1-REVIEW.md`), none with a P0
-or P1; every finding fixed or accepted with a reason. The review ceiling is ten (keystone two, plus eight by
-D-004).
+Complete. Gates: `scenarios` passed (`a8d1c3d`), `code-review-S1` passed (`fb327b1`, seven blind cycles),
+`verification` passed (`acd62c9`). Contracts as built are in `context/CONTRACTS.md`; the build's choices
+and deviations are ruling D-006.
 
 ## Next action
 
-Code-review cycle 7 on the branch tip. When a cycle finds nothing above P3, record any P3s as residuals
-without changing code, pass gate `code-review-S1` on that cycle's commit, then verification on the exact
-candidate, the close (`context/CONTRACTS.md`, rulings for the design choices in `S1-REPORT.md`,
-`WORKSPACE.yaml` validation commands) and the final merge.
+None for this item. The module's next item is FEAT-001-S2 (its dependency, S1, is complete).
 
 ## In flight
 
-Review cycle 7 (blind Opus, `review-with-risk`) on the branch tip: its output is returned to the session and
-folded into `build/S1-REVIEW.md`. If the session stopped before folding, run it again on the pushed tip.
+Nothing.
 
 ## Decision cards
 

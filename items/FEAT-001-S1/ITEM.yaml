@@ -2,7 +2,7 @@ schema: module-item-v1
 id: FEAT-001-S1
 type: slice
 title: "FEAT-001 slice S1: Package, toolchain and core"
-state: active
+state: complete
 parent: FEAT-001
 branch: item/FEAT-001-S1
 started_on:
@@ -21,8 +21,8 @@ gates:
     cleared_commit: fb327b1
     record: items/FEAT-001-S1/build/S1-REVIEW.md (seven blind review-with-risk cycles; the last P0 0, P1 0, P2 0, P3 1)
   - gate: verification
-    result: pending
-    cleared_commit: null
-    record: null
+    result: passed
+    cleared_commit: acd62c9
+    record: items/FEAT-001-S1/build/VERIFICATION.md
 unfinished: []
 exceptions: []
