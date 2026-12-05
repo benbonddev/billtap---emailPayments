@@ -1,5 +1,5 @@
 ---
-revision: 1
+revision: 2
 item: FEAT-001
 method: design-plan-next 0.3.2
 rung: heavy
@@ -50,7 +50,8 @@ by the fake host.
   `monitoringEvents`, `readLog`, `onChange`.
 - **S-F. Test kit** (DD-07, DD-10, DD-11): fake host with `describeBillTapEmailHost`; fake mailbox with
   `describeMailConnector`; `describeEmailStore`; the testbed with evidence stand-in, privileged binding
-  setup, `restart()` and `snapshot()`; the reference reminder engine; the scenario catalog and its check.
+  setup, `restart()` and `snapshot()`; the reference reminder engine. The scenario catalog file and its
+  check are FEAT-002's (D-001); this stage's tests cite catalog IDs in their titles.
 - **S-G. Contracts for FEAT-002 and the host** (DD-18): every 06 contract placed; FEAT-002 ports and
   seam records defined; host obligations documented with contracts and tests or recipes.
 
@@ -111,7 +112,7 @@ public face for a reader of this file.
 | DD-07 | Evidence enters through `ingestEvidence(observation, claims)` | |
 | DD-08 | Store port; memory and SQLite stores; one store contract suite | P-4, P-8 |
 | DD-09 | Opaque occurrence keys; `replaces` lineage; the displacement rule | P-1 |
-| DD-10 | Catalog as data; owed IDs reported until the final stage enforces | D-001 staging |
+| DD-10 | Scenario catalog is FEAT-002's; tests here cite IDs in titles | D-001 |
 | DD-11 | Fake host and fake mailbox each pass their contract suite | |
 | DD-12 | Derived decision and effect IDs, plus a content digest | |
 | DD-13 | Card tokens are store references | |
@@ -123,8 +124,9 @@ public face for a reader of this file.
 | DD-19 | In-module SHA-256 and HMAC; `SecretStore`; `SignatureCrypto` port for FEAT-002 | |
 | DD-20 | `EmailDerived<T>` on every email-derived export | |
 | DD-21 | `recordUserPayment` carries every field a resume needs | P-2 |
+| DD-22 | Cycle-level decisions: re-ask, earlier-cycle card, displaced-payment picker, missing-after-due | exercise 21 |
 
-Premise statuses: P-1, P-2, P-3, P-4 verified; P-5, P-6, P-7, P-8 assumed (`04_DECISIONS.md` section
+Premise statuses: P-1, P-2, P-3, P-4 verified; P-6 verified in use by the host; P-5, P-7, P-8 assumed (`04_DECISIONS.md` section
 3). Material unresolved obligations: none inside the module; host obligations are listed under
 `Required Downstream Updates`.
 
@@ -173,8 +175,11 @@ export interface SecretStore { fingerprintKey(): Promise<Uint8Array> }  // 32 by
   `endOfNthBankingDayAfter(d, n): CivilDate`. Federal Reserve holidays are computed from their fixed
   rules for any year (New Year's Day, Martin Luther King Jr. Day, Washington's Birthday, Memorial Day,
   Juneteenth, Independence Day, Labor Day, Columbus Day, Veterans Day, Thanksgiving, Christmas, with the
-  Federal Reserve's Saturday and Sunday observance rules); weekends are never banking days.
-- `ZoneCalendar`'s default implementation uses `Intl.DateTimeFormat` (P-6, assumed for Hermes).
+  Federal Reserve's Saturday and Sunday observance rules), as 02 "Biller directory" specifies, and the
+  directory's added and corrected closures are applied on top; weekends are never banking days. The
+  calendar carries `version` (the rule code's version plus a digest of the closures); every decision
+  stores it and each deadline it computed, so replay never recomputes a date with newer code.
+- `ZoneCalendar`'s default implementation uses `Intl.DateTimeFormat` (P-6, verified in use by BillTap).
 
 ### C2. Records (`src/records/`): the 04 data model, persisted
 
@@ -192,7 +197,7 @@ store, **K** kept ledger (04 "Data model and storage"). Field meanings are 04's;
 | `Overlay` | K | paymentId; evidenceIds; amountCents?; effectiveDate?; status? `'confirmed'\|'failed'`; failedOn?; decisionId |
 | `Allocation` | K | attemptId; occurrence `OccurrenceKey`; amountCents; reversedAt `Instant?`; suspendedAt `Instant?` (DD-09) |
 | `PendingManualPayment` | K | operationId (key); occurrence; amountCents; paidOn; paidAt `Instant`; timeZone; settlementIntent `'partial'\|'settled'`; expectedOccurrenceFingerprint; state `'saving'\|'recorded'\|'refused'`; result? `{paymentId?, reason?}`; decisionId (DD-21) |
-| `Decision` | E | claimId (or `null` for a user action outside a claim); revision; ruleId; rulesVersion; templateDigest?; current `boolean`; owner?; candidates `[]`; acceptedSigner?; ownerLocator?; outcome (03's twelve); result `'applied'\|'held'\|'asked'\|'reviewed'\|'rejected'\|'resolved_by_user'\|'ignored'\|'shadow'`; reasons `{code, params}[]`; inputs `DecisionInputs`; contentDigest; supersedes?; userAssertion?; decidedAt `Instant` |
+| `Decision` | E | subject `{kind: 'claim', claimId} \| {kind: 'cycle', occurrence, prompt: 're_ask'\|'earlier_open'\|'displaced_payment'\|'missing_after_due'}` (DD-22); revision; ruleId; rulesVersion; templateDigest?; current `boolean`; owner?; candidates `[]`; acceptedSigner?; ownerLocator?; outcome (03's twelve); result `'applied'\|'held'\|'asked'\|'reviewed'\|'rejected'\|'resolved_by_user'\|'ignored'\|'shadow'`; reasons `{code, params}[]`; inputs `DecisionInputs`; contentDigest; supersedes?; userAssertion?; decidedAt `Instant` |
 | `Card` | E | kind (07's card list); decisionId; decisionRevision; billIds; occurrences; emailRevisions `Record<BillId, number>`; bindingRevision?; actions `CardAction['kind'][]`; state `'open'\|'answered'\|'stale'`; wording `{reasonCode, params}` (rendered by FEAT-002's wording rule) |
 | `CompletedCheck` | E | accountId; generation; senders `{bindingId, revision, from, through}[]`; historyFrom; historyTo; cutoffAt; clockSkewMs; spamIncluded; allPagesFetched; gaps `{bindingId, from, through, reason}[]`; bindingVersion; rulesVersion; completedAt |
 | `DkimKeyCache` | E | 04's fields, keyed by (domain, selector) |
@@ -209,7 +214,9 @@ store, **K** kept ledger (04 "Data model and storage"). Field meanings are 04's;
 
 `DecisionInputs` (embedded, 04 `inputs`): cycle facts used, expected amount and basis, binding
 revision state (autoLevel, demotedCyclesLeft, probation, statementSeen, autoBasis), completed check id
-and coverage gaps consulted, stamp age in days and sequence, home zone, `AnchoredInstant`, switches.
+and coverage gaps consulted, stamp age in days and sequence, home zone, the device instant and the
+`AnchoredInstant`, the banking-calendar version and every deadline computed, switches. Records a
+decision creates take IDs derived from its decision ID and a local index (DD-12), never from `IdSource`.
 Replay (04 "Three replay promises") reproduces a decision from `Claim`, `Verdict` and `DecisionInputs`
 alone.
 
@@ -300,14 +307,23 @@ export interface DecisionProposal {
   `supersede_decision`, `put_card`, `close_card`, `mark_processed`, `put_fingerprint`.
 - `Effect` kinds: `monitoring_event` (03 "Monitoring events", effect ID per DD-12) and
   `plan_changed` (occurrence; raises `CycleState.planRevision`).
-- **Anchored-time rule** (DD-15): `DecideInput.now` is an `AnchoredInstant`; with `source: 'none'`, no
-  rule fires that ends a hold, ends a settlement, assumes a payment, or relies on a stamp being fresh;
-  such claims stay as they are and are decided again at the next anchored run.
+- **Time rule** (DD-15): `DecideInput` carries `device: Instant` and `anchored: AnchoredInstant`.
+  Protection-removing transitions (end a hold, end a settlement, assume a payment, treat a stamp as
+  fresh, end a watch period, count a miss) fire only with `anchored.source === 'google_date'`, by
+  anchored time; without it the state stays and is decided again at the next anchored run.
+  Question-raising transitions (the D+5 re-ask, the earlier-cycle card, an Ask deadline) use the device
+  instant. Undo expiry uses the device instant.
+- **Cycle-level decisions** (DD-22): `decideCycles(input: { cycles, bindings, attempts, checks, now }):
+  DecisionProposal[]` raises the D+5 re-ask (worded for a completed check or not, 01 F.1), the
+  earlier-cycle card (01 F.5), the displaced-payment picker (DD-09) and `payment_missing_after_due`
+  (after a completed check through D+5 only); the re-ask and earlier-cycle cards offer `i_paid`.
 - **Displacement** (DD-09): `displace(input: { cycles: CycleState[]; allocations: Allocation[];
   watchRead: HostBill[]; today: CivilDate }): DecisionProposal[]` marks each occurrence due on or after
   `today` that holds email state and is absent from a watch read covering its due date, and proposes
   the record-by-record changes and one cycle-picker card per suspended payment; with `replaces`
-  lineage it proposes the move instead.
+  lineage it proposes the move instead. A displaced key that later returns (BillTap re-projects
+  old-segment slots once their date passes) un-suspends nothing: suspension ends only by the user's
+  picker answer, which may choose the returned key, or by lineage.
 - **`combineCycle`** implements 07 "The combined view" steps 1 to 8 for one occurrence and returns
   `{ owedCents, remainingCents, settled, countedPayments, flaggedPayments, notYetScheduledCents,
   totalsCents, basis }`; its worked example (07, CYC-41) is a required test.
@@ -332,7 +348,7 @@ export interface BillTapEmailHost {
   >;
 }
 // HostBill is 07's shape unchanged, except each occurrence may carry
-//   replaces?: OccurrenceKey[]        // DD-09 lineage; absent today in BillTap (H-03)
+//   replaces?: OccurrenceKey[]        // DD-09 lineage; required of the host (H-03), absent in BillTap today
 ```
 
 `guardedCommit`'s `commit` callback runs the email-store `transact` and nothing else: it never calls
@@ -406,9 +422,6 @@ Shapes are frozen now; FEAT-002 may extend them only by ruling.
   `.statement`, `.scheduled`, `.failed`, each with a verdict), privileged `t.bind(billId, sender, opts)`,
   `t.restart()`, `t.snapshot(billId)` (through `combineCycle`), `t.reminders` (the reference reminder
   engine, DD-14), `t.app` (the `EmailPayments` instance).
-- **Scenario catalog**: `src/testing/catalog/catalog.json`, an array of `{ id, group, text, expected,
-  phase: '1a'|'1b'|'1c'|'2'|'3', status: 'active'|'deferred'|'retired' }` transcribed from 05 (scenario
-  groups and MN cases); `scripts/check.mjs --catalog [--require-complete]`.
 
 ### C10. Seam-closure census (heavy rung)
 
@@ -419,7 +432,6 @@ Shapes are frozen now; FEAT-002 may extend them only by ruling.
 | C5 host port | BillTap adapter (Phase 2), fake host | app, host suite | host's | `replaces` optional field; adding fields only by ruling | none: read each run | `already_paid` only for an existing occurrence | n/a | occurrence fingerprint | BillTap writers (widget, sync, payment sheet) through `guardedCommit` |
 | C6 evidence seam | FEAT-002 pipeline, testing | app | C2 codecs | with C2 | none | set-aside observations become Ignore with reason | with C2 | copy keys; ProcessedMessage | one email's claims in one commit |
 | C7 public API outputs | app | BillTap surfaces, reminder engine, Monitoring (Phase 2) | n/a (in memory) | additive only | none | stale card answers `stale` | n/a | `reminderPlans` revision | `act` from several surfaces; background apply |
-| C9 catalog file | transcription (S1), later rows by FEAT-002 | `check.mjs`, tests | JSON | IDs stable; retired IDs never reused | none | status `retired` | never deleted | ID uniqueness | none |
 
 ### C11. Interleaving matrix (heavy rung)
 
@@ -441,13 +453,12 @@ scenarios gate (module-build step 1), never from the code. Slices at depth 0 and
 working sets; deeper slices carry intent, contract and ship criterion, and their implementer
 re-grounds against the code that exists by then (altitude contract).
 
-### S1. Package, toolchain, core and catalog (depth 0)
+### S1. Package, toolchain and core (depth 0)
 - **Intent:** the repository builds, type-checks, tests and guards itself; the core values, digests,
-  banking calendar and zone calendar exist; the scenario catalog exists as data.
+  banking calendar and zone calendar exist.
 - **Files:** `package.json`, `package-lock.json`, `tsconfig.json`, `babel.config.js`, `jest.config.js`,
-  `scripts/check.mjs`, `src/core/*`, `src/testing/catalog/catalog.json`, `src/testing/catalog/index.ts`,
-  tests under `src/core/__tests__/` and `scripts/__tests__/`.
-- **Contracts touched:** C1, C9 (catalog), DD-02, DD-03, DD-19.
+  `scripts/check.mjs`, `src/core/*`, tests under `src/core/__tests__/` and `scripts/__tests__/`.
+- **Contracts touched:** C1, DD-02, DD-03, DD-19.
 - **Downstream consumers affected:** every later slice.
 - **Blast radius:** none outside this repository (new files only; earned by `git ls-files` at the
   source commit, which has no `src/`).
@@ -456,10 +467,9 @@ re-grounds against the code that exists by then (altitude contract).
   '2026-11-25', 3) === '2026-12-01'` (03 "Autopay" example); `ZoneCalendar` conversions around a DST
   change in `America/New_York`; `check.mjs` refuses a fixture with a non-relative import, a runtime
   dependency, a `Date.now()` in `src/engine/`, an ML package name, and a runtime import of
-  `src/testing/`; the catalog holds every 05 ID (BND 25, EXT 24, SIG 44, ROLE 18, CYC 44, SYNC 40,
-  SEQ 40, MN 73) with phase and status per 05 "Switch-on stages and deferrals".
+  `src/testing/`; the calendar version changes when the closures change.
 - **Ship criterion:** `npm ci && npm run typecheck && npm test && npm run check` exits 0 on a clean
-  checkout, and the catalog check reports 328 IDs with 0 unknown and 0 duplicates.
+  checkout.
 - **Depends on:** nothing.
 
 ### S2. Records and the store contract, on the memory store (depth 1)
@@ -503,7 +513,7 @@ re-grounds against the code that exists by then (altitude contract).
 ### S4. Engine II: time (depth 3)
 - **Intent:** windows, early payments, the hold rule and backup time, settlement on banking days,
   assumed autopay, watch periods, Undo and demotion, freshness effects, shadow results and the
-  anchored-time absence rule.
+  time rule (DD-15), and the cycle-level decisions (DD-22).
 - **Files:** `src/engine/` time modules, tests.
 - **Contracts touched:** C4 (`DecideInput.now`, DD-15).
 - **Downstream consumers affected:** S6.
@@ -511,7 +521,9 @@ re-grounds against the code that exists by then (altitude contract).
 - **Tests:** CYC-04, CYC-08..12, CYC-19, CYC-20, CYC-22..25, CYC-27, CYC-28, CYC-32, CYC-36, CYC-40,
   CYC-42 (engine portion), CYC-43, SEQ-04, SEQ-05, SEQ-11, SEQ-12, SEQ-17, SEQ-18, SEQ-24, SEQ-27; MN-06,
   MN-25, MN-35, MN-44, MN-47, MN-60; with `source: 'none'` no hold or settlement ends and nothing is
-  assumed.
+  assumed; the cycle-level decisions of DD-22: the D+5 re-ask with and without a completed check
+  (01 F.1), the earlier-cycle card (CYC-32), `payment_missing_after_due` only after a completed check
+  through D+5, each offering the 07 actions for its card.
 - **Ship criterion:** `npm test -- src/engine` exits 0 with the time suites included.
 - **Depends on:** S3.
 
@@ -537,8 +549,9 @@ re-grounds against the code that exists by then (altitude contract).
 - **Tests:** **Exercise 20** (07; SEQ-22, CYC-41): two accepted $50 payments on a $100 cycle, then a
   verified statement dated Nov 1 with $20 past due naming neither → history keeps both, $20 due, the
   plan reverts to the reminder, and a card asks whether one didn't go through; CYC-41's later steps.
-  **Exercise 21** (SEQ-37, MN-65): `act(i_paid)`, restart right after the decision commits → resumed
-  once with the same `operationId`, the card reads "Saving your payment" until then; the host refusing →
+  **Exercise 21** (SEQ-37, MN-65): at D+5 with no evidence the re-ask card appears (DD-22, a production
+  path); `act(i_paid)` on it, restart right after the decision commits → resumed once with the same
+  `operationId`, the card reads "Saving your payment" until then; the host refusing →
   the card shows the reason and stays actionable. **Exercise 22** (SEQ-23, SEQ-31): a paid plan computed
   and held, Undo, the restored reminder delivered, the old plan released → the reference engine drops the
   older revision and the reminder stays. Also SEQ-08, SEQ-20, SEQ-29, SEQ-30, SEQ-36, SEQ-38, MN-31,
@@ -618,7 +631,7 @@ Host obligations for the owner's Phase 2 (BillTap is not changed in this work). 
 | --- | --- | --- |
 | H-01 | `listOccurrences` with a real `from`, the watch and catch-up windows, closed cycles, the last payment at any age, adjustments, card target and status | no `from`: `billCurrentObligations.ts:123-136`; last payment only via source rows (M-2) |
 | H-02 | A fingerprint that also covers in-flight attempts and their Undo window | `billCurrentObligations.ts:170-182` (M-2) |
-| H-03 | `replaces` lineage for re-keyed occurrences, and one answer from both obligation readers on the new anchor slot | M-16 |
+| H-03 | **Required:** `replaces` lineage for re-keyed occurrences, and one answer from both obligation readers on the new anchor slot (the module handles its absence defensively until then) | M-16; gate round 2 |
 | H-04 | `guardedCommit` under `withBindingWriter` then `withBillOccurrencesLocks` over every candidate's root, calling nothing re-entrant inside | `keyedMutex.ts:13-38`; lock order (M-3) |
 | H-05 | `recordUserPayment` on the lifecycle: look up by `operationId` first; map conflict, pending, account and source changes; settlement intent; debt inclusion; `refused: target_changed` for a missing target | `paymentAttempt.ts:45-73`; `billPaymentLifecycle.ts:110-137`; `paymentOrchestrationService.ts:634-657` |
 | H-06 | Amount kind, amount range and card target on the bill and in the editor | absent (M-4) |
@@ -644,8 +657,7 @@ Host obligations for the owner's Phase 2 (BillTap is not changed in this work). 
 | Assumption or risk | Flip cost | When checked |
 | --- | --- | --- |
 | P-5: stricter settings compile under BillTap's | a compile fix at handback | Phase 2 compile |
-| P-6: Hermes supports `Intl` IANA zones | one `ZoneCalendar` adapter | Phase 2 device test (H-10) |
+| P-6: `Intl` IANA zones (verified in use by BillTap) | one `ZoneCalendar` adapter | Phase 2 device test (H-10) |
 | P-7: the specs are consistent where relied on | a recorded decision per inconsistency | during S3 and S4 (Risk Checkpoints) |
 | P-8: npm installs work here | none (environment) | S1 |
 | Displacement asks the user to place a suspended payment | one tap per re-keying edit after an email close | accepted under principle 7 |
-| Catalog completeness enforced only at the final stage | none while FEAT-002 completes coverage | FEAT-002's acceptance |
