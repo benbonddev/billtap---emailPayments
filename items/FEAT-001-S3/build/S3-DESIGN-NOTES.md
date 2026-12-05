@@ -490,3 +490,30 @@ this version.
   takes email payments in (date, ID) order, each paired with the earliest (date, ID) eligible BillTap payment;
   a watch period with no next occurrence in the read ends 35 days after the mark; a BillTap payment's intent is as
   the host reports it (scenarios name it).
+- **A8. What the oracle run settled** (the independent oracle in `src/engine/__tests__/oracle.ts`, written from
+  03's text only, enumerated against the table). One rule fix: `R6.past_due.reopen` no longer requires owner
+  `one` (owner `none` and `several` are decided by rules 12 and 13 before it, so an `early` owner fell through to
+  Ignore). The recorded exceptions are now E1 to E5 and E7 to E20, each a predicate in
+  `outcomeTable.test.ts` with its 03 source: E9 (disagreeing parts or BillTap's uncertainty keep an email from
+  Auto and a hold: 02 "One interpretation", DD-42), E10 (a failure tied to a scheduled or assumed payment follows
+  coverage: 03 "A failure tied to a payment"), E11 (a correction several bills could own reconciles), E12 (a
+  returned claim alerts on an open cycle: 03 rule 6), E13 (no bound binding reads the email: Ignore), E14 (an
+  earlier sender only corrects), E15 (rule 6's "otherwise: Ignore, not contradicted"), E16 (a verified correction
+  in spam from a binding on probation: Review, rules 2 then 5), E17 (a duplicated header: Ignore whatever the
+  claim, rule 3), E18 (the backup Ask at settlement's end, 03 "Autopay"), E19 (a receipt dated after its
+  payment's failure asks, 03 "Watch period"), E20 (a hold rests only on the owner's label or an eligible template
+  under a fresh stamp, 03 "The final owner's rules"); E7 now also covers a credit not verified by its owner.
+  Recorded overlaps of 03's own rows, each resolved by 03's order: O1 (rule 1 against every row: only Auto names
+  "not a copy"), O2 (spam against the credit Ask), O3 (duplicated header against Notice), O4 (Review against
+  Ignore for an unverified past-due statement), O5 (Reconcile against Alert), O6 (Pending against Notice's "or
+  the stamp is stale" on a label binding).
+- **A9. Readings writer A asked about:** an attach raises `payment_confirmed` only when it upgrades a scheduled or
+  assumed payment; a statement belongs to the first occurrence due on or after its date; `trash` reaches the
+  table only (stored observations are inbox or spam); an explicit $0.00 statement records expected $0.00 and
+  closes the cycle `nothing_due`; a correction tied to one payment has owner `existing_attempt` and the proposal's
+  occurrence is that payment's cycle; the Reconcile card lists the candidate payments and "None of these" is
+  `reject`; an early Notice records the scheduled payment and its allocation (one owner, as an early payment); the
+  `earlier_open` card is in the statement's proposal; a reason code is the rule's own (`reason` in
+  `OUTCOME_RULES`); Alert on a cycle with one tied payment marks it failed or cancelled and reverses its
+  allocations; a receipt kept as evidence writes no change (the stored observation is the evidence); the
+  confirming overlay of `R9.user_payment` carries no amount or date.

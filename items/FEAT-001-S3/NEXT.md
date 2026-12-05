@@ -8,12 +8,16 @@ slice S3 (DESIGN.md revision 17), against `context/CONTRACTS.md`, under the stan
 
 ## Next action
 
-Settle the slice's open design choices in `build/S3-DESIGN-NOTES.md`, then the scenarios gate
-(scenario-writer, then blind and comparing scenario-reviewer), then the build.
+Design choices settled in `build/S3-DESIGN-NOTES.md` (`389977d`). Scenarios gate: two scenario-writer dispatches
+(group A, S-01..S-39, engine decisions; group B, S-40..S-69, money, combined view, displacement), then the blind
+and comparing scenario-reviewer. The build runs alongside; the writers never open `src/`.
 
 ## In flight
 
-Nothing.
+- Scenario writer A (`scenario-writer`, sonnet, high; reads commit `389977d`; output `scenarios/S-01..S-39`,
+  `FIXTURES-A.md`, `INDEX-A.md`).
+- Scenario writer B (`scenario-writer`, sonnet, high; reads commit `389977d`; output `scenarios/S-40..S-69`,
+  `FIXTURES-B.md`, `INDEX-B.md`).
 
 ## Decision cards
 
