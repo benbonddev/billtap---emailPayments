@@ -15,10 +15,10 @@
 | Interaction mode | `autonomous-park`, under the owner's standing mandate: ordinary gaps are resolved by research and recorded rulings; a genuine product or scope fork becomes a decision card in `NEXT.md` with the affected parts marked `provisional-on` |
 | Park state | not parked |
 | Lineage basis | L1 (initial) |
-| Substantive cycles, this lineage | 0 of the 10 ceiling |
-| `substantive_cycles_total` | 0 of 15 (the standalone default; no other resource policy recorded) |
+| Substantive cycles, this lineage | 1 of the 10 ceiling |
+| `substantive_cycles_total` | 1 of 15 (the standalone default; no other resource policy recorded) |
 | `substantive_cycle_debt` | 0 |
-| Material folds | 0 |
+| Material folds | 1 |
 | Roles (from `roles/claude.yaml`) | researcher: sonnet/high; gate, red-team, design-reviewer: opus/high; coordinator and designer: this session (Claude Opus 5.5). Judge independence: **same-model** (the coordinator runs on Opus) |
 
 ## Item boundary the design must hold
@@ -48,3 +48,4 @@
 - 2026-12-05: M-16 resolved DD-09; research sufficient. Approach written; gate round 1 (blind Opus `vet2-gate`): verdict (d), nine missing elements (M1..M9) and three notes, all dispositioned in `05_GATE-r1.md` "Resolution Record" and folded into `04_DECISIONS.md` (DD-05, DD-08, DD-09, DD-12 revised; DD-15..DD-21 added) and `05_APPROACH.md`. One re-gate dispatched (the method's limit).
 - 2026-12-05: re-gate (round 2 of 2, blind Opus): verdict (d), six missing elements; gate budget spent. All dispositioned in `05_GATE.md` "Resolution Record" and folded into `04_DECISIONS.md` (DD-05, DD-09, DD-10, DD-12, DD-15 revised; DD-22 added; P-6 verified in use) and `DESIGN.md` revision 2. Next: preflight (move 4a), then the opening cycle (`vet4-redteam`).
 - 2026-12-05: preflight clean (`06_PREFLIGHT.md`). Cycle 1 (opening, lineage L1): `vet4-redteam`, blind Opus, against DESIGN.md sha256 `f766a32f…`, output `07_CYCLES/C1.md`.
+- 2026-12-05: cycle 1 returned needs-changes (3 HIGH, 10 MED, 2 notes); every raise dispositioned in `07_CYCLES/REGISTER.md`; one consolidated fold → `DESIGN.md` revision 3 (sha256 `0454c782…`), DD-04/15/17/20/09 revised, DD-23..DD-26 added; focused preflight clean. Cycle 2 (heavy middle cycle): both lenses against revision 3.
