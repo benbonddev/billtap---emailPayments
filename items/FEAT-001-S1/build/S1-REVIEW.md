@@ -681,3 +681,74 @@ Two different inputs can therefore share a digest without an error. These are un
 | P3 `civilDate` at the 0001/9999 edges | confirmed | Fixed at the root: the wall date is chosen among the UTC date and a day either side by Intl's month and day (offsets are under a day), so Intl's era-less year is never used, and `civilDateOfDay` refuses a result outside 0001..9999. Tests at both edges. |
 | P3 `isValidZone` doc overstates the guarantee for upper-case link variants | confirmed | The doc comment now states the guarantee that holds (offsets and lower-case variants refused; links and upper-case variants of renamed links accepted; not a canonicalizer), matching the residual accepted in cycle 3; a test pins the documented limit. |
 | P3 `stableStringify` drops non-index array properties and symbol keys | confirmed | Fixed: an array with properties besides its elements and an object with symbol keys throw `TypeError`; doc and tests updated. |
+
+## Cycle 7: candidate `fb327b1` (code identical to `aa10480`)
+
+Verdict: P0 0, P1 0, P2 0, P3 1. Overall residual risk LOW. Returned verbatim below; dispositions after it.
+
+````text
+# Risk Review: FEAT-001-S1 module scaffold and core component (C1)
+
+**Change Intent**: Sets up the emailPayments module workspace (pinned dev toolchain with no runtime dependencies, strict TypeScript, Jest through Babel, and a guard script for rules R1 to R7). Adds the pure core component: value types and ports, civil-date and instant arithmetic, the EmailDerived residency box, SHA-256, HMAC and canonical JSON written in TypeScript, a Federal Reserve banking calendar, a zone calendar built on Intl, and the device clock.
+**Files Reviewed**: package.json, tsconfig.json, tsconfig.test.json, babel.config.js, jest.config.js, scripts/check.mjs, src/core/{types,civilDate,time,emailDerived,digest,bankingCalendar,zoneCalendar,systemClock,index}.ts. I also read the related tests in src/core/__tests__/ and scripts/__tests__/check.test.ts. There is no `context/REVIEW.md` or `.claude/REVIEW.md`.
+**Findings**: P0 0, P1 0, P2 0, P3 1
+
+**Validation (branch `item/FEAT-001-S1`, head fb327b1, in /home/claude/billtap---emailpayments):** `npm run typecheck` is clean, all 5 Jest suites pass (193 tests), and `npm run check` passes on 17 source files.
+
+**Independent checks I ran**: I compiled `src/core` to a scratch folder. That copy and a temporary probe file are deleted, and nothing in the repo was changed.
+- **Zone calendar**: `instantAt` and the `civilDate` round-trip agree with a minute-by-minute scan of `Intl` wall-clock times in 12 hard zones. These include Pacific/Apia's skipped day 2011-12-30, Lord_Howe's 30-minute daylight saving, Chatham at +12:45, Kathmandu at +5:45, Casablanca, Troll and Santiago. That came to about 1,560 cases, with 0 mismatches.
+- **Digests**: `utf8Bytes`, `sha256Hex` and `hmacSha256Hex` agree with `TextEncoder` and Node's `crypto` on about 3,000 random strings (lone and paired surrogates included), on block-boundary lengths 0 to 200, and on keys shorter and longer than 64 bytes. 0 mismatches.
+- **Banking days per year**: 2024 has 251 and 2025 has 250. I worked both by hand from the Federal Reserve schedule (weekdays minus 11 weekday holidays), and the calendar's counts match. The expected figures in the tests are hand-worked or from published vectors, not taken from the code under test.
+
+---
+
+### [P3] A large banking-day count walks to year 9999 before failing and freezes the JS thread
+
+**Impact**: `addBankingDays` and `endOfNthBankingDayAfter` accept any safe integer `n ≥ 1`. When `n` is very large, the loop steps one day at a time, building and checking a date string on each step, until `civilDateOfDay` throws at year 10000. That is about 2.9 million steps. I measured about 960 ms on Node 22 for `addBankingDays('2026-12-01', 1e12)`. On Hermes it is likely several times slower, and it runs on the JS thread, so the app would freeze before the RangeError arrives.
+**Evidence**: `src/core/bankingCalendar.ts:134-143`: the guard only checks `Number.isSafeInteger(n) && n >= 1`, and the `while (counted < n)` loop has no other bound. The only exit for a huge `n` is the throw in `src/core/civilDate.ts:94`, reached through `isBankingDayNumber` (`bankingCalendar.ts:127`). `n` comes from directory or spec data (03 "Autopay"). Whether the FEAT-002 loader caps it is not established in this slice.
+**Fix direction**: Bound `n` to a documented maximum and fail fast, or have the directory loader's validation set that bound as a stated contract.
+**Confidence**: medium. The cost is measured; whether real data can reach it depends on validation that is not built yet.
+
+---
+
+## Test Gaps
+
+- `src/core/systemClock.ts:16`: the fallback used when `performance` is missing (`Date.now() - start`) is untested and is not monotonic. On React Native 0.80 a global `performance.now()` is expected, so this path should not run on the target.
+- No test covers `addBankingDays` with a very large `n` (relates to the P3 above).
+
+## Residual Risk
+
+**Overall**: LOW
+
+I found no material defects in the core logic. The date, instant, digest and calendar code is correct on every case I checked independently. These are the open assumptions:
+- **Device time zone**: R4 bans ambient clocks and randomness, but it does not ban dependence on the device's time zone. Examples are `Date` local getters such as `getHours` or `getTimezoneOffset`, `toLocale*`, `Intl.DateTimeFormat` without a `timeZone`, or `resolvedOptions().timeZone`. A future `src/` file could make results differ from device to device, which works against principle 3, and the check would still pass. None of the current files does this. That kind of ban is not in R4's stated rule list, so I treat it as a gap rather than a defect.
+- **`emailDerived` claim not enforced**: the comment at `src/core/emailDerived.ts:11` says `src/index.ts` never exports the box constructor. R6 only blocks `ingestEvidence` and test-kit symbols, and `src/core/index.ts:20` exports `emailDerived`. So a later `export * from './core'` in `src/index.ts` would publish it without any check failing. The impact is low: structural typing already lets anyone build a box, and writers refuse boxes.
+- **Device zone acceptance (H-10)**: whether the device's own zone always passes `isValidZone` on Hermes (iOS and Android) is not verified here. Android custom zones like `GMT+05:30` and ICU's `Etc/Unknown` would be refused.
+
+## Dismissed
+
+- **Saturday and Sunday holiday observance, and year boundaries**: refuted. This follows the Federal Reserve rule: a Sunday holiday closes Monday, a Saturday holiday closes nothing. Previous-year closures are also checked (`bankingCalendar.ts:76-87, 130`), and tests S-04 to S-06 and S-09 cover it.
+- **BC years in `offsetAt` near 0001-01-01** (Intl drops the era): refuted for real use. The offset from the day after still gives a valid candidate, and `civilDate` refuses out-of-range wall dates on purpose (`zoneCalendar.ts:97-105`, with a test).
+- **Hour 24 from Intl mapped to 0 without moving the date**: correct for the h24 convention. With `hourCycle: 'h23'` it should not occur.
+- **`stableStringify` holes, extra array properties, prototypes and `-0`**: all refused or written in canonical form, as documented and tested.
+- **Guard sort comparator never returns 0** (`check.mjs:537`): duplicates with the same file, line and rule only lose order stability. No correctness impact.
+- **`better-sqlite3` is pinned but unused in this slice**: it is only referenced by guard fixtures. I take it as intended for later store slices, so it is not a defect.
+````
+
+### Dispositions (implementer)
+
+Nothing above P3, so the gate clears on this cycle's commit and no code changes after it. Each item is
+recorded with its reason; those that later slices must honor are carried into `context/CONTRACTS.md`.
+
+| Item | Verdict | Disposition |
+| --- | --- | --- |
+| P3 a huge banking-day count walks to year 9999 | confirmed; residual accepted | The counts the specs use are small (03: 1 to 3 banking days). The bound belongs where the count is chosen: FEAT-002's directory loader validates any count it reads, and S3/S4 pass only the spec's constants. Recorded as a consumer obligation in `context/CONTRACTS.md` (C1, banking calendar). |
+| Gap: `systemClock` fallback untested | accepted | React Native provides `performance.now()`; the fallback is defensive only. |
+| Residual: R4 does not ban device-time-zone dependence (`getHours`, `toLocale*`, `Intl` without `timeZone`) | accepted; carried forward | Not among the handoff's guard rules; recorded in `context/CONTRACTS.md` as a rule every slice keeps (zones only through `ZoneCalendar` with an explicit zone), with code review as the backstop. |
+| Residual: `emailDerived` constructor reachable by `export * from './core'` | accepted; carried forward | Low impact (a forged box only makes writers stricter). `context/CONTRACTS.md` records that `src/index.ts` (S6) exports core names explicitly and never `emailDerived`. |
+| Residual: device zones outside IANA spelling on Hermes (H-10) | carried forward | Host obligation H-10; the module's handling of a refused device zone is a later slice's behaviour. |
+
+## Gate result
+
+`code-review-S1` **passed** on `fb327b1` (code identical to `aa10480`): seven blind cycles, none with a P0 or
+P1; every P2 fixed and re-reviewed; the final cycle found one P3, accepted with its reason above.

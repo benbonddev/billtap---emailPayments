@@ -17,9 +17,9 @@ gates:
     cleared_commit: a8d1c3d
     record: items/FEAT-001-S1/scenarios/REVIEW.md (blind working in REVIEW-BLIND.md)
   - gate: code-review-S1
-    result: pending
-    cleared_commit: null
-    record: null
+    result: passed
+    cleared_commit: fb327b1
+    record: items/FEAT-001-S1/build/S1-REVIEW.md (seven blind review-with-risk cycles; the last P0 0, P1 0, P2 0, P3 1)
   - gate: verification
     result: pending
     cleared_commit: null
