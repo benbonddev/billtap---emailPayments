@@ -1,0 +1,7 @@
+# QUEUE.yaml: the order work is taken in. The next item is the first entry that is not open
+# and whose dependencies are complete. No state, severity or type here: the board reads
+# those from each item.
+# On main only. Written by the coordinator.
+schema: module-queue-v1
+items:
+  - {id: FEAT-001, reason: The supplied design., depends_on: []}

@@ -1,0 +1,27 @@
+# Authority
+
+The owner's standing mandate. Session instructions apply immediately. Read this at session start and before a merge to main.
+
+## Default mandate
+
+Carry each item through to landing; resolve gaps through the design process and continue within the emailPayments scope. (2026-12-04)
+
+The line above is the operational interpretation of the accepted landing mandate and the owner's clarification below. Research, design, reviews and recorded rulings resolve ordinary gaps; a gap alone is not a reason to stop for an owner answer. The coordinator may choose and record justified solutions consistent with the supplied product intent and the explicit scope. Required review and verification gates still apply.
+
+## Owner wording
+
+The owner accepted the proposed mandate, "Carry each item through to landing; stop only for decision cards," with this clarification, preserved verbatim:
+
+> yes, but it does not need to stop, the design gives a good idea of what the product should deliver, if there is any gaps, this is where design will come in that process. note on depedency, if any contract by designer  adn developers need to inspect BillTap, its here, https://github.com/benbonddev/BillTap , claude_system branch. modification of billtap is phase 2, out of scope for this session, but billtap can be inspected as needed.
+
+## Item mandates
+
+- FEAT-001: Develop the emailPayments module from the v2.13 design. BillTap may be inspected for contracts and current behavior. BillTap modifications are the owner's later Phase 2 and are out of scope for this session; retain that boundary on resume until the owner changes it. See `context/SCOPE.md` and `context/HOST-REFERENCE.md`. (2026-12-04)
+
+## Pauses
+
+None.
+
+## Deployment facts
+
+No deployment facts were supplied. This workspace started from design documents without module implementation. This makes no assertion about existing BillTap users or data. Do not create a host migration or presume a host deployment state; record necessary external facts and future integration checks while advancing independent module work.

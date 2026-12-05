@@ -1,0 +1,41 @@
+# agent-os.lock.yaml: the agent-os commit this workspace runs on, and the methods each
+# profile uses. It changes only as a deliberate step, between items. Each item records the
+# commit it started on in its ITEM.yaml.
+schema: module-agent-os-lock-v1
+agent_os:
+  repo: "benbonddev/agent-os"
+  commit: "7956a2931a082567eda67bb1bea927310bc1b834"
+  mode: checkout          # checkout | vendored (a fallback, with a reason)
+
+runbooks:
+  bug: module-coordinator-fix
+  feature: module-coordinator-feature
+  slice: module-coordinator-feature
+  review: module-coordinator-review
+
+profiles:
+  bug-fix:
+    design_options:
+      - design-fix-plan-next-deep        # default
+      - design-fix-plan-next-deep-team
+    handoff_review: fix-plan-review-red  # deep's closer
+    architect: project-architect         # deep 0.6.0's scope triage (preset triage)
+  feature:
+    options:
+      - design: design-plan-next
+      # design-module-evolution (agent-os #15, a future-state method) is added here, with
+      # plan-review-ultimate and project-architect, when a module moves to it.
+  review:
+    review: review                       # when the module has no context/REVIEW.md
+    investigate: investigate
+
+# How bug-fix and feature items are built once their design clears (module-build).
+build:
+  implement:                             # by runtime
+    chatgpt: implement-slices-astra
+    claude: implement-slices-fable
+  code_review: review                    # reviews the runbook dispatches itself, when the module has no context/REVIEW.md
+
+requires:
+  - "python3"
+  - "git"
