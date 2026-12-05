@@ -1,13 +1,3 @@
----
-id: FEAT-001-S3
-type: slice
-title: "FEAT-001 slice S3: Engine I: ownership, outcomes and money"
-state: queued
-groups: []
-found_by: owner
-parent: FEAT-001
----
-
 ## Request
 
 Build slice **S3** of the FEAT-001 stage design: the pure engine decides every untimed outcome correctly and computes the combined view.
