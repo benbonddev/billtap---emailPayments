@@ -59,3 +59,31 @@ now, while no item is active, which is the "between items" the lock requires. Th
 does not change. FEAT-002 also needs a module binding (`MODULE-BINDING.yaml` and a module context
 page) before its first slice design runs; that is FEAT-002's own setup work, not part of this
 ruling.
+
+## D-003: The module is an independent implementation; the prior BillTap code is neither inspected nor copied
+- Decider: owner
+- Authority: the owner's instruction in the coordinator session of 2026-12-05, verbatim: "also inspection of  prior implementation  and copying of it is out of scope, you are doing your own implementation , not copying someone else work, which may not be even correct"
+- Advice: none
+- Disposition: adopt
+- Reach: module
+- Item: FEAT-001, FEAT-002
+- Supersedes: none
+
+BillTap contains earlier, unwired code in the same problem space: `src/services/email-payments/`
+with its tests under `__tests__/services/email-payments/`, and orphaned tests under
+`__tests__/services/email-payment-detection/`. No agent working on this module reads, inspects,
+reuses or copies any of it, in design, research, review or build. The module is designed from the
+v2.13 specs and built as this repository's own implementation.
+
+What the module may still rely on is the bare fact that these paths exist and are occupied in
+BillTap at the pinned commit, so the design must not assume `src/services/email-payments/` is free
+when it chooses the module's handback location. What becomes of that code in BillTap is the
+owner's Phase 2.
+
+Applied at once in FEAT-001: the four research missions that inspected it (M-8, M-9, M-10, M-15)
+were stopped before writing any report and withdrawn; no finding from them exists. The mission
+drafter's notes, which described that code from a light browse, are not used. Any other research
+report that happens to mention that code is folded without those parts. BillTap's shared tooling
+(compiler, Jest, lint, type-check scripts) remains a permitted toolchain reference, except files
+that belong to that code (`tsconfig.email-payments.json`, `scripts/check-email-payments-boundaries.js`
+and the npm scripts that run it), which are not used.
