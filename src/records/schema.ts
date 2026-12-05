@@ -92,7 +92,12 @@ export function arr<T>(s: Schema<T>): Schema<T[]> {
   return {
     check: (v, p) => {
       if (!Array.isArray(v)) return fail('wrong_type', p);
-      return v.map((item, i) => s.check(item, `${p}[${i}]`));
+      const out: T[] = [];
+      for (let i = 0; i < v.length; i++) {
+        if (!(i in v)) fail('bad_value', `${p}[${i}]`); // a hole is not data
+        out.push(s.check(v[i], `${p}[${i}]`));
+      }
+      return out;
     },
   };
 }
@@ -171,7 +176,14 @@ export const json: Schema<unknown> = {
   check: (v, p) => {
     if (v === null || typeof v === 'string' || typeof v === 'boolean') return v;
     if (typeof v === 'number') return Number.isFinite(v) ? v : fail('bad_value', p);
-    if (Array.isArray(v)) return v.map((item, i) => json.check(item, `${p}[${i}]`));
+    if (Array.isArray(v)) {
+      const out: unknown[] = [];
+      for (let i = 0; i < v.length; i++) {
+        if (!(i in v)) fail('bad_value', `${p}[${i}]`); // a hole is not data
+        out.push(json.check(v[i], `${p}[${i}]`));
+      }
+      return out;
+    }
     if (isPlainObject(v)) {
       const out: Record<string, unknown> = {};
       for (const k of Object.keys(v).sort()) {

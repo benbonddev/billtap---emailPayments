@@ -427,3 +427,149 @@ I found no merge-blocking defect. The queue, the identity order, expectations, r
 | P3 the reader's `meta()` shares the counters | confirmed | Fixed: the reader copies `idCounters` and `cycleFloors` as the writer does. Test added. |
 | P3 a sender change without a revision bump raises the bill only | confirmed | Fixed: `senderDomain`, `signingDomains`, `kind` and `accountId` join `revision`, `status` and the two settings as changes that raise every open occurrence. Test: a `senderDomain` change alone raises the open cycle. |
 | P3 lists kept in sync by hand | confirmed | Fixed: the kernel imports `MONEY_RESULTS`; `MonitoringKind` is derived from `MONITORING_KINDS`; a compile-time check fails the type-check if `CardAction`'s kinds and `CARD_ACTION_KINDS` differ. |
+
+## Cycle 4: candidate `302bf43`
+
+Verdict: P0 0, P1 0, P2 1, P3 4. Overall residual risk MEDIUM-LOW. Returned verbatim below; dispositions after it.
+
+````text
+# Risk Review: FEAT-001-S2, records, store kernel and memory store (branch `item/FEAT-001-S2`, HEAD 302bf43, review cycle 4)
+
+**Change intent**: This slice adds the C2 record model and its strict codecs, the C3 store port, the C3a write-effect table, and one shared transaction kernel (queue, identities, expectations, read-before-write, identical-write drop, managed fields, cycle floors, finalizer gate, atomic commit). On top of those it adds the memory store, the C5, C7 and C8 type declarations, and the executable `describeEmailStore` suite. R7 now also counts `StoreKernel` as a store class.
+
+**Files reviewed**: I read all 14 named files in full, plus `src/store/__tests__/kernel.test.ts`, `memory.test.ts` and `scripts/__tests__/check.test.ts`. I checked them against `08_HANDOFF.md` C2, C3, C3a, C5, C7, C8, C9 and S2, and against `items/FEAT-001-S2/build/S2-DESIGN-NOTES.md`. I also read `S2-REVIEW.md` so I would not repeat findings that cycles 1 to 3 already folded. There is no `context/REVIEW.md` or `.claude/REVIEW.md`.
+
+**Checks run**:
+- `npm run typecheck` is clean.
+- `npm run check` reports ok on 33 files.
+- `npx jest` passes 317 of 317 tests.
+- I confirmed findings 1 to 3 and 5 with throwaway probes in `/tmp/claude-0/-home-claude/6323970c-3468-5bb3-b4bd-a660c9cbf42b/scratchpad/probe4/` (`p4.test.ts`, `p5.test.ts`). Nothing in the repository was written.
+
+**Findings**: P0 0, P1 0, P2 1, P3 4.
+
+---
+
+### [P2] `encode` accepts sparse arrays and writes `null` into them; a write in the finalizer's phase then commits records that can never be decoded
+**Impact**: The codec contract says `encode` refuses a record that does not fit, but an array with a hole gets through.
+- **Writes during `fn`**: the kernel decodes every changed text before commit, so the transaction is rejected. The error is misleading (`wrong_type at $.evidenceIds[0]`) and appears at commit, not at the `put`.
+- **Writes during the finalizer**: these come after that decode step and are committed as they are. One finalizer `Card` write with a hole commits successfully. After that, every `list('Card')`, in reads and in transactions alike, throws `SchemaError`. S6's finalizer lists the open cards in every transaction to mark them stale, so every later transaction would fail. The store would be permanently unusable, with no recovery path.
+
+**Evidence**:
+- `src/records/schema.ts:95`: `v.map(...)` skips holes, so no element check runs, and `JSON.stringify` writes `null` for them. `json` has the same mechanism at `:174`, but there it silently turns a hole into `null`.
+- `src/store/kernel.ts:420-424`: changed records are re-decoded only before the finalizer.
+- `kernel.ts:305-306`, `:319-321` and `:499-501`: the finalizer's `Card` write is encoded and committed without being decoded again.
+- Probe `p5.test.ts`: a finalizer put a card with `occurrences[1] = 'o1'`. The commit returned `committed`. Afterwards `read(list('Card'))` and `transact(list('Card','state','open'))` both threw `wrong_type at $.occurrences[0]`.
+- Probe `p4.test.ts`: `encode('PaymentAttempt', {evidenceIds: [ ,'ev']})` returned `[null,"ev"]`, and `decode` of that text failed.
+
+**Fix direction**: Make `arr` (and `json` arrays) refuse holes, for example by checking `i in v`, or by iterating indexes so that an `undefined` slot fails the element check. Or decode every finalizer write before commit.
+
+**Confidence**: high on the mechanism. The trigger is a sparse array produced by a later slice's finalizer, so likelihood is low. I chose P2 over P3 because the result is a store that can never be used again, not a refused transaction.
+
+---
+
+### [P3] Occurrence keys named like `Object.prototype` members break `cycleFloors`
+**Impact**:
+- Once any CycleState has ever been removed, a CycleState cannot be created under the occurrence keys `constructor`, `toString`, `valueOf`, `hasOwnProperty` and the like. `put` throws `missing_field at $.cycleRevision`.
+- A CycleState keyed `__proto__` can never be removed: `encodeMeta` refuses the floor.
+
+Occurrence keys are BillTap's opaque identifiers, stored as given (C1, P-1), so the module does not control them.
+
+**Evidence**:
+- `kernel.ts:290`: `meta.cycleFloors?.[key]` on a plain object returns the inherited member, not `undefined`.
+- `kernel.ts:291-297`: the result is then treated as a floor whose `cycleRevision` is `undefined`.
+- `kernel.ts:433-441` and `records.ts:289`: `dict` refuses `__proto__`.
+- Probe `p4.test.ts`: `constructor` and `toString` creates threw after one removal. A `__proto__` removal threw `bad_value at $.cycleFloors["__proto__"]`.
+
+**Fix direction**: Look floors up with `Object.prototype.hasOwnProperty.call`, or build them on a null-prototype object. Decide how a `__proto__` key should be handled.
+
+**Confidence**: high on the behaviour, low on likelihood.
+
+---
+
+### [P3] The finalizer may create cards and change any card field, and none of it raises a revision
+**Impact**: C3 "Finalizer" lets the finalizer do three things to cards: stamp the cards written in the transaction, and mark open cards stale. It also says the finalizer "never creates or re-stamps a card on its own".
+
+The kernel accepts any `Card` put during the finalize phase, including:
+- a new card, or one the user's `fn` removed in the same transaction;
+- changes to `billIds`, `kind`, `actions`, `wording`, or `state` set to `open` or `answered`.
+
+C3a says a card change raises each bill in `billIds`, but finalize-phase writes raise nothing. A buggy finalizer could therefore commit a card that no bill revision accounts for. Cycle 3 restricted the finalizer's other record kinds; cards are the remaining unrestricted path.
+
+**Evidence**: `kernel.ts:305-306` (`if (kind === 'Card') value = record;` with no comparison to `current` and no check for creation), `port.ts:66-71` and `effects.ts:134-135`.
+
+**Fix direction**: In the finalize phase, refuse a Card with no current record. Accept only changes to stamp fields (`cycleRevisions`, `attemptRevision`, `bindingRevision`, `decisionRevision`, and `hostFingerprints` if S6 needs it) and `state` going from `open` to `stale`.
+
+**Confidence**: high on the behaviour. The impact depends on a future finalizer bug in S6.
+
+---
+
+### [P3] `StoreBackend.find` does not define how `null`, absent fields, booleans and numbers match, and the suite S7 reruns does not pin any of them
+**Impact**:
+- **Memory store**: it matches `readPath(...) === value` strictly, so `find(kind, 'reversedAt', null)` does not match records where the optional field is absent.
+- **S7's SQLite store**: the natural implementation is `json_extract(...) IS NULL` (or `= ?`). That matches absent fields as null, and it returns JSON booleans as 0/1.
+- **Mixed results in one list**: the kernel's working-set overlay always uses the strict JS comparison (`kernel.ts:250`). On SQLite, a writer's `list` could therefore mix committed rows matched one way with uncommitted rows matched the other, and the reader and the writer could disagree.
+
+Every `list` call in `describeEmailStore` filters on a string value (`storeSuite.ts:1081-1118`), so the S7 rerun would not detect a divergence.
+
+**Evidence**: `kernel.ts:28-29` and `:243-255`, `memory.ts:23-25`, `port.ts:25-26` and `:31-32` ("equals the value").
+
+**Fix direction**: State the matching rule in the `find`/`list` doc: absent never equals `null`, and the value's JSON type must match. Add suite cases that list by a `null` value, by an absent optional field, and by a boolean, both against committed rows and against working-set overlays.
+
+**Confidence**: medium. The memory behaviour is certain; the SQLite divergence is a forward risk.
+
+---
+
+### [P3] Moving a binding to another bill raises both bills but none of their open occurrences
+**Impact**: Creating or removing a binding raises every open occurrence of its bill and adds the bill to `bindingSettingsBills` (`effects.ts:90`). Changing `billId` is effectively a removal from one bill and a creation on another, yet it is not in the guarding-field list. So it raises only the two bills' `emailRevision`. Question cards stamped on either bill's open cycles stay fresh, and the finalizer is not told to recompute those plans.
+
+**Evidence**: `effects.ts:90-93`. Probe `p4.test.ts`: after moving `bind` from B1 to B2, B1 and B2 each moved 1 to 2, while the cycles `o1` (B1) and `o2` (B2) stayed at 1.
+
+**Fix direction**: Add `billId` to the guarding fields, or refuse a `billId` change on a binding.
+
+**Confidence**: low. I don't know whether any writer will ever re-point a binding.
+
+---
+
+## Test Gaps
+
+- **Backend-dependent kernel behaviour runs on the memory store only.** Every removal, floor, finalizer-gate, unawaited-call, event-sequence, epoch and close test is in `src/store/__tests__/kernel.test.ts`, which runs on the memory backend only. None is in `describeEmailStore`, the suite S7 reruns on SQLite. Two areas depend on how the backend behaves:
+  - round-tripping `cycleFloors`, `eventSeq` and `storeEpoch` through the backend's stored meta;
+  - `find` combined with working-set overlays (where a put moves a record out of an index, or a remove hides one).
+
+  On SQLite these would go unchecked. C9 also asks the suite for "reopen", which is not there yet; this may be intended for S7.
+- No codec test for a sparse array in `arr` or `json` (finding 1).
+- No test for a finalizer creating a card or changing a card's non-stamp fields (finding 3).
+
+## Residual Risk
+
+**Overall**: MEDIUM-LOW
+
+I found no P0 or P1 defect. The queue, the identity order, expectations, read-before-write, rollback, the identical-write drop, managed fields, cycle floors, the cycle-removal guard and unawaited-call detection all hold in review and in the existing tests. The C3a table matches the handoff, except for the recorded Overlay deferral and finding 5. The C5, C7 and C8 declarations match the handoff.
+
+Open assumptions:
+- Whether S6's finalizer could ever produce a sparse array (finding 1 would become P1 if a realistic path exists).
+- Whether BillTap's occurrence keys can collide with `Object.prototype` names.
+- How S7 will implement `find`.
+
+What is **built** here is the memory store and the contract. Nothing is **available** to a consumer until S6's `openEmailStore` and the owner's Phase 2.
+
+## Dismissed
+
+- **A writer call started from a detached chain after `fn` returns**: it gets a rejected promise that nobody awaits, and the transaction commits without it. This is the "kept writer" case cycle 2 already accepted; it cannot be detected without async context.
+- **`PaymentAttempt.revision` restarting from 0 after remove and re-create (ABA)**: attempt IDs come from counters that never repeat, or from decision IDs whose salt changes with `storeEpoch` on any data control that erases decisions (C2 `StoreMeta`). So the same ID cannot come back with a new life.
+- **The reader's `meta()` shares the inner floor objects**: `{ ...m.cycleFloors }` at `kernel.ts:152` is shallow, so each per-occurrence object is shared with the cache. Corrupting it requires casting away `Readonly`; the same class as cycle 3's P3, and negligible.
+- **`StoreMeta.cycleFloors` grows without bound and is rewritten on every commit**: it only matters if cycles are removed often, and only data controls remove them.
+- **R7 change**: `isStoreType` walks base types, so any `StoreKernel` subclass constructed outside the composition roots is flagged. `memory.ts`'s `super(...)` is not a construction. Guard test present.
+- **Union variants sharing the `cycle` tag in `Decision.subject`**: the first variant refuses `attemptId` as an unknown field, so the second variant is tried. The schema is correct.
+````
+
+### Dispositions (implementer)
+
+| Finding | Verdict | Action |
+| --- | --- | --- |
+| P2 sparse arrays pass `encode` and a finalizer write can brick the store | confirmed | Fixed at the root: `arr` and `json` arrays refuse a hole (`bad_value`), so no record with a hole can be encoded, by any writer or the finalizer. Test added. |
+| P3 `Object.prototype` names and `__proto__` as occurrence keys | confirmed | Fixed: floors are looked up as own properties only; a record key `__proto__` is refused at `put` (`RangeError`). Tests: `constructor`, `toString`, `hasOwnProperty` cycles work after a floor exists; `__proto__` is refused. |
+| P3 the finalizer may create or rewrite cards | confirmed | Fixed, the reviewer's direction: in the finalizer's phase a card must already exist in the commit, only its stamp fields (`cycleRevisions`, `hostFingerprints`, `attemptRevision`, `bindingRevision`, `decisionRevision`) may change, and its state may only go from `open` to `stale`. Test: creating, rewording and reopening are refused; stamping is accepted. |
+| P3 `find` matching undefined and unpinned for S7 | confirmed | Fixed: the matching rule (strict JSON equality; an absent field never matches `null`) is stated on `IndexValue` and `StoreBackend.find`; `describeEmailStore` gains a backend-contract block that every store reruns: index matching on `null`, absent, boolean and nested paths; the working set overlaid on index lookups (moves, removals, creations); and the event sequence, epoch and cycle floors persisting through storage. |
+| P3 moving a binding to another bill | confirmed | Fixed: `billId` joins the binding's guarding fields, so both bills' open cycles are raised. Test added. |
+| Test gap: C9's "reopen" case | accepted for S7 | Reopening needs a persistent backend; S7's SQLite store adds the reopen cases to the suite. |

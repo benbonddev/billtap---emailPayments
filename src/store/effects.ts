@@ -89,7 +89,7 @@ export async function raisesOf(changes: readonly RecordChange[], view: EffectVie
         each('billId', (b) => r.bills.add(b));
         const guardingCycles = created || removed ||
           // The sender (its revision or any field that names it), its pause and its settings.
-          ['revision', 'senderDomain', 'signingDomains', 'kind', 'accountId', 'status', 'assumeAutopay', 'rangeIsWholeBill']
+          ['revision', 'billId', 'senderDomain', 'signingDomains', 'kind', 'accountId', 'status', 'assumeAutopay', 'rangeIsWholeBill']
             .some((f) => fields.has(f));
         if (guardingCycles) {
           each('billId', (b) => {

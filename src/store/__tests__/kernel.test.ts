@@ -3,7 +3,7 @@
 // closing, writer misuse and canonical map encoding.
 
 import { memoryStoreFactory, noopFinalizer, recordingFinalizer, seededRandom } from '../../testing/storeSuite';
-import { decode } from '../../records/codec';
+import { decode, encode } from '../../records/codec';
 import type { Allocation, CardRecord, CycleState, PaymentAttempt } from '../../records/records';
 import type { EmailStore, Finalizer, StoreWriter } from '../port';
 
@@ -391,5 +391,71 @@ describe('[memory-store] store kernel: monotonic and canonical (review cycle 3)'
       id = await w.newId('Card');
     });
     expect(id).toBe('inst-1:Card:2');
+  });
+});
+
+describe('[memory-store] store kernel: review cycle 4', () => {
+  it('[logic] an array with a hole is refused by the codec, never written as null', () => {
+    // eslint-disable-next-line no-sparse-arrays
+    const holed = [, 'ev'] as unknown as string[];
+    expect(() => encode('PaymentAttempt', { ...attempt('pa-h'), evidenceIds: holed })).toThrow(/bad_value/);
+    expect(decode('Decision', { inputs: [1, , 2] })).toMatchObject({ ok: false });
+  });
+
+  it('[logic] the finalizer may not create a card, change what it says, or reopen it', async () => {
+    let attemptKind: 'create' | 'wording' | 'reopen' | 'stamp' = 'stamp';
+    const store = await open(async (w) => {
+      const c = await w.get('Card', 'card-f');
+      if (attemptKind === 'create') await w.put('Card', card('card-new', { 'occ-1': 1 }));
+      if (c === undefined) return;
+      if (attemptKind === 'wording') await w.put('Card', { ...c, wording: { reasonCode: 'other', params: {} } });
+      if (attemptKind === 'reopen') await w.put('Card', { ...c, state: 'open' });
+      if (attemptKind === 'stamp') await w.put('Card', { ...c, cycleRevisions: { 'occ-1': 9 } });
+    });
+    await seed(store);
+    await commit(store, async (w) => w.put('Card', { ...card('card-f', { 'occ-1': 1 }), state: 'answered' }));
+    for (const kind of ['create', 'wording', 'reopen'] as const) {
+      attemptKind = kind;
+      await expect(store.transact({ bills: [] }, [], async (w) => {
+        const c = (await w.get('CycleState', 'occ-1')) as CycleState;
+        await w.put('CycleState', { ...c, holdEndsAt: '2026-12-09T12:00:00.000Z' });
+      })).rejects.toThrow(/finalizer may/);
+    }
+  });
+
+  it('[logic] occurrence keys named like Object.prototype members work with cycle floors', async () => {
+    const store = await open();
+    await commit(store, async (w) => w.put('CycleState', cycle('occ-x')));
+    await commit(store, async (w) => {
+      await w.get('CycleState', 'occ-x');
+      await w.remove('CycleState', 'occ-x');
+    });
+    for (const key of ['constructor', 'toString', 'hasOwnProperty']) {
+      await commit(store, async (w) => w.put('CycleState', cycle(key)));
+      expect((await read(store, async (r) => r.get('CycleState', key)))?.cycleRevision).toBe(1);
+    }
+    await expect(store.transact({ bills: [] }, [], async (w) => w.put('CycleState', cycle('__proto__')))).rejects.toThrow(RangeError);
+  });
+
+  it('[logic] moving a binding to another bill raises both bills\' open cycles', async () => {
+    const store = await open();
+    const binding = {
+      id: 'bind-m', billId: 'B1', accountId: 'acc-1', revision: 1, kind: 'biller' as const, senderDomain: 'a.example',
+      signingDomains: ['a.example'], subjectPatterns: [], ignoreSubjects: [], positionCandidates: [], statementSeen: false,
+      probation: false, boundBy: 'user' as const, autoLevel: 'ask' as const, assumeAutopay: false, rangeIsWholeBill: false,
+      demotedCyclesLeft: 0 as const, consecutiveMisses: 0, status: 'active' as const,
+      offers: { assumeAutopay: 'unoffered' as const, usualRange: 'unoffered' as const },
+    };
+    await commit(store, async (w) => {
+      await w.put('BillEmailBinding', binding);
+      await w.put('CycleState', cycle('o-b1', 'B1'));
+      await w.put('CycleState', cycle('o-b2', 'B2'));
+    });
+    await commit(store, async (w) => {
+      await w.get('BillEmailBinding', 'bind-m');
+      await w.put('BillEmailBinding', { ...binding, billId: 'B2' });
+    });
+    const [c1, c2] = await read(store, async (r) => [await r.get('CycleState', 'o-b1'), await r.get('CycleState', 'o-b2')]);
+    expect([c1?.cycleRevision, c2?.cycleRevision]).toEqual([2, 2]);
   });
 });

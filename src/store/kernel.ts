@@ -25,7 +25,10 @@ export interface StoreBackend {
   get(kind: RecordKind, key: string): Promise<string | undefined>;
   /** Every record of a kind as [key, text], in key order. */
   all(kind: RecordKind): Promise<readonly (readonly [string, string])[]>;
-  /** The records of a kind whose field (or dotted path) equals the value, in key order (an index lookup). */
+  /**
+   * The records of a kind whose field (or dotted path) equals the value, in key order (an index lookup),
+   * by the matching rule of `IndexValue`: strict JSON equality, an absent field never `null`.
+   */
   find(kind: RecordKind, field: string, value: IndexValue): Promise<readonly (readonly [string, string])[]>;
   meta(): Promise<string | undefined>;
   commit(writes: readonly BackendWrite[], meta: string): Promise<void>;
@@ -278,6 +281,7 @@ export abstract class StoreKernel implements EmailStore {
         if (kind === 'BillEmailState' && callMode !== 'kernel') throw new Error('BillEmailState is written by the store only');
         const key = keyOf(kind, record);
         if (typeof key !== 'string' || key.length === 0) throw new Error(`a ${kind} record needs its key`);
+        if (key === '__proto__') throw new RangeError('a record key may not be "__proto__"');
         const s = slot(kind, key);
         const before = await currentText(kind, key);
         if (before !== undefined && !seen.has(s) && !working.has(s)) {
@@ -287,7 +291,8 @@ export abstract class StoreKernel implements EmailStore {
         // transaction (remove, then put back) can lower them.
         const committedText = await backend.get(kind, key);
         let stored: RecordOf<typeof kind> | undefined = committedText === undefined ? undefined : decodeStored(kind, committedText);
-        const floor = meta.cycleFloors?.[key];
+        const floors = meta.cycleFloors;
+        const floor = floors !== undefined && Object.prototype.hasOwnProperty.call(floors, key) ? floors[key] : undefined;
         if (stored === undefined && kind === 'CycleState' && floor !== undefined) {
           // A cycle created again under a removed cycle's key starts from that cycle's last revisions.
           const floored: RecordOf<'CycleState'> = {
@@ -303,6 +308,16 @@ export abstract class StoreKernel implements EmailStore {
           // or a CycleState whose other content is unchanged; every other write is refused.
           const current = before === undefined ? undefined : decodeStored(kind, before);
           if (kind === 'Card') {
+            // Stamp a card this commit wrote, or mark an open card stale; never create one or change
+            // what it says (C3 "Finalizer": it never creates or re-stamps a card on its own).
+            if (current === undefined) throw new Error('the finalizer may not create a card');
+            const fields = changedFields(kind, current, record);
+            const stamps = new Set(['cycleRevisions', 'hostFingerprints', 'attemptRevision', 'bindingRevision', 'decisionRevision', 'state']);
+            const was = (current as RecordOf<'Card'>).state;
+            const now = (record as RecordOf<'Card'>).state;
+            if ([...fields].some((f) => !stamps.has(f)) || (was !== now && !(was === 'open' && now === 'stale'))) {
+              throw new Error('the finalizer may only stamp a card or mark an open card stale');
+            }
             value = record;
           } else if (kind === 'CycleState' && current !== undefined) {
             if (changedFields(kind, current, record).size > 0) {
@@ -429,7 +444,8 @@ export abstract class StoreKernel implements EmailStore {
     for (const change of changes) {
       if (change.kind !== 'CycleState' || change.before === undefined || change.after !== undefined) continue;
       const gone = change.before as RecordOf<'CycleState'>;
-      const prior = meta.cycleFloors?.[change.key];
+      const prior = meta.cycleFloors !== undefined && Object.prototype.hasOwnProperty.call(meta.cycleFloors, change.key)
+        ? meta.cycleFloors[change.key] : undefined;
       meta = {
         ...meta,
         cycleFloors: {

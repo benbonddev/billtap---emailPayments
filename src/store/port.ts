@@ -22,7 +22,11 @@ export type TransactResult =
   | { readonly kind: 'already_applied' }
   | { readonly kind: 'email_changed'; readonly what: readonly ChangedGuard[] };
 
-/** A value a store index can match: a top-level field, or a dotted path such as `subject.occurrence`. */
+/**
+ * A value a store index can match: a top-level field, or a dotted path such as `subject.occurrence`.
+ * Matching is strict equality of JSON values: the type must match (`true` never matches `1`), and an
+ * absent field never matches `null`. Every store backend keeps this rule.
+ */
 export type IndexValue = string | number | boolean | null;
 
 export interface StoreReader {

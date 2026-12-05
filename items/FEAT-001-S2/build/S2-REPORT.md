@@ -26,7 +26,7 @@ design). Implementer: the build session (implement-slices-fable as the main agen
 
 `npm test -- src/store src/records && npm run typecheck && npm run check` exits 0 with
 `describeEmailStore('memory')` passing every case: met (all 291 tests in the repository pass at the first
-review's candidate, the suite's 27 cases and 71 codec cases among them; 307 after review cycle 1, 312 after cycle 2, 317 after cycle 3).
+review's candidate, the suite's 27 cases and 71 codec cases among them; 307 after review cycle 1, 312 after cycle 2, 317 after cycle 3, 324 after cycle 4).
 
 ## Design choices
 
@@ -60,6 +60,10 @@ besides `newId`). Also:
    created again starts above it; instants are stored canonically; the finalizer may write only cards and
    a cycle's plan fields; `StoreBackend.find` serves filtered lists by index; any sender field change raises
    the open cycles; the hand-kept lists are derived or checked at compile time.
+10. **After review cycle 4:** arrays with holes are refused; floors use own properties and a `__proto__` key
+    is refused; the finalizer may only stamp existing cards or mark open ones stale; the index matching rule
+    is stated and the suite gains a backend-contract block S7 reruns; moving a binding raises both bills'
+    open cycles.
 6. **`StoreMeta` decoding:** `decodeMetaValue` returns a typed result (S-02 U7); `decodeMeta` reads stored text
    and throws on a broken store.
 

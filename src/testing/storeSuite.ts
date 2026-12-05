@@ -1493,4 +1493,97 @@ export function describeEmailStore(name: string, open: StoreFactory): void {
       expect(await state()).toEqual({ amount: 9999, b1: r1 + 2, cO11: cO11 + 1, ra1: ra1 + 1 });
     });
   });
+  describeBackendContract(name, open);
 }
+
+/**
+ * Store behaviour that depends on the backend and that no scenario pins (S2 review cycle 4): index
+ * matching, the working set overlaid on index lookups, and store meta round-tripping through storage.
+ * Every store reruns it, so the SQLite store (S7) is held to what the memory store does.
+ */
+function describeBackendContract(name: string, open: StoreFactory): void {
+  describe('[' + name + '-store] describeEmailStore: backend contract', () => {
+    const T = '2026-11-25T12:00:00.000Z';
+    const mk = (): Promise<EmailStore> => open({ installationId: 'inst-c', random: seededRandom(11), finalize: noopFinalizer });
+    const alloc = (id: string, occurrence: string, extra: Partial<RecordOf<'Allocation'>> = {}): RecordOf<'Allocation'> =>
+      ({ id, billId: 'B1', attemptId: 'pa', occurrence, amountCents: 100, ...extra }) as RecordOf<'Allocation'>;
+    const cyc = (occurrence: string): RecordOf<'CycleState'> => ({
+      occurrence, billId: 'B1', dueDate: '2026-12-01', closedRedacted: false, cycleRevision: 0, planRevision: 0, planDigest: '',
+    });
+    const attemptRec: RecordOf<'PaymentAttempt'> = {
+      id: 'pa', billId: 'B1', revision: 0, bindingRevision: 1, amountCents: 100, effectiveDate: '2026-11-25', source: 'reported',
+      lifecycle: 'accepted', evidenceIds: [],
+    };
+    const ok = async (store: EmailStore, fn: (w: StoreWriter) => Promise<void>): Promise<void> => {
+      expect((await store.transact({ bills: [] }, [], fn)).kind).toBe('committed');
+    };
+
+    it('[contract] index matching is strict: an absent field never matches null, a boolean never a number', async () => {
+      const store = await mk();
+      await ok(store, async (w) => {
+        await w.put('CycleState', cyc('o1'));
+        await w.put('PaymentAttempt', attemptRec);
+        await w.put('Allocation', alloc('a1', 'o1'));
+        await w.put('Allocation', alloc('a2', 'o1', { reversedAt: T }));
+        await w.put('Card', {
+          id: 'c1', kind: 'ask', decisionId: 'd', decisionRevision: 1, billIds: ['B1'], occurrences: ['o1'], cycleRevisions: {},
+          hostFingerprints: {}, actions: [], state: 'open', wording: { reasonCode: 'r', params: {} },
+        });
+        await w.put('EmailFingerprint', { keyedDigest: 'k1', rejected: true });
+      });
+      await store.read(async (r) => {
+        expect((await r.list('Allocation', 'reversedAt', null)).map((a) => a.id)).toEqual([]);
+        expect((await r.list('Allocation', 'reversedAt', T)).map((a) => a.id)).toEqual(['a2']);
+        expect((await r.list('EmailFingerprint', 'rejected', true)).length).toBe(1);
+        expect((await r.list('EmailFingerprint', 'rejected', 1)).length).toBe(0);
+        expect((await r.list('Card', 'wording.reasonCode', 'r')).length).toBe(1);
+      });
+      await store.close();
+    });
+
+    it('[contract] a writer index lookup sees its own uncommitted writes, moves and removals', async () => {
+      const store = await mk();
+      await ok(store, async (w) => {
+        await w.put('CycleState', cyc('o1'));
+        await w.put('CycleState', cyc('o2'));
+        await w.put('PaymentAttempt', attemptRec);
+        await w.put('Allocation', alloc('a1', 'o1'));
+        await w.put('Allocation', alloc('a2', 'o1'));
+      });
+      await ok(store, async (w) => {
+        const a1 = (await w.get('Allocation', 'a1')) as RecordOf<'Allocation'>;
+        await w.put('Allocation', { ...a1, occurrence: 'o2' });
+        await w.get('Allocation', 'a2');
+        await w.remove('Allocation', 'a2');
+        await w.put('Allocation', alloc('a3', 'o1'));
+        expect((await w.list('Allocation', 'occurrence', 'o1')).map((a) => a.id)).toEqual(['a3']);
+        expect((await w.list('Allocation', 'occurrence', 'o2')).map((a) => a.id)).toEqual(['a1']);
+      });
+      await store.read(async (r) => {
+        expect((await r.list('Allocation', 'occurrence', 'o1')).map((a) => a.id)).toEqual(['a3']);
+      });
+      await store.close();
+    });
+
+    it('[contract] the event sequence, store epoch and cycle floors persist through storage', async () => {
+      const store = await mk();
+      await ok(store, async (w) => {
+        await w.put('CycleState', cyc('o1'));
+        await w.nextEventSeq();
+        await w.raiseStoreEpoch();
+      });
+      await ok(store, async (w) => {
+        await w.get('CycleState', 'o1');
+        await w.remove('CycleState', 'o1');
+      });
+      const meta = await store.read(async (r) => r.meta());
+      expect(meta.eventSeq).toBe(1);
+      expect(meta.storeEpoch).toBe(1);
+      expect(meta.cycleFloors).toEqual({ o1: { cycleRevision: 1, planRevision: 0 } });
+      await ok(store, async (w) => w.put('CycleState', cyc('o1')));
+      expect((await store.read(async (r) => r.get('CycleState', 'o1')))?.cycleRevision).toBe(2);
+      await store.close();
+    });
+  });
+}
+
