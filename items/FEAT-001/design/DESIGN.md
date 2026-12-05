@@ -1,0 +1,651 @@
+---
+revision: 1
+item: FEAT-001
+method: design-plan-next 0.3.2
+rung: heavy
+shelf_life: until any cited BillTap file changes at a new pinned commit, or 2027-01-31, whichever is first
+---
+
+# FEAT-001: Email Payment Detection foundation stage
+
+## Overview
+
+The Email Payment Detection module confirms bill payments from verified biller emails, on the
+phone, with fixed rules and no AI (v2.13 specs, `context/specs/BillTap-Email-Payment-Detection/`).
+This repository builds it as **its own implementation** (D-003), later handed back into BillTap,
+which is read-only until the owner's Phase 2 (AUTHORITY.md).
+
+This stage (D-001) designs the **whole module's architecture and every contract between its
+components**, and builds the **foundation**: the record model with the evidence store and kept
+ledger, the pure decision engine, the email-store commit on two stores, the application layer the
+integration exercises need, and the test kit (fake host, fake mailbox, testbed, contract suites,
+scenario catalog). It proves the module portions of integration exercises 20, 21 and 22
+(07 "Acceptance: BillTap 1a", "Build order"). Detection, the Gmail connector, the signature verifier,
+the biller directory, the scheduler and the mail-dependent API are FEAT-002's, built against the
+contracts frozen here.
+
+Everything this stage claims is **specified** by the v2.13 specs and this design; what is **built**
+is what the slices land with their tests; nothing here is **available** to a BillTap user until the
+owner's Phase 2 integrates it. Tests in this stage run production decision, store and application
+code with the detection pipeline replaced by an evidence stand-in (DD-07), and with BillTap replaced
+by the fake host.
+
+## Scope
+
+- **S-A. Package and toolchain** (DD-01..DD-04): `src/` as the module package with relative imports
+  only and zero runtime dependencies; TypeScript 5.8 strict-plus, Jest 29 with babel-jest; validation
+  commands `npm run typecheck`, `npm test`, `npm run check`; handback by subtree with a manifest.
+- **S-B. Core** (DD-05, DD-15, DD-19, DD-20): value types, the residency brand, anchored time, ports,
+  in-module SHA-256 and HMAC-SHA-256, the pure banking calendar, the zone calendar port and its `Intl`
+  implementation.
+- **S-C. Records and stores** (DD-08, DD-12, DD-17): the 04 record model; the `EmailStore` port; the
+  memory store and the SQLite store over an async driver; one store contract suite.
+- **S-D. Decision engine** (03, 06): `acceptSigner`, `resolveOwner`, the evaluation order as data and
+  `decide`, matching, allocation, statement balance-as-of, the hold rule, settlement, watch periods,
+  Undo and demotion, freshness effects, shadow results, the anchored-time absence rule, the
+  displacement rule, and `combineCycle` (DD-06).
+- **S-E. Application layer** (07, DD-13, DD-14, DD-16, DD-21): `ingestEvidence`, the apply-decision
+  flow with `guardedCommit` and reruns, pending manual payments with resume, `act` with card tokens,
+  `reevaluate`, `markShown`, and the reads `cycleViews`, `billStatus`, `reminderPlans`, `attention`,
+  `monitoringEvents`, `readLog`, `onChange`.
+- **S-F. Test kit** (DD-07, DD-10, DD-11): fake host with `describeBillTapEmailHost`; fake mailbox with
+  `describeMailConnector`; `describeEmailStore`; the testbed with evidence stand-in, privileged binding
+  setup, `restart()` and `snapshot()`; the reference reminder engine; the scenario catalog and its check.
+- **S-G. Contracts for FEAT-002 and the host** (DD-18): every 06 contract placed; FEAT-002 ports and
+  seam records defined; host obligations documented with contracts and tests or recipes.
+
+## Non-goals
+
+- **Detection, verification, directory, connector, scheduler and sync behavior.** FEAT-002 builds them
+  (D-001); their contracts are frozen here.
+- **The mail-dependent API** (`connect`, `cancelPartialGrant`, `disconnect`, `deleteEmailData`,
+  `findSenders`, `bindSender`, `setBillSettings`, `dismissConnectPrompt`, inbox setup, `check`,
+  `accounts`): FEAT-002, because each needs the connector or binding flows. Their signatures are
+  frozen here as 07 gives them.
+- **Any change to BillTap**: the owner's Phase 2. Missing host capabilities are obligations.
+- **Reading or reusing the earlier email-payments code in BillTap** (D-003).
+- **Real Gmail, DNS, device, or BillTap-adapter verification**: out of this stage by SCOPE.md.
+- **The acceptance claim "module accepted for host integration"**: FEAT-002's (D-001).
+
+## Conventions
+
+- **Money** is whole US cents in a JavaScript number that is a safe integer (`Cents`); no floats are
+  ever produced by arithmetic on money. **Civil dates** are `YYYY-MM-DD` strings compared
+  lexically; **instants** are ISO 8601 UTC strings with `Z`.
+- **No ambient time or randomness** in `src/` outside the `Clock` and `IdSource` implementations;
+  enforced by `npm run check`.
+- **Results, not throws**: every outcome the specs name is a returned result; only a broken store or
+  a programming error throws (07 "Expected outcomes never throw").
+- **Claim labels** in this design: `verified` (read at the cited path and commit), `proposed — new`
+  (created by this design), `assumed` (with flip cost), and spec citations as `03 "Outcomes"`.
+- **Catalog IDs in tests**: a test that proves a scenario or must-not case names its ID in brackets in
+  its title, for example `it('[SEQ-22] reopens for $20 and keeps both payments', …)`.
+- **Module layout** (`proposed — new`):
+
+```text
+src/
+  index.ts                 public entry point: createEmailPayments, public types (no seams)
+  core/                    value types, brand, anchored time, ids, digests, calendars, results
+  records/                 the 04 record model, codecs, schema version
+  store/                   EmailStore port, MemoryEmailStore, SqliteEmailStore, SqlDriver port
+  engine/                  pure: acceptSigner, resolveOwner, outcome table, decide, money, time, combineCycle
+  app/                     ingestEvidence, apply flow, act, cards, reads, pending payments, onChange
+  ports/                   BillTapEmailHost and FEAT-002 contracts (MailConnector, SignatureVerifier, ...)
+  testing/                 test kit: fakes, suites, testbed, stand-ins, catalog (excluded from release)
+scripts/check.mjs          the guard script behind `npm run check`
+```
+
+## Decisions
+
+The register with alternatives and premises is `04_DECISIONS.md` (DD-01..DD-21); this section is its
+public face for a reader of this file.
+
+| ID | Decision (short) | Basis |
+| --- | --- | --- |
+| DD-01 | This repository is the package; relative imports; zero runtime deps | P-5 |
+| DD-02 | TS 5.8 strict-plus; Jest 29 + babel-jest; better-sqlite3 for SQL tests | P-5, P-8 |
+| DD-03 | Validation: `typecheck`, `test`, `check` | |
+| DD-04 | Handback: subtree copy with digest manifest; not the occupied BillTap path | D-003 |
+| DD-05 | Ports for outside capabilities only; banking calendar is pure engine logic | P-6 |
+| DD-06 | One `combineCycle` for the combined-view arithmetic, called by engine and host | Upgrade Test |
+| DD-07 | Evidence enters through `ingestEvidence(observation, claims)` | |
+| DD-08 | Store port; memory and SQLite stores; one store contract suite | P-4, P-8 |
+| DD-09 | Opaque occurrence keys; `replaces` lineage; the displacement rule | P-1 |
+| DD-10 | Catalog as data; owed IDs reported until the final stage enforces | D-001 staging |
+| DD-11 | Fake host and fake mailbox each pass their contract suite | |
+| DD-12 | Derived decision and effect IDs, plus a content digest | |
+| DD-13 | Card tokens are store references | |
+| DD-14 | Revisioned reminder plans; drop-older protocol in the reference engine | |
+| DD-15 | Anchored time with provenance; the absence rule | MN-47 |
+| DD-16 | Seams are module-internal; test kit fenced from release | |
+| DD-17 | Async `SqlDriver`; the store serializes its own writes | |
+| DD-18 | Contract inventory (in `Contracts` below) | D-001 |
+| DD-19 | In-module SHA-256 and HMAC; `SecretStore`; `SignatureCrypto` port for FEAT-002 | |
+| DD-20 | `EmailDerived<T>` on every email-derived export | |
+| DD-21 | `recordUserPayment` carries every field a resume needs | P-2 |
+
+Premise statuses: P-1, P-2, P-3, P-4 verified; P-5, P-6, P-7, P-8 assumed (`04_DECISIONS.md` section
+3). Material unresolved obligations: none inside the module; host obligations are listed under
+`Required Downstream Updates`.
+
+## Contracts (seams: exact)
+
+Names in this section are `proposed — new` unless a host citation says `verified`. Spec citations
+are the authority for behavior; these shapes are the module's binding interface.
+
+### C1. Core values and ports (`src/core/`)
+
+```ts
+export type Cents = number;            // a safe integer of whole US cents; money is never fractional
+export type CivilDate = string;        // 'YYYY-MM-DD'
+export type Instant = string;          // ISO 8601 UTC, ending in 'Z'
+export type IanaZone = string;
+export type BillId = string;
+export type PaymentId = string;        // a payment the user entered in BillTap
+export type OccurrenceKey = string;    // BillTap's opaque occurrence identifier, stored as-is (P-1)
+export type EmailPaymentRef = string;  // an email PaymentAttempt id
+export type CardToken = string;        // a Card record id (DD-13)
+
+declare const emailDerivedBrand: unique symbol;
+export type EmailDerived<T> = T & { readonly [emailDerivedBrand]: true };   // DD-20
+
+export interface AnchoredInstant {     // DD-15
+  readonly at: Instant;
+  readonly source: 'google_date' | 'none';
+  readonly skewMs: number;             // device clock minus anchored time; 0 when source is 'none'
+}
+export interface Clock { now(): Instant; monotonicMs(): number }       // device time only
+export interface IdSource { next(kind: RecordKind): string }            // `${installationId}:${kind}:${counter}`
+export interface ZoneCalendar {
+  civilDate(at: Instant, zone: IanaZone): CivilDate;
+  instantAt(date: CivilDate, minuteOfDay: number, zone: IanaZone): Instant; // e.g. noon = 720
+  isValidZone(zone: IanaZone): boolean;
+}
+export interface SecretStore { fingerprintKey(): Promise<Uint8Array> }  // 32 bytes, device-only (DD-19)
+```
+
+- **Digests** (DD-19): `sha256Hex(data: Uint8Array | string): string`, `hmacSha256Hex(key: Uint8Array,
+  data: Uint8Array | string): string` (UTF-8 for strings), `stableStringify(value): string` (sorted
+  keys, no whitespace, `undefined` omitted). Proven on FIPS 180-4 example messages and RFC 4231 test
+  cases 1 to 7.
+- **Banking calendar** (DD-05, 03 "Autopay"): `bankingCalendar(input: { closuresAdded: CivilDate[];
+  closuresRemoved: CivilDate[] }): BankingCalendar` with `isBankingDay(d)`, `addBankingDays(d, n)`,
+  `endOfNthBankingDayAfter(d, n): CivilDate`. Federal Reserve holidays are computed from their fixed
+  rules for any year (New Year's Day, Martin Luther King Jr. Day, Washington's Birthday, Memorial Day,
+  Juneteenth, Independence Day, Labor Day, Columbus Day, Veterans Day, Thanksgiving, Christmas, with the
+  Federal Reserve's Saturday and Sunday observance rules); weekends are never banking days.
+- `ZoneCalendar`'s default implementation uses `Intl.DateTimeFormat` (P-6, assumed for Hermes).
+
+### C2. Records (`src/records/`): the 04 data model, persisted
+
+Every record has `id: string` from `IdSource`, except where a key is named. Part: **E** evidence
+store, **K** kept ledger (04 "Data model and storage"). Field meanings are 04's; types below.
+
+| Record | Part | Fields (types) |
+| --- | --- | --- |
+| `EmailAccount` | E | provider `'gmail'`; emailAddress; recipientSet `string[]`; sendAsRefreshedAt `Instant?`; historyCursor `string?`; tokenRef `string`; status `'active'\|'needs_reauth'\|'revoked'`; connectedAt `Instant`; generation `number`; homeTimeZone `IanaZone`; searchOwedFrom `Instant?` |
+| `BillEmailBinding` | E | billId; accountId; revision `number`; kind `'biller'\|'processor'\|'payer'`; senderDomain; signingDomains `string[]`; payeeName?; accountSuffix?; subjectPatterns `{role, text}[]`; ignoreSubjects `string[]`; amountLocator?; statementLabel? `{label, meaning, confirmed}`; positionCandidates `unknown[]`; learnedPosition?; directoryEntryId?; autoBasis? `{templateId, digest}`; statementSeen `boolean`; probation `boolean`; boundBy `'auto_association'\|'user'`; autoLevel `'ask'\|'auto'`; assumeAutopay `boolean`; rangeIsWholeBill `boolean`; demotedCyclesLeft `0\|1\|2`; consecutiveMisses `number`; status `'active'\|'broken'\|'paused'`; offers `{assumeAutopay: 'unoffered'\|'offered'\|'declined', usualRange: …}`; confirmedAt `Instant?`; lastMatchedAt `Instant?` |
+| `Observation` | E | accountId; providerMessageId; discoveredVia `{bindingId, revision}`; location `'inbox'\|'spam'`; copyKeys `{messageId?, bodyHash?, signatureValues: string[]}`; verdict `Verdict`; deferredReason?; setAsideReason?; parserVersion; sentAt `Instant`; observedAt `Instant` |
+| `Verdict` (embedded) | E | class `'verified'\|'not_qualifying'\|'unsigned'\|'key_unavailable'\|'key_retired'\|'failed'`; reasonCodes `string[]`; decidingSignature? `{domain, selector, algorithm, keySizeBits, dnssecAd}`; verifiedSigners `{domain, selector}[]`; verifiedAt `Instant`; verifierVersion; keySource? `'cache'\|'dns'` |
+| `Claim` | E | observationId; kind `'scheduled'\|'received'\|'failed'\|'returned'\|'cancelled'\|'past_due'\|'credit'\|'statement'`; amountCents?; currency `'usd'\|'unsupported'`; amountMeaning? (04 list); amountSource? `'locator'\|'template'\|'generic'`; locatorId?; templateDigest?; effectiveDate `CivilDate`; dateMeaning `'payment'\|'scheduled'\|'statement'\|'due'\|'sent'`; identifiers `{value, meaning: 'biller_account'\|'funding'\|'processor_customer'\|'unknown'}[]`; confirmationNumber?; scheduleId?; plainTextAgrees `boolean`; attemptId? |
+| `PaymentAttempt` | K | billId; bindingRevision; amountCents; effectiveDate; status `'scheduled'\|'reported'\|'recorded'\|'assumed'\|'failed'\|'cancelled'`; endedOn?; confirmationNumber?; scheduleId?; firstShownAt `Instant?`; evidenceIds `string[]` (stripped by Disconnect) |
+| `Overlay` | K | paymentId; evidenceIds; amountCents?; effectiveDate?; status? `'confirmed'\|'failed'`; failedOn?; decisionId |
+| `Allocation` | K | attemptId; occurrence `OccurrenceKey`; amountCents; reversedAt `Instant?`; suspendedAt `Instant?` (DD-09) |
+| `PendingManualPayment` | K | operationId (key); occurrence; amountCents; paidOn; paidAt `Instant`; timeZone; settlementIntent `'partial'\|'settled'`; expectedOccurrenceFingerprint; state `'saving'\|'recorded'\|'refused'`; result? `{paymentId?, reason?}`; decisionId (DD-21) |
+| `Decision` | E | claimId (or `null` for a user action outside a claim); revision; ruleId; rulesVersion; templateDigest?; current `boolean`; owner?; candidates `[]`; acceptedSigner?; ownerLocator?; outcome (03's twelve); result `'applied'\|'held'\|'asked'\|'reviewed'\|'rejected'\|'resolved_by_user'\|'ignored'\|'shadow'`; reasons `{code, params}[]`; inputs `DecisionInputs`; contentDigest; supersedes?; userAssertion?; decidedAt `Instant` |
+| `Card` | E | kind (07's card list); decisionId; decisionRevision; billIds; occurrences; emailRevisions `Record<BillId, number>`; bindingRevision?; actions `CardAction['kind'][]`; state `'open'\|'answered'\|'stale'`; wording `{reasonCode, params}` (rendered by FEAT-002's wording rule) |
+| `CompletedCheck` | E | accountId; generation; senders `{bindingId, revision, from, through}[]`; historyFrom; historyTo; cutoffAt; clockSkewMs; spamIncluded; allPagesFetched; gaps `{bindingId, from, through, reason}[]`; bindingVersion; rulesVersion; completedAt |
+| `DkimKeyCache` | E | 04's fields, keyed by (domain, selector) |
+| `ProcessedMessage` | E | key (accountId, providerMessageId, location); processedAt |
+| `DirectoryVersion` | E | 04's fields; plus `closuresAdded`, `closuresRemoved` for the banking calendar |
+| `FreshnessStamp` | E | 04's fields |
+| `EmailFingerprint` | K | keyedDigest (key; HMAC-SHA-256 under `SecretStore.fingerprintKey`); attemptId?; rejected `boolean` |
+| `DisconnectOperation` | E | 04's fields |
+| `CycleState` | K | occurrence (key); billId; settledAmount? `{amountCents, basis: 'user'\|'assumed_from_range', decisionId, replacedCents}`; closedBy? `'nothing_due'\|'settled_per_statement'\|'skipped'`; balanceAssertion? `{amountCents, statementDate, decisionId}`; closedRedacted `boolean`; openRedacted? `{paymentsToCheck: PaymentId[]}`; holdEndsAt `Instant?`; backupReminderAt `Instant?`; displacedAt `Instant?` (DD-09); planRevision `number` |
+| `MonitoringEvent` | E | effectId (key); kind (03's ten); priority `'high'\|'medium'\|'low'\|'silent'`; billId; occurrence?; decisionId; createdAt |
+| `ReadLogEntry` | E | observationId?; decisionId?; billId; reasonCode; params; at |
+| `BillEmailState` | E | billId (key); emailRevision `number` (raised by every commit touching the bill) |
+| `StoreMeta` | E | schemaVersion `number`; installationId; idCounters `Record<RecordKind, number>` |
+
+`DecisionInputs` (embedded, 04 `inputs`): cycle facts used, expected amount and basis, binding
+revision state (autoLevel, demotedCyclesLeft, probation, statementSeen, autoBasis), completed check id
+and coverage gaps consulted, stamp age in days and sequence, home zone, `AnchoredInstant`, switches.
+Replay (04 "Three replay promises") reproduces a decision from `Claim`, `Verdict` and `DecisionInputs`
+alone.
+
+**Schema version 1**; every record type has a codec (`encode`/`decode`) that rejects unknown fields
+and returns a typed error; the SQLite schema stores each record as columns for its keys and indexes
+plus one JSON column for the rest, with `schemaVersion` checked at open and forward migrations only.
+
+### C3. The email store (`src/store/`)
+
+```ts
+export interface StoreExpectation {
+  readonly bills: readonly { readonly billId: BillId; readonly emailRevision: number }[];
+  readonly account?: { readonly accountId: string; readonly generation: number };
+  readonly stampSequence?: number;
+  readonly directoryVersion?: number;
+}
+export interface CommitIdentity { readonly decisionId: string; readonly contentDigest: string }
+export type TransactResult =
+  | { readonly kind: 'committed'; readonly emailRevisions: Readonly<Record<BillId, number>> }
+  | { readonly kind: 'already_applied' }                       // same decisionId and contentDigest
+  | { readonly kind: 'email_changed'; readonly what: readonly ('bill' | 'generation' | 'stamp' | 'directory' | 'identity')[] };
+
+export interface EmailStore {
+  read<T>(fn: (r: StoreReader) => Promise<T>): Promise<T>;   // a committed snapshot; writes nothing
+  transact(
+    expected: StoreExpectation,
+    identity: CommitIdentity | null,
+    fn: (w: StoreWriter) => Promise<void>,
+  ): Promise<TransactResult>;
+  close(): Promise<void>;
+}
+```
+
+- `StoreReader` exposes, per record type, `get(id)`, `list(index, value)` over the indexes the engine
+  and app need (by billId, by occurrence, by attemptId, by observationId, by claimId, by
+  operationId, by state); `StoreWriter` extends it with `put(record)` and `remove(id)`.
+- **Transaction rule** (DD-08, DD-17): one writer at a time across the whole store; `transact` checks
+  `identity` first (an existing decision with the same ID and digest answers `already_applied`; same ID
+  with another digest answers `email_changed: ['identity']`), then each expectation, then runs `fn`,
+  then raises `BillEmailState.emailRevision` for every bill `fn` touched and commits all writes at once,
+  or none on any throw. `read` never writes (MN-39).
+- **SQL driver port**: `interface SqlDriver { exec(sql: string, params?: readonly SqlValue[]):
+  Promise<void>; all<R>(sql, params?): Promise<R[]>; transaction<T>(fn: (tx: SqlDriver) => Promise<T>):
+  Promise<T> }`. Adapters: `betterSqliteDriver(db)` in `src/testing/`, and an async interleaving fake in
+  `src/testing/`; the op-sqlite adapter with encryption is a host obligation (H-08).
+
+### C4. The decision engine (`src/engine/`): pure
+
+```ts
+export function acceptSigner(verdict: Verdict, binding: BindingRevisionView): boolean;   // 06
+export function resolveOwner(input: OwnerInput): OwnerResolution;                         // 06, 03 "Who owns a claim"
+export function decide(input: DecideInput): DecisionProposal;                             // 06, 03 "Outcomes"
+export function combineCycle(host: HostOccurrence, email: EmailCycleFacts): EmailDerived<CombinedCycle>; // DD-06
+export const OUTCOME_RULES: readonly OutcomeRule[];                                        // 05 "Executable outcome table"
+
+export type OwnerResolution =
+  | { kind: 'existing_attempt'; attemptId: string }
+  | { kind: 'owner'; binding: { bindingId: string; revision: number }; occurrence: OccurrenceKey; early: boolean }
+  | { kind: 'candidates'; options: { binding: { bindingId: string; revision: number }; occurrence: OccurrenceKey }[] }
+  | { kind: 'none' };
+
+export interface OutcomeRule {
+  readonly ruleId: string;          // stable, e.g. 'R6.reopen.failed_uncovered'
+  readonly order: number;           // 03's evaluation order
+  readonly outcome: Outcome;        // one of 03's twelve
+  readonly when: (facts: OutcomeFacts) => boolean;
+}
+
+export interface DecisionProposal {
+  readonly outcome: Outcome;
+  readonly ruleId: string;
+  readonly result: Decision['result'];      // 'shadow' when Auto is switched off (00 "Beta rollout")
+  readonly reasons: readonly { code: string; params: Readonly<Record<string, string | number>> }[];
+  readonly owner: OwnerResolution;
+  readonly changes: readonly Change[];      // every record write the outcome implies
+  readonly effects: readonly Effect[];      // Monitoring events and plan revisions
+  readonly cards: readonly CardSpec[];
+  readonly inputs: DecisionInputs;
+}
+```
+
+- `decide` evaluates an email's claims in 03's order (statement, past-due, failed or returned,
+  cancellation, received, scheduled, credit), each against the state the earlier ones leave, and returns
+  one proposal per claim; the caller commits them together with the processed mark.
+- `Change` kinds: `create_attempt`, `set_attempt_status`, `allocate`, `reverse_allocation`,
+  `suspend_allocation`, `reallocate`, `set_settled_amount`, `set_balance_assertion`, `set_closure`,
+  `set_hold`, `end_hold`, `put_overlay`, `create_pending_manual_payment`, `update_binding`,
+  `supersede_decision`, `put_card`, `close_card`, `mark_processed`, `put_fingerprint`.
+- `Effect` kinds: `monitoring_event` (03 "Monitoring events", effect ID per DD-12) and
+  `plan_changed` (occurrence; raises `CycleState.planRevision`).
+- **Anchored-time rule** (DD-15): `DecideInput.now` is an `AnchoredInstant`; with `source: 'none'`, no
+  rule fires that ends a hold, ends a settlement, assumes a payment, or relies on a stamp being fresh;
+  such claims stay as they are and are decided again at the next anchored run.
+- **Displacement** (DD-09): `displace(input: { cycles: CycleState[]; allocations: Allocation[];
+  watchRead: HostBill[]; today: CivilDate }): DecisionProposal[]` marks each occurrence due on or after
+  `today` that holds email state and is absent from a watch read covering its due date, and proposes
+  the record-by-record changes and one cycle-picker card per suspended payment; with `replaces`
+  lineage it proposes the move instead.
+- **`combineCycle`** implements 07 "The combined view" steps 1 to 8 for one occurrence and returns
+  `{ owedCents, remainingCents, settled, countedPayments, flaggedPayments, notYetScheduledCents,
+  totalsCents, basis }`; its worked example (07, CYC-41) is a required test.
+
+### C5. The host port (`src/ports/host.ts`): 07 "What the module calls", extended
+
+```ts
+export interface BillTapEmailHost {
+  listOccurrences(q: { billIds: BillId[]; from: CivilDate; through: CivilDate }): Promise<HostBill[]>;
+  guardedCommit(
+    expected: { occurrence: OccurrenceKey; fingerprint: string }[],
+    commit: () => Promise<'committed' | 'already_applied' | 'email_changed'>,
+  ): Promise<{ kind: 'committed' } | { kind: 'already_applied' } | { kind: 'changed'; where: 'billtap' | 'email' }>;
+  recordUserPayment(r: {
+    operationId: string; occurrence: OccurrenceKey; amountCents: Cents; paidOn: CivilDate;
+    paidAt: Instant; timeZone: IanaZone; settlementIntent: 'partial' | 'settled';
+    expectedOccurrenceFingerprint: string;                                          // DD-21
+  }): Promise<
+    | { kind: 'applied' | 'already_applied'; paymentId: PaymentId }
+    | { kind: 'already_paid' }                                                     // the named occurrence exists and owes nothing
+    | { kind: 'refused'; reason: 'target_changed' | 'bill_changed' | 'debt_reconciliation_required' | 'account_changed' | 'conflict' | 'other' }
+  >;
+}
+// HostBill is 07's shape unchanged, except each occurrence may carry
+//   replaces?: OccurrenceKey[]        // DD-09 lineage; absent today in BillTap (H-03)
+```
+
+`guardedCommit`'s `commit` callback runs the email-store `transact` and nothing else: it never calls
+the host (P-3: the host's locks are non-reentrant).
+
+### C6. The evidence seam (`src/app/ingest.ts`): module-internal (DD-07, DD-16)
+
+```ts
+export function ingestEvidence(
+  deps: AppDeps,
+  input: { observation: ObservationInput; claims: ClaimInput[]; now: AnchoredInstant },
+): Promise<IngestResult>;
+// ObservationInput and ClaimInput are Observation and Claim (C2) without ids and attemptId.
+// IngestResult = { kind: 'decided'; decisionIds: string[] } | { kind: 'ignored'; reason } | { kind: 'deferred'; reason }
+```
+
+Not exported from `src/index.ts`. Callers: FEAT-002's pipeline; `src/testing/`.
+
+### C7. The public API built in this stage (`src/index.ts`)
+
+`createEmailPayments(deps: { host: BillTapEmailHost; store: EmailStore; clock: Clock; ids: IdSource;
+zones: ZoneCalendar; secrets: SecretStore; switches: Switches }): EmailPayments`, where `EmailPayments`
+is 07's interface. Built and behaving in this stage: `reevaluate`, `markShown`, `act`, `cycleViews`,
+`billStatus`, `reminderPlans`, `attention`, `monitoringEvents`, `readLog`, `onChange`. Present but
+answering `{ kind: 'refused', reason: 'not_available' }` (or an empty read) until FEAT-002: the
+mail-dependent methods listed under Non-goals. Types `CardAction`, `ActResult`, `EmailCycleView`,
+`EmailBillStatus`, `ReminderPlan`, `AttentionItem` are 07's, with two additions:
+
+- `reminderPlans` returns `Map<OccurrenceKey, EmailDerived<{ plan: ReminderPlan; revision: number }>>`
+  (DD-14): `revision` is `CycleState.planRevision`, raised by every commit that changes the plan.
+- `ActResult`'s `refused.reason` is a fixed code; `stale.reason` is 07's three.
+
+`Switches`: `{ autoEnabled: boolean; assumeAutopayAvailable: boolean; processorBindings: boolean;
+usualRangeAvailable: boolean }` (00 "Phasing and rollout"); with `autoEnabled: false` an Auto decision
+is stored with result `shadow` and the claim becomes an Ask.
+
+### C8. Contracts defined here, built in FEAT-002 (`src/ports/`)
+
+Shapes are frozen now; FEAT-002 may extend them only by ruling.
+
+- `MailConnector` (06 `authorize`, `search`, `saveCheckpoint`, `recordAuthFailure`; 02 "Sync and
+  pipeline"): `authorize(accountId, interactive)`, `history(account, generation, cursor)`,
+  `search(account, generation, query, pageToken)` (≤ 50 IDs a page; > 500 rejected as malformed),
+  `getMetadata(account, generation, ids)`, `getRaw(account, generation, id)` (streamed), `sendAsAliases`,
+  `revoke(grantRef)`; every result carries the `generation` it ran under and a `responseDate` for
+  anchored time; every error is one of `sign_in_needed | message_gone | page_token_invalid |
+  retry_later` (06 "Four mailbox error kinds").
+- `SignatureVerifier`: `verify(raw: AsyncIterable<Uint8Array>, recipientSet: string[], keys: KeyResolver,
+  at: AnchoredInstant): Promise<Verdict>` (02 "Signature verification"); `SignatureCrypto`:
+  `rsaSha256Verify(key, data, sig)`, `ed25519Verify(key, data, sig)` (DD-19); `KeyResolver`:
+  `resolve(domain, selector): Promise<{kind:'key', …} | {kind:'unavailable'} | {kind:'retired'}>`.
+- `DirectorySource`: `activeFile()`, `stamp()`, `activate(file, stamp)` with 06's rejection rules.
+- The pipeline's output is C6's input; `CompletedCheck` (C2) is the scheduler's output the engine reads.
+
+### C9. The test kit (`src/testing/`), fenced from release (DD-16)
+
+- `createFakeHost()`: 07's fake with `addBill`, `payByHand`, `startUndoWindowPayment`,
+  `editReconciliation`, `editBill` (including an anchor or frequency change that re-keys upcoming
+  occurrences, with or without `replaces`), `deleteBill`, `holdLocks`, `failNext('commit' | 'reconcile' |
+  'record_user_payment')`, and per-call `recordUserPayment` behaviors (refusals by reason).
+- `describeBillTapEmailHost(name, makeHost)`: 07's list, plus DD-09 and DD-21 cases (a re-keying edit
+  after an email close with and without `replaces`; a missing target answers `refused: target_changed`,
+  never `already_paid`; a repeat after a bill edit; a partial amount; a debt-linked bill's refusal).
+- `describeEmailStore(name, makeStore)`: C3's rules, atomicity under an injected throw, reopen.
+- `createFakeMailbox()` and `describeMailConnector(name, makeConnector)`: 05 "Fakes" behaviors
+  (`from:` matching display names, spam and trash skipped unless asked, history cursor expiry, size
+  estimates, folded headers, token revocation, rate limits, invalidated page tokens, a search index that
+  hides a message for a set time, the four error kinds, generations).
+- `createTestbed(opts?)`: fake host, memory store (or a given store), fixed clock with a settable Google
+  Date and skew, fixed fingerprint key, evidence stand-in (`t.evidence.receipt({...})`,
+  `.statement`, `.scheduled`, `.failed`, each with a verdict), privileged `t.bind(billId, sender, opts)`,
+  `t.restart()`, `t.snapshot(billId)` (through `combineCycle`), `t.reminders` (the reference reminder
+  engine, DD-14), `t.app` (the `EmailPayments` instance).
+- **Scenario catalog**: `src/testing/catalog/catalog.json`, an array of `{ id, group, text, expected,
+  phase: '1a'|'1b'|'1c'|'2'|'3', status: 'active'|'deferred'|'retired' }` transcribed from 05 (scenario
+  groups and MN cases); `scripts/check.mjs --catalog [--require-complete]`.
+
+### C10. Seam-closure census (heavy rung)
+
+| Seam | Writer(s) | Readers | Serializer | Version / migration | Cache / hydration | Terminal rules | Delete / reset | Fingerprint / equality | Concurrency peers |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| C2 records in a store | the app's commit only (via `transact`) | engine (through app reads), app reads, store suite | per-record codec; SQLite JSON column | `StoreMeta.schemaVersion` = 1; forward migrations; open fails on a newer version | none: every read hits the store snapshot | failed/cancelled attempts final; decisions superseded, never rewritten; allocations reversed or suspended, never deleted | FEAT-002 data controls (Disconnect, Delete email data) over the E/K split; account reset is a host obligation (H-09) | decision ID + content digest (DD-12); `BillEmailState.emailRevision` | every `transact` (one writer); host locks via `guardedCommit` |
+| C3 `EmailStore` port | memory and SQLite stores | app | n/a | port version fixed in this stage | none | `email_changed` reruns the decision (≤ 12) | `close()` | identity check before expectations | single writer queue |
+| C5 host port | BillTap adapter (Phase 2), fake host | app, host suite | host's | `replaces` optional field; adding fields only by ruling | none: read each run | `already_paid` only for an existing occurrence | n/a | occurrence fingerprint | BillTap writers (widget, sync, payment sheet) through `guardedCommit` |
+| C6 evidence seam | FEAT-002 pipeline, testing | app | C2 codecs | with C2 | none | set-aside observations become Ignore with reason | with C2 | copy keys; ProcessedMessage | one email's claims in one commit |
+| C7 public API outputs | app | BillTap surfaces, reminder engine, Monitoring (Phase 2) | n/a (in memory) | additive only | none | stale card answers `stale` | n/a | `reminderPlans` revision | `act` from several surfaces; background apply |
+| C9 catalog file | transcription (S1), later rows by FEAT-002 | `check.mjs`, tests | JSON | IDs stable; retired IDs never reused | none | status `retired` | never deleted | ID uniqueness | none |
+
+### C11. Interleaving matrix (heavy rung)
+
+| Op A | Op B | A then B | B then A | Crash after A | Restart / recovery |
+| --- | --- | --- | --- | --- | --- |
+| Background decision commit (Auto) | `act(record)` on the same claim | B's card is stale (decision changed) → `stale`, no second payment (SEQ-08) | A's decision for the same claim is superseded by the user's; A's `transact` sees the bill's email revision moved → `email_changed` → recompute sees the attempt → no second payment | A committed: payment, allocation, processed mark together (MN-53) | nothing pending; a re-run of A is `already_applied` (DD-12) |
+| `act(record)` from the sheet | `act(record)` from a notification, same token | second answers `already_applied` (SEQ-29) | symmetric | first committed | repeat answers `already_applied` |
+| `act(i_paid)` commit | `recordUserPayment` resume | resume finds `saving` and calls host with the same `operationId` | resume before commit cannot exist: nothing pending | pending record saved, host not called | every run and cold start resumes `saving` records (exercise 21, SEQ-37) |
+| Host `payByHand` | email decision commit | `guardedCommit` sees the fingerprint moved → `changed: billtap` → rerun (SEQ-36) | the hand payment lands after commit; `reevaluate` links it by the same-payment test (07 "How a decision is applied") | email commit done; host payment then arrives | `reevaluate` after `BILL_PAYMENT_STATUS_CHANGED` (host obligation H-12) |
+| Undo (`act(undo)`) | delivery of an older plan | the reference engine drops the older revision (exercise 22) | the newer plan replaces the older | Undo committed; plan revision raised | next `reminderPlans` read returns the newer revision |
+| Displacement (re-keying edit) | `act` on a card for the displaced occurrence | card is stale (`cycle_changed` raises the email revision) | the user's answer commits first; displacement then suspends its allocations | displacement committed | the cycle-picker card stays until answered |
+| Pause or setting change | background decision commit | commit sees the bill's email revision moved → `email_changed` → rerun under the new setting (SEQ-38) | the decision commits first; the pause then ends holds | either committed whole | n/a |
+
+## Slices
+
+Nine slices. Every slice ships with its own tests; its ship criterion names the command that proves
+it. Tests that pin a catalog row cite its ID. Expected figures in scenario tests come from the
+scenarios gate (module-build step 1), never from the code. Slices at depth 0 and 1 may carry exact
+working sets; deeper slices carry intent, contract and ship criterion, and their implementer
+re-grounds against the code that exists by then (altitude contract).
+
+### S1. Package, toolchain, core and catalog (depth 0)
+- **Intent:** the repository builds, type-checks, tests and guards itself; the core values, digests,
+  banking calendar and zone calendar exist; the scenario catalog exists as data.
+- **Files:** `package.json`, `package-lock.json`, `tsconfig.json`, `babel.config.js`, `jest.config.js`,
+  `scripts/check.mjs`, `src/core/*`, `src/testing/catalog/catalog.json`, `src/testing/catalog/index.ts`,
+  tests under `src/core/__tests__/` and `scripts/__tests__/`.
+- **Contracts touched:** C1, C9 (catalog), DD-02, DD-03, DD-19.
+- **Downstream consumers affected:** every later slice.
+- **Blast radius:** none outside this repository (new files only; earned by `git ls-files` at the
+  source commit, which has no `src/`).
+- **Tests:** SHA-256 on FIPS 180-4 examples and HMAC-SHA-256 on RFC 4231 cases 1 to 7; Federal Reserve
+  holidays for 2026 and 2027 and observance shifts against a hand-worked list; `endOfNthBankingDayAfter(
+  '2026-11-25', 3) === '2026-12-01'` (03 "Autopay" example); `ZoneCalendar` conversions around a DST
+  change in `America/New_York`; `check.mjs` refuses a fixture with a non-relative import, a runtime
+  dependency, a `Date.now()` in `src/engine/`, an ML package name, and a runtime import of
+  `src/testing/`; the catalog holds every 05 ID (BND 25, EXT 24, SIG 44, ROLE 18, CYC 44, SYNC 40,
+  SEQ 40, MN 73) with phase and status per 05 "Switch-on stages and deferrals".
+- **Ship criterion:** `npm ci && npm run typecheck && npm test && npm run check` exits 0 on a clean
+  checkout, and the catalog check reports 328 IDs with 0 unknown and 0 duplicates.
+- **Depends on:** nothing.
+
+### S2. Records and the store contract, on the memory store (depth 1)
+- **Intent:** the 04 record model exists with codecs, and the `EmailStore` contract is executable and
+  met by `MemoryEmailStore`.
+- **Files:** `src/records/*`, `src/store/port.ts`, `src/store/memory.ts`,
+  `src/testing/storeSuite.ts`, tests.
+- **Contracts touched:** C2, C3.
+- **Downstream consumers affected:** S3..S9.
+- **Blast radius:** new files only.
+- **Tests:** codec round-trip and unknown-field rejection for every record; `describeEmailStore`
+  against `MemoryEmailStore`: `committed` raises each touched bill's email revision; a stale expectation
+  answers `email_changed` naming what moved (bill, generation, stamp, directory); same decision ID and
+  digest answers `already_applied`, same ID with another digest answers `email_changed: identity`; an
+  injected throw inside `fn` commits nothing; two concurrent `transact` calls never interleave;
+  `read` leaves every record and revision unchanged (MN-39).
+- **Ship criterion:** `npm test -- src/store src/records` exits 0 with `describeEmailStore('memory')`
+  passing every case.
+- **Depends on:** S1.
+
+### S3. Engine I: ownership, outcomes and money (depth 2)
+- **Intent:** the pure engine decides every untimed outcome correctly and computes the combined view.
+- **Files:** `src/engine/` (acceptSigner, resolveOwner, outcome table, decide, matching, allocation,
+  balance-as-of, combineCycle, displacement proposals), tests.
+- **Contracts touched:** C4.
+- **Downstream consumers affected:** S4, S6; the host's future reader through `combineCycle` (H-11).
+- **Blast radius:** new files only.
+- **Tests:** the executable outcome table (05): enumerate role, verdict and reason, location, copy,
+  owner count, identifier meaning, payment link, probation, stamp age, coverage gap, usual-range
+  setting and cycle state, and assert exactly one rule fires per combination, its outcome matching
+  03's table; `combineCycle` on 07's worked example and CYC-41's steps; scenarios for CYC-01..03,
+  CYC-05..07, CYC-13..18, CYC-21, CYC-26, CYC-29..31, CYC-33..35, CYC-37..39, CYC-41, CYC-44, SEQ-01,
+  SEQ-02, SEQ-03, SEQ-10, SEQ-13, SEQ-14, SEQ-19, SEQ-21, SEQ-22, SEQ-35, SEQ-39, SEQ-40 at the engine
+  layer; must-not cases MN-01..05, MN-07, MN-13, MN-15..19, MN-27, MN-33, MN-34, MN-40, MN-50, MN-51,
+  MN-54, MN-57..59, MN-61, MN-62, MN-67, MN-68; the DD-09 displacement proposals with and without
+  `replaces`.
+- **Ship criterion:** `npm test -- src/engine` exits 0, including the outcome-table enumerator with zero
+  combinations firing zero or two rules.
+- **Depends on:** S2.
+
+### S4. Engine II: time (depth 3)
+- **Intent:** windows, early payments, the hold rule and backup time, settlement on banking days,
+  assumed autopay, watch periods, Undo and demotion, freshness effects, shadow results and the
+  anchored-time absence rule.
+- **Files:** `src/engine/` time modules, tests.
+- **Contracts touched:** C4 (`DecideInput.now`, DD-15).
+- **Downstream consumers affected:** S6.
+- **Blast radius:** new files only.
+- **Tests:** CYC-04, CYC-08..12, CYC-19, CYC-20, CYC-22..25, CYC-27, CYC-28, CYC-32, CYC-36, CYC-40,
+  CYC-42 (engine portion), CYC-43, SEQ-04, SEQ-05, SEQ-11, SEQ-12, SEQ-17, SEQ-18, SEQ-24, SEQ-27; MN-06,
+  MN-25, MN-35, MN-44, MN-47, MN-60; with `source: 'none'` no hold or settlement ends and nothing is
+  assumed.
+- **Ship criterion:** `npm test -- src/engine` exits 0 with the time suites included.
+- **Depends on:** S3.
+
+### S5. Host port, fake host and the host contract suite (depth 1)
+- **Intent:** the host contract is executable and the fake host meets it.
+- **Files:** `src/ports/host.ts`, `src/testing/fakeHost.ts`, `src/testing/hostSuite.ts`, tests.
+- **Contracts touched:** C5, C9.
+- **Downstream consumers affected:** S6; the Phase 2 BillTap adapter (H-01..H-05).
+- **Blast radius:** new files only.
+- **Tests:** `describeBillTapEmailHost('fake', createFakeHost)`: every case of 07 "One contract suite
+  runs against both hosts" plus DD-09 and DD-21 cases (C9).
+- **Ship criterion:** `npm test -- src/testing/hostSuite` exits 0.
+- **Depends on:** S1.
+
+### S6. Application layer, testbed and exercises 20, 21, 22 (depth 4)
+- **Intent:** the module applies decisions through the host's guarded commit, acts on cards, resumes
+  pending manual payments, exposes the reads, and proves the module portions of the three exercises.
+- **Files:** `src/app/*`, `src/index.ts`, `src/testing/testbed.ts`, `src/testing/evidence.ts`,
+  `src/testing/referenceReminders.ts`, tests.
+- **Contracts touched:** C6, C7, C9.
+- **Downstream consumers affected:** S7, S9; FEAT-002's pipeline (C6) and API completion (C7).
+- **Blast radius:** new files only.
+- **Tests:** **Exercise 20** (07; SEQ-22, CYC-41): two accepted $50 payments on a $100 cycle, then a
+  verified statement dated Nov 1 with $20 past due naming neither → history keeps both, $20 due, the
+  plan reverts to the reminder, and a card asks whether one didn't go through; CYC-41's later steps.
+  **Exercise 21** (SEQ-37, MN-65): `act(i_paid)`, restart right after the decision commits → resumed
+  once with the same `operationId`, the card reads "Saving your payment" until then; the host refusing →
+  the card shows the reason and stays actionable. **Exercise 22** (SEQ-23, SEQ-31): a paid plan computed
+  and held, Undo, the restored reminder delivered, the old plan released → the reference engine drops the
+  older revision and the reminder stays. Also SEQ-08, SEQ-20, SEQ-29, SEQ-30, SEQ-36, SEQ-38, MN-31,
+  MN-39, MN-52, MN-53, MN-69, exercises 2, 3, 7, 26, 32, 35 at the module layer, and a re-keying edit
+  after an email close (DD-09) with and without `replaces`.
+- **Ship criterion:** `npm test -- src/app src/testing` exits 0 with the three exercise tests named
+  `[EX-20]`, `[EX-21]`, `[EX-22]` passing on the memory store.
+- **Depends on:** S4, S5.
+
+### S7. The SQLite store (depth 5)
+- **Intent:** the production store persists the record model in SQLite over an async driver and meets
+  the same contract.
+- **Files:** `src/store/sqlite.ts`, `src/store/sqlDriver.ts`, `src/store/migrations.ts`,
+  `src/testing/betterSqliteDriver.ts`, `src/testing/interleavingDriver.ts`, tests.
+- **Contracts touched:** C2 (schema), C3.
+- **Downstream consumers affected:** S9; the Phase 2 op-sqlite adapter (H-08).
+- **Blast radius:** new files only.
+- **Tests:** `describeEmailStore` on `better-sqlite3` and on the interleaving async fake; open, close
+  and reopen keep every record; a newer `schemaVersion` refuses to open; exercises 20, 21, 22 re-run on
+  the SQLite store.
+- **Ship criterion:** `npm test -- src/store` exits 0, and the `[EX-20]`, `[EX-21]`, `[EX-22]` tests pass
+  with `createTestbed({ store: 'sqlite' })`.
+- **Depends on:** S6.
+
+### S8. Fake mailbox, the connector contract suite and FEAT-002 contracts (depth 1)
+- **Intent:** the mailbox contract is executable and the fake meets it; FEAT-002's port types exist.
+- **Files:** `src/ports/mail.ts`, `src/ports/verifier.ts`, `src/ports/directory.ts`,
+  `src/testing/fakeMailbox.ts`, `src/testing/mailSuite.ts`, tests.
+- **Contracts touched:** C8, C9.
+- **Downstream consumers affected:** FEAT-002's connector, sync and verifier.
+- **Blast radius:** new files only.
+- **Tests:** `describeMailConnector('fake', createFakeMailbox)` over C9's behaviors.
+- **Ship criterion:** `npm test -- src/testing/mailSuite` exits 0.
+- **Depends on:** S1.
+
+### S9. Context, host obligations and handback (depth 6)
+- **Intent:** what was built is recorded for its consumers, and the handback can be produced and
+  checked.
+- **Files:** `context/CONTRACTS.md`, `context/HOST-OBLIGATIONS.md`, `scripts/handback-manifest.mjs`,
+  `WORKSPACE.yaml` (`validation`, `handback`), tests.
+- **Contracts touched:** DD-04, DD-18.
+- **Downstream consumers affected:** FEAT-002; the owner's Phase 2.
+- **Blast radius:** `WORKSPACE.yaml` (shared record, coordinator-written); new files otherwise.
+- **Tests:** the manifest generator is deterministic (two runs, identical bytes) and lists every file
+  under `src/` except `src/testing/` with its SHA-256; every obligation H-01..H-16 names a contract and
+  a suite case or recipe.
+- **Ship criterion:** `npm run handback:manifest && npm run check` exit 0, and `WORKSPACE.yaml` names
+  the three validation commands and `handback: subtree`.
+- **Depends on:** S6, S7, S8.
+
+**Decomposition audit (depth 6 > 2).** Every edge is a real ordering: records before the engine that
+writes them; ownership and money before time rules that use remaining amounts; the engine and the
+host fake before the application that drives both; the application before the SQLite store, whose
+ship criterion re-runs the exercises; everything before the handback inventory. S3 and S4 are kept
+apart because each is independently verifiable and together they exceed one reviewable unit; S5 and
+S8 hang off S1 and run in parallel.
+
+## Critical Path
+
+S1 → S2 → S3 → S4 → S6 → S7 → S9. S5 and S8 run beside it after S1. The exercises prove out at S6;
+S7 re-proves them on the production store.
+
+## Risk Checkpoints
+
+- **After S3:** the outcome-table enumerator shows exactly one rule per combination. If it cannot, the
+  evaluation order as written in 03 is ambiguous for some input: record the case as a decision with
+  rationale before S4.
+- **After S6:** the three exercises pass at the module layer; the coordinator reads each test against
+  07 before S7 starts.
+
+## Required Downstream Updates
+
+Host obligations for the owner's Phase 2 (BillTap is not changed in this work). S9 writes them into
+`context/HOST-OBLIGATIONS.md`, each with its contract and a suite case or recipe.
+
+| ID | Obligation | Evidence (BillTap at `e7a512b`) |
+| --- | --- | --- |
+| H-01 | `listOccurrences` with a real `from`, the watch and catch-up windows, closed cycles, the last payment at any age, adjustments, card target and status | no `from`: `billCurrentObligations.ts:123-136`; last payment only via source rows (M-2) |
+| H-02 | A fingerprint that also covers in-flight attempts and their Undo window | `billCurrentObligations.ts:170-182` (M-2) |
+| H-03 | `replaces` lineage for re-keyed occurrences, and one answer from both obligation readers on the new anchor slot | M-16 |
+| H-04 | `guardedCommit` under `withBindingWriter` then `withBillOccurrencesLocks` over every candidate's root, calling nothing re-entrant inside | `keyedMutex.ts:13-38`; lock order (M-3) |
+| H-05 | `recordUserPayment` on the lifecycle: look up by `operationId` first; map conflict, pending, account and source changes; settlement intent; debt inclusion; `refused: target_changed` for a missing target | `paymentAttempt.ts:45-73`; `billPaymentLifecycle.ts:110-137`; `paymentOrchestrationService.ts:634-657` |
+| H-06 | Amount kind, amount range and card target on the bill and in the editor | absent (M-4) |
+| H-07 | A bill status the module can read for paused checking, or the module's own pause only | status is `'active' \| 'canceled'` (`src/types/bill.ts:25`) |
+| H-08 | An op-sqlite `SqlDriver` adapter with encryption at rest, `completeUntilFirstUserAuthentication`, and backup exclusion on iOS and Android | no encryption, no iOS exclusion (M-14) |
+| H-09 | Account reset participation for the email store and the derived store | reset guard sees only `sqliteTable(` (M-14) |
+| H-10 | `SecretStore` on Keychain or Keystore; `ZoneCalendar` checked on Hermes | no secure storage (M-6, M-14); P-6 |
+| H-11 | `readCombinedBills` calling `combineCycle`; `EmailDerived` refused by writers; the derived store; the differential canary | absent (M-14) |
+| H-12 | `BILL_EMAIL_STATE_CHANGED` and its exhaustive switches; `reevaluate` after `BILL_PAYMENT_STATUS_CHANGED` | `invalidationRules.ts:23`, `domainRevisionTracker.ts:20`, `eventNormalizer.ts:423` (M-12) |
+| H-13 | Reminder engine: email inputs, drop-older by revision, the 60-pending budget with the digest, email-dependent records in the derived store, background tasks | `reconciler.ts:327-364`, `engine/compile.ts:191-193`, no background tasks (M-11) |
+| H-14 | The combined debt view with a date-based balance-as-of rule (BillTap has no date comparison today) | `paymentOrchestrationService.ts:661-669, 715` (M-13) |
+| H-15 | Release builds exclude the test kit and link no ML framework | DD-16; 04 "The no-AI commitment" |
+| H-16 | The subtree placed at a path other than `src/services/email-payments/` | D-003 |
+
+## Verified Safe Without Changes
+
+- BillTap's payment lifecycle idempotence (P-2) and lock order (P-3) are used as they are; the module
+  asks nothing different of them, only the adapter obligations above.
+- No existing module code is changed: none exists (the source path is new).
+
+## Residual Risks Accepted
+
+| Assumption or risk | Flip cost | When checked |
+| --- | --- | --- |
+| P-5: stricter settings compile under BillTap's | a compile fix at handback | Phase 2 compile |
+| P-6: Hermes supports `Intl` IANA zones | one `ZoneCalendar` adapter | Phase 2 device test (H-10) |
+| P-7: the specs are consistent where relied on | a recorded decision per inconsistency | during S3 and S4 (Risk Checkpoints) |
+| P-8: npm installs work here | none (environment) | S1 |
+| Displacement asks the user to place a suspended payment | one tap per re-keying edit after an email close | accepted under principle 7 |
+| Catalog completeness enforced only at the final stage | none while FEAT-002 completes coverage | FEAT-002's acceptance |
