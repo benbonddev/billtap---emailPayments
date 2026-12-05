@@ -30,7 +30,7 @@ same-model, as `roles/claude.yaml` records).
 
 `npm ci && npm run typecheck && npm test && npm run check` exits 0 on the commit this report is committed
 with: 177 tests at the first review's candidate (`1767dfe`), 183 after the cycle-1 fixes, 187 after cycle 2,
-189 after cycle 3, 191 after cycle 5. The coordinator
+189 after cycle 3, 191 after cycle 5, 193 after cycle 6. The coordinator
 re-runs it on a clean checkout before each review.
 
 ## Design choices settled in this slice (the handoff left them open; none changes a goal)
@@ -46,8 +46,9 @@ re-runs it on a clean checkout before each review.
 4. **Holiday rules** are applied to every year as they stand today; the module never judges a date before it
    was installed, so when each holiday began is not modelled.
 5. **`stableStringify`** refuses what it cannot write faithfully (non-finite numbers, `undefined` at top level
-   or in arrays, bigint, functions, symbols, non-plain objects, cycles) with `TypeError`; keys sort by UTF-16
-   code units.
+   or in arrays, array holes, arrays with extra properties, symbol keys, bigint, functions, symbols,
+   non-plain objects, cycles) with `TypeError`; keys sort by UTF-16 code units.
+   `ZoneCalendar.civilDate` refuses a wall date outside years 0001..9999.
 6. **`ZoneCalendar.instantAt`** resolves a skipped wall minute forward by the gap and a repeated one to the
    earlier instant (Temporal's "compatible" disambiguation); minutes outside 0..1439 throw.
 7. **The Clock implementation** is `src/core/systemClock.ts` (the module supplies it; the handoff names no

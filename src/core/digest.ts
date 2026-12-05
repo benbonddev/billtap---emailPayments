@@ -161,10 +161,11 @@ export function hmacSha256Hex(key: Uint8Array, data: Uint8Array | string): strin
 /**
  * Canonical JSON for digests: object keys sorted at every depth (by UTF-16 code units, as
  * Array.prototype.sort orders strings), no whitespace between tokens, object properties whose
- * value is `undefined` omitted; arrays keep their order. Only plain data is accepted: a
- * non-finite number, `undefined` at the top level or in an array, a bigint, a function, a
- * symbol, or an object that is not a plain object or array throws a TypeError, so no value is
- * ever silently changed before it is digested. `-0` is written `0`, as JSON writes it.
+ * value is `undefined` omitted; arrays keep their order. Only plain data is accepted, so no
+ * value is ever silently changed before it is digested: a non-finite number, `undefined` at
+ * the top level or in an array, an array hole, a bigint, a function, a symbol, an object that is
+ * not a plain object or array, an array with properties besides its elements, an object with
+ * symbol keys, or a cycle throws a TypeError. `-0` is written `0`, as JSON writes it.
  */
 export function stableStringify(value: unknown): string {
   return write(value, new Set());
@@ -190,6 +191,9 @@ function write(value: unknown, seen: Set<object>): string {
   seen.add(obj);
   let text: string;
   if (Array.isArray(obj)) {
+    if (Object.keys(obj).length !== obj.length || Object.getOwnPropertySymbols(obj).length > 0) {
+      throw new TypeError('stableStringify: an array with properties besides its elements');
+    }
     const items: string[] = [];
     for (let i = 0; i < obj.length; i++) {
       // An array hole reads as undefined here, so it is refused like an explicit undefined.
@@ -202,6 +206,9 @@ function write(value: unknown, seen: Set<object>): string {
     const proto = Object.getPrototypeOf(obj);
     if (proto !== Object.prototype && proto !== null) {
       throw new TypeError('stableStringify: only plain objects and arrays are accepted');
+    }
+    if (Object.getOwnPropertySymbols(obj).length > 0) {
+      throw new TypeError('stableStringify: an object with symbol keys');
     }
     const record = obj as Record<string, unknown>;
     const parts: string[] = [];

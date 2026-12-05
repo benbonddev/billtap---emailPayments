@@ -2,7 +2,8 @@
 // The module's guard script, `npm run check` (DD-03, DD-16, DD-19; handoff "Conventions").
 //
 // Usage: node scripts/check.mjs [--root <directory>]   (default: this repository)
-// Exit 0 when the tree keeps every rule below; exit 1 with one line per violation otherwise.
+// Exit 0 when the tree keeps every rule below; exit 1 with one line per violation otherwise;
+// exit 2 when the root is not a directory.
 //
 // Rules:
 //  R1 import      A non-relative import in `src/` outside `src/testing/` (Node built-ins
@@ -34,7 +35,7 @@
 // `src/`), so comments and string contents never count as imports or calls. Dot-named entries
 // and build output are skipped only at the repository root.
 
-import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync, realpathSync, statSync } from 'node:fs';
 import { builtinModules, createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -542,6 +543,10 @@ function main(argv) {
   const root = at >= 0 && argv[at + 1] !== undefined
     ? path.resolve(argv[at + 1])
     : path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  if (!existsSync(root) || !statSync(root).isDirectory()) {
+    process.stderr.write(`check: --root ${root} is not a directory\n`);
+    return 2;
+  }
   const { files, violations } = check(root);
   if (violations.length === 0) {
     process.stdout.write(`check: ok (${files} source files)\n`);
@@ -554,6 +559,17 @@ function main(argv) {
   return 1;
 }
 
-if (process.argv[1] !== undefined && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+/** True when this file is the program Node was asked to run, however the path was spelled. */
+function isEntryPoint() {
+  const entry = process.argv[1];
+  if (entry === undefined) return false;
+  try {
+    return realpathSync(path.resolve(entry)) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+}
+
+if (isEntryPoint()) {
   process.exitCode = main(process.argv.slice(2));
 }

@@ -534,3 +534,150 @@ Specified, built and available:
 | Observation: R6 through `Object.freeze({ ingestEvidence })` and other call wrappers | accepted limit | The wrapper limit accepted in cycle 3; S6's code review is the backstop. |
 | Observation: R4 is a deny-list of syntactic forms (spread `new Date(...[])`, `Reflect.construct`, parameter defaults, assignments) | accepted limit | Each needs deliberate code; recorded so the rule is not claimed complete. Code review in each slice is the backstop. |
 | Observation: no tzdata version on `ZoneCalendar` | noted for later slices | Replay stores computed deadlines and civil dates with each decision (C1 "Banking calendar"; DD-05), so a later zone-rule update does not recompute a stored date; FEAT-002 and S3/S4 keep that rule. |
+
+## Cycle 6: candidate `5c81115`
+
+Verdict: P0 0, P1 0, P2 1, P3 4. Overall residual risk LOW. Returned verbatim below; dispositions after it.
+
+````text
+# Risk review: FEAT-001-S1 build (package, toolchain, guard script, core)
+
+**What the change does**: It adds the emailPayments module's toolchain (a package with no runtime dependencies, two strict type-check projects, Babel and Jest), a guard script (`scripts/check.mjs`, rules R1 to R7) and the core component: value types and ports, civil-date and instant arithmetic, the email-derived box, SHA-256, HMAC-SHA-256 and canonical JSON in-module, the Federal Reserve banking calendar, an Intl-based zone calendar and the device clock.
+
+**Commit read**: `5c81115` on `item/FEAT-001-S1`. The working tree is clean.
+
+**Files reviewed**: the 15 files in the dispatch. For test evaluation, as the skill requires, I also read `scripts/__tests__/check.test.ts` and `src/core/__tests__/zoneCalendar.test.ts` and listed the cases in the other core tests.
+- There is no `.claude/REVIEW.md` or `context/REVIEW.md`. The only REVIEW.md found was `items/FEAT-001-S1/scenarios/REVIEW.md`, a scenario review. I used it only to know which readings are settled (S-07 `addBankingDays`, S-11 V5, S-18 D3).
+- I did not open `S1-REVIEW.md`, so this pass is blind to earlier review cycles.
+
+**Findings**: P0 0, P1 0, P2 1, P3 4.
+
+**Validation run**:
+- `npm run typecheck` passes.
+- `npm run check` passes: 17 source files.
+- `jest`: 5 suites, 191 tests, all pass.
+
+**My own differential fuzz**: I ran it in the scratchpad and then deleted it. It compared the module against Node references and agreed in every case:
+- `sha256` and `hmacSha256` against `node:crypto`, 400 random inputs, keys up to 150 bytes.
+- `utf8Bytes` against `TextEncoder`, including lone surrogates.
+- `instantFromMs` and `parseInstant` against `Date.toISOString` and `Date.parse`, 2,000 random instants across years 0001 to 9999.
+- `addDays` and `weekday` against `Date.UTC`.
+- `instantAt` against a brute-force wall-clock search: 10 zones (including Lord Howe, Chatham, Kathmandu, St John's, Casablanca, Santiago and Dublin), every day of 2024 to 2026, 12 minutes per day around the transition hours. 0 mismatches.
+
+---
+
+### [P2] The guard script exits 0 silently when it is run through a symlinked absolute path
+
+**Impact**: `check.mjs` decides whether to run `main()` by comparing `path.resolve(process.argv[1])` with `fileURLToPath(import.meta.url)`.
+- Node's ES module loader resolves the entry file to its real path. `argv[1]` keeps the symlinked spelling.
+- When the script is invoked as `node /some/symlinked/path/scripts/check.mjs`, `main()` never runs. The process exits 0 and prints nothing.
+- Every rule (no-AI, ambient time, test-kit fence, dependency ruling) then passes vacuously.
+- This can happen to a CI job or agent tooling that calls the script by an absolute path through a symlinked workspace (for example macOS `/tmp` or `/var`, or a symlinked checkout).
+- It fails open with no signal, because the caller sees only exit 0.
+
+**Evidence**: `scripts/check.mjs:557-559`. I reproduced it on a fixture with `Date.now()` in `src/core/x.ts`:
+- `node scripts/check.mjs --root <fx>` from the repo: exit 1, R4 reported.
+- `node <symlink-to-repo>/scripts/check.mjs --root <fx>`: exit 0, no output.
+- `npm run check` is not affected in practice, because npm runs the script with a relative path from a physical working directory.
+
+**Fix direction**: Compare real paths (`realpathSync` on both sides). Or split the CLI entry from the exported `check()` so the script always runs `main`.
+
+**Confidence**: high for the behaviour. Medium for how likely that invocation is.
+
+---
+
+### [P3] `--root` pointing at a missing directory reports "check: ok"
+
+**Impact**: A mistyped or missing `--root` gives `check: ok (0 source files)` and exit 0. This fails open for any tooling that passes `--root`.
+
+**Evidence**: `scripts/check.mjs:440`, `:466` and `:476`. An absent root skips the manifest, the lock file and the source walk without raising an error. Reproduced: `node scripts/check.mjs --root /nonexistent/typo` gives exit 0.
+
+**Fix direction**: Treat a root that does not exist or is not a directory as a usage error (exit 2).
+
+**Confidence**: high.
+
+---
+
+### [P3] `civilDate` returns a wrong or invalid date at the edges of the instant range
+
+**Impact**: `parseInstant` and `instantFromMs` accept years 0001 to 9999. Converted to a western zone, an instant on 0001-01-01 falls in year 0 (1 BC). The `en-US` formatter writes that year as "1" with no era, so `civilDate` returns `0001-12-31`, a valid-looking date almost a year too late. Converting 9999-12-31 late UTC to an eastern zone yields `10000-01-01`, which is not a `CivilDate`. Neither case throws. Practical exposure is negligible today, because instants come from Google dates and the device clock.
+
+**Evidence**: `src/core/zoneCalendar.ts:92-95` formats the Intl year without a range or era check. Observed: `civilDate('0001-01-01T00:00:00Z', 'America/New_York')` gives `'0001-12-31'`. The year-10000 case is inferred from `formatCivilDate` padding to a minimum width of 4, and was not run.
+
+**Fix direction**: Refuse results outside 0001 to 9999 with a RangeError, as `civilDateOfDay` does.
+
+**Confidence**: high (year 1); medium (year 10000).
+
+---
+
+### [P3] `isValidZone` accepts upper-case spellings of link names, contrary to its own contract
+
+**Impact**: The doc comment says case variants are refused "on every runtime" and that "one zone is not stored under two such spellings". On Node 22 these are accepted:
+- `US/EASTERN`, which resolves to `America/New_York`;
+- `Asia/KOLKATA`, which resolves to `Asia/Calcutta`.
+
+Both pass, alongside `US/Eastern` and `Asia/Kolkata`. The case-only test (`resolved.toLowerCase() !== zone.toLowerCase()`) treats any link canonicalization as "not a case variant". As a result, one zone can be stored under two spellings, and comparing zones by text would see a change where there is none. The 2026 calendar results are unaffected. This may be the "zone-spelling residual" that commit `9147c51` says was accepted. If so, the doc comment overstates what is guaranteed.
+
+**Evidence**: `src/core/zoneCalendar.ts:73-90`. Probe results:
+- `Asia/KOLKATA` valid=true and `US/EASTERN` valid=true;
+- `America/NEW_YORK` valid=false and `Asia/CALCUTTA` valid=false.
+
+The tests at `zoneCalendar.test.ts:116-128` cover only lower-case variants and non-link upper-case variants.
+
+**Fix direction**: Either correct the comment to the guarantee that actually holds, or add a check such as resolving `zone` and checking that the input matches a case-sensitive canonical or link spelling.
+
+**Confidence**: high.
+
+---
+
+### [P3] `stableStringify` silently drops non-index array properties and symbol keys
+
+**Impact**: The doc comment promises "no value is ever silently changed before it is digested". Two cases contradict it:
+- An array with extra own properties (for example a RegExp match array, or `arr.extra = 3`) serializes as `[1,2]`.
+- An object with symbol keys loses them.
+
+Two different inputs can therefore share a digest without an error. These are unlikely inputs for the module's plain data.
+
+**Evidence**: `src/core/digest.ts:192-213`, which iterates indices only and uses `Object.keys`. Observed: `stableStringify(Object.assign([1,2], {extra: 3}))` gives `[1,2]`.
+
+**Fix direction**: Refuse arrays whose own keys are not exactly the indices, and objects with own symbol keys. Otherwise, narrow the doc comment.
+
+**Confidence**: high.
+
+---
+
+## Test gaps
+
+- `scripts/check.mjs` CLI entry: no test runs the script through a symlinked path or with a missing `--root`. Every fixture test uses `--root` with a real path (P2 and P3 above).
+- `src/core/zoneCalendar.ts` `isValidZone`: no upper-case link-name case (P3 above).
+- `src/core/zoneCalendar.ts` `civilDate`: no test at the 0001 or 9999 range edges.
+
+## Residual risk
+
+**Overall**: LOW.
+- I found no defect in the money or date logic. The banking calendar matches the Federal Reserve observance rules as written, and the digests, instants, civil dates and zone conversions agreed with independent references across the fuzz above.
+- The one material item is the guard script failing open when invoked by a symlinked absolute path. Its severity depends on how CI and agent tooling invoke it.
+- Not verified:
+  - Hermes behaviour of `Intl.DateTimeFormat` (`hourCycle: 'h23'`, `formatToParts`, `timeZone`). This is host obligation H-10. On a non-conforming runtime, `wall()` would turn a `dayPeriod` part into NaN unnoticed.
+  - The R6 and R7 resolvers on real files: `src/index.ts` and the store classes do not exist yet.
+  - Behaviour against the design handoff text, which I did not read; the dispatch did not name it.
+
+## Dismissed
+
+- **Jest 5 s timeout on the slow guard tests (up to 5.8 s)**: refuted. The tests are synchronous (`spawnSync`), and jest-circus does not fail a synchronous test that overruns the timeout. They pass.
+- **Core barrel exports the `emailDerived` constructor**: no risk. `isEmailDerived` checks only the tag, so a constructible box gives no capability a caller lacks, and the harm direction (wrongly marking a value as email-derived) only makes writers stricter.
+- **`instantAt` bracketing with ±1 day offsets**: refuted. The real instant lies within ±16 h of the local wall time read as if it were UTC (offsets have never exceeded about ±15:56). The fuzz included the Pacific/Apia 2011 skipped day (result `2011-12-30T22:00:00.000Z`, the "compatible" answer).
+- **Previous-year closure lookup in `isBankingDayNumber`**: correct, and harmless for year 0001 (it computes year 0 numerically).
+- **R4 evasions through object literals, assignment, spread `new Date(...[])` or `(globalThis as any).Temporal`**: deliberate evasion, not accidental use. The production type check (`lib: ES2022`, `types: []`) already rejects undeclared globals.
+- **`systemClock().monotonicMs` falls back to a non-monotonic `Date.now` difference when `performance` is absent**: React Native provides `performance`, so this is not material.
+````
+
+### Dispositions (implementer)
+
+| Finding | Verdict | Action |
+| --- | --- | --- |
+| P2 guard exits 0 silently through a symlinked path | confirmed | Fixed: the entry check compares real paths on both sides. Test runs the script through a symlinked checkout and sees exit 1 with the violation. |
+| P3 missing `--root` reports ok | confirmed | Fixed: a root that is not a directory exits 2 with a message. Test added. |
+| P3 `civilDate` at the 0001/9999 edges | confirmed | Fixed at the root: the wall date is chosen among the UTC date and a day either side by Intl's month and day (offsets are under a day), so Intl's era-less year is never used, and `civilDateOfDay` refuses a result outside 0001..9999. Tests at both edges. |
+| P3 `isValidZone` doc overstates the guarantee for upper-case link variants | confirmed | The doc comment now states the guarantee that holds (offsets and lower-case variants refused; links and upper-case variants of renamed links accepted; not a canonicalizer), matching the residual accepted in cycle 3; a test pins the documented limit. |
+| P3 `stableStringify` drops non-index array properties and symbol keys | confirmed | Fixed: an array with properties besides its elements and an object with symbol keys throw `TypeError`; doc and tests updated. |

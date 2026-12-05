@@ -4,7 +4,7 @@
 // pinned outcome; the rule named in the output is this implementation's own addition.
 
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -296,6 +296,19 @@ describe('[logic] check.mjs: whole trees', () => {
     expect(run(root).status).toBe(1);
     rmSync(path.join(root, 'src/engine/x.ts'));
     expect(run(root).status).toBe(0);
+  });
+
+  it('[logic] runs when invoked through a symlinked path, and refuses a missing root', () => {
+    const root = fixture({ 'src/core/x.ts': 'export const t = Date.now();\n' });
+    const linkDir = mkdtempSync(path.join(tmpdir(), 'check-link-'));
+    roots.push(linkDir);
+    const link = path.join(linkDir, 'repo');
+    symlinkSync(path.resolve(__dirname, '..', '..'), link);
+    const viaLink = spawnSync(process.execPath, [path.join(link, 'scripts', 'check.mjs'), '--root', root], { encoding: 'utf8' });
+    expect(viaLink.status).toBe(1);
+    expect(viaLink.stderr).toContain('R4 ambient');
+    const missing = spawnSync(process.execPath, [SCRIPT, '--root', path.join(root, 'no-such-dir')], { encoding: 'utf8' });
+    expect(missing.status).toBe(2);
   });
 
   it('[logic] this repository passes its own check', () => {

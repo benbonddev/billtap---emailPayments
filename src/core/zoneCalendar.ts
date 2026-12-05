@@ -6,7 +6,7 @@
 // number of minutes later on the clock, and minutes that happen twice (a fall-back overlap)
 // resolve to the earlier instant: the "compatible" disambiguation of ECMAScript Temporal.
 
-import { daysFromCivil, formatCivilDate, requireCivilDate } from './civilDate';
+import { civilDateOfDay, civilFromDays, daysFromCivil, requireCivilDate } from './civilDate';
 import { instantFromMs, instantToMs } from './time';
 import type { CivilDate, IanaZone, Instant, ZoneCalendar } from './types';
 
@@ -74,9 +74,11 @@ export function intlZoneCalendar(): ZoneCalendar {
    * A zone the runtime knows, written in IANA spelling: every '/'-separated segment starts with a
    * capital letter (as every IANA zone and link name does), and a name the runtime resolves to
    * one differing only in case is refused. So offsets ('+05:00') and lower-case variants
-   * ('america/new_york', 'us/eastern', 'utc') are refused on every runtime, and one zone is not
-   * stored under two such spellings. A link name ('Asia/Kolkata', 'US/Eastern') is accepted as
-   * written; comparing a link with its target is the caller's concern.
+   * ('america/new_york', 'us/eastern', 'utc') are refused on every runtime. This is not a
+   * spelling canonicalizer: a link name ('Asia/Kolkata', 'US/Eastern') is accepted as written,
+   * and so is an upper-case variant of a link the runtime resolves to another zone
+   * ('US/EASTERN'). The module stores the device's own zone in the runtime's spelling and never
+   * compares two spellings of one zone; a caller that must, canonicalizes through the runtime.
    */
   function isValidZone(zone: IanaZone): boolean {
     if (typeof zone !== 'string' || !IANA_NAME.test(zone)) return false;
@@ -90,9 +92,19 @@ export function intlZoneCalendar(): ZoneCalendar {
   }
 
   function civilDate(at: Instant, zone: IanaZone): CivilDate {
-    const w = wall(instantToMs(at), zone);
-    return formatCivilDate(w.year, w.month, w.day);
+    const ms = instantToMs(at);
+    const w = wall(ms, zone);
+    // The wall date is the UTC date or a day either side (offsets are under a day). Choosing by
+    // month and day ignores Intl's year, which it writes without an era, and civilDateOfDay
+    // refuses a result outside years 0001..9999.
+    const utcDay = Math.floor(ms / MS_PER_DAY);
+    for (const day of [utcDay, utcDay - 1, utcDay + 1]) {
+      const p = civilFromDays(day);
+      if (p.month === w.month && p.day === w.day) return civilDateOfDay(day);
+    }
+    throw new Error(`Intl.DateTimeFormat gave ${w.month}/${w.day} for ${at} in ${zone}, not within a day of UTC`);
   }
+
 
   function instantAt(date: CivilDate, minuteOfDay: number, zone: IanaZone): Instant {
     if (!Number.isSafeInteger(minuteOfDay) || minuteOfDay < 0 || minuteOfDay > 1439) {

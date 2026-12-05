@@ -40,6 +40,13 @@ describe('[logic] intlZoneCalendar.civilDate', () => {
     expect(zc.civilDate('2026-03-08T23:59:59Z', 'UTC')).toBe('2026-03-08');
   });
 
+  it('[logic] refuses a wall date outside years 0001..9999 instead of dropping the era', () => {
+    expect(() => zc.civilDate('0001-01-01T00:00:00Z', NY)).toThrow(RangeError);
+    expect(() => zc.civilDate('9999-12-31T23:00:00Z', 'Asia/Tokyo')).toThrow(RangeError);
+    expect(zc.civilDate('0001-01-01T12:00:00Z', NY)).toBe('0001-01-01');
+    expect(zc.civilDate('9999-12-31T12:00:00Z', 'Asia/Tokyo')).toBe('9999-12-31');
+  });
+
   it('[logic] accepts instants with milliseconds and refuses malformed ones', () => {
     expect(zc.civilDate('2026-03-08T04:59:59.999Z', NY)).toBe('2026-03-07');
     expect(() => zc.civilDate('2026-03-08T04:59:59', NY)).toThrow(RangeError);
@@ -119,6 +126,8 @@ describe('[logic] intlZoneCalendar.isValidZone: spelling', () => {
     expect(zc.isValidZone('america/new_york')).toBe(false);
     expect(zc.isValidZone('utc')).toBe(false);
     for (const z of ['us/eastern', 'etc/utc', 'gmt', 'est', 'uct', 'zulu', 'America/new_york']) expect([z, zc.isValidZone(z)]).toEqual([z, false]);
+    // Documented limit: an upper-case variant of a link the runtime renames is accepted (no canonicalizing).
+    expect(zc.isValidZone('US/EASTERN')).toBe(true);
     for (const z of ['Etc/UTC', 'GMT', 'EST', 'America/Argentina/Buenos_Aires', 'America/Port-au-Prince', 'Etc/GMT-14']) {
       expect([z, zc.isValidZone(z)]).toEqual([z, true]);
     }
