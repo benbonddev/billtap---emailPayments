@@ -8,15 +8,14 @@ slice S3 (DESIGN.md revision 17), against `context/CONTRACTS.md`, under the stan
 
 ## Next action
 
-Scenarios gate passed (re-passed at `684c21c` after Dispute 1). Built: 293 engine tests (outcome table, 287 scenario
-tests by delegated writers) and the full suite (620) green on a clean `npm ci` at `2312c6f`. Next: fold the blind
-code review (`code-review-S3`, review-with-risk; D-004 allows up to ten cycles for a keystone slice), then
-verification, the close (CONTRACTS.md section and a ruling) and the final merge.
+Scenarios gate passed (`684c21c`). Code review: cycles 1 to 3 folded (`build/S3-REVIEW.md`; fixes in design notes
+A15 to A17, each with regression tests; 653 tests green at `728ec58`). The gate passes when a cycle finds nothing
+above P3 (D-004: up to ten cycles). Then verification on a clean checkout, the close (CONTRACTS.md section and
+ruling D-008, drafts prepared) and the final merge.
 
 ## In flight
 
-- Code review cycle 1 (review-with-risk, opus, fresh; reads `2312c6f`; returns its review, saved by the coordinator
-  to `build/S3-REVIEW.md`).
+- Code review cycle 4 (review-with-risk, opus, fresh; reads `728ec58`; its review is saved to `build/S3-REVIEW.md`).
 
 ## Decision cards
 
