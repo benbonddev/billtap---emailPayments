@@ -55,3 +55,15 @@ Scope: C5 (host shapes, the DD-39 procedure), `combineCycle` (DD-38), the `i_pai
 Accretion: 1,084 lines (+63). The growth is the C5 shapes, the DD-39 procedure and the `combineCycle` branch, all contract text (`length earned`).
 
 Verdict: clean. Cycle 11 (closing confirmation) may be dispatched.
+
+## Focused preflight before cycle 12 (revision 13, sha256 `b7e2e8d4…`)
+
+| Check | Result |
+| --- | --- |
+| DD-39 order matches every consumer (C9 fake, C11 interleaving row, S6 test) | yes: `already_paid` reachable after a full hand payment |
+| `payment_refused` is in `CardKind`, the staleness table, the copy source (01) and a test | yes |
+| DD-44 is a closed rule in `combineCycle` with a test | yes: the $60 / $40 / return case |
+| The determinism check still bans randomness in `src/` | yes: the nonce comes through the `Random` port |
+| Per-step checks are the module-visible subset of 05's eleven | yes: six named; replay already present; the time-and-memory, sender and copy checks belong to FEAT-002's pipeline and scenarios |
+
+Verdict: clean. Cycle 12 may be dispatched.

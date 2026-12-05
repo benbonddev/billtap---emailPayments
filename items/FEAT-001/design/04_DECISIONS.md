@@ -155,3 +155,12 @@ Owner ruling D-004 raised the ceilings (lineage 18, total 23); L1 continues, no 
 | DD-42 | `captureComplete: false` for a bill → no money decision for it that run, no card from its stamps, reminders normal | M-17 1.4; principle 7 |
 
 Spec departures added to section 5's list for the freeze rulings: C5's re-derived host shapes (DD-38), `monitoringEvents(afterSeq)` (DD-41), and the `reconciliation` source for "Yes, I paid" (DD-39).
+
+## Cycle 11 amendments (revision 13)
+
+| ID | Ruling | Basis |
+| --- | --- | --- |
+| DD-39 (amended) | Step 2 order: target, nothing remaining (`already_paid`), fingerprint, blocked, ceiling, as BillTap's own begin orders `terminal` before its staleness checks | C11-1 |
+| DD-43 | A deterministic refusal is recorded with a fresh read in the same run: the `i_paid` decision is superseded by an `asked` decision with a `payment_refused` card (01's copy; "Try again" = `i_paid`); a refusal recorded without its card is re-decided at the next run | C11-2; 01 line 161; 07 |
+| DD-44 | A BillTap `settled` payment dated on or after a counted email payment settles BillTap's side only while every such email payment counts; afterwards BillTap's side is computed from amounts | C11-3 |
+| DD-40 (amended) | The nonce comes from a `Random` port the store factories take; the module's `src/` still never calls a random source | C11 below-the-bar |
