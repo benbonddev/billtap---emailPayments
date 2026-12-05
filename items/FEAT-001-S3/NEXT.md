@@ -8,16 +8,17 @@ slice S3 (DESIGN.md revision 17), against `context/CONTRACTS.md`, under the stan
 
 ## Next action
 
-Design choices settled in `build/S3-DESIGN-NOTES.md` (`389977d`). Scenarios gate: two scenario-writer dispatches
-(group A, S-01..S-39, engine decisions; group B, S-40..S-69, money, combined view, displacement), then the blind
-and comparing scenario-reviewer. The build runs alongside; the writers never open `src/`.
+Scenarios drafted (`a84cd7b`: S-01..S-39 group A, S-40..S-68 group B). Engine I is built to its outcome table
+(`d5667a3`: the enumerator against an independent 03 oracle passes with recorded exceptions E1..E20 and overlaps
+O1..O6, design notes A8). Next: fold the blind reviews, then the comparing reviews; on the gate, a delegated worker
+writes the scenario tests from the settled figures; then the blind code review.
 
 ## In flight
 
-- Scenario writer A (`scenario-writer`, sonnet, high; reads commit `389977d`; output `scenarios/S-01..S-39`,
-  `FIXTURES-A.md`, `INDEX-A.md`).
-- Scenario writer B (`scenario-writer`, sonnet, high; reads commit `389977d`; output `scenarios/S-40..S-69`,
-  `FIXTURES-B.md`, `INDEX-B.md`).
+- Blind scenario review A (`scenario-reviewer`, opus, high; reads `d5667a3`, the group A `.inputs.md` only; output
+  `scenarios/REVIEW-BLIND-A.md`).
+- Blind scenario review B (`scenario-reviewer`, opus, high; reads `d5667a3`, the group B `.inputs.md` only; output
+  `scenarios/REVIEW-BLIND-B.md`).
 
 ## Decision cards
 
