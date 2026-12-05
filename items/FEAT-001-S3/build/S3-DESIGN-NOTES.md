@@ -587,3 +587,13 @@ this version.
   cancellation reopens a cycle only when it is no longer covered (`R6.cancelled.reopen` reads coverage); covered,
   whatever it cancelled, it is Correct and a closure stands (E5 widened). (6) A merged allocation counts only as the
   user's entry it merged into.
+- **A18. Code review cycle 4: one rule for "a claim is about a payment already known".** The relation tests that
+  receipts had are applied to every claim kind. (1) A scheduled notice is that payment, kept as evidence
+  (`R8.same_payment`), when it names a known attempt by schedule ID or confirmation number, matches a scheduled one
+  of equal amount on the same date, an accepted one of equal amount within 5 days, or the user's entry of equal
+  amount within 5 days. (2) A failure, return or cancellation names a scheduled claim of the same email
+  (`namesScheduled`) only by schedule ID or confirmation number, or the same amount on the same date; "still current"
+  reads the same predicate, for failed, returned and cancelled alike. (3) Confirming a scheduled payment whose
+  cycle's window has not opened by the receipt's date is an early payment (asks). (4) The Reconcile card also lists
+  the cycle's user entries (`payments`). (5) The decision context records every binding of the candidate bills and
+  the other events they read.

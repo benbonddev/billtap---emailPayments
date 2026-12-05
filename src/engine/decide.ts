@@ -253,7 +253,7 @@ function scheduledFacts(common: CommonFacts, claim: ClaimView, res: CandidateRes
   // 03 "Still current": no cancellation in the same email names this payment.
   // 03 "Still current": no failure or cancellation anywhere in the email names this payment for this bill (cycle 3, P1).
   const cancelled = [...res.cand.claims, ...res.cand.emailClaims].some((c) =>
-    (c.kind === 'cancelled' || c.kind === 'failed') && c !== claim && namesScheduled(c, claim));
+    (c.kind === 'cancelled' || c.kind === 'failed' || c.kind === 'returned') && c !== claim && namesScheduled(c, claim));
   return {
     ...common, role: 'scheduled', relation: res.scheduledRelation ?? 'new', source: sourceOf(amount, res.cand, env),
     templateBinding: isTemplateBinding(res.cand), stampFresh: stampFresh(env),
@@ -496,6 +496,7 @@ function buildProposal(unit: Unit, facts: ClaimFacts, rule: OutcomeRule, state: 
         kind: 'which_payment_failed', billIds: [billId], occurrences: [res.occurrence], actions: ['didnt_go_through', 'reject'],
         ...amountFields(claim), verified, priority: 'medium', wording: { reasonCode: rule.reason, params: {} },
         attempts: (res.attemptIds.length > 0 ? res.attemptIds : acceptedOn(state, res.occurrence)).map(refTo),
+        ...(res.attemptIds.length === 0 ? entriesOn(res.cand.bill, res.occurrence) : {}),
       });
       out.effects.push(monitoring('payment_needs_review', 'medium', billId, occ));
       return out;
@@ -532,6 +533,12 @@ function unclose(state: EngineState, key: OccurrenceKey): Change[] {
 /** The accepted email payments of a cycle: the candidates a "which payment failed" card offers when none is tied. */
 function acceptedOn(state: EngineState, key: OccurrenceKey): string[] {
   return cycleFacts(key, state).emailPayments.filter((e) => e.status === 'accepted').map((e) => e.ref);
+}
+
+/** The user's entries on a cycle, which a "which payment failed" card also offers (A18). */
+function entriesOn(bill: HostBill, key: OccurrenceKey): { payments?: string[] } {
+  const ids = bill.occurrences.find((o) => o.key === key)?.payments.map((p) => p.paymentId) ?? [];
+  return ids.length === 0 ? {} : { payments: ids };
 }
 
 function amountFields(claim: ClaimView): { amountCents?: Cents; paidOn?: string } {
@@ -780,8 +787,10 @@ function correctionOutcome(rule: OutcomeRule, claim: ClaimView, res: CandidateRe
 /** The normalized state a decision saw (S3 notes, item 20): the candidate bills' records only. */
 function contextOf(unit: Unit, state: EngineState, env: DecideEnv): DecisionContext {
   const bills = new Set<string>();
-  const bindingIds = new Set(unit.event.interpretations.map((i) => i.binding.bindingId));
-  for (const v of state.bindings) if (bindingIds.has(v.bindingId)) bills.add(v.billId);
+  const eventBindings = new Set(unit.event.interpretations.map((i) => i.binding.bindingId));
+  for (const v of state.bindings) if (eventBindings.has(v.bindingId)) bills.add(v.billId);
+  // Every binding of the candidate bills, so the other events those bindings read replay too (cycle 4, P2).
+  const bindingIds = new Set(state.bindings.filter((b) => bills.has(b.billId)).map((b) => b.bindingId));
   const inBills = <T extends { billId: string }>(xs: readonly T[]): T[] => xs.filter((x) => bills.has(x.billId));
   return {
     eventIndex: unit.event.eventIndex,

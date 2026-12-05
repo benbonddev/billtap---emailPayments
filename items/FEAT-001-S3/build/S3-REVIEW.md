@@ -573,3 +573,156 @@ All six confirmed and fixed (design notes A17); `src/engine/__tests__/reviewCycl
 | P2 a merged allocation counts on its own | Fixed: a merged allocation counts only as the user's entry it merged into. |
 
 Validation after the fold: `npm run typecheck` clean, `npm test` 653/653, `npm run check` ok.
+
+## Cycle 4: candidate `728ec58` (reviewer read `b953af5`, source identical)
+
+Verdict: P0 0, P1 3, P2 1. Overall residual risk HIGH. The reviewer read the earlier cycles' record on disk and says
+none of its findings repeats one. Returned verbatim below; dispositions after it.
+
+````text
+# Risk Review: FEAT-001-S3 decision engine (`src/engine/*`) and the `CycleState` additions (`src/records/records.ts`), code review cycle 4
+
+**Change intent**: This slice adds the pure decision engine. It covers facts, the outcome table in 03's order, owner resolution and matching, the combined view, in-memory change application, `decide`, displacement and replay. `CycleState` gains `statementDate` and `closedAsOf`. The candidate is `728ec58`, which folds cycle 3 (A17).
+
+**Files reviewed**: all 12 dispatched files, read in full. HEAD is `b953af5`; its only difference from `728ec58` is `NEXT.md`, so the source is the same. I also read their direct dependencies (`ports/host.ts`, `core/bankingCalendar.ts`) and the engine tests (`fixturesA.ts` and `reviewCycle1/2/3.test.ts`, plus the notice and correction scenarios).
+
+**Baseline**: `npm run typecheck` is clean, `npm test` passes 653/653 and `npm run check` is ok. The working tree is clean, and nothing was written to the repo.
+
+**Independence and scope**:
+- Before I noticed the AGENTS.md worker rule, I read `items/FEAT-001-S3/build/S3-REVIEW.md` (cycles 1–3 and their dispositions), `NEXT.md` and `ITEM.yaml`. I used the review record only to avoid repeating findings already settled; none below repeats one.
+- I did not read 03, the S3 design notes, DESIGN.md or CONTRACTS.md.
+
+**Three claims, kept apart**:
+- **Specified**: not checked against 03 directly. The findings rest on internal inconsistencies, the engine's own comments, and principles 5 and 7 (quoted verbatim in CLAUDE.md).
+- **Built**: every finding is behavior the code at `728ec58` produces, reproduced by probes against the real `decide`, `applyChanges`, `combineFacts` and `replay`.
+- **Available**: not yet. Nothing outside `src/engine/` imports the engine.
+
+**Probes**: they are in `/tmp/s3probe4/` (outside the repo) and use the repo's `fixturesA` builders. Run them with `cd /home/claude/billtap---emailpayments && npx jest --config /tmp/s3probe4/jest.config.js`.
+
+**Findings**: P0 0 · P1 3 · P2 1
+
+---
+
+### [P1] A scheduled notice for a payment BillTap already knows becomes a new scheduled payment on the next cycle; a later receipt then marks that cycle "paid"
+
+**Impact**: A notice of a payment already recorded is placed on the next open cycle as a new scheduled payment. This applies whether the payment was recorded from a receipt or by the user marking the bill paid. Downstream:
+- **A6**: the user marks October paid (entry p-1, $100, Oct 3), then the biller's "scheduled for Oct 5, $100" email arrives. The result is `R8.notice`, with `create_attempt` and `allocate` on November. November then reads `notYetScheduledCents: 0`.
+- **A3 / A6 with November's window open** (a statement already seen, or a late payment): the result is `R8.pending` with `set_hold` on November. November's reminder is suppressed for a payment that settled October, which is the late-fee case principle 7 guards against.
+- **A8**: the biller's receipt for the user's October payment (Oct 5, $100) matches the phantom first (step 2 runs before step 4, the user's entries). It gives `R9.same_payment` with an upgrade, and November becomes `settled: true` with $0 remaining. That is a false "paid" on November.
+- **A1 / A2** (the receipt recorded first, in a separate email or the same event): the same phantom on November, even when the notice carries the payment's own confirmation number.
+- **A4 / A7**: a later return of the real payment is misrouted.
+  - Where the real payment is an email attempt (A4): with the phantom, the return goes to `R6.several` (a medium "which payment"); without it, `R6.failed.reopen` with high `payment_reopened`.
+  - Where it is the user's entry (A7): with the phantom, `R6.open.alert` fails the phantom and raises high `payment_failed` on November; without it, October reconciles. October stays "paid" either way.
+
+**Evidence**:
+- `owner.ts:337-348`: `resolveScheduled`'s `known` matches only by `scheduleId`, or by a *scheduled* attempt with the same amount and date. It never reads `confirmationNumber`, never runs the same-payment test against accepted attempts, and never looks at the user's entries. Attempts recorded from receipts carry no `scheduleId` (`decide.ts:601-605`).
+- `owner.ts:349` and `:197-206`: `newPaymentCycle` takes only open cycles, so it skips the cycle the payment settled and takes the next one, as `early` or as `one` once its window is open.
+- `decide.ts:689-705`: the notice records and allocates the attempt; `rules.ts:141-146` (`R8.pending`) adds the hold.
+- `owner.ts:263-267`: step 2 matches the phantom before step 4 (`:278-297`).
+- Receipts get confirmation-number, same-payment and user-entry relations (`owner.ts:255-297`); scheduled claims get none of them.
+- S-23 B (`decideOutcomes.test.ts:474`) is not contradicted. Its entry is 8 days before the notice, outside a 5-day same-payment test.
+
+**Fix direction**: Before placing a scheduled claim as new, test it as a receipt is tested:
+- a confirmation number or schedule ID naming a known payment;
+- the same-payment test against accepted email payments;
+- an equal-amount user entry within 5 days.
+
+A match is `same_payment`, kept as evidence with no attempt and no hold. Otherwise ask.
+
+**Confidence**: high on the behavior (seven probes). Medium on frequency: the path needs the user's entry, or the receipt, to be recorded before the notice is processed. Marking a bill paid when scheduling it makes that ordinary.
+
+---
+
+### [P1] A failure of the user's own payment is silently dropped when the same email schedules a retry of the same amount
+
+**Impact**: Take an email of the form "your $100 payment was returned; we will retry $100 on Oct 10". When BillTap knows the failed payment only as the user's entry, the email is taken as cancelling its own retry:
+- **B1 / B2** (one event or two): the return gets `R6.same_email`, so it is ignored with no card and no effect. The retry is recorded as an early scheduled payment on November, because October still reads settled on the returned entry.
+- **B6**: when the retry's receipt arrives (Oct 10), it confirms the November phantom (`R9.same_payment` with an upgrade). October and November both read `settled: true`, with one $100 that was itself returned once. That is a false "paid" on both cycles.
+- **B5** (`failed` instead of `returned`): the failure is ignored and the retry records nothing either. Nothing tells the user.
+- **Control B0** (the same return without the retry line): `R6.failed.reconcile`, with a `which_payment_failed` card.
+
+**Evidence**:
+- `owner.ts:359-374`: the correction pool is email attempts only, so a payment known only as the user's BillTap entry never links.
+- `owner.ts:389-396`: it then reaches the same-email test.
+- `owner.ts:209-214`: with no schedule IDs, `namesScheduled` ties a correction to any scheduled claim of equal amount. It does not compare dates (Oct 6 return, Oct 10 retry) or confirmation numbers.
+- `rules.ts:82-85` gives `ignore`, and `decide.ts:473-477` adds nothing.
+- This route was added by the cycle 3 fold (A17). Its regression test covers only a cancellation naming the same `scheduleId` and date (`reviewCycle3.test.ts:26-45`).
+
+**Fix direction**: Treat a correction as being about a same-email scheduled claim only when it names that payment: a schedule ID or confirmation number, or the same date as well as the same amount. A correction about an earlier payment (an earlier date) keeps its normal route (link none, reconcile or alert).
+
+**Confidence**: high on the behavior. Medium on frequency, which depends on extraction emitting the retry line as a scheduled claim; "returned, will retry" is a common pattern for automatic payments.
+
+---
+
+### [P1] An email that schedules a payment and reports it *returned* still holds the reminder for it
+
+**Impact**: This is the cycle 3 P1 outcome, still present for the `returned` kind (D1, one event or two events): the return gets `R6.same_email` (ignored), and the scheduled claim gets `R8.pending`, with `create_attempt`, `allocate` and `set_hold` on October. The reminder is suppressed for a payment the email says was returned. With `failed` or `cancelled` in the same shapes, nothing is held (`R8.notice` with no changes), which is what the fold intended.
+
+**Evidence**:
+- `decide.ts:255-256`: "still current" counts only `c.kind === 'cancelled' || c.kind === 'failed'`.
+- `owner.ts:391`: the correction side treats any correction kind, `returned` included, as naming the same-email scheduled claim. The two sides disagree, so the return is dropped as "about this payment" while the payment is held as if nothing named it.
+- `reviewCycle3.test.ts:26-45` tests only `cancelled`.
+
+**Fix direction**: Use one predicate for both sides, with `returned` included in `scheduledFacts`' check.
+
+**Confidence**: high on the defect (the inconsistency is direct and probed). Medium on how often extraction emits a scheduled claim alongside a return of the same payment.
+
+---
+
+### [P2] Replay diverges when two bindings of one bill read different events of one email
+
+**Impact**: This breaks 04's replay promise (principle 3). Probe E1: event 0 is read by `bnd-A2` (a cancellation, S-1), and event 1 by `bnd-A1` (scheduled, S-1), both of `bill-A`.
+
+| Decision | `decide` gives | `replay` gives |
+| --- | --- | --- |
+| The cancellation | `R6.same_email` | `R6.open.alert` |
+| The scheduled claim | `R8.notice` | `R8.pending` |
+
+**Evidence**: In `decide`, `owner.ts:85-89` collects `emailClaims` from every binding in `state.bindings` that belongs to the bill. But `contextOf` (`decide.ts:792-803`) records `otherEvents`, and `state.bindings`, filtered to *this event's* binding IDs. Replay (`replay.ts:37-40`) therefore cannot see the other binding's claims. The fixtures' replay check would catch this, but no test has two bindings of one bill.
+
+**Fix direction**: Record the email's other claims by bill, with the bindings they need, or build `emailClaims` from the same set `contextOf` records.
+
+**Confidence**: medium. The behavior is proven. Reachability depends on whether FEAT-002 can interpret different events of one email with different bindings of the same bill, which I could not check.
+
+---
+
+## Test Gaps
+
+- `owner.ts:resolveScheduled`: no test of a scheduled claim for a payment already known: an accepted attempt by confirmation number, or by amount and date, or the user's entry within 5 days (P1 1).
+- `owner.ts:resolveCorrection`, the same-email link: no test where the email's scheduled claim is a retry with a different date, or where the failed payment is the user's entry (P1 2).
+- `reviewCycle3.test.ts:26-45`: covers `cancelled` only; `returned` and `failed` are untested (P1 3).
+- Replay: no email whose events are read by two bindings of one bill (P2).
+
+## Residual Risk
+
+**Overall**: HIGH
+
+These are three new routes to a false "paid" or a wrongly held reminder. Two of them sit in the same-email logic that the cycle 3 fold added (A17). Each P1 depends on an input shape S3 does not control: the order in which a user entry, a receipt and a notice are processed, and whether extraction emits a retry or scheduled claim alongside a correction. The behavior is proven in every case.
+
+Not verified:
+- conformance to 03 and the design notes (not read);
+- the `RA.*` settlement-end rows, including what S4 does with a phantom scheduled attempt (assume it paid, or ask);
+- how S6 applies changes, provisional `allocationId`s and displacement moves;
+- combined-view arithmetic beyond the probed paths.
+
+## Dismissed
+
+- **Auto onto a cycle closed by a reason** (`skipped`, `settled_per_statement`): a varies bill in range with `rangeIsWholeBill` gives `R9.auto` on the closed cycle through `assignReceipt`'s paid-cycle fallback (probe C1). No open cycle reads falsely paid; it records a payment where the user skipped, without asking. It is below P2. Whether 03's Auto row requires an open cycle is unverified.
+- **Step 0 (a withdrawn match) runs before a confirmation-number match on a live payment**: it can send an ordinary second receipt to Ask. That is the safe direction (principle 7).
+- **Two claims of one kind in one event share an `eventKey`**: C2's `eventKey` format implies the seam never emits that.
+- **A failure linked to a payment whose only allocation is on a displaced occurrence**: no crash (`cycleStateOrNew` finds the stored cycle). It alerts naming the displaced key, which is cosmetic.
+- **A cycle 1–3 fix regressing elsewhere**: no other route found. The `newer statement`, cancelled-occurrence, withdrawn, skip and merged-allocation fixes hold on the paths probed.
+````
+
+### Cycle 4 dispositions
+
+All four confirmed and fixed (design notes A18); `src/engine/__tests__/reviewCycle4.test.ts` holds the regression tests.
+
+| Finding | Disposition |
+| --- | --- |
+| P1 a notice of a known payment becomes a new scheduled payment on the next cycle | **Re-grounded with the next two**: the defect class "how a claim relates to payments already known" recurred (cycles 1, 2, 3 for receipts and same-email claims, here for notices and corrections), so the relation tests are now one rule set applied to every claim kind (A18). A notice is tested as a receipt is: an attempt it names by schedule ID or confirmation number, a scheduled one of equal amount on the same date, an accepted one of equal amount within 5 days, or the user's entry of equal amount within 5 days; a match is that payment, kept as evidence. |
+| P1 a return of the user's payment is dropped when the email schedules a retry | Fixed by the same rule: a correction names a same-email scheduled claim only by schedule ID or confirmation number, or the same amount on the same date; a return of an earlier payment keeps its route (here Reconcile, whose card now also lists the cycle's user entries). And confirming a scheduled payment whose cycle's window has not opened is an early payment, so a retry placed on the next cycle never pays it by itself (03: an early payment never reaches Auto). |
+| P1 a return in the same email does not stop the hold | Fixed: "still current" and the correction's same-email link use the one predicate, with failed, returned and cancelled alike. |
+| P2 replay diverges for two bindings of one bill | Fixed: the decision's context records every binding of the candidate bills and the other events they read. |
+
+Validation after the fold: `npm run typecheck` clean, `npm test` 658/658, `npm run check` ok.

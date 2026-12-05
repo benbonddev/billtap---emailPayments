@@ -205,12 +205,19 @@ export function newPaymentCycle(
   return null;
 }
 
-/** A failure or cancellation names a scheduled claim: by schedule ID, else by amount (03 "Still current"). */
+/**
+ * Whether a failure, return or cancellation names the payment a scheduled claim describes (A18, re-grounded after
+ * code review cycle 4): the same schedule ID or confirmation number, or, with neither on both, the same amount on
+ * the same date. A return of an earlier payment and a retry scheduled for later are different payments.
+ */
 export function namesScheduled(correction: ClaimView, scheduled: ClaimView): boolean {
   if (correction.scheduleId !== undefined && scheduled.scheduleId !== undefined) return correction.scheduleId === scheduled.scheduleId;
+  if (correction.confirmationNumber !== undefined && scheduled.confirmationNumber !== undefined) {
+    return correction.confirmationNumber === scheduled.confirmationNumber;
+  }
   const a = anyAmount(correction)?.amountCents;
   const b = (amountOf(scheduled, ['scheduled']) ?? anyAmount(scheduled))?.amountCents;
-  return a !== undefined && a === b;
+  return a !== undefined && a === b && correction.effectiveDate === scheduled.effectiveDate;
 }
 
 /** When a user's entry failed (a failed overlay, or its linked or paired email payment ended): the date, else null. */
@@ -234,7 +241,12 @@ function resolveReceived(cand: Candidate, claim: ClaimView, state: EngineState, 
   const at = (a: PaymentAttempt, relation: ReceivedRelation): CandidateResolution | null => {
     const occ = occurrenceOfAttempt(state, a.id) ?? homeCycle(state, cand.bill, claim.effectiveDate);
     if (occ === null || occ === undefined) return null;
-    return { cand, owner: existing(a), occurrence: occ, early: false, relation, attemptIds: [a.id] };
+    // Confirming a scheduled payment whose cycle's window has not opened is an early payment (03: an early payment
+    // never reaches Auto; A18).
+    const hostOcc = cand.bill.occurrences.find((o) => o.key === occ);
+    const early = relation === 'confirms_scheduled' && hostOcc !== undefined && windowOpens(state, cand.bill, hostOcc) > claim.effectiveDate;
+    const owner = early ? ownerOf(cand, occ, true) : existing(a);
+    return { cand, owner, occurrence: occ, early, relation, attemptIds: [a.id] };
   };
   const failedRelation = (endedOn: CivilDate | undefined): ReceivedRelation =>
     endedOn !== undefined && claim.effectiveDate <= endedOn ? 'failed_on_or_before' : 'failed_after';
@@ -335,15 +347,32 @@ export function assignReceipt(
 }
 
 function resolveScheduled(cand: Candidate, claim: ClaimView, state: EngineState): CandidateResolution | null {
+  // A notice about a payment already known is that payment, kept as evidence (A18, re-grounded after code review
+  // cycle 4): an attempt it names by schedule ID or confirmation number; a scheduled one of equal amount on the same
+  // date; an accepted one of equal amount within 5 days; or the user's own entry of equal amount within 5 days.
   const amount = (amountOf(claim, ['scheduled']) ?? anyAmount(claim))?.amountCents;
+  const near = (date: CivilDate): boolean => Math.abs(dayNumber(date) - dayNumber(claim.effectiveDate)) <= 5;
   const known = billAttempts(state, cand.view.billId).find((a) =>
     (a.lifecycle === 'scheduled' || a.lifecycle === 'accepted') &&
     ((claim.scheduleId !== undefined && a.scheduleId === claim.scheduleId) ||
-      (a.lifecycle === 'scheduled' && amount !== undefined && a.amountCents === amount && a.effectiveDate === claim.effectiveDate)));
+      (claim.confirmationNumber !== undefined && a.confirmationNumber === claim.confirmationNumber) ||
+      (amount !== undefined && a.amountCents === amount && !conflictingNumber(claim, a) &&
+        (a.lifecycle === 'scheduled' ? a.effectiveDate === claim.effectiveDate : near(a.effectiveDate)))));
   if (known !== undefined) {
     const occ = occurrenceOfAttempt(state, known.id);
     if (occ !== undefined) {
       return { cand, owner: existing(known), occurrence: occ, early: false, scheduledRelation: 'same_payment', attemptIds: [known.id] };
+    }
+  }
+  if (amount !== undefined) {
+    for (const o of occurrencesInOrder(cand.bill)) {
+      const entry = o.payments.find((p) => p.amountCents === amount && near(p.paidOn));
+      if (entry !== undefined) {
+        return {
+          cand, owner: ownerOf(cand, o.key, false), occurrence: o.key, early: false, scheduledRelation: 'same_payment',
+          attemptIds: [], paymentId: entry.paymentId,
+        };
+      }
     }
   }
   const placed = newPaymentCycle(state, cand.bill, claim.effectiveDate);
