@@ -149,3 +149,22 @@ lists of BillTap's lifecycle results and thrown errors replaces the prose; the `
 likewise becomes a per-card-kind table. Findings are shrinking (13, 11, 13, 6, 3, 3) and the
 architecture has been confirmed in four consecutive cycles. Counters after this cycle: lineage 6 of 10,
 total 8 of 15.
+
+## Cycle 7 (closing confirmation, lineage L1): `plan-review-ultimate`, Opus, blind, DESIGN.md revision 8 sha256 `1fa73fcc…`, verdict Good with targeted amendments (1 High, 1 Medium)
+
+Source verbatim: `07_CYCLES/C7-ultimate.md`.
+
+**Accretion audit (DESIGN.md 960 lines; +45% since revision 2).** Lines came from the four exhaustive
+tables that replaced recurring rules (C3a write effects, C4a transitions, the `act` stamp table, the
+BillTap mapping table), the public read types BillTap consumes, the stated seam rules (commit
+identity, finalizer, writers, host throws), and tests named per slice. All are tables and seams:
+length earned. No presentation residue around a correct mechanism was found; nothing is compressed.
+
+| Raise | Finding (short) | Truth | Relationship | Closure (revision 9) | Gear | Escape |
+| --- | --- | --- | --- | --- | --- | --- |
+| C7-1 (High) | After a DD-27 link, a verified return of the email payment leaves the bill paid (the linked BillTap entry still "covers" it); the outcome also depends on whether the link was recorded yet | confirmed: rev 8 defines the link but not the pair's later life; 03 rule 6's coverage test would count the user's entry | owed: MN-04's intent, exercise 17, 03 "Watch period and corrections", principle 3 (same state, same answer) | addressed: DD-30 (a linked pair is one transfer: a return or cancellation of either side marks both failed with a failed overlay on the user's entry; rule 6's coverage test and `combineCycle` count the pair once whether or not the link is recorded; Undo of the email side removes the confirming overlay; if the user's entry disappears from BillTap, the email payment counts again) | G2 | decide |
+| C7-2 | `act` cannot produce a fresh card after a host-only change; steps 1 and 2 block "Try again" after a refusal | confirmed | owed: 07 "One token per card", 01:161, C11's refusal row | addressed: `act` step 3 re-decides the subject against the fresh host read and returns `stale` with the new card; a deterministically refused answer is not "already answered"; host fingerprints join the re-decision digest; `[EX-21]`'s refusal half uses a partial hand payment before `resume` | G2 | decide |
+| C7-choice | When a linked BillTap entry disappears: count the email payment again, or ask | a product choice inside the owner's mandate | owed | addressed: count it again (the email payment is verified evidence of a real transfer; the user removing a duplicate entry is the common case); recorded in DD-30, as a departure ruling at the design merge | G2 | decide |
+
+Changelog line for cycle 7: a linked pair now lives and dies as one transfer, and `act` refreshes a
+card that BillTap's own change made stale.

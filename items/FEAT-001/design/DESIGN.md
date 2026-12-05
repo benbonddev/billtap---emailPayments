@@ -1,5 +1,5 @@
 ---
-revision: 8
+revision: 9
 item: FEAT-001
 method: design-plan-next 0.3.2
 rung: heavy
@@ -147,6 +147,7 @@ public face for a reader of this file.
 | DD-27 | A BillTap payment after an email payment is linked, not doubled | 07, 01 H.3 |
 | DD-28 | A past-due statement yields a past-due claim and a statement claim | 02, 03 |
 | DD-29 | Reminder plan: email-side digest in the finalizer; built at read time with a host read | 03, EX-22 |
+| DD-30 | A linked pair is one transfer: returns, Undo and BillTap removal handled as one | MN-04, EX-17 |
 | DD-26 | Entry points and re-decision eligibility; awaitable `resume()`; `already_paid` terminal | |
 
 Premise statuses: P-1, P-2, P-3, P-4 verified; P-6 verified in use by the host; P-5, P-7, P-8 assumed (`04_DECISIONS.md` section
@@ -340,10 +341,11 @@ transaction (C3 "Finalizer").
   changed, and raises `planRevision` when it differs; stamps every card written in the transaction with the post-commit
   revisions; and replaces each open card that became stale while its question still stands with a fresh
   card on the same subject.
-- **`act` order** (DD-13): (1) the card's decision already answered with this same action →
-  `already_applied` (a repeat tap, also after a restart; SEQ-29); (2) the decision superseded →
-  `stale` with the current card; (3) the stamps of the card's kind, from the table below, differ →
-  `stale` with the current card; (4) decide and commit. A host fingerprint check re-reads the host
+- **`act` order** (DD-13): (1) the card's decision already answered with this same action, and that
+  answer was not deterministically refused → `already_applied` (a repeat tap, also after a restart;
+  SEQ-29); (2) the decision superseded → `stale` with the current card; (3) the stamps of the card's kind,
+  from the table below, differ → re-decide the subject against the fresh host read in one commit and
+  answer `stale` with the new card; (4) decide and commit. A host fingerprint check re-reads the host
   outside the store queue. A **deterministic refusal** of `i_paid` leaves the card open and actionable,
   showing the reason; tapping again makes a new decision from a fresh read, with a new `operationId`.
   An **unknown outcome** (a host throw) keeps the card on "Saving your payment"; every run retries the
@@ -421,8 +423,8 @@ export interface DecisionProposal {
   `runDeadlines(now: AnchoredInstant)` (`src/app/deadlines.ts`), which FEAT-002's scheduler calls and the
   testbed drives with a settable Google Date.
 - **Re-decision eligibility** (DD-26): `reevaluate` and `resume` re-decide a claim only when its current
-  decision is open (asked, held, noticed, reviewed) and the digest of its non-clock inputs differs from
-  the stored one; never an applied, rejected, resolved or ignored decision; a same-digest result writes
+  decision is open (asked, held, noticed, reviewed) and the digest of its non-clock inputs, which include
+  the host fingerprints it read, differs from the stored one; never an applied, rejected, resolved or ignored decision; a same-digest result writes
   nothing.
 - **Owner resolution with interpretations** (DD-24): `resolveOwner` uses interpretation-independent
   facts and each candidate's own interpretation; `decide` uses the final owner's. Claims of different
@@ -475,6 +477,11 @@ export interface DecisionProposal {
   `PaymentAttempt.linkedPaymentId`, sets the email allocation's `mergedAt`, and writes an overlay
   confirming the user's entry with the email's evidence; when the amount or date differs beyond the test
   it raises 07's "Receipt differs from a payment you marked" card instead.
+- **A linked pair is one transfer** (DD-30): a verified return, failure or cancellation resolved to the
+  email side marks it failed and writes a failed overlay on the user's entry with the same date; rule 6's
+  coverage test and `combineCycle` count the pair once whether or not the link is recorded yet; Undo or
+  remove of the email side removes the confirming overlay; when the user's entry disappears from
+  BillTap, the email payment's merge ends and it counts again.
 - **`combineCycle`** implements 07 "The combined view" steps 1 to 8 for one occurrence and returns
   `{ owedCents, remainingCents, settled, countedPayments, flaggedPayments, notYetScheduledCents,
   totalsCents, basis }`; its worked example (07, CYC-41) is a required test.
@@ -770,7 +777,8 @@ re-grounds against the code that exists by then (altitude contract).
   SEQ-02, SEQ-03, SEQ-10, SEQ-13, SEQ-14, SEQ-19, SEQ-21, SEQ-22, SEQ-35, SEQ-39, SEQ-40 at the engine
   layer; must-not cases MN-01..05, MN-07, MN-13, MN-15..19, MN-27, MN-33, MN-34, MN-40, MN-50, MN-51,
   MN-54, MN-57..59, MN-61, MN-62, MN-67, MN-68; the DD-09 displacement proposals with and without
-  `replaces`.
+  `replaces`; rule 6 and `combineCycle` count a linked pair once, with and without the link recorded
+  (DD-30).
 - **Ship criterion:** `npm test -- src/engine && npm run typecheck && npm run check` exits 0, including the outcome-table enumerator with zero
   combinations whose first-match outcome violates the 03 oracle without a recorded decision (DD-28 is
   one), and the replay test.
@@ -818,8 +826,10 @@ re-grounds against the code that exists by then (altitude contract).
   plan reverts to the reminder, and a card asks whether one didn't go through; CYC-41's later steps.
   **Exercise 21** (SEQ-37, MN-65): at D+5 with no evidence the re-ask card appears (DD-22, a production
   path); `act(i_paid)` on it, restart right after the decision commits → resumed once with the same
-  `operationId`, the card reads "Saving your payment" until then; the host refusing →
-  the card shows the reason and stays actionable. **Exercise 22** (SEQ-23, SEQ-31): a paid plan computed
+  `operationId`, the card reads "Saving your payment" until then; the host refusing → the card shows
+  the reason and stays actionable: the refusal half uses a partial hand payment before the `resume`, so
+  the fingerprint moves and the fake refuses `bill_changed`; tapping again makes a new decision from a
+  fresh read with a new `operationId`, recorded once. **Exercise 22** (SEQ-23, SEQ-31): a paid plan computed
   and held, Undo, the restored reminder delivered, the old plan released → the reference engine drops the
   older revision and the reminder stays. Also SEQ-08, SEQ-20, SEQ-29, SEQ-30, SEQ-36, SEQ-38, MN-31,
   MN-39, MN-52, MN-53, MN-69, exercises 2, 3, 7, 26, 32, 35 at the module layer, and a re-keying edit
@@ -836,7 +846,10 @@ re-grounds against the code that exists by then (altitude contract).
   a stamp activation or a generation raise between a decision's read and its commit makes the commit
   answer `email_changed` and rerun (exercise 35, SEQ-38, MN-69); a `reevaluate` with nothing changed
   writes nothing; a host throw after its own write leaves the payment `saving` and the retry records it once;
-  an Undo token stays actionable after an unrelated money change on the same cycle; a card goes `stale`
+  an Undo token stays actionable after an unrelated money change on the same cycle; a linked pair
+  (DD-30): a verified return of the email side reopens the cycle and marks the user's entry failed, Undo
+  of the email side leaves the user's entry as entered, removing the user's entry in BillTap makes the
+  email payment count again, and a return before the link is recorded gives the same result; a card goes `stale`
   after a BillTap edit to its occurrence (07 "One token per card"); two payments displaced from one
   occurrence get two pickers, each placing its own payment; a repeat tap after a restart answers
   `already_applied` (SEQ-29); a stale Ask is replaced
