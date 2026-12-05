@@ -45,3 +45,4 @@
 - 2026-12-05: orientation written. Knowledge inventory over all eight specs (move 1b).
 - 2026-12-05: missions drafted by a blind Sonnet drafter, adjudicated to 15, validator exit 0; 15 researchers dispatched.
 - 2026-12-05: owner ruling D-003 (earlier email-payments code out of scope). M-8, M-9, M-10, M-15 stopped before writing and withdrawn; 11 missions continue.
+- 2026-12-05: M-16 resolved DD-09; research sufficient. Approach written; gate round 1 (blind Opus `vet2-gate`): verdict (d), nine missing elements (M1..M9) and three notes, all dispositioned in `05_GATE-r1.md` "Resolution Record" and folded into `04_DECISIONS.md` (DD-05, DD-08, DD-09, DD-12 revised; DD-15..DD-21 added) and `05_APPROACH.md`. One re-gate dispatched (the method's limit).

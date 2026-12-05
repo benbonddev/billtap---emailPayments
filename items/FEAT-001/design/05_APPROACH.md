@@ -36,10 +36,13 @@ design; deviations are allowed when strictly better, never as shortcuts.
 ## The chosen approach (A): contract-first foundation in a standalone package
 
 1. **The workspace repository is the module package** (`src/`): relative imports only, zero runtime
-   dependencies, every platform capability behind a port: `Clock`, `IdSource`, `ZoneCalendar`
-   (IANA zone conversions), `BankingCalendar`, `EmailStore`, `BillTapEmailHost` (spec 07's three
-   methods), and the FEAT-002 ports defined now as contracts (`MailConnector`, `SignatureVerifier`,
-   `KeyResolver`, `DirectorySource`).
+   dependencies, every platform capability behind a port: `Clock` (device time: run budgets and
+   notification times only), `IdSource`, `ZoneCalendar` (IANA zone conversions), `SecretStore` (the
+   device-only fingerprint key), `EmailStore`, `BillTapEmailHost` (spec 07's three methods, extended
+   per items 9 and 11), and the FEAT-002 ports defined now as contracts (`MailConnector`,
+   `SignatureVerifier`, `SignatureCrypto`, `KeyResolver`, `DirectorySource`). The banking calendar is
+   **not** a port: Federal Reserve holidays are computed in-module from their fixed rules and composed
+   with the directory's added closures as data.
 2. **Toolchain:** TypeScript 5.8 with flags stricter than BillTap's app config (`strict`,
    `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitOverride`,
    `noFallthroughCasesInSwitch`, `noImplicitReturns`); Jest 29 with babel-jest and
@@ -55,15 +58,23 @@ design; deviations are allowed when strictly better, never as shortcuts.
    operations), split into evidence store and kept ledger in one database.
 5. **Email store:** a port with `read(fn)` (snapshot, no writes) and `transact(expected, fn)` (one
    atomic unit that first checks each touched bill's email revision, the connection generation, the
-   freshness stamp sequence and the directory version, else answers `email_changed`). Two
-   implementations built here: in-memory, and SQLite over a minimal driver port with a versioned
-   schema, tested on `better-sqlite3`. Encryption at rest, file protection and backup exclusion
-   belong to the platform driver (host obligations: BillTap has none of these today).
+   freshness stamp sequence and the directory version, else answers `email_changed`). **The store
+   serializes its own writes** with one writer queue, whatever the driver. Two implementations built
+   here: in-memory, and SQLite over an **asynchronous** `SqlDriver` port (`transaction(fn)` where `fn`
+   may await) with a versioned schema and migrations. **One store contract suite** (`already_applied`,
+   `email_changed`, atomicity under an injected failure, reads that write nothing, reopen) runs against
+   the memory store, the SQLite store on `better-sqlite3`, and the SQLite store on an asynchronous
+   interleaving driver fake (production uses async op-sqlite). Encryption at rest, file protection and
+   backup exclusion belong to the platform driver (host obligations: BillTap has none today).
 6. **Pure decision engine, complete:** owner resolution (06 `resolveOwner`), the evaluation order as
    one data table driving `decide` (03 "Outcomes", all twelve outcomes), matching rules, allocation,
    statement balance-as-of arithmetic, the reminder-hold rule, settlement with the banking calendar,
    watch periods, Undo and demotion, freshness-stamp effects and the shadow result when Auto is off.
-   Inputs include completed-check and coverage records that FEAT-002's sync will produce.
+   Inputs include completed-check and coverage records that FEAT-002's sync will produce, and
+   **anchored time** (`AnchoredInstant { at, source: 'google_date' | 'none', skew }`): settlement end,
+   hold end, watch end, Ask deadlines and stamp freshness use it, and **a run with no anchor performs
+   no deadline-driven transition that ends a hold or settlement, assumes a payment or treats a stamp as
+   fresh** (MN-47). Every `act`, `reevaluate` and cold start in this stage is such a run.
 7. **One combined-view function** (an upgrade on the spec's means): `combineCycle(hostOccurrence,
    emailCycle)` implements 07 "The combined view" once. The engine uses it for every remaining-amount
    decision; BillTap's future `readCombinedBills` calls it instead of re-implementing money rules.
@@ -71,45 +82,94 @@ design; deviations are allowed when strictly better, never as shortcuts.
    shape is exactly spec 04's Observation and Claim records with stored verdicts and field meanings.
    FEAT-002's pipeline is its production producer; here the testbed's evidence stand-in produces
    it, so the exercises run production decision, store and application code with detection replaced.
+   **Trust boundary:** `ingestEvidence` is module-internal and absent from the public entry point; the
+   evidence stand-in and the privileged binding setup live only in `src/testing/`; `npm run check`
+   fails any runtime import of `src/testing/` and any public export of either seam; the handback
+   manifest fences `src/testing/` so release builds exclude it (the release-build check is a host
+   obligation).
 9. **Application layer for the exercises:** the apply-decision flow of 07 "How a decision is applied"
    (read, decide, `guardedCommit` around the email-store commit, up to 12 reruns, finish pending
    manual payments, announce), `act(card, action)` with card tokens and stale detection, the
-   `i_paid` pending-manual-payment flow with resume on restart, `reevaluate`, `markShown`, and the
+   `i_paid` pending-manual-payment flow with resume on restart (the pending record persists every
+   field a resumed `recordUserPayment` needs: `operationId`, occurrence, amount, `paidOn`, `paidAt`,
+   `timeZone`, `settlementIntent`, the occurrence fingerprint read at decision time; results
+   `applied | already_applied | already_paid | refused(reason)`, with `already_paid` only when the
+   named occurrence exists and owes nothing; BillTap's request mapping, debt inclusion and
+   operation-ID lookup are host obligations with contract-suite cases), `reevaluate`, `markShown`, and the
    reads `cycleViews`, `billStatus`, `reminderPlans` (revisioned), `attention`, `monitoringEvents`,
    `onChange`. Mail-dependent API methods (`connect`, `findSenders`, `bindSender`, inbox setup,
    `check`, data controls) are FEAT-002's; the testbed binds bills through a privileged setup seam.
-10. **Derived, stable IDs:** decision IDs are digests of claim ID and supersede position; effect IDs
-    are digests of decision ID and effect kind, so a recompute after a crash is recognized as the
-    same work.
-11. **Cycle identity:** per-cycle state, allocations, holds and pending manual payments are keyed by
-    BillTap's opaque occurrence identifier. Research (M-16) shows BillTap re-keys upcoming
-    occurrences on anchor or frequency edits and keeps no lineage. The host port gains an optional
-    `replaces` lineage field (a host obligation); without it, an upcoming occurrence that holds open
-    email state and vanishes from the watch read is marked displaced: holds end, pending manual
-    payments stay pending, and affected claims are decided again (`cycle_changed`), so nothing is
-    dropped or assumed.
+10. **Derived, stable IDs with content digests:** decision IDs are digests of claim ID and supersede
+    position, and each decision stores a digest of its content; `already_applied` needs both to
+    match (same ID, different content reruns). Effect IDs are digests of decision ID and effect kind.
+    SHA-256 and HMAC-SHA-256 are in-module pure TypeScript proven on external vectors (FIPS 180-4,
+    RFC 4231); RSA and Ed25519 for FEAT-002's verifier sit behind a `SignatureCrypto` port whose
+    implementation FEAT-002 rules on; no runtime package enters `src/` without a ruling.
+11. **Cycle identity:** per-cycle state is keyed by BillTap's opaque occurrence identifier. BillTap
+    re-keys occurrences due today or later on anchor or frequency edits, keeps no lineage, and keeps a
+    key only for occurrences it materialized, which an email close never does (M-16;
+    `currentOccurrenceSlots.ts:23-24, 59-94`). The host port gains an optional `replaces` lineage field
+    (a host obligation); with it, open email state moves to the replacing key and is decided again.
+    Without it, an occurrence due today or later that holds email state and is absent from a watch read
+    covering its due date is **displaced**, in one commit: live allocations are **suspended** (kept,
+    counted on no cycle, never reversed or double-counted; the payment stays accepted and in history),
+    and each suspended payment raises one cycle-picker card whose answer re-allocates it under the
+    chosen cycle's matching rules, never by Auto; the key's settled amount, balance assertion, closure
+    and holds stay attached to it and count nowhere (holds end, so the new occurrence's reminder is
+    normal); a pending manual payment is resumed normally and the host must answer `refused:
+    target_changed` for a missing target, never `already_paid`; affected claims are decided again
+    (`cycle_changed`). Contract-suite cases cover an anchor or frequency edit after an email close,
+    with and without `replaces`.
 12. **Test kit with contract suites:** a fake host and a fake mailbox, each passing a contract suite
     built here (`describeBillTapEmailHost`, `describeMailConnector`) that the real adapters must
     later pass; a testbed (fixed clock, in-memory store, `restart()`, `snapshot(billId)` through
     `combineCycle`); a reference reminder engine applying only non-older plan revisions (the protocol
     BillTap's engine must adopt).
-13. **Scenario catalog as data:** every v2.13 scenario and must-not row transcribed with ID, group,
+13. **Residency brand:** every exported read returning email-derived values (`combineCycle` results,
+    `cycleViews`, `reminderPlans`, `attention`, `monitoringEvents`, `readLog`) carries the
+    `EmailDerived<T>` brand in its exported type; BillTap's writers refusing it is a host obligation.
+14. **Scenario catalog as data:** every v2.13 scenario and must-not row transcribed with ID, group,
     text, expected behavior, phase and status; a check fails on unknown, duplicate or reused-retired
     IDs and reports active IDs without tests as owed, becoming a failure under a flag the final
     module stage turns on.
 
-**Intended slice order (risk-early):** toolchain and core types with the catalog → record model and
-in-memory store with the commit contract → the pure decision engine and `combineCycle` → the
-application layer with the fake host and its contract suite, proving exercises 20, 21 and 22 →
-the SQLite store → the fake mailbox with its contract suite → host-obligations document and handback
+**Intended slice order (risk-early):** toolchain, core types, in-module digests and the catalog →
+record model, the store contract suite and the in-memory store → the pure decision engine and
+`combineCycle` → the application layer with the fake host and its contract suite, proving exercises
+20, 21 and 22 → the SQLite store, which passes the same store suite (on `better-sqlite3` and on the
+async interleaving fake) and **re-runs exercises 20 to 22 on SQLite** as its ship criterion → the
+fake mailbox with its contract suite → host-obligations document, contract inventory and handback
 manifest.
+
+## Contract inventory (spec 06 "Contracts")
+
+| Contract | Owner | This stage | Seam record the foundation engine reads |
+| --- | --- | --- | --- |
+| `authorize` | Mail connector | defined; built in FEAT-002 | account `generation` |
+| `search` | Mail connector | defined; fake built here with its suite; real in FEAT-002 | none (sync only) |
+| `anchorTime` | Scheduler | defined (`AnchoredInstant`); producer built in FEAT-002 | `AnchoredInstant` |
+| `verify` | Signature verifier | defined (`Verdict` record); built in FEAT-002 | verdict class, reason codes, verified signers |
+| `acceptSigner` | Decision engine | **built** (pure) | binding revision's accepted signing domains |
+| `activateDirectory` | Biller directory | defined; built in FEAT-002 | directory version, template digests, stamp sequence and age, added closures |
+| `extractClaims` | Detection pipeline | defined (= `ingestEvidence`'s Claim records); built in FEAT-002 | claims with meanings, sources, locators |
+| `resolveOwner` | Decision engine | **built** (pure) | |
+| `decide` | Decision engine | **built** (pure) | |
+| `commitDecision` | Email store | **built** (both stores) | |
+| `resolveReview` | User command boundary | **built** (`act`) | |
+| `reconcileReminders` | Delivery | module side **built** (`reminderPlans`, revisioned); scheduling is the host's | |
+| `publishMonitoring` | Delivery | module side **built** (`monitoringEvents` with effect IDs); consumption is the host's | |
+| `completeCheck` | Scheduler | defined (`CompletedCheck`, coverage gaps); built in FEAT-002 | completed check, coverage gaps by sender and window |
+| `saveCheckpoint`, `recordAuthFailure` | Mail connector | defined; built in FEAT-002 | none |
+| `resumeDisconnect`, `transferEmailStore` | Data controls | defined (store split into evidence and kept ledger; operation records); built in FEAT-002 | |
+| `listOccurrences`, `guardedCommit`, `recordUserPayment` | BillTap (host) | port defined (with DD-09 lineage and DD-21 fields); fake built with its suite; real adapter is Phase 2 | host occurrences, fingerprints |
+| `readStatus` | Any surface | **built** for the reads this stage exposes | |
 
 ## Alternatives considered
 
 | Approach | Why not chosen |
 | --- | --- |
 | B. Detection-first: build the Gmail connector, verifier and parser before the engine | Moves FEAT-002's work into the foundation and delays the money logic the spec calls riskiest (00 "Next build"); exercises 20 to 22 do not need detection |
-| C. Engine-only: the pure engine and an in-memory store, no SQL store and no application layer | Cannot prove the commit, crash and restart behavior exercises 21 and 22 test; the SQL store is production code the module owns |
+| C. Engine-only: the pure engine and an in-memory store, no SQL store and no application layer | Without the application layer the exercises cannot run at all, and the SQL store is production code the module owns whose persisted schema, reopen and async-driver behavior only it can prove; the exercises therefore run first on the in-memory store and again on SQLite |
 | D. Build inside a BillTap clone using its types | BillTap is read-only (AUTHORITY.md); couples the module to host internals; contradicts the handback-by-subtree decision |
 | E. Re-implement the combined-view rules in BillTap only, as 07's prose places them | Two implementations of money arithmetic that can drift; the engine needs the same arithmetic to decide |
 
@@ -134,3 +194,4 @@ manifest.
   debt balance is **false** (M-13); the design records the date rule as a host obligation of the
   future combined debt view, not as existing behavior.
 - Real Gmail, DNS, device and BillTap-adapter verification are out of this stage by scope.
+
