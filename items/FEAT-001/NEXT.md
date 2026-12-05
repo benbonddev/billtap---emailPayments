@@ -2,15 +2,15 @@
 
 ## Where work stopped
 
-Work started on 2026-12-05. The item is the foundation stage (D-001). Nothing is designed yet.
-The coordinator session runs `design-plan-next` itself, as `module-coordinator-feature` step 1
-says, with its workspace in `items/FEAT-001/design/` and the specs read from the detached source
-worktree `../billtap---emailpayments-src` at `started_on.source_commit`.
+Stage design, `design-plan-next` move 2. Research is complete and sufficient (`design/03_RESEARCH.md`,
+12 reports under `design/research/`); the design basis, premise registry and locked decisions
+DD-01..DD-14 are in `design/04_DECISIONS.md`.
 
 ## Next action
 
-Stage design, `design-plan-next` move 1a (orientation): write `design/00_ORIENT.md`, then the
-knowledge inventory over all eight v2.13 specs (move 1b). Runbook step: "1. Design the stage".
+Write `design/05_APPROACH.md` (approach set, assumption ledger, goal summary, premise statuses,
+unresolved obligations), then dispatch the blind `vet2-gate` judge (role `gate`, Opus) on it and save
+its review as `design/05_GATE.md` (move 2b).
 
 ## In flight
 
