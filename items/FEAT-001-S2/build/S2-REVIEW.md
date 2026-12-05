@@ -662,3 +662,94 @@ dispositions after it.
 | P3 the finalizer can lower `planRevision` | confirmed | Fixed: a finalizer write that lowers a plan revision is refused. Test added. |
 | P3 floor entries shared with the meta cache | confirmed | Fixed: every `meta()` copy, and the transaction's working meta, deep-copies the floor entries. |
 | P3 adding evidence counted as bookkeeping | confirmed | Fixed: an `evidenceIds` change is bookkeeping only when it adds no ID (stripping, C3a); adding evidence raises the attempt, its cycles and its bill. Test added. |
+
+## Cycle 6: candidate `4eba5da`
+
+Verdict: P0 0, P1 0, P2 0, P3 4. Overall residual risk LOW. Returned verbatim below; dispositions after it.
+
+````text
+# Risk Review: FEAT-001-S2 records, store kernel and memory store (blind review-with-risk, branch `item/FEAT-001-S2` at `4eba5da`)
+
+**What the change does:** It adds the C2 record model, typed codecs and a schema language. It adds the C3 store port and a C3a write-effect table. It adds a store kernel shared by every backend: one queue, identity checks, guards, read-before-write, the identical-write drop, revision raises, the finalizer and an all-or-nothing commit. On top of that sit `MemoryEmailStore`, the type declarations for C5/C7/C8, and the executable `describeEmailStore` suite. The guard script now also treats `StoreKernel` as a store class.
+
+**Files reviewed (all read in full):** `src/records/{schema,records,codec,index}.ts`, `src/store/{port,effects,kernel,memory}.ts`, `src/ports/{host,feat002,random}.ts`, `src/app/types.ts`, `src/testing/storeSuite.ts`, and the `scripts/check.mjs` diff with its test. For context I read handoff C2, C3, C3a, C5, C7, C8 and slice S2, `S2-DESIGN-NOTES.md`, and spec 04's record list. I deliberately did not open `build/S2-REVIEW.md`, to keep the review blind.
+
+**Baseline:** `npm test` passes 327/327, `npm run typecheck` is clean, and `npm run check` reports ok (33 files).
+
+**Findings:** P0 0, P1 0, P2 0, P3 4.
+
+**Specified, built, available:**
+- **Specified:** C2, C3, C3a and the S2 design notes.
+- **Built at `4eba5da`:** everything below was confirmed by reading the code and by probes run against a scratch copy of the code.
+- **Available:** nothing is available to consumers yet. The kernel is reachable only through the test kit until S6's `openEmailStore`.
+
+---
+
+### [P3] Finalizer can still change store meta: raise the store epoch, allocate IDs, take event sequence numbers
+**Impact:** The kernel says the finalizer "sets plan fields and card stamps only … every other write is refused" (`kernel.ts:314-315`, `port.ts:71-74`, C3 "Finalizer"). A finalizer bug that raised the epoch would silently change `identitySalt`. That re-keys every later decision ID, so the C3/DD-12 identity protection (a repeat tap answering `already_applied`) would no longer recognise decisions made before.
+**Evidence:** `gated('finalize')` exposes `newId`, `nextEventSeq` and `raiseStoreEpoch` (`kernel.ts:398-400`). Those methods (`kernel.ts:360-372`) never check `mode`, unlike `put` (`:311-343`) and `remove` (`:357`). A probe finalizer called all three on its second run. The transaction committed, and `storeEpoch` went 0→1, `idCounters.Card` to 1 and `eventSeq` to 1.
+**Fix direction:** Refuse these three calls unless `mode === 'user'`, the same way `remove` is refused.
+**Confidence:** high that the gap exists; low that it causes harm, because the only finalizer is the module's own (S6).
+
+### [P3] A new Decision can be committed without its `CommitIdentity`
+**Impact:** C3 says `identities` lists "every decision the commit carries". The kernel checks only one direction: every identity listed must be written (`kernel.ts:418-425`). A caller that writes a brand-new Decision without listing it loses idempotency without any error. A repeat of that commit is not answered `already_applied`. Depending on how the caller reads first, it either throws (blind put) or overwrites the decision.
+**Evidence:** In a probe, `transact({bills:[]}, [], w => w.put('Decision', dec('d1','x')))` returned `committed`. The `changes` list (`kernel.ts:441-453`) already knows which Decisions were created and could be checked against `identities`.
+**Fix direction:** After `fn`, refuse any `Decision` change whose `before` is undefined and whose ID is not in `identities`.
+**Confidence:** medium. The rule is implied by C3's wording rather than stated as a check.
+
+### [P3] A cycle's revision can rise without its own bill's `emailRevision` rising
+**Impact:** C3a and DD-23 assume that a change raising a cycle also raises that cycle's bill, so a concurrent decider guarded on that bill sees the change. The kernel takes the bill from the record's own `billId`, not from the raised `CycleState.billId`. When the two disagree, the cycle moves while its bill's write guard stays where it was. A transaction holding a stale expectation for that bill can then commit.
+**Evidence:** `effects.ts:115-118` (Allocation) and `:133-138` (Decision). Two probes showed it:
+- An `Allocation` with `billId: 'B1'` on `occ-2` (a `CycleState` of bill B2) committed with `emailRevisions {B1:1}`. B2 was not raised.
+- A `Decision` with `billId: null`, `result: 'applied'`, `occurrence: 'occ-1'` committed with `emailRevisions {}`, while `occ-1`'s `cycleRevision` rose. Choice 10 allows a null `billId` but expects it only when there is no owner, and such decisions are not money decisions.
+
+Neither case comes from a legitimate flow; both are programming errors. The kernel already throws for the similar programming error in choice 9 (raising a missing cycle) and does not here.
+**Fix direction:** In the cycle-raise loop (`kernel.ts:492-504`), either also raise `cycle.billId`, or throw when a raised cycle's bill is not among the raised bills.
+**Confidence:** medium.
+
+### [P3] "Key order" is not defined, and the reader and writer sort differently once the backend is not the memory store
+**Impact:** This is a determinism risk (principle 3) that S7 will inherit. `StoreReader.list` promises results "in key order" (`port.ts:35`). The reader returns rows in whatever order the backend gives (`kernel.ts:151-152`). The writer re-sorts by JavaScript string comparison, which is UTF-16 code-unit order (`kernel.ts:264`), and `MemoryStorage` sorts the same way (`memory.ts:21`). A SQLite `ORDER BY` with BINARY collation sorts by UTF-8 bytes, which is code-point order. For keys that mix astral characters with U+E000–U+FFFF, reader order and writer order would then differ, and memory and SQLite would differ.
+**Evidence:** A probe with keys U+FF01 and U+1F600 returned `['1f600','ff01']` from the memory reader. Code-point order puts U+FF01 first. In practice keys are mostly ASCII (IDs and hex digests), but `OccurrenceKey` is BillTap's opaque string (P-1).
+**Fix direction:** Define key order in `StoreBackend` and the port (for example, code-point order), and have the kernel sort reader results the same way the writer does.
+**Confidence:** medium that the inconsistency exists; low that it matters now.
+
+---
+
+## Test gaps
+- No test that the finalizer cannot call `newId`, `nextEventSeq` or `raiseStoreEpoch`. This relates to the first P3.
+- No test about creating a Decision that is not listed in `identities`. This relates to the second P3.
+- The suite's `memoryStorages` map (`storeSuite.ts:30`) is module-level and never cleared. The single named storage `reopen-${name}` would start dirty if `describeEmailStore` ran twice under the same name in one module. This is minor and not a risk today.
+
+## Residual risk
+**Overall: LOW.** I found no material defects in the transaction rule, the order of identity and guard checks, rollback, the queue, read-before-write, managed fields, cycle floors, the identical-write drop, the C3a raises, or finalizer card and plan restrictions. The four P3s all assume a programming error or a future backend. Open assumptions:
+- S6's finalizer and apply flow keep `billId` consistent with the cycle it names.
+- S7 defines key order.
+- FEAT-002 never deletes and re-creates an `EmailAccount`. A probe showed that removing and re-creating one resets `generation`, so a stale generation expectation passes again: the same kind of reuse that cycle floors prevent for cycles. The generation is written by the caller, so this belongs to FEAT-002's design, not this slice.
+
+## Dismissed
+- **`PaymentAttempt.revision` restarts at 1 when an attempt is removed and re-created with the same ID.** A probe confirmed this, but attempt IDs are never reused: they are `newId` counters or `${decisionId}:${i}`, data controls change the salt, and undo or remove sets `withdrawn` rather than deleting the record. No path re-creates an ID, so cards cannot be fooled by a reused revision.
+- **User code can remove a `BillEmailState`.** Refuted: `raisesOf` throws on any `BillEmailState` change (`effects.ts:151-152`), so the commit fails.
+- **Unawaited writer calls leak writes.** Refuted for calls still running when `fn` returns, because `settleInFlight` throws (`kernel.ts:404-412`). A call made later is refused by the phase check.
+- **Record types differ from C2.** Checked field by field against C2 and spec 04 and found none. The only additions, `Decision.billId` and `Decision.occurrence`, are recorded as choice 10. The C5, C7 and C8 type declarations match the handoff.
+- **R7 misses subclasses of `StoreKernel`.** Refuted: `isStoreType` walks base types (`check.mjs:404-410`), and the new test covers this.
+````
+
+### Dispositions (implementer)
+
+Nothing above P3, so the gate clears on this cycle's commit and no code changes after it. Each P3 is a
+programming-error guard or a future backend's concern; each becomes an obligation in `context/CONTRACTS.md` on
+the slice that writes the code it guards.
+
+| Item | Verdict | Disposition |
+| --- | --- | --- |
+| P3 the finalizer can call `newId`, `nextEventSeq`, `raiseStoreEpoch` | confirmed; residual accepted | Obligation on S6 (the only finalizer): the finalizer calls none of the three. S6 may add the kernel refusal with its finalizer, under its own review. |
+| P3 a new Decision without its `CommitIdentity` | confirmed; residual accepted | Obligation on S6's apply flow (C3: `identities` lists every decision the commit carries); S6 may add the kernel check with it. |
+| P3 a cycle raised without its own bill | confirmed; residual accepted | Obligation on S3 and S6: every record names the bill of the cycle it names (`Allocation.billId`, `Decision.billId`), and a money-changing decision always has its bill. |
+| P3 key order undefined across backends | confirmed; residual accepted | Obligation on S7: "key order" is UTF-16 code-unit order (what the memory store and the writer use); the SQLite backend sorts the same way (in JS, or by a matching collation), and the reader sorts as the writer does. |
+| Gap: `memoryStorages` never cleared | accepted | Harmless today (one storage name per suite run); noted. |
+| Open: an `EmailAccount` removed and re-created resets `generation` | carried forward | Obligation on FEAT-002's data controls: an account record is never re-created with a lower generation. |
+
+## Gate result
+
+`code-review-S2` **passed** on `4eba5da`: six blind cycles; cycle 1 found the one P1 (fixed); every P2 since was
+fixed and re-reviewed; the final cycle found four P3s, accepted with the obligations above.
