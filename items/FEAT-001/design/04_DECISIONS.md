@@ -164,3 +164,15 @@ Spec departures added to section 5's list for the freeze rulings: C5's re-derive
 | DD-43 | A deterministic refusal is recorded with a fresh read in the same run: the `i_paid` decision is superseded by an `asked` decision with a `payment_refused` card (01's copy; "Try again" = `i_paid`); a refusal recorded without its card is re-decided at the next run | C11-2; 01 line 161; 07 |
 | DD-44 | A BillTap `settled` payment dated on or after a counted email payment settles BillTap's side only while every such email payment counts; afterwards BillTap's side is computed from amounts | C11-3 |
 | DD-40 (amended) | The nonce comes from a `Random` port the store factories take; the module's `src/` still never calls a random source | C11 below-the-bar |
+
+## Cycle 12 amendments (revision 14)
+
+Assessment: cycles 11 and 12 recurred on one proposition (when BillTap's settle-by-date verdict stands in the combined view). Method rerun recorded in `07_CYCLES/REGISTER.md`: one principle, one exhaustive table.
+
+| ID | Ruling | Basis |
+| --- | --- | --- |
+| DD-45 | A BillTap payment with intent `settled` settles BillTap's side only while its own amount and every payment dated on or before it are unchanged (the table in C4); otherwise BillTap's side is computed from amounts. Replaces revision 13's DD-44 and revision 12's failed-or-flagged recompute | C11-3, C12-1, C12-2; 07 exercises 33, 34, 37 |
+| DD-46 | `i_paid` on a cycle BillTap already shows settled while the combined view owes writes no BillTap payment; it is kept as an email-side `PaymentAttempt` with source `manual` | C12-1 (07 exercise 37's $10 must be clearable) |
+| DD-47 | `eventKey = eventIndex:kind`, computed by the evidence seam; repeated keys in one interpretation are refused; a repeated decision ID in one commit throws | C12-3; 02 lines 237, 239 |
+| DD-42 (narrowed) | `captureComplete: false` only for unreadable history (no money decision, visible note); BillTap's open questions mark occurrences `uncertain`, capped at Ask | C12-4; principle 5 |
+| DD-40 (completed) | `Random` listed as a C1 port, taken by the store factories, supplied by BillTap (H-10) | C12 low |

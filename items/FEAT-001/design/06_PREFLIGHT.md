@@ -67,3 +67,16 @@ Verdict: clean. Cycle 11 (closing confirmation) may be dispatched.
 | Per-step checks are the module-visible subset of 05's eleven | yes: six named; replay already present; the time-and-memory, sender and copy checks belong to FEAT-002's pipeline and scenarios |
 
 Verdict: clean. Cycle 12 may be dispatched.
+
+## Focused preflight before cycle 13 (revision 14, sha256 `909dad3e…`)
+
+| Check | Result |
+| --- | --- |
+| The settle table is exhaustive over what can change after a BillTap settling payment | yes: its own amount (confirm, update), its own failure, earlier payments of either side (each way a payment stops counting or shrinks: failed, returned, cancelled, withdrawn, displaced, updated), later payments, and links |
+| Every way an email payment stops counting is visible to `combineCycle` | yes: failed and cancelled with their dates (07 step 1), withdrawn (`withdrawnPayments`), displaced (`needsPlacing`) |
+| 07 exercises 33, 34, 37 and the cycle 11 case give the spec's figures under the table | yes, worked by hand: $70; $50; $10; $60 |
+| No consumer reads the removed DD-44 text | yes: the DD-44 row points to DD-45 |
+| DD-46 never writes to BillTap and is never linked | yes: stated in C7 and tested in S6 |
+| DD-47's key is the same across interpretations of one event and unique within one | yes: `eventIndex` is the parser's position; `kind` distinguishes a statement's claims |
+
+Verdict: clean. Cycle 13 may be dispatched.
