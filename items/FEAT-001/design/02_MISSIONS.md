@@ -1,6 +1,6 @@
 ---
 phase: missions
-missions: 15
+missions: 11
 sanitized: checked
 date: 2026-12-05
 ---
@@ -11,6 +11,8 @@ Every mission targets the repository checked out read-only at `/home/claude/bill
 (`benbonddev/BillTap`, branch `claud_system`, commit `e7a512b0aaf8094ba3b731859a12f80146a06fd5`;
 the checkout is shallow). Cite `path:line` for every claim. Line numbers named in a mission are
 leads only: trace independently and report what the code shows.
+
+Withdrawn under D-003 (owner, 2026-12-05): M-8, M-9, M-10 and M-15, which inspected earlier email-payments code in the repository. Their IDs are not reused.
 
 ### M-1 · Type A · Manual-payment lifecycle: begin and finalize, end to end
 Directive: Trace `beginBillPaymentInTransaction` and `finalizeBillPaymentInTransaction`, and the wrappers `beginBillPayment`, `finalizeBillPayment`, `cancelBillPayment` and `withdrawUnresolvedBillPaymentInTransaction`, in `src/services-v2/services/billPaymentLifecycle.ts`, from request parsing through every committed state change. Independently locate how a repeated request ID is detected and what each repeat returns, including when the same ID arrives with different content. Report the actual lines.
@@ -54,24 +56,6 @@ Focus: which DDL is applied and from which modules; how `AwaitedTransactionScope
 Answer contract: Done when there are a step-by-step recipe for a minimal test using the harness, with the actual helper names and signatures, the list of functions the harness exports, and the list of mocks every such suite needs.
 Critical-path: yes
 
-### M-8 · Type A · `src/services/email-payments`: public surface, ports, state and storage
-Directive: Inventory the source tree `src/services/email-payments/`. Read `README.md`, `docs/ARCHITECTURE.md`, `docs/INTEGRATION.md`, `docs/BILLTAP-IMPORT.md` and `docs/SPEC-DECISIONS.md` in size-checked parts, then the code. Document its public exports (`index.ts`, `module.ts`, `service.ts` and `ServiceOptions`), the host port `BillTapHostPort` in `integration/outbox.ts`, `StateStore` and `VersionedState` in `state.ts`, the `SqliteDriver` and schema in `storage/sqlite.ts` and `storage/codec.ts`, the error model in `errors.ts`, and the rules `scripts/check-email-payments-boundaries.js` enforces. Report what the tree takes from, and gives to, the rest of the repository.
-Focus: every method and result kind on `BillTapHostPort`; how effects are deduplicated and delivered (outbox, leases, `workerId`); how time, randomness and cryptography are injected; how state is persisted, versioned, encrypted and committed (one transaction or several; what is atomic with what); conventions (file layout, naming, import style, external runtime dependencies, error handling); every import that crosses the folder boundary; the folder's commit history as far as the shallow checkout shows (`git log --oneline -- src/services/email-payments`).
-Answer contract: Done when there are a file-by-file table (path, lines, responsibility), the full signature set of the host port and the state store, the list of injected capabilities, the storage schema with its version and commit boundaries, and the list of imports crossing the folder boundary (or an explicit "none" with the search used).
-Critical-path: yes
-
-### M-9 · Type A · `src/services/email-payments`: domain records and decision logic
-Directive: In `src/services/email-payments/`, trace the domain model and the decision path end to end: `domain.ts`, `state.ts`, `projection.ts`, `validation.ts`, `service.ts`, `runner.ts`, `scheduler.ts` and `api/local-api.ts`. Starting from the point where a parsed message enters the service, follow it to the stored decision and every state change it causes. Document every record type the tree keeps about messages, claims, payments, allocations, cycles, decisions and user actions, and every outcome or result kind it can produce.
-Focus: each record type with every field; every outcome or decision kind and the exact conditions that select it (`path:line` for each branch); how a payment is matched to a cycle and to earlier payments; how amounts are compared (tolerances, cents); how a later failure or reversal message changes an earlier payment; how user commands are validated, how stale commands are detected, and what they return; how a repeated command or repeated message is recognized; what the scheduler computes (windows, deadlines, holidays, time zones); what is computed purely and what touches storage.
-Answer contract: Done when there are a list of record types with fields, a table of outcome kinds with their selecting conditions and `path:line`, a description of the matching and amount-comparison rules with `path:line`, the list of user commands with their validation and results, and an explicit statement of which functions are pure.
-Critical-path: yes
-
-### M-10 · Type C · Existing test trees and the VCS state of these paths
-Directive: Report the actual state of three trees at the checked-out commit: `__tests__/services/email-payments/` (list files and sizes, and document `helpers.ts`, `fixtures/corpus.ts`, `fixtures/emails.ts`, and how `service.test.ts`, `storage-runner.test.ts` and `mobile-composition.test.ts` build their fakes and clocks); `__tests__/services/email-payment-detection/` including `__support__/corpus.ts`; and the paths its imports name (`@/services/email-payment-detection/testing`, `.../pipeline/*`, `.../directory/bundled`, `.../domain/types`, `.../policy`, `.../util/text`). Report whether `src/services/email-payment-detection/` exists in the working tree or in the visible git history, and whether each test tree can resolve its imports at this commit.
-Focus: `git rev-parse --is-shallow-repository`, `git status --short`, `git log -3`; the tracked, untracked or ignored state of `src/services/email-payments`, `__tests__/services/email-payments` and `tsconfig.email-payments.json`; the shape of fixtures and any scenario IDs the tests use (for example in `scenario-ladder.test.ts` and `must-not.test.ts`); which test files would fail to resolve imports.
-Answer contract: Done when there are a per-directory table (exists, file count, tracked state, imports resolvable yes or no), the list of unresolved import specifiers, the shallow-repository facts, and a summary of the fixture and fake-adapter helper signatures in `__tests__/services/email-payments/helpers.ts`.
-Critical-path: no
-
 ### M-11 · Type A · Reminder engine: inputs, runtime, reconciliation and notification budget
 Directive: Trace the reminder pipeline under `src/services/notifications/`: `sources/billsSource.ts` (`deriveBillReminderInputs` and its `rawDueDates` option), `reminderRuntime.ts` (including the `readCurrentFinancialBillDebt` call site and how the engine receives its settings), `reconciler.ts` (how a computed schedule is applied, any revision or frontier check, concurrency), `engine/compile.ts` (the iOS pending cap and ordering) and `state/reminderStateRepository.ts` (where reminder records are saved). Report actual locations for any path that differs. Check whether any background-task registration exists (`BGAppRefreshTask`, `BGProcessingTask`, WorkManager, `expo-background-fetch` or similar) in `src/`, `ios/`, `android/` and `package.json`.
 Focus: the signature and options of each entry point; what a paid occurrence does to the reminder inputs; whether two concurrent reconcile runs can apply out of order (describe the actual guard, or its absence); the pending-notification cap constants and ranking rule; which database each reminder record is written to; what triggers a reconcile (events, app state, cold start); the payload shape of notification actions.
@@ -96,8 +80,3 @@ Focus: what a new SQLite file or table must do to register with account reset (w
 Answer contract: Done when there are the file-open code path with `path:line`, every database file name found, a yes or no with evidence for backup exclusion on each platform, a yes or no for each searched identifier, the encryption finding, and the manifest registration rules with the guard test's path.
 Critical-path: no
 
-### M-15 · Type A · `src/services/email-payments`: detection, directory and connector components
-Directive: In `src/services/email-payments/`, document the components under `detection/` (`mime.ts`, `classify.ts`, `extract.ts`), `directory/` (all files, including `crypto.ts`, `dkim-keys.ts`, `activation.ts`, `updater.ts`, `schema.ts`, `resolver.ts`) and `connectors/` (`gmail.ts`, `oauth.ts`, `dkim.ts`, `http.ts`, `native.ts`, `provider.ts`), plus `platform.ts`, `utf8.ts` and `rules/`. For each component, document its interface (inputs, outputs, result and error kinds), what it injects or requires from the platform, and how it is tested.
-Focus: the signature-verification algorithms and key sources supported, and the verdict or result kinds; the MIME and HTML parsing approach and its size or depth limits; how roles and amounts are classified and extracted (pattern style, linear-time constraints, labels and table handling); the directory file's format, signing, versioning, activation and rollback rules; the mail connector's operations (search, paging, history, header and raw fetch, error kinds); every platform capability required (cryptographic primitives, random values, HTTP, secure storage).
-Answer contract: Done when there are a per-component table (files, interface, platform requirements, test files), the verification algorithms and result kinds with `path:line`, the directory file's format and acceptance rules with `path:line`, and the connector's operation list with its error kinds.
-Critical-path: no

@@ -2,7 +2,7 @@
 phase: questions
 rung: heavy
 drafted_by: dispatch
-missions: 15
+missions: 11
 human_questions: 0
 date: 2026-12-05
 ---
@@ -86,8 +86,8 @@ contracts they constrain are designed.
 | K6.1 | `BillTapEmailHost`: `listOccurrences`, `guardedCommit`, `recordUserPayment`; `HostBill` shape including fingerprint, remainingCents = max(0, owed − adjustment − payments), `pendingPayment`, debt | verified (spec) | 07 "What the module calls" |
 | K6.2 | The spec cites host line numbers (`billCurrentObligations.ts:123-134`, `:156-185`; `billService.ts:483`; `billPaymentLifecycle.ts:110`; `currentSettlement.ts:44`; `reminderRuntime.ts:173`, `:160`; `reconciler.ts:327`; `compile.ts:191`; `paymentOrchestrationService.ts:648-668`; `reminderStateRepository.ts:33`; `billsSource.ts:90`, `:104`) without pinning a revision | unknown | HOST-REFERENCE.md: research leads, not proof |
 | K6.3 | Of the setup's 11 research leads, 7 exist at the cited paths at `e7a512b`; the 4 notification files live under `src/services/notifications/` | verified | coordinator check 2026-12-05 (`test -f`) |
-| K6.4 | BillTap contains a prior, unwired implementation, `src/services/email-payments/` (about 11,200 lines; "billtap-email-payments 1.0.0", imported 2026-10-20 from an Oct 20 spec), with tests under `__tests__/services/email-payments/` and npm scripts; and orphaned tests under `__tests__/services/email-payment-detection/` importing a missing `@/services/email-payment-detection/` source | verified (existence only) | coordinator check 2026-12-05; its README and `docs/BILLTAP-IMPORT.md`, `docs/SOURCE-SPEC.md` (dated Oct 20, 2026) |
-| K6.5 | Whether the prior implementation's components conform to v2.13, and which are reusable | unknown | to research |
+| K6.4 | (Existence only; content out of scope under D-003.) BillTap contains a prior, unwired implementation, `src/services/email-payments/` (about 11,200 lines; "billtap-email-payments 1.0.0", imported 2026-10-20 from an Oct 20 spec), with tests under `__tests__/services/email-payments/` and npm scripts; and orphaned tests under `__tests__/services/email-payment-detection/` importing a missing `@/services/email-payment-detection/` source | verified (existence only) | coordinator check 2026-12-05; its README and `docs/BILLTAP-IMPORT.md`, `docs/SOURCE-SPEC.md` (dated Oct 20, 2026) |
+| K6.5 | (withdrawn) The prior implementation is out of scope: not inspected, reused or copied | verified (ruling) | D-003 |
 | K6.6 | The real behavior of BillTap's occurrence locks, fingerprint, manual-payment lifecycle and its request-ID idempotence, `listOccurrences`-equivalent reader | unknown | to research |
 
 ### K7. Data model, residency and data controls (specified; 04)
@@ -164,8 +164,8 @@ contracts they constrain are designed.
 | Q-02 | How do BillTap's write locks work (`withBindingWriter`, `withBillOccurrencesLocks`): ordering, reentrancy, lock scope, interplay with cash reconciliation? | research | yes (`guardedCommit` semantics) | Type A |
 | Q-03 | How does BillTap's manual-payment lifecycle handle a repeated request ID, refusals, terminal states, and the in-app Undo window? | research | yes (`recordUserPayment` results) | Type A+B |
 | Q-04 | What test harness does BillTap have for real-SQLite lifecycle tests, and how would a shared host contract suite later run against it? | research | no | Type A |
-| Q-05 | What does the prior `src/services/email-payments/` implementation contain, component by component (data model, persistence and transactions, decision logic, outbox, API, tests)? | research | yes (reuse or rebuild) | Type A; neutral inventory, no conformance verdict |
-| Q-06 | What did the orphaned `email-payment-detection` tests expect of their missing module, and does its source exist anywhere in the repository? | research | no | Type C |
+| Q-05 | (withdrawn, D-003) What does the prior `src/services/email-payments/` implementation contain, component by component (data model, persistence and transactions, decision logic, outbox, API, tests)? | research | yes (reuse or rebuild) | Type A; neutral inventory, no conformance verdict |
+| Q-06 | (withdrawn, D-003) What did the orphaned `email-payment-detection` tests expect of their missing module, and does its source exist anywhere in the repository? | research | no | Type C |
 | Q-07 | What toolchain must the module match to drop into BillTap later (TypeScript and Jest config, path aliases, module resolution, available dependencies such as SQLite drivers and `tsx`, Node version)? | research | yes (toolchain choice) | Type B+C |
 | Q-08 | What storage stack does BillTap use (SQLite driver, encryption, transaction API, backup exclusion), and how is a second database file opened? | research | yes (email-store commit) | Type A |
 | Q-09 | What inputs and revision handling does BillTap's reminder engine have (`deriveBillReminderInputs`, runtime, reconciler, compile budget), so `ReminderPlan` and `attention()` can feed it? | research | no (contract shape for later) | Type B |
@@ -173,7 +173,7 @@ contracts they constrain are designed.
 | Q-11 | How are BillTap's identifiers, civil dates, money and time zones represented (OccurrenceKey, PaymentId, cents, ISO dates, zone handling, ID generation)? | research | yes (shared types) | Type B |
 | Q-12 | Which BillTap events and cache rules exist for payment status (`BILL_PAYMENT_STATUS_CHANGED`, `invalidationRules.ts`), for the `onChange` contract? | research | no | Type B; may bundle with Q-09 |
 | Q-13 | Where does the module's source live and how does it hand back (this repository as the package, handed back as a subtree or package into BillTap)? | design decision (main) | no | Not an owner question: SCOPE.md assigns it to the design |
-| Q-14 | Port, adapt or rebuild the prior implementation, per component? | design decision (main), after Q-05 | no | Recorded as a ruling with evidence |
+| Q-14 | (withdrawn, D-003) Port, adapt or rebuild the prior implementation, per component? | design decision (main), after Q-05 | no | Recorded as a ruling with evidence |
 
 No human questions at this point. No consultant is bound for this module.
 
@@ -198,3 +198,7 @@ Q-13 and Q-14 remain the main designer's decisions after research.
 Sanitization: every block re-read as a researcher would; `tools/validate_missions.py` exit 0
 (15 missions, 0 fails) with forbidden tokens `receipt`, `Auto`, `foundation`, `the feature`,
 `the module`, `the design`, `detection pipeline`, `late fee`, `on-device`, `privacy`.
+
+## Part 4: D-003 (2026-12-05)
+
+The owner ruled the earlier email-payments code in BillTap out of scope: not inspected, reused or copied. Missions M-8, M-9, M-10 and M-15 were stopped before writing and withdrawn; Q-05, Q-06 and Q-14 are withdrawn; K6.5 is closed by the ruling. The mission drafter's notes about that code are not used. Remaining missions: M-1..M-7 and M-11..M-14 (11). In M-6's report, findings about `tsconfig.email-payments.json` and `scripts/check-email-payments-boundaries.js` are excluded when folded.

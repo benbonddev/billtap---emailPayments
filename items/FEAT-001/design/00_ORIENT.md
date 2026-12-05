@@ -42,4 +42,6 @@
 
 ## Log
 
-- 2026-12-05: orientation written. Next: knowledge inventory over all eight specs (move 1b).
+- 2026-12-05: orientation written. Knowledge inventory over all eight specs (move 1b).
+- 2026-12-05: missions drafted by a blind Sonnet drafter, adjudicated to 15, validator exit 0; 15 researchers dispatched.
+- 2026-12-05: owner ruling D-003 (earlier email-payments code out of scope). M-8, M-9, M-10, M-15 stopped before writing and withdrawn; 11 missions continue.
