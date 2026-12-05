@@ -529,3 +529,19 @@ this version.
   `payment_confirmed` (03 "Monitoring events": "Auto or a recorded Ask"); this replaces A9's "only when it upgrades".
   (3) An Alert makes no card in the engine's proposal; 07 "Reminders" makes an Alert an attention item carrying a
   `CardToken`, and C7's `CardKind` has no Alert kind, so how `attention()` presents an Alert is S6's (obligation).
+- **A12. After the group B tests.** (1) In the combined view a BillTap payment counts for nothing, and stops
+  settling, when its linked email pair has failed or been cancelled, even before the failed overlay is written (C4's
+  settle table: "an overlay, or its linked pair"; DD-30); its failure date is the pair's `endedOn`. (2) A lineage
+  move (section 7) also carries the displaced cycle's own email-side fields (statement date, expected and minimum
+  due, settled amount, closure, balance assertion, redaction and hold fields) to the replacing occurrence, through a
+  new `Change` kind `move_cycle_state`; the old key keeps its record, emptied of those fields and marked displaced.
+- **A13. After the group A tests.** (1) `end_hold` is proposed only for a cycle that holds a hold (its stored
+  `holdEndsAt` or `backupReminderAt`), on every route that closes, reopens or alerts (03 "Closing a cycle by any
+  route ends every hold"); a cycle with no hold gets no change. (2) A new payment that several open cycles of one
+  bill could own is no single owner (DD-47): one decision keyed `eventIndex:owner`. (3) The Reconcile card lists
+  the tied candidates, or when none is tied, the cycle's accepted email payments. (4) A Notice several bills could
+  own raises one silent `payment_scheduled` per candidate bill (03 "Monitoring events"). (5) **The cycle a receipt
+  is about** (section 4 "Relations", steps 4 and 5) is the latest occurrence whose window opened by the receipt's
+  date and whose window has not closed by it (D+5, 03 "Check windows"); a receipt dated after a paid cycle's D+5
+  and before the next window opens relates to no earlier entry and is placed by "Oldest open cycle first" as an
+  early payment (CYC-44).
