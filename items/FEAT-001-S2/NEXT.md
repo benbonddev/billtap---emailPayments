@@ -2,22 +2,17 @@
 
 ## Where work stopped
 
-Scenarios gate passed (`644bf77`; `scenarios/REVIEW.md`). The slice is built (`build/S2-REPORT.md`, choices in
-`build/S2-DESIGN-NOTES.md`) and in its per-slice code review: four blind `review-with-risk` cycles folded
-(`build/S2-REVIEW.md`), the first with one P1 (fixed), none since; every finding fixed or accepted with a
-reason. Review ceiling ten (keystone two plus eight by D-004).
+Complete. Gates: `scenarios` passed (`644bf77`), `code-review-S2` passed (`4eba5da`, six blind cycles),
+`verification` passed (`8ec795e`). Contracts as built, with the obligations later slices inherit, are in
+`context/CONTRACTS.md`; the slice's choices and its additions to C2 are ruling D-007.
 
 ## Next action
 
-Code-review cycle 5 on the branch tip. When a cycle finds nothing above P3, record its P3s as residuals without
-changing code and pass `code-review-S2` on that cycle's commit; then verification on the exact candidate, the
-close (`context/CONTRACTS.md` section for S2, ruling D-007 for the S2 choices and the C2 additions), and the
-final merge.
+None for this item. The module's next items: FEAT-001-S3 (engine I), and S5 and S8, which also depend only on S2.
 
 ## In flight
 
-Review cycle 5 (blind Opus, `review-with-risk`) on the branch tip. If the session stopped before folding it,
-run it again on the pushed tip.
+Nothing.
 
 ## Decision cards
 

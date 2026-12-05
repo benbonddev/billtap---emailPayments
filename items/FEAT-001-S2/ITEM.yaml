@@ -2,7 +2,7 @@ schema: module-item-v1
 id: FEAT-001-S2
 type: slice
 title: "FEAT-001 slice S2: Records and the store contract, on the memory store"
-state: active
+state: complete
 parent: FEAT-001
 branch: item/FEAT-001-S2
 started_on:
@@ -21,8 +21,8 @@ gates:
     cleared_commit: 4eba5da
     record: items/FEAT-001-S2/build/S2-REVIEW.md (six blind review-with-risk cycles; the last P0 0, P1 0, P2 0, P3 4)
   - gate: verification
-    result: pending
-    cleared_commit: null
-    record: null
+    result: passed
+    cleared_commit: 8ec795e
+    record: items/FEAT-001-S2/build/VERIFICATION.md
 unfinished: []
 exceptions: []
