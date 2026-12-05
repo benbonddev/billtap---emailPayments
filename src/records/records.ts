@@ -183,6 +183,8 @@ const SCHEMAS = {
   }),
   CycleState: obj({
     occurrence: str, billId: str, dueDate: civilDate,
+    // Addition to C2 (S3 design notes, section 9): the verified statement's date that opened the window.
+    statementDate: opt(civilDate),
     expected: opt(obj({
       amountCents: cents, basis: lit('statement', 'minimum_due', 'whole_bill', 'assumed_from_range'), decisionId: nullable(str),
     })),

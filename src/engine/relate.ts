@@ -1,0 +1,198 @@
+// Signer acceptance, the suffix rule, windows, watch periods, the same-payment tests and matching
+// (03 "How emails relate", "Who owns a claim", "Check windows", "Watch period", "Matching rules";
+// S3 notes, section 4). Pure date and amount comparisons only.
+
+import { addDays, dayNumber } from '../core/civilDate';
+import type { BankingCalendar } from '../core/bankingCalendar';
+import type { Cents, CivilDate, OccurrenceKey } from '../core/types';
+import type { HostBill, HostOccurrence } from '../ports/host';
+import type { Claim, CycleState, PaymentAttempt, Verdict } from '../records/records';
+import { combinedOf, findOccurrence, withinDays } from './combine';
+import type { ReceivedMatch } from './facts';
+import type { BindingRevisionView, ClaimView, EngineState } from './types';
+
+/** 06, 03 "The final owner's rules": a verified signer the binding revision accepts. */
+export function acceptSigner(verdict: Verdict, binding: Pick<BindingRevisionView, 'signingDomains'>): boolean {
+  if (verdict.class !== 'verified') return false;
+  const accepted = new Set(binding.signingDomains.map((d) => d.toLowerCase()));
+  return verdict.verifiedSigners.some((s) => accepted.has(s.domain.toLowerCase()));
+}
+
+/** The signer domain the revision accepts, for the decision record. */
+export function acceptedSignerOf(verdict: Verdict, binding: Pick<BindingRevisionView, 'signingDomains'>): string | undefined {
+  if (verdict.class !== 'verified') return undefined;
+  const accepted = new Set(binding.signingDomains.map((d) => d.toLowerCase()));
+  return verdict.verifiedSigners.find((s) => accepted.has(s.domain.toLowerCase()))?.domain;
+}
+
+/** 02: "failed" for a duplicated header (FEAT-002's verifier writes the reason code). */
+export function isDuplicatedHeader(verdict: Verdict): boolean {
+  return verdict.class === 'failed' && verdict.reasonCodes.includes('duplicated_header');
+}
+
+/**
+ * 03 "Only a biller account rules out": the one biller-account suffix the claims name, or null when
+ * they name none or several that differ.
+ */
+export function billerSuffix(claims: readonly ClaimView[]): string | null {
+  const values = new Set<string>();
+  for (const c of claims) for (const id of c.identifiers) if (id.meaning === 'biller_account') values.add(id.value.trim());
+  return values.size === 1 ? [...values][0] ?? null : null;
+}
+
+export function ruledOut(binding: Pick<BindingRevisionView, 'accountSuffix'>, suffix: string | null): boolean {
+  return suffix !== null && binding.accountSuffix !== undefined && binding.accountSuffix.trim() !== suffix;
+}
+
+/** A bill's occurrences in due-date order (then key, so the order never depends on the read). */
+export function occurrencesInOrder(bill: HostBill): HostOccurrence[] {
+  return bill.occurrences.slice().sort((a, b) =>
+    a.dueDate < b.dueDate ? -1 : a.dueDate > b.dueDate ? 1 : a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
+}
+
+export function cycleOf(state: EngineState, key: OccurrenceKey): CycleState | undefined {
+  return state.cycles.find((c) => c.occurrence === key);
+}
+
+/** Open: not closed and not settled in the combined view, and not cancelled in BillTap. */
+export function isOpen(state: EngineState, occurrence: HostOccurrence): boolean {
+  if (occurrence.state === 'canceled') return false;
+  const combined = combinedOf(occurrence.key, state);
+  return combined !== undefined && !combined.settled;
+}
+
+/** 03 "Check windows": the date a cycle's window opens. */
+export function windowOpens(state: EngineState, bill: HostBill, occurrence: HostOccurrence): CivilDate {
+  const statementDate = cycleOf(state, occurrence.key)?.statementDate;
+  if (statementDate !== undefined) return statementDate;
+  const lead = bill.recurrence.frequency === 'monthly' ? 21 : Math.round(0.7 * bill.recurrence.cycleDays);
+  let opens = addDays(occurrence.dueDate, -lead);
+  const ordered = occurrencesInOrder(bill);
+  const i = ordered.findIndex((o) => o.key === occurrence.key);
+  const previous = i > 0 ? ordered[i - 1] : undefined;
+  if (previous !== undefined) {
+    const combined = combinedOf(previous.key, state);
+    if (combined !== undefined && combined.settled && combined.countedPayments.length > 0) {
+      const mark = combined.countedPayments.reduce((m, p) => (p.paidOn > m ? p.paidOn : m), combined.countedPayments[0]?.paidOn ?? '');
+      const dayAfter = addDays(mark, 1);
+      if (dayAfter > opens) opens = dayAfter;
+    }
+  }
+  return opens;
+}
+
+/** The occurrence an attempt is allocated to (its live allocation, else its latest one). */
+export function occurrenceOfAttempt(state: EngineState, attemptId: string): OccurrenceKey | undefined {
+  const allocations = state.allocations.filter((a) => a.attemptId === attemptId);
+  const live = allocations.find((a) => a.reversedAt === undefined && a.suspendedAt === undefined && a.mergedAt === undefined);
+  return (live ?? allocations[allocations.length - 1])?.occurrence;
+}
+
+/** 03 "Watch period": until the later of the next window opening and 14 days after the mark, never past 35 days. */
+export function watchEnds(state: EngineState, attempt: PaymentAttempt): CivilDate {
+  const mark = attempt.effectiveDate;
+  const cap = addDays(mark, 35);
+  const key = occurrenceOfAttempt(state, attempt.id);
+  const bill = state.host.find((b) => b.billId === attempt.billId);
+  if (key === undefined || bill === undefined) return cap;
+  const ordered = occurrencesInOrder(bill);
+  const i = ordered.findIndex((o) => o.key === key);
+  const next = i >= 0 ? ordered[i + 1] : undefined;
+  if (next === undefined) return cap;
+  const nextOpen = windowOpens(state, bill, next);
+  const later = nextOpen > addDays(mark, 14) ? nextOpen : addDays(mark, 14);
+  return later < cap ? later : cap;
+}
+
+/** Both set and different: a confirmation number conflicts (03; a schedule ID never conflicts with a transaction ID). */
+export function conflictingNumber(claim: ClaimView, attempt: PaymentAttempt): boolean {
+  return claim.confirmationNumber !== undefined && attempt.confirmationNumber !== undefined &&
+    claim.confirmationNumber !== attempt.confirmationNumber;
+}
+
+/** 03 "Same payment" between a receipt and a known email payment (S3 notes, section 4, step 2). */
+export function samePaymentAsAttempt(
+  claim: ClaimView,
+  amountCents: Cents,
+  attempt: PaymentAttempt,
+  calendar: BankingCalendar,
+): boolean {
+  if (attempt.amountCents !== amountCents || conflictingNumber(claim, attempt)) return false;
+  if (attempt.lifecycle === 'scheduled' || attempt.source === 'assumed') {
+    const from = addDays(attempt.effectiveDate, -2);
+    const through = calendar.addBankingDays(attempt.effectiveDate, 5);
+    return claim.effectiveDate >= from && claim.effectiveDate <= through;
+  }
+  return attempt.lifecycle === 'accepted' && withinDays(claim.effectiveDate, attempt.effectiveDate, 5);
+}
+
+/** The amount a claim uses (S3 notes, item 8): its amount of the given meaning, if usable. */
+export function amountOf(claim: ClaimView, meanings: readonly Claim['amounts'][number]['meaning'][]): Claim['amounts'][number] | undefined {
+  return claim.amounts.find((a) => meanings.includes(a.meaning) && a.currency === 'usd' && a.amountCents !== undefined);
+}
+
+/** The first usable amount, whatever its meaning. */
+export function anyAmount(claim: ClaimView): Claim['amounts'][number] | undefined {
+  return claim.amounts.find((a) => a.currency === 'usd' && a.amountCents !== undefined);
+}
+
+/** 03 "Matching rules" for a receipt amount against its owner cycle (S3 notes, section 4). */
+export function matchAmount(
+  state: EngineState,
+  bill: HostBill,
+  key: OccurrenceKey,
+  binding: BindingRevisionView,
+  amountCents: Cents | undefined,
+): ReceivedMatch {
+  if (amountCents === undefined) return 'no_basis';
+  const combined = combinedOf(key, state);
+  const cs = cycleOf(state, key);
+  const statementBacked = cs !== undefined &&
+    (cs.expected !== undefined || cs.settledAmount !== undefined || cs.balanceAssertion !== undefined);
+  if (statementBacked || bill.amount.kind === 'fixed' || bill.amount.kind === 'unset') {
+    const remaining = combined?.remainingCents ?? 0;
+    if (remaining > 0 && amountCents === remaining) return 'equal';
+    return amountCents < remaining ? 'below' : 'above';
+  }
+  if (binding.statementSeen) return 'no_basis';
+  const inRange = usualRange(bill, amountCents);
+  if (inRange === null) return 'no_basis';
+  if (!inRange) return 'out_of_range';
+  return binding.rangeIsWholeBill ? 'in_range_on' : 'in_range_off';
+}
+
+/** Within the user's range, else ±15% of the last paid amount, bounds inclusive in whole cents; null with no basis. */
+export function usualRange(bill: HostBill, amountCents: Cents): boolean | null {
+  const range = bill.amount.rangeCents;
+  if (range !== undefined) return amountCents >= range.min && amountCents <= range.max;
+  if (bill.lastPaid === null) return null;
+  const last = bill.lastPaid.amountCents;
+  return amountCents * 100 >= last * 85 && amountCents * 100 <= last * 115;
+}
+
+/** The hold rule's "Enough money" (03; MN-05): the same comparison, with the usual range whatever the setting. */
+export function holdMoney(
+  state: EngineState,
+  bill: HostBill,
+  key: OccurrenceKey,
+  binding: BindingRevisionView,
+  amountCents: Cents | undefined,
+): 'equal' | 'in_range' | 'below' | 'above' | 'no_basis' {
+  const m = matchAmount(state, bill, key, binding, amountCents);
+  switch (m) {
+    case 'in_range_on': case 'in_range_off': return 'in_range';
+    case 'out_of_range': {
+      const range = bill.amount.rangeCents;
+      const low = range !== undefined ? (amountCents ?? 0) < range.min : (amountCents ?? 0) * 100 < (bill.lastPaid?.amountCents ?? 0) * 85;
+      return low ? 'below' : 'above';
+    }
+    default: return m;
+  }
+}
+
+/** Days between two civil dates (b − a). */
+export function daysBetween(a: CivilDate, b: CivilDate): number {
+  return dayNumber(b) - dayNumber(a);
+}
+
+export { findOccurrence };

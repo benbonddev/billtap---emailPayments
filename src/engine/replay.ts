@@ -1,0 +1,65 @@
+// Replay (04 "Three replay promises"; 05 "Checks after every step": Replay; S3 notes, item 20): a
+// decision decided again from its stored claim, verdict and `DecisionInputs` alone gives the same
+// outcome and rule ID. Nothing outside the arguments is read: no store, no host, no DNS, no clock.
+
+import type { Verdict } from '../records/records';
+import { bankingCalendar } from '../core/bankingCalendar';
+import type { DecideEnv } from './decide';
+import { decideUnit, unitsOf } from './decide';
+import type { OutcomeFacts } from './facts';
+import { checkFacts } from './facts';
+import { resolveEvent } from './owner';
+import type { DecisionInputs, DecisionProposal } from './types';
+
+export interface Replayed {
+  readonly outcome: DecisionProposal['outcome'];
+  readonly ruleId: string;
+  readonly facts: OutcomeFacts;
+}
+
+/**
+ * Decides one stored decision again. `verdict` is the observation's stored verdict; the claims are the
+ * ones `inputs.context.interpretations` carries (the stored claims of the event).
+ */
+export function replay(verdict: Verdict, inputs: DecisionInputs): Replayed {
+  const ctx = inputs.context;
+  const env: DecideEnv = {
+    observation: {
+      id: ctx.observation.id, location: ctx.observation.location, verdict,
+      ...(ctx.observation.setAside ? { setAsideReason: 'replayed' } : {}),
+    },
+    copyOf: ctx.copyOf,
+    freshness: ctx.freshness,
+    calendarClosures: ctx.calendar,
+    calendar: bankingCalendar(ctx.calendar),
+    homeZone: ctx.homeZone,
+    now: ctx.now,
+    allClaims: ctx.interpretations.flatMap((i) => i.claims),
+  };
+  const event = { eventIndex: ctx.eventIndex, interpretations: ctx.interpretations };
+  const units = unitsOf(event, resolveEvent({ event, state: ctx.state, calendar: env.calendar }));
+  const unit = ctx.claimKind === null ? units.find((u) => u.claim === null) : units.find((u) => u.kind === ctx.claimKind && u.claim !== null);
+  if (unit === undefined) throw new Error('replay: the stored inputs do not give the decision they were recorded for');
+  const proposal = decideUnit(unit, ctx.state, env, 0);
+  return { outcome: proposal.outcome, ruleId: proposal.ruleId, facts: proposal.inputs.facts };
+}
+
+/**
+ * Reads a stored `Decision.inputs` value (C2 keeps it as plain JSON): version 1, facts that fit the
+ * domains, and a context with every part replay reads. Returns null when it does not fit.
+ */
+export function decodeDecisionInputs(value: unknown): DecisionInputs | null {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return null;
+  const v = value as Record<string, unknown>;
+  if (v.version !== 1 || checkFacts(v.facts) === null) return null;
+  const c = v.context;
+  if (typeof c !== 'object' || c === null || Array.isArray(c)) return null;
+  const ctx = c as Record<string, unknown>;
+  const required = ['eventIndex', 'kind', 'interpretations', 'claimKind', 'observation', 'copyOf', 'freshness', 'calendar', 'homeZone', 'now', 'state'];
+  if (Object.keys(v).length !== 3 || Object.keys(ctx).length !== required.length || !required.every((k) => k in ctx)) return null;
+  const state = ctx.state as Record<string, unknown> | null;
+  const parts = ['bindings', 'host', 'cycles', 'attempts', 'allocations', 'overlays', 'pending'];
+  if (typeof state !== 'object' || state === null || !parts.every((k) => Array.isArray(state[k]))) return null;
+  if (!Array.isArray(ctx.interpretations) || typeof ctx.eventIndex !== 'number') return null;
+  return value as DecisionInputs;
+}
