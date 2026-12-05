@@ -14,6 +14,12 @@ The owner accepted the proposed mandate, "Carry each item through to landing; st
 
 > yes, but it does not need to stop, the design gives a good idea of what the product should deliver, if there is any gaps, this is where design will come in that process. note on depedency, if any contract by designer  adn developers need to inspect BillTap, its here, https://github.com/benbonddev/BillTap , claude_system branch. modification of billtap is phase 2, out of scope for this session, but billtap can be inspected as needed.
 
+Further owner wording, given in the coordinator session on 2026-12-05 after FEAT-001 started, preserved verbatim:
+
+> looks like you started, so supplied designs is a good direction, any gaps you are to fill in within your down sessions. deviations are allowed for the better, not shortcuts. go
+
+Read with the design method's own tests: a deviation from the supplied design must pass the Upgrade Test (goals intact, strictly better, fits the code as it is, fully designed) and must never fail the Shortcut Test (dropping or weakening an acceptance condition, narrowing scope around a hard part, designing to today's limitation, or "simpler" meaning "less delivered"). Each deviation is recorded as a ruling with its reason.
+
 ## Item mandates
 
 - FEAT-001: Develop the emailPayments module from the v2.13 design. BillTap may be inspected for contracts and current behavior. BillTap modifications are the owner's later Phase 2 and are out of scope for this session; retain that boundary on resume until the owner changes it. See `context/SCOPE.md` and `context/HOST-REFERENCE.md`. (2026-12-04)
