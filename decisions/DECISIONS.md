@@ -106,3 +106,33 @@ freezes a design that stops changing, and exhaustion at the new ceiling still pa
 coordinator reads "all review cycles" as also covering any capped review loop in later stages of this
 module (for example the build's per-slice review rounds), each raised by eight; an owner ruling can
 narrow that.
+
+## D-005: The FEAT-001 design's departures from the v2.13 specs
+- Decider: coordinator, under the owner's mandate
+- Authority: `AUTHORITY.md` (resolve gaps by design and record justified decisions; deviations allowed for the better, not shortcuts), and the owner's words in the coordinator session of 2026-12-05: "deviations are allowed for the better, not shortcuts"
+- Advice: fifteen blind review cycles of the FEAT-001 design (`items/FEAT-001/design/07_CYCLES/`) and the class sweep M-17 of BillTap's code at `e7a512b`
+- Disposition: adopt
+- Reach: module
+- Item: FEAT-001
+- Supersedes: none
+
+The frozen FEAT-001 design (`items/FEAT-001/design/DESIGN.md` revision 17) departs from the v2.13 specs
+where the specs' assumptions about BillTap, or their own seams, would give wrong answers. Each departure
+is a design decision with its rationale in `items/FEAT-001/design/04_DECISIONS.md`; every change to 07's
+types is listed in one table in DESIGN.md C7. In short:
+
+- **The host contract is re-derived from BillTap's code** (DD-38): BillTap settles an occurrence on any
+  dated payment not classed partial and has no adjustment field, so 07's `remainingCents` formula,
+  `adjustmentCents` and `pendingPayment` are replaced; the combined view keeps 07's arithmetic when an
+  expected amount exists and otherwise follows BillTap's law under one settle-premise table (DD-45).
+- **"Yes, I paid" is recorded through a one-transaction adapter procedure** with BillTap's
+  `reconciliation` source (DD-39), within BillTap's ceiling and with an explicit settlement intent
+  (DD-35); a refusal becomes a fresh "Couldn't save this payment" card (DD-43); when BillTap already
+  shows the cycle settled, the user's payment is kept on the email side as `manual` (DD-46), departing
+  from 04's "manual marks stay in synced history".
+- **Monitoring reads by store sequence** with a store identity (DD-41, DD-48), not by device time.
+- **BillTap's uncertainty is honored** (DD-42): an unreadable bill gets no money decision and a note; an
+  occurrence BillTap has a question about follows 03's own degraded-trust rule.
+
+Every new or changed host field remains `proposed — new` and is a Phase 2 host obligation (DESIGN.md
+"Required Downstream Updates"); nothing here changes BillTap, which stays a read-only reference.
