@@ -198,3 +198,157 @@ worth ruling:
   owner's label or template. A label binding keeps one statement label, so it cannot capture both "Amount due"
   and a past-due label. Whether a past-due Reopen counts as such an action is not ruled, and the notes read no
   source for it.
+
+## Dispute 1 (S-23, S-31)
+
+Role: scenario-reviewer, for a dispute the implementer sent back to the scenarios step (module-build step 1). Branch
+`item/FEAT-001-S3`, dispatch commit `ab901ce`. I decided the dispute from the passages, as this review would have,
+and was not bound to agree with either side.
+
+**Read for this dispute:** `CLAUDE.md`; `S-23.inputs.md`, `S-23.md`, `S-31.inputs.md`, `S-31.md`, `FIXTURES-A.md`,
+this file, and `REVIEW-BLIND-A.md`'s S-23 and S-31 parts; the notes' section 4 and A13; 03 "How emails relate",
+"Check windows and cycle assignment" and "Who owns a claim"; 05 rows CYC-44, SEQ-21, SEQ-10 and MN-68; HANDOFF C4
+and C4a. **Seen beyond the dispatch, and not relied on:** while I located the named parts, the following were on
+screen: the rest of 03 from its start through "Scheduling and reminders", nearby rows of 05's CYC and SEQ tables,
+the notes' A1 to A12, and `REVIEW-BLIND-A.md` sections 0.3 to 0.7. Nothing below rests on them. **Not opened:**
+`src/`, `scripts/`, any other scenario, `INDEX-A.md`, `INDEX.md`, and any group B file.
+
+**The claim.** S-23 A (CYC-44) and S-31 B (SEQ-21) cannot both hold under one rule for which cycle a receipt is
+about. The implementer reads A13 (5) as follows: a receipt is about the latest cycle whose window opened by its date
+and has not closed (D+5), and after a paid cycle's D+5 it relates to no earlier entry and is placed by "Oldest open
+cycle first". The implementer proposes moving S-31's due date, for example to 10-10.
+
+### D1.1 Conflict: yes
+
+| Fact | S-23 A, as settled | S-31 B, as settled |
+| --- | --- | --- |
+| Bill | fixed 8999, monthly, no statement | fixed 10000, monthly, no statement |
+| Earlier cycle; its D+5 | `bill-A@2026-09-30`, settled; 10-05 | `bill-A@2026-10-07`, settled; 10-12 |
+| The user's entry on it | p-sep 8999, 09-28 | p-1 10000, 10-01 |
+| Verified receipt, no confirmation number | 8999, 10-06 | 10000, 10-13 |
+| Receipt's date against D | D+6 | D+6 |
+| Receipt against the entry | same amount, 8 days apart (more than 5) | same amount, 12 days apart (more than 5) |
+| The only open cycle; its window opens | `bill-A@2026-10-30`; 10-09 (after the receipt) | `bill-A@2026-11-07`; 10-17 (after the receipt) |
+| Settled outcome | Ask, early payment, owner October 30 (the next cycle) | Ask, receipt differs, owner October 07 (the entry's cycle) |
+
+Neither receipt attaches by the same-payment test (03 "How emails relate", third bullet: "within 5 days of the
+mark"). Both are dated before the oldest open cycle's window opened, so 03's fifth bullet reaches both. No named
+passage reads any fact on which the two columns differ: how far past 5 days the receipt is, how early the entry was,
+or the amount. So any one rule for which cycle a receipt is "for" (the third bullet's "for the same cycle ... as a
+payment the user marked by hand") gives both receipts the same kind of answer. Either both relate to the earlier
+cycle's entry, or both are early payments for the next cycle. The settled pair has one of each.
+
+How both passed: S-23's working goes straight to new-payment placement and never applies section 4 "Relations" step
+4. As written before A13, step 4 makes September 30 S-23's home cycle (the latest window opened by 10-06, since
+October's opens 10-09), and it makes p-sep `user_payment_differs`. S-31's working does apply step 4. The blind
+reviewer applied 03's fifth bullet to S-23 and raised the same question for S-31 B (NS-22). This review closed NS-22
+by step 4 and did not test S-23 against step 4.
+
+### D1.2 The reading the passages support, and what each scenario must expect
+
+**Reading (b).** The passages leave "for the same cycle" open. A13 (5)'s bound, narrowed as in D1.3, fixes it
+consistently with them:
+
+1. The same-payment test runs first. It runs against every earlier payment, the user's entries included, whatever
+   the receipt's date. Sources: 03 "Who owns a claim" ("Existing attempts, by the same-payment test, before any new
+   transfer is considered"); "How emails relate", third bullet (within 5 days of the mark it attaches) and fifth
+   bullet ("It attaches to an earlier cycle's payment by the same-payment test"); 05 SEQ-10.
+2. Otherwise, a receipt is "for" a cycle only through windows. 03 "Check windows" says "Windows decide which cycle a
+   payment belongs to". That cycle is the one whose window holds the receipt's date, from the window's opening until
+   it closes at D+5 (03: "Window closes for extra checks at D+5"; HANDOFF C4 "Windows and the watch read"). If that
+   cycle holds the user's entry, the receipt differs from it, which is an Ask (third bullet; SEQ-21). If it holds an
+   accepted email payment, the Ask is "same payment, or a second one?" (fourth bullet).
+3. A receipt dated after a paid cycle's D+5 is in no paid cycle's window. "Later emails are still assigned by the
+   rules below" (03 "Check windows"). So it goes to the oldest open cycle whose window has opened. When none has, it
+   goes to the oldest open cycle as an early payment, and it is never left without an owner (fifth bullet; "Oldest
+   open cycle first"; 03 "Who owns a claim", "No owner"; CYC-44; MN-68).
+
+**Why a bound, and why D+5.**
+
+- With no bound, a cycle's window runs until the next one opens, as in section 4 step 4 before A13. Then CYC-44 can
+  never hold. "September paid" puts a payment on September, and September is the home cycle of an Oct 6 receipt when
+  October's window opens Oct 9. The result is "receipt differs" or "same or second", never "Record it for
+  October?", however September was paid.
+- With 03's fifth bullet read alone, a receipt dated before the oldest open window can relate to an earlier cycle
+  only by attaching. Then SEQ-21's second case can never occur on a cycle the user marked paid. A same-amount receipt
+  12 days from the mark is then either before the next window (an early payment for the next cycle) or after it
+  (placed on that open cycle by "Oldest open cycle first"). Neither is "Update your $100.00 entry?". The third
+  bullet's "differs in ... date" branch needs the earlier cycle to keep a window of its own.
+- D+5 is the only end of a window that the named passages state. The watch period is no alternative: it lasts at
+  least until the next window opens (FIXTURES-A section 2's formula, within its 35-day cap), so it would hold S-23's
+  receipt as well. No passage states a bound at D.
+
+**What each scenario must expect.**
+
+- **S-23 (CYC-44): unchanged.** p-sep fails the same-payment test (8 days apart). 10-06 is after September's D+5
+  (10-05), so the receipt is in no paid cycle's window. No open cycle's window has opened (October's opens 10-09), so
+  the receipt is October's early payment: A is an Ask with an `early_payment` card. B is unaffected, because a
+  scheduled claim has no relations step. CYC-44's dates are the catalog's own, so this scenario does not move.
+- **S-31 B, as first written (10-13, D+6):** under this reading it would be an early payment for November, an Ask
+  with an `early_payment` card naming `bill-A@2026-11-07`. That contradicts SEQ-21, which names this shape of receipt
+  and expects "Update your $100.00 entry?". SEQ-21 fixes only "$100 dated 12 days from the mark". It leaves the due
+  date, and where the mark falls in the cycle, to the scenario writer. So S-31's input moves, not S-23's.
+- **S-31, after the edit:** p-1 is dated 2026-09-29 and B's receipt 2026-10-11, still 12 days apart. 10-11 is D+4,
+  inside October's window (09-16 to D+5 = 10-12); November's window opens 10-17.
+  - Same payment: no (12 days apart).
+  - The receipt is about October, which holds p-1, so the relation is `user_payment_differs`. That gives rule 36,
+    `R9.ask`, and a `receipt_differs` card with `amountCents 10000` and `paidOn 2026-10-11`. Nothing names November.
+  - Case A (10-03, $90) is unchanged: its receipt is inside October's window and differs in amount.
+  - Moving p-1 moves neither window. October's still opens 09-16, and November's still opens 10-17 (the later of
+    09-30 and 10-17). No outcome in case A reads the mark's date.
+- **Why not the implementer's edit (due 10-10):** it also holds under this reading. But it renames all three
+  occurrences and moves every window off FIXTURES-A's standard ones. Moving the pair two days changes only dates the
+  scenario writer chose. S-23 (D+6, early) and S-31 B (D+4, receipt differs) now sit on either side of the bound.
+
+**Not decided here (gaps):**
+
+- Whether D+5 itself is inside the window. 03 says the window "closes at D+5", and neither scenario sits on that day.
+- Which cycle a receipt is about when a paid cycle's window overlaps a next window that a statement opened early.
+  S-23 and S-31 do not reach this.
+
+### D1.3 A13 (5): consistent in its bound, not as worded
+
+- **Consistent:** the bound. A receipt is about a cycle only while that cycle's window is open, through D+5. A
+  receipt dated after a paid cycle's D+5 and before the next window opens is placed by "Oldest open cycle first" as an
+  early payment. That is the reading in D1.2, and both scenarios hold under it as edited.
+- **Not consistent: "relates to no earlier entry".** A13 (5) sets the cycle for all of step 4, so it removes
+  `user_payment_same` as well as `user_payment_differs`.
+  - Example: the user marks October paid late, dated D+3 (10-10). A verified receipt for the same amount is dated
+    D+6 (10-13), three days later. Under A13 (5) that receipt is an early payment for November ("Record it for
+    November?"), and a Record there would count one transfer twice.
+  - The passages attach it, whatever the window: 03's third bullet (within 5 days of the mark it attaches "instead
+    of creating a second one"), its fifth bullet ("attaches to an earlier cycle's payment by the same-payment
+    test"), "Who owns a claim" ("before any new transfer is considered") and 05 SEQ-10.
+  - Step 2 already does this for email payments: "'Same cycle' is the matched attempt's cycle".
+  - To be consistent, A13 (5) must bound only the relations that need the receipt's own cycle: step 4's
+    `user_payment_differs` and step 5's `other_accepted`. Step 4's same-payment attach to a user's entry must run
+    first, like step 2, and without the window.
+  - Neither S-23 nor S-31 exercises this case. I did not open the other scenarios to see whether one does. The
+    amendment is the notes' to make. I did not edit the notes.
+
+### D1.4 Edits made
+
+- `S-31.inputs.md`:
+  - p-1's date: 2026-10-01 -> 2026-09-29 (both cases share it).
+  - Case B's receipt: 2026-10-13 -> 2026-10-11, in the case line and in `effectiveDate`, `sentAt` and `now`.
+  - The watch-read note now reads "today 10-11 through 10-11 + 30 = 11-10".
+  - November's window note now reads "the later of 09-30 and 11-07 - 21".
+  - Added a one-line Dispute 1 note.
+- `S-31.md`:
+  - The home-cycle line now states the window through D+5 (October, 09-16 to 10-12).
+  - B's line uses the new dates and the window test.
+  - B's expected `paidOn`: 2026-10-13 -> 2026-10-11. It follows the input, because the card's `paidOn` is the
+    claim's `effectiveDate`, as in case A.
+  - Unchanged: the outcome, rule, owner, changes, effects, card kind and actions.
+  - The review block's NS-22 sentences are updated, and a one-line Dispute 1 note was added.
+- `S-23.md`: one line of working added (the relation: the same-payment test fails at 8 days, and 10-06 is after
+  September's D+5). No input or expected outcome changed.
+- This section. Nothing else was edited.
+
+### D1.5 For the coordinator
+
+- A13 (5) needs the narrowing in D1.3 before the build relies on it. A group A scenario for the late-mark case (an
+  entry at D+3 and a matching receipt at D+6: attach, no second payment) would pin it.
+- I did not open `INDEX-A.md` or `INDEX.md`. They may restate S-31's old dates.
+- I did not open the other group A scenarios. Check against D1.2 any of them that has a receipt dated after a paid
+  cycle's D+5 which the settled working relates to an earlier entry or accepted payment.

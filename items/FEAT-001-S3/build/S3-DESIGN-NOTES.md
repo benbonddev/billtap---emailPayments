@@ -545,3 +545,8 @@ this version.
   date and whose window has not closed by it (D+5, 03 "Check windows"); a receipt dated after a paid cycle's D+5
   and before the next window opens relates to no earlier entry and is placed by "Oldest open cycle first" as an
   early payment (CYC-44).
+- **A14. Dispute 1 (S-23 against S-31; REVIEW-A).** The scenario reviewer found the two settled scenarios in conflict
+  and moved S-31's dates (every outcome stands), and found A13 (5) too broad: the window limit applies only to a
+  receipt that differs from the user's entry and to another accepted email payment. A receipt of equal amount
+  within 5 days of a user's entry attaches to it on whatever cycle and whatever the window (03 "How emails relate";
+  SEQ-10). Built so.
