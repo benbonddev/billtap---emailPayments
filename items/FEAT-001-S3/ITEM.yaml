@@ -13,9 +13,9 @@ groups: []
 found_by: owner
 gates:
   - gate: scenarios
-    result: pending
-    cleared_commit: null
-    record: null
+    result: passed
+    cleared_commit: 473bfc3
+    record: items/FEAT-001-S3/scenarios/REVIEW-A.md and REVIEW-B.md (blind working in REVIEW-BLIND-A.md and REVIEW-BLIND-B.md; written in two groups, S-01..S-39 and S-40..S-68)
   - gate: code-review-S3
     result: pending
     cleared_commit: null

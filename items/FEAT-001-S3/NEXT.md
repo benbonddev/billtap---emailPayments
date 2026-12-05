@@ -8,17 +8,14 @@ slice S3 (DESIGN.md revision 17), against `context/CONTRACTS.md`, under the stan
 
 ## Next action
 
-Scenarios drafted (`a84cd7b`: S-01..S-39 group A, S-40..S-68 group B). Engine I is built to its outcome table
-(`d5667a3`: the enumerator against an independent 03 oracle passes with recorded exceptions E1..E20 and overlaps
-O1..O6, design notes A8). Next: fold the blind reviews, then the comparing reviews; on the gate, a delegated worker
-writes the scenario tests from the settled figures; then the blind code review.
+Scenarios gate passed (`473bfc3`: 68 scenarios in two groups, each blind-reviewed and compared). Next: the scenario
+tests (group B's being written by a delegated worker from the settled figures; group A's next), then the blind code
+review (`code-review-S3`).
 
 ## In flight
 
-- Blind scenario review A (`scenario-reviewer`, opus, high; reads `d5667a3`, the group A `.inputs.md` only; output
-  `scenarios/REVIEW-BLIND-A.md`).
-- Blind scenario review B (`scenario-reviewer`, opus, high; reads `d5667a3`, the group B `.inputs.md` only; output
-  `scenarios/REVIEW-BLIND-B.md`).
+- Test writer, group B (delegated, opus, high; reads `bcf0982`; writes `src/engine/__tests__/` test files for
+  S-40..S-68 only; may not change implementation code).
 
 ## Decision cards
 
