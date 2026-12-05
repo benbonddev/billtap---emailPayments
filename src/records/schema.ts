@@ -78,7 +78,7 @@ export function lit<const L extends string | number | boolean>(...values: readon
 export const nul: Schema<null> = { check: (v, p) => (v === null ? null : fail('wrong_type', p)) };
 
 /** A field that may be absent (never `undefined` when present: JSON has no undefined). */
-export function opt<T>(s: Schema<T>): Schema<T> {
+export function opt<T>(s: Schema<T>): Schema<T> & { readonly optional: true } {
   return { check: s.check, optional: true };
 }
 

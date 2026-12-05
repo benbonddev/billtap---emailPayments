@@ -27,6 +27,12 @@ export function encodeMeta(meta: StoreMeta): string {
   return JSON.stringify(StoreMetaSchema.check(meta, '$'));
 }
 
+/** Decodes a StoreMeta value, returning a typed error as `decode` does for a record. */
+export function decodeMetaValue(value: unknown): Decoded<StoreMeta> {
+  return decodeWith(StoreMetaSchema, value) as Decoded<StoreMeta>;
+}
+
+/** Decodes stored StoreMeta text; stored text that no longer decodes is a broken store, so it throws. */
 export function decodeMeta(text: string): StoreMeta {
   return StoreMetaSchema.check(JSON.parse(text) as unknown, '$') as StoreMeta;
 }

@@ -1,0 +1,68 @@
+# S2 work report: records and the store contract, on the memory store
+
+Builds `items/FEAT-001/design/08_HANDOFF.md` slice S2 (DESIGN.md revision 17), authorized under the
+standing mandate (`authorized_by: AUTHORITY.md` on FEAT-001's design gate; not the owner's review of the
+design). Implementer: the build session (implement-slices-fable as the main agent, on Opus, the
+`developer` model; judge independence of its Opus reviewers: same-model).
+
+## Changed or created
+
+- `src/records/schema.ts` — a small schema language: strict objects (unknown fields refused at any depth), typed errors, copies on check.
+- `src/records/records.ts` — every C2 record's schema and inferred type, schema version 1, record keys, `StoreMeta`, and the 03/07 enumerations (outcomes, results, card kinds, card action kinds, monitoring kinds).
+- `src/records/codec.ts` — `decode` (typed result), `encode` (throws on a misfit record), stored-text decoding, and the `StoreMeta` codecs.
+- `src/records/index.ts` — the record component's exports.
+- `src/store/port.ts` — C3: `EmailStore`, `StoreReader`, `StoreWriter`, expectations, identities, results, `RaisedRevisions`, `Finalizer`, `SqlDriver`.
+- `src/store/effects.ts` — the C3a write-effect table as one function shared by every store.
+- `src/store/kernel.ts` — the C3 transaction rule over any storage backend: one queue, identity order, expectations, read-before-write, store-managed fields, identical-write drop, revision raises, finalizer, all-or-nothing commit.
+- `src/store/memory.ts` — `MemoryEmailStore`: the kernel over in-memory maps.
+- `src/ports/host.ts` — C5 host types (`HostBill`, `HostOccurrence`, `recordUserPayment`, `guardedCommit`).
+- `src/ports/feat002.ts` — C8 port types (`MailConnector`, `SignatureVerifier`, `SignatureCrypto`, `KeyResolver`, `DirectorySource`).
+- `src/ports/random.ts` — the `Random` port (DD-40).
+- `src/app/types.ts` — C7 public types (`CardAction`, `ActResult`, `Card`, `EmailCycleView`, `EmailBillStatus`, `ReminderPlan`, `AttentionItem`, `EmailMonitoringEvent`, `ReadLogPage`, `ResumeReport`, `Switches`, `EmailPaymentsDeps`, `EmailPaymentsCore`).
+- `src/testing/storeSuite.ts` — `describeEmailStore(name, open)` with one case per store scenario (S-03..S-29), `memoryStoreFactory`, a seeded `Random`, a no-op and a recording finalizer.
+- Tests: `src/store/__tests__/memory.test.ts` (the suite on the memory store), `src/records/__tests__/codec.test.ts` (S-01, S-02, and every record kind's round-trip and unknown-field refusal).
+
+## Ship criterion
+
+`npm test -- src/store src/records && npm run typecheck && npm run check` exits 0 with
+`describeEmailStore('memory')` passing every case: met (all 291 tests in the repository pass; the suite's 27
+cases and 71 codec cases among them).
+
+## Design choices
+
+Settled before the build in `build/S2-DESIGN-NOTES.md` (choices 1 to 16, two amended after the scenario
+review), and built as written. Among them, additions to C2's shapes: `Decision.billId` and
+`Decision.occurrence` (C3 "every bill-scoped record names its `billId`"); `offers.usualRange` takes the same
+three values as `offers.assumeAutopay`; `DecisionInputs` is stored as plain JSON until S3 gives its fields;
+`StoreWriter` gains `nextEventSeq()` and `raiseStoreEpoch()` (the only ways a writer changes `StoreMeta`
+besides `newId`). Also:
+
+1. **One kernel for every store.** The C3 transaction rule lives in `src/store/kernel.ts` over a small
+   `StoreBackend` (get, all, meta, commit); the memory store is a backend, and S7's SQLite store will be
+   another, so no store semantics are written twice.
+2. **Finalizer writes carry no write effects:** the finalizer alone writes plan fields and card stamps from
+   revisions already raised (C3 "Finalizer").
+3. **Every identity a commit carries must be written** in it as that `Decision` with that digest, or
+   `transact` throws (a programming error), so an identity can never be recorded without its decision.
+4. **A new store's `StoreMeta`** is persisted by its first commit, so a read of a fresh store writes nothing
+   (MN-39); its nonce is 16 bytes from `Random`.
+5. **C8 port shapes** beyond the handoff's method list (`MailResult`, `MessageMetadata`, `KeyResolution`,
+   `DirectoryFile`, `DirectoryStamp`) are declared from 06; FEAT-002 may extend them only by ruling.
+6. **`StoreMeta` decoding:** `decodeMetaValue` returns a typed result (S-02 U7); `decodeMeta` reads stored text
+   and throws on a broken store.
+
+## Deviations
+
+- **Test authoring was delegated.** The suite and codec tests were written by a fresh Opus worker from the
+  settled scenarios (figures from the scenarios only; it could not change implementation code), to keep the
+  build session's context for the later slices. implement-slices-fable says the main agent implements every
+  slice itself; the implementation is the main agent's, the tests were reviewed and corrected by it. Recorded
+  under "Not performed" below.
+- The worker found two defects in the implementation, both fixed by the main agent: `opt()`'s type made every
+  optional record field required (now `Schema<T> & { optional: true }`), and `StoreMeta` had no decoder that
+  returns a typed error (now `decodeMetaValue`).
+
+## Not performed
+
+- The implement skill's "main agent writes every test itself": the store suite and codec tests were written by
+  a delegated worker, as above.
