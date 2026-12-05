@@ -63,11 +63,18 @@ const byDateThenId = <T>(date: (t: T) => CivilDate, id: (t: T) => string) => (a:
 
 /** The combined arithmetic for one occurrence (07 steps 1 to 8 with DD-38 and DD-45). */
 export function combineFacts(host: HostOccurrence, f: EmailCycleFacts): CombinedCycle {
-  // Step 1. BillTap's payments, with overlays and flags.
+  // Step 1. BillTap's payments, with overlays and flags. A payment whose linked email pair failed or was
+  // cancelled fails with it (DD-30; C4 settle table: "an overlay, or its linked pair").
+  const pairEnded = new Map<PaymentId, CivilDate | null>();
+  for (const e of f.emailPayments) {
+    if (e.linkedTo !== undefined && e.status !== 'accepted') pairEnded.set(e.linkedTo, e.endedOn);
+  }
   const billtap: BilltapRow[] = host.payments.map((p) => {
     let overlay: EmailCycleFacts['overlays'][number] | undefined;
     for (const o of f.overlays) if (o.paymentId === p.paymentId) overlay = o;
     const amountCents = overlay?.amountCents ?? p.amountCents;
+    const overlayFailed = overlay?.status === 'failed';
+    const pairFailed = pairEnded.has(p.paymentId);
     return {
       paymentId: p.paymentId,
       originalCents: p.amountCents,
@@ -75,8 +82,8 @@ export function combineFacts(host: HostOccurrence, f: EmailCycleFacts): Combined
       amountCents,
       paidOn: overlay?.paidOn ?? p.paidOn,
       intent: p.intent,
-      failed: overlay?.status === 'failed',
-      failedOn: overlay?.status === 'failed' ? overlay.failedOn ?? null : null,
+      failed: overlayFailed || pairFailed,
+      failedOn: overlayFailed ? overlay?.failedOn ?? null : pairFailed ? pairEnded.get(p.paymentId) ?? null : null,
       flagged: f.toCheck.includes(p.paymentId),
       hasOverlay: overlay !== undefined,
       amountChanged: overlay?.amountCents !== undefined && overlay.amountCents !== p.amountCents,
@@ -151,7 +158,9 @@ export function emailHeldByBilltap(host: HostOccurrence, f: EmailCycleFacts): Ma
     for (const o of f.overlays) if (o.paymentId === p.paymentId) overlay = o;
     return {
       paymentId: p.paymentId, amountCents: overlay?.amountCents ?? p.amountCents, paidOn: overlay?.paidOn ?? p.paidOn,
-      hasOverlay: overlay !== undefined, counts: overlay?.status !== 'failed' && !f.toCheck.includes(p.paymentId),
+      hasOverlay: overlay !== undefined,
+      counts: overlay?.status !== 'failed' && !f.toCheck.includes(p.paymentId) &&
+        !f.emailPayments.some((e) => e.linkedTo === p.paymentId && e.status !== 'accepted'),
     };
   });
   return heldByBilltap(rows, f);

@@ -156,6 +156,8 @@ export type Change =
   | { readonly kind: 'set_hold'; readonly occurrence: OccurrenceKey; readonly attempt: RecordRef; readonly scheduledOn: CivilDate }
   | { readonly kind: 'end_hold'; readonly occurrence: OccurrenceKey }
   | { readonly kind: 'set_displaced'; readonly occurrence: OccurrenceKey; readonly at: Instant }
+  /** DD-09 lineage: the displaced cycle's email-side fields move to the occurrence that replaces it. */
+  | { readonly kind: 'move_cycle_state'; readonly from: OccurrenceKey; readonly to: OccurrenceKey; readonly at: Instant }
   | {
       readonly kind: 'put_overlay';
       readonly local: number;

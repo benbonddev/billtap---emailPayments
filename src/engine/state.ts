@@ -17,6 +17,12 @@ export function refId(ref: RecordRef, proposal: number): string {
 
 type Mutable<T> = { -readonly [K in keyof T]: T[K] };
 
+/** The email-side fields of a cycle that a lineage move carries to the replacing occurrence (DD-09). */
+const MOVED_FIELDS = [
+  'statementDate', 'expected', 'minimumDue', 'settledAmount', 'closedBy', 'balanceAssertion', 'closedRedacted',
+  'openRedacted', 'holdEndsAt', 'backupReminderAt',
+] as const satisfies readonly (keyof CycleState)[];
+
 /** The cycle's state, or a fresh one from the host read (the app writes it before anything that belongs to the cycle). */
 export function cycleStateOrNew(state: EngineState, key: OccurrenceKey): CycleState {
   const existing = state.cycles.find((c) => c.occurrence === key);
@@ -150,6 +156,22 @@ export function applyChanges(state: EngineState, changes: readonly Change[], pro
       case 'set_displaced':
         updateCycle(c.occurrence, (cs) => { cs.displacedAt = c.at; });
         break;
+      case 'move_cycle_state': {
+        const from = cycles.find((cs) => cs.occurrence === c.from);
+        if (from === undefined) break;
+        updateCycle(c.to, (cs) => {
+          for (const field of MOVED_FIELDS) {
+            const value = from[field];
+            if (value !== undefined) (cs as Record<string, unknown>)[field] = value;
+          }
+        });
+        updateCycle(c.from, (cs) => {
+          for (const field of MOVED_FIELDS) delete (cs as Record<string, unknown>)[field];
+          cs.closedRedacted = false;
+          cs.displacedAt = c.at;
+        });
+        break;
+      }
       case 'put_overlay': {
         const o: Mutable<Overlay> = {
           id: provisionalId(proposal, c.local), billId: c.billId, paymentId: c.paymentId, evidenceIds: c.evidenceIds.slice(),

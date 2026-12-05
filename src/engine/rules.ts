@@ -148,7 +148,8 @@ const RULES: readonly Draft[] = [
   {
     ruleId: 'R9.unverified_evidence', outcome: 'ignore', reason: 'unverified_evidence',
     when: received((f) =>
-      (f.relation === 'same_payment' || f.relation === 'user_payment_same' || f.relation === 'user_payment_differs') && !trusted(f)),
+      (f.relation === 'same_payment' || f.relation === 'user_payment_same' || f.relation === 'user_payment_differs') &&
+      !trusted(f) && f.trust !== 'mismatch'),
   },
   {
     ruleId: 'R9.auto', outcome: 'auto', reason: 'auto',

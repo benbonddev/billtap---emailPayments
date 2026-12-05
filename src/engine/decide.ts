@@ -70,10 +70,13 @@ function stateOf(input: DecideInput): EngineState {
 /** The units an event gives under an owner, in 03's order. */
 export function unitsOf(event: EngineEvent, owner: EventOwner): Unit[] {
   if (owner.kind === 'single') {
+    // Several open cycles of one bill are no single owner either (DD-47): the event is one `:owner` decision.
+    const severalCycles = owner.res.cycles !== undefined;
     return owner.res.cand.claims
       .slice()
       .sort((a, b) => KIND_RANK[a.kind] - KIND_RANK[b.kind])
-      .map((claim) => ({ event, eventKey: `${event.eventIndex}:${claim.kind}`, kind: claim.kind, claim, owner }));
+      .slice(0, severalCycles ? 1 : undefined)
+      .map((claim) => ({ event, eventKey: severalCycles ? `${event.eventIndex}:owner` : `${event.eventIndex}:${claim.kind}`, kind: claim.kind, claim, owner }));
   }
   const kinds = new Set(event.interpretations.flatMap((i) => i.claims.map((c) => c.kind)));
   const kind = SEVERAL_PRECEDENCE.find((k) => kinds.has(k));
@@ -133,6 +136,7 @@ function trustOf(verdict: Verdict, views: readonly { signingDomains: readonly st
   if (verdict.class === 'verified') {
     return views.length > 0 && views.every((v) => acceptSigner(verdict, v)) ? 'verified_accepted' : 'verified_unaccepted';
   }
+  if (verdict.class === 'failed') return 'mismatch';
   return verdict.class === 'key_unavailable' ? 'key_unavailable' : 'unverified';
 }
 
@@ -348,6 +352,12 @@ function pastDueFacts(common: CommonFacts, claim: ClaimView, res: CandidateResol
 
 const verifiedOf = (facts: ClaimFacts): boolean => facts.trust === 'verified_accepted';
 
+/** `end_hold` for a cycle that holds a hold (its stored instants): closing or reopening ends it (03). */
+function endHold(state: EngineState, key: OccurrenceKey): Change[] {
+  const cs = cycleOf(state, key);
+  return cs !== undefined && (cs.holdEndsAt !== undefined || cs.backupReminderAt !== undefined) ? [{ kind: 'end_hold', occurrence: key }] : [];
+}
+
 function monitoring(event: Effect['event'], priority: Effect['priority'], billId: string, occurrence: OccurrenceKey | null): Effect {
   return { kind: 'monitoring_event', event, priority, billId, occurrence };
 }
@@ -422,7 +432,7 @@ function buildProposal(unit: Unit, facts: ClaimFacts, rule: OutcomeRule, state: 
   const out: Built = { changes: [], effects: [], cards: [] };
   const owner = unit.owner;
   if (owner.kind !== 'single' || unit.claim === null) {
-    if (rule.outcome === 'ask' || rule.outcome === 'reconcile' || rule.outcome === 'review') several(unit, facts, rule, out);
+    if (['ask', 'reconcile', 'review', 'notice'].includes(rule.outcome)) several(unit, facts, rule, out);
     return out;
   }
   const res = owner.res;
@@ -449,14 +459,14 @@ function buildProposal(unit: Unit, facts: ClaimFacts, rule: OutcomeRule, state: 
       statementChanges(facts as StatementFacts, claim, res, state, env, out);
       return out;
     case 'reopen': case 'correct': case 'alert':
-      if (unit.kind === 'past_due') pastDueChanges(rule, claim, res, occ, out);
+      if (unit.kind === 'past_due') pastDueChanges(rule, claim, res, occ, state, out);
       else correctionOutcome(rule, claim, res, state, env, out);
       return out;
     case 'reconcile':
       out.cards.push({
         kind: 'which_payment_failed', billIds: [billId], occurrences: [res.occurrence], actions: ['didnt_go_through', 'reject'],
         ...amountFields(claim), verified, priority: 'medium', wording: { reasonCode: rule.reason, params: {} },
-        attempts: res.attemptIds.map((id) => ({ id })),
+        attempts: (res.attemptIds.length > 0 ? res.attemptIds : acceptedOn(state, res.occurrence)).map((id) => ({ id })),
       });
       out.effects.push(monitoring('payment_needs_review', 'medium', billId, occ));
       return out;
@@ -473,6 +483,11 @@ function buildProposal(unit: Unit, facts: ClaimFacts, rule: OutcomeRule, state: 
   }
 }
 
+/** The accepted email payments of a cycle: the candidates a "which payment failed" card offers when none is tied. */
+function acceptedOn(state: EngineState, key: OccurrenceKey): string[] {
+  return cycleFacts(key, state).emailPayments.filter((e) => e.status === 'accepted').map((e) => e.ref);
+}
+
 function amountFields(claim: ClaimView): { amountCents?: Cents; paidOn?: string } {
   const amount = anyAmount(claim)?.amountCents;
   return amount === undefined ? { paidOn: claim.effectiveDate } : { amountCents: amount, paidOn: claim.effectiveDate };
@@ -482,6 +497,11 @@ function amountFields(claim: ClaimView): { amountCents?: Cents; paidOn?: string 
 function several(unit: Unit, facts: ClaimFacts, rule: OutcomeRule, out: Built): void {
   if (unit.owner.kind !== 'several') return;
   const list = unit.owner.list;
+  if (rule.outcome === 'notice') {
+    // 03 "Monitoring events": a Notice raises `payment_scheduled`; with several candidates, one per candidate bill.
+    for (const r of list) out.effects.push(monitoring('payment_scheduled', 'silent', r.cand.view.billId, r.occurrence));
+    return;
+  }
   const options = list.flatMap((r) => (r.cycles ?? [r.occurrence]).map((occurrence) => ({ billId: r.cand.view.billId, occurrence })));
   const billIds = [...new Set(options.map((o) => o.billId))];
   const occurrences = options.map((o) => o.occurrence);
@@ -517,10 +537,9 @@ function autoChanges(rule: OutcomeRule, claim: ClaimView, res: CandidateResoluti
       ...(claim.confirmationNumber !== undefined && att?.confirmationNumber === undefined ? { confirmationNumber: claim.confirmationNumber } : {}),
     };
     out.changes.push(change);
-    if (upgrade) {
-      out.changes.push({ kind: 'end_hold', occurrence: res.occurrence });
-      out.effects.push(monitoring('payment_confirmed', 'silent', billId, res.occurrence));
-    }
+    if (upgrade) out.changes.push(...endHold(state, res.occurrence));
+    // 03 "Monitoring events": every Auto raises the silent `payment_confirmed` (A11).
+    out.effects.push(monitoring('payment_confirmed', 'silent', billId, res.occurrence));
     return;
   }
   if (rule.ruleId === 'R9.user_payment') {
@@ -528,6 +547,7 @@ function autoChanges(rule: OutcomeRule, claim: ClaimView, res: CandidateResoluti
     out.changes.push({
       kind: 'put_overlay', local: 0, billId, paymentId: res.paymentId, status: 'confirmed', evidenceIds: [env.observation.id],
     });
+    out.effects.push(monitoring('payment_confirmed', 'silent', billId, res.occurrence));
     return;
   }
   // R9.auto: a new payment, applied and allocated (03 Auto row).
@@ -547,7 +567,7 @@ function autoChanges(rule: OutcomeRule, claim: ClaimView, res: CandidateResoluti
       replacedCents: host?.owedCents ?? 0,
     });
   }
-  out.changes.push({ kind: 'end_hold', occurrence: res.occurrence });
+  out.changes.push(...endHold(state, res.occurrence));
   out.cards.push({
     kind: 'payment_row', billIds: [billId], occurrences: [res.occurrence], actions: ['undo', 'remove'], amountCents: amount,
     paidOn: claim.effectiveDate, verified: true, priority: 'low', wording: { reasonCode: 'auto', params: {} }, attempts: [{ local: 0 }],
@@ -650,7 +670,7 @@ function statementChanges(facts: StatementFacts, claim: ClaimView, res: Candidat
   if (!res.cand.view.statementSeen) out.changes.push({ kind: 'update_binding', bindingId: res.cand.view.bindingId, set: { statementSeen: true } });
   if (sets && facts.amount === 'qualifying_zero') {
     out.changes.push({ kind: 'set_closure', occurrence: res.occurrence, closedBy: 'nothing_due' });
-    out.changes.push({ kind: 'end_hold', occurrence: res.occurrence });
+    out.changes.push(...endHold(state, res.occurrence));
   }
   // 03 "Old open cycles": an explicit $0.00 past due from an Auto-eligible template's past-due locator.
   const zeroPastDue = claim.amounts.find((a) => a.meaning === 'past_due' && a.amountCents === 0 && a.currency === 'usd');
@@ -667,18 +687,18 @@ function statementChanges(facts: StatementFacts, claim: ClaimView, res: Candidat
         });
       } else {
         out.changes.push({ kind: 'set_closure', occurrence: o.key, closedBy: 'settled_per_statement' });
-        out.changes.push({ kind: 'end_hold', occurrence: o.key });
+        out.changes.push(...endHold(state, o.key));
       }
     }
   }
 }
 
-function pastDueChanges(rule: OutcomeRule, claim: ClaimView, res: CandidateResolution, occ: OccurrenceKey | null, out: Built): void {
+function pastDueChanges(rule: OutcomeRule, claim: ClaimView, res: CandidateResolution, occ: OccurrenceKey | null, state: EngineState, out: Built): void {
   if (occ === null) return;
   const billId = res.cand.view.billId;
   const amount = amountOf(claim, ['past_due'])?.amountCents ?? 0;
   out.changes.push({ kind: 'set_balance_assertion', occurrence: occ, amountCents: amount, statementDate: claim.effectiveDate });
-  out.changes.push({ kind: 'end_hold', occurrence: occ });
+  out.changes.push(...endHold(state, occ));
   if (rule.outcome === 'reopen') {
     out.cards.push({
       kind: 'past_due_after_payments', billIds: [billId], occurrences: [occ], actions: ['didnt_go_through', 'will_pay'],
@@ -694,7 +714,7 @@ function correctionOutcome(rule: OutcomeRule, claim: ClaimView, res: CandidateRe
   const billId = res.cand.view.billId;
   const linked = res.link === 'one' ? res.attemptIds[0] : undefined;
   if (linked !== undefined) out.changes.push(...correctionChanges(claim, res, state, env, linked, 0));
-  out.changes.push({ kind: 'end_hold', occurrence: res.occurrence });
+  out.changes.push(...endHold(state, res.occurrence));
   const event = rule.outcome === 'alert' ? 'payment_failed' : rule.outcome === 'reopen' ? 'payment_reopened' : 'payment_corrected';
   const priority = rule.outcome === 'correct' ? 'medium' : 'high';
   out.effects.push(monitoring(event, priority, billId, res.occurrence));

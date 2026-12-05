@@ -2,7 +2,8 @@
 // `OutcomeFacts` value; `OUTCOME_RULES` reads nothing else. Each role carries only the dimensions 03
 // gives it, and `FACT_DOMAINS` lists every value of every dimension, so the table can be enumerated.
 
-export type Trust = 'verified_accepted' | 'verified_unaccepted' | 'unverified' | 'key_unavailable' | 'dup_header';
+/** `mismatch` is 02's `failed` for a body-hash or signature mismatch: never verified, and never silent on a receipt (MN-45). */
+export type Trust = 'verified_accepted' | 'verified_unaccepted' | 'unverified' | 'mismatch' | 'key_unavailable' | 'dup_header';
 export type Mail = 'inbox' | 'spam' | 'trash' | 'set_aside' | 'copy';
 export type OwnerCount = 'one' | 'early' | 'several' | 'none';
 export type Source = 'label' | 'template_fresh' | 'template_stale' | 'other_template' | 'generic';
@@ -97,7 +98,7 @@ const B = [false, true] as const;
 
 /** Every value of every common dimension. */
 export const COMMON_DOMAINS = {
-  trust: ['verified_accepted', 'verified_unaccepted', 'unverified', 'key_unavailable', 'dup_header'],
+  trust: ['verified_accepted', 'verified_unaccepted', 'unverified', 'mismatch', 'key_unavailable', 'dup_header'],
   mail: ['inbox', 'spam', 'trash', 'set_aside', 'copy'],
   bound: B,
   revision: ['current', 'earlier'],

@@ -59,7 +59,10 @@ export function displace(input: DisplaceInput): DisplacementPlan {
     if (successor !== undefined) {
       moves.push({
         billId: cs.billId, from: cs.occurrence, to: successor.key,
-        changes: here.map((a) => ({ kind: 'reallocate' as const, allocationId: a.id, occurrence: successor.key })),
+        changes: [
+          ...here.map((a): Change => ({ kind: 'reallocate', allocationId: a.id, occurrence: successor.key })),
+          { kind: 'move_cycle_state', from: cs.occurrence, to: successor.key, at: input.now },
+        ],
       });
       continue;
     }

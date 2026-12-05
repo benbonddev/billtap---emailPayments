@@ -157,6 +157,18 @@ export function previousOccurrence(bill: HostBill, key: OccurrenceKey): Occurren
   return i > 0 ? ordered[i - 1]?.key ?? null : null;
 }
 
+/**
+ * The cycle a receipt is about for the user's entries and other accepted payments (S3 notes, section 4, step 4,
+ * with A13): the latest occurrence whose window opened by its date and whose window has not closed (D+5) by it.
+ */
+export function receiptCycle(state: EngineState, bill: HostBill, date: CivilDate): OccurrenceKey | null {
+  let home: OccurrenceKey | null = null;
+  for (const o of occurrencesInOrder(bill)) {
+    if (windowOpens(state, bill, o) <= date && date <= addDays(o.dueDate, 5)) home = o.key;
+  }
+  return home;
+}
+
 /** The latest occurrence whose window opened by a date, else the earliest one (S3 notes, section 4, step 4). */
 export function homeCycle(state: EngineState, bill: HostBill, date: CivilDate): OccurrenceKey | null {
   const ordered = occurrencesInOrder(bill);
@@ -214,24 +226,23 @@ function resolveReceived(cand: Candidate, claim: ClaimView, state: EngineState, 
       Math.abs(dayNumber(a.effectiveDate) - dayNumber(claim.effectiveDate)) <= 5);
     if (failed !== undefined) return at(failed, failedRelation(failed));
   }
-  // 4. The user's own entries on the home cycle.
-  const home = homeCycle(state, cand.bill, claim.effectiveDate);
-  if (home === null) return null;
-  const hostOcc = cand.bill.occurrences.find((o) => o.key === home);
+  // 4. The user's own entries on the cycle the receipt is about, while that cycle's window is open (A13).
+  const home = receiptCycle(state, cand.bill, claim.effectiveDate);
+  const hostOcc = home === null ? undefined : cand.bill.occurrences.find((o) => o.key === home);
   const confirmed = new Set(state.overlays.filter((o) => o.status === 'confirmed').map((o) => o.paymentId));
   const userPayments = (hostOcc?.payments ?? []).filter((p) => !confirmed.has(p.paymentId));
   const same = userPayments.find((p) =>
     amount !== undefined && p.amountCents === amount && Math.abs(dayNumber(p.paidOn) - dayNumber(claim.effectiveDate)) <= 5);
-  if (same !== undefined) {
+  if (same !== undefined && home !== null) {
     return { cand, owner: ownerOf(cand, home, false), occurrence: home, early: false, relation: 'user_payment_same', attemptIds: [], paymentId: same.paymentId };
   }
   const differs = userPayments[0];
-  if (differs !== undefined) {
+  if (differs !== undefined && home !== null) {
     return { cand, owner: ownerOf(cand, home, false), occurrence: home, early: false, relation: 'user_payment_differs', attemptIds: [], paymentId: differs.paymentId };
   }
-  // 5. Another accepted email payment on the home cycle.
-  const accepted = cycleFacts(home, state).emailPayments.filter((e) => e.status === 'accepted');
-  if (accepted.length > 0) {
+  // 5. Another accepted email payment on that cycle.
+  const accepted = home === null ? [] : cycleFacts(home, state).emailPayments.filter((e) => e.status === 'accepted');
+  if (accepted.length > 0 && home !== null) {
     return {
       cand, owner: ownerOf(cand, home, false), occurrence: home, early: false, relation: 'other_accepted',
       attemptIds: accepted.map((e) => e.ref),
