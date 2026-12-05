@@ -187,3 +187,12 @@ Assessment: cycles 11 and 12 recurred on one proposition (when BillTap's settle-
 | C7 departures table | Every addition to 07's types listed in one table in C7 | C13-1 |
 | S6 build split | S6.1 (exercises 20, 22) and S6.2 (manual payment path, exercise 21), each with its own ship criterion | C13 opportunity |
 | Test substrate labels | Every test's `describe` begins with `[logic]`, `[memory-store]`, `[sqlite]` or `[fake-host]`; stage claims carry them | SCOPE.md |
+
+## Cycle 14 amendments (revision 16)
+
+| ID | Ruling | Basis |
+| --- | --- | --- |
+| DD-42 (corrected) | An `uncertain` occurrence is decided under 03's own degraded-trust rule (the stale-stamp rule): Auto → Ask, Pending → Notice, Autopay assumed → the backup Ask, a statement only opens its window; Correct → Reopen; Alert, Reopen, Reconcile, Review, Ignore unchanged; user answers never changed | C14-1; 03 "Outcomes"; principles 4, 7 |
+| C3 composition root | `openEmailStore({ driver?, random, secrets })` is the only way to open a store outside the store suites and always installs the module's finalizer; the installation ID comes from `SecretStore` at creation and `StoreMeta` after | C14-2 |
+| DD-29 (narrowed) | Question cards are not plan-digest inputs | C14 residual; cycle 12 acceptance |
+| `i_paid` date | `paidOn` default and the request's `timeZone` are the home zone | C14 should |

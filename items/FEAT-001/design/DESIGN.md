@@ -1,5 +1,5 @@
 ---
-revision: 15
+revision: 16
 item: FEAT-001
 method: design-plan-next 0.3.2
 rung: heavy
@@ -78,16 +78,16 @@ the tests behind it; no test in this stage is labelled `[real-adapter]` or `[dev
   `exactOptionalPropertyTypes`, `noImplicitOverride`, `noFallthroughCasesInSwitch`, `noImplicitReturns`;
   Jest 29 with babel-jest, `@babel/preset-env` (Node target) and `@babel/preset-typescript`;
   `better-sqlite3` 11.10.0 as a dev dependency only; Node 22. No runtime dependency in `package.json`.
-- **`Random`** (`src/ports/random.ts`, DD-40): `{ bytes(n: number): Uint8Array }`, taken by the store
-  factories (`new MemoryEmailStore({ random })`, `new SqliteEmailStore(driver, { random })`) and used only
-  for `storeNonce`; BillTap supplies it (H-10), the test kit a seeded one.
+- **`Random`** (`src/ports/random.ts`, DD-40): `{ bytes(n: number): Uint8Array }`, taken by the store's
+  one composition root (`openEmailStore`, C3) and used only for `storeNonce`; BillTap supplies it (H-10), the test kit a seeded one.
 - **`npm run check`** (DD-03, DD-16, DD-19) fails on: a non-relative import in `src/` outside
   `src/testing/` (Node built-ins and dev dependencies are allowed in `src/testing/` only); any
   `dependencies` entry in `package.json` without a ruling; an ML or language-model package name
   anywhere (04 "The no-AI commitment"); `Date.now`, `new Date()` without an argument, `Math.random` or
   `crypto.getRandomValues` in `src/` outside the `Clock` implementation; an import of
   `src/testing/` from any **non-test** file outside it (test files are `**/__tests__/**` and `*.test.ts`);
-  and an export of `ingestEvidence` or any `src/testing/` symbol from `src/index.ts`.
+  an export of `ingestEvidence` or any `src/testing/` symbol from `src/index.ts`; and `new MemoryEmailStore`
+  or `new SqliteEmailStore` outside `src/app/openStore.ts` and the store suites (C14-2).
 - **Every slice's ship criterion** includes `npm run typecheck && npm run check` besides its tests, and the
   coordinator records the three validation commands in `WORKSPACE.yaml` when S1 lands, so every later
   slice is checked by them.
@@ -159,7 +159,7 @@ public face for a reader of this file.
 | DD-39 | The adapter records "Yes, I paid" as a `reconciliation`-source payment, begin and finalize in one transaction, rolled back unless applied; outcomes map by class, and an unknown error with nothing written is a refusal | M-17, C10-2 |
 | DD-40 | The identity salt carries a random per-store nonce, so a new store never repeats a lost store's IDs | C10 open item |
 | DD-41 | Monitoring reads events by store sequence, not by device time | C10-3, SYNC-29 |
-| DD-42 | A bill BillTap cannot read gets no money decision that run and a visible note; an occurrence BillTap has a question about is decided as Ask only | M-17 1.4, principles 5 and 7, C12-4 |
+| DD-42 | A bill BillTap cannot read gets no money decision that run and a visible note; an occurrence BillTap has a question about is decided under 03's degraded-trust rule (protection-removing outcomes downgraded, protective ones unchanged) | M-17 1.4, principles 4, 5 and 7, C12-4, C14-1 |
 | DD-43 | A refused "Yes, I paid" becomes a fresh "Couldn't save this payment" card, decided from a fresh read | 01, 07, C11-2 |
 | DD-44 | (folded into DD-45) | C11-3 |
 | DD-45 | A BillTap settle stands only while the payments it rested on, and its own amount, are unchanged: one exhaustive table | C11-3, C12-1, C12-2; 07 exercises 34, 37 |
@@ -353,11 +353,18 @@ transaction (C3 "Finalizer").
   ruleId, owner, changes}))` with every timestamp, the acting surface and run metadata removed from
   `changes`; two identical taps from two surfaces therefore produce the same ID and digest and the second
   answers `already_applied` (SEQ-29). An effect ID is `sha256Hex(decisionId + ':' + effectKind)`.
-- **Finalizer** (DD-23): `createStore({ driver?, installationId, finalize })` takes one
+- **One way to open the store** (C14-2): `openEmailStore({ driver?, random, secrets }): Promise<EmailStore>`
+  in `src/app/openStore.ts` is the only constructor outside the store suites: no driver gives a
+  `MemoryEmailStore`, a driver a `SqliteEmailStore`, and either is built with the module's own finalizer,
+  so no store can run without it. The installation ID comes from `SecretStore.installationId()` when the
+  store is created and from `StoreMeta` afterwards. `npm run check` fails on `new MemoryEmailStore` or
+  `new SqliteEmailStore` anywhere else; the testbed and `createEmailPayments`' callers use
+  `openEmailStore`.
+- **Finalizer** (DD-23): the raw store constructors take one
   `finalize(w: StoreWriter, raised: RaisedRevisions)` hook, run inside every transaction after the C3a
-  revisions are raised and before the commit; the app registers it. It recomputes the **email-side plan
-  digest** (DD-29: counted email payments and allocations, overlays, cycle state, holds, pending payments,
-  open question cards) of each occurrence whose `cycleRevision` rose or whose bill's binding settings
+  revisions are raised and before the commit; `openEmailStore` supplies the module's. It recomputes the **email-side plan
+  digest** (DD-29: counted email payments and allocations, overlays, cycle state, holds, pending payments;
+  question cards are not inputs, since they never change a reminder plan) of each occurrence whose `cycleRevision` rose or whose bill's binding settings
   changed, and raises `planRevision` when it differs; stamps every card written in the transaction with the post-commit
   revisions; and marks `stale` every open card whose stamps moved. It never creates or re-stamps a card
   on its own: a replacement card comes only from a new decision made with a fresh host read (`act` step 3,
@@ -615,8 +622,14 @@ pending payment `saving`, and the next `resume` or `reevaluate` retries it with 
 decisions, which are taken up again at the next run. A bill read with `captureComplete: false` (BillTap
 could not read its history) is treated the same way for that bill alone (DD-42): no money decision, no
 card minted from its stamps, reminders normal, and `billStatus` carries the note `billtap_unreadable`. An
-occurrence marked `uncertain` (an open BillTap question names it or its schedule) has its decisions
-capped at Ask: no Auto, no hold, and the card's reason is `billtap_question`.
+occurrence marked `uncertain` (an open BillTap question names it or its schedule) is decided under 03's
+own degraded-trust rule, the one a stale freshness stamp triggers (03 "Outcomes"): Auto becomes Ask,
+Pending becomes Notice, Autopay assumed falls back to the backup Ask, and a statement only opens its
+window; Correct becomes Reopen, because its "other payments still cover the cycle" test rests on
+BillTap's uncertain facts. Alert, Reopen, Reconcile, Review and Ignore are unchanged, so every outcome
+that adds protection still applies. The user's own answers (`act`) are never changed. The downgraded
+outcomes return at the next read where the occurrence is certain, without a tap, and the card's reason is
+`billtap_question`.
 
 **`recordUserPayment` adapter procedure** (H-05, DD-39; the BillTap adapter's contract, derived from
 every return kind and thrown code on BillTap's payment path at `e7a512b`, M-17 Parts 1.6, 2 and 3):
@@ -735,6 +748,9 @@ export interface ResumeReport { resumed: number; recorded: number; alreadyPaid: 
 - Every read that returns a value derived from email (`cycleViews`, `reminderPlans`, `attention`,
   `monitoringEvents`, `readLog`, `billStatus`'s cards, and `combineCycle`) returns it boxed as
   `EmailDerived<…>` (DD-20).
+- **The date of `i_paid`**: `paidOn` defaults to today in the account's home zone, and the request's
+  `timeZone` is that same zone, so BillTap's future-date check (`postedOn` after today in the request's
+  zone, `billPaymentLifecycle.ts:118-121`) never refuses a travelling user's answer.
 - **The amount of `i_paid`** (DD-25, DD-35): the card offers `HostOccurrence.remainingCents` from the
   decision's own watch read only when it is above zero and equals `combineCycle`'s remaining for the
   cycle; otherwise the user types it. Never an email-derived figure. Before anything is saved, `act`
@@ -822,7 +838,8 @@ Shapes are frozen now; FEAT-002 may extend them only by ruling.
   mapping table row by row (configurable per call to produce each BillTap outcome). It implements BillTap's settlement law (a
   payment's `intent`, `settled` by default; `editReconciliation` setting a governing remaining), `blockedBy`
   for Undo-window and stuck attempts, `captureComplete`, and the DD-39 procedure, so S5 and S6 run the
-  Phase 2 seams. Like BillTap, it keeps two fingerprints: the full one it reports (moved by bill edits, reconciliation edits, payments still
+  Phase 2 seams; a configurable finalize may return `needs_reconciliation`, as BillTap's does, which the
+  procedure rolls back and maps. Like BillTap, it keeps two fingerprints: the full one it reports (moved by bill edits, reconciliation edits, payments still
   in their Undo window and every completed payment, H-02) and a display one moved only by bill edits; `recordUserPayment` checks the
   full one, and refuses amounts above `userPaymentCeilingCents` and a missing intent below the remaining.
 - `describeBillTapEmailHost(name, makeHost)`: 07's list, plus one case per row of C5's mapping table (a
@@ -830,7 +847,9 @@ Shapes are frozen now; FEAT-002 may extend them only by ruling.
   DD-21 cases (a re-keying edit
   after an email close with and without `replaces`; a missing target answers `refused: target_changed`,
   never `already_paid`; a repeat after a bill edit; a partial amount; a debt-linked bill's refusal).
-- `describeEmailStore(name, makeStore)`: C3's rules, atomicity under an injected throw, reopen.
+- `describeEmailStore(name, makeStore)`: C3's rules, atomicity under an injected throw, reopen, and the
+  finalizer through `openEmailStore` (cards stamped with post-commit revisions, stale cards marked,
+  `planRevision` raised when the plan digest changes); S7 reruns it on SQLite.
 - `createFakeMailbox()` and `describeMailConnector(name, makeConnector)`: 05 "Fakes" behaviors
   (`from:` matching display names, spam and trash skipped unless asked, history cursor expiry, size
   estimates, folded headers, token revocation, rate limits, invalidated page tokens, a search index that
@@ -932,7 +951,7 @@ re-grounds against the code that exists by then (altitude contract).
 - **Contracts touched:** C4.
 - **Downstream consumers affected:** S4, S6; the host's future reader through `combineCycle` (H-11).
 - **Blast radius:** new files only.
-- **Tests:** the executable outcome table (05): enumerate role, verdict and reason, location, copy,
+- **Tests:** the executable outcome table (05): enumerate role, verdict and reason, location, copy, BillTap certainty (`uncertain`),
   owner count, identifier meaning, payment link, probation, stamp age, coverage gap, usual-range
   setting and cycle state; every combination gets exactly one outcome by first match over
   `OUTCOME_RULES`, and that outcome satisfies its row of 03's "All of these must hold" table, encoded as
@@ -1026,7 +1045,8 @@ re-grounds against the code that exists by then (altitude contract).
   paid in full reaches the host with intent `partial`, settles the cycle in the combined view, is never
   linked to the email payment, and a later return of the email payment reopens $50 while the user's
   entry stays accepted (DD-34, DD-35); a bill read with `captureComplete: false` gets no money decision,
-  keeps its reminders and shows the note, and an `uncertain` occurrence's Auto-eligible receipt asks
+  keeps its reminders and shows the note, and on an `uncertain` occurrence an Auto-eligible receipt asks,
+  a verified return reopens the cycle with its reminder on, and a user's "Yes, I paid" applies as usual
   (DD-42); exercise 37's $10 cleared by `i_paid` as a `manual` payment with no host call (DD-46); a
   statement with past-due and statement claims commits two decisions with distinct IDs (DD-47); the D+5 re-ask after `t.completeCheck` (app layer); an unanchored close (`payByHand` then `reevaluate`) and an unanchored
   `act(record)` on the autopay Ask end the hold and clear the backup at once (MN-25); a BillTap payment
@@ -1170,5 +1190,6 @@ Host obligations for the owner's Phase 2 (BillTap is not changed in this work). 
 | P-7: the specs are consistent where relied on | a recorded decision per inconsistency | during S3 and S4 (Risk Checkpoints) |
 | P-8: npm installs work here | none (environment) | S1 |
 | Displacement asks the user to place a suspended payment; until answered the payment shows as "needs placing" and counts for nothing, so the new occurrence reads due and its reminder fires | one tap per re-keying edit after an email close, and possibly one reminder | accepted under principle 7 until H-03 lineage lands |
-| How many real bills BillTap marks unreadable or with open schedule questions (DD-42), and so how often an occurrence is capped at Ask | none in the module: the cap is safe; a high rate costs taps, not money | Phase 2: measure on real data when the adapter classifies question codes (H-01) |
+| How many real bills BillTap marks unreadable or with open questions (DD-42), and so how often Auto, Pending and Autopay assumed are downgraded | protective outcomes are never downgraded, so a high rate costs taps and held reminders, not late fees | Phase 2: measure on real data when the adapter classifies question codes (H-01) |
 | DD-45 ends a settle when a payment dated before it had already stopped counting when it was entered | the cycle reopens and asks; one tap (principle 7) | accepted by design |
+| FEAT-002's signature verifier takes a streamed body while the core SHA-256 here is one-shot | FEAT-002 adds an incremental hash or buffers within 02's size limit | FEAT-002's verifier slice |

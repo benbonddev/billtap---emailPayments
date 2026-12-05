@@ -94,3 +94,15 @@ Verdict: clean. Cycle 13 may be dispatched.
 Accretion: 1,174 lines (+38): contract text and one table (`length earned`).
 
 Verdict: clean. Cycle 14 may be dispatched.
+
+## Focused preflight before cycle 15 (revision 16, sha256 `1bdcc2c0…`)
+
+| Check | Result |
+| --- | --- |
+| DD-42 never downgrades an outcome that adds protection | yes: the downgrade set is 03's stale-stamp set plus Correct → Reopen (which adds protection); Alert, Reopen, Reconcile, Review, Ignore pass through |
+| `uncertain` is an enumerated input of the outcome table | yes: S3 enumerator |
+| Every store is opened with the finalizer | yes: one composition root, and `npm run check` bans the raw constructors elsewhere |
+| One installation-ID source per store lifetime | yes: `SecretStore` at creation, `StoreMeta` after |
+| Plan digest inputs all raise a cycle revision when they change | yes: question cards removed from the inputs |
+
+Verdict: clean. Cycle 15 may be dispatched.
