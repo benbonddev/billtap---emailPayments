@@ -1,13 +1,3 @@
----
-id: FEAT-001-S1
-type: slice
-title: "FEAT-001 slice S1: Package, toolchain and core"
-state: queued
-groups: []
-found_by: owner
-parent: FEAT-001
----
-
 ## Request
 
 Build slice **S1** of the FEAT-001 stage design: the repository builds, type-checks, tests and guards itself; the core values, digests, banking calendar and zone calendar exist.
