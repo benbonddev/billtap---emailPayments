@@ -573,3 +573,92 @@ What is **built** here is the memory store and the contract. Nothing is **availa
 | P3 `find` matching undefined and unpinned for S7 | confirmed | Fixed: the matching rule (strict JSON equality; an absent field never matches `null`) is stated on `IndexValue` and `StoreBackend.find`; `describeEmailStore` gains a backend-contract block that every store reruns: index matching on `null`, absent, boolean and nested paths; the working set overlaid on index lookups (moves, removals, creations); and the event sequence, epoch and cycle floors persisting through storage. |
 | P3 moving a binding to another bill | confirmed | Fixed: `billId` joins the binding's guarding fields, so both bills' open cycles are raised. Test added. |
 | Test gap: C9's "reopen" case | accepted for S7 | Reopening needs a persistent backend; S7's SQLite store adds the reopen cases to the suite. |
+
+## Cycle 5: candidate `6a526bc`
+
+Verdict: P0 0, P1 0, P2 2, P3 3. Overall residual risk LOW for what S2 ships. Returned verbatim below;
+dispositions after it.
+
+````text
+# Risk Review: FEAT-001-S2, records, store contract, kernel and memory store (cycle 5, branch tip 6a526bc)
+
+**Change Intent**: Adds the 04 record model with strict codecs, the C3 `EmailStore` port, a shared transaction kernel (queue, identities, expectations, read-before-write, identical-write drop, C3a raises, finalizer, atomic commit) over a memory backend, the contract type declarations (C5/C7/C8), and the executable `describeEmailStore` suite. The R7 guard now also treats `StoreKernel` as a store class.
+
+**Files Reviewed**: everything in the dispatch: `src/records/{schema,records,codec,index}.ts`, `src/store/{port,effects,kernel,memory}.ts`, `src/ports/{host,feat002,random}.ts`, `src/app/types.ts`, `src/testing/storeSuite.ts`, `scripts/check.mjs` (and its test hunk). For context I also read `src/store/__tests__/kernel.test.ts`, the S2 design notes, and DESIGN.md C2/C3/C3a/S2. I did not open `build/S2-REVIEW.md` or earlier review records, so this cycle stays blind.
+
+**Baseline**: `npm run typecheck`, `npm run check` (ok, 33 files) and `jest` (324/324) all pass at the tip.
+
+**Findings**: P0 0, P1 0, P2 2, P3 3
+
+---
+
+### [P2] The finalizer can re-stamp any existing card, not only cards written in this commit
+
+**Impact**: C3 says the finalizer "stamps every card written in the transaction ... It never creates or re-stamps a card on its own." The kernel's comment at `kernel.ts:311-312` says it enforces this, but it does not. Suppose S6's finalizer has a bug that refreshes an open card's `cycleRevisions` to the new values when it should mark the card `stale`. The kernel accepts that write. The card then passes `act` step 3 against state that moved underneath it, which is the false-"paid" path that stamps exist to prevent. The guard that should catch this bug lets it through.
+**Evidence**: `src/store/kernel.ts:310-321`. In finalize mode, a Card put is checked only for: the card exists, the changed fields are a subset of the stamp fields plus `state`, and `state` is unchanged or goes from `open` to `stale`. Nothing checks that the card is among the commit's `changes` (`kernel.ts:428-440`). A probe confirms it: an open card `c1` is written in commit 1. Commit 2 changes only `CycleState o1`, and its finalizer puts `c1` with `cycleRevisions {o1: 2}`. The result is `committed` and the card is still `open` with the new stamps. The existing test `kernel.test.ts:405-424` defines an `'stamp'` case but leaves it out of the asserted loop (`:417`), so this path is never pinned.
+**Fix direction**: Allow stamp-field changes only on Cards in this commit's `changes`. Any other card may only go from `open` to `stale` with its stamps unchanged. Add the `'stamp'` case to the test as a rejection.
+**Confidence**: high
+
+---
+
+### [P2] The contract suite's "persists through storage" test cannot detect a backend that never persists StoreMeta
+
+**Impact**: The suite says it holds S7's SQLite store to meta round-tripping (`storeSuite.ts:1499-1503`, test at `:1568-1586`). However, the kernel caches meta once it is loaded (`kernel.ts:117-118`) and replaces the cache after each commit (`:518`). Every `r.meta()` and every floor lookup in that test is therefore served from memory and never re-read from the backend. An S7 backend that drops or corrupts the meta write would pass S7's ship criterion. The failure would only appear after an app restart: `idCounters` reset, so `newId` hands out IDs that are already stored and `put` throws "not read first", wedging writes; `eventSeq` repeats, which breaks DD-48 "never reused"; `identitySalt` and the cycle floors are lost.
+**Evidence**: A probe confirms it. A `StoreKernel` subclass over a backend whose `meta()` always returns `undefined` and whose `commit` ignores the meta argument passes every assertion of that test, including `eventSeq 1`, `storeEpoch 1`, the floors, and a re-created cycle at `cycleRevision 2`. `StoreFactory` (`storeSuite.ts:22-26`) cannot reopen the same storage, so no test in the suite can close the store and read the meta back.
+**Fix direction**: Give the suite a way to reopen the same storage, for example a factory that returns `{ store, reopen() }`, and assert meta, counters, floors and a subsequent `newId` after reopening.
+**Confidence**: high
+
+---
+
+### [P3] The finalizer can lower or reset `planRevision`
+
+**Impact**: The cycle floors were added so that `planRevision` never goes back to a value a stamp has already seen ("no ABA on ... plan revisions", `kernel.ts:442-443`). The finalizer, however, can write any `planRevision`, including a lower one, and the kernel stores it. This matters only if S6's finalizer is buggy, the same trust model as above.
+**Evidence**: `kernel.ts:322-327` copies `r.planRevision` with no monotonic check. In a probe, the finalizer took `planRevision` from 4 down to 0 and the commit was accepted.
+**Fix direction**: Refuse a finalizer `planRevision` lower than the working value, or one that skips by more than 1.
+**Confidence**: high
+
+### [P3] `meta()` copies leave `cycleFloors` entries shared with the cache
+
+**Impact**: The test `kernel.test.ts:380-394` shows the intent that a caller cannot mutate the cached meta. That protection covers `idCounters` but not the inner floor objects. A caller that casts away `readonly` and edits `m.cycleFloors[o].cycleRevision` lowers the cached floor, and the next commit persists the lowered value. This reopens the ABA problem the floors exist to prevent.
+**Evidence**: `kernel.ts:155` and `:276` spread `cycleFloors` one level deep only. `kernel.ts:237` shares the same object with the transaction's meta.
+**Fix direction**: Deep-copy each floor entry in both `meta()` copies.
+**Confidence**: high (reachable only by casting away `readonly`)
+
+### [P3] Any change to `PaymentAttempt.evidenceIds` counts as bookkeeping, not only stripping
+
+**Impact**: C3a lists only "evidence-link stripping" (along with `firstShownAt`) as raising nothing. The code treats any change to `evidenceIds` as bookkeeping, including adding evidence. A commit that only attaches a receipt to an existing attempt therefore moves neither the attempt `revision` nor the cycle or bill. A view keyed on those revisions (`EmailCycleView.revision`, the `link`) can stay stale. In practice the impact is probably small, because the decision that attaches the evidence raises the bill anyway.
+**Evidence**: `src/store/effects.ts:42` and `:103`. Scenario S-23 step 5 (`storeSuite.ts:1230`) pins only the stripping case.
+**Fix direction**: Treat an `evidenceIds` change as bookkeeping only when it removes IDs, or record the broader reading as a ruled S2 choice.
+**Confidence**: medium that this departs from C3a; low on impact
+
+---
+
+## Test Gaps
+
+- `kernel.test.ts:405-424`: the finalizer `'stamp'` case for a card not written in the commit is set up but never asserted (P2 above).
+- `storeSuite.ts:1568-1586`: no reopen-and-read-back of StoreMeta, so the persistence claim is unverified for any backend (P2 above).
+- No test for finalizer monotonicity of `planRevision` (P3 above).
+
+## Residual Risk
+
+**Overall**: LOW for what S2 ships: the memory store meets every scenario, and the codecs, identity order, guards, queue and C3a raises held up under tracing. The two P2s are not user-facing today. They move risk downstream: S6's finalizer bugs around card stamps would not be caught by the kernel, and S7's SQLite store could pass its contract suite with broken meta persistence. Under the NEXT.md rule ("nothing above P3" before passing `code-review-S2`), this cycle does not clear the gate.
+
+## Dismissed
+
+- **PaymentAttempt `revision` ABA on remove and re-create**: Refuted in practice. Attempt IDs come from a monotonic `newId` or from `${decisionId}:${index}` with salted, position-unique decision IDs, so an ID is never reused.
+- **BillEmailState removal resets the bill guard**: Refuted. `raisesOf` throws on any BillEmailState change (`effects.ts:145-146`), so the transaction rejects.
+- **In-flight writer calls after `fn` throws**: Harmless. They write only to the discarded working map, and the `mode` capture at `kernel.ts:279/335` refuses late writes.
+- **`Claim.amounts.meaning` lacks `failed`**: Refuted. The list matches 04's `amountMeaning` exactly.
+- **A bill or occurrence key `__proto__`**: Refuted. `put` refuses it (`kernel.ts:284`) and `dict` refuses it.
+- **R7 change in `check.mjs`**: Correct. Subclasses are caught by the base-type walk, `super(...)` is not a `new`, and the new test covers direct construction.
+````
+
+### Dispositions (implementer)
+
+| Finding | Verdict | Action |
+| --- | --- | --- |
+| P2 the finalizer can re-stamp any existing card | confirmed | Fixed, the reviewer's direction: stamp fields may change only on a card this commit changed; any other card may only go from `open` to `stale`, its stamps untouched. The `'stamp'` case is now asserted as a refusal. |
+| P2 the suite cannot detect a backend that never persists `StoreMeta` | confirmed | Fixed: `StoreFactory` takes an optional `storage` name, so a store opened again over the same storage (after closing) sees what was committed; the memory store keeps `MemoryStorage` objects by name. A new backend-contract case closes a store, reopens the same storage under another installation ID and seed, and checks that the meta (counters, sequence, epoch, floors, nonce) equals what was stored, that `newId` and `nextEventSeq` continue, and that a re-created cycle starts above its floor. S7 reruns it on SQLite. |
+| P3 the finalizer can lower `planRevision` | confirmed | Fixed: a finalizer write that lowers a plan revision is refused. Test added. |
+| P3 floor entries shared with the meta cache | confirmed | Fixed: every `meta()` copy, and the transaction's working meta, deep-copies the floor entries. |
+| P3 adding evidence counted as bookkeeping | confirmed | Fixed: an `evidenceIds` change is bookkeeping only when it adds no ID (stripping, C3a); adding evidence raises the attempt, its cycles and its bill. Test added. |

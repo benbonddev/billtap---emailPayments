@@ -59,6 +59,12 @@ export function changedFields(kind: RecordKind, before: object | undefined, afte
   return out;
 }
 
+/** Evidence links count as bookkeeping only when they are stripped (C3a), not when evidence is added. */
+const addsEvidence = (before: object | undefined, after: object | undefined): boolean => {
+  const was = new Set(((before ?? {}) as { evidenceIds?: string[] }).evidenceIds ?? []);
+  return (((after ?? {}) as { evidenceIds?: string[] }).evidenceIds ?? []).some((id) => !was.has(id));
+};
+
 const onlyBookkeeping = (kind: RecordKind, fields: Set<string>): boolean => {
   const bookkeeping = new Set(BOOKKEEPING[kind] ?? []);
   return [...fields].every((f) => bookkeeping.has(f));
@@ -100,7 +106,7 @@ export async function raisesOf(changes: readonly RecordChange[], view: EffectVie
         break;
       }
       case 'PaymentAttempt': {
-        if (!created && !removed && onlyBookkeeping('PaymentAttempt', fields)) break;
+        if (!created && !removed && onlyBookkeeping('PaymentAttempt', fields) && !addsEvidence(change.before, change.after)) break;
         each('billId', (b) => r.bills.add(b));
         if (!removed) r.attempts.add(change.key);
         for (const allocation of await view.list('Allocation', 'attemptId', change.key)) occurrences.add(allocation.occurrence);

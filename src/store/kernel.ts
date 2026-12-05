@@ -87,6 +87,9 @@ function withManaged<K extends RecordKind>(kind: K, record: RecordOf<K>, source:
   return out as RecordOf<K>;
 }
 
+const copyFloors = (floors: NonNullable<StoreMeta['cycleFloors']>): NonNullable<StoreMeta['cycleFloors']> =>
+  Object.fromEntries(Object.entries(floors).map(([k, v]) => [k, { ...v }]));
+
 class Closed extends Error {
   constructor() {
     super('the email store is closed');
@@ -152,7 +155,7 @@ export abstract class StoreKernel implements EmailStore {
       meta: async () => {
         check();
         const m = await this.loadMeta();
-        return { ...m, idCounters: { ...m.idCounters }, ...(m.cycleFloors === undefined ? {} : { cycleFloors: { ...m.cycleFloors } }) };
+        return { ...m, idCounters: { ...m.idCounters }, ...(m.cycleFloors === undefined ? {} : { cycleFloors: copyFloors(m.cycleFloors) }) };
       },
     };
   }
@@ -234,7 +237,11 @@ export abstract class StoreKernel implements EmailStore {
     // Then fn, against a working copy.
     const working = new Map<string, { kind: RecordKind; key: string; text: string | null }>();
     const seen = new Set<string>();
-    let meta: StoreMeta = { ...committedMeta, idCounters: { ...committedMeta.idCounters } };
+    let meta: StoreMeta = {
+      ...committedMeta, idCounters: { ...committedMeta.idCounters },
+      ...(committedMeta.cycleFloors === undefined ? {} : { cycleFloors: copyFloors(committedMeta.cycleFloors) }),
+    };
+    const changedCards = new Set<string>();
     // Who is writing: the caller's `fn`, the kernel raising revisions, or the finalizer.
     let mode: 'user' | 'kernel' | 'finalize' | 'closed' = 'user';
 
@@ -273,7 +280,7 @@ export abstract class StoreKernel implements EmailStore {
         return out;
       },
       meta: async () => ({
-        ...meta, idCounters: { ...meta.idCounters }, ...(meta.cycleFloors === undefined ? {} : { cycleFloors: { ...meta.cycleFloors } }),
+        ...meta, idCounters: { ...meta.idCounters }, ...(meta.cycleFloors === undefined ? {} : { cycleFloors: copyFloors(meta.cycleFloors) }),
       }),
       put: async (kind, record) => {
         const callMode = mode;
@@ -312,11 +319,14 @@ export abstract class StoreKernel implements EmailStore {
             // what it says (C3 "Finalizer": it never creates or re-stamps a card on its own).
             if (current === undefined) throw new Error('the finalizer may not create a card');
             const fields = changedFields(kind, current, record);
-            const stamps = new Set(['cycleRevisions', 'hostFingerprints', 'attemptRevision', 'bindingRevision', 'decisionRevision', 'state']);
+            // Stamps only on a card this commit wrote; any other card may only go from open to stale.
+            const stamps = changedCards.has(key)
+              ? new Set(['cycleRevisions', 'hostFingerprints', 'attemptRevision', 'bindingRevision', 'decisionRevision', 'state'])
+              : new Set(['state']);
             const was = (current as RecordOf<'Card'>).state;
             const now = (record as RecordOf<'Card'>).state;
             if ([...fields].some((f) => !stamps.has(f)) || (was !== now && !(was === 'open' && now === 'stale'))) {
-              throw new Error('the finalizer may only stamp a card or mark an open card stale');
+              throw new Error('the finalizer may only stamp a card written in this commit, or mark an open card stale');
             }
             value = record;
           } else if (kind === 'CycleState' && current !== undefined) {
@@ -324,6 +334,9 @@ export abstract class StoreKernel implements EmailStore {
               throw new Error('the finalizer may change only a cycle\'s plan fields');
             }
             const r = record as RecordOf<'CycleState'>;
+            if (r.planRevision < (current as RecordOf<'CycleState'>).planRevision) {
+              throw new Error('the finalizer may not lower a plan revision');
+            }
             value = { ...(current as RecordOf<'CycleState'>), planRevision: r.planRevision, planDigest: r.planDigest } as typeof value;
           } else {
             throw new Error(`the finalizer may write cards and plan fields only, not ${kind}`);
@@ -438,6 +451,8 @@ export abstract class StoreKernel implements EmailStore {
         after: w.text === null ? undefined : decodeStored(w.kind, w.text),
       });
     }
+
+    for (const change of changes) if (change.kind === 'Card') changedCards.add(change.key);
 
     // A removed cycle leaves its last revisions as a floor, so a cycle created again under its key
     // starts above them (no ABA on card stamps or plan revisions).

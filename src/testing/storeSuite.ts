@@ -10,7 +10,7 @@ import type {
   StoreMeta,
 } from '../records/records';
 import type { Random } from '../ports/random';
-import { MemoryEmailStore } from '../store/memory';
+import { MemoryEmailStore, MemoryStorage } from '../store/memory';
 import type {
   CommitIdentity, EmailStore, Finalizer, RaisedRevisions, StoreExpectation, StoreReader, StoreWriter, TransactResult,
 } from '../store/port';
@@ -23,9 +23,21 @@ export type StoreFactory = (opts: {
   installationId: string;
   random: { bytes(n: number): Uint8Array };
   finalize: Finalizer;
+  /** Names persistent storage: a store opened later with the same name (after closing) sees what was committed. */
+  storage?: string;
 }) => Promise<EmailStore>;
 
-export const memoryStoreFactory: StoreFactory = async (opts) => new MemoryEmailStore(opts);
+const memoryStorages = new Map<string, MemoryStorage>();
+
+export const memoryStoreFactory: StoreFactory = async (opts) => {
+  if (opts.storage === undefined) return new MemoryEmailStore(opts);
+  let storage = memoryStorages.get(opts.storage);
+  if (storage === undefined) {
+    storage = new MemoryStorage();
+    memoryStorages.set(opts.storage, storage);
+  }
+  return new MemoryEmailStore(opts, storage);
+};
 
 /** A deterministic `Random` (xorshift32) for tests; never a secure source. */
 export function seededRandom(seed: number): Random {
@@ -1563,6 +1575,38 @@ function describeBackendContract(name: string, open: StoreFactory): void {
         expect((await r.list('Allocation', 'occurrence', 'o1')).map((a) => a.id)).toEqual(['a3']);
       });
       await store.close();
+    });
+
+    it('[contract] store meta and records survive closing and reopening the same storage', async () => {
+      const storage = `reopen-${name}`;
+      const first = await open({ installationId: 'inst-r', random: seededRandom(5), finalize: noopFinalizer, storage });
+      let firstId = '';
+      await ok(first, async (w) => {
+        await w.put('CycleState', cyc('o1'));
+        firstId = await w.newId('Card');
+        await w.nextEventSeq();
+        await w.raiseStoreEpoch();
+      });
+      await ok(first, async (w) => {
+        await w.get('CycleState', 'o1');
+        await w.remove('CycleState', 'o1');
+      });
+      const before = await first.read(async (r) => r.meta());
+      await first.close();
+      // A different installation ID and seed: what was stored must win over a fresh start.
+      const second = await open({ installationId: 'inst-other', random: seededRandom(99), finalize: noopFinalizer, storage });
+      const after = await second.read(async (r) => r.meta());
+      expect(after).toEqual(before);
+      let nextId = '';
+      await ok(second, async (w) => {
+        nextId = await w.newId('Card');
+        expect(await w.nextEventSeq()).toBe(2);
+        await w.put('CycleState', cyc('o1'));
+      });
+      expect(firstId).toBe('inst-r:Card:1');
+      expect(nextId).toBe('inst-r:Card:2');
+      expect((await second.read(async (r) => r.get('CycleState', 'o1')))?.cycleRevision).toBe(2);
+      await second.close();
     });
 
     it('[contract] the event sequence, store epoch and cycle floors persist through storage', async () => {

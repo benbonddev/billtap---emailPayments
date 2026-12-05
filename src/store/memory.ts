@@ -6,7 +6,8 @@ import type { IndexValue } from './port';
 import { readPath, StoreKernel } from './kernel';
 import type { BackendWrite, KernelOptions, StoreBackend } from './kernel';
 
-class MemoryBackend implements StoreBackend {
+/** In-memory storage. A test may keep one and open a new store over it to check what persists. */
+export class MemoryStorage implements StoreBackend {
   private readonly tables = new Map<RecordKind, Map<string, string>>();
   private metaText: string | undefined;
 
@@ -52,7 +53,7 @@ class MemoryBackend implements StoreBackend {
 }
 
 export class MemoryEmailStore extends StoreKernel {
-  constructor(options: KernelOptions) {
-    super(new MemoryBackend(), options);
+  constructor(options: KernelOptions, storage: MemoryStorage = new MemoryStorage()) {
+    super(storage, options);
   }
 }

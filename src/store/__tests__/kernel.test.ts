@@ -410,11 +410,11 @@ describe('[memory-store] store kernel: review cycle 4', () => {
       if (c === undefined) return;
       if (attemptKind === 'wording') await w.put('Card', { ...c, wording: { reasonCode: 'other', params: {} } });
       if (attemptKind === 'reopen') await w.put('Card', { ...c, state: 'open' });
-      if (attemptKind === 'stamp') await w.put('Card', { ...c, cycleRevisions: { 'occ-1': 9 } });
+      if (attemptKind === 'stamp') await w.put('Card', { ...c, cycleRevisions: { 'occ-1': (c.cycleRevisions['occ-1'] ?? 0) + 1 } });
     });
     await seed(store);
     await commit(store, async (w) => w.put('Card', { ...card('card-f', { 'occ-1': 1 }), state: 'answered' }));
-    for (const kind of ['create', 'wording', 'reopen'] as const) {
+    for (const kind of ['create', 'wording', 'reopen', 'stamp'] as const) {
       attemptKind = kind;
       await expect(store.transact({ bills: [] }, [], async (w) => {
         const c = (await w.get('CycleState', 'occ-1')) as CycleState;
@@ -457,5 +457,38 @@ describe('[memory-store] store kernel: review cycle 4', () => {
     });
     const [c1, c2] = await read(store, async (r) => [await r.get('CycleState', 'o-b1'), await r.get('CycleState', 'o-b2')]);
     expect([c1?.cycleRevision, c2?.cycleRevision]).toEqual([2, 2]);
+  });
+});
+
+describe('[memory-store] store kernel: review cycle 5', () => {
+  it('[logic] adding evidence to an attempt raises it; stripping evidence does not', async () => {
+    const store = await open();
+    await seed(store);
+    await commit(store, async (w) => {
+      const a = (await w.get('PaymentAttempt', 'pa-1')) as PaymentAttempt;
+      await w.put('PaymentAttempt', { ...a, evidenceIds: ['ev-1'] });
+    });
+    expect((await read(store, async (r) => r.get('PaymentAttempt', 'pa-1')))?.revision).toBe(5);
+    await commit(store, async (w) => {
+      const a = (await w.get('PaymentAttempt', 'pa-1')) as PaymentAttempt;
+      await w.put('PaymentAttempt', { ...a, evidenceIds: [] });
+    });
+    expect((await read(store, async (r) => r.get('PaymentAttempt', 'pa-1')))?.revision).toBe(5);
+  });
+
+  it('[logic] the finalizer may not lower a plan revision', async () => {
+    let lower = false;
+    const store = await open(async (w, raised) => {
+      for (const occurrence of Object.keys(raised.occurrences)) {
+        const c = (await w.get('CycleState', occurrence)) as CycleState;
+        await w.put('CycleState', { ...c, planRevision: lower ? 0 : c.planRevision + 1 });
+      }
+    });
+    await seed(store);
+    lower = true;
+    await expect(store.transact({ bills: [] }, [], async (w) => {
+      const c = (await w.get('CycleState', 'occ-1')) as CycleState;
+      await w.put('CycleState', { ...c, holdEndsAt: '2026-12-09T12:00:00.000Z' });
+    })).rejects.toThrow(/plan revision/);
   });
 });
