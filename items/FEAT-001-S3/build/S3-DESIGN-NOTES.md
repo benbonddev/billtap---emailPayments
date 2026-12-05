@@ -517,3 +517,8 @@ this version.
   `OUTCOME_RULES`); Alert on a cycle with one tied payment marks it failed or cancelled and reverses its
   allocations; a receipt kept as evidence writes no change (the stored observation is the evidence); the
   confirming overlay of `R9.user_payment` carries no amount or date.
+- **A10. Item 12, made exact** (the group B comparing review found its wording ambiguous): an attempt whose
+  `source` is `scheduled` is never an `emailPayments` row, whatever its lifecycle (07's `source` allows only
+  reported, recorded and assumed, and C7 adds manual); while its lifecycle is `scheduled` its live allocation
+  counts toward `scheduled`, and once cancelled or failed before acceptance it shows in no row (the read log keeps
+  it). A scheduled attempt upgraded by a receipt has source `reported` and is a row.
