@@ -367,3 +367,94 @@ Open assumptions and limits:
 | P3 R5: production reaching the kit through a test file | confirmed | Fixed: a runtime import of a test file (`**/__tests__/**`, `*.test.ts`) from a non-test file outside `src/testing/` fails R5, which closes the route because production files cannot import the kit directly either. Tests for both fixtures. |
 | Residual: R4 `crypto` import gaps (`generateKeyPairSync`) | confirmed | Fixed: R4 now allows only deterministic `crypto` functions by name (`createHash`, `createHmac`, `timingSafeEqual`, `hash`, `getHashes`, `constants`); anything else imported from `crypto` fails. Test added. |
 | Residual: R6 cannot see a wrapper function around `ingestEvidence` | accepted limit | A wrapper is indistinguishable from a legitimate internal caller without call analysis; S6's code review is the backstop, as the reviewer says. Recorded in `S1-REPORT.md`. |
+
+## Cycle 4: candidate `9147c51`
+
+Verdict: P0 0, P1 0, P2 0, P3 2. Overall residual risk LOW. Returned verbatim below; dispositions after it.
+
+````text
+# Risk Review: FEAT-001-S1, package, toolchain and core (`item/FEAT-001-S1` at 9147c51, after review cycle 3)
+
+**Change Intent**: This slice adds the emailPayments package. It has no runtime dependencies and a pinned dev toolchain. It adds a guard script (R1 to R7) and the core component: value types and ports, civil-date and instant arithmetic, in-module SHA-256, HMAC-SHA-256 and canonical JSON, the Federal Reserve banking calendar, the Intl zone calendar, the system clock and the EmailDerived residency box.
+
+**Files Reviewed**: all 15 named files, read in full, plus their tests (`src/core/__tests__/*.test.ts`, `scripts/__tests__/check.test.ts`). No `.claude/REVIEW.md` or `context/REVIEW.md` exists. I did not open the specs or the item design docs because the dispatch did not name them.
+
+**Validation run**: `npm run typecheck` is clean. `jest` passes: 5 suites, 189 tests. `node scripts/check.mjs` reports ok on 17 source files. Installed versions match the pins in `package.json` (lockfile v3).
+
+**Findings**: P0 0, P1 0, P2 0, P3 2
+
+I included the P3s because there are no higher-severity findings.
+
+---
+
+### [P3] R4 misses crypto and perf_hooks imports in `src/testing/` written as require, import-equals, dynamic import or re-export
+
+**Impact**: A test-kit file can reach platform randomness without failing `npm run check`, even though R4's header bans "platform randomness or clocks imported from `crypto` … or `perf_hooks`" in `src/`. Outside `src/testing/`, R1 already rejects every non-relative import, so production code is not exposed. The exposure is nondeterministic fakes or fixtures in the test kit.
+
+**Evidence**: The R4 import check at `scripts/check.mjs:217-235` only looks at `ts.isImportDeclaration`. `moduleReferences` (`:124-152`) already recognises the other forms: `require`, `import x = require()`, dynamic `import()` and `export … from`. So R1 treats them as imports but R4 does not. Four fixtures, each with a single `src/testing/k.ts`, all returned `check: ok`, exit 0:
+- `const c = require('node:crypto'); export const b = c.randomBytes(8);`
+- `import c = require('node:crypto'); export const b = c.randomBytes(8);`
+- `export { randomBytes } from 'node:crypto';`
+- `export const f = async () => (await import('node:crypto')).randomInt(10);`
+
+The existing tests (`check.test.ts:320-325`) only cover `import { … }`, `import * as` and the default-import forms.
+
+**Fix direction**: Run the crypto and perf_hooks allow-list over every module-reference form. For forms that bind the whole module (require, import-equals, dynamic import), treat them as whole-module imports, the same way `import * as` is treated now.
+
+**Confidence**: high. All four bypasses were reproduced.
+
+---
+
+### [P3] `new` with a parenthesised or asserted `Date` gets past R4's no-argument `new Date()` ban
+
+**Impact**: `new (Date)()` or `new (globalThis.Date as DateConstructor)()` reads device time in any `src/` file without a violation. This needs unusual syntax, so accidental use is unlikely.
+
+**Evidence**: The call branch strips parentheses and assertions with `bare()` (`scripts/check.mjs:201`), but the `NewExpression` branch at `:196` calls `tailName(node.expression)` on the raw expression. For a `ParenthesizedExpression`, `tailName` returns `undefined`. A fixture with `src/core/x.ts` = `export const d = new (Date)();` returned `check: ok`.
+
+**Fix direction**: Apply `bare()` to `node.expression` in the `NewExpression` branch, as the call branch already does.
+
+**Confidence**: high. The bypass was reproduced.
+
+---
+
+## Test Gaps
+
+- `scripts/check.mjs` R4: no fixture for `require`, import-equals, dynamic `import()` or re-export of `node:crypto` in `src/testing/` (relates to the first finding).
+- `scripts/check.mjs` R4: no fixture for a parenthesised or asserted `new Date` (relates to the second finding).
+
+No material gaps in core. The banking calendar (S-04 to S-11), the zone calendar (S-12 to S-16) and digests (NIST and RFC 4231 vectors, padding edges) are covered with independently sourced figures. Several things I probed by hand are not in the suite but behave correctly: London and Lord Howe (30-minute) DST gaps and overlaps, and observance across year boundaries.
+
+## Residual Risk
+
+**Overall**: LOW
+
+I found no material defect in the core logic. I checked the Federal Reserve dates by hand against the published rules for 2026 to 2028. Gap and overlap handling in `instantAt` matched Temporal's "compatible" behaviour for New York, London, Lord Howe and Apia (2011). SHA-256 and HMAC arithmetic, including signed-int handling before `>>> 0`, is correct. I did not verify:
+- conformance to the specs and DD-xx design rulings, because those documents were not in the dispatch;
+- Intl behaviour on Hermes, which is deferred to host obligation H-10.
+
+Specified, built and available, as the workspace rules ask:
+- **Built**: everything listed above, exercised by tests.
+- **Available**: nothing yet. No `src/index.ts` exists, so the core is reachable only through the internal barrel `src/core/index.ts`.
+
+## Dismissed
+
+- **`addDays` can return a string that is not a CivilDate.** Reproduced: `addDays('9999-12-31', 1)` returns `'10000-01-01'` and `addDays('0001-01-01', -1)` returns `'0000-12-31'` (`civilDate.ts:106-108`). `instantFromMs` range-checks its output (`time.ts:57`) but this does not. Below the threshold because bill dates cannot get there.
+- **`civilDate` gives the wrong result before year 1.** `zc.civilDate('0001-01-01T00:00:00Z', 'America/New_York')` returns `'0001-12-31'`, because en-US Intl drops the era. Unreachable, since the module never judges dates before it was installed.
+- **The EmailDerived constructor is exported from the core barrel, and R6 does not block it from a future `src/index.ts`.** A forged box only over-labels data, which makes a writer refuse it. Unboxing (`readEmailDerived`) is public by design. No residency leak.
+- **`stableStringify` silently drops symbol keys and non-index array properties.** Callers pass plain data, so this is contrived.
+- **R4 does not catch `process.hrtime`, `node:process` or `Temporal.Now`.** These are outside the rule's documented list, and `process` and `Temporal` do not exist on React Native or Hermes.
+- **A Monday closure for a Dec 31 Sunday holiday crossing into the next year.** No such holiday exists, and the previous year's closures are consulted anyway (`bankingCalendar.ts:130`).
+- **Hour "24" at midnight from Intl.** Mapped to 0 on the correct day (`zoneCalendar.ts:61`).
+````
+
+### Dispositions (implementer)
+
+| Finding | Verdict | Action |
+| --- | --- | --- |
+| P3 R4 misses `crypto`/`perf_hooks` through `require`, import-equals, `import()`, re-export | confirmed | Fixed: re-exports go through the same allow-list (`export *` always fails); `require`, `import x = require()` and `import()` of either module bind the whole module and fail. Tests for all four forms plus `export *` from `perf_hooks`; re-exporting `createHash` passes. |
+| P3 `new (Date)()` and asserted forms | confirmed | Fixed: the `new` branch strips parentheses and assertions as the call branch does. Tests for both forms. |
+| Dismissed: `addDays` can leave years 0001..9999 | taken up anyway | `civilDateOfDay` now throws `RangeError` outside 0001..9999, so no function returns a string that is not a `CivilDate`; test added. |
+
+Gate decision: cycle 4 found nothing above P3. Because the fixes changed reviewed code and a gate names the
+commit it cleared, one more cycle runs on the final code; if it finds only P3, they are recorded as residuals
+without changing the code, and the gate passes on that cycle's commit.

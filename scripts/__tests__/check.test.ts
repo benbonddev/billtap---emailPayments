@@ -162,6 +162,14 @@ describe('[logic] check.mjs R4: ambient time and randomness', () => {
     fails({ 'src/testing/k.ts': "import * as c from 'node:crypto';\nexport const h = c.createHash;\n" }, 'R4 ambient');
     fails({ 'src/testing/k.ts': "import { performance } from 'node:perf_hooks';\nexport const t = performance;\n" }, 'R4 ambient');
     fails({ 'src/testing/k.ts': "import { generateKeyPairSync } from 'node:crypto';\nexport const g = generateKeyPairSync;\n" }, 'R4 ambient');
+    fails({ 'src/testing/k.ts': "const c = require('node:crypto');\nexport const b = c.randomBytes(8);\n" }, 'R4 ambient');
+    fails({ 'src/testing/k.ts': "import c = require('node:crypto');\nexport const b = c.randomBytes(8);\n" }, 'R4 ambient');
+    fails({ 'src/testing/k.ts': "export { randomBytes } from 'node:crypto';\n" }, 'R4 ambient');
+    fails({ 'src/testing/k.ts': "export * from 'node:perf_hooks';\n" }, 'R4 ambient');
+    fails({ 'src/testing/k.ts': "export const f = async () => (await import('node:crypto')).randomInt(10);\n" }, 'R4 ambient');
+    fails({ 'src/core/x.ts': 'export const d = new (Date)();\n' }, 'R4 ambient');
+    fails({ 'src/core/x.ts': 'export const d = new (globalThis.Date as DateConstructor)();\n' }, 'R4 ambient');
+    passes({ 'src/testing/k.ts': "export { createHash } from 'node:crypto';\n" });
     passes({ 'src/testing/k.ts': "import { createHash } from 'node:crypto';\nexport const h = createHash;\n" });
     passes({ 'src/engine/x.ts': 'export const isDate = (x: unknown): boolean => x instanceof Date;\n' });
   });

@@ -91,6 +91,7 @@ export function dayNumber(date: CivilDate): number {
 
 export function civilDateOfDay(days: number): CivilDate {
   const p = civilFromDays(days);
+  if (p.year < 1 || p.year > 9999) throw new RangeError(`civil date out of range (years 0001..9999): day ${days}`);
   return formatCivilDate(p.year, p.month, p.day);
 }
 

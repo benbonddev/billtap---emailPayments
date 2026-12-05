@@ -193,7 +193,7 @@ function ambientUses(sf) {
         found.push({ line: line(node), what: `crypto.${name}` });
       }
       if (owner === 'performance' && name === 'now') found.push({ line: line(node), what: 'performance.now' });
-    } else if (ts.isNewExpression(node) && tailName(node.expression) === 'Date') {
+    } else if (ts.isNewExpression(node) && tailName(bare(node.expression)) === 'Date') {
       if (node.arguments === undefined || node.arguments.length === 0) {
         found.push({ line: line(node), what: 'new Date() without an argument' });
       }
@@ -233,6 +233,26 @@ function ambientUses(sf) {
           found.push({ line: line(node), what: `the whole ${spec} module imported (its randomness is reachable)` });
         }
       }
+    } else if (ts.isExportDeclaration(node) && !node.isTypeOnly && node.moduleSpecifier !== undefined &&
+      ts.isStringLiteral(node.moduleSpecifier) && (CRYPTO_MODULES.has(node.moduleSpecifier.text) || PERF_MODULES.has(node.moduleSpecifier.text))) {
+      // Re-exporting from crypto or perf_hooks passes the same names on.
+      const spec = node.moduleSpecifier.text;
+      const clause = node.exportClause;
+      const names = clause !== undefined && ts.isNamedExports(clause)
+        ? clause.elements.filter((el) => !el.isTypeOnly).map((el) => (el.propertyName ?? el.name).text)
+        : undefined;
+      const banned = names === undefined ? ['*'] : CRYPTO_MODULES.has(spec)
+        ? names.filter((n) => !CRYPTO_ALLOWED.has(n)) : names.filter((n) => n === 'performance');
+      if (banned.length > 0) found.push({ line: line(node), what: `${banned.join(', ')} re-exported from ${spec}` });
+    }
+    // `require`, `import x = require()` and `import()` bind the whole module.
+    const whole = ts.isImportEqualsDeclaration(node) && !node.isTypeOnly && ts.isExternalModuleReference(node.moduleReference)
+      ? node.moduleReference.expression
+      : ts.isCallExpression(node) && (node.expression.kind === ts.SyntaxKind.ImportKeyword ||
+        (ts.isIdentifier(node.expression) && node.expression.text === 'require'))
+        ? node.arguments[0] : undefined;
+    if (whole !== undefined && ts.isStringLiteralLike(whole) && (CRYPTO_MODULES.has(whole.text) || PERF_MODULES.has(whole.text))) {
+      found.push({ line: line(node), what: `the whole ${whole.text} module loaded (its randomness and clocks are reachable)` });
     }
     ts.forEachChild(node, visit);
   }

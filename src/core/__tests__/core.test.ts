@@ -29,6 +29,8 @@ describe('[logic] civil dates', () => {
     expect(addDays('2028-02-28', 1)).toBe('2028-02-29');
     expect(addDays('2027-12-31', 1)).toBe('2028-01-01');
     expect(addDays('2026-03-01', -1)).toBe('2026-02-28');
+    expect(() => addDays('9999-12-31', 1)).toThrow(RangeError);
+    expect(() => addDays('0001-01-01', -1)).toThrow(RangeError);
   });
 });
 
