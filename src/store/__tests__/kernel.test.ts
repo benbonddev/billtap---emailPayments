@@ -1,0 +1,232 @@
+// The store kernel's behaviour beyond the settled scenarios (review cycle 1 of S2): removals,
+// store-managed fields, the finalizer's input and failure, the monitoring sequence and store epoch,
+// closing, writer misuse and canonical map encoding.
+
+import { memoryStoreFactory, noopFinalizer, recordingFinalizer, seededRandom } from '../../testing/storeSuite';
+import { decode } from '../../records/codec';
+import type { Allocation, CardRecord, CycleState, PaymentAttempt } from '../../records/records';
+import type { EmailStore, Finalizer, StoreWriter } from '../port';
+
+const T = '2026-11-25T12:00:00.000Z';
+const open = (finalize: Finalizer = noopFinalizer): Promise<EmailStore> =>
+  memoryStoreFactory({ installationId: 'inst-1', random: seededRandom(7), finalize });
+
+const cycle = (occurrence: string, billId = 'B1'): CycleState => ({
+  occurrence, billId, dueDate: '2026-12-01', closedRedacted: false, cycleRevision: 0, planRevision: 0, planDigest: '',
+});
+const attempt = (id: string): PaymentAttempt => ({
+  id, billId: 'B1', revision: 0, bindingRevision: 1, amountCents: 5000, effectiveDate: '2026-11-25', source: 'reported',
+  lifecycle: 'accepted', evidenceIds: [],
+});
+const allocation = (id: string, attemptId: string, occurrence: string): Allocation => ({
+  id, billId: 'B1', attemptId, occurrence, amountCents: 5000,
+});
+const card = (id: string, cycleRevisions: Record<string, number>): CardRecord => ({
+  id, kind: 'ask', decisionId: 'd-1', decisionRevision: 1, billIds: ['B1'], occurrences: Object.keys(cycleRevisions).sort(),
+  cycleRevisions, hostFingerprints: {}, actions: ['record', 'reject'], state: 'open', wording: { reasonCode: 'r', params: {} },
+});
+
+async function commit(store: EmailStore, fn: (w: StoreWriter) => Promise<void>): Promise<void> {
+  const result = await store.transact({ bills: [] }, [], fn);
+  expect(result.kind).toBe('committed');
+}
+
+const read = <T>(store: EmailStore, fn: (r: StoreWriter) => Promise<T>): Promise<T> => store.read(fn as never);
+
+async function seed(store: EmailStore): Promise<void> {
+  await commit(store, async (w) => {
+    await w.put('CycleState', cycle('occ-1'));
+    await w.put('PaymentAttempt', attempt('pa-1'));
+    await w.put('Allocation', allocation('al-1', 'pa-1', 'occ-1'));
+  });
+  // Raise both revisions a few times, so a reset to the starting values would show.
+  for (let i = 0; i < 3; i++) {
+    await commit(store, async (w) => {
+      const c = (await w.get('CycleState', 'occ-1')) as CycleState;
+      await w.put('CycleState', { ...c, holdEndsAt: `2026-12-0${i + 2}T12:00:00.000Z` });
+      const a = (await w.get('PaymentAttempt', 'pa-1')) as PaymentAttempt;
+      await w.put('PaymentAttempt', { ...a, amountCents: 5001 + i });
+    });
+  }
+}
+
+describe('[memory-store] store kernel', () => {
+  it('[logic] each change raises the attempt revision once from 1', async () => {
+    const store = await open();
+    await seed(store);
+    expect((await read(store, async (r) => r.get('PaymentAttempt', 'pa-1')))?.revision).toBe(4);
+  });
+
+  it('[logic] remove then put back unchanged raises nothing and keeps the managed revisions', async () => {
+    const store = await open();
+    await seed(store);
+    const before = await read(store, async (r) => [await r.get('CycleState', 'occ-1'), await r.get('PaymentAttempt', 'pa-1'), await r.get('BillEmailState', 'B1')]);
+    await commit(store, async (w) => {
+      const c = (await w.get('CycleState', 'occ-1')) as CycleState;
+      const a = (await w.get('PaymentAttempt', 'pa-1')) as PaymentAttempt;
+      await w.remove('CycleState', 'occ-1');
+      await w.remove('PaymentAttempt', 'pa-1');
+      await w.put('CycleState', { ...c, cycleRevision: 0, planRevision: 0 });
+      await w.put('PaymentAttempt', { ...a, revision: 0 });
+    });
+    const after = await read(store, async (r) => [await r.get('CycleState', 'occ-1'), await r.get('PaymentAttempt', 'pa-1'), await r.get('BillEmailState', 'B1')]);
+    expect(after).toEqual(before);
+    expect((after[0] as CycleState).cycleRevision).toBe(4);
+  });
+
+  it('[logic] remove then put back changed raises each revision by one from the committed value', async () => {
+    const store = await open();
+    await seed(store);
+    await commit(store, async (w) => {
+      const c = (await w.get('CycleState', 'occ-1')) as CycleState;
+      await w.remove('CycleState', 'occ-1');
+      await w.put('CycleState', { ...c, closedBy: 'skipped' });
+    });
+    const c = await read(store, async (r) => r.get('CycleState', 'occ-1'));
+    expect(c?.cycleRevision).toBe(5);
+  });
+
+  it('[logic] removing an allocation raises its bill and occurrence', async () => {
+    const store = await open();
+    await seed(store);
+    await commit(store, async (w) => {
+      await w.get('Allocation', 'al-1');
+      await w.remove('Allocation', 'al-1');
+    });
+    const [c, b] = await read(store, async (r) => [await r.get('CycleState', 'occ-1'), await r.get('BillEmailState', 'B1')] as const);
+    expect(c?.cycleRevision).toBe(5);
+    expect(b?.emailRevision).toBe(5);
+  });
+
+  it('[logic] a cycle can be removed with its allocations and attempt in one commit', async () => {
+    const store = await open();
+    await seed(store);
+    await commit(store, async (w) => {
+      for (const [kind, key] of [['Allocation', 'al-1'], ['PaymentAttempt', 'pa-1'], ['CycleState', 'occ-1']] as const) {
+        await w.get(kind, key);
+        await w.remove(kind, key);
+      }
+    });
+    expect(await read(store, async (r) => r.list('CycleState'))).toEqual([]);
+  });
+
+  it('[logic] a write that raises an occurrence with no CycleState is refused, and commits nothing', async () => {
+    const store = await open();
+    await expect(store.transact({ bills: [] }, [], async (w) => {
+      await w.put('PaymentAttempt', attempt('pa-9'));
+      await w.put('Allocation', allocation('al-9', 'pa-9', 'occ-none'));
+    })).rejects.toThrow(/no CycleState/);
+    expect(await read(store, async (r) => r.list('Allocation'))).toEqual([]);
+  });
+
+  it('[logic] the finalizer receives the raised revisions and every changed record', async () => {
+    const recorder = recordingFinalizer();
+    const store = await open(recorder.finalize);
+    await seed(store);
+    recorder.calls.length = 0;
+    await commit(store, async (w) => {
+      await w.put('Card', card('card-1', { 'occ-1': 4 }));
+      const a = (await w.get('PaymentAttempt', 'pa-1')) as PaymentAttempt;
+      await w.put('PaymentAttempt', { ...a, lifecycle: 'failed', endedOn: '2026-11-26' });
+    });
+    expect(recorder.calls).toHaveLength(1);
+    const raised = recorder.calls[0];
+    expect(raised?.bills).toEqual({ B1: 5 });
+    expect(raised?.occurrences).toEqual({ 'occ-1': 5 });
+    expect(raised?.attempts).toEqual({ 'pa-1': 5 });
+    expect(raised?.changed).toEqual(expect.arrayContaining([{ kind: 'Card', key: 'card-1' }, { kind: 'PaymentAttempt', key: 'pa-1' }]));
+  });
+
+  it('[logic] a finalizer throw rejects the transaction and commits nothing', async () => {
+    let fail = false;
+    const store = await open(async () => {
+      if (fail) throw new Error('finalizer failed');
+    });
+    await seed(store);
+    const before = await read(store, async (r) => [await r.list('CycleState'), await r.meta()]);
+    fail = true;
+    await expect(store.transact({ bills: [] }, [], async (w) => {
+      await w.newId('Card');
+      await w.nextEventSeq();
+      await w.put('Card', card('card-2', { 'occ-1': 4 }));
+    })).rejects.toThrow('finalizer failed');
+    expect(await read(store, async (r) => [await r.list('CycleState'), await r.meta()])).toEqual(before);
+  });
+
+  it('[logic] the monitoring sequence persists, never repeats, and rolls back with a failed transaction', async () => {
+    const store = await open();
+    const seqs: number[] = [];
+    await commit(store, async (w) => {
+      seqs.push(await w.nextEventSeq(), await w.nextEventSeq());
+    });
+    await expect(store.transact({ bills: [] }, [], async (w) => {
+      seqs.push(await w.nextEventSeq());
+      throw new Error('boom');
+    })).rejects.toThrow('boom');
+    await commit(store, async (w) => {
+      seqs.push(await w.nextEventSeq());
+    });
+    expect(seqs).toEqual([1, 2, 3, 3]);
+    expect((await read(store, async (r) => r.meta())).eventSeq).toBe(3);
+  });
+
+  it('[logic] raising the store epoch changes the identity salt and persists', async () => {
+    const store = await open();
+    const m0 = await read(store, async (r) => r.meta());
+    await commit(store, async (w) => w.raiseStoreEpoch());
+    const m1 = await read(store, async (r) => r.meta());
+    expect(m1.storeEpoch).toBe(1);
+    expect(m1.identitySalt).not.toBe(m0.identitySalt);
+    expect(m1.storeNonce).toBe(m0.storeNonce);
+  });
+
+  it('[logic] a read of a fresh store writes nothing, and its nonce is kept by the first commit', async () => {
+    const store = await open();
+    const m0 = await read(store, async (r) => r.meta());
+    await commit(store, async (w) => {
+      await w.put('CycleState', cycle('occ-2'));
+    });
+    expect((await read(store, async (r) => r.meta())).storeNonce).toBe(m0.storeNonce);
+    expect(m0.storeNonce).toMatch(/^[0-9a-f]{32}$/);
+  });
+
+  it('[logic] close lets queued operations finish and refuses later ones', async () => {
+    const store = await open();
+    const queued = store.transact({ bills: [] }, [], async (w) => {
+      await w.put('CycleState', cycle('occ-3'));
+    });
+    const closing = store.close();
+    await expect(queued).resolves.toMatchObject({ kind: 'committed' });
+    await closing;
+    await expect(store.read(async () => 1)).rejects.toThrow(/closed/);
+  });
+
+  it('[logic] a writer used after its transaction function returned is refused', async () => {
+    const store = await open();
+    let kept: StoreWriter | undefined;
+    await commit(store, async (w) => {
+      kept = w;
+    });
+    await expect((kept as StoreWriter).put('CycleState', cycle('occ-4'))).rejects.toThrow(/outside its transaction/);
+  });
+
+  it('[logic] a map written in another key order is an identical write', async () => {
+    const store = await open();
+    await seed(store);
+    await commit(store, async (w) => {
+      await w.put('Card', card('card-3', { 'occ-1': 4, 'occ-0': 1 }));
+    });
+    const b0 = (await read(store, async (r) => r.get('BillEmailState', 'B1')))?.emailRevision;
+    await commit(store, async (w) => {
+      await w.get('Card', 'card-3');
+      await w.put('Card', card('card-3', { 'occ-0': 1, 'occ-1': 4 }));
+    });
+    expect((await read(store, async (r) => r.get('BillEmailState', 'B1')))?.emailRevision).toBe(b0);
+  });
+
+  it('[logic] a __proto__ key in a map is refused, not dropped', () => {
+    const value = JSON.parse('{"id":"c","kind":"ask","decisionId":"d","decisionRevision":1,"billIds":[],"occurrences":[],"cycleRevisions":{"__proto__":1},"hostFingerprints":{},"actions":[],"state":"open","wording":{"reasonCode":"r","params":{}}}') as unknown;
+    expect(decode('Card', value)).toMatchObject({ ok: false, error: { code: 'bad_value' } });
+    void T;
+  });
+});

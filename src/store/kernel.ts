@@ -90,7 +90,8 @@ class Closed extends Error {
   }
 }
 
-export class StoreKernel implements EmailStore {
+/** Abstract: a store is a kernel over a backend, built only as `MemoryEmailStore` or `SqliteEmailStore` (R7). */
+export abstract class StoreKernel implements EmailStore {
   private tail: Promise<unknown> = Promise.resolve();
   private closed = false;
   private metaCache: StoreMeta | undefined;
@@ -264,7 +265,10 @@ export class StoreKernel implements EmailStore {
         if (before !== undefined && !seen.has(s) && !working.has(s)) {
           throw new Error(`put of ${kind} ${key}: the record is stored and was not read first (C3)`);
         }
-        const stored = before === undefined ? undefined : decodeStored(kind, before);
+        // Store-managed fields always come from the committed record, so no sequence of writes within a
+        // transaction (remove, then put back) can lower them.
+        const committedText = await backend.get(kind, key);
+        const stored = committedText === undefined ? undefined : decodeStored(kind, committedText);
         const value = raw ? record : withManaged(kind, record, stored);
         working.set(s, { kind, key, text: encode(kind, value) });
         seen.add(s);
@@ -291,7 +295,28 @@ export class StoreKernel implements EmailStore {
       },
     };
 
-    await fn(writer);
+    let phase: 'fn' | 'kernel' | 'finalize' | 'done' = 'fn';
+    const gated = (allowed: typeof phase): StoreWriter => {
+      const check = (): void => {
+        if (phase !== allowed) throw new Error('a store writer was used outside its transaction (C3)');
+      };
+      return {
+        get: async (kind, key) => (check(), writer.get(kind, key)),
+        list: async (kind, field, value) => (check(), writer.list(kind, field, value)),
+        meta: async () => (check(), writer.meta()),
+        put: async (kind, record) => (check(), writer.put(kind, record)),
+        remove: async (kind, key) => (check(), writer.remove(kind, key)),
+        newId: async (kind) => (check(), writer.newId(kind)),
+        nextEventSeq: async () => (check(), writer.nextEventSeq()),
+        raiseStoreEpoch: async () => (check(), writer.raiseStoreEpoch()),
+      };
+    };
+
+    try {
+      await fn(gated('fn'));
+    } finally {
+      phase = 'kernel';
+    }
 
     // Every identity the commit carries must be written as that decision with that digest.
     for (const identity of identities) {
@@ -334,9 +359,13 @@ export class StoreKernel implements EmailStore {
       raisedBills[billId] = emailRevision;
     }
     const raisedCycles: Record<string, number> = {};
-    for (const occurrence of [...new Set([...raises.occurrences, ...openCycles])].sort()) {
+    for (const occurrence of [...new Set([...raises.occurrences, ...raises.removedOccurrences, ...openCycles])].sort()) {
       const cycle = await writer.get('CycleState', occurrence);
       if (cycle === undefined) {
+        // A removal raises nothing that is gone, and a cycle removed in this commit has nothing left to
+        // stamp; any other raise of an occurrence with no CycleState is a programming error (choice 9).
+        const removedHere = (await backend.get('CycleState', occurrence)) !== undefined;
+        if (removedHere || !raises.occurrences.has(occurrence)) continue;
         throw new Error(`a write raises occurrence ${occurrence}, which has no CycleState (S2 choice 9)`);
       }
       const cycleRevision = cycle.cycleRevision + 1;
@@ -354,9 +383,15 @@ export class StoreKernel implements EmailStore {
     const raised: RaisedRevisions = {
       bills: raisedBills, occurrences: raisedCycles, attempts: raisedAttempts,
       bindingSettingsBills: [...raises.bindingSettingsBills].sort(),
+      changed: changes.map((c) => ({ kind: c.kind, key: c.key })),
     };
 
-    await this.options.finalize(writer, raised);
+    phase = 'finalize';
+    try {
+      await this.options.finalize(gated('finalize'), raised);
+    } finally {
+      phase = 'done';
+    }
 
     // Commit everything at once.
     const writes: BackendWrite[] = [...working.values()].map((w) => ({ kind: w.kind, key: w.key, text: w.text }));

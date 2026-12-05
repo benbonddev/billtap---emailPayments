@@ -25,8 +25,8 @@ design). Implementer: the build session (implement-slices-fable as the main agen
 ## Ship criterion
 
 `npm test -- src/store src/records && npm run typecheck && npm run check` exits 0 with
-`describeEmailStore('memory')` passing every case: met (all 291 tests in the repository pass; the suite's 27
-cases and 71 codec cases among them).
+`describeEmailStore('memory')` passing every case: met (all 291 tests in the repository pass at the first
+review's candidate, the suite's 27 cases and 71 codec cases among them; 307 after review cycle 1).
 
 ## Design choices
 
@@ -48,6 +48,10 @@ besides `newId`). Also:
    (MN-39); its nonce is 16 bytes from `Random`.
 5. **C8 port shapes** beyond the handoff's method list (`MailResult`, `MessageMetadata`, `KeyResolution`,
    `DirectoryFile`, `DirectoryStamp`) are declared from 06; FEAT-002 may extend them only by ruling.
+7. **After review cycle 1:** the kernel is abstract and in R7's class list; store-managed fields always come
+   from the committed record; a removal raises an occurrence only if its cycle remains; `RaisedRevisions`
+   lists every changed record; `dict` and `json` maps encode with sorted keys and refuse `__proto__`; a writer
+   refuses use outside its phase (the `fn` writer after `fn` returns, the finalizer's after it returns).
 6. **`StoreMeta` decoding:** `decodeMetaValue` returns a typed result (S-02 U7); `decodeMeta` reads stored text
    and throws on a broken store.
 

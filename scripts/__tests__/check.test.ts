@@ -258,6 +258,8 @@ describe('[logic] check.mjs R5 to R7: test kit fence, public API, store construc
     fails({ ...store, 'src/testing/testbed.ts': `${head}export const open = (k: 'memory' | 'sqlite') => new ({ memory: MemoryEmailStore, sqlite: SqliteEmailStore }[k])();\n` }, 'R7 store-root');
     passes({ ...store, 'src/app/openStore.ts': `${head}export const open = (k: 'memory' | 'sqlite') => new ({ memory: MemoryEmailStore, sqlite: SqliteEmailStore }[k])();\n` });
   });
+  it('[logic] R7 refuses constructing the store kernel directly', () =>
+    fails({ 'src/store/kernel.ts': 'export abstract class StoreKernel { }\nexport class K extends StoreKernel { }\n', 'src/app/x.ts': "import { K } from '../store/kernel';\nexport const s = new K();\n" }, 'R7 store-root'));
   it('[logic] R7 catches an aliased store class', () =>
     fails({
       'src/store/memory.ts': 'export class MemoryEmailStore { }\n',

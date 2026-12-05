@@ -22,6 +22,8 @@ export interface Raises {
   readonly bills: Set<BillId>;
   /** Occurrences raised by name: their `CycleState` must exist (S2 choice 9). */
   readonly occurrences: Set<OccurrenceKey>;
+  /** Occurrences raised only because a record of theirs was removed: raised if their `CycleState` remains. */
+  readonly removedOccurrences: Set<OccurrenceKey>;
   /** Bills every open occurrence of which is raised. */
   readonly openOccurrencesOf: Set<BillId>;
   readonly attempts: Set<string>;
@@ -65,13 +67,16 @@ const onlyBookkeeping = (kind: RecordKind, fields: Set<string>): boolean => {
 /** What one commit's content changes raise, by C3a. Identical writes must already be dropped. */
 export async function raisesOf(changes: readonly RecordChange[], view: EffectView): Promise<Raises> {
   const r: Raises = {
-    bills: new Set(), occurrences: new Set(), openOccurrencesOf: new Set(), attempts: new Set(), bindingSettingsBills: new Set(),
+    bills: new Set(), occurrences: new Set(), removedOccurrences: new Set(), openOccurrencesOf: new Set(), attempts: new Set(),
+    bindingSettingsBills: new Set(),
   };
   for (const change of changes) {
     const created = change.before === undefined;
     const removed = change.after === undefined;
     const fields = changedFields(change.kind, change.before, change.after);
     const sides = [change.before, change.after].filter((x) => x !== undefined) as Record<string, unknown>[];
+    // A removal's occurrence is raised only if its cycle remains (a removal never requires one).
+    const occurrences = removed ? r.removedOccurrences : r.occurrences;
     const each = (field: string, add: (v: string) => void): void => {
       for (const side of sides) {
         const v = side[field];
@@ -96,12 +101,12 @@ export async function raisesOf(changes: readonly RecordChange[], view: EffectVie
         if (!created && !removed && onlyBookkeeping('PaymentAttempt', fields)) break;
         each('billId', (b) => r.bills.add(b));
         if (!removed) r.attempts.add(change.key);
-        for (const allocation of await view.list('Allocation', 'attemptId', change.key)) r.occurrences.add(allocation.occurrence);
+        for (const allocation of await view.list('Allocation', 'attemptId', change.key)) occurrences.add(allocation.occurrence);
         break;
       }
       case 'Allocation':
         each('billId', (b) => r.bills.add(b));
-        each('occurrence', (o) => r.occurrences.add(o));
+        each('occurrence', (o) => occurrences.add(o));
         break;
       case 'Overlay':
         // C3a also raises "the occurrence of its user payment"; an Overlay names none in C2, so S2
@@ -115,12 +120,12 @@ export async function raisesOf(changes: readonly RecordChange[], view: EffectVie
         break;
       case 'PendingManualPayment':
         each('billId', (b) => r.bills.add(b));
-        each('occurrence', (o) => r.occurrences.add(o));
+        each('occurrence', (o) => occurrences.add(o));
         break;
       case 'Decision': {
         each('billId', (b) => r.bills.add(b));
         for (const side of sides) {
-          if (MONEY_RESULTS.has(side.result as string) && typeof side.occurrence === 'string') r.occurrences.add(side.occurrence);
+          if (MONEY_RESULTS.has(side.result as string) && typeof side.occurrence === 'string') occurrences.add(side.occurrence);
         }
         break;
       }

@@ -100,8 +100,13 @@ export function dict<T>(s: Schema<T>): Schema<Record<string, T>> {
   return {
     check: (v, p) => {
       if (!isPlainObject(v)) return fail('wrong_type', p);
+      // Keys are written in sorted order, so equal maps encode identically; `__proto__` is refused,
+      // since it cannot be held as plain data.
       const out: Record<string, T> = {};
-      for (const [k, item] of Object.entries(v)) out[k] = s.check(item, `${p}[${JSON.stringify(k)}]`);
+      for (const k of Object.keys(v).sort()) {
+        if (k === '__proto__') fail('bad_value', `${p}[${JSON.stringify(k)}]`);
+        out[k] = s.check(v[k], `${p}[${JSON.stringify(k)}]`);
+      }
       return out;
     },
   };
@@ -167,8 +172,10 @@ export const json: Schema<unknown> = {
     if (Array.isArray(v)) return v.map((item, i) => json.check(item, `${p}[${i}]`));
     if (isPlainObject(v)) {
       const out: Record<string, unknown> = {};
-      for (const [k, item] of Object.entries(v)) {
+      for (const k of Object.keys(v).sort()) {
+        const item = v[k];
         if (item === undefined) continue;
+        if (k === '__proto__') fail('bad_value', `${p}[${JSON.stringify(k)}]`);
         out[k] = json.check(item, `${p}[${JSON.stringify(k)}]`);
       }
       return out;

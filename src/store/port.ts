@@ -59,6 +59,8 @@ export interface RaisedRevisions {
   readonly attempts: Readonly<Record<string, number>>;
   /** Bills whose binding's sender, pause or settings changed. */
   readonly bindingSettingsBills: readonly BillId[];
+  /** Every record the commit changed (identical writes dropped), so the finalizer can stamp the cards written. */
+  readonly changed: readonly { readonly kind: RecordKind; readonly key: string }[];
 }
 
 /**
