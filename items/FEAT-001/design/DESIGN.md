@@ -64,7 +64,9 @@ by the fake host.
   `accounts`): FEAT-002, because each needs the connector or binding flows. Their signatures are
   frozen here as 07 gives them.
 - **Any change to BillTap**: the owner's Phase 2. Missing host capabilities are obligations.
-- **Reading or reusing the earlier email-payments code in BillTap** (D-003).
+- **Reading or reusing the earlier email-payments code in BillTap** (D-003): no agent opens
+  `src/services/email-payments/`, `__tests__/services/email-payments/` or
+  `__tests__/services/email-payment-detection/` in the BillTap checkout, in design, review or build.
 - **Real Gmail, DNS, device, or BillTap-adapter verification**: out of this stage by SCOPE.md.
 - **The acceptance claim "module accepted for host integration"**: FEAT-002's (D-001).
 
