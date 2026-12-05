@@ -12,14 +12,14 @@ import type {
   Source, StatementFacts, Trust,
 } from './facts';
 import type { Candidate, CandidateResolution, EventOwner } from './owner';
-import { KIND_RANK, SEVERAL_PRECEDENCE, optionsOf, previousOccurrence, resolveEvent } from './owner';
+import { KIND_RANK, SEVERAL_PRECEDENCE, optionsOf, previousOccurrence, primaryClaim, resolveCandidateFor, resolveEvent } from './owner';
 import {
   acceptSigner, acceptedSignerOf, amountOf, anyAmount, cycleOf, holdMoney, isDuplicatedHeader, isOpen, matchAmount,
   occurrencesInOrder,
 } from './relate';
 import { firstMatch, resultOf } from './rules';
 import type { OutcomeRule } from './rules';
-import { applyChanges, refId } from './state';
+import { applyChanges, refId, refTo } from './state';
 import type {
   CardSpec, Change, ClaimView, DecideInput, DecisionContext, DecisionProposal, Effect, EngineEvent, EngineState, Reason, RecordRef,
 } from './types';
@@ -227,7 +227,7 @@ function neutralFacts(kind: Claim['kind'], common: CommonFacts): ClaimFacts {
     case 'statement':
       return { ...common, role: 'statement', templateBinding: false, stampFresh: false, amount: 'none' };
     case 'failed': case 'returned': case 'cancelled':
-      return { ...common, role: kind, probation: false, link: 'none', cycle: 'open', coverage: 'uncovered', target: 'accepted', dateKnown: true };
+      return { ...common, role: kind, probation: false, link: 'none', cycle: 'open', coverage: 'uncovered', target: 'accepted', dateKnown: true, ended: false };
     case 'past_due':
       return { ...common, role: 'past_due', probation: false, cycle: 'open', contradicts: false };
     case 'credit':
@@ -248,7 +248,7 @@ function receivedFacts(common: CommonFacts, claim: ClaimView, res: CandidateReso
 function scheduledFacts(common: CommonFacts, claim: ClaimView, res: CandidateResolution, state: EngineState, env: DecideEnv): ScheduledFacts {
   const amount = amountOf(claim, ['scheduled']) ?? anyAmount(claim);
   // 03 "Still current": no cancellation in the same email names this payment.
-  const cancelled = env.allClaims.some((c) => c.kind === 'cancelled' && c !== claim &&
+  const cancelled = res.cand.claims.some((c) => c.kind === 'cancelled' && c !== claim &&
     ((claim.scheduleId !== undefined && c.scheduleId === claim.scheduleId) ||
       (anyAmount(c)?.amountCents === amount?.amountCents && c.effectiveDate >= claim.effectiveDate)));
   return {
@@ -296,7 +296,7 @@ function correctionChanges(
   const changes: Change[] = [];
   const paymentId = pairOf(state, attemptId, res.occurrence);
   const base = {
-    kind: 'set_attempt_status' as const, attempt: { id: attemptId }, lifecycle: claim.kind === 'cancelled' ? 'cancelled' as const : 'failed' as const,
+    kind: 'set_attempt_status' as const, attempt: refTo(attemptId), lifecycle: claim.kind === 'cancelled' ? 'cancelled' as const : 'failed' as const,
     endedOn: claim.effectiveDate, observationId: env.observation.id,
   };
   changes.push(paymentId !== undefined ? { ...base, linkedPaymentId: paymentId } : base);
@@ -332,7 +332,11 @@ function correctionFacts(common: CommonFacts, claim: ClaimView, res: CandidateRe
   }
   const assertion = cycleOf(state, res.occurrence)?.balanceAssertion;
   const dateKnown = !(claim.dateMeaning === 'sent' && assertion !== undefined && claim.effectiveDate > assertion.statementDate);
-  return { ...common, role: claim.kind as CorrectionFacts['role'], probation: res.cand.view.probation, link, cycle, coverage, target, dateKnown };
+  const linkedAttempt = linkedId === undefined ? undefined : state.attempts.find((a) => a.id === linkedId);
+  const ended = linkedAttempt !== undefined && (linkedAttempt.lifecycle === 'failed' || linkedAttempt.lifecycle === 'cancelled');
+  return {
+    ...common, role: claim.kind as CorrectionFacts['role'], probation: res.cand.view.probation, link, cycle, coverage, target, dateKnown, ended,
+  };
 }
 
 function pastDueFacts(common: CommonFacts, claim: ClaimView, res: CandidateResolution, state: EngineState, unit: Unit): PastDueFacts {
@@ -362,8 +366,23 @@ function monitoring(event: Effect['event'], priority: Effect['priority'], billId
   return { kind: 'monitoring_event', event, priority, billId, occurrence };
 }
 
+/**
+ * Each claim of a single owner's event is resolved on its own, against the state it is decided in, within the
+ * owner's reading (cycle 1, P1): only the statement and past-due pair share the event's resolution (C15-4).
+ */
+function refineUnit(unit: Unit, state: EngineState, env: DecideEnv): Unit {
+  if (unit.owner.kind !== 'single' || unit.claim === null) return unit;
+  const res = unit.owner.res;
+  if (unit.claim.kind === 'statement' || unit.claim.kind === 'past_due' || unit.claim === primaryClaim(res.cand.claims)) return unit;
+  const own = resolveCandidateFor(res.cand, unit.claim, state, env.calendar);
+  return own === null
+    ? { ...unit, owner: { kind: 'none', cands: [res.cand], bound: true } }
+    : { ...unit, owner: { kind: 'single', res: own } };
+}
+
 /** Decide one unit: facts, the first matching rule, and the proposal it implies. */
-export function decideUnit(unit: Unit, state: EngineState, env: DecideEnv, index: number): DecisionProposal {
+export function decideUnit(given: Unit, state: EngineState, env: DecideEnv, index: number): DecisionProposal {
+  const unit = refineUnit(given, state, env);
   const facts = factsOf(unit, state, env);
   const rule = firstMatch(facts);
   const built = buildProposal(unit, facts, rule, state, env);
@@ -396,7 +415,8 @@ function withSigner(p: DecisionProposal, single: CandidateResolution | null, uni
   const signer = acceptedSignerOf(env.observation.verdict, single.cand.view);
   if (signer !== undefined) out.acceptedSigner = signer;
   const claim = unit.claim;
-  const amount = claim === null ? undefined : anyAmount(claim);
+  const meaning = claim?.kind === 'received' ? 'paid' : claim?.kind === 'scheduled' ? 'scheduled' : claim?.kind === 'credit' ? 'credit' : null;
+  const amount = claim === null ? undefined : (meaning === null ? undefined : amountOf(claim, [meaning])) ?? anyAmount(claim);
   if (amount?.source === 'template' && amount.templateDigest !== undefined) out.templateDigest = amount.templateDigest;
   if (amount?.source === 'locator' && amount.locatorId !== undefined) out.ownerLocator = amount.locatorId;
   else if (amount?.source === 'template' && amount.templateDigest !== undefined) out.ownerLocator = amount.templateDigest;
@@ -442,8 +462,8 @@ function buildProposal(unit: Unit, facts: ClaimFacts, rule: OutcomeRule, state: 
   const verified = verifiedOf(facts);
   switch (rule.outcome) {
     case 'ignore':
-      if (rule.ruleId === 'R8.same_payment' && verified && res.attemptIds[0] !== undefined) {
-        out.changes.push({ kind: 'attach_evidence', attempt: { id: res.attemptIds[0] }, observationId: env.observation.id });
+      if ((rule.ruleId === 'R8.same_payment' || rule.ruleId === 'R6.already_ended') && verified && res.attemptIds[0] !== undefined) {
+        out.changes.push({ kind: 'attach_evidence', attempt: refTo(res.attemptIds[0]), observationId: env.observation.id });
       }
       return out;
     case 'auto':
@@ -466,7 +486,7 @@ function buildProposal(unit: Unit, facts: ClaimFacts, rule: OutcomeRule, state: 
       out.cards.push({
         kind: 'which_payment_failed', billIds: [billId], occurrences: [res.occurrence], actions: ['didnt_go_through', 'reject'],
         ...amountFields(claim), verified, priority: 'medium', wording: { reasonCode: rule.reason, params: {} },
-        attempts: (res.attemptIds.length > 0 ? res.attemptIds : acceptedOn(state, res.occurrence)).map((id) => ({ id })),
+        attempts: (res.attemptIds.length > 0 ? res.attemptIds : acceptedOn(state, res.occurrence)).map(refTo),
       });
       out.effects.push(monitoring('payment_needs_review', 'medium', billId, occ));
       return out;
@@ -474,7 +494,7 @@ function buildProposal(unit: Unit, facts: ClaimFacts, rule: OutcomeRule, state: 
       out.cards.push({
         kind: 'failure_unverified', billIds: [billId], occurrences: occ === null ? [] : [occ], actions: ['didnt_go_through', 'did_pay'],
         ...amountFields(claim), verified: false, priority: 'medium', wording: { reasonCode: rule.reason, params: {} },
-        attempts: res.attemptIds.map((id) => ({ id })),
+        attempts: res.attemptIds.map(refTo),
       });
       out.effects.push(monitoring('payment_needs_review', 'medium', billId, occ));
       return out;
@@ -530,9 +550,10 @@ function autoChanges(rule: OutcomeRule, claim: ClaimView, res: CandidateResoluti
     const id = res.attemptIds[0];
     if (id === undefined) return;
     const att = state.attempts.find((a) => a.id === id);
-    const upgrade = att !== undefined && (att.lifecycle === 'scheduled' || att.source === 'assumed');
+    // Only a receipt the rule found to meet the Auto row's evidence conditions upgrades (cycle 1, P1).
+    const upgrade = res.relation === 'confirms_scheduled';
     const change: Change = {
-      kind: 'attach_evidence', attempt: { id }, observationId: env.observation.id,
+      kind: 'attach_evidence', attempt: refTo(id), observationId: env.observation.id,
       ...(upgrade ? { upgrade: { source: 'reported' as const, lifecycle: 'accepted' as const } } : {}),
       ...(claim.confirmationNumber !== undefined && att?.confirmationNumber === undefined ? { confirmationNumber: claim.confirmationNumber } : {}),
     };
@@ -583,7 +604,7 @@ function askCard(rule: OutcomeRule, facts: ReceivedFacts | CreditFacts, claim: C
     out.cards.push({ kind, actions, occurrences: [res.occurrence], wording: { reasonCode, params: {} }, ...base, ...extra });
   };
   if (facts.role === 'credit') {
-    card('refund_matches', ['still_paid', 'not_paid'], rule.reason, { attempts: res.attemptIds.map((id) => ({ id })) });
+    card('refund_matches', ['still_paid', 'not_paid'], rule.reason, { attempts: res.attemptIds.map(refTo) });
     return;
   }
   if (res.cycles !== undefined) {
@@ -594,14 +615,20 @@ function askCard(rule: OutcomeRule, facts: ReceivedFacts | CreditFacts, claim: C
     return;
   }
   switch (facts.relation) {
+    case 'same_payment': case 'confirms_scheduled': case 'user_payment_same':
+      // A receipt about a known payment that cannot be applied by itself: same payment, or a second one?
+      card('another_payment_email', ['same_payment', 'separate_payment'], 'another_payment_email', {
+        attempts: res.attemptIds.map(refTo),
+      });
+      return;
     case 'user_payment_differs':
       card('receipt_differs', ['update_entry', 'separate_payment', 'reject'], 'receipt_differs');
       return;
     case 'other_accepted':
-      card('another_payment_email', ['same_payment', 'separate_payment'], 'another_payment_email', { attempts: res.attemptIds.map((id) => ({ id })) });
+      card('another_payment_email', ['same_payment', 'separate_payment'], 'another_payment_email', { attempts: res.attemptIds.map(refTo) });
       return;
     case 'failed_after':
-      card('receipt_after_return', ['record', 'reject'], 'receipt_after_return', { attempts: res.attemptIds.map((id) => ({ id })) });
+      card('receipt_after_return', ['record', 'reject'], 'receipt_after_return', { attempts: res.attemptIds.map(refTo) });
       return;
     default:
       break;
@@ -648,7 +675,7 @@ function scheduledChanges(rule: OutcomeRule, facts: ScheduledFacts, claim: Claim
       out.changes.push({ kind: 'set_hold', occurrence: res.occurrence, attempt: { local: 0 }, scheduledOn: claim.effectiveDate });
     }
   }
-  if (single) out.effects.push(monitoring('payment_scheduled', 'silent', billId, res.occurrence));
+  if (single || facts.owner === 'several') out.effects.push(monitoring('payment_scheduled', 'silent', billId, single ? res.occurrence : null));
 }
 
 function statementChanges(facts: StatementFacts, claim: ClaimView, res: CandidateResolution, state: EngineState, env: DecideEnv, out: Built): void {
@@ -698,6 +725,7 @@ function pastDueChanges(rule: OutcomeRule, claim: ClaimView, res: CandidateResol
   const billId = res.cand.view.billId;
   const amount = amountOf(claim, ['past_due'])?.amountCents ?? 0;
   out.changes.push({ kind: 'set_balance_assertion', occurrence: occ, amountCents: amount, statementDate: claim.effectiveDate });
+  if (rule.outcome === 'reopen' && cycleOf(state, occ)?.closedBy !== undefined) out.changes.push({ kind: 'clear_closure', occurrence: occ });
   out.changes.push(...endHold(state, occ));
   if (rule.outcome === 'reopen') {
     out.cards.push({
@@ -714,6 +742,9 @@ function correctionOutcome(rule: OutcomeRule, claim: ClaimView, res: CandidateRe
   const billId = res.cand.view.billId;
   const linked = res.link === 'one' ? res.attemptIds[0] : undefined;
   if (linked !== undefined) out.changes.push(...correctionChanges(claim, res, state, env, linked, 0));
+  if (rule.outcome === 'reopen' && cycleOf(state, res.occurrence)?.closedBy !== undefined) {
+    out.changes.push({ kind: 'clear_closure', occurrence: res.occurrence });
+  }
   out.changes.push(...endHold(state, res.occurrence));
   const event = rule.outcome === 'alert' ? 'payment_failed' : rule.outcome === 'reopen' ? 'payment_reopened' : 'payment_corrected';
   const priority = rule.outcome === 'correct' ? 'medium' : 'high';

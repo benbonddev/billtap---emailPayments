@@ -32,6 +32,14 @@ const linkCorrection = (p: (f: Extract<ClaimFacts, { role: 'failed' | 'returned'
 
 type Draft = Omit<OutcomeRule, 'order'>;
 
+/**
+ * The Auto row's conditions about the evidence itself, which confirming a scheduled or assumed payment, or the
+ * user's entry, needs as much as a new payment does (cycle 1, P1): a paid amount from the owner's label or an
+ * Auto-eligible template under a fresh stamp, parts that agree, BillTap certain, the binding not demoted.
+ */
+const autoEvidence = (f: ReceivedFacts): boolean =>
+  !f.uncertain && f.agrees && f.paid && (f.source === 'label' || f.source === 'template_fresh') && !f.demoted;
+
 const RULES: readonly Draft[] = [
   // 03 rule 1: trash, a copy, set aside.
   { ruleId: 'R1.trash', outcome: 'ignore', reason: 'trash', when: claim((f) => f.mail === 'trash') },
@@ -70,6 +78,10 @@ const RULES: readonly Draft[] = [
       if (f.owner === 'several') return true;
       return f.role !== 'past_due' && f.link === 'several';
     }),
+  },
+  {
+    ruleId: 'R6.already_ended', outcome: 'ignore', reason: 'already_ended',
+    when: linkCorrection((f) => f.link === 'one' && f.ended),
   },
   {
     ruleId: 'R6.date_unknown', outcome: 'reconcile', reason: 'date_unknown',
@@ -134,12 +146,15 @@ const RULES: readonly Draft[] = [
   { ruleId: 'R8.no_owner', outcome: 'ignore', reason: 'no_owner', when: claim(is('scheduled')) },
   // 03 rule 9, with the relations of 03 "How emails relate" and "Watch period" first.
   {
+    // More evidence for an accepted payment; or a receipt confirming a scheduled or assumed one, which then needs
+    // the Auto row's evidence conditions (cycle 1, P1).
     ruleId: 'R9.same_payment', outcome: 'auto', reason: 'same_payment',
-    when: received((f) => f.relation === 'same_payment' && trusted(f) && f.owner === 'one'),
+    when: received((f) => trusted(f) && f.owner === 'one' &&
+      (f.relation === 'same_payment' || (f.relation === 'confirms_scheduled' && autoEvidence(f)))),
   },
   {
     ruleId: 'R9.user_payment', outcome: 'auto', reason: 'user_payment_confirmed',
-    when: received((f) => f.relation === 'user_payment_same' && trusted(f) && f.owner === 'one'),
+    when: received((f) => f.relation === 'user_payment_same' && trusted(f) && f.owner === 'one' && autoEvidence(f)),
   },
   {
     ruleId: 'R9.kept_as_evidence', outcome: 'ignore', reason: 'kept_as_evidence',
@@ -148,8 +163,8 @@ const RULES: readonly Draft[] = [
   {
     ruleId: 'R9.unverified_evidence', outcome: 'ignore', reason: 'unverified_evidence',
     when: received((f) =>
-      (f.relation === 'same_payment' || f.relation === 'user_payment_same' || f.relation === 'user_payment_differs') &&
-      !trusted(f) && f.trust !== 'mismatch'),
+      (f.relation === 'same_payment' || f.relation === 'confirms_scheduled' || f.relation === 'user_payment_same' ||
+        f.relation === 'user_payment_differs') && !trusted(f) && f.trust !== 'mismatch'),
   },
   {
     ruleId: 'R9.auto', outcome: 'auto', reason: 'auto',

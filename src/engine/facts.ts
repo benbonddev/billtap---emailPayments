@@ -20,7 +20,7 @@ export interface CommonFacts {
 }
 
 export type ReceivedRelation =
-  | 'new' | 'same_payment' | 'user_payment_same' | 'user_payment_differs' | 'other_accepted'
+  | 'new' | 'same_payment' | 'confirms_scheduled' | 'user_payment_same' | 'user_payment_differs' | 'other_accepted'
   | 'failed_on_or_before' | 'failed_after';
 export type ReceivedMatch = 'equal' | 'in_range_on' | 'in_range_off' | 'below' | 'above' | 'out_of_range' | 'no_basis';
 
@@ -59,6 +59,8 @@ export interface CorrectionFacts extends CommonFacts {
   readonly coverage: 'covered' | 'uncovered';
   readonly target: 'scheduled_or_assumed' | 'accepted';
   readonly dateKnown: boolean;
+  /** The tied payment has already failed or been cancelled (03: "Failed and cancelled are final"). */
+  readonly ended: boolean;
 }
 
 export interface PastDueFacts extends CommonFacts {
@@ -112,7 +114,7 @@ const SOURCES = ['label', 'template_fresh', 'template_stale', 'other_template', 
 /** Every value of each role's own dimensions (S3 notes, section 2). */
 export const ROLE_DOMAINS = {
   received: {
-    relation: ['new', 'same_payment', 'user_payment_same', 'user_payment_differs', 'other_accepted', 'failed_on_or_before', 'failed_after'],
+    relation: ['new', 'same_payment', 'confirms_scheduled', 'user_payment_same', 'user_payment_differs', 'other_accepted', 'failed_on_or_before', 'failed_after'],
     source: SOURCES,
     paid: B,
     match: ['equal', 'in_range_on', 'in_range_off', 'below', 'above', 'out_of_range', 'no_basis'],
@@ -134,15 +136,15 @@ export const ROLE_DOMAINS = {
   },
   failed: {
     probation: B, link: ['one', 'several', 'none'], cycle: ['open', 'closed'], coverage: ['covered', 'uncovered'],
-    target: ['scheduled_or_assumed', 'accepted'], dateKnown: B,
+    target: ['scheduled_or_assumed', 'accepted'], dateKnown: B, ended: B,
   },
   returned: {
     probation: B, link: ['one', 'several', 'none'], cycle: ['open', 'closed'], coverage: ['covered', 'uncovered'],
-    target: ['scheduled_or_assumed', 'accepted'], dateKnown: B,
+    target: ['scheduled_or_assumed', 'accepted'], dateKnown: B, ended: B,
   },
   cancelled: {
     probation: B, link: ['one', 'several', 'none'], cycle: ['open', 'closed'], coverage: ['covered', 'uncovered'],
-    target: ['scheduled_or_assumed', 'accepted'], dateKnown: B,
+    target: ['scheduled_or_assumed', 'accepted'], dateKnown: B, ended: B,
   },
   past_due: { probation: B, cycle: ['open', 'closed'], contradicts: B },
   credit: { matchesPayment: B },

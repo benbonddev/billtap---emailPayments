@@ -14,11 +14,11 @@ import { ORACLE } from './oracle';
 /** The recorded decisions that let a first-match outcome differ from its 03 row (S3 notes, sections 3 and 11). */
 const EXCEPTIONS: readonly { id: string; covers: (f: OutcomeFacts, o: Outcome) => boolean }[] = [
   // E1: a verified receipt tied to a known payment is applied to it as evidence (03 "How emails relate"; SEQ-10, CYC-06, CYC-39).
-  { id: 'E1', covers: (f, o) => claimOf(f)?.role === 'received' && o === 'auto' && ['same_payment', 'user_payment_same'].includes(rel(f)) },
+  { id: 'E1', covers: (f, o) => claimOf(f)?.role === 'received' && o === 'auto' && ['same_payment', 'confirms_scheduled', 'user_payment_same'].includes(rel(f)) },
   // E2: kept as evidence, changing nothing (03 "Watch period"; an unverified receipt about a known payment).
   {
     id: 'E2', covers: (f, o) => claimOf(f)?.role === 'received' && o === 'ignore' &&
-      (rel(f) === 'failed_on_or_before' || ['same_payment', 'user_payment_same', 'user_payment_differs'].includes(rel(f))),
+      (rel(f) === 'failed_on_or_before' || ['same_payment', 'confirms_scheduled', 'user_payment_same', 'user_payment_differs'].includes(rel(f))),
   },
   // E3: no owner is logged and changes nothing (03 "Who owns a claim").
   { id: 'E3', covers: (f, o) => claimOf(f)?.owner === 'none' && o === 'ignore' },
@@ -58,6 +58,9 @@ const EXCEPTIONS: readonly { id: string; covers: (f: OutcomeFacts, o: Outcome) =
   { id: 'E13', covers: (f, o) => claimOf(f)?.bound === false && o === 'ignore' },
   // E14: an earlier sender only corrects its own payments (03 "An earlier sender").
   { id: 'E14', covers: (f, o) => claimOf(f)?.revision === 'earlier' && o === 'ignore' },
+  // E21: a correction tied to a payment that has already failed or been cancelled is kept as evidence (03: "Failed and
+  // cancelled are final, and keep the date they took effect"; code review cycle 1).
+  { id: 'E21', covers: (f, o) => o === 'ignore' && (f as { ended?: boolean }).ended === true && (f as { link?: string }).link === 'one' },
   // E15: a verified correction no bullet of rule 6 catches is Ignore, not contradicted (03 rule 6 "otherwise").
   {
     id: 'E15', covers: (f, o) => ['failed', 'returned', 'cancelled'].includes(claimOf(f)?.role ?? '') && o === 'ignore' &&

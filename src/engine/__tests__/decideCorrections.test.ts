@@ -106,6 +106,7 @@ describe('[logic] S-09 CYC-15: an unverified bounce in spam, anything in trash',
       trigger: 'claim', role: 'returned', trust: 'verified_accepted', mail: 'trash', bound: true, revision: 'current', owner: 'one',
       uncertain: false, agrees: true, probation: false, link: 'one', cycle: 'closed', coverage: 'uncovered', target: 'accepted',
       dateKnown: true,
+      ended: false,   // the facts gained `ended` in code review cycle 1
     };
     const rule = firstMatch(facts);
     expect({ outcome: rule.outcome, ruleId: rule.ruleId, result: resultOf(rule.outcome) }).toEqual({

@@ -85,7 +85,8 @@ export function combineFacts(host: HostOccurrence, f: EmailCycleFacts): Combined
       failed: overlayFailed || pairFailed,
       failedOn: overlayFailed ? overlay?.failedOn ?? null : pairFailed ? pairEnded.get(p.paymentId) ?? null : null,
       flagged: f.toCheck.includes(p.paymentId),
-      hasOverlay: overlay !== undefined,
+      // Only an overlay that changes the entry (its amount, its date, or a failure) takes it out of pairing (cycle 1, P1).
+      hasOverlay: overlay !== undefined && (overlay.amountCents !== undefined || overlay.paidOn !== undefined || overlay.status === 'failed'),
       amountChanged: overlay?.amountCents !== undefined && overlay.amountCents !== p.amountCents,
     };
   });
@@ -158,7 +159,7 @@ export function emailHeldByBilltap(host: HostOccurrence, f: EmailCycleFacts): Ma
     for (const o of f.overlays) if (o.paymentId === p.paymentId) overlay = o;
     return {
       paymentId: p.paymentId, amountCents: overlay?.amountCents ?? p.amountCents, paidOn: overlay?.paidOn ?? p.paidOn,
-      hasOverlay: overlay !== undefined,
+      hasOverlay: overlay !== undefined && (overlay.amountCents !== undefined || overlay.paidOn !== undefined || overlay.status === 'failed'),
       counts: overlay?.status !== 'failed' && !f.toCheck.includes(p.paymentId) &&
         !f.emailPayments.some((e) => e.linkedTo === p.paymentId && e.status !== 'accepted'),
     };

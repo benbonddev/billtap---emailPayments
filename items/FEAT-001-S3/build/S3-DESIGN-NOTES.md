@@ -550,3 +550,19 @@ this version.
   receipt that differs from the user's entry and to another accepted email payment. A receipt of equal amount
   within 5 days of a user's entry attaches to it on whatever cycle and whatever the window (03 "How emails relate";
   SEQ-10). Built so.
+- **A15. Code review cycle 1** (`build/S3-REVIEW.md`). (1) Only a paid amount ties a receipt to a known payment,
+  and a confirmation-number match with another amount is not the same payment (it asks). (2) A receipt about a
+  scheduled or assumed payment has relation `confirms_scheduled` and upgrades it (rule `R9.same_payment`) only with
+  the Auto row's evidence conditions: a paid amount from the owner's label or an Auto-eligible template under a
+  fresh stamp, agreeing parts, BillTap certain, not demoted; `R9.user_payment` needs the same; otherwise it asks
+  (`another_payment_email`). (3) A receipt of equal amount within 5 days of a user's entry is about it whether or
+  not email already confirmed it; an entry that failed (its overlay, or its DD-30 pair) is a failed payment for the
+  receipt (kept, or `receipt_after_return`). (4) Each claim of a single owner's event, other than the statement and
+  past-due pair, is resolved on its own against the state it is decided in. (5) A confirming overlay with no amount
+  or date does not take an entry out of the combined view's pairing. (6) A correction tied to a payment already
+  failed or cancelled is kept as evidence (new rule `R6.already_ended`, exception E21, facts gain `ended`). (7)
+  "Still current" reads only the candidate's own claims of the event, so replay reads what the decision read.
+  (8) A Reopen of a cycle closed by a reason clears the closure (new `Change` kind `clear_closure`). (9) A
+  reference to a record created earlier in the same call is `{ proposal, local }`; an `allocationId` may still
+  name a provisional ID `@<proposal>:<local>`, which S6 maps (obligation). Also: a Notice several cycles of one bill
+  could own raises `payment_scheduled`, and `ownerLocator` and `templateDigest` come from the amount decided on.

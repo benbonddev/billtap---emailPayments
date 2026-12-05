@@ -153,6 +153,8 @@ export type Change =
       readonly statementDate: CivilDate;
     }
   | { readonly kind: 'set_closure'; readonly occurrence: OccurrenceKey; readonly closedBy: 'nothing_due' | 'settled_per_statement' }
+  /** A Reopen of a cycle closed by a reason (03 "Old open cycles": "a later past-due statement reopens it"). */
+  | { readonly kind: 'clear_closure'; readonly occurrence: OccurrenceKey }
   | { readonly kind: 'set_hold'; readonly occurrence: OccurrenceKey; readonly attempt: RecordRef; readonly scheduledOn: CivilDate }
   | { readonly kind: 'end_hold'; readonly occurrence: OccurrenceKey }
   | { readonly kind: 'set_displaced'; readonly occurrence: OccurrenceKey; readonly at: Instant }

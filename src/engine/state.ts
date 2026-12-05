@@ -11,6 +11,12 @@ export function provisionalId(proposal: number, local: number): string {
   return `@${proposal}:${local}`;
 }
 
+/** A reference to a record by ID: a provisional ID of this decide call becomes `{ proposal, local }` (cycle 1, P2). */
+export function refTo(id: string): RecordRef {
+  const m = /^@(\d+):(\d+)$/.exec(id);
+  return m === null ? { id } : { proposal: Number(m[1]), local: Number(m[2]) };
+}
+
 export function refId(ref: RecordRef, proposal: number): string {
   return 'id' in ref ? ref.id : provisionalId(ref.proposal ?? proposal, ref.local);
 }
@@ -141,6 +147,9 @@ export function applyChanges(state: EngineState, changes: readonly Change[], pro
         break;
       case 'set_closure':
         updateCycle(c.occurrence, (cs) => { cs.closedBy = c.closedBy; });
+        break;
+      case 'clear_closure':
+        updateCycle(c.occurrence, (cs) => { delete cs.closedBy; });
         break;
       case 'set_hold':
         // The hold's instants are S4's (S3 notes, item 2); S3 records nothing on the cycle for it.
