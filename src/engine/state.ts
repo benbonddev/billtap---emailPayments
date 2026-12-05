@@ -25,7 +25,7 @@ type Mutable<T> = { -readonly [K in keyof T]: T[K] };
 
 /** The email-side fields of a cycle that a lineage move carries to the replacing occurrence (DD-09). */
 const MOVED_FIELDS = [
-  'statementDate', 'expected', 'minimumDue', 'settledAmount', 'closedBy', 'balanceAssertion', 'closedRedacted',
+  'statementDate', 'expected', 'minimumDue', 'settledAmount', 'closedBy', 'closedAsOf', 'balanceAssertion', 'closedRedacted',
   'openRedacted', 'holdEndsAt', 'backupReminderAt',
 ] as const satisfies readonly (keyof CycleState)[];
 
@@ -146,10 +146,17 @@ export function applyChanges(state: EngineState, changes: readonly Change[], pro
         });
         break;
       case 'set_closure':
-        updateCycle(c.occurrence, (cs) => { cs.closedBy = c.closedBy; });
+        updateCycle(c.occurrence, (cs) => {
+          cs.closedBy = c.closedBy;
+          if (c.asOf !== undefined) cs.closedAsOf = c.asOf;
+          else delete cs.closedAsOf;
+        });
         break;
       case 'clear_closure':
-        updateCycle(c.occurrence, (cs) => { delete cs.closedBy; });
+        updateCycle(c.occurrence, (cs) => {
+          delete cs.closedBy;
+          delete cs.closedAsOf;
+        });
         break;
       case 'set_hold':
         // The hold's instants are S4's (S3 notes, item 2); S3 records nothing on the cycle for it.

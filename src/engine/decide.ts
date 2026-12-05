@@ -238,8 +238,11 @@ function neutralFacts(kind: Claim['kind'], common: CommonFacts): ClaimFacts {
 function receivedFacts(common: CommonFacts, claim: ClaimView, res: CandidateResolution, state: EngineState, env: DecideEnv): ReceivedFacts {
   const paid = amountOf(claim, ['paid']);
   const amount = paid ?? anyAmount(claim);
+  // 03 "Bill edits": on a deferred occurrence, or one marked to cancel, a receipt that arrives asks (A16).
+  const occ = res.cand.bill.occurrences.find((o) => o.key === res.occurrence);
+  const asks = occ !== undefined && (occ.deferred || occ.cancelling);
   return {
-    ...common, role: 'received', relation: res.relation ?? 'new', source: sourceOf(amount, res.cand, env), paid: paid !== undefined,
+    ...common, uncertain: common.uncertain || asks, role: 'received', relation: res.relation ?? 'new', source: sourceOf(amount, res.cand, env), paid: paid !== undefined,
     match: matchAmount(state, res.cand.bill, res.occurrence, res.cand.view, paid?.amountCents),
     history: res.cand.view.autoLevel === 'auto', demoted: res.cand.view.demotedCyclesLeft > 0,
   };
@@ -312,6 +315,12 @@ function correctionChanges(
   return changes;
 }
 
+/** A cycle settled per statement is covered as its $0.00 balance as of that statement, not by its closure (A16). */
+function settledPerStatementAsBalance(state: EngineState, key: OccurrenceKey): Change[] {
+  const cs = cycleOf(state, key);
+  return cs?.closedBy === 'settled_per_statement' && cs.closedAsOf !== undefined ? unclose(state, key) : [];
+}
+
 function isClosed(state: EngineState, key: OccurrenceKey): boolean {
   const cs = cycleOf(state, key);
   if (cs?.closedBy !== undefined) return true;
@@ -327,7 +336,7 @@ function correctionFacts(common: CommonFacts, claim: ClaimView, res: CandidateRe
   if (linkedId !== undefined) {
     const att = state.attempts.find((a) => a.id === linkedId);
     if (att !== undefined && (att.lifecycle === 'scheduled' || att.source === 'assumed')) target = 'scheduled_or_assumed';
-    const after = applyChanges(state, correctionChanges(claim, res, state, env, linkedId, 0), -1);
+    const after = applyChanges(state, [...correctionChanges(claim, res, state, env, linkedId, 0), ...settledPerStatementAsBalance(state, res.occurrence)], -1);
     coverage = combinedOf(res.occurrence, after)?.settled === true ? 'covered' : 'uncovered';
   }
   const assertion = cycleOf(state, res.occurrence)?.balanceAssertion;
@@ -503,6 +512,21 @@ function buildProposal(unit: Unit, facts: ClaimFacts, rule: OutcomeRule, state: 
   }
 }
 
+/**
+ * Reopening a cycle settled per statement: its closure becomes the $0.00 balance it stood for, as of that
+ * statement's date, so a return dated after the statement adds its amount back (03 "Balance as of the statement",
+ * "Old open cycles"; A16).
+ */
+function unclose(state: EngineState, key: OccurrenceKey): Change[] {
+  const cs = cycleOf(state, key);
+  if (cs?.closedBy === undefined) return [];
+  const out: Change[] = [{ kind: 'clear_closure', occurrence: key }];
+  if (cs.closedBy === 'settled_per_statement' && cs.closedAsOf !== undefined && cs.balanceAssertion === undefined) {
+    out.push({ kind: 'set_balance_assertion', occurrence: key, amountCents: 0, statementDate: cs.closedAsOf });
+  }
+  return out;
+}
+
 /** The accepted email payments of a cycle: the candidates a "which payment failed" card offers when none is tied. */
 function acceptedOn(state: EngineState, key: OccurrenceKey): string[] {
   return cycleFacts(key, state).emailPayments.filter((e) => e.status === 'accepted').map((e) => e.ref);
@@ -600,8 +624,9 @@ function askCard(rule: OutcomeRule, facts: ReceivedFacts | CreditFacts, claim: C
   const billId = res.cand.view.billId;
   const verified = facts.trust === 'verified_accepted';
   const base = { billIds: [billId], ...amountFields(claim), verified, priority: 'medium' as const };
+  const entry = res.paymentId === undefined ? {} : { payments: [res.paymentId] };
   const card = (kind: CardSpec['kind'], actions: CardSpec['actions'], reasonCode: string, extra: Partial<CardSpec> = {}): void => {
-    out.cards.push({ kind, actions, occurrences: [res.occurrence], wording: { reasonCode, params: {} }, ...base, ...extra });
+    out.cards.push({ kind, actions, occurrences: [res.occurrence], wording: { reasonCode, params: {} }, ...base, ...entry, ...extra });
   };
   if (facts.role === 'credit') {
     card('refund_matches', ['still_paid', 'not_paid'], rule.reason, { attempts: res.attemptIds.map(refTo) });
@@ -713,7 +738,7 @@ function statementChanges(facts: StatementFacts, claim: ClaimView, res: Candidat
           priority: 'medium', wording: { reasonCode: 'earlier_open_minimum_only', params: {} },
         });
       } else {
-        out.changes.push({ kind: 'set_closure', occurrence: o.key, closedBy: 'settled_per_statement' });
+        out.changes.push({ kind: 'set_closure', occurrence: o.key, closedBy: 'settled_per_statement', asOf: claim.effectiveDate });
         out.changes.push(...endHold(state, o.key));
       }
     }
@@ -725,7 +750,7 @@ function pastDueChanges(rule: OutcomeRule, claim: ClaimView, res: CandidateResol
   const billId = res.cand.view.billId;
   const amount = amountOf(claim, ['past_due'])?.amountCents ?? 0;
   out.changes.push({ kind: 'set_balance_assertion', occurrence: occ, amountCents: amount, statementDate: claim.effectiveDate });
-  if (rule.outcome === 'reopen' && cycleOf(state, occ)?.closedBy !== undefined) out.changes.push({ kind: 'clear_closure', occurrence: occ });
+  if (rule.outcome === 'reopen' && cycleOf(state, occ)?.closedBy !== undefined) out.changes.push({ kind: 'clear_closure', occurrence: occ });   // the past due's own balance follows
   out.changes.push(...endHold(state, occ));
   if (rule.outcome === 'reopen') {
     out.cards.push({
@@ -742,9 +767,7 @@ function correctionOutcome(rule: OutcomeRule, claim: ClaimView, res: CandidateRe
   const billId = res.cand.view.billId;
   const linked = res.link === 'one' ? res.attemptIds[0] : undefined;
   if (linked !== undefined) out.changes.push(...correctionChanges(claim, res, state, env, linked, 0));
-  if (rule.outcome === 'reopen' && cycleOf(state, res.occurrence)?.closedBy !== undefined) {
-    out.changes.push({ kind: 'clear_closure', occurrence: res.occurrence });
-  }
+  if (rule.outcome === 'reopen') out.changes.push(...unclose(state, res.occurrence));
   out.changes.push(...endHold(state, res.occurrence));
   const event = rule.outcome === 'alert' ? 'payment_failed' : rule.outcome === 'reopen' ? 'payment_reopened' : 'payment_corrected';
   const priority = rule.outcome === 'correct' ? 'medium' : 'high';

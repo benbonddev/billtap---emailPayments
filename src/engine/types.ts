@@ -152,7 +152,13 @@ export type Change =
       readonly amountCents: Cents;
       readonly statementDate: CivilDate;
     }
-  | { readonly kind: 'set_closure'; readonly occurrence: OccurrenceKey; readonly closedBy: 'nothing_due' | 'settled_per_statement' }
+  | {
+      readonly kind: 'set_closure';
+      readonly occurrence: OccurrenceKey;
+      readonly closedBy: 'nothing_due' | 'settled_per_statement';
+      /** For `settled_per_statement`: the date of the statement whose $0.00 past due settled it (03 "Old open cycles"). */
+      readonly asOf?: CivilDate;
+    }
   /** A Reopen of a cycle closed by a reason (03 "Old open cycles": "a later past-due statement reopens it"). */
   | { readonly kind: 'clear_closure'; readonly occurrence: OccurrenceKey }
   | { readonly kind: 'set_hold'; readonly occurrence: OccurrenceKey; readonly attempt: RecordRef; readonly scheduledOn: CivilDate }
@@ -197,6 +203,8 @@ export interface CardSpec {
   readonly wording: { readonly reasonCode: string; readonly params: Readonly<Record<string, string | number>> };
   /** The payment the card concerns (a payment row, a picker, a which-payment card). */
   readonly attempts?: readonly RecordRef[];
+  /** The user's BillTap entry the card concerns (a receipt that differs from it, confirms it, or follows its failure). */
+  readonly payments?: readonly PaymentId[];
   /** The bill and cycle pairs a picker offers. */
   readonly options?: readonly { readonly billId: BillId; readonly occurrence: OccurrenceKey }[];
 }

@@ -231,3 +231,189 @@ finding, each asserting the spec's requirement (a must-not or a rule of 03), nev
 | P3 (dismissed by the reviewer) several-cycle Notice event; locator from the first amount | Fixed alongside. |
 
 Validation after the fold: `npm run typecheck` clean, `npm test` 635/635, `npm run check` ok.
+
+## Cycle 2: candidate `27c5482`
+
+Verdict: P0 0, P1 1, P2 4. Overall residual risk MEDIUM. The reviewer read the cycle 1 record on disk to check the
+fold and says its findings are new. Returned verbatim below; dispositions after it.
+
+````text
+# Risk Review: FEAT-001-S3, the decision engine (`src/engine/*`) and `CycleState.statementDate`, at `27c5482` (after the cycle 1 fold)
+
+**Change intent**: This slice adds the pure decision engine: facts, the outcome table, owner resolution, relations and matching, the combined view, in-memory change application, `decide`, displacement and replay. It also adds `CycleState.statementDate` to C2. `27c5482` folds code-review cycle 1 (design notes A15).
+
+**Files reviewed**: all 12 dispatched files, read in full at `27c5482` (branch `item/FEAT-001-S3`, working tree clean). I read them against:
+- 03 (Decisions and scheduling);
+- `S3-DESIGN-NOTES.md`, A1 to A15;
+- DESIGN.md C4 and C4a;
+- the host port (`src/ports/host.ts`);
+- the engine tests and fixtures.
+
+**Independence note**: `items/FEAT-001-S3/build/S3-REVIEW.md` (the cycle 1 review and its dispositions) is on disk, and I read it. I used it to check the fold. The findings below are new; none repeats a cycle 1 finding.
+
+**Baseline**: `npm run typecheck` is clean, `npm test` passes 635/635 (engine 308/308) and `npm run check` is ok. I changed nothing in the repo.
+
+**Probes**: every finding below was demonstrated by a probe that calls the real `decide`, `applyChanges` and `combineFacts`, using the repo's `fixturesA` builders. The probes are in `/tmp/s3probe2/` (outside the repo). Run them with `cd /home/claude/billtap---emailpayments && npx jest --config /tmp/s3probe2/jest.config.js`.
+
+**Findings**: 0 P0 · 1 P1 · 4 P2
+
+---
+
+### [P1] A receipt dated after the owner cycle's D+5 and before the next window opens is Auto-applied to a cycle that already has a payment
+
+**Impact**: The Auto row's "the cycle has no other accepted payment" is skipped for any receipt dated after a cycle's D+5 and before the next cycle's window opens. The same goes for 03's "a receipt that differs from a payment the user marked goes to Ask".
+
+The window is about D+5 to D+9 for a monthly bill with no statement. When the next window opens at its statement date, it is longer (8 days or more in the probe).
+
+The receipt gets relation `new`, owner `one` on the still-open cycle, and `R9.auto`. The cycle closes with no question asked. One day earlier the same receipt asks.
+
+Probes in `gap.test.ts`:
+- **G1** (October has a $60 email payment and owes $40; a $40 receipt dated Oct 14): `R9.auto`, and October is settled. The control **G1b**, the same receipt dated Oct 11, gets `R9.ask` with `another_payment_email`.
+- **G2** (statement-backed $200 cycle; a $100 email payment on Oct 1; a $100 "posted" email dated Oct 14): `R9.auto`, and the cycle is settled with totals $200. If that email describes the same transfer, one transfer counts twice and the cycle reads falsely "paid".
+- **G3** (the user's own partial entry of $60 on Oct 5; a $40 receipt dated Oct 14): `R9.auto` instead of the `receipt_differs` Ask.
+- **G4** (November's window opened by a statement dated Oct 25; the receipt is dated Oct 20): `R9.auto`.
+
+**Evidence**:
+- `owner.ts:169-175`: `receiptCycle` only counts a cycle while the receipt's date is on or before D+5 (A13 (5) and A14).
+- `owner.ts:268-282`: steps 4b ("differs") and 5 ("another accepted payment") read only `receiptCycle`, which here is `null`.
+- `owner.ts:284-291` and `:186-195`: step 6's `newPaymentCycle` has no D+5 limit, so it places the receipt on the same partly paid open cycle as a single, non-early owner.
+- `rules.ts:170-176`: `R9.auto` has no "no other accepted payment" condition. It relies entirely on the relation being `other_accepted`.
+- `decide.ts:575-580` then creates the attempt and the allocation.
+- A13 (5) was written for a cycle that is already paid (CYC-44). A cycle that is still open is not handled.
+
+**Fix direction**: Run steps 4b and 5 against the cycle that `newPaymentCycle` would choose, or against every open cycle the receipt could land on, not only the `receiptCycle`. Alternatively, add a fact for "the owner cycle has another accepted payment or user entry" that `R9.auto` must see as false.
+
+**Confidence**: high
+
+---
+
+### [P2] When only the current revision's view is supplied, an earlier sender's correction is matched against the current revision's payments
+
+**Impact**: S3 notes item 5 documents this fallback: with only the current revision known, an older revision's interpretation is still judged. In that fallback, the correction pool is filtered by the current revision number instead of the interpretation's. Two things go wrong:
+- **E1 probe**: the old sender's verified return, naming its own payment by confirmation number, gets `R6.no_owner` (Ignore). The false "paid" stays.
+- **E2 probe**: the old sender's unnumbered return matches, by amount, a payment recorded under the new revision. It gets `R6.failed.reopen` and marks the new sender's payment failed. That breaks 03 "An earlier sender" ("Its claims can only correct those payments") and 02 ("no binding inherits another's authority").
+
+The control, with the earlier view supplied, behaves correctly in both cases. E2 is reachable only when the two revisions share a signing domain, for example a sender repair at the same domain. With different domains, the fallback's trust check produces Review instead.
+
+**Evidence**:
+- `owner.ts:71-72`: falls back to the current view.
+- `owner.ts:78`: `earlier` is true.
+- `owner.ts:327-329`: `a.bindingRevision === cand.view.revision`, where the view is the current one.
+- `owner.ts:355`.
+- `decideCorrections.test.ts:277` covers only the case where the earlier view is supplied.
+
+**Fix direction**: Keep the interpretation's own revision on `Candidate` and filter the pool by it. Or reject the fallback outright and make supplying earlier views a hard S6 precondition.
+
+**Confidence**: high on the behavior; medium on reachability, which depends on S6 and FEAT-002 always supplying earlier views.
+
+---
+
+### [P2] A return dated after a $0.00 past-due statement leaves a cycle closed `settled_per_statement` "paid"
+
+**Impact**: Take a partly paid cycle that a later statement closed as `settled_per_statement`. When the payment it rested on is returned after that statement's date, the decision is `R6.failed.correct`: "the bill stays paid" (`payment_corrected`, medium priority), and the cycle remains $0 and settled. Under 03 "Balance as of the statement", a return dated after the statement adds its amount back. Here $60 is owed again.
+
+Probe **C1** (`closure.test.ts`): `R6.failed.correct`; October afterwards has remaining $0, settled, basis `closed`. Only a later past-due statement would reopen it.
+
+**Evidence**:
+- `decide.ts:330-331`: coverage is `combinedOf(after).settled`.
+- `combine.ts:109-114`: a cycle with `closedBy` always reads settled, whatever its payments, so every failure on a cycle closed for a reason is "covered".
+- `decide.ts:745-747`: the closure is cleared only on Reopen.
+
+**Fix direction**: For a cycle closed `settled_per_statement`, compute coverage as a $0 balance assertion on that statement's date, so a return dated after it adds back. Or treat such a closure as not covering when one of its payments fails.
+
+**Confidence**: medium. The behavior is proven; the reading combines 03's "Balance as of the statement" with "Old open cycles".
+
+---
+
+### [P2] Deferred and "Mark to Cancel" occurrences are Auto-applied; 03 says a receipt there asks
+
+**Impact**: 03's "Bill edits" table says that for "Defer, or Mark to Cancel", a receipt that arrives asks. The engine never reads `HostOccurrence.deferred` or `cancelling`, so a verified receipt on such an occurrence gets `R9.auto`. Probe `defer.test.ts` shows `R9.auto` for both flags.
+
+**Evidence**:
+- `ports/host.ts:20-21` carries both flags (H-01).
+- A grep of `src/engine/` finds no read of either.
+- `relate.ts:58-62`: `isOpen` checks only `state === 'canceled'`.
+- No design note, rule or oracle dimension covers this, so it is a design-level omission, not a coding slip.
+
+**Fix direction**: Treat `deferred` or `cancelling` like `uncertain` (no Auto and no hold), or add a fact that blocks `R9.auto` and `R8.pending`. Record which slice owns it.
+
+**Confidence**: high on the behavior; medium on whether S3 is the right owner.
+
+---
+
+### [P2] Asks about the user's own entry do not say which entry they concern
+
+**Impact**: The engine works out which BillTap payment a receipt relates to (`res.paymentId`), then drops it.
+
+| Relation | Card | What the card carries |
+| --- | --- | --- |
+| `user_payment_differs` | `receipt_differs` (actions include `update_entry`) | no reference |
+| `user_payment_same` when the evidence fails (new in cycle 1) | `another_payment_email` | `attempts: []` |
+| a failed entry | `receipt_after_return` | `attempts: []` |
+
+The proposal's owner is only `{ occurrence }`. Probes **K1** and **K2** (`cards.test.ts`) use an occurrence with two entries, p-1 and p-2: no field of either proposal names the entry, although K2's engine matched p-2. `update_entry` writes an overlay keyed by payment ID, so S6 must guess or re-derive the entry. A wrong guess changes the wrong payment's amount and date.
+
+**Evidence**:
+- `owner.ts:259-264`, `:273`: `paymentId` is set.
+- `decide.ts:618-631`: the cards are built without it.
+- `types.ts:188-202` (`CardSpec`) and `:237-255` (`DecisionProposal`) have no field for it.
+- 07's `CardAction` `update_entry` carries no payment ID.
+
+**Fix direction**: Put the user's payment ID on the card spec, or on the proposal, for the relations that concern an entry.
+
+**Confidence**: medium. The impact lands in S6, which is not built.
+
+---
+
+## Test Gaps
+
+- `outcomeTable.test.ts:17`: predicate E1 still accepts every `auto` for `same_payment`, `confirms_scheduled` and `user_payment_same`, whatever the evidence. The enumerator therefore cannot catch a regression of the A15 (2) `autoEvidence` gate. The cycle 1 disposition says "E1 narrowed accordingly"; the fold widened it instead, by adding `confirms_scheduled`. The document and the code disagree.
+- `R9.user_payment`: no test where the evidence fails (generic, due-only, disagreeing, uncertain, demoted, or a stale template). `reviewCycle1.test.ts` covers these only for `confirms_scheduled`.
+- `owner.ts` `resolveReceived`: no test of a receipt dated between D+5 and the next window on a cycle that already holds a payment (the P1).
+- `resolveCorrection`: no test of an earlier sender when only the current revision's view is supplied.
+- No test of a deferred or cancelling occurrence.
+- No test of a failure on a cycle closed `settled_per_statement`.
+
+## Residual Risk
+
+**Overall**: MEDIUM
+
+The cycle 1 fixes hold. I checked each of the nine by reading the code against A15, and their regression tests pass.
+
+The P1 is a new route to a false "paid" or a double count by Auto. It needs a cycle with an existing payment and a receipt dated in the gap after D+5, so it is moderately likely, and it should be fixed before merge.
+
+The severity of two P2s depends on open assumptions:
+- whether S6 always supplies earlier revisions' views (the earlier-sender finding);
+- how S6 resolves `update_entry` (the entry-reference finding).
+
+Not fully verified:
+- the `RA.*` settlement-end rows (S4 drives them);
+- how S6 applies displacement moves and provisional `allocationId`s;
+- combined-view arithmetic beyond the paths probed.
+
+## Dismissed
+
+- **Confirming a scheduled payment without the Auto row's "binding has a recorded payment" (`history`)**: low risk. The hold already rested on the owner's label or an eligible template, and the receipt must match the scheduled amount exactly.
+- **The hold's "enough money" ignores amounts already scheduled** (a second $100 scheduled on a $100 bill can hold): left out under the P3 rule. It is not a false "paid"; a later receipt asks because it matches two payments.
+- **A14 "attaches on whatever cycle" on weekly bills**: the worst case is a missed detection, which is the safe direction (principle 7), and A14 chose it deliberately.
+- **`decide`'s fallback that decides all of an event's remaining units together when re-resolution changes the claim kinds** (`decide.ts:112`): I found no realistic path where the owner changes between the provisional and the re-resolved order.
+- **`refineUnit` and replay**: I traced each claim kind through `replay`, and no path diverges. Every test also replays every proposal, directly and after a JSON round trip.
+- **A cancellation in another event of the same email no longer stops a hold being "current"**: this follows A15 (7) as designed, and 03's order decides the cancellation first.
+- **`displace` proposes `end_hold` on a cycle with no hold**: harmless, because `applyChanges` does nothing in that case.
+````
+
+### Cycle 2 dispositions
+
+All five confirmed and fixed (design notes A16); `src/engine/__tests__/reviewCycle2.test.ts` holds the regression tests,
+each asserting the spec's requirement.
+
+| Finding | Disposition |
+| --- | --- |
+| P1 a receipt after D+5 is Auto-applied to a cycle that already holds a payment | **Re-grounded, not re-patched**: the third defect in "which cycle a receipt is about" (cycle 1, Dispute 1, here). One rule now (`assignReceipt`, A16): a receipt not tied to a known payment goes to the oldest open cycle whose window has opened (no D+5 limit, 03 "Window closes for extra checks at D+5. Later emails are still assigned by the rules below"); only when none has does a paid cycle whose window still holds the date take it; else early. The "differs" and "another accepted payment" checks then run on the cycle it was assigned to, so Auto never lands on a cycle with a payment. S-23, the re-settled S-31 and every other scenario hold under it. |
+| P2 earlier sender matched against the current revision's payments | Fixed: the candidate keeps the interpretation's revision and the pool is filtered by it. |
+| P2 a return after a $0.00 statement leaves a statement-settled cycle paid | Fixed: a `settled_per_statement` closure records its statement's date (`closedAsOf`, addition to C2; `set_closure.asOf`); coverage and Reopen treat it as the $0.00 balance it stands for, so a later-dated return adds back (03 "Balance as of the statement"). |
+| P2 deferred and cancelling occurrences Auto-applied | Fixed in S3: on such an occurrence a receipt asks (03 "Bill edits"); folded into the received facts' `uncertain`, so exception E9 covers it. Holds and statements are not changed (03 names receipts only). |
+| P2 asks about the user's entry do not name it | Fixed: `CardSpec.payments` names the entry for differs, confirm-failed and failed-entry cards. |
+| Test gap: E1 too wide | Fixed: E1 now covers a confirm or entry attach only when the Auto row's evidence conditions hold, so the enumerator catches a regression of the gate. |
+
+Validation after the fold: `npm run typecheck` clean, `npm test` 646/646, `npm run check` ok.

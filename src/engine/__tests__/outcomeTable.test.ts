@@ -14,7 +14,15 @@ import { ORACLE } from './oracle';
 /** The recorded decisions that let a first-match outcome differ from its 03 row (S3 notes, sections 3 and 11). */
 const EXCEPTIONS: readonly { id: string; covers: (f: OutcomeFacts, o: Outcome) => boolean }[] = [
   // E1: a verified receipt tied to a known payment is applied to it as evidence (03 "How emails relate"; SEQ-10, CYC-06, CYC-39).
-  { id: 'E1', covers: (f, o) => claimOf(f)?.role === 'received' && o === 'auto' && ['same_payment', 'confirms_scheduled', 'user_payment_same'].includes(rel(f)) },
+  // Confirming a scheduled or assumed payment, or the user's entry, needs the Auto row's evidence conditions (A15).
+  {
+    id: 'E1', covers: (f, o) => {
+      if (f.trigger !== 'claim' || f.role !== 'received' || o !== 'auto') return false;
+      if (f.relation === 'same_payment') return true;
+      const evidence = !f.uncertain && f.agrees && f.paid && (f.source === 'label' || f.source === 'template_fresh') && !f.demoted;
+      return (f.relation === 'confirms_scheduled' || f.relation === 'user_payment_same') && evidence;
+    },
+  },
   // E2: kept as evidence, changing nothing (03 "Watch period"; an unverified receipt about a known payment).
   {
     id: 'E2', covers: (f, o) => claimOf(f)?.role === 'received' && o === 'ignore' &&

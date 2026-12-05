@@ -566,3 +566,15 @@ this version.
   reference to a record created earlier in the same call is `{ proposal, local }`; an `allocationId` may still
   name a provisional ID `@<proposal>:<local>`, which S6 maps (obligation). Also: a Notice several cycles of one bill
   could own raises `payment_scheduled`, and `ownerLocator` and `templateDigest` come from the amount decided on.
+- **A16. Code review cycle 2, and the receipt's cycle re-grounded.** (1) **One rule for the cycle a receipt not tied
+  to a known payment is about** (`assignReceipt`; replaces section 4 "Relations" steps 4 and 5 and "New payments"
+  for receipts, and A13 (5)): the oldest open cycle whose window has opened by its date (several: each could own
+  it); when none has, a paid cycle whose window still holds the date (opened, not past D+5); otherwise the oldest
+  open cycle as an early payment; with no open cycle, the latest cycle whose window opened. Then, on that cycle, a
+  user's entry gives `user_payment_differs` and another accepted email payment `other_accepted` (both ask), else the
+  receipt is new. (2) A correction from an earlier sender is matched against the payments of the revision its
+  interpretation names, even when only the current view is supplied. (3) `set_closure` for `settled_per_statement`
+  carries the statement's date, kept as `CycleState.closedAsOf` (addition to C2); coverage and Reopen read such a
+  closure as a $0.00 balance as of that date. (4) A receipt on a deferred occurrence, or one marked to cancel, asks
+  (03 "Bill edits"; folded into the received facts' `uncertain`). (5) `CardSpec.payments` names the user's entry a
+  card concerns.

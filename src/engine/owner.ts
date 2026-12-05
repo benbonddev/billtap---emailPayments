@@ -17,6 +17,8 @@ import type { BindingRevisionView, ClaimView, EngineEvent, EngineState } from '.
 
 export interface Candidate {
   readonly view: BindingRevisionView;
+  /** The revision the interpretation names (it may be earlier than the view's, when only the current view is known). */
+  readonly revision: number;
   readonly earlier: boolean;
   readonly claims: readonly ClaimView[];
   readonly bill: HostBill;
@@ -76,7 +78,7 @@ export function candidatesOf(event: EngineEvent, state: EngineState): { cands: C
     const bill = state.host.find((b) => b.billId === view.billId);
     if (bill === undefined) continue;
     const earlier = interp.binding.revision < view.revision || (view.revision === interp.binding.revision && !view.current);
-    cands.push({ view, earlier, claims: interp.claims, bill });
+    cands.push({ view, revision: interp.binding.revision, earlier, claims: interp.claims, bill });
   }
   cands.sort((a, b) => cmp(a.view.billId, b.view.billId) || cmp(a.view.bindingId, b.view.bindingId) || a.view.revision - b.view.revision);
   return { cands, anyBound };
@@ -265,39 +267,43 @@ function resolveReceived(cand: Candidate, claim: ClaimView, state: EngineState, 
       }
     }
   }
-  const home = receiptCycle(state, cand.bill, claim.effectiveDate);
-  const hostOcc = home === null ? undefined : cand.bill.occurrences.find((o) => o.key === home);
-  const userPayments = hostOcc?.payments ?? [];
-  const differs = userPayments[0];
-  if (differs !== undefined && home !== null) {
-    return { cand, owner: ownerOf(cand, home, false), occurrence: home, early: false, relation: 'user_payment_differs', attemptIds: [], paymentId: differs.paymentId };
-  }
-  // 5. Another accepted email payment on that cycle.
-  const accepted = home === null ? [] : cycleFacts(home, state).emailPayments.filter((e) => e.status === 'accepted');
-  if (accepted.length > 0 && home !== null) {
-    return {
-      cand, owner: ownerOf(cand, home, false), occurrence: home, early: false, relation: 'other_accepted',
-      attemptIds: accepted.map((e) => e.ref),
-    };
-  }
-  // 6. A new payment: the oldest open cycle whose window has opened (MN-68: never left without an owner).
-  const placed = newPaymentCycle(state, cand.bill, claim.effectiveDate);
-  if (placed !== null) {
-    const r: CandidateResolution = {
-      cand, owner: ownerOf(cand, placed.occurrence, placed.early), occurrence: placed.occurrence, early: placed.early,
-      relation: 'new', attemptIds: [],
-    };
-    return placed.cycles !== undefined ? { ...r, cycles: placed.cycles } : r;
-  }
-  // No open cycle: the latest opened cycle with an accepted payment asks (03: "always goes to Ask").
-  const ordered = occurrencesInOrder(cand.bill).filter((o) => windowOpens(state, cand.bill, o) <= claim.effectiveDate).reverse();
-  for (const o of ordered) {
-    const acc = cycleFacts(o.key, state).emailPayments.filter((e) => e.status === 'accepted');
-    if (acc.length > 0) {
-      return { cand, owner: ownerOf(cand, o.key, false), occurrence: o.key, early: false, relation: 'other_accepted', attemptIds: acc.map((e) => e.ref) };
-    }
-  }
-  return null;
+  // 5. Not tied to a known payment: assign the receipt to its cycle (A16, re-grounded after code review cycle 2), then
+  // ask when that cycle already holds a payment, the user's or email's (03 "How emails relate": a receipt for a cycle
+  // that already has an accepted payment always goes to Ask; one that differs from a marked payment goes to Ask).
+  const placed = assignReceipt(state, cand.bill, claim.effectiveDate);
+  if (placed === null) return null;
+  const base: CandidateResolution = {
+    cand, owner: ownerOf(cand, placed.occurrence, placed.early), occurrence: placed.occurrence, early: placed.early,
+    relation: 'new', attemptIds: [],
+  };
+  if (placed.cycles !== undefined) return { ...base, cycles: placed.cycles };
+  const entry = cand.bill.occurrences.find((o) => o.key === placed.occurrence)?.payments[0];
+  if (entry !== undefined) return { ...base, relation: 'user_payment_differs', paymentId: entry.paymentId };
+  const accepted = cycleFacts(placed.occurrence, state).emailPayments.filter((e) => e.status === 'accepted');
+  if (accepted.length > 0) return { ...base, relation: 'other_accepted', attemptIds: accepted.map((e) => e.ref) };
+  return base;
+}
+
+/**
+ * The cycle a receipt not tied to a known payment belongs to (03 "Check windows and cycle assignment"; A16): the
+ * oldest open cycle whose window has opened by its date (several such: each could own it); when none has, a paid
+ * cycle whose window still holds the date (opened, and not past its D+5 close) is the one it is about (Dispute 1);
+ * otherwise the oldest open cycle, as an early payment (MN-68); with no open cycle, the latest cycle whose window
+ * opened by its date.
+ */
+export function assignReceipt(
+  state: EngineState, bill: HostBill, date: CivilDate,
+): { occurrence: OccurrenceKey; early: boolean; cycles?: OccurrenceKey[] } | null {
+  const ordered = occurrencesInOrder(bill);
+  const open = ordered.filter((o) => isOpen(state, o));
+  const opened = open.filter((o) => windowOpens(state, bill, o) <= date);
+  if (opened.length === 1 && opened[0] !== undefined) return { occurrence: opened[0].key, early: false };
+  if (opened.length > 1 && opened[0] !== undefined) return { occurrence: opened[0].key, early: false, cycles: opened.map((o) => o.key) };
+  const paid = receiptCycle(state, bill, date);
+  if (paid !== null) return { occurrence: paid, early: false };
+  if (open[0] !== undefined) return { occurrence: open[0].key, early: true };
+  const latest = ordered.filter((o) => windowOpens(state, bill, o) <= date).pop();
+  return latest === undefined ? null : { occurrence: latest.key, early: false };
 }
 
 function resolveScheduled(cand: Candidate, claim: ClaimView, state: EngineState): CandidateResolution | null {
@@ -325,7 +331,7 @@ function resolveScheduled(cand: Candidate, claim: ClaimView, state: EngineState)
 function resolveCorrection(cand: Candidate, claim: ClaimView, state: EngineState): CandidateResolution | null {
   let pool = billAttempts(state, cand.view.billId).filter((a) => a.lifecycle !== 'withdrawn');
   if (cand.earlier) {
-    pool = pool.filter((a) => a.bindingRevision === cand.view.revision && claim.effectiveDate <= watchEnds(state, a));
+    pool = pool.filter((a) => a.bindingRevision === cand.revision && claim.effectiveDate <= watchEnds(state, a));
   }
   let linked = pool.filter((a) =>
     (claim.confirmationNumber !== undefined && a.confirmationNumber === claim.confirmationNumber) ||
