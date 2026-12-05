@@ -1,9 +1,7 @@
 # CONTROL.yaml: who holds the module, the active item, and every open item and its branch.
 # On main only. Written by the coordinator.
 schema: module-control-v1
-held_by:
-  session: "claude.ai/code session_01MrqRZfF41WfVJmj2sGr2Qe (Claude Opus 5.5, runtime claude)"
-  since: "2026-12-05T05:19:51Z"
+held_by: null
 active_item: null
 open_items:
   - {id: FEAT-001, branch: item/FEAT-001}
