@@ -633,7 +633,7 @@ describe('[logic] S-31 SEQ-21: a hand-marked $100 payment, then a receipt that d
   const OCT = 'bill-A@2026-10-07';
   const NOV = 'bill-A@2026-11-07';
   const sep = settledOcc('bill-A', '2026-09-07', 10000, 'p-sep', '2026-09-04');
-  const oct = settledOcc('bill-A', '2026-10-07', 10000, 'p-1', '2026-10-01');
+  const oct = settledOcc('bill-A', '2026-10-07', 10000, 'p-1', '2026-09-29');   // Dispute 1 (REVIEW-A): p-1 dated 09-29
   const make = (cents: number, date: string, withNov: boolean) => input({
     bills: [bill({ occurrences: withNov ? [sep, oct, openOcc('bill-A', '2026-11-07', 10000)] : [sep, oct] })],
     bindings: [binding()], cycles: [cycle(OCT)], verdict: verified(at(date)), now: at(date),
@@ -654,7 +654,7 @@ describe('[logic] S-31 SEQ-21: a hand-marked $100 payment, then a receipt that d
   });
 
   it('[S-31][SEQ-21] B: a $100.00 receipt 12 days after the mark asks to update the entry and never names November', () => {
-    const ps = run(make(10000, '2026-10-13', true));
+    const ps = run(make(10000, '2026-10-11', true));   // Dispute 1 (REVIEW-A): receipt dated 10-11
     const p = only(ps);
     expectDecision(p, { eventKey: '0:received', outcome: 'ask', result: 'asked', ruleId: 'R9.ask' });
     expect(p.owner).toEqual(ownerOne('bnd-A1', OCT));
@@ -663,7 +663,7 @@ describe('[logic] S-31 SEQ-21: a hand-marked $100 payment, then a receipt that d
     expect(p.effects).toEqual([]);
     expectCard(only(p.cards), {
       kind: 'receipt_differs', actions: ['update_entry', 'separate_payment', 'reject'], priority: 'medium', verified: true,
-      amountCents: 10000, paidOn: '2026-10-13',
+      amountCents: 10000, paidOn: '2026-10-11',
     });
     expectNotNamed(ps, NOV);
   });

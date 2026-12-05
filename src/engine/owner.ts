@@ -226,16 +226,22 @@ function resolveReceived(cand: Candidate, claim: ClaimView, state: EngineState, 
       Math.abs(dayNumber(a.effectiveDate) - dayNumber(claim.effectiveDate)) <= 5);
     if (failed !== undefined) return at(failed, failedRelation(failed));
   }
-  // 4. The user's own entries on the cycle the receipt is about, while that cycle's window is open (A13).
+  // 4. The user's own entries. A receipt of equal amount within 5 days of an entry attaches to it on whatever
+  // cycle (03 "How emails relate"; SEQ-10); any other entry relates only on the cycle whose window holds the
+  // receipt's date (A13, Dispute 1).
+  const confirmed = new Set(state.overlays.filter((o) => o.status === 'confirmed').map((o) => o.paymentId));
+  if (amount !== undefined) {
+    for (const o of occurrencesInOrder(cand.bill)) {
+      const same = o.payments.find((p) =>
+        !confirmed.has(p.paymentId) && p.amountCents === amount && Math.abs(dayNumber(p.paidOn) - dayNumber(claim.effectiveDate)) <= 5);
+      if (same !== undefined) {
+        return { cand, owner: ownerOf(cand, o.key, false), occurrence: o.key, early: false, relation: 'user_payment_same', attemptIds: [], paymentId: same.paymentId };
+      }
+    }
+  }
   const home = receiptCycle(state, cand.bill, claim.effectiveDate);
   const hostOcc = home === null ? undefined : cand.bill.occurrences.find((o) => o.key === home);
-  const confirmed = new Set(state.overlays.filter((o) => o.status === 'confirmed').map((o) => o.paymentId));
   const userPayments = (hostOcc?.payments ?? []).filter((p) => !confirmed.has(p.paymentId));
-  const same = userPayments.find((p) =>
-    amount !== undefined && p.amountCents === amount && Math.abs(dayNumber(p.paidOn) - dayNumber(claim.effectiveDate)) <= 5);
-  if (same !== undefined && home !== null) {
-    return { cand, owner: ownerOf(cand, home, false), occurrence: home, early: false, relation: 'user_payment_same', attemptIds: [], paymentId: same.paymentId };
-  }
   const differs = userPayments[0];
   if (differs !== undefined && home !== null) {
     return { cand, owner: ownerOf(cand, home, false), occurrence: home, early: false, relation: 'user_payment_differs', attemptIds: [], paymentId: differs.paymentId };
