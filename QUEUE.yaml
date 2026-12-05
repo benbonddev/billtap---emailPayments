@@ -5,7 +5,6 @@
 schema: module-queue-v1
 items:
   - {id: FEAT-001, reason: "The supplied design: the foundation stage (D-001).", depends_on: []}
-  - {id: FEAT-001-S2, reason: "FEAT-001 slice S2: records and the store contract.", depends_on: [FEAT-001-S1]}
   - {id: FEAT-001-S3, reason: "FEAT-001 slice S3: engine I.", depends_on: [FEAT-001-S2]}
   - {id: FEAT-001-S4, reason: "FEAT-001 slice S4: engine II, time.", depends_on: [FEAT-001-S3]}
   - {id: FEAT-001-S5, reason: "FEAT-001 slice S5: host port, fake host and host suite.", depends_on: [FEAT-001-S2]}
