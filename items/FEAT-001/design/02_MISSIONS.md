@@ -1,6 +1,6 @@
 ---
 phase: missions
-missions: 11
+missions: 12
 sanitized: checked
 date: 2026-12-05
 ---
@@ -80,3 +80,11 @@ Focus: what a new SQLite file or table must do to register with account reset (w
 Answer contract: Done when there are the file-open code path with `path:line`, every database file name found, a yes or no with evidence for backup exclusion on each platform, a yes or no for each searched identifier, the encryption finding, and the manifest registration rules with the guard test's path.
 Critical-path: no
 
+
+## Round 2 (sufficiency follow-up)
+
+### M-16 · Type A · Occurrence identity across recurring-schedule edits
+Directive: Trace what happens to a recurring bill's occurrences when its anchor date or frequency is edited (start from the edit paths that mint a new occurrence segment in `src/domain/bills/sourceCalendar.ts` and their callers in `src/services-v2/services/billService.ts`). Document, for occurrences dated before the edit, on the edited date, and after it: which keep their existing `bill-target:v1` logical target identifier and which receive a new one; what happens to payment attempts, payments, reconciliations and settlement records that reference an identifier that is no longer generated; and whether any stored record or function links an old identifier to its replacement.
+Focus: segment creation and retirement; which occurrences the obligation readers still return after the edit, and under which key; how the payment lifecycle and settlement readers treat a payment whose target identifier is no longer generated (re-pointed, orphaned, rejected, or carried); any predecessor, redirect, lineage or migration record (for example `mutateCanceledBillOccurrenceWithRedirectOwner` and any `redirect` or `predecessor` fields); the same questions for a one-time due-date reschedule and for deferral; tests that pin each behavior.
+Answer contract: Done when there is a before/on/after table per edit kind (anchor change, frequency change, one-time reschedule, deferral) giving the identifier outcome with `path:line`, the fate of each kind of record that references an old identifier, and an explicit yes or no, with evidence, on whether a lineage link from old to new identifiers exists and where it can be read.
+Critical-path: yes
