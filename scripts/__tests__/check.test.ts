@@ -101,6 +101,13 @@ describe('[logic] check.mjs R2 and R3: dependencies and ML packages', () => {
     expect(r.output).toContain('R3 no-ai');
   });
 
+  it('[logic] optional, peer and bundled dependencies need a ruling too', () => {
+    fails({}, 'R2 dependency', withSection('optionalDependencies', { 'left-pad': '1.3.0' }));
+    fails({}, 'R2 dependency', withSection('peerDependencies', { lodash: '4.17.21' }));
+    fails({}, 'R2 dependency', { ...BASE_MANIFEST, bundleDependencies: ['left-pad'] });
+    passes({}, { ...BASE_MANIFEST, bundleDependencies: true });
+  });
+
   it('[logic] an ML import outside src (scripts) fails, an ML name in a string does not', () => {
     fails({ 'scripts/tool.mjs': "import OpenAI from 'openai';\nexport const t = OpenAI;\n" }, 'R3 no-ai');
     passes({ 'scripts/tool.mjs': "export const name = 'openai';\n" });
@@ -134,6 +141,15 @@ describe('[logic] check.mjs R4: ambient time and randomness', () => {
     fails({ 'src/engine/x.ts': 'export const d = new Date;\n' }, 'R4 ambient');
     fails({ 'src/engine/x.ts': 'export const r = globalThis.crypto.getRandomValues(new Uint8Array(1));\n' }, 'R4 ambient');
     passes({ 'src/engine/x.ts': '// Date.now() is banned here\nexport const s = "Math.random()";\n' });
+  });
+
+  it('[logic] Date(), crypto.randomUUID, performance.now and format() without a date are ambient too', () => {
+    fails({ 'src/engine/x.ts': 'export const s = Date();\n' }, 'R4 ambient');
+    fails({ 'src/engine/x.ts': 'export const id = crypto.randomUUID();\n' }, 'R4 ambient');
+    fails({ 'src/engine/x.ts': 'export const t = performance.now();\n' }, 'R4 ambient');
+    fails({ 'src/engine/x.ts': "export const s = new Intl.DateTimeFormat('en-US').format();\n" }, 'R4 ambient');
+    fails({ 'src/engine/x.ts': "export const s = new Intl.DateTimeFormat('en-US').formatToParts();\n" }, 'R4 ambient');
+    passes({ 'src/engine/x.ts': "export const s = (d: Date): string => new Intl.DateTimeFormat('en-US').format(d);\n" });
   });
 
   it('[logic] the Clock implementation is the one exempt file; scripts are out of scope', () => {
@@ -170,6 +186,27 @@ describe('[logic] check.mjs R5 to R7: test kit fence, public API, store construc
     fails({ 'src/app/ingest.ts': 'export const ingestEvidence = (): number => 1;\n', 'src/index.ts': "export * from './app/ingest';\n" }, 'R6 public-api');
     fails({ ...kit, 'src/index.ts': "export * from './testing/fake';\n" }, 'R6 public-api');
   });
+  it('[logic] R6 catches ingestEvidence under another name, through namespaces and through re-export chains', () => {
+    const ingest = { 'src/app/ingest.ts': 'export const ingestEvidence = (): number => 1;\n' };
+    fails({ ...ingest, 'src/index.ts': "export { ingestEvidence as ingest } from './app/ingest';\n" }, 'R6 public-api');
+    fails({ ...ingest, 'src/index.ts': "export * as app from './app/ingest';\n" }, 'R6 public-api');
+    fails({ ...ingest, 'src/index.ts': "import { ingestEvidence } from './app/ingest';\nexport const run = ingestEvidence;\n" }, 'R6 public-api');
+    fails({ ...ingest, 'src/app/index.ts': "export * from './ingest';\n", 'src/index.ts': "export * from './app';\n" }, 'R6 public-api');
+    fails({ ...ingest, 'src/app/index.ts': "export { ingestEvidence } from './ingest';\n", 'src/index.ts': "import { ingestEvidence as e } from './app';\nexport const run = e;\n" }, 'R6 public-api');
+    fails({ ...ingest, 'src/app/index.ts': "export * from './ingest';\n", 'src/index.ts': "import * as app from './app';\nexport { app };\n" }, 'R6 public-api');
+  });
+  it('[logic] R6 allows src/index.ts to export from modules that only use the seam internally', () =>
+    passes({
+      'src/app/ingest.ts': 'export const ingestEvidence = (): number => 1;\n',
+      'src/app/create.ts': "import { ingestEvidence } from './ingest';\nexport const createEmailPayments = (): number => ingestEvidence();\n",
+      'src/app/index.ts': "export * from './create';\n",
+      'src/index.ts': "export * from './app';\nimport type { ingestEvidence } from './app/ingest';\nexport type Seam = typeof ingestEvidence;\n",
+    }));
+  it('[logic] R7 catches an aliased store class', () =>
+    fails({
+      'src/store/memory.ts': 'export class MemoryEmailStore { }\n',
+      'src/app/other.ts': "import { MemoryEmailStore as M } from '../store/memory';\nexport const s = new M();\n",
+    }, 'R7 store-root'));
   it('[logic] a non-test file outside src importing the test kit fails', () =>
     fails({ ...kit, 'scripts/tool.ts': "import { fake } from '../src/testing/fake';\nexport const t = fake;\n" }, 'R5 test-kit'));
 });

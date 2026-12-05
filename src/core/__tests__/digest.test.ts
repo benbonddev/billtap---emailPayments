@@ -142,6 +142,8 @@ describe('[logic] stableStringify', () => {
   it('[logic] refuses values it cannot write faithfully', () => {
     expect(() => stableStringify(undefined)).toThrow(TypeError);
     expect(() => stableStringify([1, undefined])).toThrow(TypeError);
+    // eslint-disable-next-line no-sparse-arrays
+    expect(() => stableStringify([1, , 3])).toThrow(TypeError);
     expect(() => stableStringify({ a: Number.NaN })).toThrow(TypeError);
     expect(() => stableStringify({ a: Infinity })).toThrow(TypeError);
     expect(() => stableStringify({ a: 1n })).toThrow(TypeError);

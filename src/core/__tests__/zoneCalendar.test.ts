@@ -112,3 +112,14 @@ describe('[logic] intlZoneCalendar.isValidZone', () => {
     expect(zc.isValidZone(zone)).toBe(expected);
   });
 });
+
+describe('[logic] intlZoneCalendar.isValidZone: spelling', () => {
+  it('[logic] refuses offsets and case variants, accepts IANA names and links as written', () => {
+    expect(zc.isValidZone('+05:00')).toBe(false);
+    expect(zc.isValidZone('america/new_york')).toBe(false);
+    expect(zc.isValidZone('utc')).toBe(false);
+    expect(zc.isValidZone('Etc/GMT+5')).toBe(true);
+    expect(zc.isValidZone('Asia/Kolkata')).toBe(true);
+    expect(zc.isValidZone('US/Eastern')).toBe(true);
+  });
+});

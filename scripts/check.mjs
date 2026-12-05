@@ -8,18 +8,21 @@
 //  R1 import      A non-relative import in `src/` outside `src/testing/` (Node built-ins
 //                 included). Inside `src/testing/`, only Node built-ins and the package's
 //                 devDependencies may be imported non-relatively.
-//  R2 dependency  A `dependencies` entry in package.json without a ruling (RULED_DEPENDENCIES).
+//  R2 dependency  A `dependencies`, `optionalDependencies`, `peerDependencies` or bundled entry
+//                 in package.json without a ruling (RULED_DEPENDENCIES).
 //  R3 no-ai       An ML or language-model package name in any dependency section of
 //                 package.json or package-lock.json, or as an import specifier in any source
 //                 file of the repository (04 "The no-AI commitment"; 00 principle 2).
-//  R4 ambient     `Date.now`, `new Date()` without an argument, `Math.random` or
-//                 `crypto.getRandomValues` in `src/` outside the Clock implementation.
+//  R4 ambient     `Date.now`, `new Date()` without an argument, `Date()`, `Math.random`,
+//                 `crypto.getRandomValues`, `crypto.randomUUID`, `performance.now`, or a
+//                 `format()` / `formatToParts()` call without a date, in `src/` outside the
+//                 Clock implementation.
 //  R5 test-kit    A runtime import of `src/testing/` from a non-test file outside it (test
 //                 files are `**/__tests__/**` and `*.test.ts`). `import type` is not runtime.
-//  R6 public-api  An export of `ingestEvidence` or of any `src/testing/` symbol from
-//                 `src/index.ts`.
-//  R7 store-root  `new MemoryEmailStore` or `new SqliteEmailStore` outside `src/app/openStore.ts`
-//                 and the store suite.
+//  R6 public-api  An export of `ingestEvidence` (under any name, or through re-exports) or of
+//                 any `src/testing/` symbol from `src/index.ts`.
+//  R7 store-root  `new MemoryEmailStore` or `new SqliteEmailStore` (or an import alias of either)
+//                 outside `src/app/openStore.ts` and the store suite.
 //
 // Source is parsed with the TypeScript compiler (a dev dependency; this script is outside
 // `src/`), so comments and string contents never count as imports or calls.
@@ -65,6 +68,12 @@ const SOURCE_EXT = /\.(?:[cm]?[jt]sx?)$/;
 const TEST_FILE = /(^|\/)__tests__\/|\.test\.[cm]?[jt]sx?$/;
 const SKIP_DIRS = new Set(['node_modules', 'coverage', 'dist', 'build']);
 const BUILTINS = new Set(builtinModules.flatMap((m) => [m, `node:${m}`]));
+
+/** Bundled dependency names: the array form only (`true` bundles the other sections, checked already). */
+function bundled(manifest) {
+  const list = manifest.bundleDependencies ?? manifest.bundledDependencies;
+  return Array.isArray(list) ? list : [];
+}
 
 function isMlPackage(name) {
   const lower = name.toLowerCase();
@@ -158,10 +167,22 @@ function ambientUses(sf) {
       const owner = tailName(node.expression);
       if (owner === 'Date' && name === 'now') found.push({ line: line(node), what: 'Date.now' });
       if (owner === 'Math' && name === 'random') found.push({ line: line(node), what: 'Math.random' });
-      if (owner === 'crypto' && name === 'getRandomValues') found.push({ line: line(node), what: 'crypto.getRandomValues' });
+      if (owner === 'crypto' && (name === 'getRandomValues' || name === 'randomUUID')) {
+        found.push({ line: line(node), what: `crypto.${name}` });
+      }
+      if (owner === 'performance' && name === 'now') found.push({ line: line(node), what: 'performance.now' });
     } else if (ts.isNewExpression(node) && tailName(node.expression) === 'Date') {
       if (node.arguments === undefined || node.arguments.length === 0) {
         found.push({ line: line(node), what: 'new Date() without an argument' });
+      }
+    } else if (ts.isCallExpression(node)) {
+      const callee = node.expression;
+      // `Date()` called without `new` returns the current time as text.
+      if (ts.isIdentifier(callee) && callee.text === 'Date') found.push({ line: line(node), what: 'Date() called as a function' });
+      // Intl.DateTimeFormat's format() and formatToParts() without a date format the current time.
+      const name = accessName(callee);
+      if ((name === 'format' || name === 'formatToParts') && node.arguments.length === 0) {
+        found.push({ line: line(node), what: `${name}() without a date` });
       }
     }
     ts.forEachChild(node, visit);
@@ -172,12 +193,23 @@ function ambientUses(sf) {
 
 function storeConstructions(sf) {
   const found = [];
+  const line = (node) => sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1;
+  // Local names bound to the store classes, including import aliases.
+  const names = new Map([...STORE_CLASSES].map((c) => [c, c]));
+  for (const stmt of sf.statements) {
+    const bindings = ts.isImportDeclaration(stmt) ? stmt.importClause?.namedBindings : undefined;
+    if (bindings !== undefined && ts.isNamedImports(bindings)) {
+      for (const el of bindings.elements) {
+        const imported = (el.propertyName ?? el.name).text;
+        if (STORE_CLASSES.has(imported)) names.set(el.name.text, imported);
+      }
+    }
+  }
   function visit(node) {
     if (ts.isNewExpression(node)) {
-      const name = tailName(node.expression);
-      if (name !== undefined && STORE_CLASSES.has(name)) {
-        found.push({ line: sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1, what: `new ${name}` });
-      }
+      const local = tailName(node.expression);
+      const cls = local === undefined ? undefined : names.get(local);
+      if (cls !== undefined) found.push({ line: line(node), what: `new ${cls}` });
     }
     ts.forEachChild(node, visit);
   }
@@ -232,6 +264,74 @@ function pointsAt(target, modulePath) {
   return bare === modulePath || bare === `${modulePath}/index`;
 }
 
+const INGEST = 'src/app/ingest';
+const MODULE_SUFFIXES = ['', '.ts', '.tsx', '.mts', '.js', '.mjs', '/index.ts', '/index.tsx', '/index.js'];
+
+/** The file a resolved relative specifier names, if it exists. */
+function moduleFile(root, target) {
+  for (const suffix of MODULE_SUFFIXES) {
+    const candidate = `${target}${suffix}`;
+    const full = path.join(root, candidate);
+    if (SOURCE_EXT.test(candidate) && existsSync(full) && statSync(full).isFile()) return candidate;
+  }
+  return undefined;
+}
+
+/** True when a module re-exports (directly or through further re-exports) from `src/app/ingest`. */
+function reexportsIngest(root, target, seen = new Set()) {
+  if (pointsAt(target, INGEST)) return true;
+  const file = moduleFile(root, target);
+  if (file === undefined || seen.has(file)) return false;
+  seen.add(file);
+  const sf = ts.createSourceFile(file, readFileSync(path.join(root, file), 'utf8'), ts.ScriptTarget.Latest, true, scriptKind(file));
+  for (const stmt of sf.statements) {
+    if (ts.isExportDeclaration(stmt) && !stmt.isTypeOnly && stmt.moduleSpecifier && ts.isStringLiteral(stmt.moduleSpecifier) &&
+      isRelative(stmt.moduleSpecifier.text) && reexportsIngest(root, resolveRelative(file, stmt.moduleSpecifier.text), seen)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * R6: `src/index.ts` must not expose the evidence seam or the test kit. It fails on an export
+ * named or bound to `ingestEvidence`; an export from the test kit; an `export *` or namespace
+ * export of a module that re-exports `src/app/ingest`; and any runtime import of
+ * `src/app/ingest`, of a name `ingestEvidence`, or of a namespace that re-exports it.
+ */
+function publicApiViolations(root, rel, sf) {
+  const out = [];
+  const line = (node) => sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1;
+  for (const ex of indexExports(sf)) {
+    const target = ex.from !== undefined && isRelative(ex.from) ? resolveRelative(rel, ex.from) : undefined;
+    if (ex.name === 'ingestEvidence' || ex.local === 'ingestEvidence') out.push({ line: ex.line, message: 'exports ingestEvidence' });
+    if (target !== undefined && inTesting(target)) out.push({ line: ex.line, message: `exports from the test kit "${ex.from}"` });
+    if ((ex.name === '*' || ex.namespace) && target !== undefined && reexportsIngest(root, target)) {
+      out.push({ line: ex.line, message: `exports everything from "${ex.from}", which reaches src/app/ingest` });
+    }
+  }
+  for (const stmt of sf.statements) {
+    if (!ts.isImportDeclaration(stmt) || !ts.isStringLiteral(stmt.moduleSpecifier)) continue;
+    const clause = stmt.importClause;
+    if (clause !== undefined && clause.isTypeOnly) continue;
+    const spec = stmt.moduleSpecifier.text;
+    const target = isRelative(spec) ? resolveRelative(rel, spec) : undefined;
+    if (target !== undefined && pointsAt(target, INGEST)) {
+      out.push({ line: line(stmt), message: 'imports src/app/ingest' });
+      continue;
+    }
+    const bindings = clause?.namedBindings;
+    if (bindings !== undefined && ts.isNamedImports(bindings)) {
+      for (const el of bindings.elements) {
+        if (!el.isTypeOnly && (el.propertyName ?? el.name).text === 'ingestEvidence') out.push({ line: line(stmt), message: 'imports ingestEvidence' });
+      }
+    } else if (bindings !== undefined && ts.isNamespaceImport(bindings) && target !== undefined && reexportsIngest(root, target)) {
+      out.push({ line: line(stmt), message: `imports a namespace from "${spec}", which reaches src/app/ingest` });
+    }
+  }
+  return out;
+}
+
 export function check(root) {
   const violations = [];
   const add = (file, line, rule, message) => violations.push({ file, line, rule, message });
@@ -242,9 +342,17 @@ export function check(root) {
   if (existsSync(manifestPath)) {
     const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
     devDependencies = manifest.devDependencies ?? {};
-    for (const name of Object.keys(manifest.dependencies ?? {})) {
+    const runtimeSections = ['dependencies', 'optionalDependencies', 'peerDependencies'];
+    for (const section of runtimeSections) {
+      for (const name of Object.keys(manifest[section] ?? {})) {
+        if (!Object.prototype.hasOwnProperty.call(RULED_DEPENDENCIES, name)) {
+          add('package.json', 0, 'R2 dependency', `runtime dependency "${name}" in ${section} has no ruling`);
+        }
+      }
+    }
+    for (const name of bundled(manifest)) {
       if (!Object.prototype.hasOwnProperty.call(RULED_DEPENDENCIES, name)) {
-        add('package.json', 0, 'R2 dependency', `runtime dependency "${name}" has no ruling`);
+        add('package.json', 0, 'R2 dependency', `bundled dependency "${name}" has no ruling`);
       }
     }
     for (const section of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
@@ -252,7 +360,7 @@ export function check(root) {
         if (isMlPackage(name)) add('package.json', 0, 'R3 no-ai', `ML or language-model package "${name}" in ${section}`);
       }
     }
-    for (const name of manifest.bundleDependencies ?? manifest.bundledDependencies ?? []) {
+    for (const name of bundled(manifest)) {
       if (isMlPackage(name)) add('package.json', 0, 'R3 no-ai', `ML or language-model package "${name}" bundled`);
     }
   }
@@ -302,14 +410,7 @@ export function check(root) {
     }
 
     if (rel === 'src/index.ts') {
-      for (const ex of indexExports(sf)) {
-        const target = ex.from !== undefined && isRelative(ex.from) ? resolveRelative(rel, ex.from) : undefined;
-        if (ex.name === 'ingestEvidence') add(rel, ex.line, 'R6 public-api', 'exports ingestEvidence');
-        if (target !== undefined && inTesting(target)) add(rel, ex.line, 'R6 public-api', `exports from the test kit "${ex.from}"`);
-        if (ex.name === '*' && target !== undefined && pointsAt(target, 'src/app/ingest')) {
-          add(rel, ex.line, 'R6 public-api', 'exports everything from src/app/ingest (ingestEvidence)');
-        }
-      }
+      for (const v of publicApiViolations(root, rel, sf)) add(rel, v.line, 'R6 public-api', v.message);
     }
   }
   violations.sort((a, b) => (a.file === b.file ? a.line - b.line : a.file < b.file ? -1 : 1) || (a.rule < b.rule ? -1 : 1));

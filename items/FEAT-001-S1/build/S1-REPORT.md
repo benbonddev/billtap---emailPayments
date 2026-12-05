@@ -28,8 +28,9 @@ same-model, as `roles/claude.yaml` records).
 
 ## Ship criterion
 
-`npm ci && npm run typecheck && npm test && npm run check` exits 0 (177 tests, 5 suites) on the commit this
-report is committed with; the coordinator re-runs it on a clean checkout before review.
+`npm ci && npm run typecheck && npm test && npm run check` exits 0 on the commit this report is committed
+with: 177 tests at the first review's candidate (`1767dfe`), 183 after the cycle-1 fixes. The coordinator
+re-runs it on a clean checkout before each review.
 
 ## Design choices settled in this slice (the handoff left them open; none changes a goal)
 
@@ -54,9 +55,15 @@ report is committed with; the coordinator re-runs it on a clean checkout before 
    `src/testing/`, only Node built-ins and devDependencies; R3 checks every dependency section of
    `package.json`, every package in `package-lock.json` and every import specifier in the repository (not a
    text search, so the guard's own deny-list passes); R7 allows `src/app/openStore.ts` and
-   `src/testing/storeSuite.ts`; a runtime dependency is allowed only through `RULED_DEPENDENCIES` naming its
-   ruling.
-9. **`npm run typecheck`** runs `tsc --noEmit -p tsconfig.json` (DD-03) and then the scripts project, so the
+   `src/testing/storeSuite.ts` (import aliases included); a runtime dependency (in `dependencies`,
+   `optionalDependencies`, `peerDependencies` or bundled) is allowed only through `RULED_DEPENDENCIES` naming
+   its ruling; R4 also refuses `Date()`, `crypto.randomUUID`, `performance.now` and `format()` /
+   `formatToParts()` without a date; R6 follows aliases, namespace exports, imports and re-export chains to
+   `src/app/ingest`.
+9. **Zone names (review cycle 1):** `isValidZone` accepts a zone the runtime knows, written as an IANA name
+   in its own spelling; offsets (`+05:00`) and case variants (`america/new_york`) are refused; links are
+   accepted as written.
+10. **`npm run typecheck`** runs `tsc --noEmit -p tsconfig.json` (DD-03) and then the scripts project, so the
    guard's tests are type-checked without giving `src/` Node's types.
 
 ## Deviations from the design

@@ -12,6 +12,8 @@ import type { CivilDate, IanaZone, Instant, ZoneCalendar } from './types';
 
 const MS_PER_MINUTE = 60_000;
 const MS_PER_DAY = 86_400_000;
+/** An IANA zone name's shape: letters first, segments separated by '/', no offsets or spaces. */
+const IANA_NAME = /^[A-Za-z][A-Za-z0-9_+-]*(?:\/[A-Za-z0-9_+-]+)*$/;
 
 interface WallParts {
   year: number;
@@ -68,14 +70,21 @@ export function intlZoneCalendar(): ZoneCalendar {
     return wallMs - wholeSecondMs;
   }
 
+  /**
+   * A zone the runtime knows, written as an IANA name in its own spelling: offset forms such as
+   * '+05:00' and case variants such as 'america/new_york' are refused, so one zone is never
+   * stored under two spellings. A link name the runtime resolves to another zone (for example
+   * 'Asia/Calcutta' and 'Asia/Kolkata') is accepted as written.
+   */
   function isValidZone(zone: IanaZone): boolean {
-    if (typeof zone !== 'string' || zone.length === 0) return false;
+    if (typeof zone !== 'string' || !IANA_NAME.test(zone)) return false;
+    let resolved: string;
     try {
-      new Intl.DateTimeFormat('en-US', { timeZone: zone });
-      return true;
+      resolved = new Intl.DateTimeFormat('en-US', { timeZone: zone }).resolvedOptions().timeZone;
     } catch {
       return false;
     }
+    return resolved === zone || resolved.toLowerCase() !== zone.toLowerCase();
   }
 
   function civilDate(at: Instant, zone: IanaZone): CivilDate {

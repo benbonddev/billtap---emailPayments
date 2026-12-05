@@ -190,10 +190,14 @@ function write(value: unknown, seen: Set<object>): string {
   seen.add(obj);
   let text: string;
   if (Array.isArray(obj)) {
-    text = `[${obj.map((item) => {
-      if (item === undefined) throw new TypeError('stableStringify: undefined inside an array');
-      return write(item, seen);
-    }).join(',')}]`;
+    const items: string[] = [];
+    for (let i = 0; i < obj.length; i++) {
+      // An array hole reads as undefined here, so it is refused like an explicit undefined.
+      const item: unknown = obj[i];
+      if (item === undefined) throw new TypeError('stableStringify: undefined or a hole inside an array');
+      items.push(write(item, seen));
+    }
+    text = `[${items.join(',')}]`;
   } else {
     const proto = Object.getPrototypeOf(obj);
     if (proto !== Object.prototype && proto !== null) {
