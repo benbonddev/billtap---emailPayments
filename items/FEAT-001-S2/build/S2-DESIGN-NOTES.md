@@ -13,7 +13,9 @@ build records any that turn out otherwise. Ruled on at the slice's close with it
    `EmailFingerprint.keyedDigest`, `ProcessedMessage` (accountId, providerMessageId, location),
    `DkimKeyCache` (domain, selector), `MonitoringEvent.effectId`, `BillEmailState.billId`) is addressed by
    that key, and has no `id` field; a composite key is addressed by its fields joined in the order C2 gives.
-   `StoreMeta` is one store-level record, read through `r.meta()`, never `put`.
+   `StoreMeta` is one store-level record, read through `r.meta()`, never `put`; the writer changes it only
+   through `newId(kind)`, `nextEventSeq()` (allocates the next monitoring sequence number, DD-48) and
+   `raiseStoreEpoch()` (for FEAT-002's data controls), all inside the transaction and rolled back with it.
 2. **`get` of a missing record returns `undefined`.**
 3. **Read before write.** C3: a `put` of a record whose ID is new to the writer but already stored throws.
    "New to the writer" means the writer has neither read it (`get`, or returned by `list`) nor written it in
@@ -39,8 +41,13 @@ build records any that turn out otherwise. Ruled on at the slice's close with it
 8. **Identical write.** A record is compared on its final content when `fn` returns; a put of content equal
    to the stored record (or put and then put back) is dropped and raises nothing. A record created in the
    commit always counts as a change. A removal counts as a change of that record.
-9. **Open occurrence:** a `CycleState` without `closedBy`. A raise aimed at an occurrence that has no
-   `CycleState` is skipped (there is nothing to stamp; a later `CycleState` starts at 1).
+9. **Open occurrence:** a `CycleState` without `closedBy`. A record whose change raises a specific
+   occurrence (an allocation, a pending payment, a money-changing decision, an attempt through its
+   allocations) needs that occurrence's `CycleState` to exist, stored or written in the same commit;
+   otherwise `transact` throws (a programming error: the app writes a cycle's state, with the due date from
+   its host read, before anything that belongs to the cycle). So no card can be stamped for an occurrence
+   whose raises are lost. (Amended after the scenario review, which showed that skipping such a raise would
+   let a card never go stale.)
 10. **Which bill, which occurrence.** The bill is the record's `billId`. Additions to C2 so every
     bill-scoped record names its bill (C3: "Every bill-scoped record names its `billId`"):
     `Decision.billId: BillId | null` (null when no single owner resolved; then it raises no bill, and its
@@ -48,7 +55,9 @@ build records any that turn out otherwise. Ruled on at the slice's close with it
     (the subject's occurrence for a cycle subject; the owner's cycle for a claim subject; null otherwise).
     A `Decision` "changes money, a hold or a closure" when its `result` is `applied`, `held` or
     `resolved_by_user`; otherwise it "only asks, notices or reviews". An `Overlay` raises its bill only in
-    S2 (it names no occurrence; S6 adds the occurrence of its user payment when it builds overlays).
+    S2 (it names no occurrence; S6 adds the occurrence of its user payment when it builds overlays, an
+   obligation recorded in `context/CONTRACTS.md`). These additions to C2's shapes are ruled on at the
+   slice's close.
     `CycleState.minimumDue` is guarded (it is part of "expected"). A `Card` raises each bill in `billIds`.
 11. **`committed.emailRevisions`** holds the post-commit revision of every bill in `expected.bills` and every
     bill the commit raised.
@@ -62,7 +71,8 @@ build records any that turn out otherwise. Ruled on at the slice's close with it
     the expectations are not checked.
 14. **Stamp and directory guards.** The current stamp sequence is the highest stored
     `FreshnessStamp.sequence` (0 when none); the current directory version is the highest stored
-    `DirectoryVersion.version` (0 when none).
+    `DirectoryVersion.version` whose `complete` is true (0 when none), the version 04 and 06 make active.
+    (Amended after the scenario review.)
 15. **A throw inside `fn`** (or a rejected promise, or a finalizer throw) rejects `transact` with that error,
     commits nothing and leaves `StoreMeta.idCounters` as they were; the decision identities are not stored.
 

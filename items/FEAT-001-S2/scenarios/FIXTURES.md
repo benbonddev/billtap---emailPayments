@@ -10,19 +10,47 @@ Decision IDs and digests are opaque literal strings the store compares for equal
 
 ## Standing assumptions (each is an open point; see INDEX)
 
+Second-dispatch review (`REVIEW.md`): A1 to A3 are now the slice's stated choices in
+`build/S2-DESIGN-NOTES.md` (choices 5, 6 and 7), which are consistent with the passages; outcomes that
+rest on them are marked "reading stated: choice N" in the scenario files.
+
 - **A1 (O-1)** A bill the store has never written has `emailRevision` 0, and an expectation
-  `{billId, emailRevision: 0}` is satisfied for it.
+  `{billId, emailRevision: 0}` is satisfied for it. (Reading stated: choice 5.)
 - **A2 (O-2)** In one commit a touched bill's `emailRevision` rises by exactly 1, however many of its
   records changed in that commit. Pinned assertions use only commits with one changed record per bill, where
   every reading of C3a agrees; the exact numbers that follow a multi-record seed commit are given under A1+A2
-  and marked "(A)" and every pinned assertion is also stated as a delta.
+  and marked "(A)" and every pinned assertion is also stated as a delta. (Reading stated: choice 7, which
+  also covers `cycleRevision` and an attempt's own `revision`. That a raise is exactly 1, rather than any
+  increase, is also choice 7: C3a says only "raised".)
 - **A3 (O-4, O-5)** The store, not the writer, sets `emailRevision`, `cycleRevision` and a `PaymentAttempt`'s
   own `revision`; a writer puts the record carrying the value it read. After the seed commit a scenario
   reads the actual values and calls them `r1, r2, r3` (bill email revisions), `cO11, cO12, cO13, cO21, cO31`
   (cycle revisions of the occurrences below) and `ra1, ra2` (attempt revisions of `pa-1`, `pa-2`). The pinned
-  statements are deltas from these. Under A1+A2, `r1 = r2 = r3 = 1` (A).
+  statements are deltas from these. Under A1+A2, `r1 = r2 = r3 = 1` (A). (That the store raises them is C3;
+  the starting values and that a writer's value is replaced are choices 5 and 6.)
 - **A4 (O-20)** Scenarios run on `MemoryEmailStore` built with a no-op finalizer; `planRevision`, `planDigest`
   and card stamps are never asserted (they belong to the module's finalizer, C3 "Finalizer", built later).
+- **A5** A writer may put a new record under any unused literal `id` (`'pa-3'`, `'al-1'`, ...); the store does
+  not require that the ID came from `newId`. The handoff says how IDs are made (C2), not that the store checks
+  it; S2-DESIGN-NOTES does not say either. If the build refuses such IDs, the seed and these scenarios must be
+  rewritten with `newId`; no expected outcome depends on the literal ID text.
+
+## Conventions for every operation (second-dispatch review)
+
+- **P1 Read before write.** "`fn` puts X with ..." (or "Put X with ...") for a record X that is already
+  stored means: inside the same `fn`, `get` X by its ID or key (and kind, choice 1) and then `put` that copy
+  with only the named changes. This holds wherever the inputs do not spell the `get` out. The only
+  deliberate put of a stored record without a prior `get` is S-29 op 2 (C3: such a put throws; choice 3).
+  A record created earlier in the same scenario (S-24 op 1's allocation, S-26 op 1's pending payment) is
+  read by the ID or key that operation used.
+- **P2 "with" is relative to the stored record**, as read in P1, never to the fixture literal: fields not
+  named keep their stored values (so S-27 op 2 keeps `homeTimeZone:'America/Los_Angeles'`).
+- **P3 Kinds.** A label before a literal (`PaymentAttempt pa-1 {...}`) is the record kind passed to
+  `get`/`put`/`list`/`newId` (choice 1); records carry no `kind` field. Keyed records (`CycleState` by
+  `occurrence`, `PendingManualPayment` by `operationId`, `EmailFingerprint` by `keyedDigest`,
+  `BillEmailState` by `billId`) are addressed by that key and carry no `id`.
+- **P4 Dumps.** A "full dump" or "dump" read includes `r.meta()` (`StoreMeta`, so `idCounters` are compared)
+  and every `BillEmailState`.
 
 ## Records
 
@@ -82,7 +110,8 @@ DirectoryVersion dv-1 { id:'dv-1', version:5, digest:'dd-1', signature:'dsig-1',
 DirectoryVersion dv-2 = dv-1 with id:'dv-2', version:6, digest:'dd-2', source:'downloaded'
 PageCheckpoint pc-1 { id:'pc-1', accountId:'acc-1', generation:3, searchKey:'sk-1', messageIds:[], savedAt:'2026-12-05T08:00:00.000Z' }
 PageCheckpoint pc-2 = pc-1 with id:'pc-2', searchKey:'sk-2'      // a probe: a non-bill record whose presence shows a fn ran and committed
-Decision dec-N { id:'dec-N', subject:{kind:'claim', eventKey:'0:received', observationId:'obs-N'}, revision:1,
+Decision dec-N { id:'dec-N', billId:'B1', occurrence:'occ-B1-1',
+  subject:{kind:'claim', eventKey:'0:received', observationId:'obs-N'}, revision:1,
   ruleId:'rule-test', rulesVersion:'rules-test-1', current:true, candidates:[], outcome:'ask', result:'asked',
   reasons:[], inputs:<placeholder; shape open, O-13>, contentDigest:'<g-N>', decidedAt:'2026-12-05T12:00:00.000Z' }
 ```
@@ -90,3 +119,13 @@ Decision dec-N { id:'dec-N', subject:{kind:'claim', eventKey:'0:received', obser
 `Decision dec-N` stands for dec-1, dec-2, ... with `observationId` `obs-1`, ... and digest literals given by
 each scenario. Its `outcome:'ask'`, `result:'asked'` make it a Decision that only asks; a scenario that needs
 a money-changing one says `outcome:'auto'`, `result:'applied'`.
+
+`billId` and `occurrence` (second-dispatch review): C2's `Decision` names no bill, while C3 says "every
+bill-scoped record names its `billId`" and C3a's Decision rows raise "the record's `billId`". The slice's
+choice 10 adds `Decision.billId: BillId | null` and `Decision.occurrence: OccurrenceKey | null` (the owner's
+cycle for a claim subject) and classifies a Decision by `result` (`applied`, `held`, `resolved_by_user`
+change money, a hold or a closure; every other result only asks, notices or reviews). Every `dec-N`
+therefore belongs to B1 and to `occ-B1-1`; `owner` stays absent because its shape is undeclared (O-13).
+Outcomes that rest on this are marked "reading stated: choice 10". Under C2's table as written these two
+fields would be unknown fields; if choice 10 is not ruled in, these fixtures and S-09 to S-12 and S-26 must
+be revisited.

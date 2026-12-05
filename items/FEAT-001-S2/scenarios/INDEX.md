@@ -16,7 +16,7 @@ numbers under assumptions A1 and A2 of `FIXTURES.md`.
 | S-05 | Stale account generation answers `email_changed: ['generation']`; generation raise moves no bill/cycle revision; per-account |
 | S-06 | Stale stamp sequence answers `email_changed: ['stamp']`; stamp writes raise nothing |
 | S-07 | Stale directory version answers `email_changed: ['directory']`; directory writes raise nothing |
-| S-08 | Several guards stale at once: every moved guard named (as a set), none that did not move, no duplicates |
+| S-08 | Several guards stale at once: every moved guard named once, in choice 13's order, none that did not move |
 | S-09 | Same decision ID and digest answers `already_applied` before expectations are looked at; `fn` not run; nothing written |
 | S-10 | Same ID with another digest answers `email_changed: ['identity']` (alone, even if the bill is also stale); stored digest unchanged |
 | S-11 | C3's identity order (1) repeated ID throws, (2) differing digest, (3) all equal, (4) half-present throws; cases a to h |
@@ -38,6 +38,11 @@ numbers under assumptions A1 and A2 of `FIXTURES.md`.
 | S-27 | C3a: `EmailAccount.homeTimeZone` raises every bill and open occurrence on the account only; `generation` raises nothing |
 | S-28 | C3a: evidence-side records, `FreshnessStamp`, `DirectoryVersion` written together raise nothing |
 | S-29 | `newId` ids distinct and increasing per kind; a blind put over a stored record throws and writes nothing |
+
+Second-dispatch review: `REVIEW.md` is authoritative. It gives each scenario's status, every edit made to these
+files, and the disposition of each open point below (settled by the passages, stated by a choice in
+`build/S2-DESIGN-NOTES.md`, or left unpinned). FIXTURES now carries conventions P1 to P4 (read before write;
+"with" relative to the stored record; kinds; dumps) and the `Decision` fields of choice 10.
 
 Coverage of S2's Tests list: codec round-trip and unknown-field rejection (S-01, S-02: a representative subset, not
 "every record"; `Decision`, `Card`, `DecisionInputs` and the remaining kinds are not covered because the handoff does not
