@@ -2,17 +2,22 @@
 
 ## Where work stopped
 
-Started from `main` with S1 landed. The slice builds `items/FEAT-001/design/08_HANDOFF.md` slice S2
-(DESIGN.md revision 17), under the standing mandate (`authorized_by: AUTHORITY.md` on the parent's design
-gate; not the owner's review of the design).
+Scenarios gate passed (`644bf77`; `scenarios/REVIEW.md`). The slice is built (`build/S2-REPORT.md`, choices in
+`build/S2-DESIGN-NOTES.md`) and in its per-slice code review: four blind `review-with-risk` cycles folded
+(`build/S2-REVIEW.md`), the first with one P1 (fixed), none since; every finding fixed or accepted with a
+reason. Review ceiling ten (keystone two plus eight by D-004).
 
 ## Next action
 
-Scenarios gate (scenario-writer, then blind and comparing scenario-reviewer), then the build.
+Code-review cycle 5 on the branch tip. When a cycle finds nothing above P3, record its P3s as residuals without
+changing code and pass `code-review-S2` on that cycle's commit; then verification on the exact candidate, the
+close (`context/CONTRACTS.md` section for S2, ruling D-007 for the S2 choices and the C2 additions), and the
+final merge.
 
 ## In flight
 
-Nothing.
+Review cycle 5 (blind Opus, `review-with-risk`) on the branch tip. If the session stopped before folding it,
+run it again on the pushed tip.
 
 ## Decision cards
 
