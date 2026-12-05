@@ -2,11 +2,11 @@
 
 Slice pinned: S1 (handoff 08_HANDOFF.md, "S1. Package, toolchain and core"; contract C1). Every scenario has `S-nn.inputs.md` (inputs, governing text, units; no expected figures) and `S-nn.md` (hand working, expected figures and outcomes, invariants).
 
-Provenance in short: the Federal Reserve holiday dates were read from federalreserve.gov/aboutthefed/k8.htm; the RFC 4231 outputs through the web-fetch tool; the FIPS 180-4 SHA-256 digests are **quoted, not fetched** (NIST was unreachable) and cross-checked with an independent Python reference run by the writer; the full case-5 HMAC and the non-standard SHA cases E and F are from that Python reference only.
+Provenance in short: the Federal Reserve holiday dates were read from federalreserve.gov/aboutthefed/k8.htm; the RFC 4231 outputs through the web-fetch tool; the SHA-256 digests were quoted by the writer and later confirmed by the scenario reviewer against NIST `SHA256.pdf` and `SHA2_Additional.pdf` (see REVIEW.md); the full case-5 HMAC and the non-standard SHA cases E and F are from that Python reference only.
 
 | ID | Pins |
 | --- | --- |
-| S-01 | SHA-256 on the FIPS 180-4 example messages (abc, 448-bit, million a), the empty message, string vs bytes and UTF-8 |
+| S-01 | SHA-256 on the FIPS 180-4 example messages (abc, 448-bit), the FIPS 180-2 B.3 million-`a` vector, the empty message, string vs bytes and UTF-8 |
 | S-02 | HMAC-SHA-256 on RFC 4231 test cases 1 to 7 |
 | S-03 | `stableStringify`: sorted keys, no whitespace, `undefined` omitted |
 | S-04 | Federal Reserve holidays and observed closures, 2026 (Saturday Jul 4, Friday Jul 3 stays open); 251 banking days |
@@ -23,7 +23,7 @@ Provenance in short: the Federal Reserve holiday dates were read from federalres
 | S-15 | `instantAt` around the 2026-11-01 fall-back |
 | S-16 | Zone conversions away from DST edges, two zones for one instant, `isValidZone` |
 | S-17 | Guard script: non-relative imports refused, relative accepted, Node built-ins and dev dependencies allowed only in `src/testing/` |
-| S-18 | Guard script: runtime `dependencies` entry refused; ML or language-model package names refused anywhere |
+| S-18 | Guard script: runtime `dependencies` entry refused; ML or language-model package names refused in every manifest dependency section and every source import (D3 removed, see REVIEW.md) |
 | S-19 | Guard script: `Date.now`, `new Date()`, `Math.random`, `crypto.getRandomValues` refused; `new Date(arg)` accepted |
 | S-20 | Guard script: `src/testing/` import refused from production files and accepted from test files; banned exports from `src/index.ts`; store construction outside `openStore.ts` |
-| S-21 | Guard script: clean tree passes, combinations fail, rules scoped to `src/` |
+| S-21 | Guard script: clean tree passes, combinations fail, rules applied with their stated scopes (see REVIEW.md) |
