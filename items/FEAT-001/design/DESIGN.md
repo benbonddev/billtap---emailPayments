@@ -70,6 +70,17 @@ by the fake host.
 
 ## Conventions
 
+- **Toolchain** (DD-02): TypeScript 5.8 with `strict`, `noUncheckedIndexedAccess`,
+  `exactOptionalPropertyTypes`, `noImplicitOverride`, `noFallthroughCasesInSwitch`, `noImplicitReturns`;
+  Jest 29 with babel-jest, `@babel/preset-env` (Node target) and `@babel/preset-typescript`;
+  `better-sqlite3` 11.10.0 as a dev dependency only; Node 22. No runtime dependency in `package.json`.
+- **`npm run check`** (DD-03, DD-16, DD-19) fails on: a non-relative import in `src/` outside
+  `src/testing/` (Node built-ins and dev dependencies are allowed in `src/testing/` only); any
+  `dependencies` entry in `package.json` without a ruling; an ML or language-model package name
+  anywhere (04 "The no-AI commitment"); `Date.now`, `new Date()` without an argument, `Math.random` or
+  `crypto.getRandomValues` in `src/` outside the `Clock` and `IdSource` implementations; an import of
+  `src/testing/` from any file outside it; and an export of `ingestEvidence` or any `src/testing/`
+  symbol from `src/index.ts`.
 - **Money** is whole US cents in a JavaScript number that is a safe integer (`Cents`); no floats are
   ever produced by arithmetic on money. **Civil dates** are `YYYY-MM-DD` strings compared
   lexically; **instants** are ISO 8601 UTC strings with `Z`.
@@ -380,6 +391,9 @@ mail-dependent methods listed under Non-goals. Types `CardAction`, `ActResult`, 
 - `reminderPlans` returns `Map<OccurrenceKey, EmailDerived<{ plan: ReminderPlan; revision: number }>>`
   (DD-14): `revision` is `CycleState.planRevision`, raised by every commit that changes the plan.
 - `ActResult`'s `refused.reason` is a fixed code; `stale.reason` is 07's three.
+- Every read that returns a value derived from email (`cycleViews`, `reminderPlans`, `attention`,
+  `monitoringEvents`, `readLog`, `billStatus`'s cards, and `combineCycle`) returns it as
+  `EmailDerived<…>` (DD-20).
 
 `Switches`: `{ autoEnabled: boolean; assumeAutopayAvailable: boolean; processorBindings: boolean;
 usualRangeAvailable: boolean }` (00 "Phasing and rollout"); with `autoEnabled: false` an Auto decision
