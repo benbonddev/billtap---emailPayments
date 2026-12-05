@@ -2,8 +2,8 @@
 
 ## Where work stopped
 
-Stage design, `design-plan-next` move 4b. Gate rounds 1 and 2 folded; `DESIGN.md` revision 2 passed
-preflight (`06_PREFLIGHT.md`).
+Stage design, move 4b. Cycle 1 (red-team) folded into `DESIGN.md` revision 3 (sha256 `0454c782…`);
+register in `design/07_CYCLES/REGISTER.md`. Counters: lineage L1, 1 substantive cycle of 10; total 1 of 15.
 
 ## Next action
 
@@ -12,9 +12,9 @@ consolidated fold; later cycles run `plan-review-ultimate` (heavy: both lenses o
 
 ## In flight
 
-- Cycle 1: `vet4-redteam` (role `red-team`, Opus), blind, on `design/DESIGN.md` sha256
-  `f766a32fb5ef66fa33bdf718242a8ef6ef036727a2b8847aeff9e7b7c0fca2f9` at commit `a647042`; output
-  `design/07_CYCLES/C1.md`.
+- Cycle 2, both lenses against revision 3 (sha256 `0454c782223c20b2030a15c8f441ffa5eba6569b6fdc418f7b0fab69ef2b0d20`, commit `4ce3e93`):
+  `plan-review-ultimate` → `design/07_CYCLES/C2-ultimate.md`; `vet4-redteam` → `design/07_CYCLES/C2-redteam.md`
+  (role `design-reviewer` and `red-team`, Opus, blind). Fold only when both are back.
 
 ## Decision cards
 
