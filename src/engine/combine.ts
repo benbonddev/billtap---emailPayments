@@ -269,7 +269,8 @@ export function cycleFacts(key: OccurrenceKey, state: EngineState): EmailCycleFa
     } else if (att.source !== 'scheduled') {
       const source = att.source;
       if (att.lifecycle === 'accepted') {
-        if (a.reversedAt !== undefined) continue;
+        // A merged allocation counts only as the user's entry it merged into (DD-27; cycle 3, P2).
+        if (a.reversedAt !== undefined || (a.mergedAt !== undefined && att.linkedPaymentId === undefined)) continue;
         const row = { ref: att.id, amountCents: a.amountCents, paidOn: att.effectiveDate, source, status: 'accepted' as const, endedOn: null };
         const linkedTo = att.linkedPaymentId;
         emailPayments.push(linkedTo !== undefined ? { ...row, linkedTo } : row);

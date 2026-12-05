@@ -234,6 +234,8 @@ export interface DecisionContext {
   /** The claim this decision decides, by kind, when one owner was found; null for an `eventIndex:owner` decision. */
   readonly claimKind: Claim['kind'] | null;
   readonly observation: { readonly id: string; readonly location: 'inbox' | 'spam'; readonly setAside: boolean };
+  /** The email's other events, as the candidate bills' bindings read them (03 "Still current"). */
+  readonly otherEvents: readonly EngineEvent[];
   readonly copyOf: { readonly rejected: boolean } | null;
   readonly freshness: Freshness | null;
   readonly calendar: CalendarClosures;

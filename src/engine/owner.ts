@@ -19,6 +19,8 @@ export interface Candidate {
   readonly view: BindingRevisionView;
   /** The revision the interpretation names (it may be earlier than the view's, when only the current view is known). */
   readonly revision: number;
+  /** The claims other events of the same email give for this candidate's bill (cycle 3, P1). */
+  readonly emailClaims: readonly ClaimView[];
   readonly earlier: boolean;
   readonly claims: readonly ClaimView[];
   readonly bill: HostBill;
@@ -35,7 +37,7 @@ export interface CandidateResolution {
   readonly cycles?: readonly OccurrenceKey[];
   readonly relation?: ReceivedRelation;
   readonly scheduledRelation?: 'new' | 'same_payment';
-  readonly link?: 'one' | 'several' | 'none';
+  readonly link?: 'one' | 'several' | 'none' | 'same_email';
   readonly attemptIds: readonly string[];
   readonly paymentId?: PaymentId;
 }
@@ -49,6 +51,8 @@ export interface OwnerInput {
   readonly event: EngineEvent;
   readonly state: EngineState;
   readonly calendar: BankingCalendar;
+  /** Every event of the email (this one included), for what one claim says about another (03 "Still current"). */
+  readonly email?: readonly EngineEvent[];
 }
 
 /** The rank of a claim kind in 03's order (statement, past-due, failed or returned, cancellation, received, scheduled, credit). */
@@ -64,7 +68,7 @@ export const SEVERAL_PRECEDENCE: readonly Claim['kind'][] = [
 const bound = (v: BindingRevisionView): boolean => v.status === 'active' || v.status === 'broken';
 
 /** The event's bound candidates, sorted by (billId, bindingId, revision), with the suffix rule applied. */
-export function candidatesOf(event: EngineEvent, state: EngineState): { cands: Candidate[]; anyBound: boolean } {
+export function candidatesOf(event: EngineEvent, state: EngineState, email: readonly EngineEvent[] = []): { cands: Candidate[]; anyBound: boolean } {
   const allClaims = event.interpretations.flatMap((i) => i.claims);
   const suffix = billerSuffix(allClaims);
   const cands: Candidate[] = [];
@@ -78,7 +82,12 @@ export function candidatesOf(event: EngineEvent, state: EngineState): { cands: C
     const bill = state.host.find((b) => b.billId === view.billId);
     if (bill === undefined) continue;
     const earlier = interp.binding.revision < view.revision || (view.revision === interp.binding.revision && !view.current);
-    cands.push({ view, revision: interp.binding.revision, earlier, claims: interp.claims, bill });
+    const emailClaims = email
+      .filter((e) => e.eventIndex !== event.eventIndex)
+      .flatMap((e) => e.interpretations)
+      .filter((i) => state.bindings.some((b) => b.bindingId === i.binding.bindingId && b.billId === view.billId))
+      .flatMap((i) => i.claims);
+    cands.push({ view, revision: interp.binding.revision, earlier, claims: interp.claims, emailClaims, bill });
   }
   cands.sort((a, b) => cmp(a.view.billId, b.view.billId) || cmp(a.view.bindingId, b.view.bindingId) || a.view.revision - b.view.revision);
   return { cands, anyBound };
@@ -109,7 +118,7 @@ export function optionsOf(r: CandidateResolution): { binding: { bindingId: strin
 }
 
 export function resolveEvent(input: OwnerInput): EventOwner {
-  const { cands, anyBound } = candidatesOf(input.event, input.state);
+  const { cands, anyBound } = candidatesOf(input.event, input.state, input.email ?? []);
   const list: CandidateResolution[] = [];
   for (const cand of cands) {
     const r = resolveCandidate(cand, input.state, input.calendar);
@@ -171,7 +180,7 @@ export function previousOccurrence(bill: HostBill, key: OccurrenceKey): Occurren
 export function receiptCycle(state: EngineState, bill: HostBill, date: CivilDate): OccurrenceKey | null {
   let home: OccurrenceKey | null = null;
   for (const o of occurrencesInOrder(bill)) {
-    if (windowOpens(state, bill, o) <= date && date <= addDays(o.dueDate, 5)) home = o.key;
+    if (o.state !== 'canceled' && windowOpens(state, bill, o) <= date && date <= addDays(o.dueDate, 5)) home = o.key;
   }
   return home;
 }
@@ -194,6 +203,14 @@ export function newPaymentCycle(
   if (opened.length > 1 && opened[0] !== undefined) return { occurrence: opened[0].key, early: false, cycles: opened.map((o) => o.key) };
   if (open[0] !== undefined) return { occurrence: open[0].key, early: true };
   return null;
+}
+
+/** A failure or cancellation names a scheduled claim: by schedule ID, else by amount (03 "Still current"). */
+export function namesScheduled(correction: ClaimView, scheduled: ClaimView): boolean {
+  if (correction.scheduleId !== undefined && scheduled.scheduleId !== undefined) return correction.scheduleId === scheduled.scheduleId;
+  const a = anyAmount(correction)?.amountCents;
+  const b = (amountOf(scheduled, ['scheduled']) ?? anyAmount(scheduled))?.amountCents;
+  return a !== undefined && a === b;
 }
 
 /** When a user's entry failed (a failed overlay, or its linked or paired email payment ended): the date, else null. */
@@ -224,6 +241,17 @@ function resolveReceived(cand: Candidate, claim: ClaimView, state: EngineState, 
   /** A receipt about a known scheduled or assumed payment confirms it; about an accepted one, it is more evidence. */
   const knownRelation = (a: PaymentAttempt): ReceivedRelation =>
     a.lifecycle === 'scheduled' || a.source === 'assumed' ? 'confirms_scheduled' : 'same_payment';
+  // 0. A payment the user undid or removed: a different email about it asks, never records it again (cycle 3, P2).
+  const withdrawn = billAttempts(state, cand.view.billId).find((a) => a.lifecycle === 'withdrawn' &&
+    ((claim.confirmationNumber !== undefined && a.confirmationNumber === claim.confirmationNumber) ||
+      (amount !== undefined && a.amountCents === amount && !conflictingNumber(claim, a) &&
+        Math.abs(dayNumber(a.effectiveDate) - dayNumber(claim.effectiveDate)) <= 5)));
+  if (withdrawn !== undefined) {
+    const occ = occurrenceOfAttempt(state, withdrawn.id) ?? homeCycle(state, cand.bill, claim.effectiveDate);
+    if (occ !== null && occ !== undefined) {
+      return { cand, owner: ownerOf(cand, occ, false), occurrence: occ, early: false, relation: 'other_accepted', attemptIds: [withdrawn.id] };
+    }
+  }
   // 1. A confirmation number names a known payment; with another amount it is not the same payment (cycle 1, P1).
   if (claim.confirmationNumber !== undefined) {
     const named = attempts.find((a) => a.confirmationNumber === claim.confirmationNumber);
@@ -302,7 +330,7 @@ export function assignReceipt(
   const paid = receiptCycle(state, bill, date);
   if (paid !== null) return { occurrence: paid, early: false };
   if (open[0] !== undefined) return { occurrence: open[0].key, early: true };
-  const latest = ordered.filter((o) => windowOpens(state, bill, o) <= date).pop();
+  const latest = ordered.filter((o) => o.state !== 'canceled' && windowOpens(state, bill, o) <= date).pop();
   return latest === undefined ? null : { occurrence: latest.key, early: false };
 }
 
@@ -359,6 +387,13 @@ function resolveCorrection(cand: Candidate, claim: ClaimView, state: EngineState
     };
   }
   if (cand.earlier) return null;   // an earlier sender only corrects its own payments (03 "An earlier sender")
+  // A payment this same email schedules (in another event, or this one) is the one it fails or cancels (cycle 3, P1).
+  const scheduledHere = [...cand.claims, ...cand.emailClaims].some((c) => c.kind === 'scheduled' && namesScheduled(claim, c));
+  if (scheduledHere) {
+    const where = newPaymentCycle(state, cand.bill, claim.effectiveDate)?.occurrence ?? homeCycle(state, cand.bill, claim.effectiveDate);
+    if (where === null) return null;
+    return { cand, owner: ownerOf(cand, where, false), occurrence: where, early: false, link: 'same_email', attemptIds: [] };
+  }
   const home = homeCycle(state, cand.bill, claim.effectiveDate);
   if (home === null) return null;
   return { cand, owner: ownerOf(cand, home, false), occurrence: home, early: false, link: 'none', attemptIds: [] };

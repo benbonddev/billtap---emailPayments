@@ -80,6 +80,10 @@ const RULES: readonly Draft[] = [
     }),
   },
   {
+    ruleId: 'R6.same_email', outcome: 'ignore', reason: 'about_same_email',
+    when: linkCorrection((f) => f.link === 'same_email'),
+  },
+  {
     ruleId: 'R6.already_ended', outcome: 'ignore', reason: 'already_ended',
     when: linkCorrection((f) => f.link === 'one' && f.ended),
   },
@@ -105,7 +109,8 @@ const RULES: readonly Draft[] = [
   },
   {
     ruleId: 'R6.cancelled.reopen', outcome: 'reopen', reason: 'payment_cancelled',
-    when: linkCorrection((f) => f.role === 'cancelled' && f.link === 'one' && f.cycle === 'closed' && f.target === 'scheduled_or_assumed'),
+    when: linkCorrection((f) => f.role === 'cancelled' && f.link === 'one' && f.cycle === 'closed' && f.target === 'scheduled_or_assumed' &&
+      f.coverage === 'uncovered'),
   },
   {
     ruleId: 'R6.cancelled.accepted', outcome: 'reopen', reason: 'payment_cancelled',
@@ -113,7 +118,7 @@ const RULES: readonly Draft[] = [
   },
   {
     ruleId: 'R6.cancelled.correct', outcome: 'correct', reason: 'payment_cancelled_covered',
-    when: linkCorrection((f) => f.role === 'cancelled' && f.link === 'one' && f.cycle === 'closed' && f.target === 'accepted' && f.coverage === 'covered'),
+    when: linkCorrection((f) => f.role === 'cancelled' && f.link === 'one' && f.cycle === 'closed' && f.coverage === 'covered'),
   },
   {
     ruleId: 'R6.open.alert', outcome: 'alert', reason: 'payment_failed_open',

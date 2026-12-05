@@ -12,7 +12,7 @@ import type {
   Source, StatementFacts, Trust,
 } from './facts';
 import type { Candidate, CandidateResolution, EventOwner } from './owner';
-import { KIND_RANK, SEVERAL_PRECEDENCE, optionsOf, previousOccurrence, primaryClaim, resolveCandidateFor, resolveEvent } from './owner';
+import { KIND_RANK, SEVERAL_PRECEDENCE, namesScheduled, optionsOf, previousOccurrence, primaryClaim, resolveCandidateFor, resolveEvent } from './owner';
 import {
   acceptSigner, acceptedSignerOf, amountOf, anyAmount, cycleOf, holdMoney, isDuplicatedHeader, isOpen, matchAmount,
   occurrencesInOrder,
@@ -43,8 +43,8 @@ export interface DecideEnv {
   readonly calendar: BankingCalendar;
   readonly homeZone: DecideInput['homeZone'];
   readonly now: DecideInput['now'];
-  /** Every claim of the email, for 03's "still current" (a cancellation in the same email). */
-  readonly allClaims: readonly ClaimView[];
+  /** Every event of the email, for what one claim says about another (03 "Still current"; cycle 3, P1). */
+  readonly events: readonly EngineEvent[];
 }
 
 export function envOf(input: DecideInput): DecideEnv {
@@ -56,7 +56,7 @@ export function envOf(input: DecideInput): DecideEnv {
     calendar: bankingCalendar(input.calendar),
     homeZone: input.homeZone,
     now: input.now,
-    allClaims: input.events.flatMap((e) => e.interpretations.flatMap((i) => i.claims)),
+    events: input.events,
   };
 }
 
@@ -97,7 +97,7 @@ export function decide(input: DecideInput): DecisionProposal[] {
   const env = envOf(input);
   let state = stateOf(input);
   // Order every unit by 03's kind order, from owners resolved against the email's starting state.
-  const provisional = input.events.flatMap((event) => unitsOf(event, resolveEvent({ event, state, calendar: env.calendar })));
+  const provisional = input.events.flatMap((event) => unitsOf(event, resolveEvent({ event, state, calendar: env.calendar, email: env.events })));
   provisional.sort(compareUnits);
   const proposals: DecisionProposal[] = [];
   const resolved = new Map<number, Unit[]>();
@@ -106,7 +106,7 @@ export function decide(input: DecideInput): DecisionProposal[] {
     // Re-resolve the event's owner at its first unit, against the state the earlier claims left.
     let units = resolved.get(p.event.eventIndex);
     if (units === undefined) {
-      units = unitsOf(p.event, resolveEvent({ event: p.event, state, calendar: env.calendar }));
+      units = unitsOf(p.event, resolveEvent({ event: p.event, state, calendar: env.calendar, email: env.events }));
       resolved.set(p.event.eventIndex, units);
     }
     const now = units.filter((u) => !decided.has(u.eventKey) && (u.kind === p.kind || !units?.some((x) => x.kind === p.kind)));
@@ -251,9 +251,9 @@ function receivedFacts(common: CommonFacts, claim: ClaimView, res: CandidateReso
 function scheduledFacts(common: CommonFacts, claim: ClaimView, res: CandidateResolution, state: EngineState, env: DecideEnv): ScheduledFacts {
   const amount = amountOf(claim, ['scheduled']) ?? anyAmount(claim);
   // 03 "Still current": no cancellation in the same email names this payment.
-  const cancelled = res.cand.claims.some((c) => c.kind === 'cancelled' && c !== claim &&
-    ((claim.scheduleId !== undefined && c.scheduleId === claim.scheduleId) ||
-      (anyAmount(c)?.amountCents === amount?.amountCents && c.effectiveDate >= claim.effectiveDate)));
+  // 03 "Still current": no failure or cancellation anywhere in the email names this payment for this bill (cycle 3, P1).
+  const cancelled = [...res.cand.claims, ...res.cand.emailClaims].some((c) =>
+    (c.kind === 'cancelled' || c.kind === 'failed') && c !== claim && namesScheduled(c, claim));
   return {
     ...common, role: 'scheduled', relation: res.scheduledRelation ?? 'new', source: sourceOf(amount, res.cand, env),
     templateBinding: isTemplateBinding(res.cand), stampFresh: stampFresh(env),
@@ -521,7 +521,9 @@ function unclose(state: EngineState, key: OccurrenceKey): Change[] {
   const cs = cycleOf(state, key);
   if (cs?.closedBy === undefined) return [];
   const out: Change[] = [{ kind: 'clear_closure', occurrence: key }];
-  if (cs.closedBy === 'settled_per_statement' && cs.closedAsOf !== undefined && cs.balanceAssertion === undefined) {
+  // The newer statement's balance stands (03 "A newer statement replaces the assertion"; cycle 3, P2).
+  const older = cs.balanceAssertion === undefined || cs.balanceAssertion.statementDate < (cs.closedAsOf ?? '');
+  if (cs.closedBy === 'settled_per_statement' && cs.closedAsOf !== undefined && older) {
     out.push({ kind: 'set_balance_assertion', occurrence: key, amountCents: 0, statementDate: cs.closedAsOf });
   }
   return out;
@@ -688,7 +690,8 @@ function scheduledChanges(rule: OutcomeRule, facts: ScheduledFacts, claim: Claim
   const billId = res.cand.view.billId;
   const amount = amountOf(claim, ['scheduled'])?.amountCents ?? anyAmount(claim)?.amountCents;
   const single = facts.owner === 'one' || facts.owner === 'early';
-  if (facts.trust === 'verified_accepted' && single && amount !== undefined) {
+  // A notice of a payment the same email cancels records nothing scheduled (cycle 3, P1).
+  if (facts.trust === 'verified_accepted' && single && amount !== undefined && facts.current) {
     out.changes.push({
       kind: 'create_attempt', local: 0, billId, bindingRevision: res.cand.view.revision, amountCents: amount,
       effectiveDate: claim.effectiveDate, source: 'scheduled', lifecycle: 'scheduled', evidenceIds: [env.observation.id],
@@ -786,6 +789,10 @@ function contextOf(unit: Unit, state: EngineState, env: DecideEnv): DecisionCont
     interpretations: unit.event.interpretations,
     claimKind: unit.claim === null ? null : unit.kind,
     observation: { id: env.observation.id, location: env.observation.location, setAside: env.observation.setAsideReason !== undefined },
+    otherEvents: env.events
+      .filter((e) => e.eventIndex !== unit.event.eventIndex)
+      .map((e) => ({ eventIndex: e.eventIndex, interpretations: e.interpretations.filter((i) => bindingIds.has(i.binding.bindingId)) }))
+      .filter((e) => e.interpretations.length > 0),
     copyOf: env.copyOf,
     freshness: env.freshness,
     calendar: env.calendarClosures,

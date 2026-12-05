@@ -34,10 +34,10 @@ export function replay(verdict: Verdict, inputs: DecisionInputs): Replayed {
     calendar: bankingCalendar(ctx.calendar),
     homeZone: ctx.homeZone,
     now: ctx.now,
-    allClaims: ctx.interpretations.flatMap((i) => i.claims),
+    events: [{ eventIndex: ctx.eventIndex, interpretations: ctx.interpretations }, ...ctx.otherEvents],
   };
   const event = { eventIndex: ctx.eventIndex, interpretations: ctx.interpretations };
-  const units = unitsOf(event, resolveEvent({ event, state: ctx.state, calendar: env.calendar }));
+  const units = unitsOf(event, resolveEvent({ event, state: ctx.state, calendar: env.calendar, email: env.events }));
   const unit = ctx.claimKind === null ? units.find((u) => u.claim === null) : units.find((u) => u.kind === ctx.claimKind && u.claim !== null);
   if (unit === undefined) throw new Error('replay: the stored inputs do not give the decision they were recorded for');
   const proposal = decideUnit(unit, ctx.state, env, 0);
@@ -55,11 +55,11 @@ export function decodeDecisionInputs(value: unknown): DecisionInputs | null {
   const c = v.context;
   if (typeof c !== 'object' || c === null || Array.isArray(c)) return null;
   const ctx = c as Record<string, unknown>;
-  const required = ['eventIndex', 'kind', 'interpretations', 'claimKind', 'observation', 'copyOf', 'freshness', 'calendar', 'homeZone', 'now', 'state'];
+  const required = ['eventIndex', 'kind', 'interpretations', 'claimKind', 'observation', 'otherEvents', 'copyOf', 'freshness', 'calendar', 'homeZone', 'now', 'state'];
   if (Object.keys(v).length !== 3 || Object.keys(ctx).length !== required.length || !required.every((k) => k in ctx)) return null;
   const state = ctx.state as Record<string, unknown> | null;
   const parts = ['bindings', 'host', 'cycles', 'attempts', 'allocations', 'overlays', 'pending'];
   if (typeof state !== 'object' || state === null || !parts.every((k) => Array.isArray(state[k]))) return null;
-  if (!Array.isArray(ctx.interpretations) || typeof ctx.eventIndex !== 'number') return null;
+  if (!Array.isArray(ctx.interpretations) || !Array.isArray(ctx.otherEvents) || typeof ctx.eventIndex !== 'number') return null;
   return value as DecisionInputs;
 }

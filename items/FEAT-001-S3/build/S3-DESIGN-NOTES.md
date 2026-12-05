@@ -578,3 +578,12 @@ this version.
   closure as a $0.00 balance as of that date. (4) A receipt on a deferred occurrence, or one marked to cancel, asks
   (03 "Bill edits"; folded into the received facts' `uncertain`). (5) `CardSpec.payments` names the user's entry a
   card concerns.
+- **A17. Code review cycle 3.** (1) "Still current" reads every claim the email gives for the candidate's bill, in any
+  event (`Candidate.emailClaims`; recorded in `DecisionContext.otherEvents` for replay); a failure or cancellation
+  that names a payment the same email schedules (by schedule ID, else amount) has `link: 'same_email'` and is kept
+  as evidence (rule `R6.same_email`, exception E22), and a Notice of a payment the same email cancels records
+  nothing scheduled. This replaces A15 (7). (2) Unclosing keeps the newer statement's balance. (3) A cancelled host
+  occurrence never takes a receipt. (4) A different receipt about a payment the user undid or removed asks. (5) A
+  cancellation reopens a cycle only when it is no longer covered (`R6.cancelled.reopen` reads coverage); covered,
+  whatever it cancelled, it is Correct and a closure stands (E5 widened). (6) A merged allocation counts only as the
+  user's entry it merged into.

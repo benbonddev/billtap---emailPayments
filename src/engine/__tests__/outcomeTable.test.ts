@@ -33,10 +33,13 @@ const EXCEPTIONS: readonly { id: string; covers: (f: OutcomeFacts, o: Outcome) =
   // E4: a return whose date can't be told against the statement reconciles (03 "Balance as of the statement").
   { id: 'E4', covers: (f, o) => o === 'reconcile' && (f as { dateKnown?: boolean }).dateKnown === false },
   // E5: a cancellation of an accepted payment is its failure; an ambiguous one reconciles (03 "Failed and cancelled are final").
+  // A cancellation on a cycle still covered (by other payments or by the closure itself) is Correct whatever it
+  // cancelled: the cycle stays closed (code review cycle 3).
   {
     id: 'E5', covers: (f, o) => claimOf(f)?.role === 'cancelled' &&
-      ((o === 'reopen' || o === 'correct') && (f as { target?: string }).target === 'accepted' ||
-        o === 'reconcile' && (f as { link?: string }).link === 'several'),
+      ((o === 'reopen' && (f as { target?: string }).target === 'accepted') ||
+        (o === 'correct' && (f as { coverage?: string }).coverage === 'covered') ||
+        (o === 'reconcile' && (f as { link?: string }).link === 'several')),
   },
   // E7: a credit asks only when verified by its one owner's binding; otherwise rule 4's "otherwise Ignore" (03 rule 4).
   {
@@ -66,6 +69,8 @@ const EXCEPTIONS: readonly { id: string; covers: (f: OutcomeFacts, o: Outcome) =
   { id: 'E13', covers: (f, o) => claimOf(f)?.bound === false && o === 'ignore' },
   // E14: an earlier sender only corrects its own payments (03 "An earlier sender").
   { id: 'E14', covers: (f, o) => claimOf(f)?.revision === 'earlier' && o === 'ignore' },
+  // E22: a failure or cancellation of the payment the same email schedules records nothing (03 "Still current"; cycle 3).
+  { id: 'E22', covers: (f, o) => o === 'ignore' && (f as { link?: string }).link === 'same_email' },
   // E21: a correction tied to a payment that has already failed or been cancelled is kept as evidence (03: "Failed and
   // cancelled are final, and keep the date they took effect"; code review cycle 1).
   { id: 'E21', covers: (f, o) => o === 'ignore' && (f as { ended?: boolean }).ended === true && (f as { link?: string }).link === 'one' },

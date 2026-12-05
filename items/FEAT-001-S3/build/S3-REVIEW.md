@@ -417,3 +417,159 @@ each asserting the spec's requirement.
 | Test gap: E1 too wide | Fixed: E1 now covers a confirm or entry attach only when the Auto row's evidence conditions hold, so the enumerator catches a regression of the gate. |
 
 Validation after the fold: `npm run typecheck` clean, `npm test` 646/646, `npm run check` ok.
+
+## Cycle 3: candidate `7f8cd93`
+
+Verdict: P0 0, P1 1, P2 5. Overall residual risk MEDIUM. Returned verbatim below; dispositions after it.
+
+````text
+# Risk Review: FEAT-001-S3 decision engine (`src/engine/*`) and the CycleState additions (`src/records/records.ts`)
+
+**What the change does**: Adds the pure decision engine. It turns an email's claims into proposals (facts, then the first matching rule in 03's order, then changes, cards and effects), plus the combined view, displacement and replay. `CycleState` gains `statementDate` and `closedAsOf`.
+**Files reviewed**: all 12 dispatched files, read in full at `7f8cd93` (branch `item/FEAT-001-S3`, clean tree). I also read their direct dependencies (`ports/host.ts`, `records/schema.ts`, `core/emailDerived.ts`), the engine tests, `fixturesA.ts` and `oracle.ts`.
+**Findings**: P0: 0 · P1: 1 · P2: 5
+
+**Baseline**: both `tsc` configs pass with no errors. All 390 engine and records tests pass. Every engine test also replays every proposal (`fixturesA.ts:292-321`).
+
+**How the findings were confirmed**: each one was reproduced with throwaway jest probes built on the repo's own fixtures, run from `/tmp` and then deleted. Nothing was written to the repo.
+
+**What was not checked**:
+- **Specified**: not checked. 03, the S3 design notes and `S3-REVIEW.md` were not in my dispatch, and `AGENTS.md` limits workers to what the dispatch names. There is no `context/REVIEW.md` or `.claude/REVIEW.md`. Some findings may repeat items earlier cycles already settled.
+- **Built**: yes. Every finding below is behaviour the code at `7f8cd93` actually produces.
+- **Available**: not yet. Nothing outside `src/engine/` imports the engine and there is no `src/index.ts`, so none of this reaches a user today.
+
+---
+
+### [P1] An email that both schedules and cancels a payment holds the reminder for the cancelled payment, or records it as still scheduled
+
+**Impact**:
+- **Cancellation in a separate event of the same email**: the scheduled claim gets `R8.pending`. That creates a scheduled attempt, allocates it and sets a hold, so the reminder is suppressed for a payment that will not happen. This is the late-fee risk principle 7 guards against.
+- **Both claims in one event**: the scheduled claim gets `R8.notice`, which still creates and allocates a live scheduled attempt.
+- **Either shape**: the cancellation is decided first, finds nothing to link to, and fires `R6.open.alert`, a high-priority `payment_failed` alert for a payment that was never recorded.
+- **Control**: when the scheduled attempt already exists, the cancellation correctly cancels it.
+
+**Evidence**:
+- `owner.ts:55-57`: the kind order puts cancelled (3) before scheduled (5), so the cancellation is decided first and has nothing to link to (`owner.ts:336-364`). With the cycle open, `rules.ts:119-124` gives it `alert`.
+- `decide.ts:254-256`: the "still current" check reads only `res.cand.claims`, the same reading of the same event.
+- `decide.ts:46-47,59`: `env.allClaims`, documented as "Every claim of the email, for 03's 'still current'", is never read.
+- `decide.ts:691-701`: a verified single-owner notice also creates and allocates the attempt.
+
+**Fix direction**:
+- Judge "still current" across every claim in the email.
+- Either link a same-email cancellation to the scheduled claim it names, or decide it after that claim.
+- Record whatever email-wide fact is used in `DecisionInputs`. Today replay rebuilds `allClaims` from the one event only (`replay.ts:37`), so replay would otherwise give a different answer.
+
+**Confidence**: medium. The behaviour is proven by probe. How often the extraction step emits both claims, and in which event shape, can't be checked from the files in scope; 03's "still current" rule implies it happens.
+
+---
+
+### [P2] Reopening a cycle closed "settled per statement" ignores the newer $0.00 balance when an older balance assertion exists
+
+**Impact**: a failure that the later $0.00 statement already reflects is treated as uncovered. The outcome flips from `correct` to `reopen`, a high-priority `payment_reopened` fires, and the cycle is left owing the older assertion's amount, contradicting the newest statement.
+
+**Evidence**:
+- `decide.ts:524` adds the $0.00 assertion as of `closedAsOf` only when `cs.balanceAssertion === undefined`. Otherwise the older assertion survives and the combined view uses it (`combine.ts:118-128`).
+- The same `unclose` drives coverage (`decide.ts:319-322,339-340`).
+- Probe: a cycle with a 09-10 $50.00 assertion, closed settled-per-statement as of 10-01, and a $30.00 payment that failed on 09-25. With the old assertion it gets `R6.failed.reopen`; without it, `R6.failed.correct`.
+
+**Fix direction**: when unclosing, keep whichever balance is newer by statement date.
+
+**Confidence**: high
+
+---
+
+### [P2] A receipt dated in a canceled occurrence's window is auto-applied to that canceled occurrence
+
+**Impact**: the payment is recorded silently against a cycle BillTap has canceled. A receipt on an occurrence that is merely *marked* to cancel asks instead (A16). The open cycle the money may belong to is left unpaid.
+
+**Evidence**:
+- `owner.ts:171-177`: the paid-cycle fallback in receipt assignment does not exclude `state === 'canceled'`, unlike `isOpen` (`relate.ts:59`).
+- `decide.ts:241-243`: only deferred or cancelling occurrences force an ask.
+- Probe: September canceled, October open but its window not yet opened, and a receipt dated 09-08 gives `R9.auto` allocated to `bill-A@2026-09-07`.
+
+**Fix direction**: exclude canceled occurrences from receipt-cycle assignment, or treat them like `cancelling` and ask.
+
+**Confidence**: medium. The host type allows canceled occurrences and `isOpen` expects them; whether BillTap actually returns them is unverified.
+
+---
+
+### [P2] A payment the user undid or removed is silently recorded again by a later, different receipt for it
+
+**Impact**: the user's explicit undo or remove is reversed with no question asked. A biller's "payment posted" email arriving after "payment received", with the same confirmation number, gives `R9.auto`.
+
+**Evidence**:
+- `owner.ts:216`: withdrawn attempts are dropped before every relation test, including the confirmation-number match at `owner.ts:228-234`, so the receipt falls through to `relation: 'new'`.
+- Probe, for both `undo` and `remove`: `R9.auto` creates a new attempt and allocation.
+- S-11 (`decideCorrections.test.ts:160-197`) covers only *copies* of the undone email, which are caught as copies (`R1.copy`).
+
+**Fix direction**: give withdrawn attempts a relation of their own (for example, matched by confirmation number or the same-payment test) so the receipt goes to Ask.
+
+**Confidence**: medium. Behaviour confirmed; the spec's position on a different email (not a copy) about a withdrawn payment is unknown, so this is a gap rather than a proven violation.
+
+---
+
+### [P2] Cancelling a scheduled payment erases the user's "skipped" closure on that cycle
+
+**Impact**: a user who skipped a cycle and cancelled its scheduled payment gets the skip cleared and a high-priority `payment_reopened` alert. The cancelled payment never counted toward that cycle.
+
+**Evidence**:
+- `rules.ts:106-109`: the cancellation row reopens a closed cycle without looking at coverage. This matches 03 as quoted in `oracle.ts:138-139`.
+- `decide.ts:520-523`: `unclose` clears any `closedBy`, including `skipped` and `nothing_due`. The comment it cites (`types.ts:162`) grounds clearing on 03's past-due rule.
+- Probe: a `skipped` cycle plus a verified cancellation of the scheduled payment produces `set_attempt_status`, `reverse_allocation`, `clear_closure` and `payment_reopened/high`.
+
+**Fix direction**: decide which closure reasons a Reopen may clear; at minimum keep the user's own `skipped`.
+
+**Confidence**: medium-low. This depends on how 03's Reopen applies to closures the user made.
+
+---
+
+### [P2] A merged allocation still counts an accepted payment in the combined view
+
+**Impact**: if a merged allocation means the payment is now represented elsewhere, the same money is counted twice, making the cycle look paid when it isn't.
+
+**Evidence**:
+- `combine.ts:271-272`: accepted attempts are skipped only when `reversedAt` is set.
+- Three other places treat `mergedAt` as not live: `relate.ts:87`, `displace.ts:37`, and the scheduled branch at `combine.ts:261`.
+- Probe: an accepted payment whose only allocation is merged leaves the cycle `settled: true` with the payment counted.
+
+**Fix direction**: define what `mergedAt` means and apply it the same way in all readers.
+
+**Confidence**: low. S3 never writes `mergedAt` and its meaning isn't in the files reviewed; the finding rests on the internal inconsistency.
+
+---
+
+## Test Gaps
+- No test for an email carrying both a scheduled claim and a cancellation, in either the same event or separate events (P1).
+- No test of `unclose` or coverage when `closedAsOf` sits alongside an existing `balanceAssertion`; `reviewCycle2.test.ts:119` covers only the case without one.
+- No decide test uses a `canceled` host occurrence.
+- No test of a different (non-copy) receipt for a withdrawn attempt.
+- No test of a cancellation against a `skipped` or `nothing_due` closure.
+
+## Residual Risk
+**Overall**: MEDIUM
+
+It rises to HIGH if the email-parsing step emits a scheduled claim and its cancellation from one email; the P1 then suppresses reminders for cancelled payments. Conformance to the spec was not checked (03 and the S3 notes were out of dispatch), so the rule table is trusted only as far as the independent oracle and enumeration tests show. Nothing here is reachable by a consumer yet.
+
+## Dismissed
+- **Last-overlay-wins ordering in `combine.ts` and `entryEnded`**: refuted for current flows. A confirmed overlay comes only from `user_payment_same`, which steps 1-3 take first whenever a paired attempt exists, and a failed entry never reaches confirmation.
+- **A Notice recording a scheduled attempt**: intended, per settled scenarios S-23 B and S-26 A (`decideOutcomes.test.ts:474,502`).
+- **Coverage-blind cancellation Reopen on its own**: matches 03 as quoted in the oracle. Only the closure clearing is raised above.
+- **Replay fidelity with the bill-filtered context**: every read stays within the candidate bills, and every test replays every proposal.
+- **Units gained on re-resolution decided last (`decide.ts:120-127`)**: out of 03's order in theory, but I couldn't build a realistic trigger.
+- **New optional `CycleState` fields without a `SCHEMA_VERSION` bump under the strict codec**: there is no shipped data yet, so rollout skew doesn't apply.
+````
+
+### Cycle 3 dispositions
+
+All six confirmed and fixed (design notes A17); `src/engine/__tests__/reviewCycle3.test.ts` holds the regression tests.
+
+| Finding | Disposition |
+| --- | --- |
+| P1 an email that schedules and cancels a payment holds it, or records it, and alerts | Fixed: "still current" reads every claim the email gives for the bill (any event), recorded as `DecisionContext.otherEvents` so replay reads the same; a failure or cancellation naming a payment the same email schedules has link `same_email` and is kept as evidence (rule `R6.same_email`, exception E22); a Notice of a payment the same email cancels records nothing scheduled. This also corrects cycle 1's narrowing of "still current" (A15 (7)), which fixed replay by reading too little; the cross-bill concern of cycle 1 stays fixed (only the candidate bill's readings count). |
+| P2 unclosing ignores the newer $0.00 balance | Fixed: the newer statement's balance stands. |
+| P2 a receipt applied to a cancelled occurrence | Fixed: a cancelled occurrence never takes a receipt. |
+| P2 a different email about a withdrawn payment records it again | Fixed: it asks (`another_payment_email`), never records it by itself. |
+| P2 a cancellation erases the user's skip | Fixed: a cancellation reopens only when the cycle is no longer covered; on a cycle still covered (by payments, or by its closure) it is Correct and the closure stands (exception E5 widened to say so). A past-due Reopen still clears a closure (the biller says money is owed). |
+| P2 a merged allocation counts on its own | Fixed: a merged allocation counts only as the user's entry it merged into. |
+
+Validation after the fold: `npm run typecheck` clean, `npm test` 653/653, `npm run check` ok.

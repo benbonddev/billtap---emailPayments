@@ -54,7 +54,8 @@ export interface StatementFacts extends CommonFacts {
 export interface CorrectionFacts extends CommonFacts {
   readonly role: 'failed' | 'returned' | 'cancelled';
   readonly probation: boolean;
-  readonly link: 'one' | 'several' | 'none';
+  /** `same_email`: the payment this email also schedules (cycle 3, P1). */
+  readonly link: 'one' | 'several' | 'none' | 'same_email';
   readonly cycle: 'open' | 'closed';
   readonly coverage: 'covered' | 'uncovered';
   readonly target: 'scheduled_or_assumed' | 'accepted';
@@ -135,15 +136,15 @@ export const ROLE_DOMAINS = {
     amount: ['none', 'generic', 'qualifying', 'qualifying_zero'],
   },
   failed: {
-    probation: B, link: ['one', 'several', 'none'], cycle: ['open', 'closed'], coverage: ['covered', 'uncovered'],
+    probation: B, link: ['one', 'several', 'none', 'same_email'], cycle: ['open', 'closed'], coverage: ['covered', 'uncovered'],
     target: ['scheduled_or_assumed', 'accepted'], dateKnown: B, ended: B,
   },
   returned: {
-    probation: B, link: ['one', 'several', 'none'], cycle: ['open', 'closed'], coverage: ['covered', 'uncovered'],
+    probation: B, link: ['one', 'several', 'none', 'same_email'], cycle: ['open', 'closed'], coverage: ['covered', 'uncovered'],
     target: ['scheduled_or_assumed', 'accepted'], dateKnown: B, ended: B,
   },
   cancelled: {
-    probation: B, link: ['one', 'several', 'none'], cycle: ['open', 'closed'], coverage: ['covered', 'uncovered'],
+    probation: B, link: ['one', 'several', 'none', 'same_email'], cycle: ['open', 'closed'], coverage: ['covered', 'uncovered'],
     target: ['scheduled_or_assumed', 'accepted'], dateKnown: B, ended: B,
   },
   past_due: { probation: B, cycle: ['open', 'closed'], contradicts: B },
