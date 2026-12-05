@@ -24,5 +24,6 @@ gates:
     result: pending
     cleared_commit: null
     record: null
-unfinished: []
+unfinished:
+  - "code-review-S3 cycle 6 returned (P1 2, P2 2) and is not folded: build/S3-REVIEW.md, section 'Cycle 6'; dispositions owed"
 exceptions: []

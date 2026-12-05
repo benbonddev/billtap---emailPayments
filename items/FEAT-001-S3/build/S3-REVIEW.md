@@ -929,3 +929,138 @@ All six confirmed and fixed (design notes A19); `src/engine/__tests__/reviewCycl
 | P2 replay throws for an earlier sender's two corrections | Fixed: the context records the unit's owner as the event gave it (`unitOwner`), and replay rebuilds that unit when the event, resolved again at the later state, no longer gives it. |
 
 Validation after the fold: `npm run typecheck` clean, `npm test` 664/664, `npm run check` ok.
+
+## Cycle 6: candidate `e69c995` (returned; NOT YET FOLDED)
+
+Verdict: P0 0, P1 2, P2 2. Overall residual risk HIGH. The reviewer did not open this record (a fresh read); the
+next session checks each finding against the earlier dispositions before folding. Returned verbatim below;
+dispositions are owed (listed under `unfinished` in `ITEM.yaml`).
+
+````text
+# Risk Review: FEAT-001-S3 engine (`src/engine/*`, `src/records/records.ts`)
+
+**Branch / commit:** `item/FEAT-001-S3` at `e69c995` (clean tree). Diff `main..HEAD` adds the 11 engine files plus 2 optional fields in `records.ts`.
+
+**What the change does:** The pure decision engine. It resolves each email event's owner once, reduces each claim to role-typed facts, and picks the outcome with 03's first-match rule table. It then builds changes, cards and effects, and provides the combined view, displacement and replay.
+
+**Files reviewed in full:** all 12 named files. For context I also read `ports/host.ts`, `core/civilDate.ts` and part of `bankingCalendar.ts`. To know the intended behaviour I read spec 03 and `items/FEAT-001-S3/build/S3-DESIGN-NOTES.md` (A1–A19), plus the test fixtures and the relevant tests.
+
+I did not open `S3-REVIEW.md`, so this is a fresh read. The coordinator should check whether any finding below was already given a disposition in an earlier cycle.
+
+**Baseline:** 337 engine tests pass and `tsc --noEmit` is clean. I ran all probes from `/tmp/probe/` with the repo's own fixtures; I wrote nothing in the workspace.
+
+**Findings:** P0: 0 · P1: 2 · P2: 2
+
+---
+
+### [P1] A due date stands in for the statement date in the balance-as-of arithmetic
+
+**Impact:** A past-due amount dated only by its due date (`dateMeaning: 'due'`) on an open cycle writes a balance assertion dated at that future due date.
+- Payments made on or before the due date are then never subtracted. The cycle keeps reading "owed" after the user pays on time, which drives reminders, totals and the paycheck view, and risks the user paying twice.
+- The same substitution reaches the "$0.00 past due settles earlier cycles" closure. There it produces a false "paid": a return dated after the real statement date is read as already covered.
+- What the spec says: 03 "Statements": when the dates can't be read, Ask. The cycle-5 fix (`decide.ts:738`) already stops a due date from opening a window.
+
+**Evidence:**
+- `rules.ts:107-110`: `R6.past_due.date_unknown` fires only when `cycle === 'closed'`. On an open cycle the claim falls to `R6.open.alert` (`rules.ts:129-134`).
+- `decide.ts:775`: `pastDueChanges` writes `set_balance_assertion` with `statementDate: claim.effectiveDate` whatever the `dateMeaning`.
+- `combine.ts:130-139`: the balance basis subtracts only payments with `paidOn > asOf`.
+- Probe 1: P is open at $100; a statement and past-due claim, both dated "due 2026-11-15", are processed on 10-26. Result: `R6.open.alert` writes `{10000, 2026-11-15}`. The user then pays $100 on 11-05 (host shows settled). The combined view still gives `remaining 10000, settled false, basis balance`.
+- Second site, `decide.ts:764`: `set_closure settled_per_statement, asOf: claim.effectiveDate`. `unclose` (`decide.ts:522-532`) turns that into a $0 balance as of that date, and the add-back at `combine.ts:133-134` needs `failedOn > asOf`.
+- Probe 2: a template statement with $0.00 past due, dated "due 11-15", closes P (which holds a $60 accepted payment from 10-10) with `asOf 2026-11-15`. A return of the $60, effective 11-01, then gives `R6.failed.correct` with coverage `covered`, so the cycle stays paid.
+
+**Fix direction:** Never use a due date as the balance assertion's or the closure's statement date. Treat an undatable past due as "dates can't be read" on open cycles too, and give the $0.00 past-due closure the same treatment.
+
+**Confidence:** high
+
+---
+
+### [P1] A verified notice that names a known scheduled payment but carries no usable amount cancels that payment for good
+
+**Impact:**
+- The real scheduled payment is marked `cancelled`, which is final under 03.
+- Its allocation is reversed and its hold ends, so the reminder fires.
+- The verified receipt for that payment, if dated on or before the scheduled date, is then silently ignored as "kept as evidence". The bill reads unpaid with no card at all, which breaks "the user is the fallback", and the user may pay twice.
+
+**Evidence:**
+- `owner.ts:354`: with no usable amount, `amount` is `undefined`.
+- `owner.ts:362-363`: `a.amountCents !== amount` is then true, so the notice counts as `changed`.
+- `owner.ts:364` suppresses `known`, and `owner.ts:388` sets `replaces`.
+- `decide.ts:702-710` cancels the old attempt, reverses its allocation and ends its hold, whether or not a replacement is created. The replacement at `decide.ts:712` needs `amount !== undefined`.
+- When the receipt arrives, `owner.ts:286-289` ties it to the now-cancelled attempt with `endedOn` set to the notice's date. That gives `failed_on_or_before`, which matches `R9.kept_as_evidence` (`rules.ts:169-172`).
+- Probe: a scheduled $100 payment `SCH-1` for 11-10 with a hold. A verified notice for `SCH-1`, dated 11-10, with its amount in an unsupported currency, gives `R8.notice` with `set_attempt_status cancelled`, `reverse_allocation` and `end_hold`. A verified $100 receipt dated 11-10 then gives `R9.kept_as_evidence`: ignore, no changes, no card.
+- What the spec says: 03 "Still current" covers a later claim that "cancelled or changed" the payment. A missing amount states neither.
+
+**Fix direction:** Treat a notice as changing a schedule only when it carries a usable amount (and date) that actually differs.
+
+**Confidence:** high
+
+---
+
+### [P2] Auto records a payment on a cycle closed without a payment (variable bill)
+
+**Impact:**
+- On a variable bill with "treat the usual range as the whole bill" turned on, a receipt dated inside a skipped or settled-per-statement cycle's window is applied by Auto to that closed cycle, together with a settled amount.
+- The genuinely open next cycle keeps reminding.
+- 03's Auto row requires "exactly one bill and open cycle". With no opened open cycle, the spec makes it an early-payment Ask. A fixed bill in the same setup asks.
+
+**Evidence:**
+- `owner.ts:343-344`: `assignReceipt` falls back to `receiptCycle` (`owner.ts:182-188`), which never checks whether the cycle is open or closed. The final branch at `owner.ts:346` behaves the same way.
+- `owner.ts:321-325`: the relation stays `new` when the cycle has no user entry and no accepted email payment.
+- `relate.ts:150-161`: a closure alone is not statement-backed, so a `varies` bill with no statement gets `in_range_on`.
+- `rules.ts:179-186`: `R9.auto` has no open-cycle condition, and the facts carry none.
+- Probe: a `varies` bill with `rangeIsWholeBill`. P (due 10-15) is closed as skipped; N (due 11-15) has its window opening 10-25. A $98 receipt on 10-18 gives `R9.auto`, owner P, with `create_attempt`, `allocate` and `set_settled_amount` on P. The fixed-bill control gives `R9.ask`.
+
+**Fix direction:** Do not let a receipt placed on a closed or settled cycle reach Auto (for example, carry "the owner cycle is open" into the facts).
+
+**Confidence:** high
+
+---
+
+### [P2] When several bills could own an event, the picker card shows another claim's amount and date
+
+**Impact:**
+- When an event several bills could own carries more than one claim kind, the `two_bills`, `which_payment_failed` and `failure_unverified` cards show the first claim's amount and date, not those of the claim being decided.
+- The user is asked to place the wrong payment.
+- Unverified: if S6's `act` reads the card's amount, the wrong amount would also be recorded.
+
+**Evidence:**
+- `decide.ts:562-563`: `claim = list[0]?.cand.claims[0]`. The unit's kind comes from `SEVERAL_PRECEDENCE` (`decide.ts:81-84`), not from `claims[0]`.
+- Probe: two bills, one event holding [a statement of $250 dated 10-25, a receipt of $100 dated 11-02], read by both bindings. Result: `0:owner`, `R9.ask`, role `received`, and a `two_bills` card with `amountCents 25000, paidOn 2026-10-25`.
+
+**Fix direction:** Take the card's amount from a claim of the unit's decided kind.
+
+**Confidence:** high for the mechanism; medium for the downstream impact.
+
+---
+
+## Test Gaps
+
+- `rules.ts` `R6.open.alert` and `decide.ts` `pastDueChanges`: no test for a past due dated only by its due date on an open cycle. `reviewCycle5.test.ts:38-53` covers the closed cycle only. (P1 #1)
+- `decide.ts` `statementChanges`: no test for the $0.00 past-due closure on a statement with `dateMeaning: 'due'`. (P1 #1)
+- `owner.ts` `resolveScheduled` `changed`: no test for a notice naming a known schedule with no usable amount. `reviewCycle5` covers only a differing amount. (P1 #2)
+- `owner.ts` `assignReceipt` and `receiptCycle`: no test for a `varies` bill whose cycle is closed without a payment. The existing skipped-cycle tests use fixed bills or corrections. (P2 #3)
+- `decide.ts` `several()`: no test where the event carries more than one claim kind. (P2 #4)
+
+## Residual Risk
+
+**Overall:** HIGH
+
+There are two P1 money-state defects, one producing a false "unpaid" (with a false "paid" at its second site) and one silently ignoring a verified receipt. Their real-world frequency depends on three open assumptions:
+- whether FEAT-002 emits past-due amounts dated only by a due date, and scheduled claims with no usable amount;
+- whether S6's card handling records amounts from `CardSpec`;
+- whether host occurrences can be settled with no payments, which widens P2 #3.
+
+**Not verified here:**
+- S6's obligation to write a `CycleState` before any allocation. `displace` only scans stored cycles, so an allocation on a cycle with no stored state would never be displaced.
+- The hold lifecycle (S4).
+
+## Dismissed
+
+- **Units decided twice or skipped in `decide()`.** Refuted: `decided` is keyed by `eventKey`, and the `left` pass decides units an event gains when it is resolved again (`decide.ts:103-127`).
+- **`applyChanges` mutating its input state.** Refuted: every array is sliced and every record is copied before it is changed (`state.ts:50-80`).
+- **`cycleStateOrNew` throwing for an occurrence outside the host read.** Refuted for decide's paths: changes to a cycle target either host occurrences or stored cycle states, because `unclose` and `endHold` only act on stored state.
+- **Replay rebuilding with a different single binding.** Theoretically possible, but no path found: it needs twin bindings whose primary claim's owner flips between the email's start state and the unit's state, and a primary claim is decided at the state it was resolved against.
+- **A cancellation tied to no payment on a closed cycle is Ignored.** This matches 03 rule 6 as written: Reconcile names only failed or returned claims.
+
+P3 items are left out under the skill's rule, since higher-severity findings exist.
+````
