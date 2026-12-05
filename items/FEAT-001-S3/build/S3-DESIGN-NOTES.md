@@ -458,3 +458,35 @@ attempt's live allocations (never deletes them).
   with `applyChanges`; builds Notice display from Notice decisions (no card); adds DD-42's note; links (DD-27) with
   the engine's same-payment test.
 - **FEAT-002:** the verifier writes reason code `duplicated_header`; the binding history keeps revision views.
+
+## 11. Amendments made while building (before the scenarios gate passed)
+
+Each settles a point the notes above left open or got wrong; the comparing scenario review classifies against
+this version.
+
+- **A1. Scheduled relation.** `ScheduledFacts` gains `relation: 'new' | 'same_payment'`: a scheduled claim naming a
+  known scheduled or accepted payment by schedule ID, or matching a scheduled one by amount and date, is that
+  payment. New rule `R8.same_payment` (before `R8.pending`): Ignore, reason `already_known`, attaching the email
+  as evidence when verified. A repeated "your payment is scheduled" notice never creates a second scheduled
+  payment. **Exception E8** to the 03 oracle (the Ignore row does not list it).
+- **A2. Candidates come from interpretations only.** An active binding with no interpretation of its own does not
+  read the email (section 4 "Candidates"); twin bindings reach the engine as interpretations from the evidence
+  seam. The "same sender domain" clause is dropped.
+- **A3. Auto on a variable bill** with no statement, expected or settled amount writes `set_settled_amount` with
+  basis `assumed_from_range` and `replacedCents` = BillTap's `owedCents` for the occurrence (03 Auto row; CYC-37).
+- **A4. DD-30 in the correction's changes.** When the failed or cancelled payment is one transfer with a user's
+  entry (linked, or paired by the combined view's same-payment pairing), `set_attempt_status` also records
+  `linkedPaymentId`, and a `failed` overlay is written on the entry with the claim's date; the pair then adds back
+  once after a statement.
+- **A5. `Decision.inputs` stays plain JSON in the record codec** (S2's settled store fixtures write `inputs: {}`);
+  the engine's `decodeDecisionInputs` checks a stored value (version 1, facts within the domains, every context
+  part) before replay. This replaces section 9's "tightened" line.
+- **A6. Displacement:** `displace` also takes `now` (the instant written as `suspendedAt` and `displacedAt`). The
+  first picker of an occurrence carries its `end_hold` and `set_displaced`; an occurrence with email state but no
+  live payment is a move to itself that only ends the hold and marks it displaced; an occurrence already marked
+  displaced is not displaced again; a bill absent from the read is never displaced.
+- **A7. Small readings:** the user's range is inclusive at both ends; `closedRedacted` wins over `closedBy`
+  (`details_removed`); a settled amount with basis `assumed_from_range` keeps that basis in the facts; pairing
+  takes email payments in (date, ID) order, each paired with the earliest (date, ID) eligible BillTap payment;
+  a watch period with no next occurrence in the read ends 35 days after the mark; a BillTap payment's intent is as
+  the host reports it (scenarios name it).
