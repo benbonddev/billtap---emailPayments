@@ -87,3 +87,22 @@ report that happens to mention that code is folded without those parts. BillTap'
 (compiler, Jest, lint, type-check scripts) remains a permitted toolchain reference, except files
 that belong to that code (`tsconfig.email-payments.json`, `scripts/check-email-payments-boundaries.js`
 and the npm scripts that run it), which are not used.
+
+## D-004: The owner raises every review-cycle ceiling by eight
+- Decider: owner
+- Authority: the owner's answer in the coordinator session of 2026-12-05 to the FEAT-001 decision card DC-1 (the design had used all ten review cycles of its lineage with two verified High findings open), verbatim: "I raise all review cycles by 8 more"
+- Advice: the coordinator's DC-1 recommended a re-cut on the host-contract premise within the remaining three of fifteen total cycles; the owner chose instead to raise the ceilings
+- Disposition: adopt
+- Reach: module
+- Item: FEAT-001
+- Supersedes: none
+
+Every review-cycle ceiling that applies to this module's work is eight cycles higher than the method's
+default. For `design-plan-next`: ten cycles per lineage becomes eighteen, and the fifteen-cycle total
+across lineages becomes twenty-three. FEAT-001's design continues on lineage L1 (10 of 18 used, 12 of 23
+in total), so no re-cut is needed to go on. The ruling raises the brake only: every cycle still runs
+as the method requires (blind reviewer, disposition, fold, closing confirmation), the fuel gauge still
+freezes a design that stops changing, and exhaustion at the new ceiling still parks for the owner. The
+coordinator reads "all review cycles" as also covering any capped review loop in later stages of this
+module (for example the build's per-slice review rounds), each raised by eight; an owner ruling can
+narrow that.

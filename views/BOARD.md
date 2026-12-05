@@ -19,7 +19,7 @@ Nothing.
 
 | Item | Type | Title | State | Gates passed | Next action | Branch |
 | --- | --- | --- | --- | --- | --- | --- |
-| FEAT-001 | feature | Email Payment Detection foundation stage from design v2.13 | active | 0 of 2 | Stage design, `design-plan-next` move 1a (orientation): write `design/00_ORIENT.md`, then the | item/FEAT-001 |
+| FEAT-001 | feature | Email Payment Detection foundation stage from design v2.13 | active | 0 of 2 | The owner's answer to the decision card below. Meanwhile M-17 runs; its result is needed on every branch. | item/FEAT-001 |
 
 ## Queue
 
