@@ -1,0 +1,45 @@
+# 00_ORIENT: FEAT-001 stage design
+
+## State header (the workflow-state authority for this design; standalone mounting)
+
+| Field | Value |
+| --- | --- |
+| Method | `design-plan-next` 0.3.2, agent-os `7956a2931a082567eda67bb1bea927310bc1b834` |
+| Mounting | `module-coordinator-feature` step 1; the coordinator session is the main designer |
+| Ticket | `items/FEAT-001/REQUEST.md` (includes the "Scope ruling (D-001)" section) |
+| Workspace | `items/FEAT-001/design/` |
+| Design roots (read-only) | `../billtap---emailpayments-src/context/specs/BillTap-Email-Payment-Detection/` at source commit `5367f5409d2e372d9a73e71f9b2a758678488f0c`; the source path `src` does not exist yet, so the specs folder is the design root (runbook step 1, "a new module") |
+| Other inputs | the rest of `context/` and the rulings in force (D-001, D-002) at the source commit |
+| Host reference (read-only) | BillTap `benbonddev/BillTap` branch `claud_system` at `e7a512b0aaf8094ba3b731859a12f80146a06fd5`, checked out at `/home/claude/billtap` |
+| Rung | **heavy**: shared contracts, persistence, money, privacy and security triggers all apply. Heavy adds the readiness gate (seam tables section 3) and the two-lens middle cycles |
+| Interaction mode | `autonomous-park`, under the owner's standing mandate: ordinary gaps are resolved by research and recorded rulings; a genuine product or scope fork becomes a decision card in `NEXT.md` with the affected parts marked `provisional-on` |
+| Park state | not parked |
+| Lineage basis | L1 (initial) |
+| Substantive cycles, this lineage | 0 of the 10 ceiling |
+| `substantive_cycles_total` | 0 of 15 (the standalone default; no other resource policy recorded) |
+| `substantive_cycle_debt` | 0 |
+| Material folds | 0 |
+| Roles (from `roles/claude.yaml`) | researcher: sonnet/high; gate, red-team, design-reviewer: opus/high; coordinator and designer: this session (Claude Opus 5.5). Judge independence: **same-model** (the coordinator runs on Opus) |
+
+## Item boundary the design must hold
+
+- Product behavior: the v2.13 specs. Scope: D-001's foundation stage, with the whole module's
+  architecture and every contract between its components designed and reviewed here.
+- BillTap is a read-only reference; its modifications are the owner's later Phase 2. Missing host
+  capabilities become documented future obligations and tested contract seams.
+- No expected figure comes from code under test.
+- Every report separates specified, built and available.
+
+## Degraded modes declared
+
+- **No nested dispatch.** Workers launched by this session cannot launch workers themselves
+  (tested 2026-12-05: a subagent reported no Agent tool). Every evidence mission and every judge
+  is therefore dispatched directly by this session, one level deep. Design-plan-next needs nothing
+  deeper, so nothing in the method is degraded by this.
+- **Terrain store.** The method mirrors neutral terrain to the agent-os store; the agent-os
+  checkout is read-only here (runbook step 1), so terrain notes stay in this workspace under
+  `terrain/`.
+
+## Log
+
+- 2026-12-05: orientation written. Next: knowledge inventory over all eight specs (move 1b).
