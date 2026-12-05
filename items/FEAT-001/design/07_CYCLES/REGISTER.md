@@ -97,3 +97,19 @@ into DESIGN. Other findings are new evidence. Both lenses call the architecture 
 Changelog line for cycle 3: revision bookkeeping moved inside the transaction with one registered
 finalizer; host fingerprint, host throws, interpretation keys and linked payments gained exact
 contracts; every decision's executable rule is now rendered in DESIGN.
+
+## Cycle 4 (closing confirmation, lineage L1): `plan-review-ultimate`, Opus, blind, DESIGN.md revision 5 sha256 `a6548fcc…`, verdict Good with targeted amendments (not clean)
+
+Source verbatim: `07_CYCLES/C4-ultimate.md`.
+
+| Raise | Finding (short) | Truth | Relationship | Closure (revision 6) | Gear | Escape |
+| --- | --- | --- | --- | --- | --- | --- |
+| C4-1 (High) | The finalizer cannot compute a plan that depends on BillTap's owed amount, and may not read BillTap | confirmed: rev 5 C3 forbids host reads in the finalizer while the receipt plan needs the combined owed amount | owed: exercise 22, exercise 20 "plan reverts", 03 "Reminder rule" | addressed: DD-29 (the finalizer digests only the email-side plan inputs and raises `planRevision` on their change; `reminderPlans` builds the plan at read time from a store snapshot plus a host read through `combineCycle`, and returns the email revision with the host fingerprint it used) | G2 | decide |
+| C4-2 | A statement's second amount (minimum due; explicit $0.00 past due) has no place | confirmed: `Claim` holds one amount, `CycleState` one expected | owed: CYC-03 (card variant), exercise 39, CYC-29, 02 "Field meaning" | addressed: claims carry `amounts[]` with meanings (one paid or scheduled amount for payment claims; several for statements); `CycleState.minimumDue` | G2 | decide |
+| C4-3 | Public types cited as 07's are not defined in 07 (`AttentionItem`, `Card`, `ReadLogPage`, `EmailMonitoringEvent`; `ResumeReport` nowhere) | confirmed (method rerun: every "07's" and "04's" type citation in DESIGN rechecked; `EmailBillStatus`, `EmailCycleView`, `CardAction`, `ActResult`, `ReminderPlan`, `HostBill` are defined in 07; the four plus `ResumeReport` were not) | owed: C7 as BillTap's consumed shape | addressed: defined as `proposed — new` in C7 | G2 + method rerun | decide |
+| C4-4 | `CycleState` decision references non-nullable while the residual row says nullable | confirmed | owed: FEAT-002 Disconnect | addressed: nullable | G2 | decide |
+| C4-note | The fake host must look up the operation ID before checking the fingerprint, as BillTap does (`billPaymentLifecycle.ts:110` before `:146`) | confirmed | owed: S6's retry-after-host-write test | addressed: C9 | G2 | decide |
+| C4-note | How Undo and remove are stored | confirmed: only `cancelled` existed, which would read as a biller cancellation and could trigger the statement add-back | owed: 03 "Undo and demotion", 07 history | addressed: lifecycle `withdrawn` with `withdrawnBy: 'undo' \| 'remove'`: counts nothing, never added back, left out of `emailPayments`, kept in the read log | G2 | decide |
+
+Changelog line for cycle 4: the reminder plan split into an email-side digest and a read-time
+combination; statements carry several amounts; the public read types are defined.
