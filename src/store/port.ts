@@ -70,6 +70,11 @@ export interface RaisedRevisions {
  */
 export type Finalizer = (w: StoreWriter, raised: RaisedRevisions) => Promise<void>;
 
+/**
+ * Every operation runs in one queue, so a `read` or `transact` called from inside another operation's
+ * callback (or the finalizer) waits for that operation to finish and never runs: never call the store
+ * from inside a store callback.
+ */
 export interface EmailStore {
   read<T>(fn: (r: StoreReader) => Promise<T>): Promise<T>;
   transact(

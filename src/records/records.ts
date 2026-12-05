@@ -239,8 +239,9 @@ export function schemaOf<K extends RecordKind>(kind: K): Schema<RecordOf<K>> {
   return SCHEMAS[kind] as unknown as Schema<RecordOf<K>>;
 }
 
-/** Joins a composite key's parts; the separator (U+0000) cannot occur in the parts' text. */
+/** Joins a composite key's parts with U+0000, which a part may not contain (so keys never collide). */
 export function compositeKey(...parts: readonly string[]): string {
+  if (parts.some((p) => p.includes('\u0000'))) throw new RangeError('a key part may not contain U+0000');
   return parts.join('\u0000');
 }
 

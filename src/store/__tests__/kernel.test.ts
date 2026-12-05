@@ -230,3 +230,67 @@ describe('[memory-store] store kernel', () => {
     void T;
   });
 });
+
+describe('[memory-store] store kernel: misuse and integrity (review cycle 2)', () => {
+  it('[logic] a writer call not awaited inside fn fails the transaction and commits nothing', async () => {
+    const store = await open();
+    await seed(store);
+    const before = await read(store, async (r) => r.get('PaymentAttempt', 'pa-1'));
+    await expect(store.transact({ bills: [] }, [], async (w) => {
+      const a = (await w.get('PaymentAttempt', 'pa-1')) as PaymentAttempt;
+      void w.put('PaymentAttempt', { ...a, amountCents: 1 });
+    })).rejects.toThrow(/unawaited/);
+    expect(await read(store, async (r) => r.get('PaymentAttempt', 'pa-1'))).toEqual(before);
+  });
+
+  it('[logic] a CycleState cannot be removed while an allocation still names it', async () => {
+    const store = await open();
+    await seed(store);
+    await expect(store.transact({ bills: [] }, [], async (w) => {
+      await w.get('CycleState', 'occ-1');
+      await w.remove('CycleState', 'occ-1');
+    })).rejects.toThrow(/still name it/);
+    const a = (await read(store, async (r) => r.get('PaymentAttempt', 'pa-1'))) as PaymentAttempt;
+    await commit(store, async (w) => {
+      await w.get('PaymentAttempt', 'pa-1');
+      await w.put('PaymentAttempt', { ...a, lifecycle: 'failed', endedOn: '2026-11-27' });
+    });
+  });
+
+  it('[logic] the finalizer sets plan fields but cannot lower a raised revision or write BillEmailState', async () => {
+    let attemptLower = false;
+    const store = await open(async (w, raised) => {
+      for (const occurrence of Object.keys(raised.occurrences)) {
+        const c = (await w.get('CycleState', occurrence)) as CycleState;
+        await w.put('CycleState', { ...c, cycleRevision: 0, planRevision: c.planRevision + 1, planDigest: 'pd' });
+      }
+      if (attemptLower) await w.put('BillEmailState', { billId: 'B1', emailRevision: 0 });
+    });
+    await seed(store);
+    const c = (await read(store, async (r) => r.get('CycleState', 'occ-1'))) as CycleState;
+    expect(c.cycleRevision).toBe(4);
+    expect(c.planRevision).toBe(4);
+    expect(c.planDigest).toBe('pd');
+    attemptLower = true;
+    await expect(store.transact({ bills: [] }, [], async (w) => {
+      const cs = (await w.get('CycleState', 'occ-1')) as CycleState;
+      await w.put('CycleState', { ...cs, closedBy: 'skipped' });
+    })).rejects.toThrow(/BillEmailState/);
+  });
+
+  it('[logic] a reader kept after its read is refused', async () => {
+    const store = await open();
+    let kept: unknown;
+    await store.read(async (r) => {
+      kept = r;
+    });
+    await expect((kept as StoreWriter).get('CycleState', 'occ-1')).rejects.toThrow(/outside its read/);
+  });
+
+  it('[logic] a composite key part containing U+0000 is refused', async () => {
+    const store = await open();
+    await expect(store.transact({ bills: [] }, [], async (w) => {
+      await w.put('ProcessedMessage', { accountId: 'a\u0000b', providerMessageId: 'c', location: 'inbox', processedAt: T });
+    })).rejects.toThrow(RangeError);
+  });
+});

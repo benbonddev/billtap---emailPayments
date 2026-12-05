@@ -26,7 +26,7 @@ design). Implementer: the build session (implement-slices-fable as the main agen
 
 `npm test -- src/store src/records && npm run typecheck && npm run check` exits 0 with
 `describeEmailStore('memory')` passing every case: met (all 291 tests in the repository pass at the first
-review's candidate, the suite's 27 cases and 71 codec cases among them; 307 after review cycle 1).
+review's candidate, the suite's 27 cases and 71 codec cases among them; 307 after review cycle 1, 312 after cycle 2).
 
 ## Design choices
 
@@ -52,6 +52,10 @@ besides `newId`). Also:
    from the committed record; a removal raises an occurrence only if its cycle remains; `RaisedRevisions`
    lists every changed record; `dict` and `json` maps encode with sorted keys and refuse `__proto__`; a writer
    refuses use outside its phase (the `fn` writer after `fn` returns, the finalizer's after it returns).
+8. **After review cycle 2:** an unawaited writer call fails the transaction; a `CycleState` cannot be removed
+   while records still name it; the finalizer can set only plan fields and card stamps (and never
+   `BillEmailState`); a reader refuses use after its `read`; a composite key part may not contain U+0000;
+   `EmailStore` documents that a store callback never calls the store.
 6. **`StoreMeta` decoding:** `decodeMetaValue` returns a typed result (S-02 U7); `decodeMeta` reads stored text
    and throws on a broken store.
 

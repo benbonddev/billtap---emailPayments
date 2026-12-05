@@ -155,3 +155,162 @@ Two open assumptions:
 | P3 writer misuse | confirmed in part | Fixed: the writer `fn` receives, and the one the finalizer receives, each refuse use outside their phase, so a kept or late writer throws instead of losing writes. Not fixed: a re-entrant `read`/`transact` from inside `fn` cannot be told apart from an independent caller without async context; C3 already forbids it and code review is the backstop. Test added for the kept writer. |
 | Test gaps (finalizer throw, `nextEventSeq`, `raiseStoreEpoch`, `close`, fresh-store read) | confirmed | Tests added in `src/store/__tests__/kernel.test.ts`: a finalizer throw commits nothing; the sequence persists, never repeats and rolls back; the epoch raise changes the salt and persists; `close` lets queued work finish and refuses later work; a fresh store's read writes nothing and its nonce is kept. |
 | Residual: the kernel caches `StoreMeta`, assuming it is the only writer of its backend | accepted; carried forward | One store instance per file is already a residual risk the design accepted ("one store instance per file", handoff Residual Risks); S7 records it for the SQLite store. |
+
+## Cycle 2: candidate `efb57ad`
+
+Verdict: P0 0, P1 0, P2 2, P3 4. Overall residual risk MEDIUM. Returned verbatim below; dispositions after it.
+
+````text
+# Risk Review: FEAT-001-S2 records, store kernel, memory store (branch `item/FEAT-001-S2` at efb57ad)
+
+**What the change does**: It adds a strict schema language and record codecs (C2), the email store port, and a write-effect table for the C3a revision raises. It also adds a shared transaction kernel (queue, identities, expectations, read-before-write, identical-write drop, managed fields, finalizer, atomic commit), the memory store built on that kernel, the port and API type declarations, the executable store contract suite, and an R7 guard update.
+
+**Files reviewed**: all 14 named files: `src/records/{schema,records,codec,index}.ts`, `src/store/{port,effects,kernel,memory}.ts`, `src/ports/{host,feat002,random}.ts`, `src/app/types.ts`, `src/testing/storeSuite.ts`, `scripts/check.mjs`. I also read their tests (`src/store/__tests__/kernel.test.ts`, `memory.test.ts`, `src/records/__tests__/codec.test.ts`, `scripts/__tests__/check.test.ts`).
+
+**Blind review**: I did not open `items/FEAT-001-S2/build/S2-REVIEW.md`, the design, the scenarios or `context/CONTRACTS.md`. My dispatch named only the files above, and `context/REVIEW.md` does not exist.
+
+**Baseline**: `npx jest` passes 307 of 307. `npm run typecheck` is clean. `npm run check` is ok.
+
+**Findings**: P0 0, P1 0, P2 2, P3 4.
+
+I confirmed each finding with a throwaway Jest probe. The probe file is outside the repo, at `/tmp/claude-0/-home-claude/6323970c-3468-5bb3-b4bd-a660c9cbf42b/scratchpad/probe/probe.test.ts`.
+
+---
+
+### [P2] A put or remove that is not awaited passes the phase gate, then is silently lost while the transaction reports "committed"
+
+**Impact**: The writer gate exists to catch "a store writer used outside its transaction". It only checks the phase when the call starts. If `fn` calls `w.put(...)` without awaiting it, the check passes because the phase is still `'fn'`. The rest of `writer.put` runs after `fn` returns.
+- On the memory store, the write never reaches the commit: `transact` returns `committed` and the change is gone. The probe confirmed this: an un-awaited `put` of `PaymentAttempt pa` with `amountCents: 1` gave `{kind:'committed', emailRevisions:{}}`, and the stored record stayed unchanged.
+- On a backend with real I/O latency (the SQLite store in S7 reuses this kernel), the same write can instead land in `working` part-way through the kernel phase. It would then be committed with no C3a raise. If `raw` is already true it also skips `withManaged`, so a writer-supplied `revision`/`cycleRevision` could lower a managed revision. This part is inferred from timing, not observed.
+
+The project has no ESLint `no-floating-promises` rule to catch the mistake. The second outcome is the inferred one, and it is why this is P2 and not P3.
+
+**Evidence**:
+- `src/store/kernel.ts:299-313`: `check()` runs only before delegating to `writer.*`.
+- `kernel.ts:258-275`: `put` awaits twice (`currentText`, `backend.get`) before `working.set`, and reads `raw` after those awaits (`:272`).
+- `kernel.ts:315-319`: the phase becomes `'kernel'` as soon as `fn` settles.
+- `kernel.ts:353`: `raw = true`.
+- `kernel.ts:397-399`: commit.
+- `kernel.test.ts` "a writer used after its transaction function returned" only covers a call made after `fn` returned, not one started inside `fn` that finishes after it.
+
+**Fix direction**: Track writer operations that are still in flight and refuse the transaction if any are pending when `fn` settles. Alternatively, re-check the phase right before each mutation of `working`, so a late write throws instead of landing.
+
+**Confidence**: high (memory-store loss observed); medium for the timing on other backends.
+
+---
+
+### [P2] Removing a CycleState while an allocation still points to it is accepted, and then every later change to that attempt throws
+
+**Impact**: The kernel commits removal of a `CycleState` on its own even when a live `Allocation` still names that occurrence. From then on, any change to the allocated `PaymentAttempt` raises the removed occurrence as "named" and the transaction throws `a write raises occurrence …, which has no CycleState`. The same applies to the allocation itself, a money-result `Decision` on it, or a `PendingManualPayment` on it. The attempt becomes permanently unwritable: a later failure or return email for that payment cannot be applied.
+
+The invariant from choice 9 is enforced when a later, unrelated write happens, not on the commit that broke it. The probe confirmed this: removing `CycleState o1` committed with `{B1:2}`, and the next `PaymentAttempt` lifecycle change threw.
+
+**Evidence**:
+- `kernel.ts:276-282`: `remove` has no referential check.
+- `effects.ts:104`: an attempt change adds every allocation's occurrence to the required `occurrences` set.
+- `effects.ts:107-109`: the same for allocations.
+- `effects.ts:127-129`: the same for money-result decisions.
+- `kernel.ts:363-369`: the throw path. It forgives only a cycle removed in the same commit (`removedHere`).
+- Tests cover removing a cycle together with its allocations (`kernel.test.ts` "a cycle can be removed with its allocations…"), but not removing a cycle by itself.
+
+**Fix direction**: Refuse the removal itself (raise at commit time) while allocations, money decisions or pending manual payments still name the occurrence. Alternatively, treat occurrences of a cycle that is already gone as "removed" rather than "named".
+
+**Confidence**: medium. The behaviour is demonstrated. Whether S3 to S6 callers will ever remove a cycle by itself is not yet known.
+
+---
+
+### [P3] `cycleRevision` starts again from 0 when an occurrence's CycleState is removed and later re-created (ABA)
+
+**Impact**: The cycle-1 fold stopped managed revisions from going backwards within one transaction. Across transactions, a cycle that is removed and later re-created under the same occurrence key gets `cycleRevision` 0 and is raised to 1. Card stamps (`Card.cycleRevisions`) and any host-side cached per-occurrence revision can match the new life of the cycle by value, so a stale stamp or cached revision could pass a check against a different cycle. `emailRevision` does stay monotonic, because a `BillEmailState` change always throws.
+
+The probe confirmed it: `cycleRevision` 4 dropped to 1 after remove and re-create, while `emailRevision` went from 4 to 6.
+
+**Evidence**:
+- `kernel.ts:79-83`: starting values are used when there is no committed record.
+- `effects.ts:119`.
+- Occurrence keys are deterministic (`records.ts:252`), unlike IDs from counters.
+
+**Fix direction**: Either persist a per-occurrence high-water mark that survives removal, or state that removal only happens with `raiseStoreEpoch` and that consumers reset their state on an epoch change.
+
+**Confidence**: low-medium. It depends on whether removal ever happens without the epoch changing.
+
+---
+
+### [P3] The finalizer writes in raw mode with no limits, so it can lower any managed revision or write `BillEmailState`
+
+**Impact**: The port says the finalizer "alone sets `planRevision`, `planDigest` and card stamps". The kernel actually gives it unrestricted raw puts. A finalizer bug, such as writing back a copy of a cycle taken before the raise, silently lowers `cycleRevision` or `PaymentAttempt.revision` or overwrites `emailRevision`. The probe confirmed that a finalizer could set both `cycleRevision` and `emailRevision` to 0.
+
+**Evidence**: `kernel.ts:223`, `:272` and `:353` (`raw` stays true through the finalizer); `kernel.ts:260` (the `BillEmailState` block is skipped when `raw`); `port.ts:66-71`.
+
+**Fix direction**: In the finalize phase, apply managed fields other than `planRevision` and `planDigest` from the working copy, and refuse `BillEmailState`.
+
+**Confidence**: high for the behaviour. The impact depends on a future (S3) finalizer bug.
+
+---
+
+### [P3] A reader can be used outside the queue, and a store call nested inside a store operation hangs the store for good
+
+**Impact**:
+- The `StoreReader` from `read()` is not gated. A reader kept after its callback still reads committed state at any time, outside the single queue (DD-17). The probe confirmed this. On the memory backend it is harmless. On a backend with real I/O it could interleave with a commit.
+- If code inside `transact`/`read` calls `store.read` or `store.transact`, it waits forever behind itself. Every later operation, including `close()`, then queues behind it. The probe confirmed the hang. There is no detection and no doc warning on `EmailStore`.
+
+**Evidence**: `kernel.ts:131-155` (reader not gated), `kernel.ts:105-112` (enqueue), `port.ts:73-81`.
+
+**Fix direction**: Gate the reader the same way the writer is gated. Detect a nested call (an in-operation flag) and reject it instead of deadlocking.
+
+**Confidence**: high for the behaviour; low for the probability.
+
+---
+
+### [P3] `compositeKey` relies on "U+0000 cannot occur" without enforcing it
+
+**Impact**: `str` accepts any string, including NUL. A `ProcessedMessage` with `accountId: 'a\0b'`, `providerMessageId: 'c'` and one with `'a'`, `'b\0c'` get the same key. A `get` for the second returns the first, and a `put` of the second throws "stored and was not read first". `DkimKeyCache` keys come from `domain`/`selector`, which are parsed from mail headers in FEAT-002, the one place input is attacker-influenced. The probe confirmed the collision.
+
+**Evidence**: `records.ts:242-245`, `:261-264`; `schema.ts:40-42`.
+
+**Fix direction**: Refuse NUL in key-part fields, either in the schema or in `compositeKey`.
+
+**Confidence**: high for the behaviour; low for the probability.
+
+---
+
+## Test Gaps
+
+- `kernel.ts` writer gate: no test for a put or remove started inside `fn` and not awaited (P2 #1).
+- `kernel.ts`/`effects.ts`: no test for removing a `CycleState` on its own while allocations remain, followed by an attempt change (P2 #2).
+- No test that the finalizer cannot change `cycleRevision`, `PaymentAttempt.revision` or `BillEmailState`.
+- No test for a store call nested inside a store operation, and none for a reader used after `read` resolves.
+- `storeSuite.ts` runs only against the memory store. The timing-sensitive behaviour (P2 #1) will only show up when the S7 SQLite backend runs the suite.
+
+## Residual Risk
+
+**Overall**: MEDIUM
+
+There are no P0 or P1 defects. Atomicity, the identity order, expectations, read-before-write, identical-write dropping, keeping managed fields within a transaction, rollback of ID counters and the event sequence, and canonical map encoding all hold. Code and tests agree on them.
+
+The open risks:
+- Two misuse or edge paths (a write that is not awaited; removing a cycle while allocations still point to it) fail silently or wedge an attempt instead of failing at the cause.
+- I did not check the C3a row details against the contract text, because it was outside this blind dispatch. Examples: whether a `senderDomain` change without a `revision` bump should raise the open cycles, and whether `Overlay` deferring its occurrence raise is acceptable. These are judged only by the code comments.
+
+## Dismissed
+
+- **`remove('BillEmailState')` getting around the put block**: refuted. The change reaches `raisesOf`, which throws before commit (`effects.ts:143-144`).
+- **Lowering managed revisions by remove then put inside one transaction**: refuted. `withManaged` always takes the values from the committed record (`kernel.ts:268-272`), and a kernel test covers it.
+- **The same map written in a different key order being counted as a change**: refuted. `dict` and `json` sort keys, and `obj` writes fields in schema order (`schema.ts:106`, `:175`, `:131`).
+- **A `__proto__` key dropped or used for prototype pollution**: refuted. It is refused in `dict`/`json` and is an unknown field in `obj`.
+- **A read of a fresh store persisting a nonce**: refuted. The meta is persisted only by the first commit (`kernel.ts:118-120`), and a test covers it.
+- **Partly stored identities**: they throw before `fn` runs (`kernel.ts:192`), as S-11 tests.
+- **`CardAction` and `CARD_ACTION_KINDS` drifting apart**: checked. Both have the same 21 kinds.
+- **Guard change**: adding `StoreKernel` to `STORE_CLASSES` (`scripts/check.mjs:56`) is covered by a new test, and `memory.ts` calls `super(...)`, not `new`, so it is not flagged.
+````
+
+### Dispositions (implementer)
+
+| Finding | Verdict | Action |
+| --- | --- | --- |
+| P2 an unawaited put or remove is lost while the transaction reports committed | confirmed | Fixed both ways the reviewer named: every writer call is tracked until it settles, and when `fn` (or the finalizer) returns with a call still running the transaction waits for it and then fails, committing nothing; and every put or remove re-checks, just before it touches the working set, that its phase has not ended. Test: an unawaited put rejects the transaction and the record is unchanged. |
+| P2 a CycleState removed while an allocation still names it wedges the attempt | confirmed | Fixed at the cause: a commit that removes a `CycleState` while an allocation, a pending payment or a money-changing decision still names the occurrence is refused, so the wedged state cannot arise. Test: the removal is refused and a later attempt change commits. |
+| P3 `cycleRevision` restarts after a cycle is removed and re-created | confirmed; residual accepted | With the fix above, a cycle can be removed only together with everything that names it, and the cards stamped on it are removed or stale with them. Removal is FEAT-002's data controls' alone; recorded as an obligation in `context/CONTRACTS.md`: a data control that removes a cycle removes or stales every card stamped on it in the same commit, so no stamp can match a new life of the cycle. |
+| P3 the finalizer writes raw | confirmed | Fixed: in the finalizer's phase a put keeps every store-managed field the commit already gave the record, except `planRevision` and `planDigest`, and `BillEmailState` is refused. Test: a finalizer that tries to lower `cycleRevision` cannot, sets the plan fields, and is refused when it writes `BillEmailState`. |
+| P3 reader outside the queue; nested store calls hang | confirmed in part | Fixed: the reader `read` gives refuses use after its callback returns (test added). Not fixed: a nested `read`/`transact` from inside a store callback cannot be told apart from an independent concurrent caller (which must queue, S-15) without async context; `EmailStore` now documents that a store callback must never call the store, and code review is the backstop. |
+| P3 `compositeKey` and U+0000 | confirmed | Fixed: a key part containing U+0000 is refused (`RangeError`), so composite keys cannot collide; FEAT-002's DKIM parsing validates domains and selectors before they reach the store. Test added. |

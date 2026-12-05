@@ -128,14 +128,19 @@ export abstract class StoreKernel implements EmailStore {
     return meta;
   }
 
-  private reader(): StoreReader {
+  private reader(isOpen: () => boolean = () => true): StoreReader {
     const backend = this.backend;
+    const check = (): void => {
+      if (!isOpen()) throw new Error('a store reader was used outside its read (DD-17: every read runs in the queue)');
+    };
     return {
       get: async (kind, key) => {
+        check();
         const text = await backend.get(kind, key);
         return text === undefined ? undefined : decodeStored(kind, text);
       },
       list: async <K extends RecordKind>(kind: K, field?: string, value?: IndexValue) => {
+        check();
         const out: RecordOf<K>[] = [];
         for (const [, text] of await backend.all(kind)) {
           const record = decodeStored(kind, text);
@@ -143,14 +148,19 @@ export abstract class StoreKernel implements EmailStore {
         }
         return out;
       },
-      meta: async () => ({ ...(await this.loadMeta()) }),
+      meta: async () => (check(), { ...(await this.loadMeta()) }),
     };
   }
 
   read<T>(fn: (r: StoreReader) => Promise<T>): Promise<T> {
     return this.enqueue(async () => {
       await this.loadMeta();
-      return fn(this.reader());
+      let open = true;
+      try {
+        return await fn(this.reader(() => open));
+      } finally {
+        open = false;
+      }
     });
   }
 
@@ -220,7 +230,8 @@ export abstract class StoreKernel implements EmailStore {
     const working = new Map<string, { kind: RecordKind; key: string; text: string | null }>();
     const seen = new Set<string>();
     let meta: StoreMeta = { ...committedMeta, idCounters: { ...committedMeta.idCounters } };
-    let raw = false; // the finalizer writes without normalization
+    // Who is writing: the caller's `fn`, the kernel raising revisions, or the finalizer.
+    let mode: 'user' | 'kernel' | 'finalize' | 'closed' = 'user';
 
     const currentText = async (kind: RecordKind, key: string): Promise<string | undefined> => {
       const w = working.get(slot(kind, key));
@@ -256,8 +267,9 @@ export abstract class StoreKernel implements EmailStore {
       },
       meta: async () => ({ ...meta, idCounters: { ...meta.idCounters } }),
       put: async (kind, record) => {
+        const callMode = mode;
         if (!(RECORD_KINDS as readonly string[]).includes(kind)) throw new Error(`unknown record kind ${String(kind)}`);
-        if (kind === 'BillEmailState' && !raw) throw new Error('BillEmailState is written by the store only');
+        if (kind === 'BillEmailState' && callMode !== 'kernel') throw new Error('BillEmailState is written by the store only');
         const key = keyOf(kind, record);
         if (typeof key !== 'string' || key.length === 0) throw new Error(`a ${kind} record needs its key`);
         const s = slot(kind, key);
@@ -269,8 +281,24 @@ export abstract class StoreKernel implements EmailStore {
         // transaction (remove, then put back) can lower them.
         const committedText = await backend.get(kind, key);
         const stored = committedText === undefined ? undefined : decodeStored(kind, committedText);
-        const value = raw ? record : withManaged(kind, record, stored);
-        working.set(s, { kind, key, text: encode(kind, value) });
+        let value: RecordOf<typeof kind>;
+        if (callMode === 'kernel') {
+          value = record;
+        } else if (callMode === 'finalize') {
+          // The finalizer sets plan fields and card stamps only: every other managed field keeps the
+          // value this commit has already given it.
+          const current = before === undefined ? undefined : decodeStored(kind, before);
+          value = withManaged(kind, record, current);
+          if (kind === 'CycleState') {
+            const r = record as RecordOf<'CycleState'>;
+            value = { ...(value as RecordOf<'CycleState'>), planRevision: r.planRevision, planDigest: r.planDigest } as typeof value;
+          }
+        } else {
+          value = withManaged(kind, record, stored);
+        }
+        const text = encode(kind, value);
+        if (mode !== callMode) throw new Error('a store write arrived after its phase ended (an unawaited writer call)');
+        working.set(s, { kind, key, text });
         seen.add(s);
       },
       remove: async (kind, key) => {
@@ -278,6 +306,7 @@ export abstract class StoreKernel implements EmailStore {
         const before = await currentText(kind, key);
         if (before === undefined) return;
         if (!seen.has(s) && !working.has(s)) throw new Error(`remove of ${kind} ${key}: the record was not read first (C3)`);
+        if (mode !== 'user') throw new Error('a store removal arrived after its phase ended (an unawaited writer call)');
         working.set(s, { kind, key, text: null });
       },
       newId: async (kind) => {
@@ -300,22 +329,42 @@ export abstract class StoreKernel implements EmailStore {
       const check = (): void => {
         if (phase !== allowed) throw new Error('a store writer was used outside its transaction (C3)');
       };
-      return {
-        get: async (kind, key) => (check(), writer.get(kind, key)),
-        list: async (kind, field, value) => (check(), writer.list(kind, field, value)),
-        meta: async () => (check(), writer.meta()),
-        put: async (kind, record) => (check(), writer.put(kind, record)),
-        remove: async (kind, key) => (check(), writer.remove(kind, key)),
-        newId: async (kind) => (check(), writer.newId(kind)),
-        nextEventSeq: async () => (check(), writer.nextEventSeq()),
-        raiseStoreEpoch: async () => (check(), writer.raiseStoreEpoch()),
+      // Every call is tracked until it settles, so a call the caller did not await is caught.
+      const track = <R>(op: () => Promise<R>): Promise<R> => {
+        try {
+          check();
+        } catch (e) {
+          return Promise.reject(e);
+        }
+        const p = op();
+        inFlight.add(p);
+        p.then(() => inFlight.delete(p), () => inFlight.delete(p));
+        return p;
       };
+      return {
+        get: (kind, key) => track(() => writer.get(kind, key)),
+        list: (kind, field, value) => track(() => writer.list(kind, field, value)),
+        meta: () => track(() => writer.meta()),
+        put: (kind, record) => track(() => writer.put(kind, record)),
+        remove: (kind, key) => track(() => writer.remove(kind, key)),
+        newId: (kind) => track(() => writer.newId(kind)),
+        nextEventSeq: () => track(() => writer.nextEventSeq()),
+        raiseStoreEpoch: () => track(() => writer.raiseStoreEpoch()),
+      };
+    };
+    const inFlight = new Set<Promise<unknown>>();
+    const settleInFlight = async (who: string): Promise<void> => {
+      if (inFlight.size === 0) return;
+      await Promise.allSettled([...inFlight]);
+      throw new Error(`${who} returned while a store writer call was still running (an unawaited call): nothing is committed`);
     };
 
     try {
       await fn(gated('fn'));
+      await settleInFlight('the transaction function');
     } finally {
       phase = 'kernel';
+      mode = 'kernel';
     }
 
     // Every identity the commit carries must be written as that decision with that digest.
@@ -324,6 +373,19 @@ export abstract class StoreKernel implements EmailStore {
       const decision = text === undefined ? undefined : decodeStored('Decision', text);
       if (decision === undefined || decision.contentDigest !== identity.contentDigest) {
         throw new Error(`the commit carries decision ${identity.decisionId} but does not write it with its digest`);
+      }
+    }
+
+    // A cycle is removed only once nothing still names it, so no later write can be wedged on it.
+    for (const w of working.values()) {
+      if (w.kind !== 'CycleState' || w.text !== null) continue;
+      const naming = [
+        ...(await writer.list('Allocation', 'occurrence', w.key)),
+        ...(await writer.list('PendingManualPayment', 'occurrence', w.key)),
+        ...(await writer.list('Decision', 'occurrence', w.key)).filter((d) => ['applied', 'held', 'resolved_by_user'].includes(d.result)),
+      ];
+      if (naming.length > 0) {
+        throw new Error(`occurrence ${w.key}'s CycleState is removed while ${naming.length} record(s) still name it`);
       }
     }
 
@@ -350,7 +412,6 @@ export abstract class StoreKernel implements EmailStore {
         if (cycle.closedBy === undefined) openCycles.add(cycle.occurrence);
       }
     }
-    raw = true;
     const raisedBills: Record<string, number> = {};
     for (const billId of [...raises.bills].sort()) {
       const state = await writer.get('BillEmailState', billId);
@@ -387,10 +448,13 @@ export abstract class StoreKernel implements EmailStore {
     };
 
     phase = 'finalize';
+    mode = 'finalize';
     try {
       await this.options.finalize(gated('finalize'), raised);
+      await settleInFlight('the finalizer');
     } finally {
       phase = 'done';
+      mode = 'closed';
     }
 
     // Commit everything at once.
