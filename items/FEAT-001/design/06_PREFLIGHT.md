@@ -21,3 +21,19 @@ Run by the main designer before any review cycle. Each line states the check and
 | Heavy readiness gate | seam census closed; interleaving matrix C11 both directions for seven competing pairs; crash and restart modeled in C11 and by EX-21; codec, version and reopen named (C2, S7); premises current; every infrastructure component has a real consumer (SQLite store: production and S7; fake mailbox: its suite; `SecretStore`: keyed fingerprints for undone and rejected emails, CYC-17); no test compensates for a missing contract |
 
 Verdict: clean. The opening cycle may be dispatched.
+
+## Focused preflight before cycle 10 (revision 11, sha256 `704546d6…`)
+
+Scope: the seams the cycle 9 fold touched (C5 port and mapping table, C7 `i_paid` amount and count rules, C4 `act` stale precedence, C9 fake host, S5 and S6 tests, H-01, H-05).
+
+| Check | Result |
+| --- | --- |
+| Every new term defined once and used consistently (`userPaymentCeilingCents`, `paidInFull`, `manualPayments`, `countedEmailPayments`, `above_billtap_amount`, `settlement_required`, DD-34, DD-35) | yes: one definition each; every use refers back to it |
+| Every new behavior has a proving test in a slice | yes: S5 (two fingerprints; ceiling and intent in the fake), S6 (pre-fill under an overlay; ceiling refusal saves nothing; `paidInFull`; the $50 + $50 count case and its later return) |
+| Every new host field or behavior is marked `proposed — new` and listed as an obligation | yes: `userPaymentCeilingCents` (H-01); fingerprint check inside begin, A5 withdraw (H-05); `paidInFull` marked as a departure from 07's `CardAction` |
+| BillTap cites for the fold verified firsthand at `e7a512b` | yes: `billPaymentLifecycle.ts:145-146, 292-318, 866-885`; `paymentOrchestrationService.ts:634-657` |
+| Nothing in the fold writes an email-derived figure to BillTap | yes: amount is the user's or BillTap's; the intent is BillTap-derived or the user's answer; a pre-selection from the combined view is confirmed by the user's tap |
+
+Accretion: DESIGN.md is 1,022 lines (+34 over revision 10), crossing the ~1,000 line mark. Where the lines came from: the C5 mapping rows, the C7 `i_paid` rules, the fake-host fingerprint model and their proving tests, all contract text for the one module write into BillTap. Classification: tables and seams, `length earned`; no presentation residue or compensating guard found.
+
+Verdict: clean. The closing confirmation (cycle 10) may be dispatched.

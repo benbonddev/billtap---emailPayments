@@ -1,5 +1,5 @@
 ---
-revision: 10
+revision: 11
 item: FEAT-001
 method: design-plan-next 0.3.2
 rung: heavy
@@ -148,6 +148,8 @@ public face for a reader of this file.
 | DD-28 | A past-due statement yields a past-due claim and a statement claim | 02, 03 |
 | DD-29 | Reminder plan: email-side digest in the finalizer; built at read time with a host read | 03, EX-22 |
 | DD-30 | A linked pair is one transfer: returns, Undo and BillTap removal handled as one | MN-04, EX-17 |
+| DD-34 | A payment recorded through "Yes, I paid" is never linked or counted once with an email payment that was already counted when the user answered | C9-3 |
+| DD-35 | "Yes, I paid" stays within BillTap's ceiling and always carries a settlement intent; pre-fill only when BillTap and the combined view agree | principle 4, principle 7, C9-2 |
 | DD-26 | Entry points and re-decision eligibility; awaitable `resume()`; `already_paid` terminal | |
 
 Premise statuses: P-1, P-2, P-3, P-4 verified; P-6 verified in use by the host; P-5, P-7, P-8 assumed (`04_DECISIONS.md` section
@@ -226,7 +228,7 @@ store, **K** kept ledger (04 "Data model and storage"). Field meanings are 04's;
 | `PaymentAttempt` | K | billId; revision `number` (raised by any change to this attempt; payment-row tokens stamp it); bindingRevision; amountCents; effectiveDate; source `'scheduled'\|'reported'\|'recorded'\|'assumed'`; lifecycle `'scheduled'\|'accepted'\|'failed'\|'cancelled'\|'withdrawn'` (all but scheduled and accepted final); withdrawnBy? `'undo'\|'remove'` (a withdrawn payment counts for nothing, is never added back after a statement, and is left out of `emailPayments`; the read log keeps it); linkedPaymentId `PaymentId?` (DD-27); endedOn?; confirmationNumber?; scheduleId?; firstShownAt `Instant?`; evidenceIds `string[]` (stripped by Disconnect) |
 | `Overlay` | K | billId; paymentId; evidenceIds; amountCents?; effectiveDate?; status? `'confirmed'\|'failed'`; failedOn?; decisionId `string \| null` (null after Disconnect strips evidence) |
 | `Allocation` | K | billId; attemptId; occurrence `OccurrenceKey`; amountCents; reversedAt `Instant?`; suspendedAt `Instant?` (DD-09); mergedAt `Instant?` (DD-27); a live allocation has none of the three |
-| `PendingManualPayment` | K | operationId (key); billId; occurrence; amountCents; amountSource `'user'\|'host_remaining'` (DD-25); paidOn; paidAt `Instant`; timeZone; settlementIntent `'partial'\|'settled'`; expectedFingerprint; state `'saving'\|'recorded'\|'already_paid'\|'refused'` (DD-26); result? `{paymentId?, reason?}`; decisionId `string \| null` (DD-21) |
+| `PendingManualPayment` | K | operationId (key); billId; occurrence; amountCents; amountSource `'user'\|'host_remaining'` (DD-25); countedEmailPayments `PaymentId[]` (DD-34); paidOn; paidAt `Instant`; timeZone; settlementIntent `'partial'\|'settled'`; expectedFingerprint; state `'saving'\|'recorded'\|'already_paid'\|'refused'` (DD-26); result? `{paymentId?, reason?}`; decisionId `string \| null` (DD-21) |
 | `Decision` | E | subject `{kind: 'claim', eventKey, observationId} \| {kind: 'cycle', occurrence, prompt: 're_ask'\|'earlier_open'\|'missing_after_due'} \| {kind: 'cycle', occurrence, prompt: 'displaced_payment', attemptId}` (DD-22; one picker per suspended payment); revision; ruleId; rulesVersion; templateDigest?; current `boolean`; owner?; candidates `[]`; acceptedSigner?; ownerLocator?; outcome (03's twelve); result `'applied'\|'held'\|'asked'\|'reviewed'\|'rejected'\|'resolved_by_user'\|'ignored'\|'shadow'`; reasons `{code, params}[]`; inputs `DecisionInputs`; contentDigest; supersedes?; userAssertion?; decidedAt `Instant` |
 | `Card` | E | kind (07's card list); decisionId; decisionRevision; billIds; occurrences; cycleRevisions `Record<OccurrenceKey, number>` (post-commit values, DD-23); hostFingerprints `Record<OccurrenceKey, string>` (from the same host read that supplied the card's amount); attemptRevision? (picker and payment-row cards); bindingRevision?; actions `CardAction['kind'][]`; state `'open'\|'answered'\|'stale'`; wording `{reasonCode, params}` (rendered by FEAT-002's wording rule) |
 | `CompletedCheck` | E | accountId; generation; senders `{bindingId, revision, from, through}[]`; historyFrom; historyTo; cutoffAt; clockSkewMs; spamIncluded; allPagesFetched; gaps `{bindingId, from, through, reason}[]`; bindingVersion; rulesVersion; completedAt |
@@ -350,7 +352,9 @@ transaction (C3 "Finalizer").
   outside the store queue. A **deterministic refusal** of `i_paid` leaves the card open and actionable,
   showing the reason; tapping again makes a new decision from a fresh read, with a new `operationId`.
   An **unknown outcome** (a host throw) keeps the card on "Saving your payment"; every run retries the
-  same `operationId`.
+  same `operationId`. Whenever `act` answers `stale` (step 2 or 3), the reason is `sender_changed` if the
+  binding revision moved, else `cycle_changed` if a cycle revision or host fingerprint moved, else
+  `decision_changed`.
 
 | Card kinds | Stamps compared in step 3 |
 | --- | --- |
@@ -480,13 +484,15 @@ export interface DecisionProposal {
   like any other (the host refuses `target_changed`, never `already_paid`); claims whose decision rested
   on it are decided again with reason `cycle_changed`.
 - **Linking a BillTap payment** (DD-27): when a watch read shows a user payment and an accepted email
-  payment on one cycle that pass the same-payment test (03 "How emails relate"), one commit sets
+  payment on one cycle that pass the same-payment test (03 "How emails relate") and are not a pair DD-34
+  excludes, one commit sets
   `PaymentAttempt.linkedPaymentId`, sets the email allocation's `mergedAt`, and writes an overlay
   confirming the user's entry with the email's evidence; when the amount or date differs beyond the test
   it raises 07's "Receipt differs from a payment you marked" card instead.
 - **A linked pair is one transfer** (DD-30): a verified return, failure or cancellation resolved to the
   email side marks it failed and writes a failed overlay on the user's entry with the same date; rule 6's
-  coverage test and `combineCycle` count the pair once whether or not the link is recorded yet; Undo or
+  coverage test and `combineCycle` count the pair once whether or not the link is recorded yet (never a
+  pair DD-34 excludes); Undo or
   remove of the email side removes the confirming overlay; when the user's entry disappears from
   BillTap, the email payment's merge ends and it counts again.
 - **`combineCycle`** implements 07 "The combined view" steps 1 to 8 for one occurrence and returns
@@ -505,7 +511,8 @@ export interface BillTapEmailHost {
   recordUserPayment(r: {
     operationId: string; occurrence: OccurrenceKey; amountCents: Cents; paidOn: CivilDate;
     paidAt: Instant; timeZone: IanaZone; settlementIntent: 'partial' | 'settled';
-    expectedFingerprint: string;   // DD-21: the HostOccurrence.fingerprint read; BillTap must check this value (H-01, H-05)
+    expectedFingerprint: string;   // DD-21: the HostOccurrence.fingerprint read (the full occurrence fingerprint, H-02);
+                                   // the host checks it atomically with the payment's start (H-05)
   }): Promise<
     | { kind: 'applied' | 'already_applied'; paymentId: PaymentId }
     | { kind: 'already_paid' }                                                     // the named occurrence exists and owes nothing
@@ -516,7 +523,10 @@ export interface BillTapEmailHost {
 // HostBill is 07's shape, plus
 //   recurrence: { frequency: 'weekly' | 'biweekly' | 'monthly' | 'quarterly' | 'semiannual' | 'annual' | 'once' | 'other'; cycleDays: number }
 //                                     // proposed — new (H-01); BillTap holds it as BillRecurrence
-// and each occurrence may carry
+// and each occurrence carries
+//   userPaymentCeilingCents: Cents | null   // proposed — new (H-01): the most a user payment may be; BillTap's
+//                                     // remaining, or its preserved IOU capacity, or null for a bill paying a linked card
+// and may carry
 //   replaces?: OccurrenceKey[]        // DD-09 lineage; required of the host (H-03), absent in BillTap today
 ```
 
@@ -542,7 +552,8 @@ without calling the lifecycle. Then:
 | replay `provisional`, then finalize `applied` | `already_applied` |
 | replay `applied` | `already_applied` |
 | replay or finalize `canceled` (the user undid it in BillTap) | `refused: withdrawn_in_billtap` |
-| replay or finalize `needs_reconciliation` | `refused: needs_reconciliation` |
+| finalize `needs_reconciliation` from an amount or intent error (`payment_overpayment_requires_allocation`, `payment_settlement_intent_required`, `invalid_payment_amount`) | the adapter withdraws the attempt it started (A5, `withdrawUnresolvedBillPaymentInTransaction`) in the same run, then `refused: amount_rejected`; it never blocks a later payment |
+| replay or finalize `needs_reconciliation` (any other reason) | `refused: needs_reconciliation` |
 | thrown `payment_account_changed` | `refused: account_changed` |
 | thrown `payment_request_conflict` | `refused: conflict` |
 | thrown `payment_source_changed`, `payment_amount_changed`, `payment_obligation_changed` | `refused: bill_changed` |
@@ -585,7 +596,8 @@ Built and behaving in this stage: `resume`, `reevaluate`, `setBillSettings` (mai
 `reevaluate(billIds)` runs a watch read, the DD-27 link, displacement, cycle-level decisions,
 re-decision of eligible claims, and the resume of those bills' pending payments; `resume()` does the same for every
 bound bill and is awaited by its caller. `EmailCycleView` gains `needsPlacing?: { ref; amountCents;
-paidOn; source; card }[]` (DD-09), and each `emailPayments` item gains `linkedTo?: PaymentId` (DD-27): a
+paidOn; source; card }[]` (DD-09), and each `emailPayments` item gains `linkedTo?: PaymentId` (DD-27), and the view gains `manualPayments`
+(DD-34): a
 linked email payment counts for nothing in `combineCycle`, and the user's entry counts once. Types `CardAction`, `ActResult`, `EmailCycleView`,
 `EmailBillStatus`, `ReminderPlan`, `AttentionItem` are 07's, with two additions:
 
@@ -623,13 +635,26 @@ export interface ReadLogPage {
 }
 export interface ResumeReport { resumed: number; recorded: number; alreadyPaid: number; refused: number; stillSaving: number; billIds: BillId[] }
 ```
-- `ActResult`'s `refused.reason` is a fixed code; `stale.reason` is 07's three.
+- `ActResult`'s `refused.reason` is a fixed code (C5's refusal reasons, plus `above_billtap_amount` and
+  `settlement_required`); `stale.reason` is 07's three, chosen by a fixed precedence (C4 `act` order).
 - Every read that returns a value derived from email (`cycleViews`, `reminderPlans`, `attention`,
   `monitoringEvents`, `readLog`, `billStatus`'s cards, and `combineCycle`) returns it boxed as
   `EmailDerived<…>` (DD-20).
-- **The amount of `i_paid`** (DD-25): with no counted email payment, expected amount or balance
-  assertion on the cycle, the card offers `HostOccurrence.remainingCents` from the decision's own watch
-  read and shows it; otherwise the user types it. Never an email-derived figure.
+- **The amount of `i_paid`** (DD-25, DD-35): the card offers `HostOccurrence.remainingCents` from the
+  decision's own watch read only when it is above zero and equals `combineCycle`'s remaining for the
+  cycle; otherwise the user types it. Never an email-derived figure. Before anything is saved, `act`
+  refuses an amount above `userPaymentCeilingCents` (`refused: above_billtap_amount`; the card stays
+  actionable and shows BillTap's remaining, and correcting the bill in BillTap moves the fingerprint, so
+  the next tap decides afresh). The settlement intent is `settled` when the amount is at least BillTap's
+  remaining; below it, the user's answer decides: `i_paid` gains `paidInFull?: boolean` (proposed — new
+  on 07's `CardAction`), the card may pre-select "paid in full" when the amount equals `combineCycle`'s
+  remaining, and a lower amount with no answer is refused `settlement_required` before anything is saved.
+- **Manual payments are never folded into earlier email payments** (DD-34): a payment recorded through
+  `i_paid` is never linked (DD-27), merged, or counted once (DD-30, rule 6, `combineCycle`) with an email
+  payment that was counted in the cycle when that decision was made. The pending payment stores those
+  refs, and `EmailCycleView` exposes `manualPayments?: { paymentId; notLinkableTo: PaymentId[] }[]` so
+  `combineCycle` and BillTap's reader apply the rule. An email payment that arrives later can still
+  confirm the user's entry by DD-27.
 - `needsPlacing` rows attach to each open occurrence of the bill that the displaced payment's picker
   offers.
 
@@ -669,7 +694,10 @@ Shapes are frozen now; FEAT-002 may extend them only by ruling.
   occurrences, with or without `replaces`), `deleteBill`, `holdLocks`, `failNext('commit' | 'reconcile' |
   'record_user_payment', when?: 'before_write' | 'after_write')` (a throw before or after the host's own
   write), and per-call `recordUserPayment` behaviors (refusals by reason); its `recordUserPayment` follows C5's
-  mapping table row by row (configurable per call to produce each BillTap outcome).
+  mapping table row by row (configurable per call to produce each BillTap outcome). Like BillTap, it keeps
+  two fingerprints: the full one it reports (moved by bill edits, reconciliation edits and payments still
+  in their Undo window, H-02) and a display one moved only by bill edits; `recordUserPayment` checks the
+  full one, and refuses amounts above `userPaymentCeilingCents` and a missing intent below the remaining.
 - `describeBillTapEmailHost(name, makeHost)`: 07's list, plus one case per row of C5's mapping table (a
   full hand payment before a resume answers `already_paid`, a partial one `bill_changed`), plus DD-09 and
   DD-21 cases (a re-keying edit
@@ -822,7 +850,9 @@ re-grounds against the code that exists by then (altitude contract).
 - **Downstream consumers affected:** S6; the Phase 2 BillTap adapter (H-01..H-05).
 - **Blast radius:** new files only.
 - **Tests:** `describeBillTapEmailHost('fake', createFakeHost)`: every case of 07 "One contract suite
-  runs against both hosts" plus DD-09 and DD-21 cases (C9).
+  runs against both hosts" plus DD-09 and DD-21 cases (C9); a reconciliation edit or an Undo-window
+  payment moves the reported fingerprint, and `recordUserPayment` then refuses `bill_changed` even though
+  the display fingerprint is unchanged (C9-1).
 - **Ship criterion:** `npm test -- src/testing/hostSuite && npm run typecheck && npm run check` exits 0, with
   every case of 07's list, one case per row of C5's mapping table, and the DD-09 and DD-21 cases passing.
 - **Depends on:** S2 (its types).
@@ -852,8 +882,12 @@ re-grounds against the code that exists by then (altitude contract).
   with the token minted before `markShown` applies (exercise 38's module portion); an unrelated commit on
   another cycle of the same bill leaves an open Ask actionable; a resume result fires `onChange` with its
   bill; `already_paid` closes the card; every `recordUserPayment` amount equals the user's input or the
-  host's remaining amount at decision time, and a cycle with an email part-payment makes `i_paid`
-  require a typed amount (DD-25); an unanchored close (`payByHand` then `reevaluate`) and an unanchored
+  host's remaining amount at decision time, and a cycle with an email part-payment, or an overlay that
+  makes BillTap's remaining differ from the combined remaining, makes `i_paid` require a typed amount
+  (DD-25); an amount above the ceiling is refused with nothing saved, and an amount below BillTap's
+  remaining needs `paidInFull` (DD-35); with a $50 email part-payment on a $100 cycle, `i_paid` of $50
+  paid in full settles the cycle, is never linked to the email payment, and a later return of the email
+  payment reopens $50 while the user's entry stays accepted (DD-34); an unanchored close (`payByHand` then `reevaluate`) and an unanchored
   `act(record)` on the autopay Ask end the hold and clear the backup at once (MN-25); a BillTap payment
   landing after an email payment on the same cycle is linked into one payment with an overlay, and a
   differing amount asks instead (DD-27); `setBillSettings` pausing a bill ends its holds, and a pause,
@@ -949,11 +983,11 @@ Host obligations for the owner's Phase 2 (BillTap is not changed in this work). 
 
 | ID | Obligation | Evidence (BillTap at `e7a512b`) |
 | --- | --- | --- |
-| H-01 | `listOccurrences` with a real `from`, the watch and catch-up windows, closed cycles, the last payment at any age, adjustments, card target, status and the bill's `recurrence` | no `from`: `billCurrentObligations.ts:123-136`; last payment only via source rows (M-2) |
+| H-01 | `listOccurrences` with a real `from`, the watch and catch-up windows, closed cycles, the last payment at any age, adjustments, card target, status, the bill's `recurrence` and each occurrence's `userPaymentCeilingCents` | no `from`: `billCurrentObligations.ts:123-136`; last payment only via source rows (M-2) |
 | H-02 | A fingerprint that also covers in-flight attempts and their Undo window | `billCurrentObligations.ts:170-182` (M-2) |
 | H-03 | **Required:** `replaces` lineage for re-keyed occurrences, and one answer from both obligation readers on the new anchor slot (the module handles its absence defensively until then) | M-16; gate round 2 |
 | H-04 | `guardedCommit` under `withBindingWriter` then `withBillOccurrencesLocks` over every candidate's root, calling nothing re-entrant inside | `keyedMutex.ts:13-38`; lock order (M-3) |
-| H-05 | `recordUserPayment` on the lifecycle: look up by `operationId` first; map conflict, account and source changes; retry `payment_pending` after the provisional payment's Undo window instead of refusing; settlement intent; debt inclusion; `refused: target_changed` for a missing target; a retry resends byte-identical content (BillTap replays only an identical request); BillTap checks the bill-row display fingerprint, so `HostOccurrence.fingerprint` must be that value; begin's two `terminal` cases are told apart by the target check that runs first | `paymentAttempt.ts:45-73`; `billPaymentLifecycle.ts:110-137`; `paymentOrchestrationService.ts:634-657` |
+| H-05 | `recordUserPayment` on the lifecycle: look up by `operationId` first; map conflict, account and source changes; retry `payment_pending` after the provisional payment's Undo window instead of refusing; settlement intent; debt inclusion; `refused: target_changed` for a missing target; a retry resends byte-identical content (BillTap replays only an identical request); the port's `expectedFingerprint` is the full occurrence fingerprint (H-02), which the adapter checks inside begin's transaction, passing BillTap's bill-row display fingerprint read there as `expectedBillFingerprint`; never an amount above `userPaymentCeilingCents`, always a settlement intent; an attempt the adapter started that finalize leaves `needs_reconciliation` for an amount or intent error is withdrawn (A5); begin's two `terminal` cases are told apart by the target check that runs first | `paymentAttempt.ts:45-73`; `billPaymentLifecycle.ts:110-137`; `paymentOrchestrationService.ts:634-657`; `billPaymentLifecycle.ts:145-146, 292-318, 866-885` |
 | H-06 | Amount kind, amount range and card target on the bill and in the editor | absent (M-4) |
 | H-07 | A bill status the module can read for paused checking, or the module's own pause only | status is `'active' \| 'canceled'` (`src/types/bill.ts:25`) |
 | H-08 | An op-sqlite `SqlDriver` adapter with encryption at rest, `completeUntilFirstUserAuthentication`, and backup exclusion on iOS and Android | no encryption, no iOS exclusion (M-14) |
