@@ -1,7 +1,7 @@
 ---
 id: FEAT-001
 type: feature
-title: Develop the Email Payment Detection module from design v2.13
+title: Email Payment Detection foundation stage from design v2.13
 state: queued
 groups: []
 found_by: owner
@@ -42,6 +42,25 @@ terminal review passes.
 
 Read `context/SCOPE.md` before designing the stage and `context/HOST-REFERENCE.md` before relying on BillTap behavior. Resolve design gaps through the feature process and record decisions under `AUTHORITY.md`.
 
-This item delivers the module accepted for host integration. BillTap may be inspected at the pinned `claud_system` reference; modifying BillTap is deferred to the owner's Phase 2. The complete real-app 1a gate and production qualification are not this item's completion claim. Build real module behavior and the reusable test kit, while preserving future host and device obligations explicitly.
+This item delivers the module accepted for host integration (superseded by D-001: see "Scope ruling" below). BillTap may be inspected at the pinned `claud_system` reference; modifying BillTap is deferred to the owner's Phase 2. The complete real-app 1a gate and production qualification are not this item's completion claim. Build real module behavior and the reusable test kit, while preserving future host and device obligations explicitly.
 
 Choose executable validation commands and the handback format during stage design. The absent source folder is normal for this new module: the initial design reads `context/specs/BillTap-Email-Payment-Detection/`, and implementation slices create the source.
+
+## Scope ruling (D-001, 2026-12-05)
+
+The owner re-scoped this item in session; `decisions/DECISIONS.md` D-001 is the record. This item
+is now the **foundation stage**, designed once with `design-plan-next`:
+
+- **Designed and reviewed for the whole module:** the architecture of the whole v2.13 module and
+  every contract between its components, so the later per-slice designs build against reviewed
+  seams.
+- **Built here:** the record model and evidence ledger, the pure decision engine, the email-store
+  commit, and the fake host, fake mailbox and testbed, proving the module portions of integration
+  exercises 20, 21 and 22 (`context/SCOPE.md`, "First design work", item 4).
+- **Completes when** its slices land and its stage terminal review passes. It no longer carries
+  the acceptance claim "module accepted for host integration"; that moves to the last stage of the
+  module work (FEAT-002, or the last item FEAT-002 is split into).
+
+Everything else above stands: the v2.13 product behavior, BillTap as a read-only reference, and
+BillTap modifications as the owner's later Phase 2. Choosing the toolchain, source layout,
+validation commands and handback format remains this item's design work.

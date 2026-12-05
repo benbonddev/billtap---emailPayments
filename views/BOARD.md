@@ -7,7 +7,7 @@ Held by: claude.ai/code session_01MrqRZfF41WfVJmj2sGr2Qe (Claude Opus 5.5, runti
 
 Mandate: Carry each item through to landing; resolve gaps through the design process and continue within the emailPayments scope. (2026-12-04)
 
-Item mandates: FEAT-001: Develop the emailPayments module from the v2.13 design. BillTap may be inspected for contracts and current behavior. BillTap modifications are the owner's later Phase 2 and are out of scope for this session; retain that boundary on resume until the owner changes it. See `context/SCOPE.md` and `context/HOST-REFERENCE.md`. (2026-12-04)
+Item mandates: FEAT-001: Develop the emailPayments module from the v2.13 design. BillTap may be inspected for contracts and current behavior. BillTap modifications are the owner's later Phase 2 and are out of scope for this session; retain that boundary on resume until the owner changes it. See `context/SCOPE.md` and `context/HOST-REFERENCE.md`. (2026-12-04); FEAT-001, re-scoped: the foundation stage. It designs the architecture of the whole module and every contract between its components, and builds the foundation slices, proving exercises 20, 21 and 22. The acceptance claim "module accepted for host integration" moves to the last stage. The owner answered "yes" to the coordinator's proposal in session; the proposal is quoted in `decisions/DECISIONS.md` D-001. (2026-12-05); FEAT-002: the rest of the v2.13 module, each slice designed with `design-module-evolution` against the code FEAT-001 built (D-001, D-002). The FEAT-001 boundary on BillTap applies unchanged. (2026-12-05)
 
 Pauses: none.
 
@@ -23,7 +23,8 @@ None.
 
 | # | Item | Type | Severity | Title | State | Investigation | Waits on | Reason |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | FEAT-001 | feature | — | Develop the Email Payment Detection module from design v2.13 | queued | — | — | The supplied design. |
+| 1 | FEAT-001 | feature | — | Email Payment Detection foundation stage from design v2.13 | queued | — | — | The supplied design: the foundation stage (D-001). |
+| 2 | FEAT-002 | feature | — | Complete the Email Payment Detection module from design v2.13, designed slice by slice | queued | — | FEAT-001 | The rest of the module, designed slice by slice on FEAT-001's foundation (D-001). |
 
 ## Complete
 

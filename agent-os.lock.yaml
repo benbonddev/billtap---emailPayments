@@ -22,9 +22,10 @@ profiles:
     architect: project-architect         # deep 0.6.0's scope triage (preset triage)
   feature:
     options:
-      - design: design-plan-next
-      # design-module-evolution (agent-os #15, a future-state method) is added here, with
-      # plan-review-ultimate and project-architect, when a module moves to it.
+      - design: design-plan-next          # default; FEAT-001
+      - design: design-module-evolution   # per-slice method; FEAT-002 (owner, D-002, 2026-12-05)
+        review: plan-review-ultimate
+        architect: project-architect
   review:
     review: review                       # when the module has no context/REVIEW.md
     investigate: investigate

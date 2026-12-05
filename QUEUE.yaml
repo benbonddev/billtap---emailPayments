@@ -4,4 +4,5 @@
 # On main only. Written by the coordinator.
 schema: module-queue-v1
 items:
-  - {id: FEAT-001, reason: The supplied design., depends_on: []}
+  - {id: FEAT-001, reason: "The supplied design: the foundation stage (D-001).", depends_on: []}
+  - {id: FEAT-002, reason: "The rest of the module, designed slice by slice on FEAT-001's foundation (D-001).", depends_on: [FEAT-001]}

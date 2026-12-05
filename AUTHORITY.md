@@ -17,6 +17,8 @@ The owner accepted the proposed mandate, "Carry each item through to landing; st
 ## Item mandates
 
 - FEAT-001: Develop the emailPayments module from the v2.13 design. BillTap may be inspected for contracts and current behavior. BillTap modifications are the owner's later Phase 2 and are out of scope for this session; retain that boundary on resume until the owner changes it. See `context/SCOPE.md` and `context/HOST-REFERENCE.md`. (2026-12-04)
+- FEAT-001, re-scoped: the foundation stage. It designs the architecture of the whole module and every contract between its components, and builds the foundation slices, proving exercises 20, 21 and 22. The acceptance claim "module accepted for host integration" moves to the last stage. The owner answered "yes" to the coordinator's proposal in session; the proposal is quoted in `decisions/DECISIONS.md` D-001. (2026-12-05)
+- FEAT-002: the rest of the v2.13 module, each slice designed with `design-module-evolution` against the code FEAT-001 built (D-001, D-002). The FEAT-001 boundary on BillTap applies unchanged. (2026-12-05)
 
 ## Pauses
 
