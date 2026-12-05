@@ -16,10 +16,19 @@ HANDOFF = `FEAT-001/design/08_HANDOFF.md` (C2, C4, C4a, C5, S3).
 - Proposal order: one proposal per decision, in 03's order (statement, past-due, failed or returned, cancellation,
   received, scheduled, credit), each decided against the state the earlier ones leave.
 - Decision key (subject.eventKey): `<eventIndex>:<kind>` when one owner is final; `<eventIndex>:owner` when several
-  candidates remain (DD-47, NOTES section 4).
+  candidates remain (DD-47, NOTES section 4). Settled by HANDOFF C2 `eventKey` for several bindings; for several
+  cycles of one bill, reading stated: NOTES section 4 "New payments" (comparing review).
 - Rule IDs are the NOTES section 3 table's (`R1.copy`, `R9.auto` ...). `result` per NOTES section 6 item 15: auto,
   statement, reopen, correct, alert -> `applied`; pending -> `held`; ask, reconcile, notice -> `asked`; review ->
-  `reviewed`; ignore -> `ignored`.
+  `reviewed`; ignore -> `ignored`. Comparing review: every rule ID is reading stated: section 3 (with A8's fix);
+  every `result` is reading stated: section 6 item 15 (C2's `result` list has no value of its own for Notice).
+- Comparing review, standing readings (each scenario's review block cites "standing readings" for these): card
+  kinds and card priorities are reading stated: section 6 item 18; card actions are settled by 07 "Every button has
+  one action" wherever 07 has a row for the card, and otherwise reading stated: section 6 item 18; the
+  `acceptedSigner` and `templateDigest` fields are reading stated: section 6 item 15 (the accepted signer's value is
+  settled by 06 `acceptSigner` and 05 SIG-44); "Notice, Correct, Reopen for a failure, Statement and Ignore make no
+  card" is reading stated: section 6 item 18 and section 10 (S6 builds Notice display); Alert's card is not asserted
+  (see S-08).
 - Occurrence key: `<billId>@<dueDate>`, for example `bill-A@2026-10-07`.
 - Change notation (NOTES section 6 item 16). New records are `{local: n}` within a proposal.
   - `create_attempt{local n; billId; amountCents; effectiveDate; source; lifecycle; bindingRevision; confirmationNumber?; scheduleId?; evidence}`
@@ -31,13 +40,25 @@ HANDOFF = `FEAT-001/design/08_HANDOFF.md` (C2, C4, C4a, C5, S3).
   - `update_binding{bindingId; statementSeen}`
   - Instants a change needs (`reversedAt`) equal `now.device`. `set_hold` carries the scheduled date only; hold
     end and backup instants belong to S4 and are never asserted here.
+  - Comparing review: the numbers in `{local: n}` are labels in this working. The test asserts that a change refers
+    to the record created earlier in the same proposal, not the number: NOTES section 6 item 16 gives no base (pin
+    removed). In every group A input `now.device` equals `now.anchored`, so `reversedAt` is the same value under
+    C4a's "anchored at ingest" and under section 6 item 16's device reading.
+  - Comparing review: a correction's change list (Reopen, Correct, Alert) is asserted to contain the changes the
+    scenario lists. Whether it also carries `attach_evidence{attempt; obs-1}` for the correcting email is not
+    asserted either way: neither the passages nor the notes say (pin removed where a scenario asserted it absent).
 - "Asserted" means the test checks it. "Not asserted" means the passages and stated choices do not settle it
   (flagged `open:` in the scenario) or it belongs to another slice.
 - Effects: a `monitoring_event` is asserted by kind and priority only. Mapping (NOTES section 6 item 17): Auto that
   changes a payment -> `payment_confirmed` silent; Pending and Notice -> `payment_scheduled` silent; Alert ->
   `payment_failed` high; Reopen -> `payment_reopened` high; Correct -> `payment_corrected` medium; Reconcile and
   Review -> `payment_needs_review` medium; Autopay assumed -> `payment_assumed` silent. Ask, Statement and Ignore
-  raise none.
+  raise none. Comparing review: the mapping is settled by 03 "Monitoring events". For an attach that upgrades an
+  assumed or scheduled payment (rules 31 and 32), `payment_confirmed` silent is asserted: E1's outcome Auto, 03's
+  table and A9 all agree. For an evidence-only attach, the event is not asserted. A9 says none, but E1 names the
+  outcome Auto, and 03 "Monitoring events" raises `payment_confirmed` for "Auto", so the two stated choices
+  conflict with that table (REVIEW-A). For a Notice with several candidates, the kind is settled (03 "Monitoring
+  events") but the number of events and their `billId` are not asserted.
 - Cards (NOTES section 6 item 18). Every Ask card is `priority: medium`; `payment_row` is `low`;
   `past_due_after_payments` is `high`. A card built from an email whose trust is not `verified_accepted` has
   `verified: false` and never a link (05 "No links from unverified mail").
@@ -95,6 +116,14 @@ amounts have `source: locator`.
 **DecideInput defaults:** `copyOf null`; `freshness {sequence: 7, fresh: true}`; `calendar` empty;
 `pending []`; `overlays []`; `attempts []`; `allocations []`; `cycles []` (a scenario lists its stored
 `CycleState`s); `host` = the listed bills.
+Comparing review: `host` stands for HANDOFF C4's watch read (from the earlier of the oldest watched payment and
+today - 35, through today + `cycleDays`). Several inputs omit the next occurrence that read would hold (S-07, S-09
+A-C, S-11, S-16, S-17, S-18 E, S-29, S-34 C) or list one past it (S-05, S-15 A). No expected outcome depends on
+it: in each case that occurrence's window opens after the claim's date, and a correction or attach resolves to the
+existing payment's cycle. S-31 B, where the next cycle is the decisive control, now lists it.
+A payment's `source` follows how it was accepted: `reported` only by Auto or an upgrade, `recorded` when the user
+answered an Ask (03 "Autopay" table; 03 "Matching rules": a partial or a second payment asks). S-25, S-29 and S-32
+were corrected to `recorded` where the rules make `reported` impossible; no outcome reads the difference.
 
 **Standard windows** (NOTES section 4 "Windows"), monthly, no statement: opens at the later of the day after the
 previous occurrence's paid mark and due date minus 21.
@@ -118,8 +147,17 @@ mergedAt}`. A scheduled attempt is tied to its cycle by its allocation (NOTES se
 - `acceptedSigner` is asserted wherever the decision's trust is `verified_accepted`: the first of
   `verifiedSigners[].domain` that is in the owner revision's `signingDomains` (lower case).
 - `reasons` are asserted only where NOTES or 05 names a code (`copy`, `inherits_rejection`,
-  `whole_bill_prefilled`, `not_contradicted`, `card_below_balance`); other codes are not asserted.
+  `whole_bill_prefilled`, `not_contradicted`, `card_below_balance`); other codes are not asserted. Comparing review:
+  `not_contradicted` is settled by 03 rule 6; the others are reading stated: section 3 and section 6 item 18 (A9: a
+  reason code is the rule's own).
 - `owner` for a correction tied to an existing payment: the test asserts the bill, the occurrence and (where the
   representation exposes it) the attempt; whether the representation is `existing_attempt` or `owner` on that
-  cycle is open (see INDEX-A "Open points", O-5).
+  cycle is open (see INDEX-A "Open points", O-5). Comparing review: now asserted, reading stated: A9: owner
+  `{kind existing_attempt, attemptId}`, and the proposal's `occurrence` is that payment's cycle. For a correction
+  tied to no payment, `owner` on the home cycle (reading stated: section 4 "Corrections"). For an attach, a receipt
+  kept as evidence, a receipt after a return and a credit, the test asserts the bill and the occurrence only; the
+  representation kind is not asserted (neither the passages nor the notes fix it).
+- Comparing review: a statement belongs to the first occurrence due on or after its date (reading stated: A9); a
+  DD-28 past-due claim takes the occurrence immediately before that one (settled: HANDOFF C4 "Past-due statements";
+  02 "Statements": "counts as past due for the previous cycle").
 - `replay`: every proposal's `inputs` replays to the same outcome and rule ID.

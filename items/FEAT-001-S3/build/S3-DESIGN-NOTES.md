@@ -522,3 +522,10 @@ this version.
   reported, recorded and assumed, and C7 adds manual); while its lifecycle is `scheduled` its live allocation
   counts toward `scheduled`, and once cancelled or failed before acceptance it shows in no row (the read log keeps
   it). A scheduled attempt upgraded by a receipt has source `reported` and is a row.
+- **A11. After the group A comparing review.** (1) A signature mismatch (02's `failed` without a duplicated header)
+  is its own trust value, `mismatch`: never verified, and `R9.unverified_evidence` no longer applies to it, so a
+  mismatched receipt about a known payment asks with unverified wording instead of being kept silently (MN-45,
+  SIG-02); E2 is narrowed accordingly. (2) Every Auto, an attach included (E1), raises the silent
+  `payment_confirmed` (03 "Monitoring events": "Auto or a recorded Ask"); this replaces A9's "only when it upgrades".
+  (3) An Alert makes no card in the engine's proposal; 07 "Reminders" makes an Alert an attention item carrying a
+  `CardToken`, and C7's `CardKind` has no Alert kind, so how `attention()` presents an Alert is S6's (obligation).

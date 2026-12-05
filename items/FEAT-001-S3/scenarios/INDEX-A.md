@@ -58,3 +58,23 @@
 - O-12 Whether the parser makes "returned C-1" and "received C-2" in one email one event or two (S-35); order across events by role is taken from 03.
 - O-13 05 SEQ-14 gives no dates or numbers for the two $50 receipts; S-29 chose dates 8 days apart so the 5-day test fails. Two $50 receipts within 5 days with no numbers would be `same_payment` under NOTES.
 - O-14 Whether `attach_evidence` onto a failed attempt is emitted for "kept as evidence" (S-33, S-34); and whether the overlay in S-27 carries amount or date.
+
+## Comparing review: how each open point stands (REVIEW-A)
+
+The design notes' section 11 (A9 above all) answered most of these after the writer's pass. Each answer below was
+checked against the passages. Where it is consistent, the scenario now asserts it, marked "reading stated".
+
+- O-1: A9: an attach raises `payment_confirmed` only when it upgrades a scheduled or assumed payment. S-18 E and S-22 keep `payment_confirmed`, which E1, 03 and A9 agree on. For S-05, S-27 A and S-29 B, the point stays open. E1 names the outcome Auto, and 03 "Monitoring events" raises `payment_confirmed` for Auto, so A9's "none" conflicts with the table (REVIEW-A).
+- O-2: A9: a statement belongs to the first occurrence due on or after its date. Now pinned in S-14 and S-15, and applied in S-28 (S-28's inputs were corrected, see REVIEW-A).
+- O-3: A9: `trash` reaches the rule table only. S-09 B runs at the facts layer.
+- O-4: A9: an explicit $0.00 statement records expected $0.00 and closes `nothing_due`. Pinned in S-12 A.
+- O-5: A9: `existing_attempt`, with the proposal's occurrence that payment's cycle. Pinned in S-07, S-08, S-09 C, S-10, S-16, S-21 A, S-24 A, S-25 and S-35.
+- O-6: settled: 07 "Every button has one action" maps "None of these" to `reject`. A9: the card lists the candidate payments. Pinned in S-17.
+- O-7: A9: an early Notice records the scheduled payment and its allocation. Pinned in S-23 B.
+- O-8: A9: the `earlier_open` card is in the statement's proposal. Pinned in S-15 C.
+- O-9: settled for the inputs: HANDOFF C2 allows a `paid` amount on a payment claim, and section 1 item 8 reads "whatever its meaning".
+- O-10: A9: the rule's own reason. Codes beyond those named stay unasserted.
+- O-11: A9: Alert marks the one tied payment failed or cancelled and reverses its allocations. Pinned in S-08.
+- O-12: still open (a parser fact). S-35's two-event input is a valid C2 shape, and the order by role is settled by 03.
+- O-13: a test-data choice, consistent with SEQ-14's shape.
+- O-14: A9: a receipt kept as evidence writes no change, and the confirming overlay of `R9.user_payment` carries no amount or date. Pinned in S-33, S-34 A/B and S-27 A.
