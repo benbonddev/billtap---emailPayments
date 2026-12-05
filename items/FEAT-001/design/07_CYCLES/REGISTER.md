@@ -66,3 +66,34 @@ rule. Earlier corrections remain intact. Other cycle 2 findings are new evidence
 
 Changelog line for cycle 2: the time and revision rules became exhaustive tables; the BillTap-after-
 email link, displacement's due date, expected amounts and record IDs gained homes.
+
+## Cycle 3 (middle, lineage L1, heavy: both lenses), DESIGN.md revision 4 sha256 `ed933266…`
+
+Sources verbatim: `07_CYCLES/C3-ultimate.md` (Good with targeted amendments: 1 blocking, 5 medium) and
+`07_CYCLES/C3-redteam.md` (needs-changes: 2 HIGH, 5 MED). Grouped by shared proposition.
+
+| Raise(s) | Proposition | Truth | Relationship | Closure (revision 5) | Gear | Escape |
+| --- | --- | --- | --- | --- | --- | --- |
+| C3U-1, C3R-R1 | Plan revision and card stamps happen after the commit; FEAT-002 writers bypass the wrapper; a second writer (`plan_changed`) | confirmed: rev 4 C3a says "after each commit" while C3's port has no in-transaction step | owed: 03 "Durable follow-up", exercise 22, 06 `reconcileReminders` | addressed: the store takes one `finalize` hook registered at creation and runs it inside every transaction after raising revisions; the app registers it (plan recompute, card stamps, card succession); no writer can bypass it; the `plan_changed` effect is removed | G2 | decide |
+| C3U-2, C3R-R3 | Stale cards with no successor; Undo tokens stale after later money changes; binding bookkeeping fields stale every card | confirmed | owed: 07 "One token per card", 01 C.7 | addressed: C3a narrowed (only sender change, pause and settings raise cycle revisions among binding fields); payment-row tokens stamp the attempt's own `revision`; the finalizer supersedes a stale card whose question still stands with a fresh one | G2 | decide |
+| C3U-3, C3R-A1 | Commit identity rule lives only in `04_DECISIONS.md`; `StoreMeta` mislabelled; installation ID source | confirmed: a projection-lint miss (DD-12's derivation and digest exclusions were not rendered) | owed: SEQ-29, 06 "Fixed identity" | addressed: C3 states DD-12 in full; `StoreMeta` is store-level (never erased by data controls); installation ID from `SecretStore.installationId()` | G2 + method rerun (projection lint over every DD row) | decide |
+| C3U-4 | Reads may await the host, a deadlock path with `guardedCommit` | confirmed | owed: P-3 deadlock freedom | addressed: no store callback, read or transaction, may await the host | G2 | decide |
+| C3U-5, C3R-R6 | Displacement ignores deleted or cancelled bills; `lastListedAt` writes break "no change writes nothing" | confirmed | owed: 07 "Data controls" (deleted bill: erase binding and evidence), 04 storage discipline | addressed: displacement skips bills whose host status is deleted or cancelled (their binding is stopped, payments stay); `lastListedAt` removed, `dueDate` written only when it changes | G2 | decide |
+| C3U-6, C3R-R2 | Resume fingerprint undefined; C11 claims `applied` after a hand payment while BillTap refuses | confirmed: BillTap checks the bill-row display fingerprint (`paymentAttempt.ts:297`; `billPaymentLifecycle.ts:145-146`) and refuses with `payment_source_changed` | owed: MN-65, MN-52 | addressed: the port carries `expectedFingerprint` = the `HostOccurrence.fingerprint` the module read; H-01/H-05 require that fingerprint to be what BillTap's payment request checks; C11 row corrected (refused `bill_changed` or `already_paid`, never applied twice) | G2 | decide |
+| C3R-R4 | A DD-27 linked payment has no shape in `EmailCycleView` | confirmed | owed: 07 "The combined view" (count once) | addressed: `emailPayments[].linkedTo?: PaymentId`; `combineCycle` excludes linked email payments from counts | G2 | decide |
+| C3R-R5 | Host throws are unspecified; no way to stage "crash right after commit" | confirmed: BillTap's writer path throws on account reset and can throw after writing | owed: exercise 21, MN-65 | addressed: C5 rule (a throw is an unknown outcome; a pending payment stays `saving` and is retried with the same `operationId`); fake host `failNext('record_user_payment', 'after_write')`; testbed `t.crashAfterCommit()` | G2 | decide |
+| C3R-R7 | Interpretations have no key matching one email's claims across bindings | confirmed | owed: DD-24, "one email yields one payment claim" | addressed: every claim carries `eventKey` (the event's index in the email), identical across interpretations; the decision subject is the event key | G2 | decide |
+| C3U-note | 03's Statement row vs rule 7 for a past-due statement (exercise 20) | confirmed-in-different-form: 02 splits a past-due statement into a statement claim and a past-due claim, so the statement claim carries no past-due amount | owed: exercise 20 | addressed: DD-28 records the reading; S3's criterion reads "zero not covered by a recorded decision" | G2 | decide |
+| C3U-note | Kept-ledger decision references should be nullable for Disconnect | confirmed | owed: FEAT-002 data controls | addressed: made nullable in schema 1 | G2 | decide |
+| C3U-note | `setBillSettings` listed as a non-goal and built | confirmed | owed | addressed: Non-goals corrected | G2 | decide |
+| C3U-note | Return types for not-yet-built methods | confirmed | owed | addressed: this stage exports `EmailPaymentsCore` (the built methods); FEAT-002 completes 07's `EmailPayments` | G2 | decide |
+
+**Assessment after cycle 3.** The plan-revision finding is the revision model again, but at a different
+layer: the table (method change in cycle 2) is right; its execution point was outside the transaction.
+The identity finding is a projection-lint miss: a rule that lived only in the decisions register. The
+method rerun for this fold is the projection lint over every DD row, rendering each executable rule
+into DESIGN. Other findings are new evidence. Both lenses call the architecture sound.
+
+Changelog line for cycle 3: revision bookkeeping moved inside the transaction with one registered
+finalizer; host fingerprint, host throws, interpretation keys and linked payments gained exact
+contracts; every decision's executable rule is now rendered in DESIGN.
