@@ -118,6 +118,10 @@ describe('[logic] intlZoneCalendar.isValidZone: spelling', () => {
     expect(zc.isValidZone('+05:00')).toBe(false);
     expect(zc.isValidZone('america/new_york')).toBe(false);
     expect(zc.isValidZone('utc')).toBe(false);
+    for (const z of ['us/eastern', 'etc/utc', 'gmt', 'est', 'uct', 'zulu', 'America/new_york']) expect([z, zc.isValidZone(z)]).toEqual([z, false]);
+    for (const z of ['Etc/UTC', 'GMT', 'EST', 'America/Argentina/Buenos_Aires', 'America/Port-au-Prince', 'Etc/GMT-14']) {
+      expect([z, zc.isValidZone(z)]).toEqual([z, true]);
+    }
     expect(zc.isValidZone('Etc/GMT+5')).toBe(true);
     expect(zc.isValidZone('Asia/Kolkata')).toBe(true);
     expect(zc.isValidZone('US/Eastern')).toBe(true);

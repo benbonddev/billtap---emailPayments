@@ -29,7 +29,7 @@ same-model, as `roles/claude.yaml` records).
 ## Ship criterion
 
 `npm ci && npm run typecheck && npm test && npm run check` exits 0 on the commit this report is committed
-with: 177 tests at the first review's candidate (`1767dfe`), 183 after the cycle-1 fixes. The coordinator
+with: 177 tests at the first review's candidate (`1767dfe`), 183 after the cycle-1 fixes, 187 after cycle 2. The coordinator
 re-runs it on a clean checkout before each review.
 
 ## Design choices settled in this slice (the handoff left them open; none changes a goal)
@@ -58,11 +58,13 @@ re-runs it on a clean checkout before each review.
    `src/testing/storeSuite.ts` (import aliases included); a runtime dependency (in `dependencies`,
    `optionalDependencies`, `peerDependencies` or bundled) is allowed only through `RULED_DEPENDENCIES` naming
    its ruling; R4 also refuses `Date()`, `crypto.randomUUID`, `performance.now` and `format()` /
-   `formatToParts()` without a date; R6 follows aliases, namespace exports, imports and re-export chains to
-   `src/app/ingest`.
-9. **Zone names (review cycle 1):** `isValidZone` accepts a zone the runtime knows, written as an IANA name
-   in its own spelling; offsets (`+05:00`) and case variants (`america/new_york`) are refused; links are
-   accepted as written.
+   `formatToParts()` without a date, aliases of those globals and named randomness imports from `crypto` or
+   `perf_hooks`; R6 and R7 resolve bindings with the TypeScript type checker over `src/` (aliases, barrels,
+   namespaces, `.js` specifiers); dot-named and build folders are skipped at the repository root only.
+9. **Zone names (review cycles 1 and 2):** `isValidZone` accepts a zone the runtime knows whose every
+   segment starts with a capital letter, as IANA names do, and refuses a name the runtime resolves to one
+   differing only in case; offsets and lower-case variants are refused on every runtime; links are accepted
+   as written.
 10. **`npm run typecheck`** runs `tsc --noEmit -p tsconfig.json` (DD-03) and then the scripts project, so the
    guard's tests are type-checked without giving `src/` Node's types.
 

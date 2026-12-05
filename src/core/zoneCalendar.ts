@@ -13,7 +13,7 @@ import type { CivilDate, IanaZone, Instant, ZoneCalendar } from './types';
 const MS_PER_MINUTE = 60_000;
 const MS_PER_DAY = 86_400_000;
 /** An IANA zone name's shape: letters first, segments separated by '/', no offsets or spaces. */
-const IANA_NAME = /^[A-Za-z][A-Za-z0-9_+-]*(?:\/[A-Za-z0-9_+-]+)*$/;
+const IANA_NAME = /^[A-Z][A-Za-z0-9_+-]*(?:\/[A-Z][A-Za-z0-9_+-]*)*$/;
 
 interface WallParts {
   year: number;
@@ -71,10 +71,12 @@ export function intlZoneCalendar(): ZoneCalendar {
   }
 
   /**
-   * A zone the runtime knows, written as an IANA name in its own spelling: offset forms such as
-   * '+05:00' and case variants such as 'america/new_york' are refused, so one zone is never
-   * stored under two spellings. A link name the runtime resolves to another zone (for example
-   * 'Asia/Calcutta' and 'Asia/Kolkata') is accepted as written.
+   * A zone the runtime knows, written in IANA spelling: every '/'-separated segment starts with a
+   * capital letter (as every IANA zone and link name does), and a name the runtime resolves to
+   * one differing only in case is refused. So offsets ('+05:00') and lower-case variants
+   * ('america/new_york', 'us/eastern', 'utc') are refused on every runtime, and one zone is not
+   * stored under two such spellings. A link name ('Asia/Kolkata', 'US/Eastern') is accepted as
+   * written; comparing a link with its target is the caller's concern.
    */
   function isValidZone(zone: IanaZone): boolean {
     if (typeof zone !== 'string' || !IANA_NAME.test(zone)) return false;

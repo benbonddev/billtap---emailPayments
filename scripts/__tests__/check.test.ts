@@ -152,6 +152,19 @@ describe('[logic] check.mjs R4: ambient time and randomness', () => {
     passes({ 'src/engine/x.ts': "export const s = (d: Date): string => new Intl.DateTimeFormat('en-US').format(d);\n" });
   });
 
+  it('[logic] aliases of the globals and platform randomness imported by name are ambient too', () => {
+    fails({ 'src/engine/x.ts': 'const { now } = Date;\nexport const t = now();\n' }, 'R4 ambient');
+    fails({ 'src/engine/x.ts': 'const D = Date;\nexport const t = D.now();\n' }, 'R4 ambient');
+    fails({ 'src/engine/x.ts': 'export const s = globalThis.Date();\n' }, 'R4 ambient');
+    fails({ 'src/engine/x.ts': "export const s = new Intl.DateTimeFormat('en-US').format(undefined);\n" }, 'R4 ambient');
+    fails({ 'src/testing/k.ts': "import { randomUUID } from 'node:crypto';\nexport const id = randomUUID();\n" }, 'R4 ambient');
+    fails({ 'src/testing/k.ts': "import { randomBytes as rb } from 'crypto';\nexport const b = rb(4);\n" }, 'R4 ambient');
+    fails({ 'src/testing/k.ts': "import * as c from 'node:crypto';\nexport const h = c.createHash;\n" }, 'R4 ambient');
+    fails({ 'src/testing/k.ts': "import { performance } from 'node:perf_hooks';\nexport const t = performance;\n" }, 'R4 ambient');
+    passes({ 'src/testing/k.ts': "import { createHash } from 'node:crypto';\nexport const h = createHash;\n" });
+    passes({ 'src/engine/x.ts': 'export const isDate = (x: unknown): boolean => x instanceof Date;\n' });
+  });
+
   it('[logic] the Clock implementation is the one exempt file; scripts are out of scope', () => {
     passes({ 'src/core/systemClock.ts': 'export const now = (): number => Date.now();\n' });
     passes({ 'scripts/x.mjs': 'export const t = Date.now();\n' });
@@ -195,6 +208,15 @@ describe('[logic] check.mjs R5 to R7: test kit fence, public API, store construc
     fails({ ...ingest, 'src/app/index.ts': "export { ingestEvidence } from './ingest';\n", 'src/index.ts': "import { ingestEvidence as e } from './app';\nexport const run = e;\n" }, 'R6 public-api');
     fails({ ...ingest, 'src/app/index.ts': "export * from './ingest';\n", 'src/index.ts': "import * as app from './app';\nexport { app };\n" }, 'R6 public-api');
   });
+  it('[logic] R6 resolves renaming barrels, local re-exports and .js specifiers', () => {
+    const ingest = { 'src/app/ingest.ts': 'export const ingestEvidence = (): number => 1;\n' };
+    fails({ ...ingest, 'src/app/index.ts': "export { ingestEvidence as ingest } from './ingest';\n", 'src/index.ts': "export { ingest } from './app';\n" }, 'R6 public-api');
+    fails({ ...ingest, 'src/app/index.ts': "import { ingestEvidence } from './ingest';\nexport { ingestEvidence };\n", 'src/index.ts': "export * from './app';\n" }, 'R6 public-api');
+    fails({ ...ingest, 'src/app/index.ts': "export { ingestEvidence as ingest } from './ingest';\n", 'src/index.ts': "import { ingest } from './app';\nexport const run = ingest;\n" }, 'R6 public-api');
+    fails({ ...ingest, 'src/app/index.ts': "export * from './ingest';\n", 'src/index.ts': "export * from './app/index.js';\n" }, 'R6 public-api');
+    fails({ ...ingest, 'src/index.ts': "import { ingestEvidence as i } from './app/ingest.js';\nexport const api = { i };\n" }, 'R6 public-api');
+    fails({ 'src/testing/fake.ts': 'export const fake = 1;\n', 'src/app/index.ts': "export { fake as f } from '../testing/fake';\n", 'src/index.ts': "export { f } from './app';\n" }, 'R6 public-api');
+  });
   it('[logic] R6 allows src/index.ts to export from modules that only use the seam internally', () =>
     passes({
       'src/app/ingest.ts': 'export const ingestEvidence = (): number => 1;\n',
@@ -202,6 +224,12 @@ describe('[logic] check.mjs R5 to R7: test kit fence, public API, store construc
       'src/app/index.ts': "export * from './create';\n",
       'src/index.ts': "export * from './app';\nimport type { ingestEvidence } from './app/ingest';\nexport type Seam = typeof ingestEvidence;\n",
     }));
+  it('[logic] R7 resolves a store class renamed through a barrel', () =>
+    fails({
+      'src/store/memory.ts': 'export class MemoryEmailStore { }\n',
+      'src/store/index.ts': "export { MemoryEmailStore as Mem } from './memory';\n",
+      'src/app/x.ts': "import { Mem } from '../store';\nexport const s = new Mem();\n",
+    }, 'R7 store-root'));
   it('[logic] R7 catches an aliased store class', () =>
     fails({
       'src/store/memory.ts': 'export class MemoryEmailStore { }\n',
@@ -239,5 +267,12 @@ describe('[logic] check.mjs: whole trees', () => {
   it('[logic] this repository passes its own check', () => {
     const r = spawnSync(process.execPath, [SCRIPT], { encoding: 'utf8' });
     expect([r.status, r.stderr]).toEqual([0, '']);
+  });
+
+  it('[logic] build-like and dot-named paths inside src are checked like any other', () => {
+    fails({ 'src/build/x.ts': 'export const t = Date.now();\n' }, 'R4 ambient');
+    fails({ 'src/engine/dist/x.ts': "import _ from 'lodash';\nexport const y = _;\n" }, 'R1 import');
+    fails({ 'src/engine/.hidden.ts': 'export const t = Date.now();\n' }, 'R4 ambient');
+    passes({ 'build/x.ts': 'export const t = Date.now();\n', '.cache/x.ts': 'export const t = Date.now();\n' });
   });
 });

@@ -14,18 +14,22 @@
 //                 package.json or package-lock.json, or as an import specifier in any source
 //                 file of the repository (04 "The no-AI commitment"; 00 principle 2).
 //  R4 ambient     `Date.now`, `new Date()` without an argument, `Date()`, `Math.random`,
-//                 `crypto.getRandomValues`, `crypto.randomUUID`, `performance.now`, or a
-//                 `format()` / `formatToParts()` call without a date, in `src/` outside the
-//                 Clock implementation.
+//                 `crypto.getRandomValues`, `crypto.randomUUID`, `performance.now`, a
+//                 `format()` / `formatToParts()` call without a date, an alias of `Date`,
+//                 `Math`, `crypto` or `performance`, or platform randomness or clocks imported
+//                 from `crypto` or `perf_hooks`, in `src/` outside the Clock implementation.
 //  R5 test-kit    A runtime import of `src/testing/` from a non-test file outside it (test
 //                 files are `**/__tests__/**` and `*.test.ts`). `import type` is not runtime.
-//  R6 public-api  An export of `ingestEvidence` (under any name, or through re-exports) or of
-//                 any `src/testing/` symbol from `src/index.ts`.
-//  R7 store-root  `new MemoryEmailStore` or `new SqliteEmailStore` (or an import alias of either)
-//                 outside `src/app/openStore.ts` and the store suite.
+//  R6 public-api  An export of `ingestEvidence` or of any `src/testing/` symbol from
+//                 `src/index.ts`, resolved with the type checker through aliases, barrels,
+//                 namespaces and `.js` specifiers.
+//  R7 store-root  `new MemoryEmailStore` or `new SqliteEmailStore`, resolved with the type
+//                 checker through aliases and barrels, outside `src/app/openStore.ts` and the
+//                 store suite.
 //
 // Source is parsed with the TypeScript compiler (a dev dependency; this script is outside
-// `src/`), so comments and string contents never count as imports or calls.
+// `src/`), so comments and string contents never count as imports or calls. Dot-named entries
+// and build output are skipped only at the repository root.
 
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { builtinModules, createRequire } from 'node:module';
@@ -94,10 +98,13 @@ function isRelative(specifier) {
 
 function walk(root, dir, out) {
   for (const entry of readdirSync(path.join(root, dir), { withFileTypes: true })) {
-    if (entry.name.startsWith('.')) continue;
+    // Dot-named entries and build output are skipped at the repository root only, so nothing
+    // inside `src/` escapes the rules by its name; dependencies are skipped everywhere.
+    if (dir === '' && entry.name.startsWith('.')) continue;
     const rel = dir === '' ? entry.name : `${dir}/${entry.name}`;
     if (entry.isDirectory()) {
-      if (!SKIP_DIRS.has(entry.name)) walk(root, rel, out);
+      if (entry.name === 'node_modules' || (dir === '' && SKIP_DIRS.has(entry.name))) continue;
+      walk(root, rel, out);
     } else if (entry.isFile() && SOURCE_EXT.test(entry.name)) {
       out.push(rel);
     }
@@ -158,6 +165,17 @@ function tailName(expr) {
   return name;
 }
 
+const AMBIENT_GLOBALS = new Set(['Date', 'Math', 'crypto', 'performance']);
+const CRYPTO_MODULES = new Set(['crypto', 'node:crypto']);
+const PERF_MODULES = new Set(['perf_hooks', 'node:perf_hooks']);
+
+/** Strips parentheses and type assertions around an expression. */
+function bare(expr) {
+  let e = expr;
+  while (ts.isParenthesizedExpression(e) || ts.isAsExpression(e) || ts.isSatisfiesExpression(e) || ts.isNonNullExpression(e)) e = e.expression;
+  return e;
+}
+
 function ambientUses(sf) {
   const found = [];
   const line = (node) => sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1;
@@ -176,77 +194,46 @@ function ambientUses(sf) {
         found.push({ line: line(node), what: 'new Date() without an argument' });
       }
     } else if (ts.isCallExpression(node)) {
-      const callee = node.expression;
-      // `Date()` called without `new` returns the current time as text.
-      if (ts.isIdentifier(callee) && callee.text === 'Date') found.push({ line: line(node), what: 'Date() called as a function' });
+      const callee = bare(node.expression);
+      // `Date()` (or `globalThis.Date()`) called without `new` returns the current time as text.
+      if (tailName(callee) === 'Date') found.push({ line: line(node), what: 'Date() called as a function' });
       // Intl.DateTimeFormat's format() and formatToParts() without a date format the current time.
       const name = accessName(callee);
-      if ((name === 'format' || name === 'formatToParts') && node.arguments.length === 0) {
+      const noDate = node.arguments.length === 0 ||
+        (node.arguments.length === 1 && ts.isIdentifier(node.arguments[0]) && node.arguments[0].text === 'undefined');
+      if ((name === 'format' || name === 'formatToParts') && noDate) {
         found.push({ line: line(node), what: `${name}() without a date` });
       }
-    }
-    ts.forEachChild(node, visit);
-  }
-  visit(sf);
-  return found;
-}
-
-function storeConstructions(sf) {
-  const found = [];
-  const line = (node) => sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1;
-  // Local names bound to the store classes, including import aliases.
-  const names = new Map([...STORE_CLASSES].map((c) => [c, c]));
-  for (const stmt of sf.statements) {
-    const bindings = ts.isImportDeclaration(stmt) ? stmt.importClause?.namedBindings : undefined;
-    if (bindings !== undefined && ts.isNamedImports(bindings)) {
-      for (const el of bindings.elements) {
-        const imported = (el.propertyName ?? el.name).text;
-        if (STORE_CLASSES.has(imported)) names.set(el.name.text, imported);
-      }
-    }
-  }
-  function visit(node) {
-    if (ts.isNewExpression(node)) {
-      const local = tailName(node.expression);
-      const cls = local === undefined ? undefined : names.get(local);
-      if (cls !== undefined) found.push({ line: line(node), what: `new ${cls}` });
-    }
-    ts.forEachChild(node, visit);
-  }
-  visit(sf);
-  return found;
-}
-
-/** Names `src/index.ts` exports, with the module each comes from when it is a re-export. */
-function indexExports(sf) {
-  const exports = [];
-  const line = (node) => sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1;
-  const isExported = (node) => (ts.getCombinedModifierFlags(node) & ts.ModifierFlags.Export) !== 0;
-  for (const stmt of sf.statements) {
-    if (ts.isExportDeclaration(stmt)) {
-      const from = stmt.moduleSpecifier && ts.isStringLiteral(stmt.moduleSpecifier) ? stmt.moduleSpecifier.text : undefined;
-      if (stmt.exportClause === undefined) {
-        exports.push({ name: '*', from, line: line(stmt) });
-      } else if (ts.isNamespaceExport(stmt.exportClause)) {
-        exports.push({ name: stmt.exportClause.name.text, from, line: line(stmt), namespace: true });
-      } else {
-        for (const el of stmt.exportClause.elements) {
-          exports.push({ name: el.name.text, local: (el.propertyName ?? el.name).text, from, line: line(stmt) });
+    } else if (ts.isVariableDeclaration(node) && node.initializer !== undefined) {
+      // Aliasing or destructuring an ambient global (`const D = Date`, `const { now } = Date`).
+      const init = bare(node.initializer);
+      const owner = ts.isIdentifier(init) || ts.isPropertyAccessExpression(init) || ts.isElementAccessExpression(init)
+        ? tailName(init) : undefined;
+      if (owner !== undefined && AMBIENT_GLOBALS.has(owner)) found.push({ line: line(node), what: `an alias of the global ${owner}` });
+    } else if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier) && !node.importClause?.isTypeOnly) {
+      // Platform randomness and clocks imported by name: the module's Random and Clock ports supply them.
+      const spec = node.moduleSpecifier.text;
+      if (CRYPTO_MODULES.has(spec) || PERF_MODULES.has(spec)) {
+        const clause = node.importClause;
+        const bindings = clause?.namedBindings;
+        const names = bindings !== undefined && ts.isNamedImports(bindings)
+          ? bindings.elements.filter((el) => !el.isTypeOnly).map((el) => (el.propertyName ?? el.name).text)
+          : [];
+        const banned = CRYPTO_MODULES.has(spec)
+          ? names.filter((n) => /^(random|getRandomValues$|webcrypto$)/.test(n))
+          : names.filter((n) => n === 'performance');
+        const whole = clause !== undefined && (clause.name !== undefined || (bindings !== undefined && ts.isNamespaceImport(bindings)));
+        if (banned.length > 0 || (whole && PERF_MODULES.has(spec))) {
+          found.push({ line: line(node), what: `${banned.join(', ') || 'performance'} imported from ${spec}` });
+        } else if (whole) {
+          found.push({ line: line(node), what: `the whole ${spec} module imported (its randomness is reachable)` });
         }
       }
-    } else if (ts.isVariableStatement(stmt) && isExported(stmt)) {
-      for (const decl of stmt.declarationList.declarations) {
-        if (ts.isIdentifier(decl.name)) exports.push({ name: decl.name.text, line: line(stmt) });
-      }
-    } else if (
-      (ts.isFunctionDeclaration(stmt) || ts.isClassDeclaration(stmt) || ts.isInterfaceDeclaration(stmt) ||
-        ts.isTypeAliasDeclaration(stmt) || ts.isEnumDeclaration(stmt)) &&
-      isExported(stmt) && stmt.name !== undefined
-    ) {
-      exports.push({ name: stmt.name.text, line: line(stmt) });
     }
+    ts.forEachChild(node, visit);
   }
-  return exports;
+  visit(sf);
+  return found;
 }
 
 function inTesting(rel) {
@@ -265,49 +252,103 @@ function pointsAt(target, modulePath) {
 }
 
 const INGEST = 'src/app/ingest';
-const MODULE_SUFFIXES = ['', '.ts', '.tsx', '.mts', '.js', '.mjs', '/index.ts', '/index.tsx', '/index.js'];
 
-/** The file a resolved relative specifier names, if it exists. */
-function moduleFile(root, target) {
-  for (const suffix of MODULE_SUFFIXES) {
-    const candidate = `${target}${suffix}`;
-    const full = path.join(root, candidate);
-    if (SOURCE_EXT.test(candidate) && existsSync(full) && statSync(full).isFile()) return candidate;
-  }
-  return undefined;
+/**
+ * A type-checked program over every source file in `src/`, so R6 and R7 resolve bindings as the
+ * compiler does: through aliases, barrels, `export *`, namespaces and `.js` specifiers.
+ */
+function srcProgram(root, files) {
+  const rootNames = files.filter((f) => f.startsWith('src/')).map((f) => path.join(root, f));
+  const program = ts.createProgram(rootNames, {
+    noEmit: true,
+    allowJs: true,
+    target: ts.ScriptTarget.ES2022,
+    module: ts.ModuleKind.ESNext,
+    moduleResolution: ts.ModuleResolutionKind.Bundler,
+    skipLibCheck: true,
+    types: [],
+  });
+  return { program, checker: program.getTypeChecker() };
 }
 
-/** True when a module re-exports (directly or through further re-exports) from `src/app/ingest`. */
-function reexportsIngest(root, target, seen = new Set()) {
-  if (pointsAt(target, INGEST)) return true;
-  const file = moduleFile(root, target);
-  if (file === undefined || seen.has(file)) return false;
-  seen.add(file);
-  const sf = ts.createSourceFile(file, readFileSync(path.join(root, file), 'utf8'), ts.ScriptTarget.Latest, true, scriptKind(file));
-  for (const stmt of sf.statements) {
-    if (ts.isExportDeclaration(stmt) && !stmt.isTypeOnly && stmt.moduleSpecifier && ts.isStringLiteral(stmt.moduleSpecifier) &&
-      isRelative(stmt.moduleSpecifier.text) && reexportsIngest(root, resolveRelative(file, stmt.moduleSpecifier.text), seen)) {
-      return true;
-    }
-  }
-  return false;
+function relOf(root, fileName) {
+  return path.relative(root, fileName).split(path.sep).join('/');
+}
+
+/** Follows import and export aliases to the symbol they finally name. */
+function resolveAlias(checker, symbol) {
+  return symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
 }
 
 /**
- * R6: `src/index.ts` must not expose the evidence seam or the test kit. It fails on an export
- * named or bound to `ingestEvidence`; an export from the test kit; an `export *` or namespace
- * export of a module that re-exports `src/app/ingest`; and any runtime import of
- * `src/app/ingest`, of a name `ingestEvidence`, or of a namespace that re-exports it.
+ * R6: what `src/index.ts` exports, followed to its declarations. It fails on any export that is,
+ * or whose value is, `ingestEvidence` declared in `src/app/ingest`, or a declaration in
+ * `src/testing/`; on a namespace that contains either; and on any runtime import of
+ * `src/app/ingest` or of a binding that resolves to `ingestEvidence`.
  */
-function publicApiViolations(root, rel, sf) {
+function publicApiViolations(root, rel, ctx) {
   const out = [];
+  const { program, checker } = ctx;
+  const sf = program.getSourceFile(path.join(root, rel));
+  if (sf === undefined) return out;
   const line = (node) => sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1;
-  for (const ex of indexExports(sf)) {
-    const target = ex.from !== undefined && isRelative(ex.from) ? resolveRelative(rel, ex.from) : undefined;
-    if (ex.name === 'ingestEvidence' || ex.local === 'ingestEvidence') out.push({ line: ex.line, message: 'exports ingestEvidence' });
-    if (target !== undefined && inTesting(target)) out.push({ line: ex.line, message: `exports from the test kit "${ex.from}"` });
-    if ((ex.name === '*' || ex.namespace) && target !== undefined && reexportsIngest(root, target)) {
-      out.push({ line: ex.line, message: `exports everything from "${ex.from}", which reaches src/app/ingest` });
+
+  /** Why a symbol is forbidden in the public API, or undefined. */
+  function forbidden(symbol, seen) {
+    const target = resolveAlias(checker, symbol);
+    if (seen.has(target)) return undefined;
+    seen.add(target);
+    for (const decl of target.declarations ?? []) {
+      const file = relOf(root, decl.getSourceFile().fileName);
+      if (inTesting(file)) return `a test-kit symbol from ${file}`;
+      if (pointsAt(file, INGEST) && target.name === 'ingestEvidence') return 'ingestEvidence';
+      if (ts.isSourceFile(decl) || ts.isModuleDeclaration(decl)) {
+        for (const member of checker.getExportsOfModule(target)) {
+          const why = forbidden(member, seen);
+          if (why !== undefined) return `${why}, through the namespace ${target.name}`;
+        }
+      }
+      if (ts.isVariableDeclaration(decl) && decl.initializer !== undefined) {
+        const why = forbiddenValue(decl.initializer, seen);
+        if (why !== undefined) return why;
+      }
+    }
+    return undefined;
+  }
+
+  /** A value expression that is, or directly carries, a forbidden binding. */
+  function forbiddenValue(expr, seen) {
+    let e = expr;
+    while (ts.isParenthesizedExpression(e) || ts.isAsExpression(e) || ts.isSatisfiesExpression(e) || ts.isNonNullExpression(e)) e = e.expression;
+    if (ts.isIdentifier(e) || ts.isPropertyAccessExpression(e)) {
+      const sym = checker.getSymbolAtLocation(e);
+      return sym === undefined ? undefined : forbidden(sym, seen);
+    }
+    if (ts.isObjectLiteralExpression(e) || ts.isArrayLiteralExpression(e)) {
+      const parts = ts.isObjectLiteralExpression(e) ? e.properties : e.elements;
+      for (const p of parts) {
+        const inner = ts.isShorthandPropertyAssignment(p)
+          ? checker.getShorthandAssignmentValueSymbol(p)
+          : undefined;
+        const why = inner !== undefined
+          ? forbidden(inner, seen)
+          : ts.isPropertyAssignment(p) ? forbiddenValue(p.initializer, seen)
+          : ts.isSpreadAssignment(p) || ts.isSpreadElement(p) ? forbiddenValue(p.expression, seen)
+          : ts.isExpression(p) ? forbiddenValue(p, seen) : undefined;
+        if (why !== undefined) return why;
+      }
+    }
+    return undefined;
+  }
+
+  const moduleSymbol = checker.getSymbolAtLocation(sf);
+  if (moduleSymbol !== undefined) {
+    for (const exp of checker.getExportsOfModule(moduleSymbol)) {
+      const decl = exp.declarations?.[0];
+      const at = decl !== undefined && decl.getSourceFile() === sf ? line(decl) : 1;
+      if (exp.name === 'ingestEvidence') { out.push({ line: at, message: 'exports ingestEvidence' }); continue; }
+      const why = forbidden(exp, new Set());
+      if (why !== undefined) out.push({ line: at, message: `exports ${exp.name}, which is ${why}` });
     }
   }
   for (const stmt of sf.statements) {
@@ -315,21 +356,37 @@ function publicApiViolations(root, rel, sf) {
     const clause = stmt.importClause;
     if (clause !== undefined && clause.isTypeOnly) continue;
     const spec = stmt.moduleSpecifier.text;
-    const target = isRelative(spec) ? resolveRelative(rel, spec) : undefined;
-    if (target !== undefined && pointsAt(target, INGEST)) {
+    if (isRelative(spec) && pointsAt(resolveRelative(rel, spec).replace(/\.js$/, ''), INGEST)) {
       out.push({ line: line(stmt), message: 'imports src/app/ingest' });
       continue;
     }
     const bindings = clause?.namedBindings;
     if (bindings !== undefined && ts.isNamedImports(bindings)) {
       for (const el of bindings.elements) {
-        if (!el.isTypeOnly && (el.propertyName ?? el.name).text === 'ingestEvidence') out.push({ line: line(stmt), message: 'imports ingestEvidence' });
+        if (el.isTypeOnly) continue;
+        const sym = checker.getSymbolAtLocation(el.name);
+        if (sym !== undefined && forbidden(sym, new Set()) === 'ingestEvidence') out.push({ line: line(stmt), message: 'imports ingestEvidence' });
       }
-    } else if (bindings !== undefined && ts.isNamespaceImport(bindings) && target !== undefined && reexportsIngest(root, target)) {
-      out.push({ line: line(stmt), message: `imports a namespace from "${spec}", which reaches src/app/ingest` });
     }
   }
   return out;
+}
+
+/** R7 with the checker: a `new` whose class resolves to one of the store classes. */
+function storeConstructionsResolved(sf, checker) {
+  const found = [];
+  function visit(node) {
+    if (ts.isNewExpression(node)) {
+      const sym = checker.getSymbolAtLocation(node.expression);
+      const name = sym !== undefined ? resolveAlias(checker, sym).name : tailName(node.expression);
+      if (name !== undefined && STORE_CLASSES.has(name)) {
+        found.push({ line: sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1, what: `new ${name}` });
+      }
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(sf);
+  return found;
 }
 
 export function check(root) {
@@ -376,8 +433,13 @@ export function check(root) {
   }
 
   const files = existsSync(root) && statSync(root).isDirectory() ? walk(root, '', []).sort() : [];
+  // The type-checked program is built only when R6 or R7 has something to resolve.
+  const texts = new Map(files.map((f) => [f, readFileSync(path.join(root, f), 'utf8')]));
+  const needsProgram = files.some((f) => f === 'src/index.ts' ||
+    (f.startsWith('src/') && [...STORE_CLASSES].some((c) => texts.get(f).includes(c))));
+  const ctx = needsProgram ? srcProgram(root, files) : undefined;
   for (const rel of files) {
-    const text = readFileSync(path.join(root, rel), 'utf8');
+    const text = texts.get(rel);
     const sf = ts.createSourceFile(rel, text, ts.ScriptTarget.Latest, true, scriptKind(rel));
     const inSrc = rel.startsWith('src/');
     const isTest = TEST_FILE.test(rel);
@@ -406,11 +468,13 @@ export function check(root) {
     }
 
     if (inSrc && !STORE_ROOT_FILES.has(rel)) {
-      for (const use of storeConstructions(sf)) add(rel, use.line, 'R7 store-root', `${use.what} outside src/app/openStore.ts and the store suite`);
+      const checked = ctx?.program.getSourceFile(path.join(root, rel));
+      const uses = ctx !== undefined && checked !== undefined ? storeConstructionsResolved(checked, ctx.checker) : [];
+      for (const use of uses) add(rel, use.line, 'R7 store-root', `${use.what} outside src/app/openStore.ts and the store suite`);
     }
 
     if (rel === 'src/index.ts') {
-      for (const v of publicApiViolations(root, rel, sf)) add(rel, v.line, 'R6 public-api', v.message);
+      for (const v of publicApiViolations(root, rel, ctx)) add(rel, v.line, 'R6 public-api', v.message);
     }
   }
   violations.sort((a, b) => (a.file === b.file ? a.line - b.line : a.file < b.file ? -1 : 1) || (a.rule < b.rule ? -1 : 1));
