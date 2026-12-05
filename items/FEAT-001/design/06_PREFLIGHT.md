@@ -80,3 +80,17 @@ Verdict: clean. Cycle 12 may be dispatched.
 | DD-47's key is the same across interpretations of one event and unique within one | yes: `eventIndex` is the parser's position; `kind` distinguishes a statement's claims |
 
 Verdict: clean. Cycle 13 may be dispatched.
+
+## Focused preflight before cycle 14 (revision 15, sha256 `199b780e…`)
+
+| Check | Result |
+| --- | --- |
+| Every addition to 07's types appears in C7's departures table | yes: checked against DD-09, DD-21, DD-26, DD-27, DD-31, DD-34 to DD-48 |
+| `eventKey` forms are disjoint (`N:kind` and `N:owner`) and the seam computes both | yes: `owner` is not a claim kind |
+| The monitoring counter cannot go backwards for one `storeId` | yes: `StoreMeta` is never erased, and a new store has a new nonce |
+| Data-control rules for manual payments stated as FEAT-002 constraints | yes: C7 |
+| S6.1 and S6.2 cover every S6 test once | yes: split by subject (manual payment path or not) |
+
+Accretion: 1,174 lines (+38): contract text and one table (`length earned`).
+
+Verdict: clean. Cycle 14 may be dispatched.

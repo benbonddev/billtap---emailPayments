@@ -176,3 +176,14 @@ Assessment: cycles 11 and 12 recurred on one proposition (when BillTap's settle-
 | DD-47 | `eventKey = eventIndex:kind`, computed by the evidence seam; repeated keys in one interpretation are refused; a repeated decision ID in one commit throws | C12-3; 02 lines 237, 239 |
 | DD-42 (narrowed) | `captureComplete: false` only for unreadable history (no money decision, visible note); BillTap's open questions mark occurrences `uncertain`, capped at Ask | C12-4; principle 5 |
 | DD-40 (completed) | `Random` listed as a C1 port, taken by the store factories, supplied by BillTap (H-10) | C12 low |
+
+## Cycle 13 amendments (revision 15)
+
+| ID | Ruling | Basis |
+| --- | --- | --- |
+| DD-46 (completed) | The manual payment is public as `emailPayments[].source = 'manual'`, never labelled email-confirmed; Disconnect keeps it; Delete email data removes it with the email facts it complemented. Departs from 04 line 108 | C13-1 |
+| DD-47 (amended) | Owner resolution once per `eventIndex`; a single owner's claims keyed `eventIndex:kind`; no single owner → one `eventIndex:owner` decision that asks or notices, never Auto or a hold | C13-3 |
+| DD-48 | `MonitoringEvent.seq` from `StoreMeta.eventSeq` (never erased); `monitoringEvents` returns a `storeId` derived from `storeNonce`; BillTap restarts at 0 on a new store ID | C13-2 |
+| C7 departures table | Every addition to 07's types listed in one table in C7 | C13-1 |
+| S6 build split | S6.1 (exercises 20, 22) and S6.2 (manual payment path, exercise 21), each with its own ship criterion | C13 opportunity |
+| Test substrate labels | Every test's `describe` begins with `[logic]`, `[memory-store]`, `[sqlite]` or `[fake-host]`; stage claims carry them | SCOPE.md |

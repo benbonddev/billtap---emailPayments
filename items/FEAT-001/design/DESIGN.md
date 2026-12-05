@@ -1,5 +1,5 @@
 ---
-revision: 14
+revision: 15
 item: FEAT-001
 method: design-plan-next 0.3.2
 rung: heavy
@@ -28,7 +28,9 @@ Everything this stage claims is **specified** by the v2.13 specs and this design
 is what the slices land with their tests; nothing here is **available** to a BillTap user until the
 owner's Phase 2 integrates it. Tests in this stage run production decision, store and application
 code with the detection pipeline replaced by an evidence stand-in (DD-07), and with BillTap replaced
-by the fake host.
+by the fake host. Every test's `describe` name begins with the substrate it ran on (`[logic]`,
+`[memory-store]`, `[sqlite]`, `[fake-host]`), and every claim in the stage report carries the labels of
+the tests behind it; no test in this stage is labelled `[real-adapter]` or `[device]` (SCOPE.md).
 
 ## Scope
 
@@ -162,7 +164,8 @@ public face for a reader of this file.
 | DD-44 | (folded into DD-45) | C11-3 |
 | DD-45 | A BillTap settle stands only while the payments it rested on, and its own amount, are unchanged: one exhaustive table | C11-3, C12-1, C12-2; 07 exercises 34, 37 |
 | DD-46 | "Yes, I paid" on a cycle BillTap already shows settled is kept on the email side as the user's manual payment | C12-1 |
-| DD-47 | Event keys are computed by the evidence seam from the event's position and the claim's kind | C12-3 |
+| DD-47 | Event keys are computed by the evidence seam; owner resolution runs once per event position, and an event with no single owner is one decision that asks | C12-3, C13-3 |
+| DD-48 | Monitoring sequence numbers come from a never-erased store counter, with a store identity | C13-2 |
 | DD-26 | Entry points and re-decision eligibility; awaitable `resume()`; `already_paid` terminal | |
 
 Premise statuses: P-1, P-2, P-3, P-4 verified; P-6 verified in use by the host; P-5, P-7, P-8 assumed (`04_DECISIONS.md` section
@@ -237,7 +240,7 @@ store, **K** kept ledger (04 "Data model and storage"). Field meanings are 04's;
 | `BillEmailBinding` | E | billId; accountId; revision `number`; kind `'biller'\|'processor'\|'payer'`; senderDomain; signingDomains `string[]`; payeeName?; accountSuffix?; subjectPatterns `{role, text}[]`; ignoreSubjects `string[]`; amountLocator?; statementLabel? `{label, meaning, confirmed}`; positionCandidates `unknown[]`; learnedPosition?; directoryEntryId?; autoBasis? `{templateId, digest}`; statementSeen `boolean`; probation `boolean`; boundBy `'auto_association'\|'user'`; autoLevel `'ask'\|'auto'`; assumeAutopay `boolean`; rangeIsWholeBill `boolean`; demotedCyclesLeft `0\|1\|2`; consecutiveMisses `number`; status `'active'\|'broken'\|'paused'`; offers `{assumeAutopay: 'unoffered'\|'offered'\|'declined', usualRange: …}`; confirmedAt `Instant?`; lastMatchedAt `Instant?` |
 | `Observation` | E | accountId; providerMessageId; discoveredVia `{bindingId, revision}`; location `'inbox'\|'spam'`; copyKeys `{messageId?, bodyHash?, signatureValues: string[]}`; verdict `Verdict`; deferredReason?; setAsideReason?; parserVersion; sentAt `Instant`; observedAt `Instant` |
 | `Verdict` (embedded) | E | class `'verified'\|'not_qualifying'\|'unsigned'\|'key_unavailable'\|'key_retired'\|'failed'`; reasonCodes `string[]`; decidingSignature? `{domain, selector, algorithm, keySizeBits, dnssecAd}`; verifiedSigners `{domain, selector}[]`; verifiedAt `Instant`; verifierVersion; keySource? `'cache'\|'dns'` |
-| `Claim` | E | observationId; eventIndex `number` (the event's position in the email as the parser lists events, the same in every interpretation); eventKey `string` (`${eventIndex}:${kind}`, computed by the evidence seam, DD-47; unique per claim in one interpretation, shared by interpretations of one event, DD-24); interpretation `{bindingId, revision}` (DD-24); kind `'scheduled'\|'received'\|'failed'\|'returned'\|'cancelled'\|'past_due'\|'credit'\|'statement'`; amounts `{amountCents?, currency: 'usd'\|'unsupported', meaning (04 list), source: 'locator'\|'template'\|'generic', locatorId?, templateDigest?}[]` (a payment claim carries exactly one paid, scheduled, failed or credit amount; a statement may carry several, for example statement balance, minimum due and an explicit $0.00 past due); effectiveDate `CivilDate`; dateMeaning `'payment'\|'scheduled'\|'statement'\|'due'\|'sent'`; identifiers `{value, meaning: 'biller_account'\|'funding'\|'processor_customer'\|'unknown'}[]`; confirmationNumber?; scheduleId?; plainTextAgrees `boolean`; attemptId? |
+| `Claim` | E | observationId; eventIndex `number` (the event's position in the email as the parser lists events, the same in every interpretation); eventKey `string` (computed by the evidence seam, DD-47: `${eventIndex}:${kind}` for a claim of the event's single owner, `${eventIndex}:owner` for an event with no single owner); interpretation `{bindingId, revision}` (DD-24); kind `'scheduled'\|'received'\|'failed'\|'returned'\|'cancelled'\|'past_due'\|'credit'\|'statement'`; amounts `{amountCents?, currency: 'usd'\|'unsupported', meaning (04 list), source: 'locator'\|'template'\|'generic', locatorId?, templateDigest?}[]` (a payment claim carries exactly one paid, scheduled, failed or credit amount; a statement may carry several, for example statement balance, minimum due and an explicit $0.00 past due); effectiveDate `CivilDate`; dateMeaning `'payment'\|'scheduled'\|'statement'\|'due'\|'sent'`; identifiers `{value, meaning: 'biller_account'\|'funding'\|'processor_customer'\|'unknown'}[]`; confirmationNumber?; scheduleId?; plainTextAgrees `boolean`; attemptId? |
 | `PaymentAttempt` | K | billId; revision `number` (raised by any change to this attempt; payment-row tokens stamp it); bindingRevision; amountCents; effectiveDate; source `'scheduled'\|'reported'\|'recorded'\|'assumed'\|'manual'` (`manual`: DD-46, the user's "Yes, I paid" that BillTap could not take; no evidence); lifecycle `'scheduled'\|'accepted'\|'failed'\|'cancelled'\|'withdrawn'` (all but scheduled and accepted final); withdrawnBy? `'undo'\|'remove'` (a withdrawn payment counts for nothing, is never added back after a statement, and is left out of `emailPayments`; the read log keeps it); linkedPaymentId `PaymentId?` (DD-27); endedOn?; confirmationNumber?; scheduleId?; firstShownAt `Instant?`; evidenceIds `string[]` (stripped by Disconnect) |
 | `Overlay` | K | billId; paymentId; evidenceIds; amountCents?; effectiveDate?; status? `'confirmed'\|'failed'`; failedOn?; decisionId `string \| null` (null after Disconnect strips evidence) |
 | `Allocation` | K | billId; attemptId; occurrence `OccurrenceKey`; amountCents; reversedAt `Instant?`; suspendedAt `Instant?` (DD-09); mergedAt `Instant?` (DD-27); a live allocation has none of the three |
@@ -252,11 +255,11 @@ store, **K** kept ledger (04 "Data model and storage"). Field meanings are 04's;
 | `EmailFingerprint` | K | keyedDigest (key; HMAC-SHA-256 under `SecretStore.fingerprintKey`); attemptId?; rejected `boolean` |
 | `DisconnectOperation` | E | 04's fields |
 | `CycleState` | K | occurrence (key); billId; dueDate `CivilDate` (from watch reads, written only when it changes, DD-09); expected? `{amountCents, basis: 'statement'\|'minimum_due'\|'whole_bill'\|'assumed_from_range', decisionId: string\|null}`; minimumDue? `{amountCents, decisionId: string\|null}`; settledAmount? `{amountCents, basis: 'user'\|'assumed_from_range', decisionId: string\|null, replacedCents}`; closedBy? `'nothing_due'\|'settled_per_statement'\|'skipped'`; balanceAssertion? `{amountCents, statementDate, decisionId: string\|null}`; closedRedacted `boolean`; openRedacted? `{paymentsToCheck: PaymentId[]}`; holdEndsAt `Instant?`; backupReminderAt `Instant?`; displacedAt `Instant?` (DD-09); cycleRevision `number`; planRevision `number`; planDigest `string` (DD-23) |
-| `MonitoringEvent` | E | effectId (key); seq `number` (store-allocated, increasing); kind (03's ten); priority `'high'\|'medium'\|'low'\|'silent'`; billId; occurrence?; decisionId; createdAt |
+| `MonitoringEvent` | E | effectId (key); seq `number` (from `StoreMeta.eventSeq`, increasing for the life of the store, DD-48); kind (03's ten); priority `'high'\|'medium'\|'low'\|'silent'`; billId; occurrence?; decisionId; createdAt |
 | `ReadLogEntry` | E | observationId?; decisionId?; billId; reasonCode; params; at |
 | `BillEmailState` | E | billId (key); emailRevision `number` (the write guard, DD-23) |
 | `PageCheckpoint` | E | accountId; generation; searchKey; pageToken `string?`; messageIds `string[]`; savedAt (06 `search`, `saveCheckpoint`; written by FEAT-002's connector) |
-| `StoreMeta` | store-level (never erased by data controls) | identitySalt (SHA-256 of the installation ID, `storeNonce` and `storeEpoch`); storeNonce (128 random bits drawn when the store is created from the `Random` port, C1, DD-40); storeEpoch `number` (raised by every data control that erases decisions; 0 at creation); schemaVersion `number`; installationId; idCounters `Record<RecordKind, number>` (allocated only inside `transact`) |
+| `StoreMeta` | store-level (never erased by data controls) | identitySalt (SHA-256 of the installation ID, `storeNonce` and `storeEpoch`); storeNonce (128 random bits drawn when the store is created from the `Random` port, C1, DD-40); eventSeq `number` (the monitoring sequence counter, never lowered, DD-48); storeEpoch `number` (raised by every data control that erases decisions; 0 at creation); schemaVersion `number`; installationId; idCounters `Record<RecordKind, number>` (allocated only inside `transact`) |
 
 `DecisionInputs` (embedded, 04 `inputs`): cycle facts used, expected amount and basis, binding
 revision state (autoLevel, demotedCyclesLeft, probation, statementSeen, autoBasis), completed check id
@@ -305,7 +308,8 @@ export interface EmailStore {
   operationId, by state); `StoreWriter` extends it with `put(record)` and `remove(id)`.
 - **Transaction rule** (DD-08, DD-17, DD-23): every store operation, `read` included, runs through one
   queue, so a read never observes a transaction in progress or a rolled-back write. `transact` checks
-  `identities` first (a repeated decision ID within one commit throws: a programming error, DD-47; all
+  `identities` first (a repeated decision ID within one commit throws: a programming error, DD-47; some
+  present and some absent throws too, since a commit's decisions are always written together; all
   present with the same digests answers `already_applied`; any present with another
   digest answers `email_changed: ['identity']`; the decisions of one commit are always written together), then each expectation, then runs `fn`. `fn`
   may await only the driver, never the host or any other port (the reverse of C5's rule). Then it
@@ -457,9 +461,12 @@ export interface DecisionProposal {
   differs from the stored one; an open card the finalizer marked stale is replaced this way; a
   decision whose pending payment ended `refused` with no superseding card is re-decided (DD-43); never an applied, rejected, resolved or ignored decision; a same-digest result writes
   nothing.
-- **Owner resolution with interpretations** (DD-24): `resolveOwner` uses interpretation-independent
-  facts and each candidate's own interpretation; `decide` uses the final owner's. Claims of different
-  interpretations that describe the same event share its `eventKey`; one event yields one decision.
+- **Owner resolution with interpretations** (DD-24, DD-47): `resolveOwner` runs once per `eventIndex`,
+  over every interpretation's candidates, using interpretation-independent facts and each candidate's
+  own interpretation. With a single final owner, that owner's claims for the event are decided, each keyed
+  `eventIndex:kind`. With no single owner (several candidates remain, whether their readings agree or
+  differ in kind), the event is one decision keyed `eventIndex:owner` that asks or notices per 03 and is
+  never Auto and never a hold, so one email never records on one bill while holding another's reminder.
 - **Past-due statements** (DD-28): a statement with a past-due amount above $0.00 arrives as two claims,
   a past-due claim for the previous cycle and a statement claim carrying no past-due amount; 03's
   Statement row reads the statement claim's own fields.
@@ -607,9 +614,9 @@ pending payment `saving`, and the next `resume` or `reevaluate` retries it with 
 (the host recognizes it, H-05); a throw from `guardedCommit` or `listOccurrences` ends that run's money
 decisions, which are taken up again at the next run. A bill read with `captureComplete: false` (BillTap
 could not read its history) is treated the same way for that bill alone (DD-42): no money decision, no
-card minted from its stamps, reminders normal, and `billStatus` carries a note that BillTap needs the
-bill reviewed. An occurrence marked `uncertain` (an open BillTap question names it or its schedule) has
-its decisions capped at Ask: no Auto, no hold, and the card says why.
+card minted from its stamps, reminders normal, and `billStatus` carries the note `billtap_unreadable`. An
+occurrence marked `uncertain` (an open BillTap question names it or its schedule) has its decisions
+capped at Ask: no Auto, no hold, and the card's reason is `billtap_question`.
 
 **`recordUserPayment` adapter procedure** (H-05, DD-39; the BillTap adapter's contract, derived from
 every return kind and thrown code on BillTap's payment path at `e7a512b`, M-17 Parts 1.6, 2 and 3):
@@ -706,8 +713,9 @@ export interface Card {
   wording: { reasonCode: string; params: Readonly<Record<string, string | number>> }; // rendered by FEAT-002's wording rule (01)
 }
 export interface AttentionItem { card: Card; notify: boolean }   // one actionable notification at card.priority (07 "Reminders")
-// monitoringEvents(afterSeq: number): replaces 07's `since: Instant` (DD-41): events in `seq` order after
-// the given seq; BillTap keeps the last seq it read and still dedupes by effectId (H-12)
+// monitoringEvents(afterSeq: number): Promise<{ storeId: string; events: EmailMonitoringEvent[] }>, replacing
+// 07's `since: Instant` (DD-41, DD-48): events in `seq` order after the given seq; storeId is derived from
+// storeNonce; BillTap keeps (storeId, last seq), starts from 0 when storeId changes, and dedupes by effectId (H-12)
 export interface EmailMonitoringEvent {
   effectId: string; seq: number;
   kind: 'payment_failed' | 'payment_reopened' | 'payment_corrected' | 'payment_needs_review'
@@ -744,7 +752,12 @@ export interface ResumeReport { resumed: number; recorded: number; alreadyPaid: 
   `remainingCents` is $0 but the combined view still owes (07 exercise 37's $10), BillTap has nothing to
   take, so `act` writes no BillTap payment: the user's amount, at most the combined remaining, is kept as
   an email-side `PaymentAttempt` with source `manual`, counted in the combined view and totals, never
-  written to BillTap, and never linked by DD-27.
+  written to BillTap, and never linked by DD-27. It appears in `emailPayments` with source `manual` and
+  is never labelled as confirmed by email. Data controls (FEAT-002 must keep these rules): Disconnect
+  keeps it as `manual`; Delete email data removes it together with the email facts it complemented, since
+  without them BillTap's own records already show the cycle settled, and the read log records the
+  removal. This departs from 04's "manual marks stay in synced history" (04 line 108), which cannot hold
+  when BillTap shows the occurrence settled.
 - **Manual payments are never folded into earlier email payments** (DD-34): a payment recorded through
   `i_paid` is never linked (DD-27), merged, or counted once (DD-30, rule 6, `combineCycle`) with an email
   payment that was counted in the cycle when that decision was made. The pending payment stores those
@@ -753,6 +766,22 @@ export interface ResumeReport { resumed: number; recorded: number; alreadyPaid: 
   confirm the user's entry by DD-27.
 - `needsPlacing` rows attach to each open occurrence of the bill that the displaced payment's picker
   offers.
+
+**Every value this design adds to or changes in 07's types** (one place; each is `proposed — new`
+until the owner's Phase 2 adopts it):
+
+| 07 type | Change | Ruling |
+| --- | --- | --- |
+| `HostBill`, `HostOccurrence` | C5's re-derived shapes (`captureComplete`, `recurrence`, `debt.kind` with `other`, nullable `balanceAsOf`; `remainingCents` as BillTap's own, `reconciled`, `uncertain`, `state` with `deferred` and `cancelling`, `payments[].intent`, `blockedBy`, `userPaymentCeilingCents`, `replaces`; no `adjustmentCents`, no `pendingPayment`) | DD-09, DD-31, DD-38, DD-42 |
+| `recordUserPayment` request | `paidAt`, `timeZone`, `settlementIntent`, `expectedFingerprint` | DD-21, DD-35, DD-36 |
+| `recordUserPayment` result | refusal reasons as C5 lists | DD-39 |
+| `CardKind` | `payment_refused` | DD-43 |
+| `CardAction` `i_paid` | `paidInFull?: boolean` | DD-35 |
+| `ActResult` `refused.reason` | `above_billtap_amount`, `settlement_required` | DD-35 |
+| `EmailCycleView` | `needsPlacing`, `emailPayments[].linkedTo`, `emailPayments[].source` `manual`, `manualPayments`, `withdrawnPayments` | DD-09, DD-27, DD-34, DD-45, DD-46 |
+| `monitoringEvents` | `(afterSeq)` returning `{ storeId, events }`; `EmailMonitoringEvent.seq` | DD-41, DD-48 |
+| `billStatus` notes and card reasons | `billtap_unreadable`, `billtap_question` | DD-42 |
+| `EmailPayments` | `resume(): Promise<ResumeReport>` | DD-26 |
 
 `Switches`: `{ autoEnabled: boolean; assumeAutopayAvailable: boolean; processorBindings: boolean;
 usualRangeAvailable: boolean }` (00 "Phasing and rollout"); with `autoEnabled: false` an Auto decision
@@ -912,7 +941,9 @@ re-grounds against the code that exists by then (altitude contract).
   stored claim, verdict and `DecisionInputs` alone gives the same outcome and rule ID; a card statement with a statement balance and a minimum due sets `expected` per the card target and
   keeps `minimumDue` (CYC-03, exercise 39); an explicit $0.00 past due settles an earlier open cycle
   (CYC-29); one email with two
-  candidate interpretations decides identically in both discovery orders, with the amount from the
+  candidate interpretations decides identically in both discovery orders; one event read as received by
+  bill A's binding and as scheduled by bill B's, with both candidates left, is one `eventIndex:owner`
+  decision that asks, with no payment recorded and no hold (DD-47); with the amount from the
   final owner's interpretation (DD-24, MN-59); `combineCycle` on 07's worked example and CYC-41's steps,
   and on a settled-short BillTap payment, a partial one, a reconciled remaining, a failed settling payment,
   and an expected amount that outranks BillTap's settle (DD-38); scenarios for CYC-01..03,
@@ -1017,8 +1048,15 @@ re-grounds against the code that exists by then (altitude contract).
   05's "Checks after every step" that the module can see (trust direction, no links from unverified
   mail, allocation, backup reminders, field meaning, field ownership); `[EX-21]`'s restart
   awaits `resume()`.
-- **Ship criterion:** `npm test -- src/app src/testing && npm run typecheck && npm run check` exits 0 with the three exercise tests named
-  `[EX-20]`, `[EX-21]`, `[EX-22]` passing on the memory store.
+- **Build split** (C13): S6 is built and reviewed as two parts. **S6.1**: the application layer without
+  the manual payment path (every test above not about `i_paid`, pending payments or `resume`), proving
+  `[EX-20]` and `[EX-22]`; test files under `src/app/__tests__/core/`. **S6.2**: `i_paid`, pending
+  payments, `resume`, DD-39, DD-43 and DD-46, proving `[EX-21]`; test files under
+  `src/app/__tests__/manual/`; depends on S6.1.
+- **Ship criterion:** S6.1: `npm test -- src/app/__tests__/core src/testing && npm run typecheck && npm
+  run check` exits 0 with `[EX-20]` and `[EX-22]` passing on the memory store. S6.2: `npm test --
+  src/app && npm run typecheck && npm run check` exits 0 with `[EX-20]`, `[EX-21]` and `[EX-22]` passing
+  on the memory store.
 - **Depends on:** S4, S5.
 
 ### S7. The SQLite store (depth 5)
@@ -1106,7 +1144,7 @@ Host obligations for the owner's Phase 2 (BillTap is not changed in this work). 
 | H-09 | Account reset participation for the email store and the derived store | reset guard sees only `sqliteTable(` (M-14) |
 | H-10 | `SecretStore` on Keychain or Keystore; `Random` on the platform's secure random source; `ZoneCalendar` checked on Hermes | no secure storage (M-6, M-14); P-6 |
 | H-11 | `readCombinedBills` calling `combineCycle`; writers refusing `EmailDerived` boxes (`isEmailDerived`) at run time and by type; `readEmailDerived` used only for display and the derived store; the differential canary | absent (M-14) |
-| H-12 | `BILL_EMAIL_STATE_CHANGED` and its exhaustive switches; `reevaluate` after `BILL_PAYMENT_STATUS_CHANGED`; Monitoring reads `monitoringEvents(afterSeq)`, keeps the last `seq`, and dedupes by effect ID (DD-41) | `invalidationRules.ts:23`, `domainRevisionTracker.ts:20`, `eventNormalizer.ts:423` (M-12) |
+| H-12 | `BILL_EMAIL_STATE_CHANGED` and its exhaustive switches; `reevaluate` after `BILL_PAYMENT_STATUS_CHANGED`; Monitoring reads `monitoringEvents(afterSeq)`, keeps the store ID and last `seq`, restarts from 0 on a new store ID, and dedupes by effect ID (DD-41, DD-48) | `invalidationRules.ts:23`, `domainRevisionTracker.ts:20`, `eventNormalizer.ts:423` (M-12) |
 | H-13 | Reminder engine: email inputs, drop-older by revision, the 60-pending budget with the digest, email-dependent records in the derived store, background tasks | `reconciler.ts:327-364`, `engine/compile.ts:191-193`, no background tasks (M-11) |
 | H-14 | The combined debt view with a date-based balance-as-of rule (BillTap has no date comparison today) | `paymentOrchestrationService.ts:661-669, 715` (M-13) |
 | H-15 | Release builds exclude the test kit and link no ML framework | DD-16; 04 "The no-AI commitment" |
