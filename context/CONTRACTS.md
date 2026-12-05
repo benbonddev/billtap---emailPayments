@@ -97,3 +97,68 @@ Import from `src/core/index.ts` (relative path). Every name below is built and t
 - **Clock** (`systemClock.ts`): `systemClock()` returns a `Clock` (`now()` canonical; `monotonicMs()` from
   `performance.now()`). It is **not** in the core barrel: only `src/index.ts` may import it (R4), so every
   component receives time as an injected `Clock` (C7).
+
+## C2 records (`src/records/`, FEAT-001-S2)
+
+- **Model:** every C2 record kind has one schema in `records.ts`; its type is inferred from the schema
+  (`RecordOf<K>`, plus named aliases such as `PaymentAttempt`, `CycleState`, `CardRecord`). `RECORD_KINDS` lists
+  them. Schema version 1 (`SCHEMA_VERSION`).
+- **Additions to C2 (ruling D-007):** `Decision.billId: BillId | null` and `Decision.occurrence:
+  OccurrenceKey | null` (C3: every bill-scoped record names its bill); `offers.usualRange` takes
+  `'unoffered' | 'offered' | 'declined'`; `DecisionInputs` is plain JSON (`json` schema) until S3 gives its
+  fields (S3 tightens the `inputs` schema, a ruled change); `StoreMeta.cycleFloors` (below).
+- **Keys:** a record is stored under its `id`, or its C2 key (`CycleState.occurrence`,
+  `PendingManualPayment.operationId`, `EmailFingerprint.keyedDigest`, `MonitoringEvent.effectId`,
+  `BillEmailState.billId`, `ProcessedMessage` and `DkimKeyCache` composite keys via `compositeKey`). A key
+  part may not contain U+0000; a key may not be `__proto__`.
+- **Codecs** (`codec.ts`): `decode(kind, value)` returns `{ ok, value } | { ok: false, error: { code, path } }`
+  (`unknown_field`, `missing_field`, `wrong_type`, `bad_value`), refusing unknown fields at any depth, array
+  holes and `__proto__` keys; `encode(kind, record)` throws on a misfit. Maps (`dict`, `json`) encode with
+  sorted keys; **instants are always written canonically**; so equal content has one encoding.
+  `decodeMetaValue` / `encodeMeta` / `decodeMeta` for `StoreMeta`.
+
+## C3 the email store (`src/store/`, FEAT-001-S2)
+
+- **Port** (`port.ts`): C3's `EmailStore`, `StoreExpectation`, `CommitIdentity`, `TransactResult` exactly, with
+  the reader and writer typed by record kind: `get(kind, key)` (`undefined` when missing), `list(kind,
+  field?, value?)` (strict JSON equality; an absent field never matches `null`; dotted paths allowed;
+  results in key order), `meta()`; the writer adds `put(kind, record)`, `remove(kind, key)`, `newId(kind)`,
+  `nextEventSeq()` and `raiseStoreEpoch()`. `RaisedRevisions` gives the finalizer the raised bills,
+  occurrences and attempts, the bills whose binding guards changed, and every changed record (`changed`).
+- **Kernel** (`kernel.ts`): one implementation of the C3 transaction rule over any `StoreBackend` (`get`,
+  `all`, `find`, `meta`, `commit`, `close`); the memory store is a backend (`MemoryEmailStore`,
+  `MemoryStorage`), and **S7's SQLite store must be another backend of the same kernel**, not a second
+  implementation. What the kernel guarantees (all tested): one FIFO queue for reads and transactions;
+  identities checked first in C3's order, then every expectation (`what` names each moved guard once, in the
+  order bill, generation, stamp, directory; the directory guard is the highest *complete* version); read
+  before write; store-managed fields (`emailRevision`, `cycleRevision`, `planRevision`, `planDigest`,
+  `PaymentAttempt.revision`) taken from the committed record, never lowered, raised once per commit by one;
+  identical writes dropped; C3a raises (`effects.ts`); a removed cycle leaves a revision floor so a cycle
+  created again starts above it; a cycle cannot be removed while an allocation, pending payment or money
+  decision names it; a raise of a cycle that has no `CycleState` throws; every identity a commit carries must
+  be written as that decision with its digest; an unawaited writer call fails the transaction; writers and
+  readers refuse use outside their phase; the finalizer may only stamp cards written in the commit, mark open
+  cards stale, and set a cycle's plan fields (never lowering a plan revision); all or nothing on any throw.
+  A new store persists its `StoreMeta` (16-byte nonce from `Random`) at its first commit.
+- **C3a details settled here:** a decision changes money, a hold or a closure when its `result` is `applied`,
+  `held` or `resolved_by_user`; a binding raises every open cycle of its bill (both bills when moved) when its
+  revision, sender fields, status or settings change, and only its bill otherwise (`lastMatchedAt` alone
+  raises nothing); an attempt's `firstShownAt` or stripped evidence raises nothing, while added evidence
+  raises it; an `Overlay` raises its bill only (no occurrence field yet).
+- **Suite** (`src/testing/storeSuite.ts`): `describeEmailStore(name, factory)` runs every settled S2 scenario
+  plus a backend contract (index matching, overlays on index lookups, meta surviving a reopen of named
+  storage). `memoryStoreFactory`, `seededRandom`, `noopFinalizer`, `recordingFinalizer`. `StoreFactory`'s
+  optional `storage` names persistent storage a later store reopens.
+- **Obligations on later slices:**
+  - **S3, S6:** every record names the bill of the cycle it names (`Allocation.billId`, `Decision.billId`); a
+    money-changing decision always has its bill and occurrence; a cycle's `CycleState` is written (with its due
+    date from the host read) before or with anything that belongs to it.
+  - **S6:** the finalizer calls none of `newId`, `nextEventSeq`, `raiseStoreEpoch`; every new `Decision` a
+    commit writes is listed in its `identities`; an `Overlay` raises the occurrence of its user payment once S6
+    gives overlays that link; `openEmailStore` is the only constructor (R7); a store callback never calls the
+    store.
+  - **S7:** the SQLite backend implements `find` by index with the same matching rule, sorts keys in UTF-16
+    code-unit order (the reader sorting as the writer), persists `StoreMeta` with every commit, and adds the
+    reopen cases C9 asks for; one store instance per database file (the kernel caches `StoreMeta`).
+  - **FEAT-002:** data controls that remove cycles remove everything that names them first; an
+    `EmailAccount` is never re-created with a lower `generation`.
