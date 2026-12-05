@@ -20,7 +20,7 @@ Nothing.
 | Item | Type | Title | State | Gates passed | Next action | Branch |
 | --- | --- | --- | --- | --- | --- | --- |
 | FEAT-001 | feature | Email Payment Detection foundation stage from design v2.13 (slices: 0 of 9 complete) | parked | 1 of 2 | The parent is **parked, waiting for its slices**. Build the first slice in the queue whose dependencies | item/FEAT-001 |
-| FEAT-001-S1 | slice of FEAT-001 | FEAT-001 slice S1: Package, toolchain and core | active | 0 of 3 | Scenarios gate: a `scenario-writer` drafts the S1 scenarios into `items/FEAT-001-S1/scenarios/`, then a | item/FEAT-001-S1 |
+| FEAT-001-S1 | slice of FEAT-001 | FEAT-001 slice S1: Package, toolchain and core | active | 1 of 3 | Code-review cycle 7 on the branch tip. When a cycle finds nothing above P3, record any P3s as residuals | item/FEAT-001-S1 |
 
 ## Queue
 
