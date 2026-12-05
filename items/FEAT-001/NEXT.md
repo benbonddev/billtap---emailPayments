@@ -2,8 +2,8 @@
 
 ## Where work stopped
 
-Stage design, move 4b. Cycles 1 to 3 folded; `DESIGN.md` revision 5 (sha256 `a6548fcc…`). Counters:
-lineage L1, 3 substantive cycles of 10; total 5 of 15. Both cycle-3 lenses called the architecture sound.
+Stage design, move 4b. Cycles 1 to 4 folded; `DESIGN.md` revision 6 (sha256 `2cf4b062…`). Counters:
+lineage L1, 4 substantive cycles of 10; total 6 of 15. Cycles 3 and 4 confirmed the architecture.
 
 ## Next action
 
@@ -13,9 +13,9 @@ confirmation.
 
 ## In flight
 
-- Cycle 4, closing confirmation: `plan-review-ultimate` (Opus, blind) against revision 5 (sha256
-  `a6548fcc0307587f36de25141accf840d281ffaca2179c667f0fc2cc40afe41b`, commit `ccd72c6`); output
-  `design/07_CYCLES/C4-ultimate.md`.
+- Cycle 5, closing confirmation: `plan-review-ultimate` (Opus, blind) against revision 6 (sha256
+  `2cf4b062f198efc5ad7760eca7f451618541b8b3895cce358b9bd543e9b7571d`, commit `366c57c`); output
+  `design/07_CYCLES/C5-ultimate.md`.
 
 ## Decision cards
 
