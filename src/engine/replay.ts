@@ -8,7 +8,7 @@ import type { DecideEnv } from './decide';
 import { decideUnit, unitsOf } from './decide';
 import type { OutcomeFacts } from './facts';
 import { checkFacts } from './facts';
-import { resolveEvent } from './owner';
+import { candidatesOf, resolveEvent } from './owner';
 import type { DecisionInputs, DecisionProposal } from './types';
 
 export interface Replayed {
@@ -38,7 +38,21 @@ export function replay(verdict: Verdict, inputs: DecisionInputs): Replayed {
   };
   const event = { eventIndex: ctx.eventIndex, interpretations: ctx.interpretations };
   const units = unitsOf(event, resolveEvent({ event, state: ctx.state, calendar: env.calendar, email: env.events }));
-  const unit = ctx.claimKind === null ? units.find((u) => u.claim === null) : units.find((u) => u.kind === ctx.claimKind && u.claim !== null);
+  let unit = ctx.claimKind === null ? units.find((u) => u.claim === null) : units.find((u) => u.kind === ctx.claimKind && u.claim !== null);
+  // A later claim of a single owner's event keeps that owner and is resolved on its own (decide's refineUnit): rebuild
+  // that unit when the event, resolved again at this later state, no longer gives it (cycle 5).
+  const recorded = ctx.unitOwner;
+  if (recorded.kind === 'single' && ctx.claimKind !== null && (unit === undefined || unit.owner.kind !== 'single')) {
+    const cand = candidatesOf(event, ctx.state, env.events).cands.find((c) => c.view.bindingId === recorded.bindingId && c.view.revision === recorded.revision);
+    const claim = cand?.claims.find((c) => c.kind === ctx.claimKind);
+    if (cand !== undefined && claim !== undefined) {
+      const placeholder = { kind: 'owner' as const, binding: { bindingId: cand.view.bindingId, revision: cand.view.revision }, occurrence: '', early: false };
+      unit = {
+        event, eventKey: `${event.eventIndex}:${claim.kind}`, kind: claim.kind, claim,
+        owner: { kind: 'single', res: { cand, owner: placeholder, occurrence: '', early: false, attemptIds: [] } },
+      };
+    }
+  }
   if (unit === undefined) throw new Error('replay: the stored inputs do not give the decision they were recorded for');
   const proposal = decideUnit(unit, ctx.state, env, 0);
   return { outcome: proposal.outcome, ruleId: proposal.ruleId, facts: proposal.inputs.facts };
@@ -55,7 +69,7 @@ export function decodeDecisionInputs(value: unknown): DecisionInputs | null {
   const c = v.context;
   if (typeof c !== 'object' || c === null || Array.isArray(c)) return null;
   const ctx = c as Record<string, unknown>;
-  const required = ['eventIndex', 'kind', 'interpretations', 'claimKind', 'observation', 'otherEvents', 'copyOf', 'freshness', 'calendar', 'homeZone', 'now', 'state'];
+  const required = ['eventIndex', 'kind', 'interpretations', 'claimKind', 'unitOwner', 'observation', 'otherEvents', 'copyOf', 'freshness', 'calendar', 'homeZone', 'now', 'state'];
   if (Object.keys(v).length !== 3 || Object.keys(ctx).length !== required.length || !required.every((k) => k in ctx)) return null;
   const state = ctx.state as Record<string, unknown> | null;
   const parts = ['bindings', 'host', 'cycles', 'attempts', 'allocations', 'overlays', 'pending'];

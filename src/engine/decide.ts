@@ -207,7 +207,7 @@ export function factsOf(unit: Unit, state: EngineState, env: DecideEnv): ClaimFa
     case 'statement': return statementFacts(common, claim, res, state, env);
     case 'failed': case 'returned': case 'cancelled': return correctionFacts(common, claim, res, state, env);
     case 'past_due': return pastDueFacts(common, claim, res, state, unit);
-    case 'credit': return { ...common, role: 'credit', matchesPayment: res.owner.kind === 'existing_attempt' };
+    case 'credit': return { ...common, role: 'credit', matchesPayment: res.owner.kind === 'existing_attempt' || res.paymentId !== undefined };
   }
 }
 
@@ -229,7 +229,7 @@ function neutralFacts(kind: Claim['kind'], common: CommonFacts): ClaimFacts {
     case 'failed': case 'returned': case 'cancelled':
       return { ...common, role: kind, probation: false, link: 'none', cycle: 'open', coverage: 'uncovered', target: 'accepted', dateKnown: true, ended: false };
     case 'past_due':
-      return { ...common, role: 'past_due', probation: false, cycle: 'open', contradicts: false };
+      return { ...common, role: 'past_due', probation: false, cycle: 'open', contradicts: false, dateKnown: true };
     case 'credit':
       return { ...common, role: 'credit', matchesPayment: false };
   }
@@ -351,12 +351,13 @@ function correctionFacts(common: CommonFacts, claim: ClaimView, res: CandidateRe
 function pastDueFacts(common: CommonFacts, claim: ClaimView, res: CandidateResolution, state: EngineState, unit: Unit): PastDueFacts {
   const key = occurrenceForUnit(unit, res);
   const amount = amountOf(claim, ['past_due'])?.amountCents ?? 0;
-  if (key === null) return { ...common, role: 'past_due', probation: res.cand.view.probation, cycle: 'open', contradicts: false };
+  const dateKnown = claim.dateMeaning === 'statement' || claim.dateMeaning === 'sent';
+  if (key === null) return { ...common, role: 'past_due', probation: res.cand.view.probation, cycle: 'open', contradicts: false, dateKnown };
   const combined = combinedOf(key, state);
   const after = (combined?.countedPayments ?? []).filter((p) => p.paidOn > claim.effectiveDate).reduce((s, p) => s + p.amountCents, 0);
   return {
     ...common, role: 'past_due', probation: res.cand.view.probation, cycle: isClosed(state, key) ? 'closed' : 'open',
-    contradicts: amount > after,
+    contradicts: amount > after, dateKnown,
   };
 }
 
@@ -412,7 +413,7 @@ export function decideUnit(given: Unit, state: EngineState, env: DecideEnv, inde
     changes: built.changes,
     effects: built.effects,
     cards: built.cards,
-    inputs: { version: 1, facts, context: contextOf(unit, state, env) },
+    inputs: { version: 1, facts, context: contextOf(unit, state, env, given) },
   };
   void index;
   return withSigner(proposal, single, unit, env);
@@ -482,7 +483,7 @@ function buildProposal(unit: Unit, facts: ClaimFacts, rule: OutcomeRule, state: 
       askCard(rule, facts as ReceivedFacts | CreditFacts, claim, res, state, out);
       return out;
     case 'pending': case 'notice':
-      scheduledChanges(rule, facts as ScheduledFacts, claim, res, env, out);
+      scheduledChanges(rule, facts as ScheduledFacts, claim, res, state, env, out);
       return out;
     case 'statement':
       statementChanges(facts as StatementFacts, claim, res, state, env, out);
@@ -493,10 +494,10 @@ function buildProposal(unit: Unit, facts: ClaimFacts, rule: OutcomeRule, state: 
       return out;
     case 'reconcile':
       out.cards.push({
-        kind: 'which_payment_failed', billIds: [billId], occurrences: [res.occurrence], actions: ['didnt_go_through', 'reject'],
+        kind: 'which_payment_failed', billIds: [billId], occurrences: [occ ?? res.occurrence], actions: ['didnt_go_through', 'reject'],
         ...amountFields(claim), verified, priority: 'medium', wording: { reasonCode: rule.reason, params: {} },
-        attempts: (res.attemptIds.length > 0 ? res.attemptIds : acceptedOn(state, res.occurrence)).map(refTo),
-        ...(res.attemptIds.length === 0 ? entriesOn(res.cand.bill, res.occurrence) : {}),
+        attempts: (res.attemptIds.length > 0 ? res.attemptIds : acceptedOn(state, occ ?? res.occurrence)).map(refTo),
+        ...(res.attemptIds.length === 0 ? entriesOn(res.cand.bill, occ ?? res.occurrence) : {}),
       });
       out.effects.push(monitoring('payment_needs_review', 'medium', billId, occ));
       return out;
@@ -693,10 +694,20 @@ function askCard(rule: OutcomeRule, facts: ReceivedFacts | CreditFacts, claim: C
   }
 }
 
-function scheduledChanges(rule: OutcomeRule, facts: ScheduledFacts, claim: ClaimView, res: CandidateResolution, env: DecideEnv, out: Built): void {
+function scheduledChanges(rule: OutcomeRule, facts: ScheduledFacts, claim: ClaimView, res: CandidateResolution, state: EngineState, env: DecideEnv, out: Built): void {
   const billId = res.cand.view.billId;
   const amount = amountOf(claim, ['scheduled'])?.amountCents ?? anyAmount(claim)?.amountCents;
   const single = facts.owner === 'one' || facts.owner === 'early';
+  // A notice that changes a known scheduled payment replaces it: the old schedule ends, its hold with it (cycle 5).
+  if (res.replaces !== undefined && facts.trust === 'verified_accepted') {
+    const old = res.replaces;
+    out.changes.push({ kind: 'set_attempt_status', attempt: refTo(old), lifecycle: 'cancelled', endedOn: claim.effectiveDate, observationId: env.observation.id });
+    for (const a of state.allocations) {
+      if (a.attemptId === old && a.reversedAt === undefined) out.changes.push({ kind: 'reverse_allocation', allocationId: a.id, at: env.now.device });
+    }
+    const oldOcc = state.allocations.find((a) => a.attemptId === old)?.occurrence;
+    if (oldOcc !== undefined) out.changes.push(...endHold(state, oldOcc));
+  }
   // A notice of a payment the same email cancels records nothing scheduled (cycle 3, P1).
   if (facts.trust === 'verified_accepted' && single && amount !== undefined && facts.current) {
     out.changes.push({
@@ -721,8 +732,10 @@ function statementChanges(facts: StatementFacts, claim: ClaimView, res: Candidat
   const chosen = statementAmount(claim, bill);
   const minimum = amountOf(claim, ['minimum_due']);
   const change: { -readonly [K in keyof Extract<Change, { kind: 'apply_statement' }>]: Extract<Change, { kind: 'apply_statement' }>[K] } = {
-    kind: 'apply_statement', occurrence: res.occurrence, statementDate: claim.effectiveDate,
+    kind: 'apply_statement', occurrence: res.occurrence,
   };
+  // Only a statement or sent date opens the window; a due date cannot stand for the statement's (cycle 5).
+  if (claim.dateMeaning === 'statement' || claim.dateMeaning === 'sent') change.statementDate = claim.effectiveDate;
   if (sets && chosen?.amountCents !== undefined) {
     const basis = bill.cardTarget === 'minimum_due' && chosen.meaning === 'minimum_due' ? 'minimum_due' : 'statement';
     change.expected = { amountCents: chosen.amountCents, basis };
@@ -785,7 +798,7 @@ function correctionOutcome(rule: OutcomeRule, claim: ClaimView, res: CandidateRe
 }
 
 /** The normalized state a decision saw (S3 notes, item 20): the candidate bills' records only. */
-function contextOf(unit: Unit, state: EngineState, env: DecideEnv): DecisionContext {
+function contextOf(unit: Unit, state: EngineState, env: DecideEnv, given: Unit = unit): DecisionContext {
   const bills = new Set<string>();
   const eventBindings = new Set(unit.event.interpretations.map((i) => i.binding.bindingId));
   for (const v of state.bindings) if (eventBindings.has(v.bindingId)) bills.add(v.billId);
@@ -797,6 +810,10 @@ function contextOf(unit: Unit, state: EngineState, env: DecideEnv): DecisionCont
     kind: 'claim',
     interpretations: unit.event.interpretations,
     claimKind: unit.claim === null ? null : unit.kind,
+    // The unit's owner as the event gave it, before the claim's own resolution (replay rebuilds the same unit).
+    unitOwner: given.owner.kind === 'single'
+      ? { kind: 'single', bindingId: given.owner.res.cand.view.bindingId, revision: given.owner.res.cand.view.revision }
+      : { kind: given.owner.kind },
     observation: { id: env.observation.id, location: env.observation.location, setAside: env.observation.setAsideReason !== undefined },
     otherEvents: env.events
       .filter((e) => e.eventIndex !== unit.event.eventIndex)

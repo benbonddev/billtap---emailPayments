@@ -726,3 +726,206 @@ All four confirmed and fixed (design notes A18); `src/engine/__tests__/reviewCyc
 | P2 replay diverges for two bindings of one bill | Fixed: the decision's context records every binding of the candidate bills and the other events they read. |
 
 Validation after the fold: `npm run typecheck` clean, `npm test` 658/658, `npm run check` ok.
+
+## Cycle 5: candidate `8e82bb2`
+
+Verdict: P0 0, P1 2, P2 4. Overall residual risk HIGH. The reviewer read 03, the design notes and the earlier cycles'
+record and says none of its findings repeats one. Returned verbatim below; dispositions after it.
+
+````text
+# Risk Review: FEAT-001-S3 decision engine (`src/engine/*`) and the `CycleState` additions, code review cycle 5 (candidate `8e82bb2`)
+
+**Change intent**: This slice adds the pure decision engine: facts, the outcome table in 03's order, owner resolution and matching, the combined view, in-memory change application, `decide`, displacement and replay. `CycleState` gains `statementDate` and `closedAsOf`. `8e82bb2` folds cycle 4 (A18): one rule for "a claim is about a payment already known", early confirmation of a scheduled payment, user entries on the Reconcile card, and the replay context recording every binding.
+
+**Files reviewed**: all 12 dispatched files, read in full at `8e82bb2` (branch `item/FEAT-001-S3`, working tree clean). I also read their dependencies (`ports/host.ts`, the store's ID format and list order), `fixturesA.ts` and `reviewCycle4.test.ts`.
+
+**Context read**:
+- 03 in full, and the S3 design notes in full.
+- The 05 catalog rows on cancellations and credits.
+- 07 "The combined view", and the handoff's DD-27 and DD-30 text.
+- `build/S3-REVIEW.md`, read only to avoid repeating cycles 1–4. None of the findings below repeats one of theirs.
+
+**Baseline**: `npm run typecheck` is clean, `npm test` passes 658/658 and `npm run check` is ok. Nothing was written to the repo.
+
+**Probes**: in `/tmp/s3probe5/a..g.probe.ts`, outside the repo; they will likely be cleaned up. Run them with `cd /home/claude/billtap---emailpayments && npx jest --config /tmp/s3probe5/jest.config.js`.
+
+**Findings**: P0 0 · P1 2 · P2 4. Under D-004 the gate does not pass this cycle.
+
+**Three claims, kept apart**:
+- **Specified**: each finding cites 03, a 05 catalog row or principle 3.
+- **Built**: each finding is behavior the code at `8e82bb2` produces, shown by a probe against the real `decide`, `applyChanges`, `combinedOf` and `replay`.
+- **Available**: nothing outside `src/engine/` consumes the engine yet. Effects that run through S4 or S6 are marked conditional.
+
+---
+
+### [P1] A cancellation sent before the scheduled date, with no schedule ID or confirmation number, never ties to the scheduled payment
+
+**Impact**: This is 05 ROLE-09's own example ("Your scheduled payment of $89.99 was cancelled." → Cancelled, ends any hold, Alert). The setup: a stored Pending $100 payment for Nov 3, allocated to the Nov 7 cycle, with S4's hold instants stored; October is paid.
+
+| Cancellation | What the engine does |
+| --- | --- |
+| Dated Oct 15, before November's window opens on Oct 17 | `R6.not_contradicted`: Ignore, no change. The hold on November stays and the payment stays scheduled. The reminder is held for a payment the biller says was cancelled: principle 7's late-fee case. |
+| Dated Oct 20, or Oct 28 by sent date | `R6.open.alert` with `end_hold`, but no `set_attempt_status`. The attempt stays `scheduled` with a live allocation, so November still reads $100 scheduled (`notYetScheduledCents: 0`). |
+| Control: dated Nov 3, the scheduled date | `set_attempt_status` cancelled, `reverse_allocation` and `end_hold`, as intended. |
+
+- **Conditional on S4**: `RA.assumed` needs "no failed, returned or cancellation claim for the payment". A cancellation that is not tied to the payment gives S4 nothing to find, so the assume-autopay setting could close the cycle as assumed paid.
+
+**Evidence**:
+- `owner.ts:393-395` links only by confirmation number, or by schedule ID for a cancellation.
+- The amount fallback (`owner.ts:398-401`) requires `a.effectiveDate <= claim.effectiveDate`. A payment scheduled after the cancellation's date can never fit.
+  - The design notes, section 4 "Corrections", say the same "dated on or before the claim".
+  - S-16's inputs date a cancellation by "the date the cancellation took effect". For a payment cancelled before it goes out, that date is earlier than the scheduled date.
+- With no link, the claim falls to the home cycle with link `none` (`owner.ts:426-428`):
+  - Before November's window opens, the home cycle is October, which is paid, so `rules.ts:130` gives Ignore.
+  - After it opens, `rules.ts:124-129` gives Alert. `correctionOutcome` (`decide.ts:776-785`) marks only a linked payment, so nothing is marked cancelled.
+- `combine.ts:264-268` keeps counting the live allocation as scheduled.
+- A failure notice sent before the scheduled date follows the same path.
+- Every cancellation test carries a schedule ID, except `reviewCycle1.test.ts:179`, which has no stored scheduled payment.
+
+**Fix direction**: For a cancellation, or a failure, of a scheduled payment, also match scheduled attempts of equal amount whose scheduled date is on or after the claim's date (bounded), so that exactly one gives link `one` and several give `several`.
+
+**Confidence**: high on the behavior (probes A1–A4). Medium on how often it happens: that depends on extraction dating a cancellation by when it took effect, as the scenarios do.
+
+---
+
+### [P1] A notice that changes a known scheduled payment's amount or date is ignored as a repeat, and the hold stands
+
+**Impact**: 03's hold rule requires the payment to be "Still current. No later claim has cancelled or changed it." The setup: a stored Pending $100 payment, `SCH-1`, for Oct 5, with its hold stored on October.
+
+| New notice | What the engine does |
+| --- | --- |
+| `SCH-1` is now $50 | `R8.same_payment`: Ignore, `attach_evidence` only. The hold stays on $100 though only $50 will go, so the reminder is suppressed for a bill that will be underpaid. |
+| Control: the same $50 under a new schedule ID | `R8.notice`: the reminder stays on for the $50 not yet scheduled. |
+| `SCH-1` moved to Oct 12 | The same Ignore. The hold, its settlement end and its backup keep the Oct 5 date. |
+
+- **Conditional on S4**: with the assume-autopay setting, settlement end could close the cycle as assumed paid at $100.
+
+**Evidence**:
+- `owner.ts:355-366`: `known` matches by schedule ID or confirmation number with no amount or date test, and returns `same_payment`.
+- `rules.ts:137-140` turns that into Ignore, and `decide.ts:474-476` writes evidence only.
+- A1 in the design notes introduced this rule for a *repeated* notice. A18 widened it to confirmation numbers.
+- No test has a matching ID with a different amount or date.
+
+**Fix direction**: An ID match whose amount or date differs is a change, not `same_payment`. End or re-decide the hold, and decide the new notice on its own.
+
+**Confidence**: high on the behavior (probes G1–G3). Medium on how often bill-pay "your scheduled payment was updated" emails carry the same reference.
+
+---
+
+### [P2] A statement or past-due claim dated by its due date is read as the statement date
+
+**Impact**: This was probed with a fixed bill (the default fixture).
+- **E1**: a verified November statement dated only by its due date (Nov 7, `dateMeaning: 'due'`) records `statementDate` Nov 7, so November's window opens on its due date. After it:
+  - an exact verified receipt on Nov 2 goes to `R9.ask` as an early payment;
+  - a Nov 3 autopay notice becomes an early Notice, with no hold.
+  - The control (the same statement dated Oct 15) gives `R9.auto`. Without any statement, the window would have opened Oct 17 (D−21), so receiving the statement makes this bill worse.
+- **E2**: the same email's past due ($100 for October, dated Nov 7) against an Oct 20 payment gives `R6.past_due.reopen`, with high `payment_reopened` and a `past_due_after_payments` card. The payment came after the real statement. 05 SEQ-13 says that is not a contradiction, and 03 "Statements" says "When the dates can't be read, Ask".
+
+**Evidence**:
+- The statement date is set from `effectiveDate` (`decide.ts:724`) and opens the window (`relate.ts:65-67`).
+- The past due uses `effectiveDate` too (`decide.ts:351-361` and `:762`).
+- `dateMeaning` is read only at `decide.ts:343`, for corrections dated `sent`.
+- The notes, at line 332, say "whatever its dateMeaning" for the assertion only; they say nothing about windows.
+
+**Fix direction**: Only a statement-dated or sent-dated claim sets `statementDate` or a balance date. A due-dated past due counts as dates that can't be read, so it asks.
+
+**Confidence**: medium. The behavior is proven. Reachability depends on FEAT-002 emitting `due` on statement claims, which the claim schema allows.
+
+---
+
+### [P2] The combined view uses whichever overlay of a payment comes last in its input, so a failed entry can read as paid
+
+**Impact**:
+- **Probe B1**: one user entry with a confirmed overlay (`…:Decision:9:0`) and a failed overlay (`…:Decision:10:0`), passed in store key order (failed first). The cycle reads settled, $0 owed, with the entry counted.
+- **B2**: the same two overlays in the reverse order read $100 owed.
+- **Exposure**: the user's "It didn't go through" on a Review or Reconcile card for their own entry (an S6 write), after `R9.user_payment` or a DD-27 link has written a confirming overlay. That gives a false "paid" after the user said it failed. 03: "Failed is final."
+
+**Evidence**:
+- `combine.ts:73-74` and `:158-159` take the last overlay for the payment; `owner.ts:224-227` (`entryEnded`) does the same.
+- `state.ts:197` replaces only an overlay of the same status, so a confirmed and a failed overlay coexist (B3). `cycleFacts` keeps input order (`combine.ts:286-296`).
+- The store lists records sorted by key (`memory.ts:21`, `kernel.ts:264`). IDs are unpadded counters (`port.ts:48`), so decision 10's overlay sorts before decision 9's.
+- The engine's own failed overlays always come with a failed pair, which `combine.ts:68-71` reads whatever the order, so the exposure is through S6's writes.
+
+**Fix direction**: A failed overlay wins over a confirmed one whatever its position, or `put_overlay` replaces every overlay of that payment.
+
+**Confidence**: medium. This depends on S6 mirroring `applyChanges`, as the notes oblige it to.
+
+---
+
+### [P2] A verified refund equal to the user's own marked payment is ignored, never asked about
+
+**Impact**:
+- **Probe F1**: a user entry of $89.99 on Oct 3 and a verified $89.99 credit on Oct 6 give `R4.credit.ignore` with no card. The cycle stays paid after a full refund and the user is never asked.
+- **Control F2**: the same refund of an email payment gives `R4.credit.ask` with a `refund_matches` card.
+
+**Evidence**:
+- `resolveCredit` (`owner.ts:432-446`) checks only email attempts. `matchesPayment` is `existing_attempt` (`decide.ts:210`), so a refund of the user's entry reaches `rules.ts:66`.
+- 03 counts a hand-marked payment as an attempt (line 15) and keeps watching after any paid mark, manual included (line 155). 03 rule 4 and 05 ROLE-14 then ask.
+
+**Fix direction**: Test a credit against the user's entries too (equal amount, inside the watch period), as receipt step 4 and the A18 Reconcile card already do.
+
+**Confidence**: medium. This rests on reading 03's "accepted payment" as including the user's entries, which its record model supports.
+
+---
+
+### [P2] Replay throws for an earlier sender's event with two corrections
+
+**Impact**: This breaks 04's replay promise (principle 3), and replay raises an exception. In probe C1, an interpretation names revision 1 while the current view is revision 2. `att-1` (revision 1, accepted, $100, Oct 3) is the stored payment. The event is [returned $100 Oct 6, cancelled $100 Oct 6], with no confirmation numbers.
+- `decide` gives `0:returned` → `R6.failed.reopen` and `0:cancelled` → `R6.no_owner`.
+- Replaying the second decision throws "the stored inputs do not give the decision they were recorded for".
+
+**Evidence**:
+- `decide.ts:107-111` resolves an event's units once, at its first unit. Later claims keep that owner kind and are only re-resolved on their own (`refineUnit`, `decide.ts:382-390`).
+- `replay.ts:40-42` re-resolves the whole event against the later state. Once `att-1` has failed, the amount link finds nothing, and an earlier sender with no link has no owner (`owner.ts:418`). Replay then finds only an `:owner` unit.
+- Reach is narrow (an earlier sender, two corrections, no numbers), but the root cause is general.
+
+**Fix direction**: Record the unit's owner kind in the context, or have `decide` resolve at each unit's state as replay does.
+
+**Confidence**: high on the behavior; low on frequency.
+
+---
+
+## Test Gaps
+
+- `owner.ts:resolveCorrection`: no ID-less cancellation or failure of a stored scheduled payment dated before its scheduled date. ROLE-09 is not covered (P1 1).
+- `owner.ts:resolveScheduled` / `R8.same_payment`: no ID match with a changed amount or date (P1 2).
+- No statement or past-due claim with `dateMeaning: 'due'` (P2 1).
+- `combine.ts`: no entry carrying both a confirmed and a failed overlay, in either order (P2 2).
+- `resolveCredit`: no credit against the user's own entry (P2 3).
+- Replay: no multi-claim event whose primary resolution changes after its first claim (P2 4).
+
+## Residual Risk
+
+**Overall**: HIGH
+
+Both P1s leave a reminder held for a payment that will not go through as recorded, the late-fee case principle 7 guards against. Their frequency depends on input shapes the slice does not control: how extraction dates a cancellation, and whether billers reuse a schedule reference when they change a payment.
+
+Not verified:
+- S4 and S6 behavior: hold instants, how `RA.*` facts are computed, overlay writes.
+- FEAT-002's date meanings.
+- Displacement beyond reading the code.
+- Cycle 1–4 fixes beyond what the passing `reviewCycle1–4` tests show.
+
+## Dismissed
+
+- **A statement dated on or before an earlier occurrence's due date is assigned to that occurrence.** Probe D: a $120 November statement dated Oct 7 sets October's expected amount, so October, paid at $100, reads $20 owed, and November gets none. This follows A9's recorded reading ("the first occurrence due on or after its date"); only the boundary is questionable. It is worth a look by the design owner.
+- **A18's user-entry match for notices** (`owner.ts:367-377`) ignores whether the entry failed. A retry notice within 5 days of a returned entry is ignored, which is the safe direction: the reminder stays on.
+- **A18's early confirmation** asks when the previous cycle's paid mark postdates the autopay. That is the safe direction and matches 03.
+- **Twin bindings**: every correction reconciles, because a candidate with no link still owns its home cycle. That is the safe direction and follows DD-47.
+- **`R8.same_payment` against an accepted payment of an adjacent cycle within 5 days** (short-cycle bills): Ignore, the safe direction.
+````
+
+### Cycle 5 dispositions
+
+All six confirmed and fixed (design notes A19); `src/engine/__tests__/reviewCycle5.test.ts` holds the regression tests.
+
+| Finding | Disposition |
+| --- | --- |
+| P1 a cancellation before the scheduled date, with no reference, never ties | Fixed: a failure or cancellation also matches a scheduled payment of equal amount dated within 35 days either side (05 ROLE-09); one → link one (cancelled, hold ended), several → Reconcile. |
+| P1 a notice changing a scheduled payment's amount or date is ignored | Fixed: a notice naming a scheduled payment with another amount or date replaces it: the old schedule is cancelled, its allocation reversed and its hold ended, and the notice is decided on its own (03 "Still current": "changed it"). |
+| P2 a due-dated statement or past due read as the statement date | Fixed: only a statement or sent date sets `statementDate` (`apply_statement.statementDate` is optional); a due-dated past due cannot be dated against payments and reconciles (new rule `R6.past_due.date_unknown`; facts gain `dateKnown` for past due; exception E4 covers it). |
+| P2 the last overlay wins | Fixed: a failed overlay speaks for the entry whatever its position (`overlayFor`). |
+| P2 a refund of the user's own payment is ignored | Fixed: a credit is tested against the user's entries too (equal amount, within 35 days after it), and asks. |
+| P2 replay throws for an earlier sender's two corrections | Fixed: the context records the unit's owner as the event gave it (`unitOwner`), and replay rebuilds that unit when the event, resolved again at the later state, no longer gives it. |
+
+Validation after the fold: `npm run typecheck` clean, `npm test` 664/664, `npm run check` ok.

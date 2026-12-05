@@ -104,6 +104,11 @@ const RULES: readonly Draft[] = [
     when: linkCorrection((f) => failedOrReturned(f) && f.link === 'none' && f.cycle === 'closed'),
   },
   {
+    // 03 "Statements": "When the dates can't be read, Ask" (cycle 5).
+    ruleId: 'R6.past_due.date_unknown', outcome: 'reconcile', reason: 'date_unknown',
+    when: claim((f) => f.role === 'past_due' && !f.dateKnown && f.cycle === 'closed' && f.contradicts),
+  },
+  {
     ruleId: 'R6.past_due.reopen', outcome: 'reopen', reason: 'past_due_after_payments',
     when: claim((f) => f.role === 'past_due' && f.cycle === 'closed' && f.contradicts),
   },

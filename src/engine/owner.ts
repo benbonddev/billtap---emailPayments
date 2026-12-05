@@ -7,7 +7,7 @@ import type { BankingCalendar } from '../core/bankingCalendar';
 import type { BillId, CivilDate, OccurrenceKey, PaymentId } from '../core/types';
 import type { HostBill } from '../ports/host';
 import type { Claim, OwnerResolution, PaymentAttempt } from '../records/records';
-import { cycleFacts } from './combine';
+import { cycleFacts, overlayFor } from './combine';
 import type { ReceivedRelation } from './facts';
 import {
   amountOf, anyAmount, billerSuffix, conflictingNumber, isOpen, occurrenceOfAttempt, occurrencesInOrder, ruledOut,
@@ -40,6 +40,8 @@ export interface CandidateResolution {
   readonly link?: 'one' | 'several' | 'none' | 'same_email';
   readonly attemptIds: readonly string[];
   readonly paymentId?: PaymentId;
+  /** A scheduled payment this notice changes, which it replaces (cycle 5). */
+  readonly replaces?: string;
 }
 
 export type EventOwner =
@@ -222,8 +224,7 @@ export function namesScheduled(correction: ClaimView, scheduled: ClaimView): boo
 
 /** When a user's entry failed (a failed overlay, or its linked or paired email payment ended): the date, else null. */
 function entryEnded(facts: ReturnType<typeof cycleFacts>, paymentId: PaymentId): CivilDate | undefined | null {
-  let overlay: (typeof facts.overlays)[number] | undefined;
-  for (const o of facts.overlays) if (o.paymentId === paymentId) overlay = o;
+  const overlay = overlayFor(facts.overlays, paymentId);
   if (overlay?.status === 'failed') return overlay.failedOn;
   const pair = facts.emailPayments.find((e) => e.linkedTo === paymentId && e.status !== 'accepted');
   return pair === undefined ? null : pair.endedOn ?? undefined;
@@ -352,19 +353,24 @@ function resolveScheduled(cand: Candidate, claim: ClaimView, state: EngineState)
   // date; an accepted one of equal amount within 5 days; or the user's own entry of equal amount within 5 days.
   const amount = (amountOf(claim, ['scheduled']) ?? anyAmount(claim))?.amountCents;
   const near = (date: CivilDate): boolean => Math.abs(dayNumber(date) - dayNumber(claim.effectiveDate)) <= 5;
-  const known = billAttempts(state, cand.view.billId).find((a) =>
-    (a.lifecycle === 'scheduled' || a.lifecycle === 'accepted') &&
-    ((claim.scheduleId !== undefined && a.scheduleId === claim.scheduleId) ||
-      (claim.confirmationNumber !== undefined && a.confirmationNumber === claim.confirmationNumber) ||
-      (amount !== undefined && a.amountCents === amount && !conflictingNumber(claim, a) &&
-        (a.lifecycle === 'scheduled' ? a.effectiveDate === claim.effectiveDate : near(a.effectiveDate)))));
+  const named = (a: PaymentAttempt): boolean =>
+    (claim.scheduleId !== undefined && a.scheduleId === claim.scheduleId) ||
+    (claim.confirmationNumber !== undefined && a.confirmationNumber === claim.confirmationNumber);
+  const attempts = billAttempts(state, cand.view.billId).filter((a) => a.lifecycle === 'scheduled' || a.lifecycle === 'accepted');
+  // A notice naming a scheduled payment with another amount or date changes it (03 "Still current": "changed it"):
+  // the old schedule is replaced and the notice decided on its own (cycle 5).
+  const changed = attempts.find((a) => a.lifecycle === 'scheduled' && named(a) &&
+    (a.amountCents !== amount || a.effectiveDate !== claim.effectiveDate));
+  const known = changed !== undefined ? undefined : attempts.find((a) => named(a) ||
+    (amount !== undefined && a.amountCents === amount && !conflictingNumber(claim, a) &&
+      (a.lifecycle === 'scheduled' ? a.effectiveDate === claim.effectiveDate : near(a.effectiveDate))));
   if (known !== undefined) {
     const occ = occurrenceOfAttempt(state, known.id);
     if (occ !== undefined) {
       return { cand, owner: existing(known), occurrence: occ, early: false, scheduledRelation: 'same_payment', attemptIds: [known.id] };
     }
   }
-  if (amount !== undefined) {
+  if (amount !== undefined && changed === undefined) {
     for (const o of occurrencesInOrder(cand.bill)) {
       const entry = o.payments.find((p) => p.amountCents === amount && near(p.paidOn));
       if (entry !== undefined) {
@@ -379,7 +385,7 @@ function resolveScheduled(cand: Candidate, claim: ClaimView, state: EngineState)
   if (placed === null) return null;
   const r: CandidateResolution = {
     cand, owner: ownerOf(cand, placed.occurrence, placed.early), occurrence: placed.occurrence, early: placed.early,
-    scheduledRelation: 'new', attemptIds: [],
+    scheduledRelation: 'new', attemptIds: [], ...(changed !== undefined ? { replaces: changed.id } : {}),
   };
   return placed.cycles !== undefined ? { ...r, cycles: placed.cycles } : r;
 }
@@ -396,9 +402,11 @@ function resolveCorrection(cand: Candidate, claim: ClaimView, state: EngineState
   if (linked.length === 0) {
     const amount = anyAmount(claim)?.amountCents;
     linked = pool.filter((a) => {
-      const eligible = a.lifecycle === 'accepted' || a.lifecycle === 'scheduled';
-      return eligible && amount !== undefined && a.amountCents === amount && !conflictingNumber(claim, a) &&
-        a.effectiveDate <= claim.effectiveDate && a.effectiveDate >= addDays(claim.effectiveDate, -35);
+      if (amount === undefined || a.amountCents !== amount || conflictingNumber(claim, a)) return false;
+      // An accepted payment took effect on or before its failure; a scheduled one may be cancelled or fail before
+      // its date (05 ROLE-09; cycle 5), so within 35 days either side.
+      if (a.lifecycle === 'accepted') return a.effectiveDate <= claim.effectiveDate && a.effectiveDate >= addDays(claim.effectiveDate, -35);
+      return a.lifecycle === 'scheduled' && a.effectiveDate >= addDays(claim.effectiveDate, -35) && a.effectiveDate <= addDays(claim.effectiveDate, 35);
     });
   }
   if (linked.length === 1 && linked[0] !== undefined) {
@@ -439,6 +447,16 @@ function resolveCredit(cand: Candidate, claim: ClaimView, state: EngineState): C
   if (match !== undefined) {
     const occ = occurrenceOfAttempt(state, match.id);
     if (occ !== undefined) return { cand, owner: existing(match), occurrence: occ, early: false, attemptIds: [match.id] };
+  }
+  // The user's own entry is a payment too (03's records table; cycle 5): a refund of it in its watch asks.
+  if (amount !== undefined) {
+    for (const o of occurrencesInOrder(cand.bill)) {
+      const entry = o.payments.find((p) => p.amountCents === amount && p.paidOn <= claim.effectiveDate &&
+        claim.effectiveDate <= addDays(p.paidOn, 35));
+      if (entry !== undefined) {
+        return { cand, owner: ownerOf(cand, o.key, false), occurrence: o.key, early: false, attemptIds: [], paymentId: entry.paymentId };
+      }
+    }
   }
   const home = homeCycle(state, cand.bill, claim.effectiveDate);
   if (home === null) return null;

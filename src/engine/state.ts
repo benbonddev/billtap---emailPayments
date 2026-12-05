@@ -132,7 +132,7 @@ export function applyChanges(state: EngineState, changes: readonly Change[], pro
         break;
       case 'apply_statement':
         updateCycle(c.occurrence, (cs) => {
-          cs.statementDate = c.statementDate;
+          if (c.statementDate !== undefined) cs.statementDate = c.statementDate;
           if (c.expected !== undefined) {
             cs.expected = { amountCents: c.expected.amountCents, basis: c.expected.basis, decisionId: null };
             delete cs.settledAmount;

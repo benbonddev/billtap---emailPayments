@@ -39,6 +39,19 @@ export interface EmailCycleFacts {
   readonly withdrawnPayments?: readonly { readonly ref: string; readonly amountCents: Cents; readonly effectiveDate: CivilDate; readonly withdrawnBy: 'undo' | 'remove' }[];
 }
 
+/** The overlay that speaks for a user's entry: a failed one whatever its position (03: "Failed is final"), else the last. */
+export function overlayFor<O extends { readonly paymentId: PaymentId; readonly status: 'confirmed' | 'failed' }>(
+  overlays: readonly O[], paymentId: PaymentId,
+): O | undefined {
+  let last: O | undefined;
+  for (const o of overlays) {
+    if (o.paymentId !== paymentId) continue;
+    if (o.status === 'failed') return o;
+    last = o;
+  }
+  return last;
+}
+
 /** Two payments are one transfer when their amounts are equal and their dates within 5 days (03 "How emails relate"). */
 export function withinDays(a: CivilDate, b: CivilDate, days: number): boolean {
   return Math.abs(dayNumber(a) - dayNumber(b)) <= days;
@@ -70,8 +83,7 @@ export function combineFacts(host: HostOccurrence, f: EmailCycleFacts): Combined
     if (e.linkedTo !== undefined && e.status !== 'accepted') pairEnded.set(e.linkedTo, e.endedOn);
   }
   const billtap: BilltapRow[] = host.payments.map((p) => {
-    let overlay: EmailCycleFacts['overlays'][number] | undefined;
-    for (const o of f.overlays) if (o.paymentId === p.paymentId) overlay = o;
+    const overlay = overlayFor(f.overlays, p.paymentId);
     const amountCents = overlay?.amountCents ?? p.amountCents;
     const overlayFailed = overlay?.status === 'failed';
     const pairFailed = pairEnded.has(p.paymentId);
@@ -155,8 +167,7 @@ export function combineFacts(host: HostOccurrence, f: EmailCycleFacts): Combined
  */
 export function emailHeldByBilltap(host: HostOccurrence, f: EmailCycleFacts): Map<string, PaymentId> {
   const rows = host.payments.map((p) => {
-    let overlay: EmailCycleFacts['overlays'][number] | undefined;
-    for (const o of f.overlays) if (o.paymentId === p.paymentId) overlay = o;
+    const overlay = overlayFor(f.overlays, p.paymentId);
     return {
       paymentId: p.paymentId, amountCents: overlay?.amountCents ?? p.amountCents, paidOn: overlay?.paidOn ?? p.paidOn,
       hasOverlay: overlay !== undefined && (overlay.amountCents !== undefined || overlay.paidOn !== undefined || overlay.status === 'failed'),

@@ -597,3 +597,11 @@ this version.
   cycle's window has not opened by the receipt's date is an early payment (asks). (4) The Reconcile card also lists
   the cycle's user entries (`payments`). (5) The decision context records every binding of the candidate bills and
   the other events they read.
+- **A19. Code review cycle 5.** (1) A failure or cancellation also matches a scheduled payment of equal amount
+  dated within 35 days either side of it (a payment cancelled before it goes out; 05 ROLE-09). (2) A notice naming
+  a scheduled payment with another amount or date changes it: the old schedule is cancelled, its allocation
+  reversed and its hold ended, and the notice is decided on its own (`CandidateResolution.replaces`). (3) Only a
+  statement or sent date opens a window (`apply_statement.statementDate` optional); a past due dated only by a due
+  date reconciles (`R6.past_due.date_unknown`; `PastDueFacts.dateKnown`). (4) A failed overlay speaks for a user's
+  entry whatever its position. (5) A credit is tested against the user's entries too (within 35 days after one).
+  (6) `DecisionContext.unitOwner` records the unit's owner as the event gave it; replay rebuilds that unit.

@@ -142,7 +142,8 @@ export type Change =
   | {
       readonly kind: 'apply_statement';
       readonly occurrence: OccurrenceKey;
-      readonly statementDate: CivilDate;
+      /** Absent when the statement is dated only by its due date (it then opens no window; cycle 5). */
+      readonly statementDate?: CivilDate;
       readonly expected?: { readonly amountCents: Cents; readonly basis: 'statement' | 'minimum_due' };
       readonly minimumDueCents?: Cents;
     }
@@ -233,6 +234,10 @@ export interface DecisionContext {
   readonly interpretations: EngineEvent['interpretations'];
   /** The claim this decision decides, by kind, when one owner was found; null for an `eventIndex:owner` decision. */
   readonly claimKind: Claim['kind'] | null;
+  /** The owner the decision's unit had when it was decided (cycle 5: replay rebuilds the same unit). */
+  readonly unitOwner:
+    | { readonly kind: 'single'; readonly bindingId: string; readonly revision: number }
+    | { readonly kind: 'several' | 'none' };
   readonly observation: { readonly id: string; readonly location: 'inbox' | 'spam'; readonly setAside: boolean };
   /** The email's other events, as the candidate bills' bindings read them (03 "Still current"). */
   readonly otherEvents: readonly EngineEvent[];
