@@ -56,6 +56,10 @@ and continues it in this session (the owner: no planned handoffs for context). E
   - The host contract states whether one payment id can be listed under two occurrences, or an occurrence key or bill
     id repeated, in one read; and what a successor occurrence lists after a schedule change (H-03; C18-1b's fixture
     encodes one reading).
+  - T-X2 (b) gains one fact from the build (adjudication `build/C18-S1-ADJ-1.md`, the design holds): fix-C18's C1
+    lets a replaced key holding only non-live allocations reach `move_cycle_state`, whose `closedRedacted: false`
+    overwrites a successor's `true`. T-X2's acceptance includes both cases (two keys replaced by one; a successor
+    already holding state) and their dependence on key order. Cautious direction; no writer of `true` is built yet.
   - Chips X21 to X26 from research v1 and X28 from closer C5 (`fix-C18/CHIPS.md`) go to the close's ticket list with
     their owners.
 
