@@ -215,3 +215,18 @@ with regression tests), and a defect class that recurs is re-grounded, not re-pa
 parks the slice for the owner again. Other slices keep D-004's ceilings. S3's closing ruling, drafted as "D-008" in
 `items/FEAT-001-S3/build/S3-CLOSE-DRAFT.md`, takes the next free number when it is written.
 
+
+## D-010: The coordinator saves deep's worker reports verbatim from their returned text
+- Decider: owner
+- Authority: the owner's answer in the coordinator session of 2026-12-06 to the FEAT-001-S3 decision card DC-3 (the runtime refuses report files from subagents, so deep's workers could not write their `out/` files), choosing the option "I save them (Recommended)"
+- Advice: the coordinator recommended this option, against the owner allowing workers to write their own files, or folding cycle 18 without deep
+- Disposition: adopt
+- Reach: module
+- Item: FEAT-001-S3
+- Supersedes: none
+
+When a deep worker cannot write its `out/` files, the coordinator writes each one verbatim from the worker's returned
+text, to the place deep's orchestration gives it, and records in the run's `00_ORIENT.md` and `CHANGELOG.md` that the
+file was transcribed. Nothing is summarized or edited in transit. Deep's flow, roles and dispatches are otherwise
+unchanged; the cost is the coordinator's context, so the run takes planned handoffs as its context requires. D-009
+stays reserved for S3's closing ruling, as D-008 recorded.

@@ -174,6 +174,17 @@ slices build on, and their obligations, are in `context/CONTRACTS.md`. In short:
   the settled scenarios (figures from the scenarios only), not by the build session itself as the implement
   skill prescribes; the implementation and every disposition are the build session's.
 
+### D-010: The coordinator saves deep's worker reports verbatim from their returned text
+
+Reach: module · Item: FEAT-001-S3 · Decider: owner · Disposition: adopt
+Authority: the owner's answer in the coordinator session of 2026-12-06 to the FEAT-001-S3 decision card DC-3 (the runtime refuses report files from subagents, so deep's workers could not write their `out/` files), choosing the option "I save them (Recommended)"
+
+When a deep worker cannot write its `out/` files, the coordinator writes each one verbatim from the worker's returned
+text, to the place deep's orchestration gives it, and records in the run's `00_ORIENT.md` and `CHANGELOG.md` that the
+file was transcribed. Nothing is summarized or edited in transit. Deep's flow, roles and dispatches are otherwise
+unchanged; the cost is the coordinator's context, so the run takes planned handoffs as its context requires. D-009
+stays reserved for S3's closing ruling, as D-008 recorded.
+
 ## Item rulings for items still open or queued
 
 ### D-008: The owner allows FEAT-001-S3 up to seventeen more code-review cycles
