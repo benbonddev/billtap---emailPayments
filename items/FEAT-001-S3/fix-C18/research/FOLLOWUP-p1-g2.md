@@ -1,0 +1,4 @@
+- Which code builds `DecideInput.allocations` and `DisplaceInput` (the S6/caller layer), in what array order, and with which allocation id scheme? Engine code cites `${decisionId}:${local}` (src/engine/state.ts:9), the store gives `${installationId}:Allocation:${counter}` (src/store/port.ts:48). Neither is in `src/` beyond the store.
+- Is `DisplaceInput.now` (written to `suspendedAt` and `displacedAt`, src/engine/displace.ts:18, :79, :81) the device or the anchored instant? Which caller supplies it?
+- Does anything write `Allocation.mergedAt`? No Change kind sets it in `src/engine`; only test fixtures and src/testing/storeSuite.ts:1277 do. What do DD-27 and the S3 notes (cited in code comments, absent from `context/`) say it means and when it is set?
+- How is a `displaced_payment` card's `pick` action applied to the suspended allocation (reverse and allocate, or reallocate)? There is no handler in `src/`.
