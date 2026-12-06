@@ -246,3 +246,23 @@ owes then follows 07 "The combined view" step 5 without a statement balance. The
 close with a known false "settled" in its own engine, and the fix's impact round is already running over the same
 files, where a separate run later would repeat research, gate and review. The other tickets of that triage (T-X2,
 T-X3, T-X4, T-X6, T-X7) stay outside the repair; each is recorded with its owner at S3's close.
+
+## D-012: A newer verified statement's amount stands as the cycle's balance as of its date (amends D-011's clause)
+- Decider: coordinator, under the owner's mandate (AUTHORITY.md: deviations for the better are recorded as rulings with their reason; specs govern behavior ahead of a ruling)
+- Authority: spec 03 "Balance as of the statement" ("A newer statement replaces the assertion"; earlier payments "are never subtracted again"); spec 05 MN-62 ("A statement's balance is never reduced again by payments it already reflects"); principle 7 (asking beats being wrong); the architect's scope triage 2 of the cycle 18 fix (`items/FEAT-001-S3/fix-C18/SCOPE.md`, Triage 2), which showed that reading D-011's clause literally turns a correct reading into a false "settled" (its case D) and leaves another $100 short (case E)
+- Advice: the architect recommended this reading as counsel and said no owner question arises
+- Disposition: adopt
+- Reach: item
+- Item: FEAT-001-S3
+- Supersedes: D-011's clause "so what the cycle owes then follows 07 "The combined view" step 5 without a statement balance"; D-011's ordering stands
+
+When a verified statement sets a cycle's expected amount and the cycle's balance already rests on an earlier statement
+figure (a balance assertion dated before this statement, or a "nothing due" closure the statement lifts), the newer
+statement's amount becomes the cycle's balance as of the newer statement's date, replacing the older figure. The
+combined view's balance rule then applies to it unchanged: payments that took effect on or before its date are already
+in it and are never subtracted again, a payment that took effect on or before it and failed after it adds back, and
+counted payments after it reduce it. A figure of the same date as the stored one leaves the stored one in force (a
+proposed tie-break, so processing the same statement again changes nothing). This is a proposed rule, listed for the
+owner at S3's close, because specs 03 (glossary), 07:205 and 07:378 describe a statement balance as set by a past-due
+statement only. A plain second statement on a cycle with no earlier statement figure is not covered here (chipped in
+the fix's `CHIPS.md`): the engine cannot tell a net amount due from a restated one there.

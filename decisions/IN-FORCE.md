@@ -199,14 +199,18 @@ with regression tests), and a defect class that recurs is re-grounded, not re-pa
 parks the slice for the owner again. Other slices keep D-004's ceilings. S3's closing ruling, drafted as "D-008" in
 `items/FEAT-001-S3/build/S3-CLOSE-DRAFT.md`, takes the next free number when it is written.
 
-### D-011: FEAT-001-S3's cycle 18 fix also carries the newer-statement rule (T-X1)
+### D-012: A newer verified statement's amount stands as the cycle's balance as of its date (amends D-011's clause)
 
-Reach: item · Item: FEAT-001-S3 · Decider: coordinator, under the owner's mandate (AUTHORITY.md: process and coordination choices are the coordinator's to decide and record; the coordinator may choose and record justified solutions within the explicit scope) · Disposition: adopt
-Authority: AUTHORITY.md, default mandate and the owner's wording of 2026-12-05; D-008 (S3's gate passes only when a review cycle finds nothing above P3)
+Reach: item · Item: FEAT-001-S3 · Decider: coordinator, under the owner's mandate (AUTHORITY.md: deviations for the better are recorded as rulings with their reason; specs govern behavior ahead of a ruling) · Disposition: adopt
+Authority: spec 03 "Balance as of the statement" ("A newer statement replaces the assertion"; earlier payments "are never subtracted again"); spec 05 MN-62 ("A statement's balance is never reduced again by payments it already reflects"); principle 7 (asking beats being wrong); the architect's scope triage 2 of the cycle 18 fix (`items/FEAT-001-S3/fix-C18/SCOPE.md`, Triage 2), which showed that reading D-011's clause literally turns a correct reading into a false "settled" (its case D) and leaves another $100 short (case E)
 
-The cycle 18 fix design (`items/FEAT-001-S3/fix-C18/`) carries T-X1 as part of its required behavior: a newer verified
-statement replaces a cycle's balance assertion (spec 03 "Balance as of the statement", last sentence), so what the cycle
-owes then follows 07 "The combined view" step 5 without a statement balance. The reason is order and cost: S3 cannot
-close with a known false "settled" in its own engine, and the fix's impact round is already running over the same
-files, where a separate run later would repeat research, gate and review. The other tickets of that triage (T-X2,
-T-X3, T-X4, T-X6, T-X7) stay outside the repair; each is recorded with its owner at S3's close.
+When a verified statement sets a cycle's expected amount and the cycle's balance already rests on an earlier statement
+figure (a balance assertion dated before this statement, or a "nothing due" closure the statement lifts), the newer
+statement's amount becomes the cycle's balance as of the newer statement's date, replacing the older figure. The
+combined view's balance rule then applies to it unchanged: payments that took effect on or before its date are already
+in it and are never subtracted again, a payment that took effect on or before it and failed after it adds back, and
+counted payments after it reduce it. A figure of the same date as the stored one leaves the stored one in force (a
+proposed tie-break, so processing the same statement again changes nothing). This is a proposed rule, listed for the
+owner at S3's close, because specs 03 (glossary), 07:205 and 07:378 describe a statement balance as set by a past-due
+statement only. A plain second statement on a cycle with no earlier statement figure is not covered here (chipped in
+the fix's `CHIPS.md`): the engine cannot tell a net amount due from a restated one there.
