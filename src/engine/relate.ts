@@ -50,6 +50,15 @@ export function occurrencesInOrder(bill: HostBill): HostOccurrence[] {
     a.dueDate < b.dueDate ? -1 : a.dueDate > b.dueDate ? 1 : a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
 }
 
+/**
+ * A cycle's entries (the user's own payments) in one stable order, by date paid then ID, so the order the host lists
+ * them in never decides which payment a claim is about (principle 3; cycle 17, A31).
+ */
+export function entriesInOrder(o: HostOccurrence): HostOccurrence['payments'][number][] {
+  return o.payments.slice().sort((a, b) =>
+    a.paidOn < b.paidOn ? -1 : a.paidOn > b.paidOn ? 1 : a.paymentId < b.paymentId ? -1 : a.paymentId > b.paymentId ? 1 : 0);
+}
+
 export function cycleOf(state: EngineState, key: OccurrenceKey): CycleState | undefined {
   return state.cycles.find((c) => c.occurrence === key);
 }

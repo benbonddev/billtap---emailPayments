@@ -81,7 +81,8 @@ amendments A1 to A31) and built the pure engine to them. What later slices rely 
   occurrence follows (A28, A29); a variable bill settles at a confirmed amount only with the range setting on and the
   amount in range (A29); an ended or withdrawn payment is one row in all, on the cycle that last held it (A29, A30); a receipt within 5 days of a payment counted on
   one cycle whose date falls in a later open cycle's window asks (A29), as does one tied to several of the user's
-  entries, standing or ended (A30, A31); a failed entry is no accepted payment (A29); a statement's closure, nothing due or settled per
+  entries, standing or ended (A30, A31), and the user's entries are read in one stable order everywhere, so the
+  host's order decides nothing and a credit that could refund several names them all (A31); a failed entry is no accepted payment (A29); a statement's closure, nothing due or settled per
   statement, is a $0.00 balance as of its date, so a payment returned or cancelled after it reopens the cycle, and a cancellation
   of an accepted payment is read against that date as a return is (A30, A31); a
   receipt places a scheduled payment counted on no cycle as it confirms it, with a new receipt's checks, and leaves

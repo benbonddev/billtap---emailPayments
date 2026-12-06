@@ -118,3 +118,43 @@ describe('[logic] code review cycle 17: the balance after a reconciled cancellat
     expect(view(after(i, [p]), NOV).settled).toBe(true);
   });
 });
+
+describe('[logic] code review cycle 17, re-grounded: the host\'s order of the user\'s entries decides nothing', () => {
+  // A $100.00 bill due Nov 15 the user paid in two standing $50.00 entries, Nov 3 and Nov 8.
+  const p1 = { paymentId: 'p-1', amountCents: 5000, paidOn: '2026-11-03', intent: 'partial' as const };
+  const p2 = { paymentId: 'p-2', amountCents: 5000, paidOn: '2026-11-08', intent: 'partial' as const };
+  const decideWith = (payments: HostOccurrence['payments'], c: ReturnType<typeof claim>, on: string): DecisionProposal => only(run(input({
+    bills: [bill({ occurrences: [occ('bill-A', '2026-11-15', { owed: 10000, state: 'settled', payments })] })],
+    bindings: [binding()], cycles: [cycle(NOV)], verdict: verified(at(on)), now: at(on),
+    events: [ev(0, interp('bnd-A1', [c]))],
+  })));
+  const same = (c: ReturnType<typeof claim>, on: string): void => {
+    const a = decideWith([p1, p2], c, on);
+    const b = decideWith([p2, p1], c, on);
+    expect({ outcome: b.outcome, ruleId: b.ruleId, changes: b.changes, cards: b.cards }).toEqual({ outcome: a.outcome, ruleId: a.ruleId, changes: a.changes, cards: a.cards });
+  };
+
+  it('[principle 3] a notice within 5 days of both entries is decided the same in either order', () => {
+    same(claim('scheduled', [loc(5000, 'scheduled')], '2026-11-06'), '2026-11-05');
+  });
+
+  it('[principle 3] a receipt that differs from both entries is decided the same in either order', () => {
+    same(claim('received', [loc(7000, 'paid')], '2026-11-10'), '2026-11-10');
+  });
+
+  it('[principle 3] a credit that could refund either entry is decided the same in either order', () => {
+    same(claim('credit', [loc(5000, 'credit')], '2026-11-12'), '2026-11-12');
+  });
+
+  it('[03 rule 4: a verified credit matching a payment asks; "Possible match"] a credit that could refund either entry asks, naming both', () => {
+    const p = decideWith([p1, p2], claim('credit', [loc(5000, 'credit')], '2026-11-12'), '2026-11-12');
+    expect(p.outcome).toBe('ask');
+    expect([...(p.cards[0]?.payments ?? [])].sort()).toEqual(['p-1', 'p-2']);
+  });
+
+  it('[03 rule 4] a credit that could refund one entry only asks about that one', () => {
+    const p = decideWith([p1, { ...p2, amountCents: 5000, paidOn: '2026-10-01' }], claim('credit', [loc(5000, 'credit')], '2026-11-12'), '2026-11-12');
+    expect(p.outcome).toBe('ask');
+    expect(p.cards[0]?.payments).toEqual(['p-1']);
+  });
+});

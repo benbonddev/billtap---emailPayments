@@ -750,4 +750,9 @@ this version.
   for that cancellation as for a return. (2) **Every entry a receipt ties to counts, standing or ended**: step 4 ties
   the receipt to all the user's entries of equal amount within 5 days; several, of either kind, ask, naming them
   (sorted, so the host's order of cycles or payments decides nothing; principle 3); exactly one is decided as before
-  (ended: a failed payment; standing: that payment, or the later cycle's ask of A29 (4)).
+  (ended: a failed payment; standing: that payment, or the later cycle's ask of A29 (4)). (3) **The class re-grounded: the host's order of a
+  cycle's entries never decides which payment a claim is about** (principle 3). Every reading of the user's entries
+  goes through one stable order (`entriesInOrder`: date paid, then ID), as cycles (`occurrencesInOrder`) and email
+  payments (`billAttempts`) already did: receipts, the held-payment test, notices, corrections and credits alike; and
+  a credit that could refund several entries names them all (03 rule 4, "Possible match"), as a correction already
+  did (`link: several`).

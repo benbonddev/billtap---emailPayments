@@ -11,8 +11,7 @@ import { correctionFor, cycleFacts, emailHeldByBilltap, overlayFor } from './com
 import type { ReceivedRelation } from './facts';
 import {
   amountOf, anyAmount, billerSuffix, conflictingNumber, isOpen, occurrenceOfAttempt, occurrencesInOrder, ruledOut,
-  samePaymentAsAttempt, watchEnds, watchEndsFor, windowOpens,
-} from './relate';
+  samePaymentAsAttempt, watchEnds, watchEndsFor, windowOpens, entriesInOrder } from './relate';
 import type { BindingRevisionView, ClaimView, EngineEvent, EngineState } from './types';
 
 export interface Candidate {
@@ -232,7 +231,7 @@ function holdsPayment(state: EngineState, o: HostBill['occurrences'][number]): b
  */
 function liveEntries(state: EngineState, o: HostBill['occurrences'][number]): HostBill['occurrences'][number]['payments'][number][] {
   const facts = cycleFacts(o.key, state);
-  return o.payments.filter((p) => entryEnded(facts, p.paymentId) === null);
+  return entriesInOrder(o).filter((p) => entryEnded(facts, p.paymentId) === null);
 }
 
 /**
@@ -489,7 +488,7 @@ function resolveReceived(cand: Candidate, claim: ClaimView, state: EngineState, 
     const tied: { occurrence: OccurrenceKey; paymentId: PaymentId; ended: CivilDate | null | undefined }[] = [];
     for (const o of occurrencesInOrder(cand.bill)) {
       const facts = cycleFacts(o.key, state);
-      for (const p of o.payments) {
+      for (const p of entriesInOrder(o)) {
         const now = entryNow(state, o.key, p);
         if (now.amountCents !== amount || Math.abs(dayNumber(now.paidOn) - dayNumber(claim.effectiveDate)) > 5) continue;
         tied.push({ occurrence: o.key, paymentId: p.paymentId, ended: entryEnded(facts, p.paymentId) });
@@ -591,7 +590,7 @@ function resolveScheduled(cand: Candidate, claim: ClaimView, state: EngineState)
   }
   if (amount !== undefined && changed === undefined) {
     for (const o of occurrencesInOrder(cand.bill)) {
-      const entry = o.payments.find((p) => { const now = entryNow(state, o.key, p); return now.amountCents === amount && near(now.paidOn); });
+      const entry = entriesInOrder(o).find((p) => { const now = entryNow(state, o.key, p); return now.amountCents === amount && near(now.paidOn); });
       if (entry !== undefined) {
         return {
           cand, owner: ownerOf(cand, o.key, false), occurrence: o.key, early: false, scheduledRelation: 'same_payment',
@@ -658,7 +657,7 @@ function resolveCorrection(cand: Candidate, claim: ClaimView, state: EngineState
       const pairedTo = new Set(billAttempts(state, cand.view.billId).flatMap((a) => a.linkedPaymentId ?? []));
       for (const o of occurrencesInOrder(cand.bill)) {
         for (const id of emailHeldByBilltap(o, cycleFacts(o.key, state)).values()) pairedTo.add(id);
-        for (const p of o.payments) {
+        for (const p of entriesInOrder(o)) {
           const now = entryNow(state, o.key, p);
           if (now.amountCents !== amount || !watched(now.paidOn, o.key) || pairedTo.has(p.paymentId)) continue;
           entries.push({ occurrence: o.key, paymentId: p.paymentId });
@@ -713,17 +712,25 @@ function resolveCredit(cand: Candidate, claim: ClaimView, state: EngineState): C
     const occ = occurrenceOfAttempt(state, match.id);
     if (occ !== undefined) return { cand, owner: existing(match), occurrence: occ, early: false, attemptIds: [match.id] };
   }
-  // The user's own entry is a payment too (03's records table; cycle 5): a refund of it in its watch asks.
+  // The user's own entry is a payment too (03's records table; cycle 5): a refund of it in its watch asks. Several it
+  // could refund are named together, never one chosen by order (03 "Possible match"; A31).
   if (amount !== undefined) {
+    const refunded: { occurrence: OccurrenceKey; paymentId: PaymentId }[] = [];
     for (const o of occurrencesInOrder(cand.bill)) {
       // Still in its watch period (03 rule 4), as an email payment's is (A21).
-      const entry = o.payments.find((p) => {
+      for (const p of entriesInOrder(o)) {
         const now = entryNow(state, o.key, p);
-        return now.amountCents === amount && now.paidOn <= claim.effectiveDate && claim.effectiveDate <= watchEndsFor(state, cand.bill, o.key, now.paidOn);
-      });
-      if (entry !== undefined) {
-        return { cand, owner: ownerOf(cand, o.key, false), occurrence: o.key, early: false, attemptIds: [], paymentId: entry.paymentId };
+        if (now.amountCents === amount && now.paidOn <= claim.effectiveDate && claim.effectiveDate <= watchEndsFor(state, cand.bill, o.key, now.paidOn)) {
+          refunded.push({ occurrence: o.key, paymentId: p.paymentId });
+        }
       }
+    }
+    const first = refunded[0];
+    if (first !== undefined) {
+      return {
+        cand, owner: ownerOf(cand, first.occurrence, false), occurrence: first.occurrence, early: false, attemptIds: [],
+        ...(refunded.length === 1 ? { paymentId: first.paymentId } : { paymentIds: refunded.map((e) => e.paymentId).sort() }),
+      };
     }
   }
   const home = homeCycle(state, cand.bill, claim.effectiveDate);

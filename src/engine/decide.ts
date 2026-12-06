@@ -213,7 +213,7 @@ export function factsOf(unit: Unit, state: EngineState, env: DecideEnv): ClaimFa
     case 'statement': return statementFacts(common, claim, res, state, env);
     case 'failed': case 'returned': case 'cancelled': return correctionFacts(common, claim, res, state, env);
     case 'past_due': return pastDueFacts(common, claim, res, state, unit);
-    case 'credit': return { ...common, role: 'credit', matchesPayment: res.owner.kind === 'existing_attempt' || res.paymentId !== undefined };
+    case 'credit': return { ...common, role: 'credit', matchesPayment: res.owner.kind === 'existing_attempt' || res.paymentId !== undefined || (res.paymentIds?.length ?? 0) > 0 };
   }
 }
 
@@ -651,7 +651,7 @@ function acceptedOn(state: EngineState, key: OccurrenceKey): string[] {
 
 /** The user's entries on a cycle, which a "which payment failed" card also offers (A18). */
 function entriesOn(bill: HostBill, key: OccurrenceKey): { payments?: string[] } {
-  const ids = bill.occurrences.find((o) => o.key === key)?.payments.map((p) => p.paymentId) ?? [];
+  const ids = bill.occurrences.find((o) => o.key === key)?.payments.map((p) => p.paymentId).sort() ?? [];
   return ids.length === 0 ? {} : { payments: ids };
 }
 

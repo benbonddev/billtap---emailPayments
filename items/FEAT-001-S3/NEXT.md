@@ -36,7 +36,7 @@ resumed after the cycle 12 handoff and folded cycles 13 to 15 (A27 to A29); ever
 
 ## In flight
 
-Nothing. Cycle 17 is folded as A31 (739 tests green).
+Nothing. Cycle 17 is folded as A31 (744 tests green).
 
 ## Decision cards
 
