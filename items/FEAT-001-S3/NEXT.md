@@ -28,10 +28,15 @@ and continues it in this session (the owner: no planned handoffs for context). E
 
 ## In flight
 
-- Closers C2 (Good as is) and C3 (one MEDIUM: C18-2b could not observe its change) are folded
-  (`fix-C18/DIAGNOSIS.md` sections 21, 22). The convergence checkpoint found one recurring class (acceptance cases the
-  unchanged engine may already satisfy) and routes research round p2 (`fix-C18/GAPS.md`): problem questions
-  (`fix-C18/dispatch/75-plan1-p2`), then research, a fold, a fresh closer and R-C1-7's closure check, then freeze.
+- The acceptance-case audit (research p2) is folded (`fix-C18/DIAGNOSIS.md` section 23). A fresh closer
+  (`fix-C18/dispatch/81-closer-C4`, `fix-plan-review-red` on `fix-C18/07_CYCLES/C4.handoff.md`, design digest
+  a87d71c6) and closure check 4 for R-C1-7 (`fix-C18/dispatch/82-investigate-C1-7-4`) are running. A session resuming
+  without their results re-dispatches them: the closer with one line, `Use
+  /home/claude/agent-os/kit/skills/fix-plan-review-red/SKILL.md to review <abs path of fix-C18/07_CYCLES/C4.handoff.md>.`;
+  the check by pointing the worker at its `in/MESSAGE.md`.
+- Found by the audit, outside this fix: X27 (`fix-C18/CHIPS.md`), a statement read before a return can leave the earlier
+  cycle settled by the returned payment (a false "paid" in one reading order, pre-existing). First on the owner's list
+  at S3's close, and for the next review's fold if cycle 19 reports it.
 - Obligations for S3's close, gathered so far:
   - S6 injects record instants that are canonical (`now.device`, `displace`'s `now`, `observation.sentAt` as stored,
     a future `mergedAt`), and each decision a store commits carries a `now.device` later than every `reversedAt`,

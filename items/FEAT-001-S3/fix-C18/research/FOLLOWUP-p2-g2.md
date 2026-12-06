@@ -1,0 +1,6 @@
+Neutral missions found outside the group or not completable from the roots:
+
+1. **(B) Order of every engine input array at its producer.** For each of `DecideInput.events`, `events[].interpretations`, `interpretations[].claims`, `claims[].amounts`, `observation.verdict.verifiedSigners`, `bindings` (views of one binding), `state.reportedFailures`, and the stored `DecisionContext.otherEvents` / `state.*` arrays: find every statement, in the design copy and in `context/`, of which component supplies it and in what order, and what a JSON round trip of `DecisionInputs` preserves. (No producer is built in `src` at the revision.)
+2. **(J) Consumers of a decision's identity.** For `DecisionProposal.subject` (`eventKey`) and `inputs`: find every place the design copy says the identity is read after the engine returns (commit identity DD-12, supersede-chain position, `${decisionId}:${local}` renaming, `decodeDecisionInputs`), and what it says happens when two proposals of one `decide` call share a subject.
+3. **(J) Specs and design on which amount of a claim is read.** Find every statement in `context/specs/` and the design copy of which amount (by meaning or by position) a received, failed, returned, credit, scheduled or statement claim is matched at and shown at, and the places the design says a claim carries exactly one amount.
+

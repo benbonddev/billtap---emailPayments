@@ -977,3 +977,39 @@ by a method not yet used: run every case's input against the unchanged engine an
 (`GAPS.md`, G1; round p2). Its report folds with this review; then a fresh closer on a newly rendered copy.
 
 Direction unchanged; no new mechanism (the amendment is an acceptance case). Verdict `needs-research`.
+
+## 23. Research round p2 (the acceptance-case audit), folded with closer C3
+
+Five groups (`research/REPORT-p2-g1.md` to `-g5.md`; g5 wrote its own files, g2 from the runtime's saved copy, the
+rest transcribed under D-010) built every case's input against the unchanged engine (about 450 cases with variants,
+no throw, no argument mutated). Compared with the design's observations:
+- Discriminating as written (the unchanged engine gives something else): C18-1a, 1c, 2a, 2b (as amended), 2c, 3b to
+  3h, 4c's negatives as intended, 5a, 5c, 5d, 6a to 6c, 7a, 7d, 8a, 8b, 8c, 9a, 9c, 9e, 10a, 10b, 10f, 10g.
+- Not discriminating or not buildable as written, now amended:
+  - 4a and 4b left the receipt's date open; from six days on the unchanged engine already attaches to the live payment.
+    Pinned: 4a's receipt of Nov 4; 4b's undone Nov 8, live Nov 6, receipt Nov 10.
+  - 9b gave the same figures before and after (a $40 statement equals the old balance's arithmetic). Amended to a $45
+    statement (a $5 fee): 4500 then 10500, today 4000 then 10000.
+  - 9d was a description, not an input. Made concrete: a $50 payment of Nov 4 between the two statement dates,
+    returned Nov 8: 8500 then 13500, today 5000 then 10000.
+  - 9f without a payment gives 5000 either way. Amended with a $100 payment of Oct 26 before D: 5000, today 0.
+  - 9h cannot be reached through the engine: a past due's assertion goes to the cycle due before its date, a
+    statement to the cycle due on or after it, so they never meet on one cycle (g5 9h). Restated with a supplied stored
+    assertion.
+  - 3a passes today on the existing inputs (the suite never supplies two members of an array whose order matters, g2
+    M07). Extended to the constructed inputs of 3b to 3h and 8c, which differ by order today.
+  - 1b needed the replaced key's stored `CycleState` stated (the store requires one; without it no plan is made); 2d
+    named a sequence ("seq2") that exists nowhere; 7b and 7c left their inputs open. Pinned to the inputs the audit
+    built.
+- Guards (the unchanged engine gives them; each catches a wrong repair): 3i, 3j, 3k, 3m, 5e; marked so. The
+  negatives already marked (1d, 1e, 2e, 3l, 4c, 4d, 5b, 6d, 7e, 9g, 9h, 10c, 10d, 10e) are as intended.
+- Conventions now state what the unchanged engine gives where it is not obvious, and the strictest reading of the
+  cases' words (equality, both orders, byte-identical, replay), answering `questions/QUESTIONS-p2.md`'s open strengths.
+
+Discoveries outside the repair: X27 (a statement read before a return ends the return's watch period, leaving the
+earlier cycle settled by a returned payment; a false "paid" in one reading order, pre-existing, chipped and listed
+first for the owner). Re-observed: X22 (displacement suspends scheduled payments), T-X2 (a successor already holding a
+cycle record), the S6 obligations on cards and on the producer of `reportedFailures`.
+
+The footprint is acceptance cases and their wording only: no mechanism, writer or reader changes; the direction is the
+gate's. Verdict `amended`: a fresh closer on a newly rendered copy, and R-C1-7's closure check on the new digest.

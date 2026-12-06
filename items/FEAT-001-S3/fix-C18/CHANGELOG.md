@@ -159,3 +159,10 @@
   fields without the stated observations, and the designer compares. It lists five strengths of guarantee the rows
   leave open (equality across orders, byte-identical inputs, "both orders" for reading sequences, rotations, replay
   equality), for the fold. Research p2 dispatched, one researcher per group (76-80).
+- Research p2 returned, five groups (g5 wrote its own files; g2 copied from the runtime's saved copy of its returned
+  text; g1, g3, g4 transcribed under D-010). Folded with closer C3 (`DIAGNOSIS.md` section 23): eleven cases amended to
+  discriminate or to be buildable, five marked guards, Conventions given the audit line and the cases' strictest
+  readings; X27 chipped (a false "paid" in one reading order, pre-existing). No mechanism change. Verdict `amended`.
+- Review copy `07_CYCLES/C4.handoff.md` rendered: copy sha256 12f482ee211aee7fc73bb190ea6a210ccf43dfb5aa188d9cabcba212c7f9db0f,
+  design digest a87d71c69fc6c6d8685578e0b9ab3282d9666fe2baeb87d95ca42278983d1ffa; application root f91b06b, clean.
+  Fresh closer dispatched (81) and R-C1-7's closure check 4 (82).

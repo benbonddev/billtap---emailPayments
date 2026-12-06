@@ -330,3 +330,19 @@ Also re-observed by research v1, already ticketed: T-X13 (an event resolved to s
 highest-ranked claim; g1 M01, g3 FOLLOWUP 1); T-X15 (a same-date assertion and `settled_per_statement` closure: the
 closure's $0.00 is dropped when a return reopens, g6 M16 sequence F); T-X10 (an undone email payment under a balance
 assertion, g6 M15 gap 3).
+
+## Filed from research p2 (the acceptance-case audit); chipped by the designer, not triaged
+
+## X27. A statement read before a return can end the return's watch period, leaving an earlier cycle settled by a returned payment
+- Observed: C18-10b's input in the other reading order (`research/REPORT-p2-g5.md`, C18-10b "Extra order"): a template
+  statement for Nov dated Oct 20, read before the return, stores Nov's `statementDate` Oct 20; that opens Nov's window
+  on Oct 20 (`relate.ts:74-91`), so the Oct 10 payment's watch period ends Oct 24 (`relate.ts:106-116`) and its return
+  dated Oct 25 resolves to Nov (R6.open.alert, no changes). Oct keeps the returned payment counted and reads settled.
+  Read the other way, the return is tied to the payment and Oct owes it. Observed in both builds (email payment and
+  user's entry).
+- Expected: principle 7 (no false "paid"); 03 "Arrival order never decides what happened to the money"; principle 3.
+- Why chipped: pre-existing and outside cycle 18's findings (the watch period's window rule, not a mechanism this fix
+  changes); found by the audit. Severity: a false "paid" in one reading order, so it is listed first for the owner at
+  S3's close and for the next review's fold.
+- Acceptance: a return of a payment, read after a statement that opens the next cycle's window, is tied to that payment
+  as it is when read first (both reading orders give the same owed figure), with a test.

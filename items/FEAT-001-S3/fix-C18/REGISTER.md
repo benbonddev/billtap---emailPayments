@@ -220,7 +220,8 @@ Each raise's text is verbatim in its `RAISE-C1-<k>.md`; the code facts each rest
   incorrect; it reads DD-09's moved state as the S3 notes define it (allocations and `CycleState` fields), so the
   residual gap is DD-34's on the successor. (It describes today's lineage branch as moving live allocations; the
   plan's C1 moves every allocation, which does not bear on the pending record.) Consistent with the closure.
-- Closure state: supportive (examined against digest 529a143a, the current one).
+- Closure state: supportive on digest 529a143a; due again on the amended digest a87d71c69fc6c6d8685578e0b9ab3282d9666fe2baeb87d95ca42278983d1ffa (the audit's fold;
+  closure check 4 dispatched).
 
 ## R-C1-8
 - Identity: C1-8 (unverified assumption) · source: red-team C1 · `RAISE-C1-8.md`
@@ -313,7 +314,10 @@ Each raise's text is verbatim in its `RAISE-C1-<k>.md`; the code facts each rest
 - Closure: fixed in the plan: C18-2b is a withdrawn attempt run in both array and both id orders, its row asserted on
   the live allocation's cycle; Slice 1's wrong repairs list it. Route G2 for the example; the class (acceptance cases
   that the unchanged engine already satisfies) goes to research round p2 (`GAPS.md`, G1), a method not yet used.
-- Closure state: owed (Slice 1; with the round's audit at the next fold).
+- Round p2's audit (`DIAGNOSIS.md` section 23): every case run against the unchanged engine; eleven cases amended
+  (4a, 4b, 9b, 9d, 9f, 9h, 3a, 1b, 2d, 7b, 7c) and five marked guards; the class is closed by enumeration, not by
+  example.
+- Closure state: owed (Slice 1 for C18-2b; the audited cases with their slices); reviewed by the next closer.
 - Why it escaped: earliest stage plan; the evidence was there but not integrated (the case named no lifecycle, and no
   check ran each case against the unchanged engine); the same question as C1-4's (an acceptance observation that does
   not tell the fix from today's code) returning through a different example, and C2-2's opportunity is a third
