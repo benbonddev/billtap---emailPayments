@@ -1,8 +1,8 @@
 # CONTROL.yaml: who holds the module, the active item, and every open item and its branch.
 # On main only. Written by the coordinator.
 schema: module-control-v1
-held_by: {session: "https://claude.ai/code/session_01MrqRZgsfSXeqnMdqjuDLoL", since: "2026-12-06T01:33:00Z"}
-active_item: FEAT-001-S3
+held_by: null
+active_item: null
 open_items:
   - {id: FEAT-001, branch: item/FEAT-001}
   - {id: FEAT-001-S3, branch: item/FEAT-001-S3}
