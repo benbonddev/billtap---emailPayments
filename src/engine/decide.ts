@@ -597,7 +597,8 @@ function withSigner(p: DecisionProposal, single: CandidateResolution | null, uni
   const signer = acceptedSignerOf(env.observation.verdict, single.cand.view);
   if (signer !== undefined) out.acceptedSigner = signer;
   const claim = unit.claim;
-  // The recorded locator is that of the amount the decision read (`claimAmount`; cycle 18).
+  // The recorded locator is that of the claim's own amount by `claimAmount` (its kind's meaning, else the first usable
+  // amount in canonical order), whatever the order the amounts were supplied in (cycle 18).
   const amount = claim === null ? undefined : claimAmount(claim, single.cand.bill);
   if (amount?.source === 'template' && amount.templateDigest !== undefined) out.templateDigest = amount.templateDigest;
   if (amount?.source === 'locator' && amount.locatorId !== undefined) out.ownerLocator = amount.locatorId;

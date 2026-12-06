@@ -632,6 +632,96 @@ describe('[logic] code review cycle 18, Slice 2: R2, one canonical order (princi
   });
 });
 
+describe('[logic] code review cycle 18, Slice 2 review: claims with no amount of their own meaning, and displacement, in every order (principle 3)', () => {
+  // Which amount the fallback reads (`anyAmount` over canonical order) is the open question the Slice 2 review raised
+  // (C18-S2-REVIEW P2, for adjudication); these assert only that the supply order never decides it.
+  const cases: { label: string; kind: 'scheduled' | 'credit' | 'received'; amounts: [ReturnType<typeof loc>, ReturnType<typeof loc>]; card?: boolean }[] = [
+    { label: 'a scheduled notice stating a due amount and a balance', kind: 'scheduled', amounts: [loc(10000, 'due'), loc(50000, 'balance')] },
+    { label: 'a credit stating a balance and a paid amount', kind: 'credit', amounts: [loc(50000, 'balance'), loc(10000, 'paid')] },
+    { label: 'a receipt on a card stating a due amount and a balance', kind: 'received', amounts: [loc(10000, 'due'), loc(50000, 'balance')], card: true },
+  ];
+  for (const c of cases) {
+    it(`[R2; claimAmount's fallback] ${c.label}: equal proposals in both orders`, () => {
+      const [a, b] = bothInputs((flip) => input({
+        bills: [bill({ ...(c.card === true ? { cardTarget: 'statement_balance' as const } : {}), occurrences: [openOcc('bill-A', '2026-11-15', 10000)] })],
+        bindings: [binding()], cycles: [cycle(NOV15)],
+        attempts: c.kind === 'credit' ? [attempt({ id: 'att-1', amountCents: 10000, effectiveDate: '2026-10-26' })] : [],
+        allocations: c.kind === 'credit' ? [alloc('al-1', 'att-1', NOV15, 10000)] : [],
+        verdict: verified(at('2026-10-30')), now: at('2026-10-30'),
+        events: [ev(0, interp('bnd-A1', [claim(c.kind, twice(flip, c.amounts[0], c.amounts[1]), c.kind === 'scheduled' ? '2026-11-10' : '2026-10-30')]))],
+      }));
+      expect(b).toEqual(a);
+    });
+  }
+
+  describe('[C18-3a for displace][DD-09; principle 3] every collection of a displacement input, reordered, gives an equal plan', () => {
+    const K1 = 'bill-A@2026-11-10';
+    const K2 = 'bill-A@2026-11-11';
+    const host = (...os: HostOccurrence[]): HostBill[] => [bill({ occurrences: os })];
+    const withPayments = occ('bill-A', '2026-10-15', { owed: 10000, payments: [
+      { paymentId: 'pay-2', amountCents: 3000, paidOn: '2026-10-12' }, { paymentId: 'pay-1', amountCents: 2000, paidOn: '2026-10-12' }] });
+    const inputs: { label: string; input: DisplaceInput }[] = [
+      {
+        label: 'pickers: two payments, a live and a reversed allocation on the displaced key',
+        input: displaceInput(emptyState([], {
+          cycles: [cycle(K1, { expected: { amountCents: 10000, basis: 'statement', decisionId: 'd-9' } }), cycle('bill-A@2026-10-15')],
+          attempts: [attempt({ id: 'att-2', amountCents: 2000, effectiveDate: '2026-10-19' }), attempt({ id: 'att-1', amountCents: 6000, effectiveDate: '2026-10-18' }),
+            attempt({ id: 'att-3', amountCents: 2000, effectiveDate: '2026-10-10', lifecycle: 'failed', endedOn: '2026-10-12' })],
+          allocations: [alloc('al-2', 'att-2', K1, 2000), alloc('al-3', 'att-3', K1, 2000, at('2026-10-12')), alloc('al-1', 'att-1', K1, 6000)],
+        }), host(openOcc('bill-A', '2026-11-12', 10000), withPayments), '2026-10-20', { from: '2026-09-15', through: '2026-11-19' }),
+      },
+      {
+        label: 'a successor replacing two keys',
+        input: displaceInput(emptyState([], {
+          cycles: [cycle(K2), cycle(K1, { expected: { amountCents: 10000, basis: 'statement', decisionId: 'd-9' } })],
+          attempts: [attempt({ id: 'att-2', amountCents: 5000, effectiveDate: '2026-10-14', lifecycle: 'failed', endedOn: '2026-10-19' }),
+            attempt({ id: 'att-1', amountCents: 6000, effectiveDate: '2026-10-15' })],
+          allocations: [alloc('al-2', 'att-2', K2, 5000, at('2026-10-19')), alloc('al-1', 'att-1', K1, 6000)],
+        }), host(withReplaces(openOcc('bill-A', '2026-11-13', 10000), K2, K1), withPayments), '2026-10-22', { from: '2026-09-15', through: '2026-11-19' }),
+      },
+      {
+        // Which successor a key moves to when two list it is T-X11's; only that the order never decides it is asserted.
+        label: 'two successors listing one key',
+        input: displaceInput(emptyState([], {
+          cycles: [cycle(K1, { expected: { amountCents: 10000, basis: 'statement', decisionId: 'd-9' } })],
+          attempts: [attempt({ id: 'att-1', amountCents: 6000, effectiveDate: '2026-10-15' })],
+          allocations: [alloc('al-1', 'att-1', K1, 6000)],
+        }), host(withReplaces(openOcc('bill-A', '2026-11-14', 10000), K1), withReplaces(openOcc('bill-A', '2026-11-13', 10000), K1)), '2026-10-22', { from: '2026-09-15', through: '2026-11-19' }),
+      },
+    ];
+    const reorder = <T>(xs: readonly T[], how: 'reversed' | 'rotated'): T[] =>
+      how === 'reversed' ? xs.slice().reverse() : xs.length < 2 ? xs.slice() : [...xs.slice(1), xs[0] as T];
+    const variants = (i: DisplaceInput, how: 'reversed' | 'rotated'): { label: string; input: DisplaceInput }[] => {
+      const read = (all: boolean, part: 'bills' | 'occurrences' | 'payments' | null): HostBill[] =>
+        (all || part === 'bills' ? reorder(i.watchRead, how) : i.watchRead.slice()).map((b) => ({
+          ...b,
+          occurrences: (all || part === 'occurrences' ? reorder(b.occurrences, how) : b.occurrences.slice()).map((o) => ({
+            ...o, payments: all || part === 'payments' ? reorder(o.payments, how) : o.payments.slice(),
+          })),
+        }));
+      return [
+        { label: `cycles ${how}`, input: { ...i, cycles: reorder(i.cycles, how) } },
+        { label: `attempts ${how}`, input: { ...i, attempts: reorder(i.attempts, how) } },
+        { label: `allocations ${how}`, input: { ...i, allocations: reorder(i.allocations, how) } },
+        { label: `watch read occurrences ${how}`, input: { ...i, watchRead: read(false, 'occurrences') } },
+        { label: `watch read payments ${how}`, input: { ...i, watchRead: read(false, 'payments') } },
+        { label: `every collection ${how}`, input: {
+          ...i, cycles: reorder(i.cycles, how), attempts: reorder(i.attempts, how), allocations: reorder(i.allocations, how), watchRead: read(true, null),
+        } },
+      ];
+    };
+    for (const t of inputs) {
+      it(t.label, () => {
+        const want = displace(t.input);
+        expect(want.proposals.length + want.moves.length).toBeGreaterThan(0);
+        for (const how of ['reversed', 'rotated'] as const) {
+          for (const v of variants(t.input, how)) expect({ variant: v.label, plan: displace(v.input) }).toEqual({ variant: v.label, plan: want });
+        }
+      });
+    }
+  });
+});
+
 describe('[logic] code review cycle 18, Slice 2: R5, one key per decision; the seam refuses a repeated key (04; C6; DD-47)', () => {
   const twoReceived = (eventIndex = 0) => ev(eventIndex, interp('bnd-A1', [
     claim('received', [loc(10000, 'paid')], '2026-11-04'), claim('received', [loc(4000, 'paid')], '2026-11-04')]));

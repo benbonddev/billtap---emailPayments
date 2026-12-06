@@ -205,3 +205,95 @@ Open choices settled (authorship, not deviation):
 ## Queued bugs
 
 None.
+
+## Review dispositions
+
+The review is `build/C18-S2-REVIEW.md`: blind Opus `review-with-risk` on commit d9f8ca0, run by the coordinator. It
+found P0 0, P1 0, P2 1, P3 0, and three test gaps. Triage was done inline; no trace was needed.
+
+### P2: sorting amounts by meaning makes "balance" the preferred fallback
+
+**Verdict: confirmed.** A scheduled notice stating `[due, balance]` now schedules the balance. The mechanism is the
+two seams working together, exactly as built:
+
+- `canonicalClaim` sorts a claim's amounts by `meaning` (Seams: "amounts by `meaning`").
+- `anyAmount` is "unchanged in rule, over canonical order" (Seams, "Amount readers").
+
+The readers that fall back to it are `scheduledFacts`, `scheduledChanges`, `resolveScheduled`, `resolveCredit`, and
+`claimAmount`'s own last step. Before the change, which amount they read depended on supply order. Now it is fixed,
+but the fixed choice is by meaning text: balance, then credit, due, minimum_due, paid, past_due, scheduled,
+statement_balance. No spec or ruling states a fallback preference.
+
+**Not fixed, because the fix departs from the handoff.** This challenges the design and goes to the adjudicator.
+- Both fix directions the reviewer gives change a rule the handoff fixes: an explicit fallback preference in
+  `anyAmount`, or no fallback where money moves (a scheduled notice with no scheduled amount asks).
+- Either is a new proposed rule, of the kind B2 lists for the owner.
+
+Options for the adjudicator:
+- **(a)** Give `anyAmount` an explicit, reasoned preference order, and record it in B2. One example: paid, scheduled,
+  credit, due, statement_balance, past_due, minimum_due, balance. This puts an account balance last, in line with 03's
+  Auto row: "never an amount due or a balance".
+- **(b)** Readers whose result moves money stop falling back. `scheduledFacts`/`scheduledChanges` and
+  `resolveScheduled` would then ask when the notice has no `scheduled` amount (principle 7).
+- **(c)** Keep it as built, as a residual risk listed for the owner.
+
+**Pinned meanwhile.** New tests assert only that supply order never decides the fallback: equal proposals in both
+orders for a scheduled notice `[due, balance]`, a credit `[balance, paid]`, and a receipt on a card `[due, balance]`.
+They do not assert which amount is read, because that is the open question.
+
+### Test gap 1: nothing pins the fallback amount for a claim with no amount of its own meaning
+
+**Verdict: confirmed.** Action: the three order tests above were added. Pinning the figure waits on the adjudication
+of the P2.
+
+### Test gap 2: `displace` has no permutation check equivalent to C18-3a
+
+**Verdict: confirmed.** Action: a test was added, "C18-3a for displace". It reorders the input's cycles, attempts,
+allocations, watch-read occurrences and payments, reversed and rotated, each alone and all together, and expects an
+equal plan. It runs over three inputs:
+
+- pickers with a live and a reversed allocation on the displaced key;
+- a successor replacing two keys;
+- two successors listing one key. Here only determinism is asserted; which successor wins is T-X11's.
+
+Against the parent engine (`8dd04d1`), the pickers input and the two-successor input fail. There, card option order
+and the chosen successor followed the read order. Both pass now.
+
+### Test gap 3: the permutation helper does not reorder arrays outside the key list, and the context records them as supplied
+
+**Verdict: partially confirmed.**
+- No decision depends on these arrays: every reader uses a set or `.includes`, which the reviewer confirmed too, and
+  this matches DV-6.
+- The recorded `Decision.inputs.context` does keep calendar closures and binding `signingDomains` in supply order.
+  The Seam-closure row says the context's "arrays now canonical", while the Seams key list names only the keyed
+  collections. So the design is not fully consistent with itself on this point.
+
+**Not fixed: adding sort keys beyond the Seams list departs from the handoff, so this goes to the adjudicator as a
+question.**
+- Recommendation: if S6 digests stored contexts, add calendar closures and `signingDomains` (both sets) to the key
+  list.
+- Keep `evidenceIds` in its recorded order: it is a recorded history, not a set.
+
+### Dismissed items (no action)
+
+- **A comment overstated what `withSigner` records.** Corrected: `decide.ts` `withSigner` now says the locator is that
+  of `claimAmount`'s amount (the claim's own meaning, else the first usable amount in canonical order). This is a
+  comment-only change.
+- **The residual-risk notes need no action.** Provisional-id text in sort order and S6's renaming fall under T-X6.
+  Digest stability of stored contexts falls under test gap 3 above.
+
+### Gates re-run
+
+Since d9f8ca0, the working tree changes only `src/engine/__tests__/reviewCycle18.test.ts` (6 tests added) and one
+comment in `src/engine/decide.ts`.
+
+| Gate | Result |
+|---|---|
+| `reviewCycle18` | 49 passed |
+| `npx jest src/engine` | 27 suites, 466 passed |
+| Whole repository | 35 suites, 793 passed |
+| Typecheck | clean |
+| `check` | ok |
+
+**Slice 2 is closed:** the ship criterion is met, and nothing above P2 is open. The one P2 and test gap 3 are open
+only as design challenges for the adjudicator. The contract ledger is unchanged from "Contract ledger after Slice 2".
