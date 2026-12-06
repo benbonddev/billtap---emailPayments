@@ -1,0 +1,125 @@
+# Change set, round 1
+
+## C1. The lineage move re-keys every allocation of the replaced key (new this round)
+- Where: `src/engine/displace.ts`, `displace`, the branch taken when a host occurrence lists the displaced key in
+  `replaces`
+- Before: emits `reallocate` for the displaced key's allocations that have none of `reversedAt`, `suspendedAt`,
+  `mergedAt`; emits `move_cycle_state` from the displaced key to the successor. Allocations carrying any of the three
+  fields keep the displaced key.
+- After: emits `reallocate` for every allocation whose `occurrence` is the displaced key, whatever its `reversedAt`,
+  `suspendedAt` or `mergedAt`; those fields are left as they are. `move_cycle_state` is unchanged. Which cycles are
+  displaced at all is unchanged.
+- Newly emitted: `reallocate` changes for allocations carrying `reversedAt`, `suspendedAt` or `mergedAt`.
+- Relies on: `reallocate` sets only `Allocation.occurrence` (`src/engine/state.ts`).
+- Must keep true: DD-09: "With lineage, the open email state of a replaced key moves to the replacing key in one
+  commit"; 03 "Balance as of the statement": "a return dated after the statement adds its amount back".
+
+## C2. One rule for an allocation's state and for the allocation that last held a payment (new this round)
+- Where: `src/engine/relate.ts` (`occurrenceOfAttempt` and a new shared function beside it); its readers in
+  `src/engine/combine.ts` (`cycleFacts`: the last-held ranking, the ended/withdrawn row, `needsPlacing`),
+  `src/engine/displace.ts` (its live test)
+- Before: `occurrenceOfAttempt` returns the first allocation of the attempt with none of the three fields in array
+  order, else the last allocation in array order. `cycleFacts` ranks an attempt's allocations: no `reversedAt` and no
+  `mergedAt` ranks highest, else the later of `reversedAt`/`mergedAt` as text, ties by greater `id`. `needsPlacing`
+  lists allocations with `suspendedAt` set whatever their `reversedAt`. `displace` treats an allocation with none of
+  the three fields as live.
+- After: one function gives an allocation's state: `reversed` when `reversedAt` is set; else `merged` when `mergedAt`
+  is set; else `suspended` when `suspendedAt` is set; else `live`. One function gives the allocation that last held an
+  attempt: a `live` one; else a `suspended` one; else the one with the latest of `reversedAt`/`mergedAt`, ties by
+  `id`; several live or several suspended ones are ordered by `id`. `occurrenceOfAttempt` returns that allocation's
+  occurrence. `cycleFacts` places an ended or withdrawn payment's single row on that allocation (none when it is
+  `suspended`). `needsPlacing` lists only allocations whose state is `suspended`. `displace`'s live test is state
+  `live`.
+- Newly: an allocation with both `reversedAt` and `suspendedAt` is no longer listed as needing placing;
+  `occurrenceOfAttempt` no longer depends on array position.
+- Relies on: `reversedAt` and `mergedAt` are instants written from injected time; allocation ids are unique.
+- Must keep true: DD-09 (1): a suspended payment is listed as needing placing on each open occurrence the picker offers
+  until placed; NOTES A29 (3)/A30 (3): an ended payment is one row, on the cycle whose allocation last held it.
+
+## C3. Supplied collections are read in one canonical order (new this round)
+- Where: the engine's entry points: `decide` (`src/engine/decide.ts`, where the input becomes engine state and
+  environment), `replay` (`src/engine/replay.ts`, where stored inputs become state and environment), `displace`
+  (`src/engine/displace.ts`, its input)
+- Before: collections are read in the order supplied; several readers take the first or last element or let a later
+  element overwrite an earlier one.
+- After: before any reader runs, each supplied collection is sorted by a total key: records with an `id`
+  (attempts, allocations, overlays) by `id`; cycles by `occurrence`; pending manual payments by `operationId`; bindings
+  by (`bindingId`, `revision`); host bills by `billId`, their occurrences by (`dueDate`, `key`), their payments by
+  (`paidOn`, `paymentId`); reported failures by (claim `effectiveDate`, claim `kind`, `observationId`, the claim's
+  canonical serialization); the verdict's `verifiedSigners` by (`domain`, `selector`); events by `eventIndex`; each
+  interpretation's claims by (kind rank, `kind`, `effectiveDate`, canonical serialization); each claim's amounts by
+  (`meaning`, canonical serialization). The decision context stores the sorted collections.
+- Newly: none refused or allowed; stored decision contexts hold sorted arrays.
+- Relies on: ids and keys named above are unique within their collection; a canonical serialization exists
+  (`src/core/digest.ts` `stableStringify`).
+- Must keep true: principle 3: "The same email, rules and stored verdict always give the same result"; 03 "Arrival
+  order never decides what happened to the money"; the deciding order of claims of different kinds (03: statement,
+  past-due, failed or returned, cancellation, received, scheduled, credit).
+
+## C4. A receipt: a number naming a live payment is tested before the undone-payment test; an undone payment tied by amount and date is one possible match among others (new this round)
+- Where: `src/engine/owner.ts`, `resolveReceived`, the steps before the same-payment test on email payments (the
+  undone-payment test, the confirmation-number test, the same-payment test on accepted and scheduled attempts)
+- Before: the undone-payment test runs first: a `withdrawn` attempt with the receipt's number, or of equal amount with
+  no conflicting number within 5 days, ends resolution with relation `other_accepted` naming only that attempt.
+- After: the confirmation-number test runs first; when the number names a live attempt the receipt resolves as that
+  test says today. A `withdrawn` attempt named by the number (and no live one named) resolves as the undone-payment
+  test does today. A `withdrawn` attempt tied by amount and date joins the attempts that pass the same-payment test;
+  when the set holds a `withdrawn` attempt or more than one attempt, the receipt resolves `other_accepted` naming every
+  attempt in it.
+- Newly: a receipt naming a live payment's number while an undone payment of equal amount lies within 5 days resolves
+  to the live payment; a receipt tied by amount and date to an undone and a live payment names both.
+- Relies on: `samePaymentAsAttempt` (`src/engine/relate.ts`); the attempts' `lifecycle`.
+- Must keep true: 03 "Possible match": "Ask when it could belong to more than one payment"; an identifier naming a live
+  payment and an ended one names the live one; a different email about an undone payment asks and never records it
+  again.
+
+## C5. A receipt tied to failures: every fitting failure is considered (new this round)
+- Where: `src/engine/owner.ts`, `resolveReceived`, the failed-attempt test and the reported-failure test
+- Before: the failed-attempt test takes the first `failed` or `cancelled` attempt of equal amount within 5 days in
+  (`effectiveDate`, `id`) order; the reported-failure test takes the first fitting failure in the order of the
+  candidate's claims, the email's other events' claims, then `EngineState.reportedFailures`. The chosen failure's
+  date alone sets the relation (`failed_on_or_before` when the receipt is dated on or before it, else `failed_after`).
+- After: every fitting failed or cancelled attempt and every fitting reported failure (by the tests each uses today)
+  is collected. The relation is `failed_on_or_before` when the receipt is dated on or before every collected failure's
+  end date, else `failed_after`. The resolution names every collected attempt.
+- Newly: a receipt between two fitting failures resolves `failed_after` (asks) whatever their order.
+- Relies on: `PaymentAttempt.endedOn`; a reported failure's claim `effectiveDate`.
+- Must keep true: 03 "Possible match"; 03 "Watch period" (a receipt dated on or before the failure is kept as
+  evidence); principle 3.
+
+## C6. A credit that matches several accepted email payments names them all (new this round)
+- Where: `src/engine/owner.ts`, `resolveCredit`, the accepted-attempt test
+- Before: the first accepted attempt matching by number, or by amount within its watch period, in (`effectiveDate`,
+  `id`) order; the resolution and its card name that one.
+- After: every matching accepted attempt is collected; one resolves as today; several resolve naming all of them
+  (`attemptIds`), on the cycle of the first in (`effectiveDate`, `id`) order.
+- Newly: a credit card can name several email payments.
+- Relies on: `watchEnds` (`src/engine/relate.ts`).
+- Must keep true: 03 rule 4 (a verified credit matching a payment asks); 03 "Possible match".
+
+## C7. A card's occurrences cover every payment it names; several-payment corrections carry candidates (new this round)
+- Where: `src/engine/decide.ts`: the reconcile and review cards built for a single owner, `askCard`'s cards naming
+  attempts or payments (`another_payment_email`, `receipt_differs`, `receipt_after_return`, `refund_matches`), and the
+  proposal's `candidates` in `decideUnit`
+- Before: these cards list one occurrence (the unit's); a correction whose link is `several` has an owner of kind
+  `candidates` and a proposal `candidates` of `[]`.
+- After: a card's `occurrences` is the sorted, de-duplicated union of the unit's occurrence, the occurrence of each
+  attempt it names (by the last-held rule of C2) and the host occurrence listing each user payment it names. A
+  correction whose link is `several` has proposal `candidates` equal to its owner's options, and its reconcile or
+  review card carries `options` for each of those occurrences.
+- Newly: cards can list several occurrences; link-several proposals carry candidates.
+- Relies on: C2's last-held function; the host read lists each user payment under one occurrence.
+- Must keep true: DD-23: cards store "the post-commit `cycleRevision` of each occurrence they show ... a card is stale
+  exactly when one of those moved"; 03 "Reconcile": "nothing changes until answered".
+
+## C8. An interpretation that repeats a claim kind is refused (new this round)
+- Where: `src/engine/decide.ts` (`decide`, before deciding) and `src/engine/replay.ts` (`replay`, before deciding)
+- Before: an interpretation may hold several claims of one kind; each becomes a unit with the same key
+  `${eventIndex}:${kind}` and each is decided.
+- After: when any interpretation of any event holds two claims of one kind, `decide` and `replay` throw an error
+  naming the event index, the kind and C6's reason `malformed_evidence`, and decide nothing.
+- Newly refused: such inputs.
+- Relies on: none.
+- Must keep true: C6: the seam answers `{ kind: 'ignored', reason: 'malformed_evidence' }` "when one interpretation
+  repeats a key"; claims of one kind in different events, and in different interpretations of one event, stay
+  accepted.

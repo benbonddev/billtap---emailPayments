@@ -16,8 +16,8 @@ session folded cycles 16 and 17 (A30, A31), ran cycle 18 (P1 1, P2 4, P3 1) and,
 
 ## Next action
 
-1. Continue the deep run in `fix-C18/` from its `00_ORIENT.md`: the round p1 follow-up round, then diagnose, and on
-   through its flow to freeze. Recreate the application roots first: `git worktree add --detach
+1. Continue the deep run in `fix-C18/` from its `00_ORIENT.md`: apply scope triage 1, then impact questions, impact
+   research and settle, and on through its flow to freeze. Recreate the application roots first: `git worktree add --detach
    ../billtap---emailpayments-src f91b06b`.
 2. After freeze, an implementer subagent builds the cleared `08_HANDOFF.md` on this branch with regression tests;
    then code-review cycle 19 (same minimal handoff). The gate passes when a cycle finds nothing above P3; then
@@ -30,8 +30,9 @@ session folded cycles 16 and 17 (A30, A31), ran cycle 18 (P1 1, P2 4, P3 1) and,
   with agent-os `design-fix-plan-next-deep` (the owner's instruction, 2026-12-06), the coordinator session as
   designer, workspace `fix-C18/`; the application roots are a fixed checkout of `f91b06b` at
   `../billtap---emailpayments-src` (recreate it with `git worktree add --detach ../billtap---emailpayments-src f91b06b`).
-  Round p1 (21 missions, six research groups) is complete and saved; `fix-C18/00_ORIENT.md` names the next dispatch
-  (the follow-up round, then diagnose). Workers' reports are transcribed by the coordinator (D-010). After freeze, the
+  Research rounds p1 and p1f are saved; diagnose round 1 is written (`DIAGNOSIS.md`, `CHANGE.md` C1-C8,
+  `REGISTER.md`, `PREMISES.json`, `CHIPS.md` X1-X7); scope triage 1 and premise check 1 were dispatched (dispatches 14
+  and 15). A session resuming after they return without saved results re-dispatches them from their `in/` folders. Workers' reports are transcribed by the coordinator (D-010). After freeze, the
   cleared `08_HANDOFF.md` is built by an implementer subagent, then cycle 19 reviews it.
 
 ## Decision cards

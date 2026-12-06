@@ -14,10 +14,9 @@
 - tooling: python3 with yaml 6.0.3 and jsonschema 4.26.0; nothing missing. Workers cannot write their `out/` report files here;
   the coordinator transcribes them (D-010)
 - workspace: `items/FEAT-001-S3/fix-C18/` (the caller's mount); application roots per `SOURCE.md`
-- dispatches: plan1 1 · plan2 12 · verify 0 · investigate 0 · gate 0 · red-team 0 · closer 0 · architect 0 · total 13
+- dispatches: plan1 1 · plan2 12 · verify 1 · investigate 0 · gate 0 · red-team 0 · closer 0 · architect 1 · total 15
 
-- stage: round p1 and its follow-up round p1f complete and saved (12 research reports; all transcribed verbatim by the
-  coordinator under D-010 except p1f group 2, which wrote its own files). Group p1f-g1 also read
-  `items/FEAT-001-S3/scenarios/` (S-62 to S-64, FIXTURES-B.md) outside its roots, as its report says
-- next: diagnose (the designer, this session)
+- stage: diagnose round 1 done (verdict `candidate`, C1-C8, premises P01-P11, X1-X7 in `CHIPS.md`); scope triage 1
+  (dispatch 14) and premise check 1 (dispatch 15) running
+- next: apply `SCOPE.md` in diagnose, then impact questions (plan1 change) on `CHANGE.md`, impact research, settle
 - ready: no
