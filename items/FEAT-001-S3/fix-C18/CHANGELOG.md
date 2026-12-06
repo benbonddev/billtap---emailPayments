@@ -89,3 +89,7 @@
   unverified assumptions, two edge cases, two blast-radius wideners. Unverified assumptions still stand, so the
   review's doubts are researched before the fold: twelve raises saved verbatim (`RAISE-C1-1` to `RAISE-C1-12`);
   problem questions round v1 dispatched (61).
+- Problem questions round v1 returned (the worker wrote its own files; saved as `questions/MISSIONS-v1.md` and
+  `QUESTIONS-v1.md`): 18 missions in seven groups for the twelve raises; RAISE-C1-5 recorded as no code question (the
+  rulings are on `main`, checked by the designer); two questions it marks for the human (Q1 the order of one email's
+  events, Q2 naming reported failures on a card) held for the fold. Research v1 dispatched (62-68).

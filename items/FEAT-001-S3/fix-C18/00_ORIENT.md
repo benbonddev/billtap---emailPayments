@@ -15,11 +15,11 @@
 - tooling: python3 with yaml 6.0.3 and jsonschema 4.26.0; nothing missing. Workers cannot write their `out/` report files here;
   the coordinator transcribes them (D-010)
 - workspace: `items/FEAT-001-S3/fix-C18/` (the caller's mount); application roots per `SOURCE.md`
-- dispatches: plan1 7 · plan2 47 · verify 2 · investigate 0 · gate 1 · red-team 1 · closer 0 · architect 3 · total 61
+- dispatches: plan1 7 · plan2 54 · verify 2 · investigate 0 · gate 1 · red-team 1 · closer 0 · architect 3 · total 68
 
 - stage: gate cleared; `DESIGN.md` written; red-team returned (`07_CYCLES/C1.redteam.md`: needs-changes, four
-  MEDIUM, unverified assumptions standing); raises `RAISE-C1-1` to `-12` saved; problem questions round v1 dispatched
-  (61)
+  MEDIUM, unverified assumptions standing); raises `RAISE-C1-1` to `-12` saved; problem questions v1 returned (18 missions);
+  research v1 dispatched (62-68)
 - next: research round v1 on the raises; fold (with the round's reports); render; the closer
 - ready: no
 - transcribed under D-010 so far: every p1/p1f report but p1f-g2; triages 1 and 2; c1 groups A, C, D, E, F (B extracted
