@@ -167,7 +167,8 @@ under `research/` (`p1-gN` = `REPORT-p1-gN.md`, `p1f-gN` = `REPORT-p1f-gN.md`). 
 - Observed: a past due of the same date as a stored assertion replaces it (last read wins), where D-012 keeps the
   stored figure for a statement (IMPACT-c1-gF F-M04; IMPACT-c2-g2 M07 pair 6); a statement older than the cycle's
   balance but not older than its stored `statementDate` still moves `statementDate` earlier, which opens the window
-  earlier (IMPACT-c2-g1 6.4); a $0.00 statement turns a user's `skipped` closure into `nothing_due` (IMPACT-c2-g1 6.3),
+  earlier (IMPACT-c2-g1 6.4; dropped at triage 3: a statement's date opens its window unless a newer statement of the
+  same cycle did, the notes' intent, A27 (1)); a $0.00 statement turns a user's `skipped` closure into `nothing_due` (IMPACT-c2-g1 6.3),
   where A28 (1) says the user's closures stand. Two positive statements of one date on a cycle with no stored balance
   figure: the later read sets `expected` ($100 then $75 gives $75, the reverse $100; IMPACT-c3-g5 H2c, H2d). The same
   past due decided again raises a second high-priority effect (`R6.past_due.reopen`, then `R6.open.alert` with
@@ -236,3 +237,17 @@ under `research/` (`p1-gN` = `REPORT-p1-gN.md`, `p1f-gN` = `REPORT-p1f-gN.md`). 
 - Expected: principle 3; one rule per fact, as C2 gives the last-held allocation.
 - Why chipped: no cycle 18 finding; its population is not shown to exist.
 - Acceptance: one function gives an entry's failure date and both readers use it, pinned by a test in both orders.
+
+## Dispositions from approach triage 3 (`SCOPE.md`, Triage 3)
+
+- C1 to C10: `fix-now`. C1, C2, C3, C6, C8, C9 and C10 are revised by the triage's rows and rulings D-013 and D-014
+  (`CHANGE.md` round 5); C4, C5 and C7 are carried as drafted.
+- X10, X11, X13, X14, X15, X16, X17, X18, X19, X20: tickets T-X10, T-X11, T-X13 to T-X20, filed as the triage drafted
+  them (`SCOPE.md`, Triage 3, "Tickets", verbatim there); listed under the design's Non-goals. X15's window-date
+  observation is dropped (A27 (1)). X12 was taken into C3 at settle 2.
+- Where each ticket is read: the obligations of T-X10, T-X11, T-X13 (i), T-X14, T-X17 and T-X20 are S6's or the
+  parser's; at S3's close they are recorded in `context/CONTRACTS.md` and S6's item, with C2's premise (each decision a
+  store commits carries an instant later than every instant stored) and C7's (stamps for every listed occurrence; a
+  card's attempts, payments and options kept or recoverable).
+- With T-X16: a return dated only by its sent time, read before a dated $0.00 statement (triage 3, Direction); the two
+  reading orders still differ under C10 because a failed payment keeps no record that its date was a sent date.

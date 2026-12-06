@@ -667,3 +667,50 @@ claimless unit takes C3's own key. Every item of round c4 is disposed; what rema
 tie-break for the owner) cannot change the approach. Round c4 was the last impact round the resource policy allows;
 the route does not rest on that. `APPROACH.md` written. Verdict: `ready-for-gate`, with the approach triage first
 (heavy rung).
+
+## 16. Approach triage 3 applied (`SCOPE.md`, Triage 3); settle 4
+
+Triage 3 (dispatch 50) ran after the impact-round counter reached 4 of 4. Every change entry is `fix-now`; X10, X11
+and X13 to X20 are tickets (filed in `CHIPS.md`). Its requests were met by rulings D-013 (amends D-012's same-date
+clause), D-014 (C10 recorded as a proposed rule against the letter of 03's Statement row) and D-015 (two more impact
+rounds; triage 3 stands as the triage of the open work), all in `SOURCE.md`, Rulings.
+
+### 16.1 Rows applied
+
+- **C1** (Direction (1); probe G1): a replaced key whose only email state is an ended allocation never reached the
+  lineage branch, because `holdsEmailState` counts live allocations only (`displace.ts:43-47, :58`). **Mechanism**: with
+  a successor, a key holding any allocation is moved; without one, unchanged (S-64 case e). Its premise is named: every
+  occurrence an allocation names has a stored cycle (the store raises that occurrence on the allocation's write).
+- **C2** (its row): "ties by id" decided equal end instants, and one decision writes all its end marks with one instant
+  (`decide.ts:325, :841`), so a failure reversing a payment's live and suspended allocations together left the
+  last-held allocation to id text. **Mechanism**: of several with the latest instant, one without `suspendedAt` comes
+  before one with it, then id; the premise becomes "each decision a store commits carries an instant later than every
+  instant already stored", S6's (recorded for the close). The id stays the last resort.
+- **C3** (its row): (1) the entry's choices no spec states (the earlier-dated of a failure and a return decided first;
+  the statement balance ahead of the amount due for a minimum-due target; the paid amount on a receipt's card; a
+  claimless unit's date) are listed as proposed rules for S3's closing ruling (`NEXT.md`); (2) the serialization runs
+  only on a key tie, and units take `eventIndex` before it, so it never runs on well-formed input. **Mechanism** (the
+  tie's place and the unit key).
+- **C6** (its row): the credit's pool joined matches by number and by amount. **Mechanism**: a number naming accepted
+  payments names them alone; amount ties apply when it names none.
+- **C8** (its row): the two problems are reported apart; only the repeated key carries `malformed_evidence`.
+  **Mechanism** (the refusal's reasons).
+- **C9** (its row; D-013): (c) now needs an equal date and an equal amount; (d) treats a same-date amount due over a
+  `nothing_due` closure as (b). **Mechanism**.
+- **C10** (its row; D-014): the test is a remaining amount of zero, not "settled", so a flagged payment alone does not
+  stop a closure the row gives. **Mechanism**. Its two negative cases: an undated statement (T-X16) and a return dated
+  only by its sent time read before the statement (competing pair Q-K below).
+- **C4, C5, C7**: as drafted. C7's S6 half and C2's premise are recorded for the close.
+
+### 16.2 Competing pairs (added)
+
+| Pair (one cycle) | A then B | B then A | What makes them agree |
+|---|---|---|---|
+| Q-K: a dated $0.00 statement S0 (date D) and a return R dated only by its sent time, after D | S0 closes; R reconciles (pinned, `reviewCycle16.test.ts:69-72`) | R first; with C10, S0 records $0.00 as of D and the cycle owes the payment with no question | nothing: they differ, because a failed payment keeps no record that its date was a sent date (`decide.ts:321`); T-X16 (with the undated statement) |
+| Q-L: a stored `nothing_due` closure of D and a statement of D stating an amount due | — | — | C9 (d), D-013: the closure lifts and the amount stands as of D |
+| Q-M: a statement of D stating an amount due, then a $0.00 statement of D | the $0.00 closes (today's behavior) | the closure lifts (Q-L) | nothing: they differ; T-X15 (one tie rule for figures of one date), waiting on the owner's answer to D-013 |
+
+### 16.3 Route
+
+C1, C2, C3, C6, C8, C9 and C10 are revised (`CHANGE.md` round 5, marked new); C4, C5, C7 are carried. Impact
+questions round c5 are asked of the revised entries (the fifth of six rounds under D-015). Verdict: `needs-impact`.

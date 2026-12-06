@@ -1,6 +1,6 @@
 # APPROACH: FEAT-001-S3, code-review cycle 18 (F1 to F6)
 
-verdict: ready-for-gate
+verdict: superseded by settle 4 (`DIAGNOSIS.md` section 16): `needs-impact`; rewritten after impact round c5
 
 ## Repository roots
 

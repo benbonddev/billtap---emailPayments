@@ -63,3 +63,9 @@
   persisted overlays agree, a user's edit included). X19 (a statement's expected amount and kept minimum against the
   S3 notes) and X20 (two readers of an entry's failure date) filed for the approach triage. `APPROACH.md` written;
   verdict `ready-for-gate`. Approach triage dispatched (50).
+- Approach triage 3 returned (transcribed verbatim under D-010): C1-C10 `fix-now`, X10, X11, X13-X20 tickets, no owner
+  card; corrections asked to C1, C9 and C10. Rulings D-013 (D-012's same-date clause amended), D-014 (C10 as a proposed
+  rule) and D-015 (impact rounds 4 to 6; triage 3 as the open-work triage) recorded on `main` (0677e29) and quoted in
+  `SOURCE.md`. Settle 4 (`DIAGNOSIS.md` section 16): C1, C2, C3, C6, C8, C9, C10 revised (`CHANGE.md` round 5); tickets
+  filed in `CHIPS.md`; competing pairs Q-K to Q-M added; `APPROACH.md` marked superseded. Impact questions round c5
+  dispatched (51).

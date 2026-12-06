@@ -173,6 +173,30 @@ blind review cycle finds nothing above P3.
 
 ## Rulings
 
+- **D-015** (coordinator, under the owner's mandate, 2026-12-06, `decisions/DECISIONS.md` on `main` at 0677e29),
+  verbatim: "The cycle 18 fix (`items/FEAT-001-S3/fix-C18/`) raises its impact rounds per candidate from 4 to 6. Triage 3
+  stands as the triage of the open work the policy requires before a ceiling is raised. The other counters are unchanged
+  (re-gates 2; dispatches 150, 51 used). The two rounds are a ceiling, not a plan: the revised entries take one round,
+  and the second is held for what that round's settle finds. If both are spent with a mechanism still changing, the run
+  stops as the policy says and the stop goes to the owner."
+- **D-014** (coordinator, under the owner's mandate, 2026-12-06, `decisions/DECISIONS.md` on `main` at 0677e29),
+  verbatim: "A verified statement with a statement date and an explicit $0.00 amount closes its cycle as "nothing due"
+  (and the earlier cycles a $0.00 past due would close, as "settled per statement") only when the cycle owes nothing as
+  of that date: read as a $0.00 balance of that date would read it, its remaining amount is zero. Otherwise the
+  statement records $0.00 as the cycle's balance as of its date and closes nothing, so a payment that took effect on or
+  before the date and failed after it is owed whichever order the statement and the failure are read in. A flagged
+  payment alone does not stop a closure. 03's Statement row closes on an explicit $0.00 without that condition; in the
+  statement-first order the cycle already ends owing the payment today, so the rule makes the other order agree with
+  it. This is a proposed rule, listed for the owner at S3's close."
+- **D-013** (coordinator, under the owner's mandate, 2026-12-06, `decisions/DECISIONS.md` on `main` at 0677e29;
+  supersedes D-012's sentence "A figure of the same date as the stored one leaves the stored one in force (a proposed
+  tie-break, so processing the same statement again changes nothing)"), verbatim: "The same figure read again (a
+  statement of the stored figure's date and amount) changes nothing. A statement of the stored figure's date that
+  states an amount due, where the stored figure is a $0.00 "nothing due" closure, is treated as a statement lifting that
+  closure (D-012): its amount becomes the cycle's balance as of its date. Other conflicts between two figures of one
+  date stay as the engine decides them today; one tie rule for every place a figure is stored is the fix's ticket
+  T-X15, which waits on the owner's answer to this rule. This remains a proposed rule, listed for the owner at S3's
+  close."
 - **D-012** (coordinator, under the owner's mandate, 2026-12-06, `decisions/DECISIONS.md` on `main` at bb0282d;
   supersedes D-011's clause "so what the cycle owes then follows 07 "The combined view" step 5 without a statement
   balance"), verbatim: "When a verified statement sets a cycle's expected amount and the cycle's balance already rests
