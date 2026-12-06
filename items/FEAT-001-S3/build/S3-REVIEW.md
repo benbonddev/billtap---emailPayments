@@ -2492,3 +2492,144 @@ credit matching one entry names that one).
 
 Validation after the fold: `npm run typecheck` clean, `npm test` 744/744 (the enumerator and its oracle included),
 `npm run check` ok.
+
+## Cycle 18: candidate `f91b06b` (source identical to `32851b2`; reviewer read a detached checkout of it)
+
+Verdict: P0 0, P1 1, P2 4, P3 1. Overall residual risk HIGH. Reviewer: a fresh blind Opus subagent (effort high),
+`review-with-risk`, the same minimal handoff. Returned verbatim below. By the owner's instruction (2026-12-06), its
+findings are designed through agent-os `design-fix-plan-next-deep`, in `items/FEAT-001-S3/fix-C18/`; dispositions
+follow the deep run.
+
+````text
+# Risk review: FEAT-001-S3 decision engine, as of commit f91b06b (after review cycle 17)
+
+**What the change does:** This is the pure decision engine. It resolves who owns each claim, picks the outcome from the rule table, works out what is paid and what is still owed for a cycle, applies the changes, moves email state when a bill's schedule changes, and replays stored decisions. `records.ts` adds `statementDate`, `closedAsOf` and `noticeSentAt`.
+
+**Files reviewed in full:** all 12 named files.
+
+**Findings:** 1 P1, 4 P2, 1 P3.
+
+**Baseline:** the worktree is clean, `npm run typecheck` passes, and all 26 engine suites (417 tests) pass.
+
+**How I checked the findings:** I proved each one with throwaway jest probes built on the existing `fixturesA` helpers. They lived in `/tmp/s3probe` and are deleted. Nothing in the workspace was written.
+
+**What I read beyond the dispatch:** a few test helpers and tests (`fixturesA.ts`, `reviewCycle17.test.ts`, part of `displace.test.ts`), plus a grep of `src/core/types.ts` and `src/ports/host.ts` for type shapes. There is no `context/REVIEW.md`. I did not read the specs or the S3 notes because the dispatch didn't name them. So every finding below is about what is **built**, not checked against what is **specified**. Nothing is **available** yet: nothing outside `src/engine` imports the engine.
+
+---
+
+### [P1] Moving a cycle to its replacement drops ended payments, so the new cycle can show as paid while money is owed
+**Impact:** Take a cycle whose balance comes from a statement, with a payment that was returned after that statement. When a schedule change moves it to a replacement cycle (DD-09), the replacement shows settled with $0 remaining. Before the move it owed $100. That is a false "paid": the reminder is suppressed and a late fee becomes possible (principle 7).
+
+**Evidence:**
+- `displace.ts:60-61` collects only live allocations (`here`). The move (`:63-69`) reallocates those and moves the cycle's fields with `move_cycle_state`, including the `balanceAssertion` (`state.ts:27-30, 184-198`).
+- An ended payment's row sits on the cycle of the allocation that last held it, which is a reversed allocation (`combine.ts:288-298, 321-325`). That row is never moved.
+- The balance arithmetic adds an ended payment back only from those rows (`combine.ts:151-156`).
+
+**Probe:** a $100 receipt on Oct 26 (R9.auto), then a $0.00 statement on Oct 28 (R7.statement), then a return on Nov 2 (R6.failed.reopen). Before the move the cycle reads remaining 10000, basis balance. After `displace` and applying its moves, the replacement cycle reads `settled: true, remaining: 0`, with an empty `emailPayments`.
+
+**Fix direction:** have the move carry every allocation that places a row on the cycle under the "last held" rule, not only live ones. Or have row placement follow `replaces`.
+
+**Confidence:** high
+
+---
+
+### [P2] When several failures are on record, the order they're supplied in decides whether a receipt is ignored or asked about
+**Impact:** Take a $100 receipt dated Nov 10 when two earlier failures are on record that tied to no payment: a failure on Nov 12 and a return on Nov 8.
+- Supplied as [Nov 12, Nov 8]: rule R9.kept_as_evidence, and the receipt is silently ignored.
+- Supplied as [Nov 8, Nov 12]: rule R9.ask with a `receipt_after_return` card.
+
+So the same email and stored records give different outcomes depending on the order S6 hands them over (principle 3). One order silently drops what is probably a retry payment. Replay does not catch this because the context stores the same order.
+
+**Evidence:**
+- `owner.ts:468-477` takes `.find()` over `reportedFailuresOf` (`:307-313`), with no sort and no several-match case. The chosen failure's date then drives the relation (`:477`).
+- The order of `EngineState.reportedFailures` is not specified anywhere (`types.ts:61-67`).
+- Cycles 16 and 17 (A30, A31) settled that several possible payments should ask rather than pick one by order. This path is a member of that same class that was missed.
+
+**Fix direction:** when more than one reported failure fits, treat it as several and ask, or at least sort into one fixed order before matching.
+
+**Confidence:** high
+
+---
+
+### [P2] A payment the user undid takes priority over a live payment the receipt names by confirmation number
+**Impact:** The user undid a $100 payment of Nov 1 that had no confirmation number. There is also a live $100 payment of Nov 4 with confirmation C123. A verified receipt naming C123 then asks about the undone payment (`another_payment_email` card, attempt `att-w`). It should attach as evidence to `att-l`. The user is asked about the wrong payment. This breaks the cycle-9 rule that an identifier naming a live payment and an ended one names the live one (`owner.ts:436`).
+
+**Evidence:** step 0 (`owner.ts:423-433`) matches the undone payment on amount within 5 days whenever it has no conflicting number. It runs before the confirmation-number step (`:434-443`). Confirmed by probe: `R9.ask`, card attempts `[{"id":"att-w"}]`.
+
+**Fix direction:** in step 0, don't match on amount when the claim's confirmation number names a live attempt. Or run the number step first.
+
+**Confidence:** high
+
+---
+
+### [P2] A failure that could belong to payments on two cycles gets a card that names only the first cycle
+**Impact:** A failure that fits an email payment on the Oct cycle and the user's entry on the Nov cycle reconciles (R6.several) with a `which_payment_failed` card. That card lists `occurrences: [Oct]` only and has no `options`, even though it offers entry `p-1` on Nov. The proposal's `candidates` is `[]` while its `owner` lists both cycles. The Card record stamps the revision of each cycle it names (`records.ts:154-155`). So a change to the Nov cycle presumably won't make this card stale, and its answer acts on a cycle the card never named.
+
+**Evidence:**
+- The link-several result (`owner.ts:679-687`) feeds the reconcile card (`decide.ts:607-613`, `occurrences: [occ ?? res.occurrence]`).
+- `decide.ts:524` gives `[]` for a single owner without `cycles`.
+- Compare the several-bills path, which carries every occurrence plus `options` (`decide.ts:672-690`).
+- Review cards with link several have the same shape (`decide.ts:616-621`).
+
+**Fix direction:** fill the card's `occurrences` and `options`, and the proposal's `candidates`, from `res.owner.options` when the link is several.
+
+**Confidence:** medium. Whether the card goes stale depends on S6/S7, which aren't built.
+
+---
+
+### [P2] Two claims of the same kind in one event share a decision key, and replay rebuilds the wrong one
+**Impact:** An interpretation with two `received` claims ($100 then $40) gives two proposals that are both keyed `0:received`. Recorded rules are R9.auto and R9.ask, but the second one replays as `R9.same_payment`. This breaks the replay promise, and the duplicate key could make the store overwrite one decision with the other.
+
+**Evidence:**
+- `decide.ts:79-83` builds the key from event index and kind only.
+- `decide.ts:118-123` decides both units.
+- `replay.ts:43` picks the first unit of that kind.
+- Confirmed by probe: `[["0:received","R9.ask","R9.same_payment"]]`.
+
+**Fix direction:** make the key unique per claim (for example, include the claim's position) and record it so replay picks the same claim. Or reject such events at the seam, if C6 forbids them.
+
+**Confidence:** medium. Whether the parser contract (C6) allows two claims of one kind per interpretation is the open question; I did not read C6.
+
+---
+
+### [P3] Two different rules for which allocation is an attempt's "latest"
+**Impact:** For an ended attempt with two reversed allocations (Oct reversed first, Nov reversed later), swapping the array order changes the decision's recorded `occurrence` from Nov to Oct. Meanwhile the combined view keeps the failed row on Nov in both orders.
+- In the probe this changed only the recorded occurrence; the outcome stayed R6.already_ended.
+- On the path where a live attempt's only allocation is suspended (from a schedule change), the wrong cycle would feed `correctionFacts` and `unclose`.
+
+There is also a second weakness: the ranking uses device-clock `reversedAt` (`decide.ts:325, 841`), so a clock that moves backwards can flip it.
+
+**Evidence:** `relate.ts:94-98` uses the array's last element when nothing is live. `combine.ts:293-298` ranks by `reversedAt`/`mergedAt`, then by id.
+
+**Fix direction:** use one shared rule for both, preferably one that doesn't depend on the device clock.
+
+**Confidence:** medium
+
+---
+
+## Test gaps
+- `displace` with a successor where the cycle holds a reversed allocation of an ended payment plus a balance assertion. There is no test of the combined view after the move (P1).
+- `reportedFailures` with more than one entry that fits. Every existing test supplies exactly one (`reviewCycle7`, `reviewCycle9`) (P2).
+- A receipt with a confirmation number of a live attempt while an undone attempt of equal amount is within 5 days (P2).
+- A link-several correction whose candidates span two cycles: the card's occurrences, options and the proposal's candidates (P2).
+- An event with two claims of one kind (P2), if C6 allows it.
+
+## Residual risk
+**Overall: HIGH**, driven by the P1, which is a false "settled" on the schedule-change path.
+
+- The P2s on order and identity reopen the determinism class that cycles 16–17 closed for user entries. They apply to failures on record and to decision keys.
+- Open assumptions that could change severity:
+  - the order and ID scheme S6 uses when supplying records;
+  - whether C6 allows same-kind claims in one interpretation;
+  - how S6/S7 decide a card is stale.
+- I did not check against the specs, scenarios or S3 notes. Findings are about internal consistency and the money paths only.
+
+## Dismissed
+- **Picking a failed attempt by first match** (`owner.ts:459-462`). Deterministic: `billAttempts` sorts by date then id, and the earliest match leads to Ask, the safer direction.
+- **S-64 case e** (a cycle with only a reversed allocation is not displaced). This matches the stated scenario; it is not a defect.
+- **The cycle-17 date check for cancellations of accepted payments** (`rules.ts:101-103`) and the ended check for entries (`decide.ts:437-438`). Consistent; covered by the `reviewCycle17` tests.
+- **`checkFacts` and `decodeDecisionInputs` key counts.** They match the 13 context fields and the domain tables.
+- **The `records.ts` additions.** All are optional; `clear_closure` and `set_closure` without a date delete `closedAsOf`, and `MOVED_FIELDS` carries it.
+
+Nothing new to save to memory.
+````
