@@ -44,3 +44,8 @@
   Chips X10-X17 filed (`CHIPS.md`); X10 and the rest go to the approach triage. S6 obligations noted for S3's close:
   canonical instants; a card's attempts, payments and options persisted or recoverable after commit. Impact questions
   round c3 dispatched (37).
+- Impact questions round c3 returned (the worker wrote its own files; saved as `questions/MISSIONS-c3.md` and
+  `QUESTIONS-c3.md`): 32 missions in six groups, for C3, C5-C10 and C2's named premise. Impact research c3
+  dispatched, one researcher per group (38-43). Settle 1's Q-A observed by the designer's own probe in a disposable
+  copy (both the own-cycle and the earlier-cycle closure); the watch-period difference in the earlier-cycle case is
+  04's re-evaluation, S6's (`DIAGNOSIS.md` 13.4).

@@ -14,10 +14,11 @@
 - tooling: python3 with yaml 6.0.3 and jsonschema 4.26.0; nothing missing. Workers cannot write their `out/` report files here;
   the coordinator transcribes them (D-010)
 - workspace: `items/FEAT-001-S3/fix-C18/` (the caller's mount); application roots per `SOURCE.md`
-- dispatches: plan1 4 · plan2 29 · verify 2 · investigate 0 · gate 0 · red-team 0 · closer 0 · architect 2 · total 37
+- dispatches: plan1 4 · plan2 35 · verify 2 · investigate 0 · gate 0 · red-team 0 · closer 0 · architect 2 · total 43
 
 - stage: settle 1 done (`DIAGNOSIS.md` section 13); `CHANGE.md` round 3 (C3, C5-C9 revised, C10 new); impact
-  questions round c3 dispatched (37)
+  questions round c3 returned (`questions/MISSIONS-c3.md`, 32 missions in 6 groups); impact research c3 dispatched
+  (38-43)
 - next: impact research c3 on the round 3 entries; settle 2; then `APPROACH.md`, the approach triage (every CHANGE
   entry, X10-X17) and the gate
 - ready: no

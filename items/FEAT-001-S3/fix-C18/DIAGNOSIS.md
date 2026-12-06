@@ -434,6 +434,19 @@ index, canonical under C3).
 | Q-I: credit and a second matching payment | credit asks naming the payment(s) present | — | C6; the card's stamps cover each named payment's cycle (C7) |
 | Q-J: units of one email | kind rank, then event index, then C3's order | — | C3; C8 refuses the inputs that would tie |
 
+Q-A observed (the designer's probe, a disposable copy of `f91b06b`; fixture bill-A due 2026-11-15, $100.00 paid Oct
+26, $0.00 statement dated Oct 28, return dated Nov 2): statement then return gives `R6.failed.reopen` with
+`clear_closure` and a $0.00 assertion as of Oct 28, basis `balance`, remaining 10000, not settled; return then
+statement gives `R7.statement` with `set_closure` `nothing_due` as of Oct 28, basis `closed`, settled.
+The earlier-cycle closure, observed the same way (bill-A due Oct 15 and Nov 15, $100.00 paid Oct 10 on October, a
+template statement for November dated Oct 20 with an eligible $0.00 past due, return dated Oct 25): return then
+statement closes October `settled_per_statement` as of Oct 20, basis `closed`, settled; C10 covers it. Statement then
+return gives `R6.open.alert` with October still settled, for another reason: the November statement opens November's
+window on Oct 20, so the payment's watch period ends Oct 24 and the return is not tied (`watchEndsFor`,
+`relate.ts:106-116`). Read in the other order the engine has not yet seen that statement and ties the return. Which
+claims an earlier-unseen statement should send back for a new decision is 04's re-evaluation ("New evidence or state
+produces a new decision linked to the one it supersedes"), S6's `reevaluate`: **boundary**, not this repair.
+
 Proof triggers (`references/proof-triggers.md`): section 1 fires (C2, C4, C5, C6 select a payment or an allocation;
 C7 the cycles a card covers): must-change and must-not-change pairs at the decision and the combined view. Section 2
 fires (C8 refuses an input): valid inputs that survive (same kind in two events; two interpretations of one event)
