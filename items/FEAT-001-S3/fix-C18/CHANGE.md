@@ -137,9 +137,14 @@
   events' claims, then `EngineState.reportedFailures`. The chosen failure's date alone sets the relation
   (`failed_on_or_before` when the receipt is dated on or before it, else `failed_after`).
 - After (owner rule revised at fold C1): when the number names no live attempt but names ended attempts, every ended
-  attempt with the number is collected and no failure is collected by amount. Otherwise, when no attempt passes the
-  same-payment test, every fitting failed or cancelled attempt and every fitting reported failure (by the tests each
-  uses today) is collected together. The relation is `failed_on_or_before` when the receipt is dated on or before
+  attempt with the number is collected and nothing else is read beside them: no failure by amount and no reported
+  failure by number (step 1 reads nothing else today; X28). Otherwise, when no attempt passes the same-payment test,
+  every fitting failed or cancelled attempt and every fitting reported failure (by the tests each uses today) is
+  collected together. A reported failure fits by step 3b's test in full (stated at closer C5's review): the receipt's
+  confirmation number equal to the failure's, read with or without a paid amount, or, when the two do not both carry a
+  number, equal amount with the failure dated on or after the receipt within its watch period or the receipt dated
+  within the five days after the failure. Its number route is read where step 3b is today, after the live and undone
+  ties, and it excludes no failed attempt tied by amount (C18-5f). The relation is `failed_on_or_before` when the receipt is dated on or before
   every collected failure's date (an attempt's `endedOn`; a reported failure's claim `effectiveDate`), else
   `failed_after`; an attempt with no `endedOn` counts as `failed_after`, as today. The owner, occurrence and names
   depend on the collected attempts alone: one attempt resolves as today (owner of kind `existing_attempt`, the
@@ -149,8 +154,8 @@
   `assignReceipt` else the home cycle, naming no attempt). A reported failure carries no id a card can name
   (`ReportedFailure`, `types.ts:71-75`), so it contributes only its date: one that is the same failure as a collected
   attempt's (this email's own return of that attempt) changes nothing, and none is ever counted as a named payment.
-- Newly: a receipt between two fitting failures resolves `failed_after` (asks) whatever their order or kind; a receipt
-  that several ended attempts fit asks naming all of them.
+- Newly: a receipt between two fitting failures resolves `failed_after` (asks) whatever their order or kind, a
+  failure tied by number included; a receipt that several ended attempts fit asks naming all of them.
 - Relies on: `PaymentAttempt.endedOn`; a reported failure's claim `effectiveDate`; C2's last-held rule.
 - Must keep true: 03 "Possible match"; 03 "Watch period" (a receipt dated on or before the failure is kept as
   evidence); principle 3; an identifier naming a live payment and an ended one names the live one.

@@ -186,3 +186,16 @@
   design digest f0bd97a2289db4c659b6a881b9b8c2c0a5f50cdb93200166ce77cee7c8f8f5c2; application root f91b06b, clean. R-C1-7 is due again on this digest: closure check 5
   (`dispatch/84-investigate-C1-7-5`, investigate, sonnet high; its message built by script from check 4's with the new
   digest and copy). A fresh closer (`dispatch/83-closer-C5`, `fix-plan-review-red`, opus high) on the copy.
+- Closure check 5 returned (`research/CLOSURE-C1-7-5.md`, transcribed under D-010): supportive on digest f0bd97a2. The
+  investigator read five lines of `CHIPS.md` outside its roots and relied on nothing from it (recorded in `REGISTER.md`).
+- Closer returned (`07_CYCLES/C5.closer.md`, transcribed under D-010): Good with targeted amendments, one MEDIUM (C5-1:
+  Seams' resolution order dropped step 3b's number route), saved as `RAISE-C5-1.md`. No research round on the review's
+  doubts is due. Folded (`DIAGNOSIS.md` section 25): Seams transcribes today's resolver with every condition (T0 to T5)
+  and states each stage as a change to named steps; the number route kept in stage 3 and collected by C5; C18-5f;
+  `reviewCycle7.test.ts:35-54` under Preserve; `CHANGE.md` C5 states step 3b's test in full; X28 chipped. Escape line:
+  plan stage, a paraphrased test; the third return of the resolution-order question, so a new discovery method
+  (transcription from the source). The convergence checkpoint is not due (one escape line since the last assessment).
+  Verdict `amended`.
+- Review copy `07_CYCLES/C6.handoff.md` rendered: copy sha256 432411d64e2109266fb2f1acaa322ebb30cc03557f1b42e656140423441c1e62,
+  design digest cc93c498c63de400c47e4a528a31a496ea9f0619b55ffa27fd698457a2abe54d; application root f91b06b, clean. R-C1-7 closure check 6 (`dispatch/86-investigate-C1-7-6`) and a
+  fresh closer (`dispatch/85-closer-C6`) dispatched.

@@ -28,12 +28,11 @@ and continues it in this session (the owner: no planned handoffs for context). E
 
 ## In flight
 
-- Closer C4's two MEDIUMs are folded (`fix-C18/DIAGNOSIS.md` section 24). A fresh closer
-  (`fix-C18/dispatch/83-closer-C5`, `fix-plan-review-red` on `fix-C18/07_CYCLES/C5.handoff.md`, design digest
-  f0bd97a2) and closure check 5 for R-C1-7 (`fix-C18/dispatch/84-investigate-C1-7-5`) are running. A session resuming
-  without their results re-dispatches them: the closer with one line, `Use
-  /home/claude/agent-os/kit/skills/fix-plan-review-red/SKILL.md to review <abs path of fix-C18/07_CYCLES/C5.handoff.md>.`;
-  the check by pointing the worker at its `in/MESSAGE.md`.
+- Closer C5's MEDIUM is folded (`fix-C18/DIAGNOSIS.md` section 25). A fresh closer (`fix-C18/dispatch/85-closer-C6`,
+  `fix-plan-review-red` on `fix-C18/07_CYCLES/C6.handoff.md`, design digest cc93c498) and closure check 6 for R-C1-7
+  (`fix-C18/dispatch/86-investigate-C1-7-6`) are running. A session resuming without their results re-dispatches
+  them: the closer with one line, `Use /home/claude/agent-os/kit/skills/fix-plan-review-red/SKILL.md to review <abs
+  path of fix-C18/07_CYCLES/C6.handoff.md>.`; the check by pointing the worker at its `in/MESSAGE.md`.
 - Found by the audit, outside this fix: X27 (`fix-C18/CHIPS.md`), a statement read before a return can leave the earlier
   cycle settled by the returned payment (a false "paid" in one reading order, pre-existing). First on the owner's list
   at S3's close, and for the next review's fold if cycle 19 reports it.
@@ -61,7 +60,8 @@ and continues it in this session (the owner: no planned handoffs for context). E
   - The host contract states whether one payment id can be listed under two occurrences, or an occurrence key or bill
     id repeated, in one read; and what a successor occurrence lists after a schedule change (H-03; C18-1b's fixture
     encodes one reading).
-  - Chips X21 to X26 from research v1 (`fix-C18/CHIPS.md`) go to the close's ticket list with their owners.
+  - Chips X21 to X26 from research v1 and X28 from closer C5 (`fix-C18/CHIPS.md`) go to the close's ticket list with
+    their owners.
 
 ## Decision cards
 

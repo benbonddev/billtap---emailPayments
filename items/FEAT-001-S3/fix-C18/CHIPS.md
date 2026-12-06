@@ -346,3 +346,18 @@ assertion, g6 M15 gap 3).
   S3's close and for the next review's fold.
 - Acceptance: a return of a payment, read after a statement that opens the next cycle's window, is tied to that payment
   as it is when read first (both reading orders give the same owed figure), with a test.
+
+## X28. A reported failure the receipt's number names ranks below the receipt's other ties
+- Observed (`src/engine/owner.ts:424-479`, read at closer C5's review): a reported failure tied to a receipt by
+  confirmation number is read at step 3b, after a live attempt tied by amount (step 2) and an undone one (step 0), and
+  never beside an ended attempt the number names (step 1 returns first). So a receipt whose number names a stored
+  return can still resolve as more evidence of a live payment carrying no number, and a stored return's date is not
+  read when the number also names an ended attempt.
+- Expected: unexamined. 03 "Payment attempt" (one transfer, which several claims can describe) and "Arrival order never
+  decides what happened to the money" may favor reading a number-tied report as a number match; no text read settles
+  its rank against an amount tie.
+- Why chipped: pre-existing; the fix keeps today's rank and states it (`DESIGN.md` Seams, "A receipt's resolution
+  order"); the receipt records no payment either way (the live payment already counts; an ended one resolves as a
+  failure), so it is not a false "paid" made by the receipt; found by closer C5's review.
+- Acceptance: a stated rank for a number-tied reported failure against the number match of ended attempts and the
+  amount ties to live and undone ones, with cases in both reading orders.

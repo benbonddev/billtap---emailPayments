@@ -225,8 +225,15 @@ Each raise's text is verbatim in its `RAISE-C1-<k>.md`; the code facts each rest
   /home/claude/billtap---emailpayments-design=f91b06bc17197723cd85dcfa5470a7666c38262e): partially correct (mechanism
   reproduced; already named under T-X2; none of R1 to R8 left incorrect; the DD-09 reading is the owner's, X21).
   Consistent with the closure.
-- Closure state: supportive on digest a87d71c6; due again on the amended digest f0bd97a2 (closer C4's fold): closure
-  check 5 dispatched (`dispatch/84-investigate-C1-7-5`).
+- Closure check 5 (`research/CLOSURE-C1-7-5.md`; examined: sha256:f0bd97a2289db4c659b6a881b9b8c2c0a5f50cdb93200166ce77cee7c8f8f5c2
+  @ /home/claude/billtap---emailpayments-src=f91b06bc17197723cd85dcfa5470a7666c38262e,
+  /home/claude/billtap---emailpayments-design=f91b06bc17197723cd85dcfa5470a7666c38262e): partially correct (mechanism
+  reproduced, a false "owed" only; already named under T-X2; none of R1 to R8 left incorrect; DD-34, and arguably
+  DD-09, stay incorrect only under the host reading H-03 leaves unstated, which is X21's). Consistent with the closure.
+  The investigator disclosed reading the first five lines of `CHIPS.md`, outside its roots, and relying on nothing
+  from it; the plan copy it was given names X21 in full, so the slip adds nothing it did not hold.
+- Closure state: supportive on digest f0bd97a2; due again on the amended digest cc93c498 (closer C5's fold): closure
+  check 6 dispatched (`dispatch/86-investigate-C1-7-6`).
 
 ## R-C1-8
 - Identity: C1-8 (unverified assumption) · source: red-team C1 · `RAISE-C1-8.md`
@@ -362,3 +369,25 @@ Each raise's text is verbatim in its `RAISE-C1-<k>.md`; the code facts each rest
 - Closure state: owed (Slice 3).
 - Why it escaped: earliest stage plan; an observed example was promoted (the displacement picker was exempted by name at
   fold C1, not the class of pickers); method change: an exemption names the class and its enumerated members.
+
+## Items of review cycle C5 (closer, `07_CYCLES/C5.closer.md`: Good with targeted amendments)
+
+## R-C5-1
+- Identity: C5-1 (MED) · source: closer C5 · `RAISE-C5-1.md`
+- Text: "Slice 3, Seams 'A receipt's resolution order' (C5, stage 3 / today's step 3b)": the restated order leaves out
+  step 3b's number tie to a reported failure, so a receipt carrying a stored return's number would be tied to nothing
+  and could be recorded as a new payment.
+- Truth: confirmed (`owner.ts:468-473`: the number route, read with or without a paid amount; the amount route closed
+  when both carry a number; `reviewCycle7.test.ts:35-54` pins the case). `CHANGE.md` C5 already said "by the tests
+  each uses today"; the Seams restatement written at fold C4 paraphrased the test and dropped the route.
+- Relationship: owed (R3, principle 7; 03 "Watch period", "Arrival order never decides").
+- Closure: fixed in the plan: Seams now transcribes today's steps with every test's full conditions (T0 to T5) and
+  states each stage as a change to named steps; the number route sits in stage 3 where step 3b is today, collected
+  with failed attempts by C5 (the reading kept as built for owner and names; X28 chips its rank); C18-5f added;
+  `reviewCycle7.test.ts:35-54` under Slice 3 Preserve; `CHANGE.md` C5 states the test in full. Route G2.
+- Closure state: owed (Slice 3).
+- Why it escaped: earliest stage plan; a test was paraphrased rather than transcribed (the fold that enumerated the
+  pairs restated each step from the plan's own model); the same question as C1-10's and C4-1's (the receipt's
+  resolution order), its third return. Method change (step 9, a new discovery method): the order is transcribed from
+  the source, every condition of every step, and the plan's stages are written as changes to named steps, so nothing
+  the plan does not name can drop out.

@@ -80,6 +80,9 @@ chip, with its ticket. None is done here, and none may be done here under this d
 - Chipped by the designer from research p2, not triaged: X27, a statement read before a return can end the return's
   watch period, so the return is not tied to its payment and the earlier cycle stays settled (a false "paid" in one
   reading order; the window rule, not a mechanism this fix changes).
+- Chipped by the designer from closer C5's review, not triaged: X28, a reported failure the receipt's number names
+  ranks below the receipt's live and undone ties and is not read beside an ended attempt the number names (today's
+  rank, kept and stated in Seams; the receipt adds no payment either way).
 
 ## Conventions
 
@@ -140,7 +143,7 @@ chip, with its ticket. None is done here, and none may be done here under this d
     One order silently drops what is probably a retry payment. Replay does not catch this because the context stores
     the same order." · Truth: confirmed, expanded to the class (other events, equal-rank claims, allocations,
     overlays, amounts, the card amount, the accepted signer) · Relationship: owed (R2, R3) · Problems: P-2, P-3 ·
-    Slices: 2, 3 · Closure: owed, by C18-3a to C18-3m and C18-5a to C18-5e.
+    Slices: 2, 3 · Closure: owed, by C18-3a to C18-3m and C18-5a to C18-5f.
   - **F3. [P2] A payment the user undid takes priority over a live payment the receipt names by confirmation number.**
     "The user undid a $100 payment of Nov 1 that had no confirmation number. There is also a live $100 payment of Nov 4
     with confirmation C123. A verified receipt naming C123 then asks about the undone payment (`another_payment_email`
@@ -312,26 +315,61 @@ Exact shapes; every existing one cited where it is defined.
 - **Resolvers (C4, C5, C6)** in `src/engine/owner.ts`: `resolveReceived` steps 0 to 3b (`owner.ts:386-529`);
   `resolveCredit` (`owner.ts:704-739`). The resolution's `attemptIds`, `paymentIds`, `relation`, `owner` fields
   (`CandidateResolution`, `owner.ts:31-50`) carry the result; `OwnerResolution` (`records.ts:63-75`) is unchanged.
-- **A receipt's resolution order (C4, C5), every pair of fits stated** (the steps and what each matches: `research/
-  REPORT-p2-g3.md` M14; the pairs observed today: `research/REPORT-v1-g3.md` M07). Each stage is reached only when the
-  earlier ones collect nothing:
-  1. *Number.* Attempts the receipt's confirmation number names, undone ones aside: a live one resolves as today; else
-     every ended one is collected alone (C5); else an undone one the number names resolves as the undone-payment test
-     does today. An amount tie is never read when the number names a payment.
-  2. *Amount, payments that went out or will.* Live attempts passing the same-payment test and undone payments tied by
-     amount and date (five days, no conflicting number): one live attempt alone resolves as today; a set holding an
-     undone payment, or several attempts, resolves `other_accepted` naming every collected attempt (C4). When this
-     set holds an undone payment and no live one, stage 3's fitting ended attempts join it, named too (B2).
-  3. *Failures.* Failed or cancelled attempts and reported failures tied by amount and date (C5): the relation from
-     every collected date; the names and owner from the collected attempts alone.
-  4. *The user's entries* (stage 4 today), consulted only when no attempt and no reported failure fits (X8).
-  5. *Placement* (stage 5 today).
-  Pairs and their result: a live number match with anything: the live payment (A23 (1)); an ended number match with
-  an amount-tied live, undone or failed payment: the ended ones alone (C18-4e); an undone-only number match with an
-  amount-tied live payment: the undone payment, as today (C18-4c); live and undone amount ties: both (C18-4b); an
-  undone tie and a failed tie: both, `other_accepted` (C18-4f); a live tie and a failed tie: the live payment (a live
-  payment hides an ended one, as today); an attempt tie and an entry: the attempt (C18-4d, X8); a reported failure and
-  an entry: the failure, as today; failed attempts and reported failures: all, by C5 (C18-5d, 5e).
+- **A receipt's resolution order (C4, C5), transcribed from today's resolver, every pair of fits stated** (the steps:
+  `research/REPORT-p2-g3.md` M14; the pairs observed today: `research/REPORT-v1-g3.md` M07). Today's `resolveReceived`
+  (`owner.ts:386-529`), each step with its tests' full conditions; `amount` is the receipt's paid amount
+  (`amountOf(claim, ['paid'])`, possibly absent); attempts are the bill's, in (`effectiveDate`, `id`) order, an undone
+  (`withdrawn`) one read only where a step names it:
+  - T0 (`:424-433`), undone: the first undone attempt carrying the receipt's confirmation number, or, with `amount`
+    present, of equal amount, with no conflicting number and dated within 5 days either way of the receipt; resolves
+    `other_accepted` naming it, owner of kind `owner` on its last-held occurrence, else the home cycle; with neither,
+    falls through.
+  - T1 (`:435-443`), number, when the receipt carries one: the attempts carrying it; the first live one, else the first
+    ended one. An ended one resolves by its `endedOn`; a live one by `knownRelation` (the same payment, or confirming a
+    scheduled or assumed one) when the amounts are equal, else `other_accepted`.
+  - T2 (`:445-457`), with `amount` present: accepted or scheduled attempts passing the same-payment test; one resolves
+    by `knownRelation` (a same-payment one `other_accepted` on a later cycle when `laterCycle` finds one); several
+    resolve `other_accepted` naming all, on the first's occurrence.
+  - T3 (`:459-462`), with `amount` present: the first failed or cancelled attempt of equal amount, with no conflicting
+    number, dated within 5 days either way; resolves by its `endedOn`.
+  - T3b (`:468-479`), with or without `amount`: the first reported failure (this candidate's claims, the email's other
+    claims, then the bill's stored ones; kinds `failed`, `returned`, `cancelled`) tied by confirmation number (the
+    receipt's equals the failure's), or, with `amount` present and the two not both carrying a number, of equal amount
+    (`anyAmount`) with the failure dated on or after the receipt and within its watch period, or the receipt dated within
+    the five days after the failure. It resolves by the failure's date, owner of kind `owner` on the receipt's cycle
+    (`assignReceipt`, else the home cycle), naming no attempt; with neither cycle, it falls through.
+  - T4 (`:487-515`) the user's entries; T5 (`:519-528`) placement.
+
+  The plan's order: each stage changes named steps, and every test keeps the conditions above unless a change names
+  one. Each stage is reached only when the earlier ones collect nothing:
+  1. *Number* (T1, then T0's number route): a live attempt the number names resolves as T1 does; else every ended
+     attempt the number names is collected alone, with no amount tie and no reported failure read beside it (C5; T1
+     reads nothing else today, X28); else an undone attempt the number names resolves as T0 does. An amount tie to an
+     attempt is never read when the number names an attempt.
+  2. *Amount, payments that went out or will* (T2 with T0's amount route): live attempts passing T2's test and undone
+     attempts passing T0's amount test. One live attempt alone resolves as T2 does; a set holding an undone payment, or
+     several attempts, resolves `other_accepted` naming every collected attempt (C4). When this set holds an undone
+     payment and no live one, the attempts T3's test fits join it, named too (B2). A reported failure adds nothing
+     there: it has no id to name, and the relation is `other_accepted`.
+  3. *Failures* (T3 with T3b, C5): every attempt T3's test fits and every reported failure T3b's test fits, by either of
+     its routes, collected together. The relation comes from every collected date; the names and owner from the
+     collected attempts alone; reported failures alone resolve as T3b does. A number naming a reported failure is
+     T3b's number route, read here, after stages 1 and 2, as today; it excludes no failed attempt T3 fits (C18-5f; X28).
+  4. *The user's entries* (T4), consulted only when no attempt and no reported failure fits (X8).
+  5. *Placement* (T5).
+
+  Pairs and their result:
+  - A live number match with anything: the live payment (A23 (1)).
+  - An ended number match with an amount-tied live, undone or failed payment: the ended ones alone (C18-4e).
+  - An ended number match with a reported failure tied by number: the ended ones alone, as today (X28).
+  - An undone-only number match with an amount-tied live payment: the undone payment, as today (C18-4c).
+  - Live and undone amount ties: both (C18-4b).
+  - An undone tie and a failed tie: both, `other_accepted` (C18-4f).
+  - A live tie and a failed tie: the live payment (a live payment hides an ended one, as today).
+  - A live or undone tie and a reported failure, by either route: the payment, as today (T2 and T0 come before T3b; X28).
+  - An attempt tie and an entry: the attempt (C18-4d, X8).
+  - A reported failure and an entry: the failure, as today.
+  - Failed attempts and reported failures, by either route: all, by C5 (C18-5d, 5e, 5f).
 - **Cards (C7)**: `CardSpec` (`types.ts:225-241`) is unchanged in shape; its `occurrences`, `options`, `attempts`,
   `payments` content changes at the builders `decide.ts:604-625` (reconcile, review), `:760-825` (`askCard`),
   `:664-692` (`several()`) and the proposal's `candidates` (`decide.ts:524`). The other producers (every one
@@ -416,6 +454,7 @@ them at this revision.
 | C18-5c A failed attempt ended Oct 2 and a cancelled one ended Oct 9 sharing the receipt's number; receipt Oct 5; both supply and both id orders | step 1 collects every ended numbered attempt | R9.ask, `failed_after`, `receipt_after_return` with `attempts` naming both, owner of kind `owner` on the first's last-held cycle, in every order |
 | C18-5d A failed attempt (effective Oct 1, ended Oct 10) and a reported return dated Oct 3 both fit a receipt of Oct 5 (step 3 by the attempt's date, step 3b by the return's five days); control: the attempt ended Oct 3 instead | the relation reads every fitting failure's date | Both: R9.ask, `failed_after` (the receipt is after one failure, 03:153), owner `existing_attempt` of the failed attempt, card naming it alone; today the first reads kept as evidence |
 | C18-5e Guard (the unchanged engine gives it; it catches counting a reported failure as a second payment): one email: a return of accepted `a1` ($100, effective Oct 8) dated Oct 10, and a $100 receipt of Oct 12 with no number | the return decides first; the receipt fits `a1` (step 3) and the email's own return (step 3b), one failure | Owner `existing_attempt` `a1` (one collected attempt), R9.ask, `failed_after`, card naming `a1` alone: the same failure counts once |
+| C18-5f A number tied to a reported failure (`reviewCycle7`'s pair): receipt C1, $100, Oct 10; a return C1, $100, Oct 14; no attempt: (i) the return stored as a reported failure; (ii) receipt and return in one email, both claim orders and both event orders; (iii) the return stored and dated Oct 8 instead, with a failed attempt `f1` carrying no number ($100, effective Oct 9, ended Oct 12), both supply orders; control: the return dated Oct 14; (iv) negative: the receipt carries C2 | stage 3: step 3b's number route (its amount route is closed when both carry a number), collected with step 3's amount tie | (i): the receipt is tied to the return: `failed_on_or_before`, kept as evidence (03 "Watch period"), owner of kind `owner` on the receipt's cycle, no attempt named; (i) and (ii): no `create_attempt` and the cycle not settled, in every order (`reviewCycle7.test.ts:35-54`); (iii): R9.ask, `failed_after` (the receipt is after the Oct 8 return, 03:153), owner `existing_attempt` `f1`, a `receipt_after_return` card naming `f1` alone, in both orders (today: kept as evidence, from `f1` alone); control: kept as evidence, owner `existing_attempt` `f1`; (iv): not tied to the return (relation `new`: a different number names a different payment, as today) |
 | C18-6a A credit matching two accepted payments by amount within their watch | `resolveCredit` | Asks naming both |
 | C18-6b A credit whose first match by (`effectiveDate`, `id`) has no allocation and a later match is allocated | | Tied to the allocated match, asks |
 | C18-6c A credit naming one accepted payment's number while another accepted payment shares its amount | number names alone | Names only the numbered payment |
@@ -667,7 +706,9 @@ records are in `DIAGNOSIS.md` sections 13 to 17):
   The possible matches are email payments: a user's entry is consulted only when no attempt fits, as today (X8). The
   whole order, number first (live, then ended, then undone), is Seams, "A receipt's resolution order".
 - C5: steps 1, 3 and 3b collect every fitting failure (ended attempts sharing the number, alone when the number names
-  any; otherwise failed or cancelled attempts and reported failures tied by amount and date); the relation is
+  any; otherwise failed or cancelled attempts tied by amount and date, and reported failures tied as step 3b ties them
+  today, by confirmation number or, when the two do not both carry one, by amount and date; Seams, "A receipt's
+  resolution order"); the relation is
   `failed_on_or_before` only when the receipt is dated on or before every collected failure's date. The owner,
   occurrence and names follow the collected attempts alone: one attempt resolves as today (`existing_attempt`, its
   last-held occurrence); several give owner of kind `owner` on the first's last-held occurrence in (`effectiveDate`,
@@ -685,19 +726,21 @@ records are in `DIAGNOSIS.md` sections 13 to 17):
   producers are unchanged (Seams, "Cards").
 
 **Preserve.**
-- A single match behaves as today (C18-4c, C18-6d); the existing resolver tests pass.
+- A single match behaves as today (C18-4c, C18-6d); the existing resolver tests pass, among them
+  `reviewCycle7.test.ts:35-54` (a receipt tied by number to a return BillTap read, in one email or earlier, records no
+  payment).
 - C5's "kept as evidence" attaches nothing (R9.kept_as_evidence, `rules.ts:182`; `decide.ts:587`).
 - `reviewCycle17.test.ts:93-98, 137-148` (host payment order changes nothing) pass.
 - Shipped after Slices 1 and 2, every output keeps its shape; cards only gain occurrences and options.
 
 **Acceptance.**
-- C18-4a to C18-4f, C18-5a to C18-5e, C18-6a to C18-6d, C18-7a to C18-7f, in `reviewCycle18.test.ts`; commands as
+- C18-4a to C18-4f, C18-5a to C18-5f, C18-6a to C18-6d, C18-7a to C18-7f, in `reviewCycle18.test.ts`; commands as
   above. Each "both orders" case runs the two supply orders explicitly.
 - Wrong repairs these catch: running the number test first but still letting step 0 win on amount (C18-4b); letting
   a user's entry join the undone payment (C18-4d); moving only a live number match ahead of the undone-payment test
   (C18-4e); asking about the undone payment alone when a failed payment also fits (C18-4f); sorting failures and keeping the first (C18-5a asks in both
   orders); reading the relation from the attempt alone (C18-5d); counting a reported failure as a second payment
-  (C18-5e); naming only the first credit match (C18-6a); listing the owner's options on the card but leaving
+  (C18-5e); tying a reported failure by amount alone, or letting its number exclude a failed attempt (C18-5f); naming only the first credit match (C18-6a); listing the owner's options on the card but leaving
   `candidates` empty (C18-7a); de-duplicating options but not occurrences (C18-7b); applying C7's union to a
   picker (C18-7e, C18-7f).
 
@@ -823,7 +866,7 @@ gate's verdict is `05_GATE.md`; the scope triages are `SCOPE.md`; the rulings ar
 | Finding | Origin | Truth | Relationship | Problem(s) | Slices | Closure |
 |---|---|---|---|---|---|---|
 | F1 | blind review cycle 18 | confirmed, expanded | owed (R1) | P-1 | 1 | owed: C18-1a to C18-1e |
-| F2 | blind review cycle 18 | confirmed, expanded to the class | owed (R2, R3) | P-2, P-3 | 2, 3 | owed: C18-3a to C18-3m, C18-5a to C18-5e |
+| F2 | blind review cycle 18 | confirmed, expanded to the class | owed (R2, R3) | P-2, P-3 | 2, 3 | owed: C18-3a to C18-3m, C18-5a to C18-5f |
 | F3 | blind review cycle 18 | confirmed, expanded | owed (R3) | P-3 | 3 | owed: C18-4a to C18-4f |
 | F4 | blind review cycle 18 | confirmed, expanded | owed (R4) | P-4 | 3 | owed: C18-7a to C18-7f (C18-6a to C18-6d for the credit's names) |
 | F5 | blind review cycle 18 | confirmed, with a second shape | owed (R5) | P-5 | 2 | owed: C18-8a to C18-8c |

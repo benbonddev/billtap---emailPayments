@@ -1031,3 +1031,28 @@ writers enumerated in `research/REPORT-p2-g3.md` M14 and `REPORT-v1-g3.md` M07, 
 cards (every producer enumerated in `REPORT-p2-g4.md` M18): covered, no impact round; no new writer or reader; the
 direction is the gate's. Closure check 4 on R-C1-7 is supportive on digest a87d71c6 and due again on the new digest.
 Verdict `amended`.
+
+## 25. The closer, review cycle C5 (`07_CYCLES/C5.closer.md`): Good with targeted amendments
+
+One MEDIUM, in Slice 3, accepted (`REGISTER.md` R-C5-1); the rest of the review confirmed C1 to C10 against the code.
+- C5-1: Seams' resolution order, written at fold C4, restated step 3b as "reported failures tied by amount and date"
+  and dropped its number route (`owner.ts:468-473`), which `CHANGE.md` C5 kept ("by the tests each uses today"). Built
+  from Seams, a receipt carrying a stored return's number would tie to nothing and could be recorded as a new payment,
+  the false "paid" `reviewCycle7.test.ts:35-54` guards.
+- The same question (the receipt's resolution order) has returned three times: C1-10, C4-1, C5-1. Step 9: a new
+  discovery method. Seams now transcribes today's `resolveReceived` step by step (T0 to T5) with every test's full
+  conditions and cites each, and states each plan stage as a change to named steps, every test kept "as above" unless a
+  change names one. I checked the transcription clause by clause against `owner.ts:386-529`: T0's two routes and its
+  fall-through, T1's live-first pick and amount-equality branch, T2's later-cycle redirect, T3's three conditions,
+  T3b's two routes (the number route read without a paid amount; the amount route closed when both carry a number;
+  both date tests) and its fall-through.
+- The choice the closer left open: a reported failure tied by number is read where step 3b is today (stage 3, after the
+  live and undone ties) and is collected with the failed attempts step 3 fits, by C5. The owner and names stay the
+  attempts' (as today, where step 3 wins); the failure adds its date. The "alone" reading (the number-tied failure
+  excludes the attempt) would drop an attempt the card names today and is not taken. The rank of a number-tied report
+  against the other ties is today's, stated, and chipped as X28 (pre-existing; the receipt records no payment either way).
+  C18-5f pins the pair, both kinds of supply, and a negative.
+
+Footprint: `resolveReceived`'s step 3b, already in C5's footprint (`research/REPORT-p2-g3.md` M14, `REPORT-v1-g3.md`
+M07, M09); no new reader or writer; covered, no impact round. Closure check 5 on R-C1-7 is supportive on digest f0bd97a2
+and due again on the new digest. Verdict `amended`.
