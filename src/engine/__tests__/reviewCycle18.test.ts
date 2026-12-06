@@ -191,6 +191,65 @@ describe('[logic] code review cycle 18, Slice 1: R1, the lineage move carries ev
     }
   });
 
+  describe('[C18-1c, negatives of the widened gate][DD-09; A29 (3)] a successor and a key with nothing open on it', () => {
+    const K = 'bill-A@2026-11-10';
+    const S1 = 'bill-A@2026-11-13';
+    const O3 = 'bill-A@2026-11-20';
+    const watchRead = [bill({ occurrences: [withReplaces(openOcc('bill-A', '2026-11-13', 10000), K), openOcc('bill-A', '2026-11-20', 10000)] })];
+    const WIN = { from: '2026-09-15', through: '2026-11-30' };
+
+    it('a key holding no allocation and no email state does not move, though a successor lists it', () => {
+      const s = emptyState([], { cycles: [cycle(K)] });
+      expect(displace(displaceInput(s, watchRead, '2026-10-22', WIN))).toEqual({ proposals: [], moves: [] });
+    });
+
+    it('a key holding only the reversed allocation of a payment rescheduled away moves, and no row or figure changes', () => {
+      // A scheduled $100.00 payment moved off K by a notice: K's allocation reversed, a live one on O3.
+      const s = emptyState([], {
+        cycles: [cycle(K), cycle(O3)],
+        attempts: [attempt({ id: 'att-1', amountCents: 10000, effectiveDate: '2026-11-18', source: 'scheduled', lifecycle: 'scheduled', scheduleId: 'SCH-1' })],
+        allocations: [alloc('al-k', 'att-1', K, 10000, at('2026-10-20')), alloc('al-3', 'att-1', O3, 10000)],
+      });
+      const plan = displace(displaceInput(s, watchRead, '2026-10-22', WIN));
+      expect(plan.proposals).toEqual([]);
+      expect(only(plan.moves).changes.filter((c) => c.kind === 'reallocate')).toEqual([{ kind: 'reallocate', allocationId: 'al-k', occurrence: S1 }]);
+      const moved = applyPlan(s, watchRead, plan);
+      // A29 (3): the live allocation on O3 holds the payment, so the moved reversed one places no row anywhere.
+      expect(occurrenceOfAttempt(moved, 'att-1')).toBe(O3);
+      expect(rowsOf(moved, S1)).toEqual([]);
+      expect(cycleFacts(S1, moved).scheduled).toBeUndefined();
+      expect(cycleFacts(O3, moved).scheduled).toEqual({ amountCents: 10000, on: '2026-11-18' });
+      // 07: S1 holds nothing of the email side, so it reads BillTap's own $100.00 owed.
+      expect(view(moved, S1)).toEqual({ settled: false, remainingCents: 10000 });
+    });
+  });
+
+  it('[C18-1c][DD-09] a successor replacing two keys: every allocation of each key is re-keyed to it, marks unchanged', () => {
+    const K1 = 'bill-A@2026-11-10';
+    const K2 = 'bill-A@2026-11-11';
+    const S1 = 'bill-A@2026-11-13';
+    const allocations: Allocation[] = [
+      alloc('al-1', 'att-1', K1, 6000),
+      alloc('al-2', 'att-2', K2, 5000, at('2026-10-19')),
+    ];
+    const s = emptyState([], {
+      cycles: [cycle(K1, { expected: { amountCents: 10000, basis: 'statement', decisionId: 'd-9' } }), cycle(K2)],
+      attempts: [
+        attempt({ id: 'att-1', amountCents: 6000, effectiveDate: '2026-10-15' }),
+        attempt({ id: 'att-2', amountCents: 5000, effectiveDate: '2026-10-14', lifecycle: 'failed', endedOn: '2026-10-19' }),
+      ],
+      allocations,
+    });
+    const watchRead = [bill({ occurrences: [withReplaces(openOcc('bill-A', '2026-11-13', 10000), K1, K2)] })];
+    const plan = displace(displaceInput(s, watchRead, '2026-10-22', { from: '2026-09-15', through: '2026-11-19' }));
+    expect(plan.proposals).toEqual([]);
+    // DD-09: each replaced key's open email state moves to the replacing key; every allocation is part of it.
+    expect(plan.moves.map((m) => ({ from: m.from, to: m.to }))).toEqual([{ from: K1, to: S1 }, { from: K2, to: S1 }]);
+    const moved = applyPlan(s, watchRead, plan);
+    for (const a of allocations) expect(moved.allocations.find((x) => x.id === a.id)).toEqual({ ...a, occurrence: S1 });
+    // The cycle fields two moves write onto one successor (a target holding state, redaction) are T-X2's, not asserted.
+  });
+
   it('[C18-1d][S-64 case e; DD-09] no successor and only a reversed allocation: the plan is empty', () => {
     const O1 = 'bill-A@2026-11-10';
     const s = emptyState([], {

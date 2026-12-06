@@ -156,3 +156,51 @@ Open choices settled (authorship, not deviation):
 
 None. Grounding found nothing outside this slice's scope that is not already chipped or ticketed in the handoff's
 Non-goals.
+
+## Review dispositions
+
+The review is `build/C18-S1-REVIEW.md`: blind Opus `review-with-risk` on commit 37088fa, run by the coordinator. It
+found P0 0, P1 0, P2 0, P3 1, and two test gaps. Triage was done inline. No Sonnet trace was needed, because the
+reviewer's probe reproduces the mechanism and I confirmed it by reading the code.
+
+- **P3, a newly moved key can wipe a redacted closure from the successor.** Verdict: confirmed, and newly reachable
+  through this slice.
+  - Mechanism: `move_cycle_state` copies `closedRedacted: false` (`state.ts:28, 188-191`). Under C1's widened gate it
+    can now be written by a key that holds only allocations.
+  - **Not fixed: the fix would depart from the handoff, so it challenges the design and goes to the adjudicator.**
+    1. The fix belongs in `move_cycle_state`, which the handoff lists under "Verified Safe Without Changes".
+    2. A move's redaction fields and a target that already holds state are Non-goal T-X2 ("the lineage move's cycle
+       fields (a target holding state, redaction fields, holds after a move): ticket").
+    3. The only in-slice alternative contradicts the C1 seam: drop `move_cycle_state` for keys that hold only
+       allocations. That would also drop the `displacedAt` mark on the source key.
+  - Options for the adjudicator:
+    - (a) fold it into T-X2 and accept it as a residual risk. The error is in the cautious direction (an extra
+      reminder, never a false "paid"), and redaction is S6's job, which is unbuilt.
+    - (b) amend the design so that `move_cycle_state` carries `closedRedacted` only when it is `true`.
+- **Test gap 1, no negative test for the new gate when a successor exists.** Verdict: confirmed. Action: tests added
+  under "negatives of the widened gate":
+  - A bare key with no allocation does not move, even though a successor lists it. This would catch over-widening.
+  - A key holding only the reversed allocation of a payment that was rescheduled away moves, and nothing changes:
+    - `occurrenceOfAttempt` stays O3;
+    - no row and no scheduled amount appear on the successor, and O3 keeps its scheduled $100.00;
+    - the successor reads BillTap's $100.00 owed.
+- **Test gap 2, nothing tests a successor that replaces several keys.** Verdict: confirmed. Action: test added, scoped
+  to what C1 specifies: both keys move, in key order, and every allocation of each key is re-keyed with its marks
+  unchanged.
+  - Not asserted: the cycle fields that two moves write onto one successor. Those are T-X2's, and pinning them would
+    pin the P3 behavior.
+- **Residual-risk notes, no action.**
+  - Instant ties (B3, B5) are accepted by the handoff.
+  - A split payment's `occurrenceOfAttempt` is now the least `id` among its live allocations, as Seams specifies.
+- **The reviewer's dismissals agree with DV-1, DV-2 and the Behavior note.**
+
+**Gates re-run** after the test additions. No source file changed: the only working-tree change since 37088fa is
+`src/engine/__tests__/reviewCycle18.test.ts`.
+- `reviewCycle18`: 26 passed.
+- `npx jest src/engine`: 27 suites, 443 passed.
+- Whole repository: 35 suites, 770 passed.
+- Typecheck is clean and `check` is ok.
+- Against the unchanged engine, the bare-key negative passes as a guard, and the two new move tests fail as intended.
+
+**Slice 1 is closed:** the ship criterion is met and no P0, P1 or P2 is unresolved. The P3 is open only as the
+design challenge above. The contract ledger is unchanged from "Contract ledger after Slice 1".
