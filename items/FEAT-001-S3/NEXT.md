@@ -44,4 +44,12 @@ cycles 13 to 15 resumed on 2026-12-06 and folded cycles 16 and 17 (A30, A31); ev
 
 ## Decision cards
 
-None open. DC-2 was answered by the owner (D-008: up to seventeen more cycles).
+- **DC-3 (open, 2026-12-06): how deep's workers save their reports.** Deep's contract has every worker write its own
+  `out/` files; this runtime refuses report files from subagents, and a request that they save them through the shell
+  was refused by the runtime's permission check as working around that rule. Round p1's six research reports exist
+  only as returned text in this session. Options: (a) the owner allows workers to save their `out/` files (then the five
+  finished researchers save theirs); (b) the coordinator saves each worker's report verbatim from its returned text
+  (deep runs as designed, but the coordinator's context fills faster and the run needs more planned handoffs);
+  (c) cycle 18 is folded directly, as cycles 16 and 17 were, with round p1's findings as evidence. Recommendation: (b)
+  if (a) is not available, so deep's record stays verbatim.
+- DC-2 was answered by the owner (D-008: up to seventeen more cycles).

@@ -11,10 +11,13 @@
   architect (`billtap-architect`, triage) fable xhigh
 - judge-independence: same-model (the roles file pins the judges to opus, the designer's model; the architect runs on
   fable)
-- tooling: python3 with yaml 6.0.3 and jsonschema 4.26.0; nothing missing
+- tooling: python3 with yaml 6.0.3 and jsonschema 4.26.0; nothing missing. Capability gap found at round p1: workers
+  cannot write their `out/` report files here (see `next`)
 - workspace: `items/FEAT-001-S3/fix-C18/` (the caller's mount); application roots per `SOURCE.md`
 - dispatches: plan1 1 · plan2 6 · verify 0 · investigate 0 · gate 0 · red-team 0 · closer 0 · architect 0 · total 7
 
 - stage: plan1 (problem, round p1) complete: 21 missions in 6 groups
-- next: plan2 on groups 1 to 6 of `MISSIONS-p1.md` (in flight), then their one follow-up round, then diagnose
+- next: decision awaited (DC-3 in `../NEXT.md`). Round p1's researchers returned their reports as text only: the
+  runtime refuses a subagent's report files ("Subagents should return findings as text, not write report files"), so
+  no `REPORT-p1-*.md` is on disk yet. Group 6 wrote its `FOLLOWUP.md` and `RESULT.md` only; group 3 is still running.
 - ready: no
