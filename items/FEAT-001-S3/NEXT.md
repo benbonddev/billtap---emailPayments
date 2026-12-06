@@ -36,7 +36,10 @@ cycles 13 to 15 resumed on 2026-12-06 and folded cycles 16 and 17 (A30, A31); ev
 
 ## In flight
 
-Nothing. Cycle 17 is folded as A31 (744 tests green).
+- Code-review cycle 18 (`review-with-risk`, Opus high, fresh blind subagent, the same minimal handoff of the twelve
+  slice files) on a detached checkout of `f91b06b` (source identical to `32851b2`, A31) at
+  `../billtap---emailpayments-c18`. Its return goes verbatim into `build/S3-REVIEW.md`, appended after cycle 17. From
+  this cycle on, the owner asked that findings be folded through agent-os `design-fix-plan-next-deep` (2026-12-06).
 
 ## Decision cards
 
