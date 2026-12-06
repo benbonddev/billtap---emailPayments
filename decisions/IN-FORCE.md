@@ -176,4 +176,14 @@ slices build on, and their obligations, are in `context/CONTRACTS.md`. In short:
 
 ## Item rulings for items still open or queued
 
-None.
+### D-008: The owner allows FEAT-001-S3 up to seventeen more code-review cycles
+
+Reach: item · Item: FEAT-001-S3 · Decider: owner · Disposition: adopt
+Authority: the owner's answer in the coordinator session of 2026-12-05 to the FEAT-001-S3 decision card DC-2 (the slice's code review had used the ten cycles D-004 allows without a passing cycle), verbatim: "Allowing up to  17 more cycles"
+
+FEAT-001-S3's `code-review-S3` loop may run up to seventeen cycles beyond the ten D-004 allowed: twenty-seven in all.
+The gate is unchanged: it passes when a cycle finds nothing above P3, and that cycle's P3s are recorded as residuals
+with obligations in `context/CONTRACTS.md`. Every cycle still runs as before (a blind reviewer, dispositions, a fold
+with regression tests), and a defect class that recurs is re-grounded, not re-patched. Exhaustion at the new ceiling
+parks the slice for the owner again. Other slices keep D-004's ceilings. S3's closing ruling, drafted as "D-008" in
+`items/FEAT-001-S3/build/S3-CLOSE-DRAFT.md`, takes the next free number when it is written.
