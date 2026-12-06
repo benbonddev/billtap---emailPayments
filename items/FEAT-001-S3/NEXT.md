@@ -37,14 +37,16 @@ cycles 13 to 15 resumed on 2026-12-06 and folded cycles 16 and 17 (A30, A31); ev
 ## In flight
 
 - Code-review cycle 18 returned (P1 1, P2 4, P3 1; saved verbatim in `build/S3-REVIEW.md`). Its fix is being designed
-  with agent-os `design-fix-plan-next-deep` (the owner's instruction, 2026-12-06), this session as designer, workspace
-  `fix-C18/` (state in its `00_ORIENT.md`); the application roots are a fixed checkout of `f91b06b` at
-  `../billtap---emailpayments-src`. Round p1 research (six `plan2` groups) is in flight. After freeze, the cleared
-  `08_HANDOFF.md` is built by an implementer subagent, then cycle 19 reviews it.
+  with agent-os `design-fix-plan-next-deep` (the owner's instruction, 2026-12-06), the coordinator session as
+  designer, workspace `fix-C18/`; the application roots are a fixed checkout of `f91b06b` at
+  `../billtap---emailpayments-src` (recreate it with `git worktree add --detach ../billtap---emailpayments-src f91b06b`).
+  Round p1 (21 missions, six research groups) is complete and saved; `fix-C18/00_ORIENT.md` names the next dispatch
+  (the follow-up round, then diagnose). Workers' reports are transcribed by the coordinator (D-010). After freeze, the
+  cleared `08_HANDOFF.md` is built by an implementer subagent, then cycle 19 reviews it.
 
 ## Decision cards
 
-- **DC-3 (open, 2026-12-06): how deep's workers save their reports.** Deep's contract has every worker write its own
+- **DC-3 (answered 2026-12-06, ruling D-010: the coordinator saves them verbatim): how deep's workers save their reports.** Deep's contract has every worker write its own
   `out/` files; this runtime refuses report files from subagents, and a request that they save them through the shell
   was refused by the runtime's permission check as working around that rule. Round p1's six research reports exist
   only as returned text in this session. Options: (a) the owner allows workers to save their `out/` files (then the five
