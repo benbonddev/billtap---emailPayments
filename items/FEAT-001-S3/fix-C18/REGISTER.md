@@ -46,7 +46,7 @@ given. Truth, relationship and closure follow the finding-disposition covenant. 
 - Truth: confirmed, and expanded: with no number, an undone and a live payment both tied by amount and date name only
   the undone one (p1-g3 M10.2 a0, a2, a4b, a4c, p4d).
 - Relationship: owed: R3 (03 "Possible match"; NOTES A23 (1)), path `resolveReceived` step 0 before step 1.
-- Closure: open; owned by Slice 3 (C4), acceptance C18-4a to C18-4d; pending the build and the review that clears it.
+- Closure: open; owned by Slice 3 (C4), acceptance C18-4a to C18-4f; pending the build and the review that clears it.
 - Closure state: owed.
 
 ## R-F4
@@ -61,7 +61,7 @@ given. Truth, relationship and closure follow the finding-disposition covenant. 
   the same shape (p1-g4 M13.3 (e), M13.5 V1, V1e, V3, W6, W7; p1f-g3 3b).
 - Relationship: owed: R4 (DD-23 card staleness; 07:351 commit guard), path `decideUnit` proposal candidates and the
   cards `askCard`/reconcile/review build.
-- Closure: open; owned by Slice 3 (C7, with C6 for the credit), acceptance C18-7a to C18-7e and C18-6a to C18-6d; pending the build and the review that clears it.
+- Closure: open; owned by Slice 3 (C7, with C6 for the credit), acceptance C18-7a to C18-7f and C18-6a to C18-6d; pending the build and the review that clears it.
 - Closure state: owed.
 
 ## R-F5
@@ -220,8 +220,13 @@ Each raise's text is verbatim in its `RAISE-C1-<k>.md`; the code facts each rest
   incorrect; it reads DD-09's moved state as the S3 notes define it (allocations and `CycleState` fields), so the
   residual gap is DD-34's on the successor. (It describes today's lineage branch as moving live allocations; the
   plan's C1 moves every allocation, which does not bear on the pending record.) Consistent with the closure.
-- Closure state: supportive on digest 529a143a; due again on the amended digest a87d71c69fc6c6d8685578e0b9ab3282d9666fe2baeb87d95ca42278983d1ffa (the audit's fold;
-  closure check 4 dispatched).
+- Closure check 4 (`research/CLOSURE-C1-7-4.md`; examined: sha256:a87d71c69fc6c6d8685578e0b9ab3282d9666fe2baeb87d95ca42278983d1ffa
+  @ /home/claude/billtap---emailpayments-src=f91b06bc17197723cd85dcfa5470a7666c38262e,
+  /home/claude/billtap---emailpayments-design=f91b06bc17197723cd85dcfa5470a7666c38262e): partially correct (mechanism
+  reproduced; already named under T-X2; none of R1 to R8 left incorrect; the DD-09 reading is the owner's, X21).
+  Consistent with the closure.
+- Closure state: supportive on digest a87d71c6; due again on the amended digest f0bd97a2 (closer C4's fold): closure
+  check 5 dispatched (`dispatch/84-investigate-C1-7-5`).
 
 ## R-C1-8
 - Identity: C1-8 (unverified assumption) · source: red-team C1 · `RAISE-C1-8.md`
@@ -323,3 +328,37 @@ Each raise's text is verbatim in its `RAISE-C1-<k>.md`; the code facts each rest
   not tell the fix from today's code) returning through a different example, and C2-2's opportunity is a third
   member: the method change C1-4 named was applied to its own case, not swept. Method change: an audit of every case
   against the unchanged engine, by a researcher who runs it (round p2), before the next review.
+
+## Items of review cycle C4 (closer, `07_CYCLES/C4.closer.md`: Good with targeted amendments)
+
+## R-C4-1
+- Identity: C4-1 (MED) · source: closer C4 · `RAISE-C4-1.md`
+- Text: "Slice 3, C4/C5, `resolveReceived` step order": an undone payment tied by amount still outranks a failed
+  attempt the receipt names by number, and failures tied by amount.
+- Truth: confirmed for the plan as stated in `DESIGN.md` (its C4 line named only a live number match first; `CHANGE.md`
+  C4 said the number test runs first but did not say what an ended number match does against an undone amount tie,
+  nor what a failure and an undone payment both fitting give); the step facts are `research/REPORT-p2-g3.md` M14.
+- Relationship: owed (R3, 03 "Possible match"; 03:153 for the failure's relation).
+- Closure: fixed in the plan: Seams states the whole order (number: live, then ended, then undone; amount: live and
+  undone, with fitting failures joining an undone-only set; failures; entries; placement) and the result of every
+  pair of fits; C18-4e and C18-4f added; the undone-plus-failure naming listed for the owner (B2). Route G2; the class
+  (pairs of resolver steps) is closed by enumerating every pair.
+- Closure state: owed (Slice 3).
+- Why it escaped: earliest stage plan; the evidence was there but not integrated (the step table existed in the
+  research, yet the plan stated the change step by step and never the pairs); the same question as C1-10's (two steps
+  that both fit one receipt), now the second escape at plan for it. Method change: the resolver's whole order and every
+  pair of fits are in the plan as one table.
+
+## R-C4-2
+- Identity: C4-2 (MED) · source: closer C4 · `RAISE-C4-2.md`
+- Text: "Slice 3, C7, the `askCard` `two_cycles` picker": C7's union would list a cycle the picker does not offer.
+- Truth: confirmed (`decide.ts:774-780`: `two_cycles` names the placed attempt; `owner.ts:395-400`: placed only when
+  every allocation is reversed, so its last-held allocation is on the cycle it was moved off, which need not be
+  offered).
+- Relationship: owed (R4 and DD-23 by the answer's reach; the plan's own convention for the displacement picker).
+- Closure: fixed in the plan: the picker class (every card whose options are the choices it offers: `two_bills`,
+  `several()`'s cards, `two_cycles`, `displaced_payment`, enumerated from research p2 g4 M18) lists exactly its options'
+  keys; C18-7f added. Route G2; the class is closed by enumeration.
+- Closure state: owed (Slice 3).
+- Why it escaped: earliest stage plan; an observed example was promoted (the displacement picker was exempted by name at
+  fold C1, not the class of pickers); method change: an exemption names the class and its enumerated members.

@@ -15,13 +15,13 @@
 - tooling: python3 with yaml 6.0.3 and jsonschema 4.26.0; nothing missing. Workers cannot write their `out/` report files here;
   the coordinator transcribes them (D-010)
 - workspace: `items/FEAT-001-S3/fix-C18/` (the caller's mount); application roots per `SOURCE.md`
-- dispatches: plan1 8 · plan2 59 · verify 3 · investigate 4 · gate 1 · red-team 1 · closer 3 · architect 3 · total 82
+- dispatches: plan1 8 · plan2 59 · verify 3 · investigate 5 · gate 1 · red-team 1 · closer 4 · architect 3 · total 84
 
 - stage: gate cleared; red-team (C1) folded (section 19); premise check 3 answered (section 20); closers C2 (section
   21) and C3 (section 22) folded; the acceptance-case audit p2 folded (section 23: eleven cases amended, five guards);
-  review copy `07_CYCLES/C4.handoff.md` (design digest a87d71c6); closer (81) and R-C1-7 closure check 4 (82)
-  dispatched
-- next: fold the closer and closure check 4; if "Good as is" with nothing to amend and R-C1-7 supportive on the current
+  closer C4 folded (section 24: the receipt's whole resolution order, the picker class); review copy
+  `07_CYCLES/C5.handoff.md` (design digest f0bd97a2); closer (83) and R-C1-7 closure check 5 (84) dispatched
+- next: fold the closer and closure check 5; if "Good as is" with nothing to amend and R-C1-7 supportive on the current
   digest, freeze
 - ready: no
 - transcribed under D-010 so far: every p1/p1f report but p1f-g2; triages 1 and 2; c1 groups A, C, D, E, F (B extracted

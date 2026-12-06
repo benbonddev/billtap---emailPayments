@@ -109,13 +109,16 @@
   undone-payment test, the confirmation-number test, the same-payment test on accepted and scheduled attempts)
 - Before: the undone-payment test runs first: a `withdrawn` attempt with the receipt's number, or of equal amount with
   no conflicting number within 5 days, ends resolution with relation `other_accepted` naming only that attempt.
-- After: the confirmation-number test runs first; when the number names a live attempt the receipt resolves as that
-  test says today. A `withdrawn` attempt named by the number (and no live one named) resolves as the undone-payment
-  test does today. A `withdrawn` attempt tied by amount and date joins the attempts that pass the same-payment test;
+- After (stated in full at the closer's C4 review): the confirmation-number test runs first, over the attempts the
+  number names other than undone ones: a live one resolves as that test says today; else every ended one is collected
+  alone (C5); else an undone attempt the number names resolves as the undone-payment test does today. An amount tie is
+  never read when the number names a payment. A `withdrawn` attempt tied by amount and date joins the attempts that pass the same-payment test;
   when the set holds a `withdrawn` attempt or more than one attempt, the receipt resolves `other_accepted` naming every
   attempt in it, with owner of kind `owner` on the last-held occurrence of the first in (`effectiveDate`, `id`) order
   (as the same-payment test's several-fit does today), or the home cycle when that attempt has no allocation (as the
-  undone-payment test does today). The set holds email payments only: a user's entry is consulted
+  undone-payment test does today). When that set holds an undone payment and no live one, the failed or cancelled
+  attempts C5's amount test fits join it and are named too (a proposed rule for the owner: an undone and a failed
+  payment that both fit are both named, with the same-or-separate question). The set holds email payments only: a user's entry is consulted
   only when no attempt fits, as today (X8; clarified at fold C1).
 - Newly: a receipt naming a live payment's number while an undone payment of equal amount lies within 5 days resolves
   to the live payment; a receipt tied by amount and date to an undone and a live payment names both.
@@ -189,7 +192,10 @@
   `candidates` keep one entry per (binding, occurrence). Not changed (fold C1, every `CardSpec` producer enumerated by
   research v1 g4 M10): the `payment_row` card (it names only the attempt its own proposal allocates on its listed
   occurrence), `earlier_open` and `past_due_after_payments` (they name no payment), and `displace`'s
-  `displaced_payment` picker, whose `occurrences` stay the open options it offers: its stamps are its attempt's
+  `displaced_payment` picker, whose `occurrences` stay the open options it offers. Every picker (a card whose `options`
+  are the choices its answer picks among: `two_bills`, `several()`'s cards, `two_cycles`, `displaced_payment`) lists
+  exactly its options' keys as its `occurrences` and never a cycle it does not offer, so C7's union does not apply to it
+  (named for the class at the closer's C4 review). The displacement picker's stamps are its attempt's
   `revision` and the offered occurrences' `hostFingerprints` (HANDOFF's per-kind stamp table), every engine write that
   ends or moves its suspended allocation also writes the attempt (a failure, cancellation or reschedule), and the
   lineage re-key of an already-displaced key is T-X11's.

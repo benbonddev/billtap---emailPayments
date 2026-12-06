@@ -1013,3 +1013,21 @@ cycle record), the S6 obligations on cards and on the producer of `reportedFailu
 
 The footprint is acceptance cases and their wording only: no mechanism, writer or reader changes; the direction is the
 gate's. Verdict `amended`: a fresh closer on a newly rendered copy, and R-C1-7's closure check on the new digest.
+
+## 24. The closer, review cycle C4 (`07_CYCLES/C4.closer.md`): Good with targeted amendments
+
+Two MEDIUMs, both in Slice 3, both accepted (`REGISTER.md` R-C4-1, R-C4-2); the rest of the review confirmed Slices 1,
+2 and 4 by hand (C18-1a, 1b, 9a to 9f, 10a, 10b, 10g in both reading orders).
+- C4-1: the plan stated C4 as "a live number match first", leaving an undone amount tie ahead of an ended number match
+  and of amount-tied failures. Seams now states the receipt's whole resolution order and the result of every pair of
+  fits; an undone payment and a failed payment that both fit are both named (`other_accepted`), a proposed rule (B2).
+  C18-4e, C18-4f.
+- C4-2: C7's union would list, on a `two_cycles` picker, the cycle a placed payment was moved off. The picker class
+  (cards whose options are the choices their answer picks among) lists exactly its options; C18-7f.
+
+Both are members of classes already met (C1-10: two steps fitting one receipt; C1-3: a picker card), each closed now by
+enumerating the class rather than its example. Footprint: the order of `resolveReceived`'s steps 0 to 3b (its readers and
+writers enumerated in `research/REPORT-p2-g3.md` M14 and `REPORT-v1-g3.md` M07, M09) and the `occurrences` of picker
+cards (every producer enumerated in `REPORT-p2-g4.md` M18): covered, no impact round; no new writer or reader; the
+direction is the gate's. Closure check 4 on R-C1-7 is supportive on digest a87d71c6 and due again on the new digest.
+Verdict `amended`.

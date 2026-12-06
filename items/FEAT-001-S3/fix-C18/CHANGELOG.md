@@ -166,3 +166,23 @@
 - Review copy `07_CYCLES/C4.handoff.md` rendered: copy sha256 12f482ee211aee7fc73bb190ea6a210ccf43dfb5aa188d9cabcba212c7f9db0f,
   design digest a87d71c69fc6c6d8685578e0b9ab3282d9666fe2baeb87d95ca42278983d1ffa; application root f91b06b, clean.
   Fresh closer dispatched (81) and R-C1-7's closure check 4 (82).
+- Closure check 4 returned (`research/CLOSURE-C1-7-4.md`, transcribed under D-010): supportive on digest a87d71c6.
+- Closer returned (`07_CYCLES/C4.closer.md`, transcribed under D-010): Good with targeted amendments, two MEDIUMs
+  (C4-1 the receipt's step order; C4-2 the `two_cycles` picker), saved as `RAISE-C4-1.md`, `RAISE-C4-2.md`. No research
+  round on the review's doubts is due (MEDIUMs, no open question). Folded (`DIAGNOSIS.md` section 24): Seams states the
+  receipt's whole resolution order and every pair of fits; the picker class lists exactly its options; C18-4e, 4f, 7f;
+  one proposed rule added to B2. Verdict `amended`.
+- Convergence checkpoint (two escape lines since the last assessment name the plan stage: C4-1, C4-2):
+  - New information or a class? Members of classes already met: C4-1 of C1-10's (two resolver steps fitting one
+    receipt), C4-2 of C1-3's (a picker card). The last four reviews found 4, 0, 1 and 2 MEDIUMs, all in acceptance or
+    in Slice 3's statement, none in the diagnosis, the mechanisms or Slices 1, 2 and 4, which three closers verified by
+    hand.
+  - Did the method changes work? Partly: the acceptance audit closed its class (no closer since found a
+    non-discriminating case). The earlier exemptions named examples, not classes; this fold enumerates both classes
+    (every pair of resolver fits; every picker producer).
+  - Where has `DESIGN.md` grown? About 860 lines: the resolution-order table, the picker class, cases; earned detail.
+  - Route: converging, continue: a fresh closer on the new copy.
+- Review copy `07_CYCLES/C5.handoff.md` rendered: copy sha256 2a91591acd74f9905ea0c9402880010c3af7241e8ee350867302a9ece674d1f9,
+  design digest f0bd97a2289db4c659b6a881b9b8c2c0a5f50cdb93200166ce77cee7c8f8f5c2; application root f91b06b, clean. R-C1-7 is due again on this digest: closure check 5
+  (`dispatch/84-investigate-C1-7-5`, investigate, sonnet high; its message built by script from check 4's with the new
+  digest and copy). A fresh closer (`dispatch/83-closer-C5`, `fix-plan-review-red`, opus high) on the copy.

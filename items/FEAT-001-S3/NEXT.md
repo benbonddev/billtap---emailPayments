@@ -28,11 +28,11 @@ and continues it in this session (the owner: no planned handoffs for context). E
 
 ## In flight
 
-- The acceptance-case audit (research p2) is folded (`fix-C18/DIAGNOSIS.md` section 23). A fresh closer
-  (`fix-C18/dispatch/81-closer-C4`, `fix-plan-review-red` on `fix-C18/07_CYCLES/C4.handoff.md`, design digest
-  a87d71c6) and closure check 4 for R-C1-7 (`fix-C18/dispatch/82-investigate-C1-7-4`) are running. A session resuming
+- Closer C4's two MEDIUMs are folded (`fix-C18/DIAGNOSIS.md` section 24). A fresh closer
+  (`fix-C18/dispatch/83-closer-C5`, `fix-plan-review-red` on `fix-C18/07_CYCLES/C5.handoff.md`, design digest
+  f0bd97a2) and closure check 5 for R-C1-7 (`fix-C18/dispatch/84-investigate-C1-7-5`) are running. A session resuming
   without their results re-dispatches them: the closer with one line, `Use
-  /home/claude/agent-os/kit/skills/fix-plan-review-red/SKILL.md to review <abs path of fix-C18/07_CYCLES/C4.handoff.md>.`;
+  /home/claude/agent-os/kit/skills/fix-plan-review-red/SKILL.md to review <abs path of fix-C18/07_CYCLES/C5.handoff.md>.`;
   the check by pointing the worker at its `in/MESSAGE.md`.
 - Found by the audit, outside this fix: X27 (`fix-C18/CHIPS.md`), a statement read before a return can leave the earlier
   cycle settled by the returned payment (a false "paid" in one reading order, pre-existing). First on the owner's list
@@ -55,7 +55,8 @@ and continues it in this session (the owner: no planned handoffs for context). E
   - Listed for the owner as proposed rules: D-012 as amended by D-013, D-014, and C3's choices no spec states (the
     earlier-dated of a failure and a return decided first; the statement balance ahead of the amount due for a
     minimum-due target; the paid amount on a receipt's card), C10's lifting of an older `nothing_due` closure under a
-    newer $0.00 balance; and, kept as built because the texts are silent, one email's units of one kind rank decided
+    newer $0.00 balance; a receipt that an undone payment and a failed payment both fit by amount names both (C4);
+    and, kept as built because the texts are silent, one email's units of one kind rank decided
     in event-index order.
   - The host contract states whether one payment id can be listed under two occurrences, or an occurrence key or bill
     id repeated, in one read; and what a successor occurrence lists after a schedule change (H-03; C18-1b's fixture
