@@ -26,7 +26,8 @@ A successor session (2026-12-06) resumed after the cycle 12 handoff and folded c
 
 ## In flight
 
-Nothing. Cycle 13 is folded as A27.
+- Code-review cycle 14 (`review-with-risk`, Opus high, fresh blind subagent, the same minimal handoff) on a detached
+  checkout of `d6fd4fc` at `../billtap---emailpayments-c14`. Its return goes verbatim into `build/S3-REVIEW.md`.
 
 ## Decision cards
 
