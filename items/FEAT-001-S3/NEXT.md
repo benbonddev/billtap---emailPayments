@@ -2,7 +2,8 @@
 
 ## Where work stopped
 
-A successor session (2026-12-06) resumed after the cycle 12 handoff and folded cycles 13 to 15 (A27 to A29).
+Planned handoff after the cycle 15 fold (the coordinator session's context grew long). A successor session (2026-12-06)
+resumed after the cycle 12 handoff and folded cycles 13 to 15 (A27 to A29); every step is committed and pushed.
 
 - **Scenarios gate:** passed (`684c21c`; 68 scenarios, blind-reviewed and compared; Dispute 1 re-settled S-31).
 - **Built:** the pure engine in `src/engine/` (11 files), `CycleState.statementDate`/`closedAsOf` and
@@ -24,6 +25,11 @@ A successor session (2026-12-06) resumed after the cycle 12 handoff and folded c
    P3 (record its P3s as residuals in CONTRACTS.md). Then verification on a clean checkout (`build/VERIFICATION.md`),
    the close from the drafts (its ruling takes the next free number), the final merge, and end the slice.
 2. Meanwhile, the work that does not depend on S3 goes on: FEAT-001-S5 and FEAT-001-S8 depend only on S2.
+3. A note for the next fold: two of cycle 15's P1s were conditions an A28 fix did not carry over when it extended a
+   rule to a new path (R9.auto's range condition; a past due sharing its event with a statement). When a fold extends
+   a rule to another path, carry every condition the original path holds, and test the extension's negative cases.
+4. After S3 lands: S4 to S9 in queue order (S5 and S8 need only S2), then FEAT-001 resumes for the stage terminal
+   review (`module-coordinator-feature`, step 4).
 
 ## In flight
 
