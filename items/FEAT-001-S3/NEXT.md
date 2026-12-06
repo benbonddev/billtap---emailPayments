@@ -33,9 +33,8 @@ resumed after the cycle 12 handoff and folded cycles 13 to 15 (A27 to A29); ever
 
 ## In flight
 
-- Code-review cycle 16 (`review-with-risk`, Opus high, fresh blind subagent, the same minimal handoff of the twelve
-  slice files) on a detached checkout of `eee9c7e` (source identical to `7eb1f59`, A29) at
-  `../billtap---emailpayments-c16`. Its return goes verbatim into `build/S3-REVIEW.md`, appended after cycle 15.
+- Code-review cycle 16 returned (P1 1, P2 1, P3 1; saved verbatim in `build/S3-REVIEW.md`); its fold (A30) is in
+  progress. If interrupted, redo the fold from the saved return.
 
 ## Decision cards
 

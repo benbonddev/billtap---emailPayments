@@ -2252,3 +2252,114 @@ cycle 14's reviewer dismissed P2 #4's concern on).
 
 Validation after the fold: `npm run typecheck` clean, `npm test` 723/723 (the enumerator and its oracle included),
 `npm run check` ok.
+
+## Cycle 16: candidate `eee9c7e` (source identical to `7eb1f59`; reviewer read a detached checkout of it)
+
+Verdict: P0 0, P1 1, P2 1, P3 1. Overall residual risk MEDIUM. Reviewer: a fresh blind Opus subagent (effort high),
+`review-with-risk`, the same minimal handoff. Returned verbatim below; dispositions after it.
+
+````text
+# Risk Review: emailPayments engine (FEAT-001-S3), as of the cycle-15 fold
+
+**What I reviewed:** The worktree at `/home/claude/billtap---emailpayments-c16` is checked out at `eee9c7e`, with nothing uncommitted. I read every file named in full, and the A29 diff (`73a94d5..7eb1f59`) closely.
+
+**How I checked it:**
+- `npm run typecheck` is clean.
+- `jest`: 32 suites, 723 tests, all passing.
+- I ran throwaway probes against a copy in `/tmp`. The copy is deleted, and nothing in the worktree was written.
+- There is no `context/REVIEW.md`. Following the worker rule, I didn't read the specs. I grepped the S3 design notes and the review log only to check whether a candidate had already been ruled on.
+
+**Change intent:** A pure decision engine: owner resolution, an ordered outcome table, proposed changes, the combined cycle view, displacement and replay. A29 adds four things:
+- a statement that no occurrence follows is decided with no owner, and the event resolves by its past due;
+- a confirmed payment on a variable bill settles the cycle only when the amount is in the usual range;
+- an ended payment gives one row per cycle;
+- a receipt that falls in a later open cycle's window asks.
+
+**Findings:** P1: 1, P2: 1, P3: 1
+
+---
+
+### [P1] A return after a $0.00 statement leaves the cycle closed and paid
+**Impact:** The app shows the bill as paid when the money came back. That is the "false paid" principle 7 forbids, and it can cost a late fee. I reproduced it end to end using only engine output:
+1. A $100.00 fixed bill, due Nov 15. A verified receipt dated Oct 26 is recorded by `R9.auto`.
+2. A verified statement dated Oct 28 says $0.00 due, so the cycle is closed as `nothing_due`.
+3. The $100.00 payment is returned on Nov 2. The outcome is `correct` (rule `R6.failed.correct`), and the cycle stays `{settled: true, remaining 0, basis: closed}`.
+
+**Evidence:**
+- `decide.ts:880-883` closes the cycle as `nothing_due` and writes no balance as of the statement's date.
+- `decide.ts:389-392` (`settledPerStatementAsBalance`) treats only `settled_per_statement` as a $0.00 balance as of a date.
+- So the coverage test at `decide.ts:410-411` still sees a closed cycle, and `combine.ts:139-144` makes a closed cycle owe nothing. The result is `coverage: 'covered'`, then `R6.failed.correct` (`rules.ts:107-109`).
+- `correctionOutcome` (`decide.ts:931-939`) unclosed the cycle only on `reopen`. Even `unclose` (`decide.ts:615-625`) would only clear the closure. The `expected: 0` from step 2 would still give 0 remaining (`combine.ts:160-163`).
+- The same path covers a cancellation of an accepted payment (`R6.cancelled.correct`).
+- The engine's own cited rule says otherwise. The comment at `decide.ts:611-613` reads "a return dated after the statement adds its amount back", and the cycle-15 test cites the same rule.
+- There is no prior ruling on this in `S3-REVIEW.md` or the design notes.
+
+**Fix direction:** When a `nothing_due` cycle has a statement date, treat its closure as a $0.00 balance as of that date in both the coverage test and the reopen, as A16 already does for `settled_per_statement`.
+
+**Confidence:** high on the mechanics. The one assumption, which I haven't checked against the specs, is that 03's "balance as of the statement" rule covers a "nothing due" statement as well as a past due.
+
+---
+
+### [P2] A receipt that matches two of the user's entries confirms the first one without asking
+**Impact:** An automatic action ties the email to the wrong payment. Principle 3 requires an answer to "to which payment", and 03's "Possible match" rule says to ask when a receipt could belong to more than one payment. The money totals don't change: a confirmed overlay changes no amount. But the evidence chain is wrong for any later failure, credit or undo of that payment.
+
+I reproduced it with a weekly $50.00 bill:
+- Entry `p-1` was paid Nov 3, on the cycle due Nov 4. Entry `p-2` was paid Nov 8, on the cycle due Nov 11. Both cycles are settled.
+- A verified $50.00 receipt dated Nov 7 is 4 days from `p-1` and 1 day from `p-2`.
+- Result: `R9.user_payment`, which puts a `confirmed` overlay on `p-1`.
+
+The same happens when one cycle holds two equal partial entries.
+
+**Evidence:**
+- `owner.ts:485-503` (step 4) returns the first matching entry in occurrence order.
+- The A29 guard `laterCycle` (`owner.ts:244-251`) asks only when the later cycle is open. Here it is settled by the user's own entry, so the guard doesn't fire.
+- Contrast step 2 for email payments (`owner.ts:455-458`), which asks when several match.
+- The confirmation is written at `decide.ts:716-722`.
+
+**Fix direction:** Collect every entry that is not ended and matches. With more than one, resolve the way step 2 does (`other_accepted`, offering all the matched entries).
+
+**Confidence:** high
+
+---
+
+### [P3] A failed or withdrawn payment still shows a row on a cycle it moved off
+**Impact:** A29 keeps one row per cycle, not one row on the cycle that last held the payment. A payment that was moved from cycle B to cycle A (by a reschedule), then confirmed, then failed, shows a failed row on B as well as on A.
+
+I reproduced it: reschedule from Dec to Nov, confirm, then return. Nov reopens correctly. Dec also carries a ghost failed row. With a balance on Dec as of a date between the payment and its return, Dec's remaining goes from $100 to $200.
+
+On real dates that add-back is unlikely. Balances as of a date sit on the cycle before the statement, and the 35-day watch limits which returns are tied to a payment. The other effect is more reachable: `stillSettles` breaks on B (`combine.ts:256-257`), which can reopen a cycle where the user marked a partial payment as settled.
+
+**Evidence:**
+- `combine.ts:291-326`: `lastHeld` is computed only over allocations on the current cycle.
+- The reschedule leaves a reversed allocation on the old cycle (`decide.ts:819-821`).
+- The add-back is at `combine.ts:151-156`.
+
+**Fix direction:** Pick an ended or withdrawn payment's single row across all its allocations, then show it only on that allocation's cycle.
+
+**Confidence:** high that the ghost row exists; low on how much practical impact it has.
+
+---
+
+## Test Gaps
+- None of the three findings above has a test.
+- `nothing_due` closure followed by a return or cancellation of a payment dated before the statement (P1).
+- A receipt that matches two of the user's entries on step 4 (P2).
+- `cycleFacts` for an ended payment whose allocations span two cycles (P3).
+
+## Residual Risk
+**Overall: MEDIUM.** P1 is a live false-paid path, built from engine output alone. The open assumption is whether 03 treats a "nothing due" statement as a balance as of its date. I didn't read the specs, so the coordinator should confirm that.
+
+What I couldn't check:
+- S6's mapping of the changes the engine proposes to stored records.
+- That the host read covers the previous cycle, which past-due ownership needs.
+- `displace` when the successor cycle already has its own state: the move would overwrite its fields with the old cycle's.
+
+## Dismissed
+- **Provisional `allocationId` (`@p:l`) in `reverse_allocation`:** reachable with two scheduled notices in one email, but `S3-DESIGN-NOTES.md:567-568` already records it as an S6 obligation.
+- **A posted receipt asks once the next cycle's stored statement date has opened its window:** this is the intended A29 behaviour, it only asks (the safe direction), and it needs an unusual statement date.
+- **A receipt confirming a scheduled payment the user also marked by hand asks:** conservative, and that's what A28 chose.
+- **A29's statement-with-no-owner and its replay:** the statement is always decided first and its owner doesn't depend on state, so replay rebuilds the same unit. The full suite's replay check passes.
+- **`variableSettlement` with `matchedIn`:** consistent with how the R9 rules read the amount.
+
+Nothing here came from memory.
+````
