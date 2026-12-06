@@ -1464,3 +1464,130 @@ the new one (the payment is changed; the old hold ends). No scenario figure chan
 
 Validation after the fold: `npm run typecheck` clean, `npm test` 694/694, `npm run check` ok.
 
+## Cycle 10: candidate `68fbcb6` (reviewer read a detached checkout of it)
+
+Verdict: P0 0, P1 2, P2 1. Overall residual risk HIGH. The tenth cycle, the last D-004 allows; it found findings
+above P3, so the gate did not pass within the ceiling and the slice parks for the owner (D-004: "exhaustion at the
+new ceiling still parks for the owner"). Returned verbatim below; dispositions after it.
+
+````text
+# Risk Review: FEAT-001-S3 decision engine (code review cycle 10)
+
+**What the change does:** It adds a pure decision engine. The engine sorts an email's claims into an order, finds which payment or cycle each claim is about, reduces each one to facts, and matches those facts against an ordered outcome table. It then proposes record changes, cards and monitoring events. It also includes the combined cycle view, displacement and replay. `CycleState.statementDate`, `CycleState.closedAsOf` and `PaymentAttempt.noticeSentAt` are new.
+
+**Files reviewed (all read in full):** `src/engine/{types,facts,rules,owner,relate,decide,combine,state,displace,replay,index}.ts` and `src/records/records.ts`. I also read the test fixture kit `src/engine/__tests__/fixturesA.ts` and the cycle-9 regression tests to learn how the tests build their inputs.
+
+**How I worked:** This was a blind review. I did not open `S3-REVIEW.md`, the design notes or the specs. There is no `context/REVIEW.md`. The suite is green at 694/694 tests. I confirmed each finding below with a throwaway jest probe using the repo's fixtures, run from `/tmp` and then deleted. The working tree is unchanged.
+
+**Findings:** P0 0, P1 2, P2 1. That is above P3, so under D-004 this cycle does not pass the gate.
+
+---
+
+### [P1] Marking a corrected user payment failed drops the user's corrected amount and date, so later claims match the wrong figures
+
+**Impact:** Once the engine marks a user's entry failed, it reads the entry at the host's original amount and date, not the user's correction.
+- A second notice of the same failure no longer ties to the entry. Instead of being ignored as evidence (`R6.already_ended`), it raises another high-priority `payment_failed` alert (`R6.open.alert`). If the cycle is closed it opens a "which payment failed" card instead.
+- Worse case: if the user has already re-paid the corrected amount, a later notice of the first failure ties only to the retry. The engine then marks the good retry failed and reopens the cycle. Without the correction, the same input asks which payment failed (`R6.several`).
+
+**Evidence:**
+- `src/engine/state.ts:208-213`: for a `put_overlay` with status `failed`, the code copies amount and date only from an earlier overlay that is also failed (`(x.status === 'failed') === failed`). The user's correction overlay has status `confirmed` (or none), so its `amountCents`/`effectiveDate` are never copied into the failure overlay.
+- `src/engine/combine.ts:43-53`: `overlayFor` always returns a failed overlay first.
+- So `entryNow` (`owner.ts:272-275`) falls back to `p.amountCents`/`p.paidOn`. Every path that relies on it then reads the original figures: corrections (`owner.ts:537-541`), receipts (`:378`), scheduled notices (`:470`) and credits (`:597`).
+- The comment at `state.ts:206-207` says "a confirmation or failure keeps it". The code does that only for confirmations.
+- Probes:
+  - Entry of 10000 corrected to 9500, then a return of 9500. The first notice gives `R6.failed.reopen`. A second identical notice gives `R6.open.alert` with `payment_failed/high`; the uncorrected control gives `R6.already_ended`.
+  - p-1 corrected to 9500 and already failed, plus a retry p-2 of 9500 on Nov 16, then a return of 9500 dated Nov 18. Result: `R6.failed.reopen` with `put_overlay(p-2, failed)`. The control gives `R6.several`/`reconcile`.
+- Both failure writers are affected: `decide.ts:319-322` (the paired DD-30 entry) and `decide.ts:328-332`.
+
+**Fix direction:** When writing a failure overlay, carry over the corrected amount and date from the entry's current non-failed overlay as well.
+
+**Confidence:** high
+
+---
+
+### [P1] An older past-due statement read after a newer one reopens a cycle the newer one settled, and replaces the newer balance
+
+**Impact:** The outcome depends on the order the emails arrive in. Suppose a cycle was settled per a statement dated Oct 20 (an explicit $0.00 past due), and a past-due statement dated Sep 20 for the same cycle is read afterwards (history backfill, mail out of spam, a late delivery). The engine:
+- reopens the cycle (`R6.past_due.reopen`)
+- shows the high-priority `past_due_after_payments` card
+- raises `payment_reopened/high`
+- writes a balance of $100 as of Sep 20, so the cycle shows $100 owed.
+
+On an open cycle that already holds a newer balance, the older statement replaces it and raises `payment_failed/high`. The code itself describes reopening as "a later past-due statement reopens it" (`types.ts:192`), and an older statement is not later.
+
+**Evidence:**
+- `decide.ts:392-408` (`pastDueFacts`): `contradicts` only compares the past-due amount with payments dated after the statement. It never compares the statement's date with the cycle's `closedAsOf` or `balanceAssertion.statementDate`.
+- `rules.ts:112-115` then reopens.
+- `decide.ts:838-840`: `set_balance_assertion` is written with no older-or-newer check. By contrast, `unclose` (`decide.ts:573-577`) does check whether the newer statement's balance should stand.
+- Probes:
+  - Sep 7 cycle `closedBy: settled_per_statement, closedAsOf: 2026-10-20`, then a past due of 10000 dated 2026-09-20. Result: `R6.past_due.reopen` with `[set_balance_assertion, clear_closure]`. Afterwards `remainingCents` is 10000 and the assertion is `{10000, 2026-09-20}`.
+  - Open cycle with assertion `{2500, 2026-10-20}`, then the same older past due. Result: `R6.open.alert`, and the assertion is overwritten to `{10000, 2026-09-20}`.
+
+**Fix direction:** Compare the past-due statement's date with the cycle's latest "balance as of" date (`balanceAsOf`, `decide.ts:347`). An older statement should neither contradict nor assert a balance.
+
+**Confidence:** high
+
+---
+
+### [P2] When a statement balance is in force, the combined view adds back a failed entry at the host's original amount and date, ignoring the user's correction
+
+**Impact:** Take a cycle whose remaining amount is based on a statement balance, holding a user entry that the user corrected and that failed after the statement's date. The amount owed is restored at the host's original figure, not the corrected one. In the probe, an entry of 10000 corrected to 9500 that fails after a $0 statement gives 10000 remaining, where the corrected payment was 9500. A date correction across the statement's date likewise changes whether the payment is added back at all. Within the same step, payments after the statement are counted at the corrected figures (`combine.ts:138`), so the arithmetic contradicts itself.
+
+**Evidence:** `combine.ts:134-135` uses `r.originalOn`/`r.originalCents`, which are the host's own figures (`combine.ts:92-93`). `combine.ts:138` uses the corrected `paidOn`/`amountCents`. Probe: `combineFacts` with `balanceAsOf {0, 2026-11-12}`, a confirmed overlay of 9500 and a failed overlay dated 11-14 returns `remainingCents` 10000.
+
+**Fix direction:** Add back the entry as corrected (overlay amount and date), the same way step 5 counts it.
+
+**Confidence:** medium. That the statement reflected the corrected amount is inferred from how the code itself treats corrections; I did not read the spec text.
+
+---
+
+## Test Gaps
+
+- `state.ts` `put_overlay` with `status: 'failed'` over a user-correction overlay: no test reads the entry after its failure (P1 #1). The cycle-9 test "a return of the corrected amount ties to the entry" stops at the first notice.
+- `decide.ts` `pastDueFacts`/`pastDueChanges`: no test of a past-due statement older than the cycle's `closedAsOf` or `balanceAssertion` (P1 #2).
+- `combine.ts` step 5 add-back: no test with a corrected and then failed entry (P2).
+
+## Residual Risk
+
+**Overall: HIGH**
+
+Both P1s are reachable through ordinary sequences: a duplicate failure notice, or emails read out of order during backfill. One marks a successful payment failed; the other reopens a settled cycle with a high-priority alert. Both are in the area where arrival order and the user's own corrections meet, and earlier cycles kept finding problems there.
+
+Assumptions I could not verify from my brief:
+- that user corrections are stored as overlays with status `confirmed` or none (the cycle-9 tests do this)
+- the exact spec wording for "later" past-due statements and for the step-5 add-back.
+
+## Dismissed
+
+- **A rescheduled payment can be left with no live allocation** when the new date has several open cycles, or when the notice is not current (`decide.ts:752-766`). This matches the stated intent ("allocated and held again as this notice's outcome allows"). The outcome is a notice, and later receipts still find the payment by its identifiers.
+- **Comparing `sentAt` and `noticeSentAt` as strings** (`owner.ts:456`) is only wrong if instants are not normalized. I have no evidence that they aren't.
+- **A same-amount correction matching both an already-failed entry and a live one gives `R6.several`/reconcile.** Asking is the cautious outcome, not a defect.
+- **A cancellation of an assumed autopay payment dated before its mark goes unmatched** (`owner.ts:518-522`). Whether this matters depends on the shape of S4's assumed records, which I couldn't check.
+- **Two claims of the same kind in one interpretation would share an `eventKey`** (`decide.ts:80`). Nothing shows the extraction contract (C6) ever produces this.
+````
+
+### Cycle 10 dispositions
+
+Each finding was checked against cycles 1 to 9 and against 03: none had a disposition. All three confirmed (each
+reproduces on `68fbcb6`) and fixed at the root (design notes A24); `src/engine/__tests__/reviewCycle10.test.ts` holds
+four regression tests, each failing on `68fbcb6`. The fold is **not reviewed**: D-004's ten cycles are used, so the
+gate `code-review-S3` stays pending and the slice parks for the owner (decision card DC-2 in `NEXT.md`).
+
+| Finding | Disposition |
+| --- | --- |
+| P1 a failure overlay drops the user's corrected amount and date | Fixed (A24 (1)): one reading of the user's correction (`correctionFor`), shared by the combined view and every relation test; overlays put by the engine keep it whatever their status. |
+| P1 an older past-due statement read after a newer one reopens or replaces | Fixed (A24 (3)): a statement older than the cycle's balance date contradicts nothing. |
+| P2 the add-back uses the host's original figures | Fixed (A24 (2)): the entry as corrected, as it is counted. |
+| Test gaps (3) | Each covered by the regression tests above. |
+
+Validation after the fold: `npm run typecheck` clean, `npm test` 698/698, `npm run check` ok.
+
+### Where the review stands (for the owner's card)
+
+Ten blind cycles. Findings above P3 per cycle: 9, 5, 6, 4, 6, 4, 4, 3, 4, 3. From cycle 4 on, every finding was in one
+class (how corrections, notices and receipts relate to known payments, the user's entries and dates, and the order
+emails are read in); it was re-grounded rather than patched four times (A16, A18, A20 (1), A21), and A22 to A24
+completed that model. Each finding was confirmed by a probe and fixed with a regression test asserting 03's
+requirement. Two cycle 9 findings were defects introduced by earlier folds (A19 (2)'s cancel-and-create; A21's flat
+window). The find rate has fallen but not reached zero.
+

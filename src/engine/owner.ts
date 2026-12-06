@@ -7,7 +7,7 @@ import type { BankingCalendar } from '../core/bankingCalendar';
 import type { BillId, CivilDate, Instant, OccurrenceKey, PaymentId } from '../core/types';
 import type { HostBill } from '../ports/host';
 import type { Claim, OwnerResolution, PaymentAttempt } from '../records/records';
-import { cycleFacts, emailHeldByBilltap, overlayFor } from './combine';
+import { correctionFor, cycleFacts, emailHeldByBilltap, overlayFor } from './combine';
 import type { ReceivedRelation } from './facts';
 import {
   amountOf, anyAmount, billerSuffix, conflictingNumber, isOpen, occurrenceOfAttempt, occurrencesInOrder, ruledOut,
@@ -270,8 +270,8 @@ function reportedFailuresOf(cand: Candidate, state: EngineState): ClaimView[] {
  * view counts it (cycle 9, P2). Every relation test matches against this, never the host's original figures.
  */
 export function entryNow(state: EngineState, key: OccurrenceKey, p: HostBill['occurrences'][number]['payments'][number]): { amountCents: number; paidOn: CivilDate } {
-  const overlay = overlayFor(cycleFacts(key, state).overlays, p.paymentId);
-  return { amountCents: overlay?.amountCents ?? p.amountCents, paidOn: overlay?.paidOn ?? p.paidOn };
+  const corrected = correctionFor(cycleFacts(key, state).overlays, p.paymentId);
+  return { amountCents: corrected.amountCents ?? p.amountCents, paidOn: corrected.paidOn ?? p.paidOn };
 }
 
 /**

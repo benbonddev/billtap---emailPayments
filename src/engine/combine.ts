@@ -40,6 +40,23 @@ export interface EmailCycleFacts {
 }
 
 /** The overlay that speaks for a user's entry: a failed one whatever its position (03: "Failed is final"), else the last. */
+/**
+ * The user's own correction of an entry: the latest amount and date any of its overlays carries, whether it later
+ * failed or not (cycle 10: a failure never erases what the user said the payment was). Read by the combined view and
+ * by every relation test (`entryNow`), so the two agree.
+ */
+export function correctionFor<O extends { readonly paymentId: PaymentId; readonly amountCents?: Cents; readonly paidOn?: CivilDate }>(
+  overlays: readonly O[], paymentId: PaymentId,
+): { amountCents?: Cents; paidOn?: CivilDate } {
+  const out: { amountCents?: Cents; paidOn?: CivilDate } = {};
+  for (const o of overlays) {
+    if (o.paymentId !== paymentId) continue;
+    if (o.amountCents !== undefined) out.amountCents = o.amountCents;
+    if (o.paidOn !== undefined) out.paidOn = o.paidOn;
+  }
+  return out;
+}
+
 export function overlayFor<O extends { readonly paymentId: PaymentId; readonly status: 'confirmed' | 'failed' }>(
   overlays: readonly O[], paymentId: PaymentId,
 ): O | undefined {
@@ -84,7 +101,8 @@ export function combineFacts(host: HostOccurrence, f: EmailCycleFacts): Combined
   }
   const billtap: BilltapRow[] = host.payments.map((p) => {
     const overlay = overlayFor(f.overlays, p.paymentId);
-    const amountCents = overlay?.amountCents ?? p.amountCents;
+    const corrected = correctionFor(f.overlays, p.paymentId);
+    const amountCents = corrected.amountCents ?? p.amountCents;
     const overlayFailed = overlay?.status === 'failed';
     const pairFailed = pairEnded.has(p.paymentId);
     return {
@@ -92,7 +110,7 @@ export function combineFacts(host: HostOccurrence, f: EmailCycleFacts): Combined
       originalCents: p.amountCents,
       originalOn: p.paidOn,
       amountCents,
-      paidOn: overlay?.paidOn ?? p.paidOn,
+      paidOn: corrected.paidOn ?? p.paidOn,
       intent: p.intent,
       failed: overlayFailed || pairFailed,
       failedOn: overlayFailed ? overlay?.failedOn ?? null : pairFailed ? pairEnded.get(p.paymentId) ?? null : null,
@@ -131,8 +149,9 @@ export function combineFacts(host: HostOccurrence, f: EmailCycleFacts): Combined
     // Step 5. The statement's balance, plus payments it reflected that failed after it, less counted payments after it.
     const asOf = f.balanceAsOf.asOf;
     const addBack =
-      billtap.filter((r) => r.failed && r.originalOn <= asOf && r.failedOn !== null && r.failedOn > asOf)
-        .reduce((s, r) => s + r.originalCents, 0) +
+      // The entry as the user corrected it, as counted below (cycle 10).
+      billtap.filter((r) => r.failed && r.paidOn <= asOf && r.failedOn !== null && r.failedOn > asOf)
+        .reduce((s, r) => s + r.amountCents, 0) +
       f.emailPayments.filter((e) => e.status !== 'accepted' && e.linkedTo === undefined && e.paidOn <= asOf &&
         e.endedOn !== null && e.endedOn > asOf).reduce((s, e) => s + e.amountCents, 0);
     const after = countedPayments.filter((p) => p.paidOn > asOf);
@@ -168,8 +187,9 @@ export function combineFacts(host: HostOccurrence, f: EmailCycleFacts): Combined
 export function emailHeldByBilltap(host: HostOccurrence, f: EmailCycleFacts): Map<string, PaymentId> {
   const rows = host.payments.map((p) => {
     const overlay = overlayFor(f.overlays, p.paymentId);
+    const corrected = correctionFor(f.overlays, p.paymentId);
     return {
-      paymentId: p.paymentId, amountCents: overlay?.amountCents ?? p.amountCents, paidOn: overlay?.paidOn ?? p.paidOn,
+      paymentId: p.paymentId, amountCents: corrected.amountCents ?? p.amountCents, paidOn: corrected.paidOn ?? p.paidOn,
       hasOverlay: overlay !== undefined && (overlay.amountCents !== undefined || overlay.paidOn !== undefined || overlay.status === 'failed'),
       counts: overlay?.status !== 'failed' && !f.toCheck.includes(p.paymentId) &&
         !f.emailPayments.some((e) => e.linkedTo === p.paymentId && e.status !== 'accepted'),

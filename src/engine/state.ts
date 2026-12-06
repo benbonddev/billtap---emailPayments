@@ -205,10 +205,13 @@ export function applyChanges(state: EngineState, changes: readonly Change[], pro
         if (c.failedOn !== undefined) o.failedOn = c.failedOn;
         // The overlay it replaces may hold the user's own correction of the entry (its amount or date); a confirmation
         // or failure keeps it (cycle 9, P2: the entry as it stands is what later claims are matched against).
+        // Whatever its status: a failure keeps what the user said the payment was too (cycle 10).
         const failed = c.status === 'failed';
-        const prior = overlays.filter((x) => x.paymentId === c.paymentId && (x.status === 'failed') === failed).pop();
-        if (prior?.amountCents !== undefined) o.amountCents = prior.amountCents;
-        if (prior?.effectiveDate !== undefined) o.effectiveDate = prior.effectiveDate;
+        for (const x of overlays) {
+          if (x.paymentId !== c.paymentId) continue;
+          if (x.amountCents !== undefined) o.amountCents = x.amountCents;
+          if (x.effectiveDate !== undefined) o.effectiveDate = x.effectiveDate;
+        }
         overlays = overlays.filter((x) => x.paymentId !== c.paymentId || (x.status === 'failed') !== failed);
         overlays.push(o);
         break;

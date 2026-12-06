@@ -398,6 +398,15 @@ function pastDueFacts(common: CommonFacts, claim: ClaimView, res: CandidateResol
     return { ...common, role: 'past_due', probation: res.cand.view.probation, cycle: 'open', contradicts: false, dateKnown, paymentsHeld: false };
   }
   const counted = combinedOf(key, state)?.countedPayments ?? [];
+  // A statement older than the one the cycle's balance already rests on contradicts nothing: the newer stands (03 "A
+  // newer statement replaces the assertion"; "a later past-due statement reopens it"; cycle 10).
+  const asOf = balanceAsOf(state, key);
+  if (statementDate !== undefined && asOf !== undefined && statementDate < asOf) {
+    return {
+      ...common, role: 'past_due', probation: res.cand.view.probation, cycle: isClosed(state, key) ? 'closed' : 'open',
+      contradicts: false, dateKnown, paymentsHeld: counted.length > 0,
+    };
+  }
   // Only payments after the statement's date are outside its balance. With that date unreadable, none can be placed
   // after it: the amount is read against every payment, as if the statement came first (03 "Statements"; cycle 6).
   const after = statementDate === undefined ? 0 : counted.filter((p) => p.paidOn > statementDate).reduce((s, p) => s + p.amountCents, 0);

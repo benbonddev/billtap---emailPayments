@@ -668,4 +668,12 @@ this version.
   the order the two are read in decides nothing. (4) **The user's entry as it stands** (`entryNow`): every relation
   test matches the entry's amount and date after the user's own correction (an overlay), as the combined view counts
   it; and putting a confirmation or failure overlay keeps the corrected amount and date of the overlay it replaces.
+- **A24. Code review cycle 10 (folded after the ceiling; not yet reviewed).** (1) **The user's correction of an entry
+  is read from whichever overlay carries it** (`correctionFor`: the latest amount and date any of its overlays holds,
+  failed or not), by the combined view and by every relation test (`entryNow`) alike, and an overlay the engine puts
+  keeps it whatever its status, so a failure never erases what the user said the payment was. (2) The combined view's
+  add-back (03 "Balance as of the statement") adds back the entry as corrected, as it counts it. (3) A past due on a
+  statement older than the one the cycle's balance already rests on (`balanceAsOf`) contradicts nothing: it never
+  reopens a cycle a newer statement settled nor replaces a newer balance (03 "A newer statement replaces the
+  assertion"; "a later past-due statement reopens it").
 
