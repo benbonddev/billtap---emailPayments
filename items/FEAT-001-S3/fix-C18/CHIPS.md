@@ -259,3 +259,63 @@ under `research/` (`p1-gN` = `REPORT-p1-gN.md`, `p1f-gN` = `REPORT-p1f-gN.md`). 
   successor for its key. Pre-existing; C1 leaves the no-lineage branch and displaced keys as they are. Acceptance,
   with T-X11's: a displaced key whose successor appears later moves its suspended allocations by lineage, or the rule
   records why not.
+
+## Filed from research v1 (the red-team's raises); chipped by the designer, not triaged
+
+## X21. A pending manual payment on a lineage-replaced key stays on that key (with T-X2)
+- Observed: the lineage move re-keys allocations and cycle fields only; `PendingManualPayment.occurrence` stays on
+  the replaced key, and `cycleFacts` reads pending payments by key (`src/engine/combine.ts:377-380`), so DD-34's
+  exclusion is not read on the successor. Under an assumed host read listing the recorded payment on the successor,
+  an email payment then pairs with it and the successor owes more (`research/REPORT-v1-g5.md` M12, scratch run 1).
+  No engine `Change` writes a pending manual payment.
+- Expected: DD-09 "the open email state of a replaced key moves to the replacing key in one commit"; DD-34.
+- Why chipped: raise C1-7; outside the repair (S6 writes pending payments; what a host lists on a successor is H-03's,
+  unstated, g5 M13); the safe direction (owes more).
+- Acceptance, with T-X2's: a pending manual payment on a replaced key is read on its successor, or the rule records
+  why not.
+
+## X22. Displacement suspends a scheduled payment's live allocation too (with T-X11)
+- Observed: `displace` suspends every live allocation on the displaced key whatever its attempt's lifecycle
+  (`src/engine/displace.ts:60-61, 79`); a suspended scheduled payment then shows neither as scheduled (suspended
+  allocations are skipped, `combine.ts:300`) nor as needing placing (accepted payments only, `combine.ts:367-375`)
+  (`research/REPORT-v1-g4.md` M10, probe P4).
+- Expected: DD-09 (1): "live allocations of accepted payments are suspended".
+- Why chipped: pre-existing; no cycle 18 finding; C1 leaves the no-lineage branch as it is.
+- Acceptance: a scheduled payment on a displaced key is either kept visible as scheduled or placed by the rule, with a
+  test.
+
+## X23. A split payment's picker states only the displaced part's amount (with T-X11)
+- Observed: the picker's `amountCents` sums the attempt's live allocations on the displaced key only
+  (`src/engine/displace.ts:84`); a $40 payment split $10/$30 gave a picker for $10 while its $30 allocation stayed live
+  elsewhere (g4 M10, probe P4).
+- Expected: DD-09 (2): "Which cycle is this $X payment for?".
+- Why chipped: pre-existing; no cycle 18 finding.
+- Acceptance: the picker states the amount the user is asked to place, with the rule for a split payment recorded.
+
+## X24. An overlay write raises its bill's revision only
+- Observed: the store's write effects raise only the bill for an `Overlay` (`src/store/effects.ts:119-123`); HANDOFF's
+  C3a row says it raises "the occurrence of its user payment" (g4 M11). A card listing an entry's cycle is then not made
+  stale by an edit of that entry's overlay.
+- Expected: HANDOFF C3a; DD-23 (a card is stale when a cycle it shows moved).
+- Why chipped: the store (S2, merged) and S6's stamps; outside the engine.
+- Acceptance: an overlay write raises its payment's occurrence, or the rule records how a card learns of the edit.
+
+## X25. One payment claim per email (spec 02:239) against two active scenarios
+- Observed: spec 02:239 says "One email yields one payment claim" in Phase 1, while SEQ-35 and SEQ-40 (spec 05:376,
+  381) are active and need a return or failure and a receipt from one email (`research/REPORT-v1-g1.md` M03).
+- Expected: one reading of the specs.
+- Why chipped: a text tension for the text owner; the engine decides both shapes either way.
+- Acceptance: the text owner states which.
+
+## X26. A failure with no date under a balance assertion (with T-X16)
+- Observed: an overlay failure with no `failedOn`, or an ended email row with no `endedOn`, is neither counted nor
+  added back in the balance branch (`research/REPORT-v1-g6.md` M14, probe P14); the texts are silent (g6 M15, gap 4);
+  03:161 sends a return dated only by its sent time to Reconcile.
+- Expected: 03 "Balance as of the statement"; principle 7.
+- Why chipped: pre-existing; with T-X16's undated cases.
+- Acceptance, with T-X16's: the rule for an undated failure under a balance, with a test.
+
+Also re-observed by research v1, already ticketed: T-X13 (an event resolved to several open cycles keeps only its
+highest-ranked claim; g1 M01, g3 FOLLOWUP 1); T-X15 (a same-date assertion and `settled_per_statement` closure: the
+closure's $0.00 is dropped when a return reopens, g6 M16 sequence F); T-X10 (an undone email payment under a balance
+assertion, g6 M15 gap 3).

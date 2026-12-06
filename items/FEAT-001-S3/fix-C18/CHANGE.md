@@ -83,13 +83,16 @@
     cancelled: `paid`, then `scheduled`; statement: the amount `statementAmount` chooses for the bill), then any usable
     amount in canonical order. The card's amount, the recorded locator and template digest, and the correction and
     reported-failure matchers read it; the readers that already name a meaning keep it.
-  - Within one kind rank, claims are taken by (`effectiveDate`, `kind`), and units by (`effectiveDate`, `kind`,
-    `eventIndex`), each then by canonical serialization on a tie. A unit with no claim (an event several bills or none
-    could own) takes the date of the first claim of its kind in its event, in canonical order.
+  - Within one kind rank, claims are taken by (`effectiveDate`, `kind`), and units by (`eventIndex`, `effectiveDate`,
+    `kind`), each then by canonical serialization on a tie (revised at fold C1: across events the order stays as
+    built, by event index; the date decides only between units of one event). A unit with no claim (an event several
+    bills or none could own, or several open cycles) is its event's only unit, so its order is (kind rank,
+    `eventIndex`) alone.
   - `correctionFor` and `overlayFor` keep their rules (a failed overlay speaks for the entry whatever its position;
     each field from the last overlay carrying it), now over overlays in canonical order.
-- Newly: none refused or allowed; decision contexts hold canonically ordered arrays; of a `failed` and a `returned`
-  claim in one interpretation, the earlier-dated is decided first; a minimum-due card target with both a statement
+- Newly: none refused or allowed; decision contexts hold canonically ordered arrays; the order of equal-rank units no
+  longer rests on the runtime's sort being stable; of a `failed` and a `returned`
+  claim in one interpretation, the earlier-dated is decided first (one email's events keep their event-index order); a minimum-due card target with both a statement
   balance and an amount due takes the statement balance; a receipt carrying an amount paid and an amount due shows
   and matches the amount paid, a failure carrying an amount paid and another amount matches by the amount paid, and a
   statement decision records the locator of the amount it wrote.
@@ -110,7 +113,10 @@
   test says today. A `withdrawn` attempt named by the number (and no live one named) resolves as the undone-payment
   test does today. A `withdrawn` attempt tied by amount and date joins the attempts that pass the same-payment test;
   when the set holds a `withdrawn` attempt or more than one attempt, the receipt resolves `other_accepted` naming every
-  attempt in it.
+  attempt in it, with owner of kind `owner` on the last-held occurrence of the first in (`effectiveDate`, `id`) order
+  (as the same-payment test's several-fit does today), or the home cycle when that attempt has no allocation (as the
+  undone-payment test does today). The set holds email payments only: a user's entry is consulted
+  only when no attempt fits, as today (X8; clarified at fold C1).
 - Newly: a receipt naming a live payment's number while an undone payment of equal amount lies within 5 days resolves
   to the live payment; a receipt tied by amount and date to an undone and a live payment names both.
 - Relies on: `samePaymentAsAttempt` (`src/engine/relate.ts`); the attempts' `lifecycle`.
@@ -127,16 +133,22 @@
   only when it found none and takes the first fitting failure in the order of the candidate's claims, the email's other
   events' claims, then `EngineState.reportedFailures`. The chosen failure's date alone sets the relation
   (`failed_on_or_before` when the receipt is dated on or before it, else `failed_after`).
-- After: when the number names no live attempt, every ended attempt with the number is collected. Otherwise, when no
-  attempt passes the same-payment test, every fitting failed or cancelled attempt and every fitting reported failure
-  (by the tests each uses today) is collected together. The relation is `failed_on_or_before` when the receipt is
-  dated on or before every collected failure's end date (an attempt's `endedOn`; a reported failure's claim
-  `effectiveDate`), else `failed_after`; an attempt with no `endedOn` counts as `failed_after`, as today. One
-  collected attempt resolves as today; several, or attempts and reported failures together, resolve naming every
-  collected attempt, on the cycle of the first in (`effectiveDate`, `id`) order, or on the receipt's cycle when only
-  reported failures were collected (as today).
-- Newly: a receipt between two fitting failures resolves `failed_after` (asks) whatever their order or kind.
-- Relies on: `PaymentAttempt.endedOn`; a reported failure's claim `effectiveDate`.
+- After (owner rule revised at fold C1): when the number names no live attempt but names ended attempts, every ended
+  attempt with the number is collected and no failure is collected by amount. Otherwise, when no attempt passes the
+  same-payment test, every fitting failed or cancelled attempt and every fitting reported failure (by the tests each
+  uses today) is collected together. The relation is `failed_on_or_before` when the receipt is dated on or before
+  every collected failure's date (an attempt's `endedOn`; a reported failure's claim `effectiveDate`), else
+  `failed_after`; an attempt with no `endedOn` counts as `failed_after`, as today. The owner, occurrence and names
+  depend on the collected attempts alone: one attempt resolves as today (owner of kind `existing_attempt`, the
+  occurrence of its last-held allocation, naming it); several resolve with owner of kind `owner` on the last-held
+  occurrence of the first in (`effectiveDate`, `id`) order, naming every collected attempt in that order
+  (`attemptIds`); none (reported failures only) resolves as today (owner of kind `owner` on the receipt's cycle,
+  `assignReceipt` else the home cycle, naming no attempt). A reported failure carries no id a card can name
+  (`ReportedFailure`, `types.ts:71-75`), so it contributes only its date: one that is the same failure as a collected
+  attempt's (this email's own return of that attempt) changes nothing, and none is ever counted as a named payment.
+- Newly: a receipt between two fitting failures resolves `failed_after` (asks) whatever their order or kind; a receipt
+  that several ended attempts fit asks naming all of them.
+- Relies on: `PaymentAttempt.endedOn`; a reported failure's claim `effectiveDate`; C2's last-held rule.
 - Must keep true: 03 "Possible match"; 03 "Watch period" (a receipt dated on or before the failure is kept as
   evidence); principle 3; an identifier naming a live payment and an ended one names the live one.
 
@@ -174,7 +186,13 @@
   correction whose link is `several` has proposal `candidates` equal to its owner's options, and its reconcile or
   review card carries `options` for each of those occurrences. The `options` of every card are de-duplicated by
   (`billId`, `occurrence`) and sorted, and its `occurrences` are their sorted, de-duplicated keys; a proposal's
-  `candidates` keep one entry per (binding, occurrence).
+  `candidates` keep one entry per (binding, occurrence). Not changed (fold C1, every `CardSpec` producer enumerated by
+  research v1 g4 M10): the `payment_row` card (it names only the attempt its own proposal allocates on its listed
+  occurrence), `earlier_open` and `past_due_after_payments` (they name no payment), and `displace`'s
+  `displaced_payment` picker, whose `occurrences` stay the open options it offers: its stamps are its attempt's
+  `revision` and the offered occurrences' `hostFingerprints` (HANDOFF's per-kind stamp table), every engine write that
+  ends or moves its suspended allocation also writes the attempt (a failure, cancellation or reschedule), and the
+  lineage re-key of an already-displaced key is T-X11's.
 - Newly: cards can list several occurrences, including a key the host read no longer lists when a named payment's
   last-held allocation is on it (its `CycleState` stays stored); link-several proposals carry candidates; no card
   lists one option or occurrence twice.
@@ -247,9 +265,13 @@
   statement's date would make it read (the combined view's balance branch on the state with that assertion and
   without a closure). When that reading's remaining amount is zero, the closure and its `end_hold` are emitted as today
   (a flagged payment alone does not stop the closure). When it is above zero, the statement emits `set_balance_assertion` of $0.00 as of its date for that cycle in place of the closure, and
-  no `end_hold`. Undated statements, and the `earlier_open` cards, are unchanged.
-- Newly emitted: `set_balance_assertion` of $0.00 from a statement outcome, on its own cycle or an earlier one. Newly
-  not emitted: those closures and their `end_hold`, when the cycle still owes as of the statement's date.
+  no `end_hold`; when that cycle is its own cycle and holds a `nothing_due` closure (from an earlier statement the gate
+  and C9 (c) have already shown it is not older than, nor the same figure as), it also emits `clear_closure`, so the
+  newer $0.00 balance stands in place of the older closure's (added at fold C1; D-012). A user's `skipped` closure
+  is not lifted. Undated statements, and the `earlier_open` cards, are unchanged.
+- Newly emitted: `set_balance_assertion` of $0.00 from a statement outcome, on its own cycle or an earlier one;
+  `clear_closure` of an older `nothing_due` closure on its own cycle with it. Newly not emitted: those closures and
+  their `end_hold`, when the cycle still owes as of the statement's date.
 - Relies on: the balance branch of `combineFacts`; `applyChanges` on a hypothetical state (as `correctionFacts` uses
   it today); the payment and failure dates the combined view's add-back reads (`paidOn`, a failed overlay's
   `failedOn`, an attempt's `endedOn`).

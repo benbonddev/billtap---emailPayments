@@ -115,8 +115,8 @@ Each entry is `CHANGE.md`'s; the necessity line says what stays wrong without it
   rank, event index, revision) compare as numbers, ids, keys, dates and kinds as text, and each key ends with the
   record's canonical serialization, computed only to break a tie between equal keys, so it never runs on well-formed
   input; readers that choose say what they prefer: `amountOf`'s meanings are a preference order; equal-rank claims go
-  by date, then kind, and units by date, kind, then event index (a unit with no claim takes the date of the first
-  claim of its kind in its event); `replay` puts its rebuilt events (this event and the stored other events) in the
+  by date, then kind, and units by event index, then date and kind (fold C1: across events the order stays as built;
+  a unit with no claim is its event's only unit); `replay` puts its rebuilt events (this event and the stored other events) in the
   same order as `decide`; and the amount a claim is about is one rule (its own
   meanings first: paid; scheduled; credit; past due; paid then scheduled for a failure, return or cancellation; the
   amount `statementAmount` chooses for a statement; then any usable amount), read by the card amount, the recorded
@@ -126,12 +126,14 @@ Each entry is `CHANGE.md`'s; the necessity line says what stays wrong without it
   today's behavior and the facts already record it (`paid: false` for a receipt). Because every comparator ends in the
   serialization, no reader depends on a stable sort on the shipping runtime.
 - **C4. A number naming a live payment is tested before the undone-payment test**; an undone payment tied by amount
-  and date joins the possible matches, and a set holding it or several attempts asks naming all. Necessity: R3 stays
+  and date joins the possible matches (email payments only; a user's entry as today, X8), and a set holding it or
+  several attempts asks naming all. Necessity: R3 stays
   wrong at the undone-payment test.
 - **C5. A receipt tied to failures considers every fitting failure** (ended attempts sharing its number; failed or
   cancelled attempts and reported failures tied by amount and date): kept as evidence only when dated on or before
-  every one, else it asks naming them. Necessity: R2 and R3 stay wrong while the first failure in supply order sets the
-  relation.
+  every one, else it asks naming the fitting attempts (fold C1: the owner follows the collected attempts alone, as
+  `CHANGE.md` C5 states; a reported failure contributes its date only). Necessity: R2 and R3 stay wrong while the
+  first failure in supply order sets the relation.
 - **C6. A credit that matches several accepted email payments names them all**, passing over one with no allocation;
   a confirmation number that names accepted payments names them alone, and amount ties apply when it names none.
   Necessity: R3 stays wrong while the first match is named, or a first match with no allocation hides an allocated one;
@@ -139,7 +141,9 @@ Each entry is `CHANGE.md`'s; the necessity line says what stays wrong without it
   receipt and correction paths test the number first).
 - **C7. A card's occurrences are the union of its unit's cycle and the cycles of every attempt and payment it names**;
   lists of payments and options are sorted and de-duplicated; a several-payment correction's proposal carries its
-  owner's options as candidates. Necessity: R4 stays wrong while a card names a payment whose cycle it does not list.
+  owner's options as candidates; the displacement picker keeps its offered options, stamped by its attempt's
+  revision and their fingerprints (fold C1, HANDOFF's per-kind stamps). Necessity: R4 stays wrong while a card names
+  a payment whose cycle it does not list.
 - **C8. An input that repeats a claim kind in one interpretation, or an event index, is refused** by an exported
   check `malformedEvidence(events)`, which returns an array (empty when the input is well formed) of problems in
   canonical order, each one of `{ kind: 'repeated_key', eventIndex, claimKind, reason: 'malformed_evidence' }` (an
@@ -158,7 +162,8 @@ Each entry is `CHANGE.md`'s; the necessity line says what stays wrong without it
 - **C10. A dated $0.00 statement closes a cycle only when the cycle owes nothing as of its date** (read as a $0.00
   assertion of that date would read it, on a throwaway state as `correctionFacts` already does: a remaining amount of
   zero, so a flagged payment alone does not stop the closure); otherwise it records the $0.00 assertion and no
-  closure. The earlier cycles a $0.00 past due would close are treated the same way. D-014 records it as a proposed
+  closure, lifting an older `nothing_due` closure on its own cycle so the newer balance stands (fold C1; D-012). The
+  earlier cycles a $0.00 past due would close are treated the same way. D-014 records it as a proposed
   rule.
   Necessity: R1 and R2 stay wrong while the reading order of a statement and a later return decides.
 
@@ -253,7 +258,7 @@ again into the same stored state, which C3 makes decide the same way.
 | a lineage move and a return on the replaced key | the move carries every allocation; the return adds back on the successor | return first; the move carries the reversed allocation: the same | C1 |
 | a receipt and an undone payment | recorded, then withdrawn | withdrawn first; the receipt asks and records nothing | C4 |
 | a receipt and several failures | — | — | C5: every fitting failure, whatever the order |
-| units of one email | kind rank, claim date, kind, event index (a claimless unit by the date of the first claim of its kind) | — | C3; C8 refuses the inputs that would tie |
+| units of one email | kind rank, event index, then claim date and kind within one event (fold C1) | — | C3; C8 refuses the inputs that would tie |
 
 ### Cases the repair introduces
 
@@ -272,8 +277,8 @@ again into the same stored state, which C3 makes decide the same way.
 - Newly listed on cards: the cycles of every named payment, among them a stored key the host read no longer lists
   (C7); a card shows the amount its claim is about (C3).
 - Newly ordered: of a failure and a return in one interpretation, the earlier-dated is decided first and its date
-  becomes the payment's end date; units of one rank go by date, kind, then event index; a claimless unit is placed by
-  the date of the first claim of its kind (C3).
+  becomes the payment's end date; units of one rank go by event index as built, then by date and kind within one
+  event (C3, fold C1).
 - Newly thrown, only on a key tie: two records with equal keys, one holding a value the canonical serialization refuses
   (a non-finite number, an `undefined` array element, a non-plain object), throw at the entry point, as a malformed
   closure list already does (C3). Records the codec decoded cannot hold such values.
@@ -287,7 +292,8 @@ again into the same stored state, which C3 makes decide the same way.
   statement and a return dated by its sent time, each with its outcome named).
 - Proposed rules listed for the owner at S3's close: D-012 as amended by D-013; D-014; C3's choices no spec states (the
   earlier-dated of a failure and a return decided first; the statement balance ahead of the amount due for a
-  minimum-due target; the paid amount on a receipt's card; the claimless unit's date).
+  minimum-due target; the paid amount on a receipt's card); beside them, kept as built because the texts are silent,
+  one email's units of one rank in event-index order (fold C1).
 
 ### Still open
 

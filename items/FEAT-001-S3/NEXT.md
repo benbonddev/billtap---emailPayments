@@ -17,8 +17,8 @@ and continues it in this session (the owner: no planned handoffs for context). E
 
 ## Next action
 
-1. Continue the deep run from `fix-C18/00_ORIENT.md`: the gate cleared and `DESIGN.md` is written; the red team,
-   fold, closer and freeze. Round c6 is the last impact round D-015 allows; past it, a changed mechanism is
+1. Continue the deep run from `fix-C18/00_ORIENT.md`: the gate cleared, `DESIGN.md` is written, the red team is
+   folded (fold C1); the premise check, closer, closure check and freeze. Round c6 is the last impact round D-015 allows; past it, a changed mechanism is
    a resource stop for the owner. The application roots are a fixed checkout of `f91b06b`: recreate it with `git
    worktree add --detach ../billtap---emailpayments-src f91b06b`.
 2. After freeze, an implementer subagent builds the cleared `08_HANDOFF.md` on this branch with regression tests;
@@ -28,27 +28,34 @@ and continues it in this session (the owner: no planned handoffs for context). E
 
 ## In flight
 
-- The red-team returned (`fix-C18/07_CYCLES/C1.redteam.md`); its twelve raises (`fix-C18/RAISE-C1-*.md`) go through
-  problem questions round v1 (`fix-C18/dispatch/61-plan1-v1`), research, then the fold. A session resuming without
-  the round's result re-dispatches it from its `in/` folder.
+- The red-team returned (`fix-C18/07_CYCLES/C1.redteam.md`); its twelve raises went through research round v1 and
+  fold C1 (`fix-C18/DIAGNOSIS.md` section 19; `REGISTER.md` R-C1-1 to R-C1-12): verdict `amended`, with a contract
+  sweep (premises P01 to P23) and one closure check due (R-C1-7). Next: the premise check (verify, dispatch 69), its
+  answers at the next move, then the review copy `07_CYCLES/C2.handoff.md`, the closer and the closure check.
 - Obligations for S3's close, gathered so far:
-  - S6 injects record instants that are canonical, and each decision a store commits carries an instant later than
-    every instant already stored (`now.device`, `observation.sentAt` and `displace`'s `now` included; C2); the host
-    adapter hands the engine canonical civil dates.
+  - S6 injects record instants that are canonical (`now.device`, `displace`'s `now`, `observation.sentAt` as stored,
+    a future `mergedAt`), and each decision a store commits carries a `now.device` later than every `reversedAt`,
+    `suspendedAt` and `mergedAt` already stored (C2; `sentAt` is compared only as canonical text); the host adapter
+    hands the engine canonical civil dates. The reported failures S6 supplies are verified failures tied to no known
+    payment, within 35 days of their effective date, in any order (C5).
   - The state a displacement plan is applied to holds the watch read's occurrences (C1).
   - S6's `put_overlay` write mirrors `applyChanges`, and a payment's persisted overlays stay at most one non-failed and
     one failed, agreeing on amount and date (a user's edit of either included).
-  - S6 stamps a card's `cycleRevisions` for every occurrence it lists and `hostFingerprints` for those in the host
-    read; S6 persists or recovers a card's attempts, payments and options after commit (C7).
+  - S6 stamps a question card's `cycleRevisions` for every occurrence it lists and `hostFingerprints` for those in
+    the host read; the displacement picker by its attempt's revision and the offered occurrences' fingerprints
+    (HANDOFF's per-kind table); S6 persists or recovers a card's attempts, payments and options after commit (C7).
   - Stored contexts keep the ids their decision read (T-X6). What the seam answers for a repeated event index (C8).
   - The tickets' obligations on S6 and the parser, recorded in `context/CONTRACTS.md` and S6's item: T-X10, T-X11,
     T-X13 (i), T-X14, T-X17, T-X20; the rest of `CHIPS.md`'s tickets with their owners.
   - Listed for the owner as proposed rules: D-012 as amended by D-013, D-014, and C3's choices no spec states (the
     earlier-dated of a failure and a return decided first; the statement balance ahead of the amount due for a
-    minimum-due target; the paid amount on a receipt's card; a unit with no claim placed by the first claim of its
-    kind).
+    minimum-due target; the paid amount on a receipt's card), C10's lifting of an older `nothing_due` closure under a
+    newer $0.00 balance; and, kept as built because the texts are silent, one email's units of one kind rank decided
+    in event-index order.
   - The host contract states whether one payment id can be listed under two occurrences, or an occurrence key or bill
-    id repeated, in one read.
+    id repeated, in one read; and what a successor occurrence lists after a schedule change (H-03; C18-1b's fixture
+    encodes one reading).
+  - Chips X21 to X26 from research v1 (`fix-C18/CHIPS.md`) go to the close's ticket list with their owners.
 
 ## Decision cards
 

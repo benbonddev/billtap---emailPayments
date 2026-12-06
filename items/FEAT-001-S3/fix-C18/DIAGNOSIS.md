@@ -831,3 +831,76 @@ the seam's answer for a repeated event index is on S6's list (note 2); `malforme
 field (note 3); the hold wording is corrected (note 4); DD-09 (6) is filed with T-X11 (note 5). The gate read
 `CHANGE.md` beside `APPROACH.md` to check entries; its ledger rests on source, not on the designer's records. Route:
 the plan (`DESIGN.md`).
+
+## 19. Research v1 on the red-team's raises; fold C1
+
+Research round v1 (dispatches 62-68) returned seven reports (`research/REPORT-v1-g1.md` to `-g7.md`; g6 wrote its
+own files, the rest transcribed verbatim under D-010). Verdicts: g1 and g7 partial, the others complete. Each raise's
+three answers are in `REGISTER.md` (R-C1-1 to R-C1-12); the code facts come from the reports, the judgments against
+the plan are the designer's.
+
+### 19.1 Contradictions recorded before ruling (a report supports a raise against the design)
+- C1-1: g1 M01 shows the planned key reorders same-rank units across events (built: rank, then index; probe), and
+  M02 finds the texts silent on that order. The design, not the code, was wrong to move the date ahead of the index.
+- C1-2: g3 M08 and g4 M11 show `CardSpec` cannot name a reported failure; C18-5a asserted what no field carries.
+- C1-3: g4 M10 enumerates 18 producers; the picker lists the open options only, pinned by S-62; the plan's builder
+  list omitted it.
+- C1-4: g6 M14 shows an ended row reaches a no-figure cycle only through a `settled` entry's settle.
+- C1-8: g7 M18 refutes B5's "not found": two reschedules of one payment in one email are reachable (S1b).
+- C1-9: g6 M16 shows a $0.00 statement's closure write ignores an existing closure and the view reads closures first.
+
+### 19.2 Rulings at this fold
+- C3's unit order: option (a), (kind rank, event index, date, kind); across events as built, listed beside the
+  proposed rules (B2). The claimless-unit date rule is dropped: such a unit is its event's only unit. Q1 is the
+  designer's: keeping built behavior is no new policy.
+- C5's owner rule: by collected attempts alone; a reported failure contributes its date only. Q2 is the designer's:
+  the card keeps today's shape; naming reported failures would need a stored identity (an S6 shape change) that no
+  required behavior asks for.
+- C7: the picker exempt, for its HANDOFF stamps; the other unchanged producers listed with reasons (the class is
+  enumerated, so the stop condition stays).
+- C10: the not-settled branch lifts an older `nothing_due` closure on its own cycle (D-012 with D-014).
+- C4: possible matches are email payments (X8 for entries).
+- B3 and B5 corrected; the rulings' location corrected (C1-5).
+- C1-7 filed with T-X2 (X21); closure check due.
+- C1-11: every order-dependent reader of engine state is enumerated (g2 M06) and disposed; Verified Safe records it.
+
+### 19.3 Direction check
+The same direction, owners and governing mechanisms as the gate cleared: C3's order is narrowed back toward built
+behavior, C5 and C7 are stated in full, C10 extends its own rule to a closure already present. No re-gate.
+
+### 19.4 Footprint and impact coverage
+What the fold moves or adds, each covered by a v1 report (so no new impact round):
+- C3's cross-event order back to built (g1 M01, M04: the sort and every state read by unit kind enumerated).
+- C5's owner for one attempt with reported failures stays `existing_attempt` as today (g3 M07, M09).
+- C7's unchanged producers and the picker exemption: no behavior change (g4 M10, M11).
+- C10's `clear_closure` on its own cycle: an existing change kind whose writers and readers are enumerated (g6 M16).
+- C4's clarification: no behavior change.
+What it relies on, newly: the picker's HANDOFF stamps and that attempt writes raise the attempt's revision (g4 M11,
+probe), recorded as premises (19.6).
+
+### 19.5 Competing pairs extended
+The pair (stored `nothing_due` closure with a later payment, its return, a newer $0.00 statement) is added to the
+interleaving matrix (C18-10g). No other operation or holder joined the outcome inventory.
+
+### 19.6 Premises: contract sweep
+C1-2 established that a contract the design relied on (a card naming a reported failure) does not exist, so every
+contract the design relies on as existing today is listed for the premise check (`PREMISES.json`, P01 to P23; P18 to
+P23 new: what a `CardSpec` can name; which writes raise an attempt's revision and which an allocation's occurrence;
+HANDOFF's stamps for the picker; how an ended email row and a `settled` entry combine with no expected amount or
+balance; what a $0.00 statement and `unclose` do with a closure already present; the unit sort key and what it spans).
+
+### 19.7 Follow-up research
+None dispatched: each raise's ruling rests on facts the reports established (enumerated or observed). The reports'
+follow-up missions concern S6's unbuilt layer, the parser, the runtime's sort (made moot by C3's total order), or
+pre-existing behavior chipped in 19.8.
+
+### 19.8 Research discoveries outside the repair
+Chipped X21 to X26 (`CHIPS.md`, "Filed from research v1"); T-X13, T-X15 and T-X10 re-observed. Not chipped (consistent
+with the rules): the closed branch reads settled with a flagged payment (07 step 3; D-014); a failure after
+displacement reverses the suspended allocation and the failed row sits on the displaced key, counted nowhere (DD-09
+(3)); HANDOFF C4a's "anchored at ingest" against NOTES item 16's device instant for `reversedAt` (the code follows the
+S3 notes; no figure depends on it).
+
+### 19.9 Process note
+Workers g1 and g7 shared the disposable copy `/tmp/ep-copy`; g1 overlaid it with root sources and restored the file
+it instrumented. The roots were untouched by every worker; findings rest on each worker's own runs.

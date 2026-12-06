@@ -32,7 +32,7 @@ given. Truth, relationship and closure follow the finding-disposition covenant. 
   signer (p1-g3 M10.2; p1f-g3 1a-1c; p1-g6 M20; p1f-g6 M1).
 - Relationship: owed: R2 (principle 3; 03 "Arrival order never decides what happened to the money") and R3 (03
   "Possible match"), path `resolveReceived` steps 3/3b and every positional read of a supplied collection.
-- Closure: open; owned by Slices 2 and 3 (C3, C5), acceptance C18-3a to C18-3l and C18-5a to C18-5c; pending the build and the review that clears it.
+- Closure: open; owned by Slices 2 and 3 (C3, C5), acceptance C18-3a to C18-3m and C18-5a to C18-5e; pending the build and the review that clears it.
 - Closure state: owed.
 
 ## R-F3
@@ -46,7 +46,7 @@ given. Truth, relationship and closure follow the finding-disposition covenant. 
 - Truth: confirmed, and expanded: with no number, an undone and a live payment both tied by amount and date name only
   the undone one (p1-g3 M10.2 a0, a2, a4b, a4c, p4d).
 - Relationship: owed: R3 (03 "Possible match"; NOTES A23 (1)), path `resolveReceived` step 0 before step 1.
-- Closure: open; owned by Slice 3 (C4), acceptance C18-4a to C18-4c; pending the build and the review that clears it.
+- Closure: open; owned by Slice 3 (C4), acceptance C18-4a to C18-4d; pending the build and the review that clears it.
 - Closure state: owed.
 
 ## R-F4
@@ -61,7 +61,7 @@ given. Truth, relationship and closure follow the finding-disposition covenant. 
   the same shape (p1-g4 M13.3 (e), M13.5 V1, V1e, V3, W6, W7; p1f-g3 3b).
 - Relationship: owed: R4 (DD-23 card staleness; 07:351 commit guard), path `decideUnit` proposal candidates and the
   cards `askCard`/reconcile/review build.
-- Closure: open; owned by Slice 3 (C7, with C6 for the credit), acceptance C18-7a to C18-7d and C18-6a to C18-6d; pending the build and the review that clears it.
+- Closure: open; owned by Slice 3 (C7, with C6 for the credit), acceptance C18-7a to C18-7e and C18-6a to C18-6d; pending the build and the review that clears it.
 - Closure state: owed.
 
 ## R-F5
@@ -94,3 +94,163 @@ given. Truth, relationship and closure follow the finding-disposition covenant. 
   `needsPlacing`, `displace`'s live test.
 - Closure: open; owned by Slice 1 (C2), acceptance C18-2a to C18-2e; the device-clock part is S6's (Basis B3); pending the build and the review that clears it.
 - Closure state: owed.
+
+## Raises of review cycle C1 (red-team, `07_CYCLES/C1.redteam.md`)
+
+Each raise's text is verbatim in its `RAISE-C1-<k>.md`; the code facts each rests on come from research round v1
+(`research/REPORT-v1-g<n>.md`, mapped in `questions/QUESTIONS-v1.md`). Judged at fold C1 (`DIAGNOSIS.md` section 19).
+
+## R-C1-1
+- Identity: C1-1 (M1, MED) · source: red-team C1 · `RAISE-C1-1.md`
+- Text: "Slice 2, "Unit order": the new unit order puts date ahead of event index for every event, not only inside one
+  interpretation."
+- Truth: confirmed. Verified: the planned key (kind rank, date, kind, event index) reorders same-rank units of
+  different events; today's order is (kind rank, event index), then supply order (v1 g1 M01, probe: index, not date,
+  decides). The texts order kinds only and are silent on events of one rank (g1 M02); the suite cannot see it (g1 M04:
+  no call has two same-rank events; the index tie-break reversed fails nothing).
+- Relationship: owed (R2; CLAUDE.md, a proposed rule is not an established contract).
+- Closure: fixed in the plan, by the raise's option (a): `compareUnits` (kind rank, event index, date, kind); across
+  events the order stays as built and is listed beside the proposed rules (B2); C18-3m pins it. Route G2.
+- Closure state: owed (by Slice 2's acceptance; reviewed by the next closer).
+- Why it escaped: earliest stage impact research (round c5 on C3); a later amendment introduced it (round 5 moved the
+  date ahead of the index); method change: when a comparator changes, impact questions ask for every input class whose
+  order changes under it, not only whether the existing tests pass.
+
+## R-C1-2
+- Identity: C1-2 (M2, MED) · source: red-team C1 · `RAISE-C1-2.md`
+- Text: "Slice 3, C5: when several failures fit a receipt, the resolution's shape is unstated and C18-5a's "naming
+  both" cannot be observed."
+- Truth: confirmed. A reported failure carries no id a `CardSpec` can name (v1 g3 M08; g4 M11); step 3b names no
+  attempt; DESIGN's C5 dropped the owner and occurrence `CHANGE.md` C5 stated; the same failure can be seen as an
+  attempt and as this email's own claim (g3 M08, coupling 2, observed).
+- Relationship: owed (R3; observable acceptance).
+- Closure: fixed in the plan: C5's owner, occurrence and names follow the collected attempts alone (one: as today;
+  several: owner of kind `owner` on the first's last-held occurrence; none: the receipt's cycle); a reported failure
+  contributes its date only, so a duplicate counts once; C18-5a restated in `CardSpec` fields; C18-5c made concrete;
+  C18-5d and C18-5e added. Q2 settled by the designer: the card keeps today's shape (no new identity for a reported
+  failure), which needs no product decision. Route G2.
+- Closure state: owed (Slice 3).
+- Why it escaped: earliest stage plan; the evidence was there but not integrated (`CHANGE.md` C5 stated the cycle,
+  `DESIGN.md` did not; C18-5a's observation was not checked against `CardSpec`'s fields); method change: each
+  acceptance observation names the output field it reads.
+
+## R-C1-3
+- Identity: C1-3 (M3, MED) · source: red-team C1 · `RAISE-C1-3.md`
+- Text: "Slice 3, C7: the picker card is outside the builder list, so the slice's own stop condition will fire."
+- Truth: confirmed. Every `CardSpec` producer is in `decide.ts` and `displace.ts` (v1 g4 M10, enumerated); the picker
+  lists the open options only (pinned, `displace.test.ts:98`); its HANDOFF stamps are the attempt's `revision` and the
+  offered occurrences' fingerprints; allocation writes alone do not raise the attempt's revision (g4 M11, probe).
+- Relationship: owed (R4, DD-23), bounded: the class is enumerated.
+- Closure: fixed in the plan: the picker is exempt from C7 with its stamp reason (every engine write ending or moving
+  its suspended allocation also writes the attempt; a later lineage of a displaced key is T-X11's); `payment_row`,
+  `earlier_open` and `past_due_after_payments` listed as unchanged with reasons; B3 records the picker's stamps;
+  C18-7e added. Route G2.
+- Closure state: owed (Slice 3).
+- Why it escaped: earliest stage plan; the evidence was there but not integrated (the seam-closure table listed
+  `displace.ts:85` as a writer, the Seams builder list did not); method change: the plan check compares the Seams
+  writer lists with the seam-closure table's writer column.
+
+## R-C1-4
+- Identity: C1-4 (M4, MED) · source: red-team C1 · `RAISE-C1-4.md`
+- Text: "Slice 1, C18-1b: the expected figure does not prove the moved ended row is read."
+- Truth: confirmed. With no expected amount and no balance figure, an ended email row changes what is owed only by
+  ending a `settled` entry's settle (v1 g6 M14, table; HANDOFF C4a settle table, g6 M15); what a host lists on a
+  successor is unstated (g5 M13); every lineage test gives the successor no payments.
+- Relationship: owed (R1; principle 7).
+- Closure: fixed in the plan: C18-1b pins the entry's intent `settled`, derives 6000 from HANDOFF C4a's table (the
+  ended row left behind would read 0, settled), and states the fixture's host-read reading as H-03's; listed under
+  Residual Risks. Route G2.
+- Closure state: owed (Slice 1).
+- Why it escaped: earliest stage plan; an observed example was promoted (triage 3's probe figure used without pinning
+  what makes it discriminate); method change: each acceptance figure states what the unfixed engine would give, and
+  that the two differ.
+
+## R-C1-5
+- Identity: C1-5 (unverified assumption) · source: red-team C1 · `RAISE-C1-5.md`
+- Text: "Rulings D-008 to D-015 are cited as being on `main` ... This workspace's `decisions/DECISIONS.md` ends at
+  D-007".
+- Truth: refuted as a defect, confirmed as a reading hazard: `git show origin/main:decisions/DECISIONS.md` holds
+  D-008 and D-010 to D-015 (commits 3b1a6cb, 8311e0b, f2ff55c, bb0282d, 0677e29); the item branch's copy predates
+  them. No code question (QUESTIONS-v1).
+- Relationship: supportive (order of authority; no behavior affected).
+- Closure: corrected in the plan: every ruling's location is `main` with its commit, and the Rulings bullet says the
+  item branch's copy is not the record.
+- Closure state: closed by correction.
+
+## R-C1-6
+- Identity: C1-6 (unverified assumption) · source: red-team C1 · `RAISE-C1-6.md`
+- Text: "The B3 wording ... reads as if `observation.sentAt` must be monotonic."
+- Truth: confirmed. `sentAt` is compared once, as text, at `owner.ts:579`; the only instant ordered is `reversedAt ??
+  mergedAt` (v1 g7 M17, enumerated); nothing guarantees monotonic instants across calls.
+- Relationship: owed (C2's premise, stated for S6).
+- Closure: corrected in the plan: B3 names the instants C2 orders (`reversedAt`, `suspendedAt`, `mergedAt`) as the
+  ones a committed `now.device` must exceed, and `sentAt` as canonical text only.
+- Closure state: closed by correction (reviewed by the next closer).
+
+## R-C1-7
+- Identity: C1-7 (unverified assumption) · source: red-team C1 · `RAISE-C1-7.md`
+- Text: "The lineage move re-keys allocations and cycle fields only. `PendingManualPayment.occurrence` ... stays on
+  the replaced key."
+- Truth: confirmed (v1 g5 M12, enumerated over every occurrence-keyed record; scratch run 1, under an assumed host
+  read, showed DD-34's exclusion not applied on the successor). Whether a host lists that payment on the successor is
+  unstated (g5 M13).
+- Relationship: outside: no engine `Change` writes a pending manual payment; the lineage move's other records are
+  T-X2's class.
+- Closure: filed with T-X2 by the designer (X21; `DESIGN.md` Non-goals names it); its acceptance with T-X2's. Closed
+  without a correction to the repair.
+- Closure state: pending (closure check due: that no engine change writes a pending manual payment, and that the case
+  is the lineage move's T-X2 class).
+
+## R-C1-8
+- Identity: C1-8 (unverified assumption) · source: red-team C1 · `RAISE-C1-8.md`
+- Text: "B5 ... I found no reachable path either."
+- Truth: refuted by research: two notices of one email can reschedule one payment twice in one call, ending two of
+  its allocations at one instant (v1 g7 M18, run S1b, observed); with no live allocation left (derived) C2's tie
+  decides by id.
+- Relationship: supportive of B5's "not load-bearing": the payment is scheduled and counted on no cycle, so no figure
+  changes.
+- Closure: corrected in the plan: B5 states the path, the tie's reach and why it is not load-bearing; Residual Risks
+  updated.
+- Closure state: closed by correction.
+
+## R-C1-9
+- Identity: C1-9 (edge case) · source: red-team C1 · `RAISE-C1-9.md`
+- Text: "C10's not-settled branch says nothing about a `nothing_due` closure already on the statement's own cycle from
+  an older $0.00 statement."
+- Truth: confirmed (v1 g6 M16: a $0.00 statement's closure write checks no `closedBy`; the combined view reads a
+  closure first; the path needs a return decided covered against the older closure).
+- Relationship: owed (R8, D-014 with D-012: the newer $0.00 balance replaces the older figure).
+- Closure: fixed in the plan: C10's not-settled branch also lifts an older `nothing_due` closure on its own cycle;
+  C18-10g, both reading orders; listed beside D-012 for the owner (B2). Route G2.
+- Closure state: owed (Slice 4).
+- Why it escaped: earliest stage impact research (round c5 on C10); the question was never asked (the states the
+  statement's target already holds); method change: impact questions for a new emission enumerate what its target may
+  already hold.
+
+## R-C1-10
+- Identity: C1-10 (edge case) · source: red-team C1 · `RAISE-C1-10.md`
+- Text: "C4: an undone payment tied by amount together with a user's entry tied by amount (step 4)."
+- Truth: confirmed as an unstated case (v1 g3 M07: steps run as a precedence; a user's entry is never consulted
+  once any attempt fits).
+- Relationship: outside for entries (X8, S6's link design); the plan's statement owed (R3).
+- Closure: clarified in the plan: C4's possible matches are email payments; C18-4d pins the entry's exclusion.
+- Closure state: closed by correction.
+
+## R-C1-11
+- Identity: C1-11 (widener) · source: red-team C1 · `RAISE-C1-11.md`
+- Text: "C3's `applyChanges` returns canonical state on every call ... every later reader in a decide call now sees
+  records ordered by id text."
+- Truth: confirmed as stated; no reader's result depends on it (v1 g2 M06, every order-dependent reader enumerated
+  and disposed; M05, no numeric id comparison).
+- Relationship: supportive (R2 holds).
+- Closure: corrected in the plan: Verified Safe states the enumeration and each reader's disposition.
+- Closure state: closed by correction.
+
+## R-C1-12
+- Identity: C1-12 (widener) · source: red-team C1 · `RAISE-C1-12.md`; repeats C1-1
+- Text: "M1's cross-event reorder is the one behaviour change in Slice 2 that neither the permutation run nor the
+  existing suite can see."
+- Truth: confirmed (v1 g1 M04).
+- Relationship: owed, with C1-1.
+- Closure: with R-C1-1: the cross-event reorder is removed; C18-3m pins the built order.
+- Closure state: owed (Slice 2).

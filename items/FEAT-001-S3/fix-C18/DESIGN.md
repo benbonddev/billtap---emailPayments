@@ -42,7 +42,10 @@ In scope: the ten change entries C1 to C10 of the approach, in four slices.
 Each item below is outside this repair by its effective disposition (`SCOPE.md`, latest triage) or by the designer's
 chip, with its ticket. None is done here, and none may be done here under this design.
 
-- T-X2: the lineage move's cycle fields (a target holding state, redaction fields, holds after a move): ticket.
+- T-X2: the lineage move's cycle fields (a target holding state, redaction fields, holds after a move): ticket. Filed
+  with it by the designer from the red-team (C1-7; X21): a pending manual payment recorded on the replaced key stays
+  there, so DD-34's exclusion is not read on the successor if the host lists that payment there (whether it does is
+  H-03's and unstated, research v1 g5 M13).
 - T-X3: a scheduled notice that fits several payments: ticket.
 - T-X4: several candidate bills, corrections and past due: ticket.
 - T-X6: ids across S6's rename (stored contexts keep the ids their decision read; a tie broken by id resolves in replay
@@ -67,6 +70,13 @@ chip, with its ticket. None is done here, and none may be done here under this d
 - T-X19: a statement's expected amount and kept minimum against the S3 notes: ticket.
 - T-X20: one reader for a user entry's failure date: ticket.
 - The device-clock part of F6 (X5): addressed at another layer, S6's injected instants (Contracts, Basis, B3).
+- Chipped by the designer from research v1, not triaged (`CHIPS.md`, "Filed from research v1"): X22, displacement
+  suspends a scheduled payment's live allocation too, which then shows neither as scheduled nor as needing placing
+  (with T-X11); X23, a split payment's picker states only the displaced part's amount (with T-X11); X24, an overlay
+  write raises its bill's revision only, where HANDOFF's C3a row names its user payment's occurrence (the store, S2,
+  and S6's stamps); X25, spec 02:239's one payment claim per email against the active scenarios SEQ-35 and SEQ-40
+  (the text owner); X26, a failure with no date under a balance assertion is neither counted nor added back (with
+  T-X16). Research v1 also re-observed T-X13's "only the event's first claim is decided" for several open cycles.
 
 ## Conventions
 
@@ -117,14 +127,14 @@ chip, with its ticket. None is done here, and none may be done here under this d
     One order silently drops what is probably a retry payment. Replay does not catch this because the context stores
     the same order." · Truth: confirmed, expanded to the class (other events, equal-rank claims, allocations,
     overlays, amounts, the card amount, the accepted signer) · Relationship: owed (R2, R3) · Problems: P-2, P-3 ·
-    Slices: 2, 3 · Closure: owed, by C18-3a to C18-3k and C18-5a to C18-5c.
+    Slices: 2, 3 · Closure: owed, by C18-3a to C18-3m and C18-5a to C18-5e.
   - **F3. [P2] A payment the user undid takes priority over a live payment the receipt names by confirmation number.**
     "The user undid a $100 payment of Nov 1 that had no confirmation number. There is also a live $100 payment of Nov 4
     with confirmation C123. A verified receipt naming C123 then asks about the undone payment (`another_payment_email`
     card, attempt `att-w`). It should attach as evidence to `att-l`. The user is asked about the wrong payment. This
     breaks the cycle-9 rule that an identifier naming a live payment and an ended one names the live one
     (`owner.ts:436`)." · Truth: confirmed, expanded (with no number, an undone and a live payment tied by amount name
-    only the undone one) · Relationship: owed (R3) · Problem: P-3 · Slices: 3 · Closure: owed, by C18-4a to C18-4c.
+    only the undone one) · Relationship: owed (R3) · Problem: P-3 · Slices: 3 · Closure: owed, by C18-4a to C18-4d.
   - **F4. [P2] A failure that could belong to payments on two cycles gets a card that names only the first cycle.** "A
     failure that fits an email payment on the Oct cycle and the user's entry on the Nov cycle reconciles (R6.several)
     with a `which_payment_failed` card. That card lists `occurrences: [Oct]` only and has no `options`, even though it
@@ -132,7 +142,7 @@ chip, with its ticket. None is done here, and none may be done here under this d
     stamps the revision of each cycle it names (`records.ts:154-155`). So a change to the Nov cycle presumably won't
     make this card stale, and its answer acts on a cycle the card never named." · Truth: confirmed, expanded (receipt
     and credit cards share the shape) · Relationship: owed (R4) · Problem: P-4 · Slices: 3 · Closure: owed, by
-    C18-7a to C18-7d.
+    C18-7a to C18-7e.
   - **F5. [P2] Two claims of the same kind in one event share a decision key, and replay rebuilds the wrong one.** "An
     interpretation with two `received` claims ($100 then $40) gives two proposals that are both keyed `0:received`.
     Recorded rules are R9.auto and R9.ask, but the second one replays as `R9.same_payment`. This breaks the replay
@@ -148,11 +158,13 @@ chip, with its ticket. None is done here, and none may be done here under this d
     a clock that moves backwards can flip it." · Truth: confirmed, expanded (five live/held definitions; a reversed and
     suspended allocation listed as needing placing) · Relationship: owed (R6, R2); the device-clock part other-layer
     (S6) · Problem: P-6 · Slices: 1 · Closure: owed, by C18-2a to C18-2e.
-- **Rulings** (excerpt · who · when · where; full text in `SOURCE.md`, "Rulings"):
-  - D-008 · owner · 2026-12-05 · `decisions/DECISIONS.md`: up to twenty-seven review cycles; "The gate is unchanged: it
+- **Rulings** (excerpt · who · when · where; full text in `SOURCE.md`, "Rulings"). Every ruling below is in
+  `decisions/DECISIONS.md` on `main` at the commit given; the item branch's own copy of `decisions/` predates them (it
+  ends at D-007) and is not the record (`git show main:decisions/DECISIONS.md`).
+  - D-008 · owner · 2026-12-05 · `main` (3b1a6cb): up to twenty-seven review cycles; "The gate is unchanged: it
     passes when a cycle finds nothing above P3".
-  - D-010 · owner · 2026-12-06 · `decisions/DECISIONS.md`: the coordinator saves deep's worker reports verbatim.
-  - D-011 · coordinator under the owner's mandate · 2026-12-06 · `decisions/DECISIONS.md` on `main` (f2ff55c): the fix
+  - D-010 · owner · 2026-12-06 · `main` (8311e0b): the coordinator saves deep's worker reports verbatim.
+  - D-011 · coordinator under the owner's mandate · 2026-12-06 · `main` (f2ff55c): the fix
     "carries T-X1 as part of its required behavior: a newer verified statement replaces a cycle's balance assertion".
   - D-012 · coordinator under the owner's mandate · 2026-12-06 · `main` (bb0282d): "the newer statement's amount
     becomes the cycle's balance as of the newer statement's date, replacing the older figure"; proposed rule, listed
@@ -188,24 +200,38 @@ What the implementer must verify, or must not mistake for fact.
 - **B1. Proposed new guarantees, owner S3, proven by this design's regression tests:** canonical order (C3); the
   claim-amount rule (C3); `malformedEvidence` (C8); the statement-as-of rule with D-013's same-date clause (C9); the
   $0.00 statement rule (C10). Each is `proposed — new`.
-- **B2. Proposed rules listed for the owner at S3's close** (they rest on rulings, not on spec text): D-012 as amended
-  by D-013; D-014; and C3's choices no spec states: of a failure and a return in one interpretation the earlier-dated
-  is decided first; a minimum-due card target prefers the statement balance to the amount due; a receipt's card shows
-  its paid amount; a unit with no claim takes the date of the first claim of its kind in its event.
+- **B2. Proposed rules listed for the owner at S3's close** (they rest on rulings, or on no text): D-012 as amended
+  by D-013, with C10's lifting of an older `nothing_due` closure under a newer $0.00 balance; D-014; and C3's choices
+  no spec states: of a failure and a return in one interpretation the earlier-dated is decided first; a minimum-due
+  card target prefers the statement balance to the amount due; a receipt's card shows its paid amount. Listed beside
+  them, kept as built because the texts are silent (research v1 g1 M02; spec 03:39 orders kinds only): one email's
+  units of one kind rank are decided in event-index order.
 - **B3. Obligations on S6 (unbuilt), relied on here, recorded for `context/CONTRACTS.md` at S3's close:**
-  record instants canonical, each decision a store commits carrying an instant later than every instant already
-  stored (`now.device`, `observation.sentAt`, `displace`'s `now`); a host read's civil dates canonical; the state a
+  every instant written into a record or a decision context canonical (`now.device`, `displace`'s `now`,
+  `observation.sentAt` as stored, a future `mergedAt`); each decision a store commits carrying a `now.device` later
+  than every `reversedAt`, `suspendedAt` and `mergedAt` already stored (the instants C2's last-held rule orders;
+  `observation.sentAt` comes from the email, is compared only as canonical text at `owner.ts:579`, and is never
+  assumed later than anything); the reported failures supplied are verified failures tied to no known payment,
+  within 35 days of their effective date (`types.ts:61-67`), in any order (C3, C5); the `displaced_payment` picker
+  stamped as HANDOFF's per-kind table says (its attempt's `revision`; the offered occurrences' `hostFingerprints`),
+  outside C7 (Slice 3); a host read's civil dates canonical; the state a
   displacement plan is applied to holds the watch read's occurrences; `put_overlay`'s persisted write mirrors
   `applyChanges`, and a payment's persisted overlays stay at most one non-failed and one failed, agreeing on amount and
-  date, a user's edit included; card stamps cover every occurrence a card lists (`hostFingerprints` only for those in
-  the host read); a card's attempts, payments and options persisted or recoverable after commit; the target
+  date, a user's edit included; a question card's stamps cover every occurrence it lists (`cycleRevisions` for each,
+  `hostFingerprints` only for those in the host read); a card's attempts, payments and options persisted or
+  recoverable after commit; the target
   `CycleState` written with moved allocations; stored contexts keep the ids their decision read (T-X6); what the seam
   answers for a repeated event index.
 - **B4. Open, with its next check:** whether the host can list one payment id under two occurrences, or repeat an
   occurrence key or bill id, in one read (next check: BillTap's host contract at `e7a512b`, not reachable here). The
   engine asks in the first case and picks deterministically in the others; not load-bearing.
-- **B5. Open, not found by probe:** whether two proposals of one call can end two allocations of one attempt at one
-  instant (`research/IMPACT-c5-g2.md` F1). C2's tie rule decides it if it occurs.
+- **B5. Reachable, not load-bearing:** two proposals of one call end two allocations of one attempt at one instant
+  when two notices of one email reschedule one payment (`research/REPORT-v1-g7.md` M18, run S1b, observed: a live
+  allocation remains, so no tie is read). Derived, not run: when the second notice lands in two open windows, no
+  live allocation remains, and C2's tie names one of the two cycles by `id` (a provisional `@N:M` against a stored
+  id, as text), not necessarily the one ended last. That payment is still scheduled and counted on no cycle, so no
+  figure changes; the cycle named reaches only a later decision's recorded occurrence and card cycle about it, as in
+  F6's probe. Ids across S6's rename are T-X6's.
 - **B6. Facts not to mistake:** nothing outside `src/engine` calls the engine; no `Decision` writer exists, so no
   stored context predates this change (`research/IMPACT-c4-g4.md` M13); `displace` has no production caller
   (`research/IMPACT-c5-g1.md` F-1); `mergedAt` has no writer (F-3); `set_hold` writes nothing (`state.ts:170-172`).
@@ -243,9 +269,11 @@ Exact shapes; every existing one cited where it is defined.
   (`decide.ts:100-135`), `replay` (`replay.ts:24-61`, its rebuilt `events` included), `displace`
   (`displace.ts:49`); `applyChanges` (`state.ts:49-225`) returns `canonicalState` of its result.
 - **Unit order (C3)**: `unitsOf` sorts claims by (kind rank, `effectiveDate`, `kind`) (`decide.ts:75-89`);
-  `compareUnits` (`decide.ts:91-97`) compares (kind rank, `effectiveDate`, `kind`, `eventIndex`), then
-  `stableStringify` of the unit's claim on a tie; a unit with no claim (`claim: null`) takes the `effectiveDate` of the
-  first claim of its kind in its event, in canonical order.
+  `compareUnits` (`decide.ts:91-97`, used at `:107, 119, 127`) compares (kind rank, `eventIndex`, `effectiveDate`,
+  `kind`), then `stableStringify` of the unit's claim on a tie. Across events the order is as built (kind rank, then
+  event index); the date and kind decide only between units of one event. A unit with no claim (`claim: null`, or a
+  several-cycles unit) is its event's only unit, so (kind rank, `eventIndex`) orders it. The order is total, so it no
+  longer rests on `Array.prototype.sort` being stable on the production runtime (research v1 g1 M01).
 - **Amount readers (C3)** in `src/engine/relate.ts`: `amountOf(claim, meanings)` (`relate.ts:141-143`) treats
   `meanings` as a preference order (the first meaning with a usable amount wins; within it, the first in canonical
   order); `anyAmount(claim)` (`relate.ts:156-158`) unchanged in rule, over canonical order. New `claimAmount(claim:
@@ -267,7 +295,16 @@ Exact shapes; every existing one cited where it is defined.
   (`CandidateResolution`, `owner.ts:31-50`) carry the result; `OwnerResolution` (`records.ts:63-75`) is unchanged.
 - **Cards (C7)**: `CardSpec` (`types.ts:225-241`) is unchanged in shape; its `occurrences`, `options`, `attempts`,
   `payments` content changes at the builders `decide.ts:604-625` (reconcile, review), `:760-825` (`askCard`),
-  `:664-692` (`several()`) and the proposal's `candidates` (`decide.ts:524`).
+  `:664-692` (`several()`) and the proposal's `candidates` (`decide.ts:524`). The other producers (every one
+  enumerated, research v1 g4 M10) are unchanged, each for a stated reason: `payment_row` (`decide.ts:753-756`) names
+  only the attempt its own proposal allocates on the occurrence it lists; `earlier_open` (`:919-925`) and
+  `past_due_after_payments` (`:942-947`) name no payment; `displace`'s `displaced_payment` picker
+  (`displace.ts:85-89`) keeps the open options it offers as its `occurrences`, never the displaced key (S-62,
+  `displace.test.ts:98`). The picker's stamps are its attempt's `revision` and the offered occurrences'
+  `hostFingerprints` (HANDOFF's per-kind stamp table), not `cycleRevisions`; every engine write that ends or moves its
+  suspended allocation also writes the attempt record (a failure or cancellation, `set_attempt_status`; a reschedule,
+  `reschedule_attempt`), which raises that revision (`store/effects.ts:108-114`); the one allocation-only write, a
+  later lineage re-keying an already-displaced key, is T-X11's (`displace.ts:58` skips such a key).
 - **Statement changes (C9, C10)** in `statementChanges` (`decide.ts:867-931`), with `balanceAsOf`, `balanceRestsOn`,
   `olderThanBalance` (`decide.ts:365-395`), `unclose` (`decide.ts:635-645`) and the throwaway-state pattern of
   `correctionFacts` (`decide.ts:429`). Emitted kinds are the existing `set_balance_assertion {occurrence, amountCents,
@@ -286,7 +323,7 @@ them at this revision.
 | Case | Path | Acceptance observation |
 |---|---|---|
 | C18-1a The review's probe: $100 receipt Oct 26 (Auto), $0.00 statement Oct 28, return Nov 2; a host read lists a successor replacing the key | `displace` lineage → `reallocate` of the reversed allocation + `move_cycle_state` → `cycleFacts`/`combineFacts` on the successor | Before the move the replaced cycle reads remaining 10000, not settled; after applying the plan the successor reads remaining 10000, not settled, with the failed row present |
-| C18-1b A replaced key whose only email state is an ended payment (triage 3 probe G1: $100 email payment Oct 17 returned Oct 19; the user's $40 entry Oct 20; a successor replacing the key) | the gate now admits a key holding any allocation when a successor exists | The plan holds one move; the successor reads remaining 6000, as the replaced cycle did |
+| C18-1b A replaced key whose only email state is an ended payment (triage 3 probe G1: owed 10000, no expected amount, no balance figure; a $100 email payment Oct 17 returned Oct 19; the user's $40 entry Oct 20 with intent `settled`; a successor replacing the key). The fixture's host read lists the $40 entry on the successor (owed 10000): whether a host carries an entry there is H-03's and unstated (research v1 g5 M13); the case asserts what the engine computes from that read | the gate now admits a key holding any allocation when a successor exists; the moved ended row reaches the settle test | The plan holds one move; the successor reads remaining 6000, not settled, as the replaced cycle did. Derivation: HANDOFF C4a's settle table, "a payment of either side dated on or before P now counts for nothing" (the Oct 17 payment, returned) ends the $40 entry's settle, so BillTap's side is 10000 less the counting $40. Left behind, the ended row would let the entry settle the successor (0, settled: the false "paid") |
 | C18-1c Reversed, suspended and merged allocations on the replaced key beside a live one | lineage branch | Every allocation of the key is re-keyed to the successor with its marks unchanged |
 | C18-1d No successor, only a reversed allocation (S-64 case e) | gate | The plan is empty (no move, no proposal); the existing S-64 tests pass unchanged |
 | C18-1e No successor, a live allocation (S-62) | picker branch | Unchanged: one picker per attempt, `suspend_allocation` on live allocations only |
@@ -314,6 +351,7 @@ them at this revision.
 | C18-3g Two duplicate `current` views of one binding (supplied), both orders; two verified signers, both orders | canonical bindings, signers | Equal proposals and recorded `acceptedSigner` across orders |
 | C18-3h `replay` of a stored decision with its `otherEvents` reordered | `replay` canonical events | Replay returns the recorded outcome and rule |
 | C18-3i Event indexes 9 and 10; binding revisions 9 and 10 | numeric comparison | Event 9's units decide before event 10's of the same rank; revision order is numeric |
+| C18-3m Two `received` events of one email, index 0 dated Oct 6 and index 1 dated Oct 5 (different numbers, one amount), both supply orders | `compareUnits` across events | Index 0's unit is decided first in both orders, whatever the dates (its proposal comes first): the cross-event order stays as built (B2) |
 | C18-3j A call of twelve proposals | provisional ids `@N:M` | Each decision replays to its recorded outcome and rule |
 | C18-3k A deep-frozen input to `decide`, `replay`, `displace`, `applyChanges` | entry points | No throw; the input is byte-identical after the call; `applyChanges` keeps extra properties of its argument |
 | C18-3l Negative: a receipt carrying only a due amount | `claimAmount` fallback | It asks; `paid` is false; the card shows the due amount (NOTES:75-76) |
@@ -323,11 +361,14 @@ them at this revision.
 | Case | Path | Acceptance observation |
 |---|---|---|
 | C18-4a The review's probe: undone `att-w` ($100, Nov 1, no number) and live `att-l` ($100, Nov 4, C123); a verified receipt naming C123 | `resolveReceived` step order | Attaches to `att-l` (same payment); no card about `att-w` |
-| C18-4b Undone and live payments both tied by amount and date, no number | step 0 joins the possible matches | Asks, naming both |
+| C18-4b Undone and live payments both tied by amount and date, no number | step 0 joins the possible matches | R9.ask, `another_payment_email` with `attempts` naming both; owner of kind `owner` on the first's last-held cycle |
 | C18-4c Negatives: one live match, no undone payment; a number naming only an undone payment | | Attaches as today; asks about the undone payment as today |
-| C18-5a The review's probe: receipt Nov 10, $100; failures on record Nov 12 and Nov 8 tied to no payment; both supply orders | `resolveReceived` steps 3/3b collect every fitting failure | Asks (`receipt_after_return`) naming both, in both orders |
-| C18-5b Receipt dated on or before every fitting failure | | Kept as evidence (as today) |
-| C18-5c A failed and a cancelled attempt sharing the receipt's number, both orders | step 1 collects every ended numbered attempt | One relation in both orders, naming both when they differ |
+| C18-4d Negative: an undone payment and a user's entry both tied by amount and date, no live attempt | entries are not possible matches here (X8) | Asks about the undone payment alone (`attempts` it, no `payments`), as today |
+| C18-5a The review's probe: receipt Nov 10, $100; reported failures Nov 12 and Nov 8 tied to no payment; both supply orders | `resolveReceived` steps 3/3b collect every fitting failure | Equal proposals in both orders: R9.ask, relation `failed_after` (the receipt is after Nov 8, 03:153), a `receipt_after_return` card with no `attempts` (a reported failure has no id a card can name), owner of kind `owner` on the receipt's cycle |
+| C18-5b Receipt dated on or before every fitting failure | | Kept as evidence (R9.kept_as_evidence, no card, no change; as today) |
+| C18-5c A failed attempt ended Oct 2 and a cancelled one ended Oct 9 sharing the receipt's number; receipt Oct 5; both supply and both id orders | step 1 collects every ended numbered attempt | R9.ask, `failed_after`, `receipt_after_return` with `attempts` naming both, owner of kind `owner` on the first's last-held cycle, in every order |
+| C18-5d A failed attempt (effective Oct 1, ended Oct 10) and a reported return dated Oct 3 both fit a receipt of Oct 5 (step 3 by the attempt's date, step 3b by the return's five days); control: the attempt ended Oct 3 instead | the relation reads every fitting failure's date | Both: R9.ask, `failed_after` (the receipt is after one failure, 03:153), owner `existing_attempt` of the failed attempt, card naming it alone; today the first reads kept as evidence |
+| C18-5e One email: a return of accepted `a1` ($100, effective Oct 8) dated Oct 10, and a $100 receipt of Oct 12 with no number | the return decides first; the receipt fits `a1` (step 3) and the email's own return (step 3b), one failure | Owner `existing_attempt` `a1` (one collected attempt), R9.ask, `failed_after`, card naming `a1` alone: the same failure counts once |
 | C18-6a A credit matching two accepted payments by amount within their watch | `resolveCredit` | Asks naming both |
 | C18-6b A credit whose first match by (`effectiveDate`, `id`) has no allocation and a later match is allocated | | Tied to the allocated match, asks |
 | C18-6c A credit naming one accepted payment's number while another accepted payment shares its amount | number names alone | Names only the numbered payment |
@@ -341,6 +382,7 @@ them at this revision.
 | C18-7b `several()` with two interpretations reaching one cycle | | The option and occurrence appear once |
 | C18-7c Receipt and credit cards naming attempts or entries on several cycles | `askCard` | `occurrences` is the sorted, de-duplicated union of the unit's cycle and each named payment's cycle |
 | C18-7d A payment the host lists under two occurrences named by a correction | `paymentIds` | Listed once, sorted |
+| C18-7e Negative: the displacement picker (S-62), whose attempt's last-held allocation is the suspended one on the displaced key | `displace.ts:85-89`, outside C7 | Its `occurrences` and `options` are the open occurrences it offers, never the displaced key; S-62 passes unchanged |
 
 **R5 · one key per decision; refusal (04; C6; DD-47) · owner Slice 2**
 
@@ -374,6 +416,7 @@ Figures worked from 03:161 and MN-62 (`SCOPE.md`, Triage 2, "Newer figure held a
 | C18-10d A flagged payment alone (remaining zero, not settled) | the remaining-zero test | Closes |
 | C18-10e Negative: an undated $0.00 statement after a return (T-X16) | unchanged | Closes, as today (the outcome named; T-X16 decides) |
 | C18-10f Negative: a return dated only by its sent time, read before a dated $0.00 statement (Q-K) | C10 | The statement records $0.00 as of its date and the cycle owes the payment with no question; statement first, the return reconciles (pinned, `reviewCycle16.test.ts:69-72`); the two orders differ (T-X16) |
+| C18-10g A cycle closed `nothing_due` as of Oct 10 by an earlier $0.00 statement (stored); a $100 payment of Oct 20 on it; its return dated Oct 28; a $0.00 statement of the cycle dated Oct 25; both reading orders of the return and the statement | C10's own cycle, an older closure present | remaining 10000, not settled, in both orders (03:161: $0.00 as of Oct 25, plus the Oct 20 payment that failed after it). Return first: it is decided covered against the Oct 10 closure, then the statement lifts that closure (`clear_closure`) and records $0.00 as of Oct 25; statement first: it closes (nothing owed as of Oct 25), then the return reopens |
 
 ### Reused mechanisms
 
@@ -421,7 +464,8 @@ decided against them, which is the "A then B" column. So each pair's crash cell 
 | receipt | Undo (S6's `act`) | recorded, then withdrawn | withdrawn first; a receipt about it asks and records nothing (C4) | either | as committed |
 | receipt | several failures | C5: every fitting failure, whatever the order | same | either | same |
 | credit | a second matching payment | C6: asks naming the payments present | — | either | — |
-| units of one email | — | kind rank, claim date, kind, event index (C3); C8 refuses the inputs that would tie | — | the email is one commit | re-read decides the same |
+| stored `nothing_due` closure of D0; a payment paid after D0 | its return, dated after D; a $0.00 statement of D (D0 < paid ≤ D) | return first: decided covered against the D0 closure; the statement lifts it (C10) and records $0.00 as of D: owes the payment | statement first: closes as of D (nothing owed then); the return reopens: owes the payment | either | same figure (C18-10g) |
+| units of one email | — | kind rank, event index, then claim date and kind within one event (C3); C8 refuses the inputs that would tie | — | the email is one commit | re-read decides the same |
 
 ### Consumer dispositions
 
@@ -539,12 +583,13 @@ records are in `DIAGNOSIS.md` sections 13 to 17):
   and the seam is unbuilt.
 
 **Acceptance.**
-- C18-3a to C18-3l and C18-8a to C18-8c, in `reviewCycle18.test.ts`. C18-3a uses a deterministic permutation helper
+- C18-3a to C18-3m and C18-8a to C18-8c, in `reviewCycle18.test.ts`. C18-3a uses a deterministic permutation helper
   over the existing fixtures' `run()` inputs (reverse and one rotation per array), comparing whole proposals and
   replays, not only outcome and rule.
 - Commands: `npx jest src/engine/__tests__/reviewCycle18.test.ts`, `npx jest src/engine`, `npm run typecheck`.
 - Wrong repairs these catch: sorting only `reportedFailures` (C18-3a catches the others); sorting amounts by meaning
-  text alone (C18-3b: "due" before "paid"); text order for event indexes (C18-3i); canonicalizing `decide` but not
+  text alone (C18-3b: "due" before "paid"); text order for event indexes (C18-3i); putting the claim date ahead of
+  the event index across events (C18-3m); canonicalizing `decide` but not
   `replay`'s rebuilt events (C18-3h); mutating the caller's arrays (C18-3k); refusing a kind repeated across events
   (C18-8c).
 
@@ -568,17 +613,25 @@ records are in `DIAGNOSIS.md` sections 13 to 17):
 
 **Change.**
 - C4: a number naming a live payment is tested before the undone-payment test; an undone payment tied by amount and
-  date joins the possible matches; a set holding it or several attempts asks naming all.
-- C5: steps 1, 3 and 3b collect every fitting failure (ended attempts sharing the number; failed or cancelled
-  attempts and reported failures tied by amount and date); the relation is `failed_on_or_before` only when the receipt
-  is dated on or before every end date; several resolve naming all.
+  date joins the possible matches; a set holding it or several attempts asks naming all, with owner of kind `owner` on
+  the last-held occurrence of the first in (`effectiveDate`, `id`) order (the home cycle when it has no allocation).
+  The possible matches are email payments: a user's entry is consulted only when no attempt fits, as today (X8).
+- C5: steps 1, 3 and 3b collect every fitting failure (ended attempts sharing the number, alone when the number names
+  any; otherwise failed or cancelled attempts and reported failures tied by amount and date); the relation is
+  `failed_on_or_before` only when the receipt is dated on or before every collected failure's date. The owner,
+  occurrence and names follow the collected attempts alone: one attempt resolves as today (`existing_attempt`, its
+  last-held occurrence); several give owner of kind `owner` on the first's last-held occurrence in (`effectiveDate`,
+  `id`) order, naming all (`attemptIds`); none (reported failures only) resolves as today, on the receipt's cycle,
+  naming no attempt. A reported failure has no id a card can name, so it contributes its date only, and the same
+  failure seen as an attempt and as this email's own claim counts once.
 - C6: a credit collects every matching accepted payment that has an occurrence; a number naming accepted payments
   names them alone, and amount ties apply when it names none; several resolve with owner kind `owner` on the cycle of
   the first in (`effectiveDate`, `id`) order, naming all; `matchesPayment` also holds for several.
 - C7: a card's `occurrences` is the sorted, de-duplicated union of the unit's occurrence, the last-held occurrence of
   each attempt it names (Slice 1) and every host occurrence listing each user payment it names; every `paymentIds` and
   `payments` list is sorted and de-duplicated; a link-several correction's `candidates` equal its owner's options and
-  its card carries `options`; every card's `options` are de-duplicated by (`billId`, `occurrence`).
+  its card carries `options`; every card's `options` are de-duplicated by (`billId`, `occurrence`). The other card
+  producers are unchanged, the displacement picker included (Seams, "Cards").
 
 **Preserve.**
 - A single match behaves as today (C18-4c, C18-6d); the existing resolver tests pass.
@@ -587,12 +640,14 @@ records are in `DIAGNOSIS.md` sections 13 to 17):
 - Shipped after Slices 1 and 2, every output keeps its shape; cards only gain occurrences and options.
 
 **Acceptance.**
-- C18-4a to C18-4c, C18-5a to C18-5c, C18-6a to C18-6d, C18-7a to C18-7d, in `reviewCycle18.test.ts`; commands as
+- C18-4a to C18-4d, C18-5a to C18-5e, C18-6a to C18-6d, C18-7a to C18-7e, in `reviewCycle18.test.ts`; commands as
   above. Each "both orders" case runs the two supply orders explicitly.
-- Wrong repairs these catch: running the number test first but still letting step 0 win on amount (C18-4b); sorting
-  failures and keeping the first (C18-5a asks in both orders); naming only the first credit match (C18-6a); listing
-  the owner's options on the card but leaving `candidates` empty (C18-7a); de-duplicating options but not
-  occurrences (C18-7b).
+- Wrong repairs these catch: running the number test first but still letting step 0 win on amount (C18-4b); letting
+  a user's entry join the undone payment (C18-4d); sorting failures and keeping the first (C18-5a asks in both
+  orders); reading the relation from the attempt alone (C18-5d); counting a reported failure as a second payment
+  (C18-5e); naming only the first credit match (C18-6a); listing the owner's options on the card but leaving
+  `candidates` empty (C18-7a); de-duplicating options but not occurrences (C18-7b); applying C7's union to the
+  picker (C18-7e).
 
 **Stop conditions.**
 - A resolver path that names one of several payments not covered here: back to design.
@@ -622,7 +677,9 @@ records are in `DIAGNOSIS.md` sections 13 to 17):
   cycle's `settled_per_statement` closure, the cycle is read on a throwaway state with a $0.00 assertion of the
   statement's date and no closure (Reused mechanisms); when its remaining amount is zero the closure and its
   `end_hold` are emitted as today; when it is above zero the statement emits `set_balance_assertion` of $0.00 as of
-  its date for that cycle instead, and no `end_hold`. Undated statements and the `earlier_open` cards are unchanged.
+  its date for that cycle instead, and no `end_hold`; on its own cycle, an older `nothing_due` closure is lifted
+  with it (`clear_closure`), so the newer $0.00 balance stands in its place (D-012); a user's `skipped` closure is not
+  lifted. Undated statements and the `earlier_open` cards are unchanged.
 
 **Preserve.**
 - An older statement changes nothing (`reviewCycle13.test.ts:62-75`); a newer statement that sets no amount leaves the
@@ -633,12 +690,13 @@ records are in `DIAGNOSIS.md` sections 13 to 17):
 - Shipped after Slices 1 to 3, the change set is complete; shipped earlier, nothing in Slices 1 to 3 depends on it.
 
 **Acceptance.**
-- C18-9a to C18-9g and C18-10a to C18-10f, in `reviewCycle18.test.ts`, each in both reading orders where a pair is
+- C18-9a to C18-9g and C18-10a to C18-10g, in `reviewCycle18.test.ts`, each in both reading orders where a pair is
   named, with figures worked from 03:161, MN-62 and the rulings; commands as above.
 - Wrong repairs these catch: deleting the assertion instead of replacing it (C18-9b reads settled); leaving the
   same-date clause as D-012 wrote it (C18-9f stays settled); testing "not settled" instead of "remaining zero"
   (C18-10d does not close); gating only the own cycle's closure (C18-10b closes October); ending the hold in the
-  not-settled branch (C18-10a's hold expectation).
+  not-settled branch (C18-10a's hold expectation); recording the $0.00 balance under an older closure the combined
+  view reads first (C18-10g stays settled).
 
 **Stop conditions.**
 - A statement path that writes a balance figure not listed here: back to design.
@@ -659,6 +717,16 @@ Each reads a changed surface; the evidence shows nothing it relies on changes.
   (`IMPACT-c5-g5.md` M25).
 - The store's revision raises (`effects.ts:74-160`): a canonical output makes identical inputs give identical
   records, so no spurious raise (`IMPACT-c4-g5.md` B.3).
+- The readers of engine state in one decide call, now handed canonical (id-text) order instead of append order by
+  `applyChanges`: every reader whose result depends on a collection's order is enumerated (`research/REPORT-v1-g2.md`
+  M06, table A, over `src/engine`), and none keeps a result that depends on it. `occurrenceOfAttempt` (A1) is replaced
+  by C2's last-held rule; the overlay readers `correctionFor`, `overlayFor` and `put_overlay`'s copy (A2 to A4) read
+  at most one non-failed and one failed overlay per payment, agreeing on amount and date (`applyChanges` keeps them so;
+  S6's persisted write, B3); `pairEnded` and the card's refs (A5, A13) read rows sorted by (`paidOn`, ref)
+  (`combine.ts:329`); `heldBy` (A6) changes no result; two recorded pending payments for one payment (A7) are not
+  shown reachable and are ordered by `operationId`; the reported-failure test (A8) is replaced by C5; the rest (A9 to
+  A12) are order-insensitive or affect only output order. No engine code compares ids as numbers (M05), so text order
+  of `@10:0` against `@2:0` is a fixed order, and C18-3j pins replay with two-digit proposal indexes.
 - `move_cycle_state` (`state.ts:184-199`), `holdsEmailState` for the no-successor branch (`displace.ts:43-47`).
 - The rule table (`rules.ts`): no rule changes; facts change only through the resolvers above.
 
@@ -677,25 +745,29 @@ Each reads a changed surface; the evidence shows nothing it relies on changes.
   statement (T-X16), and a $0.00 statement of a date read after an amount due of that date (T-X15).
 - C2 relies on S6 giving each committed decision an instant later than every stored one (B3); until S6 exists, the
   tie by meaning covers the case one decision produces.
-- D-012 as amended by D-013, D-014 and C3's unstated choices are proposed rules awaiting the owner (B2).
-- The host's repeated keys in one read (B4) and an equal-instant tie across two proposals of one call (B5) are not
-  load-bearing.
+- D-012 as amended by D-013, D-014, C3's unstated choices and the event-index order kept as built are proposed rules
+  awaiting the owner (B2).
+- The host's repeated keys in one read (B4) and an equal-instant tie across two proposals of one call (B5, reachable
+  through two reschedules of one payment in one email) are not load-bearing.
+- C18-1b's fixture encodes one reading of what a host lists on a successor (H-03, unstated).
 
 ## Decisions
 
-The approach, its premises and every disposition are in `APPROACH.md` and `DIAGNOSIS.md` (sections 10 to 18); the
+The approach, its premises and every disposition are in `APPROACH.md` and `DIAGNOSIS.md` (sections 10 to 19); the
 gate's verdict is `05_GATE.md`; the scope triages are `SCOPE.md`; the rulings are on `main` in
-`decisions/DECISIONS.md` (D-008 to D-015).
+`decisions/DECISIONS.md` (D-008 to D-015). The red-team's review is `07_CYCLES/C1.redteam.md`, its raises
+`RAISE-C1-1` to `-12`, researched in round v1 (`research/REPORT-v1-g1.md` to `-g7.md`) and folded at fold C1
+(`DIAGNOSIS.md` section 19; `REGISTER.md`).
 
 ## Traceability matrix
 
 | Finding | Origin | Truth | Relationship | Problem(s) | Slices | Closure |
 |---|---|---|---|---|---|---|
 | F1 | blind review cycle 18 | confirmed, expanded | owed (R1) | P-1 | 1 | owed: C18-1a to C18-1e |
-| F2 | blind review cycle 18 | confirmed, expanded to the class | owed (R2, R3) | P-2, P-3 | 2, 3 | owed: C18-3a to C18-3l, C18-5a to C18-5c |
-| F3 | blind review cycle 18 | confirmed, expanded | owed (R3) | P-3 | 3 | owed: C18-4a to C18-4c |
-| F4 | blind review cycle 18 | confirmed, expanded | owed (R4) | P-4 | 3 | owed: C18-7a to C18-7d (C18-6a to C18-6d for the credit's names) |
+| F2 | blind review cycle 18 | confirmed, expanded to the class | owed (R2, R3) | P-2, P-3 | 2, 3 | owed: C18-3a to C18-3m, C18-5a to C18-5e |
+| F3 | blind review cycle 18 | confirmed, expanded | owed (R3) | P-3 | 3 | owed: C18-4a to C18-4d |
+| F4 | blind review cycle 18 | confirmed, expanded | owed (R4) | P-4 | 3 | owed: C18-7a to C18-7e (C18-6a to C18-6d for the credit's names) |
 | F5 | blind review cycle 18 | confirmed, with a second shape | owed (R5) | P-5 | 2 | owed: C18-8a to C18-8c |
 | F6 | blind review cycle 18 | confirmed, expanded | owed (R6, R2); clock part other-layer (S6) | P-6 | 1 | owed: C18-2a to C18-2e |
 | X1 (D-011) | scope triage 1, by ruling | confirmed | owed (R7) | P-7 | 4 | owed: C18-9a to C18-9g |
-| Q-A (settle 1) | impact research | observed | owed (R8, D-014) | P-8 | 4 | owed: C18-10a to C18-10f |
+| Q-A (settle 1) | impact research | observed | owed (R8, D-014) | P-8 | 4 | owed: C18-10a to C18-10g |

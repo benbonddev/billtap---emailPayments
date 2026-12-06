@@ -67,6 +67,30 @@
     {
       "id": "P17",
       "question": "Are the record instants the engine compares as text (an allocation's reversedAt and mergedAt) always in one canonical form, so that their text order is their time order, and what checks or produces that form?"
+    },
+    {
+      "id": "P18",
+      "question": "Which ids and keys can a CardSpec name (its attempts, payments and options fields), and can a card name a reported failure supplied in EngineState.reportedFailures?"
+    },
+    {
+      "id": "P19",
+      "question": "Which record writes raise a PaymentAttempt's revision, and which raise only an Allocation's occurrence and the bill, in the store's write effects?"
+    },
+    {
+      "id": "P20",
+      "question": "What stamps do the governing design texts give the displaced_payment picker card, and what does that card list as its occurrences and options in the code?"
+    },
+    {
+      "id": "P21",
+      "question": "On a cycle with no expected amount and no balance figure, how do an ended email payment and a user's entry with settlement intent 'settled' dated after it combine into what the cycle still owes?"
+    },
+    {
+      "id": "P22",
+      "question": "What do a $0.00 statement's closure write, unclose, and the past-due writer do with a closure (closedBy) the cycle already holds, and which closure kinds can a statement's own cycle hold?"
+    },
+    {
+      "id": "P23",
+      "question": "What key does decide use to order units, does the sort span the units of different events of one email, and what decides the order of equal-key units?"
     }
   ]
 }

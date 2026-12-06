@@ -93,3 +93,19 @@
   `QUESTIONS-v1.md`): 18 missions in seven groups for the twelve raises; RAISE-C1-5 recorded as no code question (the
   rulings are on `main`, checked by the designer); two questions it marks for the human (Q1 the order of one email's
   events, Q2 naming reported failures on a card) held for the fold. Research v1 dispatched (62-68).
+- Research v1 returned, seven groups (g6 wrote its own files; g1 to g5 and g7 transcribed verbatim under D-010; g1
+  and g7 partial). No follow-up round: each ruling rests on facts the reports established (`DIAGNOSIS.md` 19.7).
+- Fold C1, footprint (stated before folding): it moves C3's cross-event unit order back to built (rank, then event
+  index; the date decides only within one event) and drops the claimless-unit date rule; states C5's owner,
+  occurrence and names by the collected attempts alone; exempts the displacement picker from C7 and lists the other
+  unchanged card producers; adds to C10 a `clear_closure` of an older `nothing_due` closure on the statement's own
+  cycle; clarifies C4's possible matches as email payments. It newly makes possible: an older closure lifted by a
+  newer $0.00 balance (C18-10g). It relies on: the picker's HANDOFF stamps and attempt writes raising the attempt's
+  revision (premises P19, P20). Every item is covered by a v1 report (`DIAGNOSIS.md` 19.4), so no impact round.
+- Fold C1: twelve register rows (R-C1-1 to R-C1-12) with escape lines for the five material raises (C1-1, C1-2,
+  C1-3, C1-4, C1-9); `CHANGE.md` C3, C4, C5, C7, C10 revised; `DESIGN.md` amended (Non-goals with X21 to X26; rulings'
+  location; B2, B3, B5; Seams unit order and cards; cases C18-1b, C18-3m, C18-4b, C18-4d, C18-5a to C18-5e, C18-7e,
+  C18-10g; interleaving; Verified Safe; Slices 2 to 4; Residual Risks; traceability); `APPROACH.md` given bounded
+  edits (no change of direction: no re-gate); `CHIPS.md` X21 to X26; contract sweep: `PREMISES.json` P01 to P23 (P18
+  to P23 new). Verdict `amended`, with `PREMISES: P01-P23 (contract sweep)` and one closure check due (R-C1-7).
+  Convergence checkpoint: not due (first fold, before any closer).
