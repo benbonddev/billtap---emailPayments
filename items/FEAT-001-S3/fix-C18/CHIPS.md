@@ -275,6 +275,10 @@ under `research/` (`p1-gN` = `REPORT-p1-gN.md`, `p1f-gN` = `REPORT-p1f-gN.md`). 
   payment re-keyed): the lost exclusion also reaches `pairOf` (`decide.ts:305-312`; a later return of the email payment
   would write a failed overlay on the user's own entry, the harm DD-34 names) and `resolveCorrection`'s `pairedTo`
   (`owner.ts:656-661`; a failure that could belong to either is tied to the email payment alone). Owed-ward only.
+- Closure check 2 (`research/CLOSURE-C1-7-2.md`): the text gap is whether DD-09's "open email state" includes a
+  recorded pending payment (DD-09 (4) covers one only without lineage); a pending payment still `saving` on a replaced
+  key is resumed against the host with the old key, and the host's answer under lineage is unstated (DD-21; H-03). For
+  the owner at S3's close, with T-X2.
 - Acceptance, with T-X2's: a pending manual payment on a replaced key is read on its successor by `cycleFacts`,
   `pairOf` and `resolveCorrection`, or the rule records why not.
 

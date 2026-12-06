@@ -126,3 +126,6 @@
   `07_CYCLES/C2.handoff.md` now holds copy sha256 480d4ebd0e09bcdf4a67e39a20c9d11346a7cc15dafa15b7ce19d7ebb688c0ed,
   design digest 8b8953edba00c7812fbf67453a50ea7460b15a2757382bb9eba92f931862b6da; application root f91b06b, clean.
   R-C1-7 due again on the new digest. Closer dispatched (71, `fix-plan-review-red`) and closure check 2 (72).
+- Closure check 2 returned (`research/CLOSURE-C1-7-2.md`, transcribed under D-010): confirmed mechanism, none of R1 to
+  R8 left incorrect; R-C1-7 supportive on digest 8b8953ed; X21 notes the DD-09 text gap and the `saving` resume, for
+  the owner at S3's close. Waiting on the closer (71).

@@ -205,8 +205,15 @@ Each raise's text is verbatim in its `RAISE-C1-<k>.md`; the code facts each rest
   payment, and `resolveCorrection`'s `pairedTo`, which would drop the entry from a failure's candidates); the host half
   unestablished (H-03); none of R1 to R8 left incorrect; money-safe (owed-ward only); unchanged by the plan; already
   named under T-X2. Consistent with the closure: the expansion is added to X21.
-- Closure state: supportive on digest d8d4ee8c; due again on the amended digest
-  8b8953edba00c7812fbf67453a50ea7460b15a2757382bb9eba92f931862b6da (premise-answer fold; closure check 2 dispatched).
+- Closure check 2 (`research/CLOSURE-C1-7-2.md`; examined: sha256:8b8953edba00c7812fbf67453a50ea7460b15a2757382bb9eba92f931862b6da
+  @ /home/claude/billtap---emailpayments-src=f91b06bc17197723cd85dcfa5470a7666c38262e,
+  /home/claude/billtap---emailpayments-design=f91b06bc17197723cd85dcfa5470a7666c38262e): confirmed for the mechanism
+  (observed: remaining 0 before the move, 5000 after), host-conditional (H-03 unstated), owed-ward only, pre-existing
+  and not worsened, already under T-X2; none of R1 to R8 left incorrect. It names one text gap: whether DD-09's "open
+  email state" includes a recorded pending payment (DD-09 (4) treats one only without lineage; the S3 notes' moved
+  fields exclude it). The designer's reading: not inside this repair's required behavior; listed with X21 for the
+  owner at S3's close. Consistent with the closure.
+- Closure state: supportive (examined against digest 8b8953ed, the current one).
 
 ## R-C1-8
 - Identity: C1-8 (unverified assumption) · source: red-team C1 · `RAISE-C1-8.md`
