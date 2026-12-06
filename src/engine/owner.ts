@@ -10,7 +10,7 @@ import type { Claim, OwnerResolution, PaymentAttempt } from '../records/records'
 import { correctionFor, cycleFacts, emailHeldByBilltap, overlayFor } from './combine';
 import type { ReceivedRelation } from './facts';
 import {
-  amountOf, anyAmount, billerSuffix, conflictingNumber, isOpen, occurrenceOfAttempt, occurrencesInOrder, ruledOut,
+  allocationState, amountOf, anyAmount, billerSuffix, conflictingNumber, isOpen, occurrenceOfAttempt, occurrencesInOrder, ruledOut,
   samePaymentAsAttempt, watchEnds, watchEndsFor, windowOpens, entriesInOrder } from './relate';
 import type { BindingRevisionView, ClaimView, EngineEvent, EngineState } from './types';
 
@@ -391,8 +391,8 @@ function resolveReceived(cand: Candidate, claim: ClaimView, state: EngineState, 
     // A scheduled payment counted on no cycle (every allocation reversed: a notice moved it where several cycles could
     // own it) is placed by its receipt as a new payment would be (03 "Check windows and cycle assignment"; A25): one
     // open cycle, or ask, with the same checks a new receipt gets (cycle 12). A suspended allocation is placed by the
-    // DD-09 picker, never by a receipt.
-    if (relation === 'confirms_scheduled' && !state.allocations.some((x) => x.attemptId === a.id && x.reversedAt === undefined)) {
+    // DD-09 picker, never by a receipt. Every allocation's state is `reversed` (one rule for allocation state, cycle 18).
+    if (relation === 'confirms_scheduled' && state.allocations.every((x) => x.attemptId !== a.id || allocationState(x) === 'reversed')) {
       const placed = assignReceipt(state, cand.bill, claim.effectiveDate);
       if (placed === null) return null;
       const base = { cand, occurrence: placed.occurrence, relation, attemptIds: [a.id], places: true };

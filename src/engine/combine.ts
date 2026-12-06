@@ -8,6 +8,8 @@ import type { EmailDerived } from '../core/emailDerived';
 import type { Cents, CivilDate, OccurrenceKey, PaymentId } from '../core/types';
 import type { HostOccurrence } from '../ports/host';
 import type { EmailCycleView } from '../app/types';
+import type { Allocation } from '../records/records';
+import { allocationState, lastHeldOf } from './allocation';
 import type { CombinedCycle, EngineState } from './types';
 
 /** `EmailCycleView` without cards and links: the fields the arithmetic reads (S3 notes, item 10). */
@@ -287,20 +289,21 @@ export function cycleFacts(key: OccurrenceKey, state: EngineState): EmailCycleFa
   let scheduledOn: CivilDate | null = null;
   // An ended or withdrawn payment is one row, on the cycle whose allocation last held it, however many allocations it
   // had on this cycle or others (a notice that moved its date reverses one and allocates another): the allocation that
-  // last held it, live if any, else the one reversed last, across all its allocations (cycle 15, A29; cycle 16, A30).
-  // It shows on that allocation's cycle unless that allocation is suspended (a displaced payment is placed by its
-  // picker, item 12). An accepted payment's rows are its live allocations, as before.
-  const lastHeld = new Map<string, (typeof state.allocations)[number]>();
+  // last held it, live if any, else the one reversed last, across all its allocations (cycle 15, A29; cycle 16, A30),
+  // by the one rule `lastHeldOf` states (cycle 18, F6). It shows on that allocation's cycle unless that allocation is
+  // suspended (a displaced payment is placed by its picker, item 12). An accepted payment's rows are its live
+  // allocations, as before. Every state is `allocationState`'s: a reversed allocation is ended even if it was suspended
+  // before.
+  const byAttempt = new Map<string, Allocation[]>();
+  for (const a of state.allocations) byAttempt.set(a.attemptId, [...(byAttempt.get(a.attemptId) ?? []), a]);
+  const lastHeld = new Map<string, Allocation | undefined>();
+  for (const [attemptId, allocations] of byAttempt) lastHeld.set(attemptId, lastHeldOf(allocations));
   for (const a of state.allocations) {
-    const held = lastHeld.get(a.attemptId);
-    const rank = (x: typeof a): string => (x.reversedAt === undefined && x.mergedAt === undefined ? '\uffff' : x.reversedAt ?? x.mergedAt ?? '');
-    if (held === undefined || rank(a) > rank(held) || (rank(a) === rank(held) && a.id > held.id)) lastHeld.set(a.attemptId, a);
-  }
-  for (const a of state.allocations) {
-    if (a.occurrence !== key || a.suspendedAt !== undefined) continue;
+    const status = allocationState(a);
+    if (a.occurrence !== key || status === 'suspended') continue;
     const att = attemptsById.get(a.attemptId);
     if (att === undefined) continue;
-    const live = a.reversedAt === undefined && a.mergedAt === undefined;
+    const live = status === 'live';
     const oneRow = lastHeld.get(a.attemptId) === a;   // on this cycle and not suspended, by the loop's own filter
     if (att.lifecycle === 'withdrawn') {
       if (!oneRow) continue;
@@ -314,7 +317,7 @@ export function cycleFacts(key: OccurrenceKey, state: EngineState): EmailCycleFa
       const source = att.source;
       if (att.lifecycle === 'accepted') {
         // A merged allocation counts only as the user's entry it merged into (DD-27; cycle 3, P2).
-        if (a.reversedAt !== undefined || (a.mergedAt !== undefined && att.linkedPaymentId === undefined)) continue;
+        if (status === 'reversed' || (status === 'merged' && att.linkedPaymentId === undefined)) continue;
         const row = { ref: att.id, amountCents: a.amountCents, paidOn: att.effectiveDate, source, status: 'accepted' as const, endedOn: null };
         const linkedTo = att.linkedPaymentId;
         emailPayments.push(linkedTo !== undefined ? { ...row, linkedTo } : row);
@@ -362,10 +365,11 @@ export function cycleFacts(key: OccurrenceKey, state: EngineState): EmailCycleFa
   else if (cs?.closedBy !== undefined) facts.closed = { reason: cs.closedBy };
   if (scheduledOn !== null) facts.scheduled = { amountCents: scheduledCents, on: scheduledOn };
   if (withdrawn.length > 0) facts.withdrawnPayments = withdrawn;
-  // Suspended payments show on every other open occurrence of their bill (DD-09).
+  // Suspended payments show on every other open occurrence of their bill (DD-09) until placed; an allocation reversed
+  // after it was suspended (a notice that moved the payment, a failure) is ended, not waiting to be placed (cycle 18).
   if (found !== undefined && found.occurrence.state === 'open') {
     const needsPlacing = state.allocations
-      .filter((a) => a.suspendedAt !== undefined && a.billId === found.billId && a.occurrence !== key)
+      .filter((a) => allocationState(a) === 'suspended' && a.billId === found.billId && a.occurrence !== key)
       .flatMap((a) => {
         const att = attemptsById.get(a.attemptId);
         return att === undefined || att.lifecycle !== 'accepted'

@@ -7,6 +7,7 @@ import type { BankingCalendar } from '../core/bankingCalendar';
 import type { Cents, CivilDate, OccurrenceKey } from '../core/types';
 import type { HostBill, HostOccurrence } from '../ports/host';
 import type { Claim, CycleState, PaymentAttempt, Verdict } from '../records/records';
+import { lastHeldAllocation } from './allocation';
 import { combinedOf, findOccurrence, withinDays } from './combine';
 import type { ReceivedMatch } from './facts';
 import type { BindingRevisionView, ClaimView, EngineState } from './types';
@@ -90,11 +91,14 @@ export function windowOpens(state: EngineState, bill: HostBill, occurrence: Host
   return opens;
 }
 
-/** The occurrence an attempt is allocated to (its live allocation, else its latest one). */
+export { allocationState, lastHeldAllocation } from './allocation';
+
+/**
+ * The occurrence an attempt is allocated to: that of the allocation that last held it (NOTES A29 (3), A30 (3); one
+ * rule with the combined view's rows, code review cycle 18, F6), never the supplied order's last element.
+ */
 export function occurrenceOfAttempt(state: EngineState, attemptId: string): OccurrenceKey | undefined {
-  const allocations = state.allocations.filter((a) => a.attemptId === attemptId);
-  const live = allocations.find((a) => a.reversedAt === undefined && a.suspendedAt === undefined && a.mergedAt === undefined);
-  return (live ?? allocations[allocations.length - 1])?.occurrence;
+  return lastHeldAllocation(state, attemptId)?.occurrence;
 }
 
 /** 03 "Watch period": until the later of the next window opening and 14 days after the mark, never past 35 days. */

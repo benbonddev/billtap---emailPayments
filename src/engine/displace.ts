@@ -4,6 +4,7 @@
 import type { CivilDate, Instant, OccurrenceKey } from '../core/types';
 import type { HostBill } from '../ports/host';
 import type { Allocation, CycleState, PaymentAttempt } from '../records/records';
+import { allocationState } from './allocation';
 import type { CardSpec, Change, DecisionProposal } from './types';
 
 export interface DisplaceInput {
@@ -34,7 +35,7 @@ export interface DisplacementPlan {
   readonly moves: readonly CycleMove[];
 }
 
-const live = (a: Allocation): boolean => a.reversedAt === undefined && a.suspendedAt === undefined && a.mergedAt === undefined;
+const live = (a: Allocation): boolean => allocationState(a) === 'live';
 
 /**
  * Holds email state: a live allocation, a statement's date or minimum due, an expected or settled amount, a balance
@@ -55,15 +56,21 @@ export function displace(input: DisplaceInput): DisplacementPlan {
     if (bill === undefined || bill.status === 'deleted' || bill.status === 'canceled') continue;
     if (cs.dueDate < input.today || cs.dueDate < input.window.from || cs.dueDate > input.window.through) continue;
     if (bill.occurrences.some((o) => o.key === cs.occurrence)) continue;
-    if (cs.displacedAt !== undefined || !holdsEmailState(cs, input.allocations)) continue;
+    if (cs.displacedAt !== undefined) continue;
     const successor = bill.occurrences.find((o) => (o.replaces ?? []).includes(cs.occurrence));
-    const here = input.allocations.filter((a) => a.occurrence === cs.occurrence && live(a))
-      .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    const byId = (a: Allocation, b: Allocation): number => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+    // DD-09: "the open email state of a replaced key moves to the replacing key in one commit". An ended payment's row
+    // and its add-back sit on the cycle of the allocation that last held it (A29 (3), A30 (3)), so the move re-keys
+    // every allocation of the key, reversed, suspended and merged ones with their marks unchanged, and a key whose only
+    // email state is such an allocation moves too (cycle 18, F1). With no successor, the gate is today's.
+    const every = input.allocations.filter((a) => a.occurrence === cs.occurrence).sort(byId);
+    if (!holdsEmailState(cs, input.allocations) && (successor === undefined || every.length === 0)) continue;
+    const here = every.filter(live);
     if (successor !== undefined) {
       moves.push({
         billId: cs.billId, from: cs.occurrence, to: successor.key,
         changes: [
-          ...here.map((a): Change => ({ kind: 'reallocate', allocationId: a.id, occurrence: successor.key })),
+          ...every.map((a): Change => ({ kind: 'reallocate', allocationId: a.id, occurrence: successor.key })),
           { kind: 'move_cycle_state', from: cs.occurrence, to: successor.key, at: input.now },
         ],
       });
