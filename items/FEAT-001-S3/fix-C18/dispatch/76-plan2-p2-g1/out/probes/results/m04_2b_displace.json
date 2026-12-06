@@ -1,0 +1,120 @@
+[
+ {
+  "sAbove": true,
+  "lFirst": true,
+  "plan": [
+   [
+    "suspend_allocation",
+    "end_hold",
+    "set_displaced"
+   ]
+  ],
+  "marks": [
+   {
+    "id": "al-1",
+    "occ": "bill-A@2026-10-15"
+   },
+   {
+    "id": "al-2",
+    "occ": "bill-A@2026-11-10",
+    "susp": "2026-10-22T16:00:00.000Z"
+   }
+  ],
+  "occurrenceOfAttempt": "bill-A@2026-10-15",
+  "withdrawnOnA": null,
+  "withdrawnOnB": null,
+  "withdrawnOnC": null
+ },
+ {
+  "sAbove": true,
+  "lFirst": false,
+  "plan": [
+   [
+    "suspend_allocation",
+    "end_hold",
+    "set_displaced"
+   ]
+  ],
+  "marks": [
+   {
+    "id": "al-2",
+    "occ": "bill-A@2026-11-10",
+    "susp": "2026-10-22T16:00:00.000Z"
+   },
+   {
+    "id": "al-1",
+    "occ": "bill-A@2026-10-15"
+   }
+  ],
+  "occurrenceOfAttempt": "bill-A@2026-10-15",
+  "withdrawnOnA": null,
+  "withdrawnOnB": null,
+  "withdrawnOnC": null
+ },
+ {
+  "sAbove": false,
+  "lFirst": true,
+  "plan": [
+   [
+    "suspend_allocation",
+    "end_hold",
+    "set_displaced"
+   ]
+  ],
+  "marks": [
+   {
+    "id": "al-2",
+    "occ": "bill-A@2026-10-15"
+   },
+   {
+    "id": "al-1",
+    "occ": "bill-A@2026-11-10",
+    "susp": "2026-10-22T16:00:00.000Z"
+   }
+  ],
+  "occurrenceOfAttempt": "bill-A@2026-10-15",
+  "withdrawnOnA": [
+   {
+    "ref": "att-1",
+    "amountCents": 6000,
+    "effectiveDate": "2026-10-28",
+    "withdrawnBy": "undo"
+   }
+  ],
+  "withdrawnOnB": null,
+  "withdrawnOnC": null
+ },
+ {
+  "sAbove": false,
+  "lFirst": false,
+  "plan": [
+   [
+    "suspend_allocation",
+    "end_hold",
+    "set_displaced"
+   ]
+  ],
+  "marks": [
+   {
+    "id": "al-1",
+    "occ": "bill-A@2026-11-10",
+    "susp": "2026-10-22T16:00:00.000Z"
+   },
+   {
+    "id": "al-2",
+    "occ": "bill-A@2026-10-15"
+   }
+  ],
+  "occurrenceOfAttempt": "bill-A@2026-10-15",
+  "withdrawnOnA": [
+   {
+    "ref": "att-1",
+    "amountCents": 6000,
+    "effectiveDate": "2026-10-28",
+    "withdrawnBy": "undo"
+   }
+  ],
+  "withdrawnOnB": null,
+  "withdrawnOnC": null
+ }
+]

@@ -1,0 +1,1914 @@
+[
+ {
+  "case": "C18-2c S_id_above_L; array L_first",
+  "argsUnchanged": true,
+  "returnDecision": [
+   {
+    "subject": {
+     "kind": "claim",
+     "eventKey": "0:returned",
+     "observationId": "obs-1"
+    },
+    "billId": "bill-A",
+    "occurrence": "bill-A@2026-10-15",
+    "outcome": "alert",
+    "ruleId": "R6.open.alert",
+    "result": "applied",
+    "reasons": [
+     {
+      "code": "payment_failed_open",
+      "params": {}
+     }
+    ],
+    "owner": {
+     "kind": "existing_attempt",
+     "attemptId": "att-1"
+    },
+    "candidates": [],
+    "changes": [
+     {
+      "kind": "set_attempt_status",
+      "attempt": {
+       "id": "att-1"
+      },
+      "lifecycle": "failed",
+      "endedOn": "2026-11-03",
+      "observationId": "obs-1"
+     },
+     {
+      "kind": "reverse_allocation",
+      "allocationId": "al-1",
+      "at": "2026-11-03T15:00:00.000Z"
+     },
+     {
+      "kind": "reverse_allocation",
+      "allocationId": "al-2",
+      "at": "2026-11-03T15:00:00.000Z"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "monitoring_event",
+      "event": "payment_failed",
+      "priority": "high",
+      "billId": "bill-A",
+      "occurrence": "bill-A@2026-10-15"
+     }
+    ],
+    "cards": [],
+    "acceptedSigner": "acmepower.example",
+    "ownerLocator": "loc-paid",
+    "facts": {
+     "trigger": "claim",
+     "trust": "verified_accepted",
+     "mail": "inbox",
+     "bound": true,
+     "revision": "current",
+     "owner": "one",
+     "uncertain": false,
+     "agrees": true,
+     "role": "returned",
+     "probation": false,
+     "link": "one",
+     "cycle": "open",
+     "coverage": "uncovered",
+     "target": "accepted",
+     "dateKnown": true,
+     "ended": false
+    }
+   }
+  ],
+  "beforeReturn": {
+   "allocations": [
+    {
+     "pos": 0,
+     "id": "al-1",
+     "occurrence": "bill-A@2026-10-15",
+     "amountCents": 6000
+    },
+    {
+     "pos": 1,
+     "id": "al-2",
+     "occurrence": "bill-A@2026-11-12",
+     "amountCents": 4000,
+     "suspendedAt": "2026-10-31T10:00:00.000Z"
+    }
+   ],
+   "occurrenceOfAttempt": "bill-A@2026-10-15",
+   "perCycle": {
+    "bill-A@2026-10-15": {
+     "rows": [
+      {
+       "ref": "att-1",
+       "amountCents": 6000,
+       "paidOn": "2026-10-28",
+       "source": "reported",
+       "status": "accepted",
+       "endedOn": null
+      }
+     ],
+     "withdrawn": null,
+     "needsPlacing": [
+      {
+       "ref": "att-1",
+       "amountCents": 4000,
+       "paidOn": "2026-10-28",
+       "source": "reported"
+      }
+     ],
+     "scheduled": null,
+     "remaining": 4000,
+     "settled": false,
+     "basis": "billtap"
+    },
+    "bill-A@2026-11-12": {
+     "rows": [],
+     "withdrawn": null,
+     "needsPlacing": null,
+     "scheduled": null,
+     "remaining": 10000,
+     "settled": false,
+     "basis": "billtap"
+    }
+   }
+  },
+  "afterReturn": {
+   "allocations": [
+    {
+     "pos": 0,
+     "id": "al-1",
+     "occurrence": "bill-A@2026-10-15",
+     "amountCents": 6000,
+     "reversedAt": "2026-11-03T15:00:00.000Z"
+    },
+    {
+     "pos": 1,
+     "id": "al-2",
+     "occurrence": "bill-A@2026-11-12",
+     "amountCents": 4000,
+     "reversedAt": "2026-11-03T15:00:00.000Z",
+     "suspendedAt": "2026-10-31T10:00:00.000Z"
+    }
+   ],
+   "occurrenceOfAttempt": "bill-A@2026-11-12",
+   "perCycle": {
+    "bill-A@2026-10-15": {
+     "rows": [],
+     "withdrawn": null,
+     "needsPlacing": null,
+     "scheduled": null,
+     "remaining": 10000,
+     "settled": false,
+     "basis": "billtap"
+    },
+    "bill-A@2026-11-12": {
+     "rows": [],
+     "withdrawn": null,
+     "needsPlacing": null,
+     "scheduled": null,
+     "remaining": 10000,
+     "settled": false,
+     "basis": "billtap"
+    }
+   },
+   "decisions": [
+    {
+     "event": "E1 returned, conf C1, $100.00, 2026-11-04",
+     "proposals": [
+      {
+       "outcome": "ignore",
+       "ruleId": "R6.already_ended",
+       "owner": {
+        "kind": "existing_attempt",
+        "attemptId": "att-1"
+       },
+       "occurrence": "bill-A@2026-11-12",
+       "candidates": [],
+       "changes": [
+        {
+         "kind": "attach_evidence",
+         "attempt": {
+          "id": "att-1"
+         },
+         "observationId": "obs-1"
+        }
+       ],
+       "cards": [],
+       "facts": {
+        "trigger": "claim",
+        "trust": "verified_accepted",
+        "mail": "inbox",
+        "bound": true,
+        "revision": "current",
+        "owner": "one",
+        "uncertain": false,
+        "agrees": true,
+        "role": "returned",
+        "probation": false,
+        "link": "one",
+        "cycle": "open",
+        "coverage": "uncovered",
+        "target": "accepted",
+        "dateKnown": true,
+        "ended": true
+       }
+      }
+     ],
+     "argsUnchanged": true
+    },
+    {
+     "event": "E2 received, conf C1, $100.00, 2026-11-04",
+     "proposals": [
+      {
+       "outcome": "ask",
+       "ruleId": "R9.ask",
+       "owner": {
+        "kind": "existing_attempt",
+        "attemptId": "att-1"
+       },
+       "occurrence": "bill-A@2026-11-12",
+       "candidates": [],
+       "changes": [],
+       "cards": [
+        {
+         "kind": "receipt_after_return",
+         "occurrences": [
+          "bill-A@2026-11-12"
+         ],
+         "attempts": [
+          {
+           "id": "att-1"
+          }
+         ]
+        }
+       ],
+       "facts": {
+        "trigger": "claim",
+        "trust": "verified_accepted",
+        "mail": "inbox",
+        "bound": true,
+        "revision": "current",
+        "owner": "one",
+        "uncertain": false,
+        "agrees": true,
+        "role": "received",
+        "relation": "failed_after",
+        "source": "label",
+        "paid": true,
+        "match": "equal",
+        "history": true,
+        "demoted": false
+       }
+      }
+     ],
+     "argsUnchanged": true
+    },
+    {
+     "event": "E3 returned, no number, $100.00, 2026-11-04",
+     "proposals": [
+      {
+       "outcome": "ignore",
+       "ruleId": "R6.already_ended",
+       "owner": {
+        "kind": "existing_attempt",
+        "attemptId": "att-1"
+       },
+       "occurrence": "bill-A@2026-11-12",
+       "candidates": [],
+       "changes": [
+        {
+         "kind": "attach_evidence",
+         "attempt": {
+          "id": "att-1"
+         },
+         "observationId": "obs-1"
+        }
+       ],
+       "cards": [],
+       "facts": {
+        "trigger": "claim",
+        "trust": "verified_accepted",
+        "mail": "inbox",
+        "bound": true,
+        "revision": "current",
+        "owner": "one",
+        "uncertain": false,
+        "agrees": true,
+        "role": "returned",
+        "probation": false,
+        "link": "one",
+        "cycle": "open",
+        "coverage": "uncovered",
+        "target": "accepted",
+        "dateKnown": true,
+        "ended": true
+       }
+      }
+     ],
+     "argsUnchanged": true
+    },
+    {
+     "event": "E4 returned, no number, $100.00, 2026-11-20",
+     "proposals": [
+      {
+       "outcome": "ignore",
+       "ruleId": "R6.already_ended",
+       "owner": {
+        "kind": "existing_attempt",
+        "attemptId": "att-1"
+       },
+       "occurrence": "bill-A@2026-11-12",
+       "candidates": [],
+       "changes": [
+        {
+         "kind": "attach_evidence",
+         "attempt": {
+          "id": "att-1"
+         },
+         "observationId": "obs-1"
+        }
+       ],
+       "cards": [],
+       "facts": {
+        "trigger": "claim",
+        "trust": "verified_accepted",
+        "mail": "inbox",
+        "bound": true,
+        "revision": "current",
+        "owner": "one",
+        "uncertain": false,
+        "agrees": true,
+        "role": "returned",
+        "probation": false,
+        "link": "one",
+        "cycle": "open",
+        "coverage": "uncovered",
+        "target": "accepted",
+        "dateKnown": true,
+        "ended": true
+       }
+      }
+     ],
+     "argsUnchanged": true
+    },
+    {
+     "event": "E5 received, no number, $100.00, 2026-11-04",
+     "proposals": [
+      {
+       "outcome": "ask",
+       "ruleId": "R9.ask",
+       "owner": {
+        "kind": "candidates",
+        "options": [
+         {
+          "binding": {
+           "bindingId": "bnd-A1",
+           "revision": 1
+          },
+          "occurrence": "bill-A@2026-10-15"
+         },
+         {
+          "binding": {
+           "bindingId": "bnd-A1",
+           "revision": 1
+          },
+          "occurrence": "bill-A@2026-11-12"
+         }
+        ]
+       },
+       "occurrence": "bill-A@2026-10-15",
+       "candidates": [
+        {
+         "binding": {
+          "bindingId": "bnd-A1",
+          "revision": 1
+         },
+         "occurrence": "bill-A@2026-10-15"
+        },
+        {
+         "binding": {
+          "bindingId": "bnd-A1",
+          "revision": 1
+         },
+         "occurrence": "bill-A@2026-11-12"
+        }
+       ],
+       "changes": [],
+       "cards": [
+        {
+         "kind": "two_cycles",
+         "occurrences": [
+          "bill-A@2026-10-15",
+          "bill-A@2026-11-12"
+         ],
+         "options": [
+          {
+           "billId": "bill-A",
+           "occurrence": "bill-A@2026-10-15"
+          },
+          {
+           "billId": "bill-A",
+           "occurrence": "bill-A@2026-11-12"
+          }
+         ]
+        }
+       ],
+       "facts": {
+        "trigger": "claim",
+        "trust": "verified_accepted",
+        "mail": "inbox",
+        "bound": true,
+        "revision": "current",
+        "owner": "several",
+        "uncertain": false,
+        "agrees": true,
+        "role": "received",
+        "relation": "new",
+        "source": "label",
+        "paid": true,
+        "match": "equal",
+        "history": true,
+        "demoted": false
+       }
+      }
+     ],
+     "argsUnchanged": true
+    }
+   ],
+   "attemptsAfter": [
+    {
+     "id": "att-1",
+     "billId": "bill-A",
+     "revision": 1,
+     "bindingRevision": 1,
+     "amountCents": 10000,
+     "effectiveDate": "2026-10-28",
+     "source": "reported",
+     "lifecycle": "failed",
+     "evidenceIds": [
+      "obs-0",
+      "obs-1"
+     ],
+     "confirmationNumber": "C1",
+     "endedOn": "2026-11-03"
+    }
+   ],
+   "stateAfter": [
+    {
+     "id": "al-1",
+     "billId": "bill-A",
+     "attemptId": "att-1",
+     "occurrence": "bill-A@2026-10-15",
+     "amountCents": 6000,
+     "reversedAt": "2026-11-03T15:00:00.000Z"
+    },
+    {
+     "id": "al-2",
+     "billId": "bill-A",
+     "attemptId": "att-1",
+     "occurrence": "bill-A@2026-11-12",
+     "amountCents": 4000,
+     "suspendedAt": "2026-10-31T10:00:00.000Z",
+     "reversedAt": "2026-11-03T15:00:00.000Z"
+    }
+   ]
+  }
+ },
+ {
+  "case": "C18-2c S_id_above_L; array S_first",
+  "argsUnchanged": true,
+  "returnDecision": [
+   {
+    "subject": {
+     "kind": "claim",
+     "eventKey": "0:returned",
+     "observationId": "obs-1"
+    },
+    "billId": "bill-A",
+    "occurrence": "bill-A@2026-10-15",
+    "outcome": "alert",
+    "ruleId": "R6.open.alert",
+    "result": "applied",
+    "reasons": [
+     {
+      "code": "payment_failed_open",
+      "params": {}
+     }
+    ],
+    "owner": {
+     "kind": "existing_attempt",
+     "attemptId": "att-1"
+    },
+    "candidates": [],
+    "changes": [
+     {
+      "kind": "set_attempt_status",
+      "attempt": {
+       "id": "att-1"
+      },
+      "lifecycle": "failed",
+      "endedOn": "2026-11-03",
+      "observationId": "obs-1"
+     },
+     {
+      "kind": "reverse_allocation",
+      "allocationId": "al-2",
+      "at": "2026-11-03T15:00:00.000Z"
+     },
+     {
+      "kind": "reverse_allocation",
+      "allocationId": "al-1",
+      "at": "2026-11-03T15:00:00.000Z"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "monitoring_event",
+      "event": "payment_failed",
+      "priority": "high",
+      "billId": "bill-A",
+      "occurrence": "bill-A@2026-10-15"
+     }
+    ],
+    "cards": [],
+    "acceptedSigner": "acmepower.example",
+    "ownerLocator": "loc-paid",
+    "facts": {
+     "trigger": "claim",
+     "trust": "verified_accepted",
+     "mail": "inbox",
+     "bound": true,
+     "revision": "current",
+     "owner": "one",
+     "uncertain": false,
+     "agrees": true,
+     "role": "returned",
+     "probation": false,
+     "link": "one",
+     "cycle": "open",
+     "coverage": "uncovered",
+     "target": "accepted",
+     "dateKnown": true,
+     "ended": false
+    }
+   }
+  ],
+  "beforeReturn": {
+   "allocations": [
+    {
+     "pos": 0,
+     "id": "al-2",
+     "occurrence": "bill-A@2026-11-12",
+     "amountCents": 4000,
+     "suspendedAt": "2026-10-31T10:00:00.000Z"
+    },
+    {
+     "pos": 1,
+     "id": "al-1",
+     "occurrence": "bill-A@2026-10-15",
+     "amountCents": 6000
+    }
+   ],
+   "occurrenceOfAttempt": "bill-A@2026-10-15",
+   "perCycle": {
+    "bill-A@2026-10-15": {
+     "rows": [
+      {
+       "ref": "att-1",
+       "amountCents": 6000,
+       "paidOn": "2026-10-28",
+       "source": "reported",
+       "status": "accepted",
+       "endedOn": null
+      }
+     ],
+     "withdrawn": null,
+     "needsPlacing": [
+      {
+       "ref": "att-1",
+       "amountCents": 4000,
+       "paidOn": "2026-10-28",
+       "source": "reported"
+      }
+     ],
+     "scheduled": null,
+     "remaining": 4000,
+     "settled": false,
+     "basis": "billtap"
+    },
+    "bill-A@2026-11-12": {
+     "rows": [],
+     "withdrawn": null,
+     "needsPlacing": null,
+     "scheduled": null,
+     "remaining": 10000,
+     "settled": false,
+     "basis": "billtap"
+    }
+   }
+  },
+  "afterReturn": {
+   "allocations": [
+    {
+     "pos": 0,
+     "id": "al-2",
+     "occurrence": "bill-A@2026-11-12",
+     "amountCents": 4000,
+     "reversedAt": "2026-11-03T15:00:00.000Z",
+     "suspendedAt": "2026-10-31T10:00:00.000Z"
+    },
+    {
+     "pos": 1,
+     "id": "al-1",
+     "occurrence": "bill-A@2026-10-15",
+     "amountCents": 6000,
+     "reversedAt": "2026-11-03T15:00:00.000Z"
+    }
+   ],
+   "occurrenceOfAttempt": "bill-A@2026-10-15",
+   "perCycle": {
+    "bill-A@2026-10-15": {
+     "rows": [],
+     "withdrawn": null,
+     "needsPlacing": null,
+     "scheduled": null,
+     "remaining": 10000,
+     "settled": false,
+     "basis": "billtap"
+    },
+    "bill-A@2026-11-12": {
+     "rows": [],
+     "withdrawn": null,
+     "needsPlacing": null,
+     "scheduled": null,
+     "remaining": 10000,
+     "settled": false,
+     "basis": "billtap"
+    }
+   },
+   "decisions": [
+    {
+     "event": "E1 returned, conf C1, $100.00, 2026-11-04",
+     "proposals": [
+      {
+       "outcome": "ignore",
+       "ruleId": "R6.already_ended",
+       "owner": {
+        "kind": "existing_attempt",
+        "attemptId": "att-1"
+       },
+       "occurrence": "bill-A@2026-10-15",
+       "candidates": [],
+       "changes": [
+        {
+         "kind": "attach_evidence",
+         "attempt": {
+          "id": "att-1"
+         },
+         "observationId": "obs-1"
+        }
+       ],
+       "cards": [],
+       "facts": {
+        "trigger": "claim",
+        "trust": "verified_accepted",
+        "mail": "inbox",
+        "bound": true,
+        "revision": "current",
+        "owner": "one",
+        "uncertain": false,
+        "agrees": true,
+        "role": "returned",
+        "probation": false,
+        "link": "one",
+        "cycle": "open",
+        "coverage": "uncovered",
+        "target": "accepted",
+        "dateKnown": true,
+        "ended": true
+       }
+      }
+     ],
+     "argsUnchanged": true
+    },
+    {
+     "event": "E2 received, conf C1, $100.00, 2026-11-04",
+     "proposals": [
+      {
+       "outcome": "ask",
+       "ruleId": "R9.ask",
+       "owner": {
+        "kind": "existing_attempt",
+        "attemptId": "att-1"
+       },
+       "occurrence": "bill-A@2026-10-15",
+       "candidates": [],
+       "changes": [],
+       "cards": [
+        {
+         "kind": "receipt_after_return",
+         "occurrences": [
+          "bill-A@2026-10-15"
+         ],
+         "attempts": [
+          {
+           "id": "att-1"
+          }
+         ]
+        }
+       ],
+       "facts": {
+        "trigger": "claim",
+        "trust": "verified_accepted",
+        "mail": "inbox",
+        "bound": true,
+        "revision": "current",
+        "owner": "one",
+        "uncertain": false,
+        "agrees": true,
+        "role": "received",
+        "relation": "failed_after",
+        "source": "label",
+        "paid": true,
+        "match": "equal",
+        "history": true,
+        "demoted": false
+       }
+      }
+     ],
+     "argsUnchanged": true
+    },
+    {
+     "event": "E3 returned, no number, $100.00, 2026-11-04",
+     "proposals": [
+      {
+       "outcome": "ignore",
+       "ruleId": "R6.already_ended",
+       "owner": {
+        "kind": "existing_attempt",
+        "attemptId": "att-1"
+       },
+       "occurrence": "bill-A@2026-10-15",
+       "candidates": [],
+       "changes": [
+        {
+         "kind": "attach_evidence",
+         "attempt": {
+          "id": "att-1"
+         },
+         "observationId": "obs-1"
+        }
+       ],
+       "cards": [],
+       "facts": {
+        "trigger": "claim",
+        "trust": "verified_accepted",
+        "mail": "inbox",
+        "bound": true,
+        "revision": "current",
+        "owner": "one",
+        "uncertain": false,
+        "agrees": true,
+        "role": "returned",
+        "probation": false,
+        "link": "one",
+        "cycle": "open",
+        "coverage": "uncovered",
+        "target": "accepted",
+        "dateKnown": true,
+        "ended": true
+       }
+      }
+     ],
+     "argsUnchanged": true
+    },
+    {
+     "event": "E4 returned, no number, $100.00, 2026-11-20",
+     "proposals": [
+      {
+       "outcome": "alert",
+       "ruleId": "R6.open.alert",
+       "owner": {
+        "kind": "owner",
+        "binding": {
+         "bindingId": "bnd-A1",
+         "revision": 1
+        },
+        "occurrence": "bill-A@2026-11-12",
+        "early": false
+       },
+       "occurrence": "bill-A@2026-11-12",
+       "candidates": [],
+       "changes": [],
+       "cards": [],
+       "facts": {
+        "trigger": "claim",
+        "trust": "verified_accepted",
+        "mail": "inbox",
+        "bound": true,
+        "revision": "current",
+        "owner": "one",
+        "uncertain": false,
+        "agrees": true,
+        "role": "returned",
+        "probation": false,
+        "link": "none",
+        "cycle": "open",
+        "coverage": "uncovered",
+        "target": "accepted",
+        "dateKnown": true,
+        "ended": false
+       }
+      }
+     ],
+     "argsUnchanged": true
+    },
+    {
+     "event": "E5 received, no number, $100.00, 2026-11-04",
+     "proposals": [
+      {
+       "outcome": "ask",
+       "ruleId": "R9.ask",
+       "owner": {
+        "kind": "candidates",
+        "options": [
+         {
+          "binding": {
+           "bindingId": "bnd-A1",
+           "revision": 1
+          },
+          "occurrence": "bill-A@2026-10-15"
+         },
+         {
+          "binding": {
+           "bindingId": "bnd-A1",
+           "revision": 1
+          },
+          "occurrence": "bill-A@2026-11-12"
+         }
+        ]
+       },
+       "occurrence": "bill-A@2026-10-15",
+       "candidates": [
+        {
+         "binding": {
+          "bindingId": "bnd-A1",
+          "revision": 1
+         },
+         "occurrence": "bill-A@2026-10-15"
+        },
+        {
+         "binding": {
+          "bindingId": "bnd-A1",
+          "revision": 1
+         },
+         "occurrence": "bill-A@2026-11-12"
+        }
+       ],
+       "changes": [],
+       "cards": [
+        {
+         "kind": "two_cycles",
+         "occurrences": [
+          "bill-A@2026-10-15",
+          "bill-A@2026-11-12"
+         ],
+         "options": [
+          {
+           "billId": "bill-A",
+           "occurrence": "bill-A@2026-10-15"
+          },
+          {
+           "billId": "bill-A",
+           "occurrence": "bill-A@2026-11-12"
+          }
+         ]
+        }
+       ],
+       "facts": {
+        "trigger": "claim",
+        "trust": "verified_accepted",
+        "mail": "inbox",
+        "bound": true,
+        "revision": "current",
+        "owner": "several",
+        "uncertain": false,
+        "agrees": true,
+        "role": "received",
+        "relation": "new",
+        "source": "label",
+        "paid": true,
+        "match": "equal",
+        "history": true,
+        "demoted": false
+       }
+      }
+     ],
+     "argsUnchanged": true
+    }
+   ],
+   "attemptsAfter": [
+    {
+     "id": "att-1",
+     "billId": "bill-A",
+     "revision": 1,
+     "bindingRevision": 1,
+     "amountCents": 10000,
+     "effectiveDate": "2026-10-28",
+     "source": "reported",
+     "lifecycle": "failed",
+     "evidenceIds": [
+      "obs-0",
+      "obs-1"
+     ],
+     "confirmationNumber": "C1",
+     "endedOn": "2026-11-03"
+    }
+   ],
+   "stateAfter": [
+    {
+     "id": "al-2",
+     "billId": "bill-A",
+     "attemptId": "att-1",
+     "occurrence": "bill-A@2026-11-12",
+     "amountCents": 4000,
+     "suspendedAt": "2026-10-31T10:00:00.000Z",
+     "reversedAt": "2026-11-03T15:00:00.000Z"
+    },
+    {
+     "id": "al-1",
+     "billId": "bill-A",
+     "attemptId": "att-1",
+     "occurrence": "bill-A@2026-10-15",
+     "amountCents": 6000,
+     "reversedAt": "2026-11-03T15:00:00.000Z"
+    }
+   ]
+  }
+ },
+ {
+  "case": "C18-2c S_id_below_L; array L_first",
+  "argsUnchanged": true,
+  "returnDecision": [
+   {
+    "subject": {
+     "kind": "claim",
+     "eventKey": "0:returned",
+     "observationId": "obs-1"
+    },
+    "billId": "bill-A",
+    "occurrence": "bill-A@2026-10-15",
+    "outcome": "alert",
+    "ruleId": "R6.open.alert",
+    "result": "applied",
+    "reasons": [
+     {
+      "code": "payment_failed_open",
+      "params": {}
+     }
+    ],
+    "owner": {
+     "kind": "existing_attempt",
+     "attemptId": "att-1"
+    },
+    "candidates": [],
+    "changes": [
+     {
+      "kind": "set_attempt_status",
+      "attempt": {
+       "id": "att-1"
+      },
+      "lifecycle": "failed",
+      "endedOn": "2026-11-03",
+      "observationId": "obs-1"
+     },
+     {
+      "kind": "reverse_allocation",
+      "allocationId": "al-2",
+      "at": "2026-11-03T15:00:00.000Z"
+     },
+     {
+      "kind": "reverse_allocation",
+      "allocationId": "al-1",
+      "at": "2026-11-03T15:00:00.000Z"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "monitoring_event",
+      "event": "payment_failed",
+      "priority": "high",
+      "billId": "bill-A",
+      "occurrence": "bill-A@2026-10-15"
+     }
+    ],
+    "cards": [],
+    "acceptedSigner": "acmepower.example",
+    "ownerLocator": "loc-paid",
+    "facts": {
+     "trigger": "claim",
+     "trust": "verified_accepted",
+     "mail": "inbox",
+     "bound": true,
+     "revision": "current",
+     "owner": "one",
+     "uncertain": false,
+     "agrees": true,
+     "role": "returned",
+     "probation": false,
+     "link": "one",
+     "cycle": "open",
+     "coverage": "uncovered",
+     "target": "accepted",
+     "dateKnown": true,
+     "ended": false
+    }
+   }
+  ],
+  "beforeReturn": {
+   "allocations": [
+    {
+     "pos": 0,
+     "id": "al-2",
+     "occurrence": "bill-A@2026-10-15",
+     "amountCents": 6000
+    },
+    {
+     "pos": 1,
+     "id": "al-1",
+     "occurrence": "bill-A@2026-11-12",
+     "amountCents": 4000,
+     "suspendedAt": "2026-10-31T10:00:00.000Z"
+    }
+   ],
+   "occurrenceOfAttempt": "bill-A@2026-10-15",
+   "perCycle": {
+    "bill-A@2026-10-15": {
+     "rows": [
+      {
+       "ref": "att-1",
+       "amountCents": 6000,
+       "paidOn": "2026-10-28",
+       "source": "reported",
+       "status": "accepted",
+       "endedOn": null
+      }
+     ],
+     "withdrawn": null,
+     "needsPlacing": [
+      {
+       "ref": "att-1",
+       "amountCents": 4000,
+       "paidOn": "2026-10-28",
+       "source": "reported"
+      }
+     ],
+     "scheduled": null,
+     "remaining": 4000,
+     "settled": false,
+     "basis": "billtap"
+    },
+    "bill-A@2026-11-12": {
+     "rows": [],
+     "withdrawn": null,
+     "needsPlacing": null,
+     "scheduled": null,
+     "remaining": 10000,
+     "settled": false,
+     "basis": "billtap"
+    }
+   }
+  },
+  "afterReturn": {
+   "allocations": [
+    {
+     "pos": 0,
+     "id": "al-2",
+     "occurrence": "bill-A@2026-10-15",
+     "amountCents": 6000,
+     "reversedAt": "2026-11-03T15:00:00.000Z"
+    },
+    {
+     "pos": 1,
+     "id": "al-1",
+     "occurrence": "bill-A@2026-11-12",
+     "amountCents": 4000,
+     "reversedAt": "2026-11-03T15:00:00.000Z",
+     "suspendedAt": "2026-10-31T10:00:00.000Z"
+    }
+   ],
+   "occurrenceOfAttempt": "bill-A@2026-11-12",
+   "perCycle": {
+    "bill-A@2026-10-15": {
+     "rows": [
+      {
+       "ref": "att-1",
+       "amountCents": 6000,
+       "paidOn": "2026-10-28",
+       "source": "reported",
+       "status": "failed",
+       "endedOn": "2026-11-03"
+      }
+     ],
+     "withdrawn": null,
+     "needsPlacing": null,
+     "scheduled": null,
+     "remaining": 10000,
+     "settled": false,
+     "basis": "billtap"
+    },
+    "bill-A@2026-11-12": {
+     "rows": [],
+     "withdrawn": null,
+     "needsPlacing": null,
+     "scheduled": null,
+     "remaining": 10000,
+     "settled": false,
+     "basis": "billtap"
+    }
+   },
+   "decisions": [
+    {
+     "event": "E1 returned, conf C1, $100.00, 2026-11-04",
+     "proposals": [
+      {
+       "outcome": "ignore",
+       "ruleId": "R6.already_ended",
+       "owner": {
+        "kind": "existing_attempt",
+        "attemptId": "att-1"
+       },
+       "occurrence": "bill-A@2026-11-12",
+       "candidates": [],
+       "changes": [
+        {
+         "kind": "attach_evidence",
+         "attempt": {
+          "id": "att-1"
+         },
+         "observationId": "obs-1"
+        }
+       ],
+       "cards": [],
+       "facts": {
+        "trigger": "claim",
+        "trust": "verified_accepted",
+        "mail": "inbox",
+        "bound": true,
+        "revision": "current",
+        "owner": "one",
+        "uncertain": false,
+        "agrees": true,
+        "role": "returned",
+        "probation": false,
+        "link": "one",
+        "cycle": "open",
+        "coverage": "uncovered",
+        "target": "accepted",
+        "dateKnown": true,
+        "ended": true
+       }
+      }
+     ],
+     "argsUnchanged": true
+    },
+    {
+     "event": "E2 received, conf C1, $100.00, 2026-11-04",
+     "proposals": [
+      {
+       "outcome": "ask",
+       "ruleId": "R9.ask",
+       "owner": {
+        "kind": "existing_attempt",
+        "attemptId": "att-1"
+       },
+       "occurrence": "bill-A@2026-11-12",
+       "candidates": [],
+       "changes": [],
+       "cards": [
+        {
+         "kind": "receipt_after_return",
+         "occurrences": [
+          "bill-A@2026-11-12"
+         ],
+         "attempts": [
+          {
+           "id": "att-1"
+          }
+         ]
+        }
+       ],
+       "facts": {
+        "trigger": "claim",
+        "trust": "verified_accepted",
+        "mail": "inbox",
+        "bound": true,
+        "revision": "current",
+        "owner": "one",
+        "uncertain": false,
+        "agrees": true,
+        "role": "received",
+        "relation": "failed_after",
+        "source": "label",
+        "paid": true,
+        "match": "equal",
+        "history": true,
+        "demoted": false
+       }
+      }
+     ],
+     "argsUnchanged": true
+    },
+    {
+     "event": "E3 returned, no number, $100.00, 2026-11-04",
+     "proposals": [
+      {
+       "outcome": "ignore",
+       "ruleId": "R6.already_ended",
+       "owner": {
+        "kind": "existing_attempt",
+        "attemptId": "att-1"
+       },
+       "occurrence": "bill-A@2026-11-12",
+       "candidates": [],
+       "changes": [
+        {
+         "kind": "attach_evidence",
+         "attempt": {
+          "id": "att-1"
+         },
+         "observationId": "obs-1"
+        }
+       ],
+       "cards": [],
+       "facts": {
+        "trigger": "claim",
+        "trust": "verified_accepted",
+        "mail": "inbox",
+        "bound": true,
+        "revision": "current",
+        "owner": "one",
+        "uncertain": false,
+        "agrees": true,
+        "role": "returned",
+        "probation": false,
+        "link": "one",
+        "cycle": "open",
+        "coverage": "uncovered",
+        "target": "accepted",
+        "dateKnown": true,
+        "ended": true
+       }
+      }
+     ],
+     "argsUnchanged": true
+    },
+    {
+     "event": "E4 returned, no number, $100.00, 2026-11-20",
+     "proposals": [
+      {
+       "outcome": "ignore",
+       "ruleId": "R6.already_ended",
+       "owner": {
+        "kind": "existing_attempt",
+        "attemptId": "att-1"
+       },
+       "occurrence": "bill-A@2026-11-12",
+       "candidates": [],
+       "changes": [
+        {
+         "kind": "attach_evidence",
+         "attempt": {
+          "id": "att-1"
+         },
+         "observationId": "obs-1"
+        }
+       ],
+       "cards": [],
+       "facts": {
+        "trigger": "claim",
+        "trust": "verified_accepted",
+        "mail": "inbox",
+        "bound": true,
+        "revision": "current",
+        "owner": "one",
+        "uncertain": false,
+        "agrees": true,
+        "role": "returned",
+        "probation": false,
+        "link": "one",
+        "cycle": "open",
+        "coverage": "uncovered",
+        "target": "accepted",
+        "dateKnown": true,
+        "ended": true
+       }
+      }
+     ],
+     "argsUnchanged": true
+    },
+    {
+     "event": "E5 received, no number, $100.00, 2026-11-04",
+     "proposals": [
+      {
+       "outcome": "ask",
+       "ruleId": "R9.ask",
+       "owner": {
+        "kind": "candidates",
+        "options": [
+         {
+          "binding": {
+           "bindingId": "bnd-A1",
+           "revision": 1
+          },
+          "occurrence": "bill-A@2026-10-15"
+         },
+         {
+          "binding": {
+           "bindingId": "bnd-A1",
+           "revision": 1
+          },
+          "occurrence": "bill-A@2026-11-12"
+         }
+        ]
+       },
+       "occurrence": "bill-A@2026-10-15",
+       "candidates": [
+        {
+         "binding": {
+          "bindingId": "bnd-A1",
+          "revision": 1
+         },
+         "occurrence": "bill-A@2026-10-15"
+        },
+        {
+         "binding": {
+          "bindingId": "bnd-A1",
+          "revision": 1
+         },
+         "occurrence": "bill-A@2026-11-12"
+        }
+       ],
+       "changes": [],
+       "cards": [
+        {
+         "kind": "two_cycles",
+         "occurrences": [
+          "bill-A@2026-10-15",
+          "bill-A@2026-11-12"
+         ],
+         "options": [
+          {
+           "billId": "bill-A",
+           "occurrence": "bill-A@2026-10-15"
+          },
+          {
+           "billId": "bill-A",
+           "occurrence": "bill-A@2026-11-12"
+          }
+         ]
+        }
+       ],
+       "facts": {
+        "trigger": "claim",
+        "trust": "verified_accepted",
+        "mail": "inbox",
+        "bound": true,
+        "revision": "current",
+        "owner": "several",
+        "uncertain": false,
+        "agrees": true,
+        "role": "received",
+        "relation": "new",
+        "source": "label",
+        "paid": true,
+        "match": "equal",
+        "history": true,
+        "demoted": false
+       }
+      }
+     ],
+     "argsUnchanged": true
+    }
+   ],
+   "attemptsAfter": [
+    {
+     "id": "att-1",
+     "billId": "bill-A",
+     "revision": 1,
+     "bindingRevision": 1,
+     "amountCents": 10000,
+     "effectiveDate": "2026-10-28",
+     "source": "reported",
+     "lifecycle": "failed",
+     "evidenceIds": [
+      "obs-0",
+      "obs-1"
+     ],
+     "confirmationNumber": "C1",
+     "endedOn": "2026-11-03"
+    }
+   ],
+   "stateAfter": [
+    {
+     "id": "al-2",
+     "billId": "bill-A",
+     "attemptId": "att-1",
+     "occurrence": "bill-A@2026-10-15",
+     "amountCents": 6000,
+     "reversedAt": "2026-11-03T15:00:00.000Z"
+    },
+    {
+     "id": "al-1",
+     "billId": "bill-A",
+     "attemptId": "att-1",
+     "occurrence": "bill-A@2026-11-12",
+     "amountCents": 4000,
+     "suspendedAt": "2026-10-31T10:00:00.000Z",
+     "reversedAt": "2026-11-03T15:00:00.000Z"
+    }
+   ]
+  }
+ },
+ {
+  "case": "C18-2c S_id_below_L; array S_first",
+  "argsUnchanged": true,
+  "returnDecision": [
+   {
+    "subject": {
+     "kind": "claim",
+     "eventKey": "0:returned",
+     "observationId": "obs-1"
+    },
+    "billId": "bill-A",
+    "occurrence": "bill-A@2026-10-15",
+    "outcome": "alert",
+    "ruleId": "R6.open.alert",
+    "result": "applied",
+    "reasons": [
+     {
+      "code": "payment_failed_open",
+      "params": {}
+     }
+    ],
+    "owner": {
+     "kind": "existing_attempt",
+     "attemptId": "att-1"
+    },
+    "candidates": [],
+    "changes": [
+     {
+      "kind": "set_attempt_status",
+      "attempt": {
+       "id": "att-1"
+      },
+      "lifecycle": "failed",
+      "endedOn": "2026-11-03",
+      "observationId": "obs-1"
+     },
+     {
+      "kind": "reverse_allocation",
+      "allocationId": "al-1",
+      "at": "2026-11-03T15:00:00.000Z"
+     },
+     {
+      "kind": "reverse_allocation",
+      "allocationId": "al-2",
+      "at": "2026-11-03T15:00:00.000Z"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "monitoring_event",
+      "event": "payment_failed",
+      "priority": "high",
+      "billId": "bill-A",
+      "occurrence": "bill-A@2026-10-15"
+     }
+    ],
+    "cards": [],
+    "acceptedSigner": "acmepower.example",
+    "ownerLocator": "loc-paid",
+    "facts": {
+     "trigger": "claim",
+     "trust": "verified_accepted",
+     "mail": "inbox",
+     "bound": true,
+     "revision": "current",
+     "owner": "one",
+     "uncertain": false,
+     "agrees": true,
+     "role": "returned",
+     "probation": false,
+     "link": "one",
+     "cycle": "open",
+     "coverage": "uncovered",
+     "target": "accepted",
+     "dateKnown": true,
+     "ended": false
+    }
+   }
+  ],
+  "beforeReturn": {
+   "allocations": [
+    {
+     "pos": 0,
+     "id": "al-1",
+     "occurrence": "bill-A@2026-11-12",
+     "amountCents": 4000,
+     "suspendedAt": "2026-10-31T10:00:00.000Z"
+    },
+    {
+     "pos": 1,
+     "id": "al-2",
+     "occurrence": "bill-A@2026-10-15",
+     "amountCents": 6000
+    }
+   ],
+   "occurrenceOfAttempt": "bill-A@2026-10-15",
+   "perCycle": {
+    "bill-A@2026-10-15": {
+     "rows": [
+      {
+       "ref": "att-1",
+       "amountCents": 6000,
+       "paidOn": "2026-10-28",
+       "source": "reported",
+       "status": "accepted",
+       "endedOn": null
+      }
+     ],
+     "withdrawn": null,
+     "needsPlacing": [
+      {
+       "ref": "att-1",
+       "amountCents": 4000,
+       "paidOn": "2026-10-28",
+       "source": "reported"
+      }
+     ],
+     "scheduled": null,
+     "remaining": 4000,
+     "settled": false,
+     "basis": "billtap"
+    },
+    "bill-A@2026-11-12": {
+     "rows": [],
+     "withdrawn": null,
+     "needsPlacing": null,
+     "scheduled": null,
+     "remaining": 10000,
+     "settled": false,
+     "basis": "billtap"
+    }
+   }
+  },
+  "afterReturn": {
+   "allocations": [
+    {
+     "pos": 0,
+     "id": "al-1",
+     "occurrence": "bill-A@2026-11-12",
+     "amountCents": 4000,
+     "reversedAt": "2026-11-03T15:00:00.000Z",
+     "suspendedAt": "2026-10-31T10:00:00.000Z"
+    },
+    {
+     "pos": 1,
+     "id": "al-2",
+     "occurrence": "bill-A@2026-10-15",
+     "amountCents": 6000,
+     "reversedAt": "2026-11-03T15:00:00.000Z"
+    }
+   ],
+   "occurrenceOfAttempt": "bill-A@2026-10-15",
+   "perCycle": {
+    "bill-A@2026-10-15": {
+     "rows": [
+      {
+       "ref": "att-1",
+       "amountCents": 6000,
+       "paidOn": "2026-10-28",
+       "source": "reported",
+       "status": "failed",
+       "endedOn": "2026-11-03"
+      }
+     ],
+     "withdrawn": null,
+     "needsPlacing": null,
+     "scheduled": null,
+     "remaining": 10000,
+     "settled": false,
+     "basis": "billtap"
+    },
+    "bill-A@2026-11-12": {
+     "rows": [],
+     "withdrawn": null,
+     "needsPlacing": null,
+     "scheduled": null,
+     "remaining": 10000,
+     "settled": false,
+     "basis": "billtap"
+    }
+   },
+   "decisions": [
+    {
+     "event": "E1 returned, conf C1, $100.00, 2026-11-04",
+     "proposals": [
+      {
+       "outcome": "ignore",
+       "ruleId": "R6.already_ended",
+       "owner": {
+        "kind": "existing_attempt",
+        "attemptId": "att-1"
+       },
+       "occurrence": "bill-A@2026-10-15",
+       "candidates": [],
+       "changes": [
+        {
+         "kind": "attach_evidence",
+         "attempt": {
+          "id": "att-1"
+         },
+         "observationId": "obs-1"
+        }
+       ],
+       "cards": [],
+       "facts": {
+        "trigger": "claim",
+        "trust": "verified_accepted",
+        "mail": "inbox",
+        "bound": true,
+        "revision": "current",
+        "owner": "one",
+        "uncertain": false,
+        "agrees": true,
+        "role": "returned",
+        "probation": false,
+        "link": "one",
+        "cycle": "open",
+        "coverage": "uncovered",
+        "target": "accepted",
+        "dateKnown": true,
+        "ended": true
+       }
+      }
+     ],
+     "argsUnchanged": true
+    },
+    {
+     "event": "E2 received, conf C1, $100.00, 2026-11-04",
+     "proposals": [
+      {
+       "outcome": "ask",
+       "ruleId": "R9.ask",
+       "owner": {
+        "kind": "existing_attempt",
+        "attemptId": "att-1"
+       },
+       "occurrence": "bill-A@2026-10-15",
+       "candidates": [],
+       "changes": [],
+       "cards": [
+        {
+         "kind": "receipt_after_return",
+         "occurrences": [
+          "bill-A@2026-10-15"
+         ],
+         "attempts": [
+          {
+           "id": "att-1"
+          }
+         ]
+        }
+       ],
+       "facts": {
+        "trigger": "claim",
+        "trust": "verified_accepted",
+        "mail": "inbox",
+        "bound": true,
+        "revision": "current",
+        "owner": "one",
+        "uncertain": false,
+        "agrees": true,
+        "role": "received",
+        "relation": "failed_after",
+        "source": "label",
+        "paid": true,
+        "match": "equal",
+        "history": true,
+        "demoted": false
+       }
+      }
+     ],
+     "argsUnchanged": true
+    },
+    {
+     "event": "E3 returned, no number, $100.00, 2026-11-04",
+     "proposals": [
+      {
+       "outcome": "ignore",
+       "ruleId": "R6.already_ended",
+       "owner": {
+        "kind": "existing_attempt",
+        "attemptId": "att-1"
+       },
+       "occurrence": "bill-A@2026-10-15",
+       "candidates": [],
+       "changes": [
+        {
+         "kind": "attach_evidence",
+         "attempt": {
+          "id": "att-1"
+         },
+         "observationId": "obs-1"
+        }
+       ],
+       "cards": [],
+       "facts": {
+        "trigger": "claim",
+        "trust": "verified_accepted",
+        "mail": "inbox",
+        "bound": true,
+        "revision": "current",
+        "owner": "one",
+        "uncertain": false,
+        "agrees": true,
+        "role": "returned",
+        "probation": false,
+        "link": "one",
+        "cycle": "open",
+        "coverage": "uncovered",
+        "target": "accepted",
+        "dateKnown": true,
+        "ended": true
+       }
+      }
+     ],
+     "argsUnchanged": true
+    },
+    {
+     "event": "E4 returned, no number, $100.00, 2026-11-20",
+     "proposals": [
+      {
+       "outcome": "alert",
+       "ruleId": "R6.open.alert",
+       "owner": {
+        "kind": "owner",
+        "binding": {
+         "bindingId": "bnd-A1",
+         "revision": 1
+        },
+        "occurrence": "bill-A@2026-11-12",
+        "early": false
+       },
+       "occurrence": "bill-A@2026-11-12",
+       "candidates": [],
+       "changes": [],
+       "cards": [],
+       "facts": {
+        "trigger": "claim",
+        "trust": "verified_accepted",
+        "mail": "inbox",
+        "bound": true,
+        "revision": "current",
+        "owner": "one",
+        "uncertain": false,
+        "agrees": true,
+        "role": "returned",
+        "probation": false,
+        "link": "none",
+        "cycle": "open",
+        "coverage": "uncovered",
+        "target": "accepted",
+        "dateKnown": true,
+        "ended": false
+       }
+      }
+     ],
+     "argsUnchanged": true
+    },
+    {
+     "event": "E5 received, no number, $100.00, 2026-11-04",
+     "proposals": [
+      {
+       "outcome": "ask",
+       "ruleId": "R9.ask",
+       "owner": {
+        "kind": "candidates",
+        "options": [
+         {
+          "binding": {
+           "bindingId": "bnd-A1",
+           "revision": 1
+          },
+          "occurrence": "bill-A@2026-10-15"
+         },
+         {
+          "binding": {
+           "bindingId": "bnd-A1",
+           "revision": 1
+          },
+          "occurrence": "bill-A@2026-11-12"
+         }
+        ]
+       },
+       "occurrence": "bill-A@2026-10-15",
+       "candidates": [
+        {
+         "binding": {
+          "bindingId": "bnd-A1",
+          "revision": 1
+         },
+         "occurrence": "bill-A@2026-10-15"
+        },
+        {
+         "binding": {
+          "bindingId": "bnd-A1",
+          "revision": 1
+         },
+         "occurrence": "bill-A@2026-11-12"
+        }
+       ],
+       "changes": [],
+       "cards": [
+        {
+         "kind": "two_cycles",
+         "occurrences": [
+          "bill-A@2026-10-15",
+          "bill-A@2026-11-12"
+         ],
+         "options": [
+          {
+           "billId": "bill-A",
+           "occurrence": "bill-A@2026-10-15"
+          },
+          {
+           "billId": "bill-A",
+           "occurrence": "bill-A@2026-11-12"
+          }
+         ]
+        }
+       ],
+       "facts": {
+        "trigger": "claim",
+        "trust": "verified_accepted",
+        "mail": "inbox",
+        "bound": true,
+        "revision": "current",
+        "owner": "several",
+        "uncertain": false,
+        "agrees": true,
+        "role": "received",
+        "relation": "new",
+        "source": "label",
+        "paid": true,
+        "match": "equal",
+        "history": true,
+        "demoted": false
+       }
+      }
+     ],
+     "argsUnchanged": true
+    }
+   ],
+   "attemptsAfter": [
+    {
+     "id": "att-1",
+     "billId": "bill-A",
+     "revision": 1,
+     "bindingRevision": 1,
+     "amountCents": 10000,
+     "effectiveDate": "2026-10-28",
+     "source": "reported",
+     "lifecycle": "failed",
+     "evidenceIds": [
+      "obs-0",
+      "obs-1"
+     ],
+     "confirmationNumber": "C1",
+     "endedOn": "2026-11-03"
+    }
+   ],
+   "stateAfter": [
+    {
+     "id": "al-1",
+     "billId": "bill-A",
+     "attemptId": "att-1",
+     "occurrence": "bill-A@2026-11-12",
+     "amountCents": 4000,
+     "suspendedAt": "2026-10-31T10:00:00.000Z",
+     "reversedAt": "2026-11-03T15:00:00.000Z"
+    },
+    {
+     "id": "al-2",
+     "billId": "bill-A",
+     "attemptId": "att-1",
+     "occurrence": "bill-A@2026-10-15",
+     "amountCents": 6000,
+     "reversedAt": "2026-11-03T15:00:00.000Z"
+    }
+   ]
+  }
+ }
+]

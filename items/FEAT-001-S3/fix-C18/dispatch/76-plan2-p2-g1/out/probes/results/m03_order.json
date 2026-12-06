@@ -1,0 +1,146 @@
+[
+ {
+  "allocOrder": "al1_first",
+  "readOrder": "A_B",
+  "proposals": [
+   {
+    "att": "att-1",
+    "kinds": [
+     "suspend_allocation",
+     "end_hold",
+     "set_displaced"
+    ],
+    "cardOcc": [
+     "bill-A@2026-10-15",
+     "bill-A@2026-11-12"
+    ],
+    "opts": [
+     "bill-A@2026-10-15",
+     "bill-A@2026-11-12"
+    ]
+   },
+   {
+    "att": "att-2",
+    "kinds": [
+     "suspend_allocation"
+    ],
+    "cardOcc": [
+     "bill-A@2026-10-15",
+     "bill-A@2026-11-12"
+    ],
+    "opts": [
+     "bill-A@2026-10-15",
+     "bill-A@2026-11-12"
+    ]
+   }
+  ]
+ },
+ {
+  "allocOrder": "al1_first",
+  "readOrder": "B_A",
+  "proposals": [
+   {
+    "att": "att-1",
+    "kinds": [
+     "suspend_allocation",
+     "end_hold",
+     "set_displaced"
+    ],
+    "cardOcc": [
+     "bill-A@2026-11-12",
+     "bill-A@2026-10-15"
+    ],
+    "opts": [
+     "bill-A@2026-11-12",
+     "bill-A@2026-10-15"
+    ]
+   },
+   {
+    "att": "att-2",
+    "kinds": [
+     "suspend_allocation"
+    ],
+    "cardOcc": [
+     "bill-A@2026-11-12",
+     "bill-A@2026-10-15"
+    ],
+    "opts": [
+     "bill-A@2026-11-12",
+     "bill-A@2026-10-15"
+    ]
+   }
+  ]
+ },
+ {
+  "allocOrder": "al2_first",
+  "readOrder": "A_B",
+  "proposals": [
+   {
+    "att": "att-1",
+    "kinds": [
+     "suspend_allocation",
+     "end_hold",
+     "set_displaced"
+    ],
+    "cardOcc": [
+     "bill-A@2026-10-15",
+     "bill-A@2026-11-12"
+    ],
+    "opts": [
+     "bill-A@2026-10-15",
+     "bill-A@2026-11-12"
+    ]
+   },
+   {
+    "att": "att-2",
+    "kinds": [
+     "suspend_allocation"
+    ],
+    "cardOcc": [
+     "bill-A@2026-10-15",
+     "bill-A@2026-11-12"
+    ],
+    "opts": [
+     "bill-A@2026-10-15",
+     "bill-A@2026-11-12"
+    ]
+   }
+  ]
+ },
+ {
+  "allocOrder": "al2_first",
+  "readOrder": "B_A",
+  "proposals": [
+   {
+    "att": "att-1",
+    "kinds": [
+     "suspend_allocation",
+     "end_hold",
+     "set_displaced"
+    ],
+    "cardOcc": [
+     "bill-A@2026-11-12",
+     "bill-A@2026-10-15"
+    ],
+    "opts": [
+     "bill-A@2026-11-12",
+     "bill-A@2026-10-15"
+    ]
+   },
+   {
+    "att": "att-2",
+    "kinds": [
+     "suspend_allocation"
+    ],
+    "cardOcc": [
+     "bill-A@2026-11-12",
+     "bill-A@2026-10-15"
+    ],
+    "opts": [
+     "bill-A@2026-11-12",
+     "bill-A@2026-10-15"
+    ]
+   }
+  ]
+ }
+]

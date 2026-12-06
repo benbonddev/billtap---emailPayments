@@ -1,0 +1,355 @@
+[
+ {
+  "name": "N1 accepted payment, one suspended allocation",
+  "allocations": [
+   {
+    "id": "al-1",
+    "billId": "bill-A",
+    "attemptId": "att-1",
+    "occurrence": "bill-A@2026-11-10",
+    "amountCents": 6000,
+    "suspendedAt": "2026-10-22T16:00:00.000Z"
+   }
+  ],
+  "attempts": [
+   {
+    "id": "att-1",
+    "lifecycle": "accepted",
+    "source": "reported"
+   }
+  ],
+  "perOccurrence": {
+   "bill-A@2026-10-15": {
+    "hostState": "open",
+    "needsPlacing": [
+     {
+      "ref": "att-1",
+      "amountCents": 6000,
+      "paidOn": "2026-10-18",
+      "source": "reported"
+     }
+    ],
+    "emailRows": []
+   },
+   "bill-A@2026-11-12": {
+    "hostState": "open",
+    "needsPlacing": [
+     {
+      "ref": "att-1",
+      "amountCents": 6000,
+      "paidOn": "2026-10-18",
+      "source": "reported"
+     }
+    ],
+    "emailRows": []
+   },
+   "bill-A@2026-11-14": {
+    "hostState": "settled",
+    "needsPlacing": null,
+    "emailRows": []
+   },
+   "bill-A@2026-11-16": {
+    "hostState": "canceled",
+    "needsPlacing": null,
+    "emailRows": []
+   },
+   "bill-A@2026-11-18": {
+    "hostState": "open",
+    "needsPlacing": [
+     {
+      "ref": "att-1",
+      "amountCents": 6000,
+      "paidOn": "2026-10-18",
+      "source": "reported"
+     }
+    ],
+    "emailRows": []
+   },
+   "bill-A@2026-11-10": {
+    "hostState": "open",
+    "needsPlacing": null,
+    "emailRows": []
+   },
+   "bill-B@2026-11-12": {
+    "hostState": "open",
+    "needsPlacing": null,
+    "emailRows": []
+   }
+  }
+ },
+ {
+  "name": "N2 accepted payment, two suspended allocations (4000 + 2000)",
+  "allocations": [
+   {
+    "id": "al-1",
+    "billId": "bill-A",
+    "attemptId": "att-1",
+    "occurrence": "bill-A@2026-11-10",
+    "amountCents": 4000,
+    "suspendedAt": "2026-10-22T16:00:00.000Z"
+   },
+   {
+    "id": "al-2",
+    "billId": "bill-A",
+    "attemptId": "att-1",
+    "occurrence": "bill-A@2026-11-10",
+    "amountCents": 2000,
+    "suspendedAt": "2026-10-22T16:00:00.000Z"
+   }
+  ],
+  "attempts": [
+   {
+    "id": "att-1",
+    "lifecycle": "accepted",
+    "source": "reported"
+   }
+  ],
+  "perOccurrence": {
+   "bill-A@2026-10-15": {
+    "hostState": "open",
+    "needsPlacing": [
+     {
+      "ref": "att-1",
+      "amountCents": 4000,
+      "paidOn": "2026-10-18",
+      "source": "reported"
+     },
+     {
+      "ref": "att-1",
+      "amountCents": 2000,
+      "paidOn": "2026-10-18",
+      "source": "reported"
+     }
+    ],
+    "emailRows": []
+   },
+   "bill-A@2026-11-12": {
+    "hostState": "open",
+    "needsPlacing": [
+     {
+      "ref": "att-1",
+      "amountCents": 4000,
+      "paidOn": "2026-10-18",
+      "source": "reported"
+     },
+     {
+      "ref": "att-1",
+      "amountCents": 2000,
+      "paidOn": "2026-10-18",
+      "source": "reported"
+     }
+    ],
+    "emailRows": []
+   },
+   "bill-A@2026-11-14": {
+    "hostState": "settled",
+    "needsPlacing": null,
+    "emailRows": []
+   },
+   "bill-A@2026-11-16": {
+    "hostState": "canceled",
+    "needsPlacing": null,
+    "emailRows": []
+   },
+   "bill-A@2026-11-18": {
+    "hostState": "open",
+    "needsPlacing": [
+     {
+      "ref": "att-1",
+      "amountCents": 4000,
+      "paidOn": "2026-10-18",
+      "source": "reported"
+     },
+     {
+      "ref": "att-1",
+      "amountCents": 2000,
+      "paidOn": "2026-10-18",
+      "source": "reported"
+     }
+    ],
+    "emailRows": []
+   },
+   "bill-A@2026-11-10": {
+    "hostState": "open",
+    "needsPlacing": null,
+    "emailRows": []
+   },
+   "bill-B@2026-11-12": {
+    "hostState": "open",
+    "needsPlacing": null,
+    "emailRows": []
+   }
+  }
+ },
+ {
+  "name": "N3 scheduled-lifecycle attempt",
+  "allocations": [
+   {
+    "id": "al-1",
+    "billId": "bill-A",
+    "attemptId": "att-1",
+    "occurrence": "bill-A@2026-11-10",
+    "amountCents": 6000,
+    "suspendedAt": "2026-10-22T16:00:00.000Z"
+   }
+  ],
+  "attempts": [
+   {
+    "id": "att-1",
+    "lifecycle": "scheduled",
+    "source": "scheduled"
+   }
+  ],
+  "perOccurrence": {
+   "bill-A@2026-10-15": {
+    "hostState": "open",
+    "needsPlacing": null,
+    "emailRows": []
+   },
+   "bill-A@2026-11-12": {
+    "hostState": "open",
+    "needsPlacing": null,
+    "emailRows": []
+   },
+   "bill-A@2026-11-14": {
+    "hostState": "settled",
+    "needsPlacing": null,
+    "emailRows": []
+   },
+   "bill-A@2026-11-16": {
+    "hostState": "canceled",
+    "needsPlacing": null,
+    "emailRows": []
+   },
+   "bill-A@2026-11-18": {
+    "hostState": "open",
+    "needsPlacing": null,
+    "emailRows": []
+   },
+   "bill-A@2026-11-10": {
+    "hostState": "open",
+    "needsPlacing": null,
+    "emailRows": []
+   },
+   "bill-B@2026-11-12": {
+    "hostState": "open",
+    "needsPlacing": null,
+    "emailRows": []
+   }
+  }
+ },
+ {
+  "name": "N4 failed attempt",
+  "allocations": [
+   {
+    "id": "al-1",
+    "billId": "bill-A",
+    "attemptId": "att-1",
+    "occurrence": "bill-A@2026-11-10",
+    "amountCents": 6000,
+    "suspendedAt": "2026-10-22T16:00:00.000Z"
+   }
+  ],
+  "attempts": [
+   {
+    "id": "att-1",
+    "lifecycle": "failed",
+    "source": "reported"
+   }
+  ],
+  "perOccurrence": {
+   "bill-A@2026-10-15": {
+    "hostState": "open",
+    "needsPlacing": null,
+    "emailRows": []
+   },
+   "bill-A@2026-11-12": {
+    "hostState": "open",
+    "needsPlacing": null,
+    "emailRows": []
+   },
+   "bill-A@2026-11-14": {
+    "hostState": "settled",
+    "needsPlacing": null,
+    "emailRows": []
+   },
+   "bill-A@2026-11-16": {
+    "hostState": "canceled",
+    "needsPlacing": null,
+    "emailRows": []
+   },
+   "bill-A@2026-11-18": {
+    "hostState": "open",
+    "needsPlacing": null,
+    "emailRows": []
+   },
+   "bill-A@2026-11-10": {
+    "hostState": "open",
+    "needsPlacing": null,
+    "emailRows": []
+   },
+   "bill-B@2026-11-12": {
+    "hostState": "open",
+    "needsPlacing": null,
+    "emailRows": []
+   }
+  }
+ },
+ {
+  "name": "N5 withdrawn attempt",
+  "allocations": [
+   {
+    "id": "al-1",
+    "billId": "bill-A",
+    "attemptId": "att-1",
+    "occurrence": "bill-A@2026-11-10",
+    "amountCents": 6000,
+    "suspendedAt": "2026-10-22T16:00:00.000Z"
+   }
+  ],
+  "attempts": [
+   {
+    "id": "att-1",
+    "lifecycle": "withdrawn",
+    "source": "reported"
+   }
+  ],
+  "perOccurrence": {
+   "bill-A@2026-10-15": {
+    "hostState": "open",
+    "needsPlacing": null,
+    "emailRows": []
+   },
+   "bill-A@2026-11-12": {
+    "hostState": "open",
+    "needsPlacing": null,
+    "emailRows": []
+   },
+   "bill-A@2026-11-14": {
+    "hostState": "settled",
+    "needsPlacing": null,
+    "emailRows": []
+   },
+   "bill-A@2026-11-16": {
+    "hostState": "canceled",
+    "needsPlacing": null,
+    "emailRows": []
+   },
+   "bill-A@2026-11-18": {
+    "hostState": "open",
+    "needsPlacing": null,
+    "emailRows": []
+   },
+   "bill-A@2026-11-10": {
+    "hostState": "open",
+    "needsPlacing": null,
+    "emailRows": []
+   },
+   "bill-B@2026-11-12": {
+    "hostState": "open",
+    "needsPlacing": null,
+    "emailRows": []
+   }
+  }
+ }
+]

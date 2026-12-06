@@ -1,0 +1,259 @@
+[
+ {
+  "label": "s1",
+  "argsBeforeEqualAfter": true,
+  "proposals": [
+   {
+    "subject": {
+     "kind": "claim",
+     "eventKey": "0:scheduled",
+     "observationId": "obs-1"
+    },
+    "billId": "bill-A",
+    "occurrence": "bill-A@2026-11-10",
+    "outcome": "pending",
+    "ruleId": "R8.pending",
+    "result": "held",
+    "reasons": [
+     {
+      "code": "scheduled_hold",
+      "params": {}
+     }
+    ],
+    "owner": {
+     "kind": "owner",
+     "binding": {
+      "bindingId": "bnd-A1",
+      "revision": 1
+     },
+     "occurrence": "bill-A@2026-11-10",
+     "early": false
+    },
+    "candidates": [],
+    "changes": [
+     {
+      "kind": "create_attempt",
+      "local": 0,
+      "billId": "bill-A",
+      "bindingRevision": 1,
+      "amountCents": 10000,
+      "effectiveDate": "2026-11-08",
+      "source": "scheduled",
+      "lifecycle": "scheduled",
+      "evidenceIds": [
+       "obs-1"
+      ],
+      "scheduleId": "SCH-1"
+     },
+     {
+      "kind": "allocate",
+      "local": 1,
+      "billId": "bill-A",
+      "attempt": {
+       "local": 0
+      },
+      "occurrence": "bill-A@2026-11-10",
+      "amountCents": 10000
+     },
+     {
+      "kind": "set_hold",
+      "occurrence": "bill-A@2026-11-10",
+      "attempt": {
+       "local": 0
+      },
+      "scheduledOn": "2026-11-08"
+     }
+    ],
+    "effects": [
+     {
+      "kind": "monitoring_event",
+      "event": "payment_scheduled",
+      "priority": "silent",
+      "billId": "bill-A",
+      "occurrence": "bill-A@2026-11-10"
+     }
+    ],
+    "cards": [],
+    "acceptedSigner": "acmepower.example",
+    "ownerLocator": "loc-sched",
+    "facts": {
+     "trigger": "claim",
+     "trust": "verified_accepted",
+     "mail": "inbox",
+     "bound": true,
+     "revision": "current",
+     "owner": "one",
+     "uncertain": false,
+     "agrees": true,
+     "role": "scheduled",
+     "relation": "new",
+     "source": "label",
+     "templateBinding": false,
+     "stampFresh": true,
+     "money": "equal",
+     "current": true
+    }
+   }
+  ],
+  "stateAfter": {
+   "attempts": [
+    {
+     "id": "att-s1.0.0",
+     "billId": "bill-A",
+     "revision": 1,
+     "bindingRevision": 1,
+     "amountCents": 10000,
+     "effectiveDate": "2026-11-08",
+     "source": "scheduled",
+     "lifecycle": "scheduled",
+     "evidenceIds": [
+      "obs-1"
+     ],
+     "scheduleId": "SCH-1"
+    }
+   ],
+   "allocations": [
+    {
+     "id": "al-s1.0.1",
+     "billId": "bill-A",
+     "attemptId": "att-s1.0.0",
+     "occurrence": "bill-A@2026-11-10",
+     "amountCents": 10000
+    }
+   ],
+   "cycles": [
+    {
+     "occurrence": "bill-A@2026-09-15",
+     "billId": "bill-A",
+     "dueDate": "2026-09-15",
+     "closedRedacted": false,
+     "cycleRevision": 1,
+     "planRevision": 1,
+     "planDigest": ""
+    },
+    {
+     "occurrence": "bill-A@2026-11-10",
+     "billId": "bill-A",
+     "dueDate": "2026-11-10",
+     "closedRedacted": false,
+     "cycleRevision": 1,
+     "planRevision": 1,
+     "planDigest": ""
+    }
+   ],
+   "overlays": [],
+   "bindingsStatementSeen": [
+    {
+     "id": "bnd-A1",
+     "statementSeen": false
+    }
+   ]
+  }
+ },
+ {
+  "decision": [
+   {
+    "subject": {
+     "kind": "claim",
+     "eventKey": "0:received",
+     "observationId": "obs-1"
+    },
+    "billId": "bill-A",
+    "occurrence": "bill-A@2026-11-10",
+    "outcome": "ask",
+    "ruleId": "R9.ask",
+    "result": "asked",
+    "reasons": [
+     {
+      "code": "ask",
+      "params": {}
+     }
+    ],
+    "owner": {
+     "kind": "existing_attempt",
+     "attemptId": "att-s1.0.0"
+    },
+    "candidates": [],
+    "changes": [],
+    "effects": [],
+    "cards": [
+     {
+      "kind": "another_payment_email",
+      "actions": [
+       "same_payment",
+       "separate_payment"
+      ],
+      "occurrences": [
+       "bill-A@2026-11-10"
+      ],
+      "wording": {
+       "reasonCode": "another_payment_email",
+       "params": {}
+      },
+      "billIds": [
+       "bill-A"
+      ],
+      "amountCents": 10000,
+      "paidOn": "2026-11-08",
+      "verified": true,
+      "priority": "medium",
+      "attempts": [
+       {
+        "id": "att-s1.0.0"
+       }
+      ]
+     }
+    ],
+    "acceptedSigner": "acmepower.example",
+    "ownerLocator": "loc-paid",
+    "facts": {
+     "trigger": "claim",
+     "trust": "verified_accepted",
+     "mail": "inbox",
+     "bound": true,
+     "revision": "current",
+     "owner": "one",
+     "uncertain": false,
+     "agrees": true,
+     "role": "received",
+     "relation": "confirms_scheduled",
+     "source": "label",
+     "paid": true,
+     "match": "above",
+     "history": true,
+     "demoted": false
+    }
+   }
+  ],
+  "marks": [
+   {
+    "id": "al-s1.0.1",
+    "billId": "bill-A",
+    "attemptId": "att-s1.0.0",
+    "occurrence": "bill-A@2026-11-10",
+    "amountCents": 10000,
+    "suspendedAt": "2026-10-22T16:00:00.000Z"
+   }
+  ],
+  "attempts": [
+   {
+    "id": "att-s1.0.0",
+    "billId": "bill-A",
+    "revision": 1,
+    "bindingRevision": 1,
+    "amountCents": 10000,
+    "effectiveDate": "2026-11-08",
+    "source": "scheduled",
+    "lifecycle": "scheduled",
+    "evidenceIds": [
+     "obs-1"
+    ],
+    "scheduleId": "SCH-1"
+   }
+  ],
+  "occOf": "bill-A@2026-11-10",
+  "O3np": null,
+  "O3rows": [],
+  "CS2rows": []
+ }
+]
