@@ -209,3 +209,10 @@
   at f91b06b): no source-change research. `APPROVAL.yaml` written (review-cleared, digest cc93c498, schema-valid).
   `08_HANDOFF.md` rendered; its body equals the reviewed copy's. Settled without the owner: none (no triage row
   returned `settled`). Review-cleared; the standing mandate authorizes the build.
+- Re-entry 1 (external review after freeze): the build's Slice 2 review (`07_CYCLES/C7.external.md`) had two items
+  adjudicated "the design is wrong" (`../build/C18-S2-ADJ-1.md`, `-ADJ-2.md`). Frozen pair withdrawn:
+  `08_HANDOFF.md` → `08_HANDOFF.superseded-1.md`, `APPROVAL.yaml` → `APPROVAL.superseded-1.yaml`; the superseded
+  handoff is never handed to an implementer. Counters continue: review returns 7 of 36, review cycles in the lineage
+  7 of 18. Raises `RAISE-C7-1.md`, `RAISE-C7-2.md`; register rows R-C7-1, R-C7-2. Application root recreated at
+  7fede55 (`git worktree add --detach ../billtap---emailpayments-src 7fede55`). Diagnosis section 27: verdict
+  `needs-research`; `GAPS.md` round e1 (G1 to G3); problem questions dispatched (`dispatch/87-plan1-e1`).

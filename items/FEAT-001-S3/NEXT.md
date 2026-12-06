@@ -8,7 +8,7 @@ and continues it in this session (the owner: no planned handoffs for context). E
 - **Built and green:** the engine at `32851b2` (A1 to A31), 744 tests; cycle 18 reviewed `f91b06b` (same source).
 - **Code review:** eighteen cycles of 27 used (D-008). Findings above P3 per cycle: 9, 5, 6, 4, 6, 4, 4, 3, 4, 3, 3,
   5, 1, 5, 5, 2, 2, 5. Cycles 1 to 17 are folded; cycle 18 is being designed with deep.
-- **Deep run `fix-C18/`: frozen** (2026-12-06). Closer C6 "Good as is" on design digest cc93c498; `fix-C18/APPROVAL.yaml`
+- **Deep run `fix-C18/`: reopened** (re-entry 1, 2026-12-06; first frozen the same day). Closer C6 "Good as is" on design digest cc93c498; `fix-C18/APPROVAL.yaml`
   review-cleared; `fix-C18/08_HANDOFF.md` is the cleared handoff (four slices, cases C18-1a to C18-10g). Six review
   cycles in its lineage (red-team C1, closers C2 to C6); 86 dispatches. Workers cannot write their own `out/` files
   here; the coordinator transcribes each returned report verbatim (D-010).
@@ -27,8 +27,14 @@ and continues it in this session (the owner: no planned handoffs for context). E
 
 ## In flight
 
-- The build of `fix-C18/08_HANDOFF.md` (Next action 1). A session resuming mid-build restores the slice's files from the
-  last commit and dispatches the implementer for that slice again.
+- The build of fix-C18: Slice 1 built and closed (37088fa, eee4930, 8dd04d1; its P3 adjudicated "the design holds",
+  under T-X2). Slice 2 built (d9f8ca0; review triage 7fede55); two of its review's items were adjudicated "the design
+  is wrong" (`build/C18-S2-ADJ-1.md`, `-ADJ-2.md`), so the design is reopened by deep's external-review re-entry
+  (`fix-C18/DIAGNOSIS.md` section 27): the frozen pair is superseded, research round e1 runs
+  (`fix-C18/dispatch/87-plan1-e1`, then plan2 per group), then the fold, a fresh closer and freeze. The implementer
+  subagent waits; after the new freeze it amends Slice 2 as the amended handoff says (its review runs again), then
+  Slices 3 and 4. The application root `../billtap---emailpayments-src` is a detached checkout of 7fede55, removed
+  after the new freeze.
 - Found by the audit, outside this fix: X27 (`fix-C18/CHIPS.md`), a statement read before a return can leave the earlier
   cycle settled by the returned payment (a false "paid" in one reading order, pre-existing). First on the owner's list
   at S3's close, and for the next review's fold if cycle 19 reports it.

@@ -1084,3 +1084,24 @@ Freeze needs all four, each met:
 
 Settled without the owner: none (no scope triage row returned `settled`; `SCOPE.md`). Listed for the owner at S3's
 close instead: the proposed rules in B2, X27 first among the chips.
+
+## 27. Re-entry 1: the build's Slice 2 review, after freeze (`07_CYCLES/C7.external.md`)
+
+The frozen pair is withdrawn (`08_HANDOFF.superseded-1.md`, `APPROVAL.superseded-1.yaml`). Two items of the build's
+Slice 2 review were adjudicated "the design is wrong" by fresh adjudicators (`../build/C18-S2-ADJ-1.md`, `-ADJ-2.md`);
+both are this re-entry's raises (`REGISTER.md` R-C7-1, R-C7-2). Slice 1 is built and closed; Slice 2 is built
+(d9f8ca0, 7fede55) and waits on this re-entry.
+
+Each contradicts a claim the plan made, so the theory is under test before any ruling:
+- C7-1: the plan held that C3's canonical order leaves the fallback amount "unchanged in rule", and listed the
+  readers that fall back as "holds". The probes show the canonical order turns the fallback into an alphabetical
+  preference, with the balance first, and that it reaches readers that create and allocate a payment and hold a
+  reminder. The plan's model of `anyAmount` was a model of its rule, not of its result: a rule that takes "the first"
+  inherits whatever the order makes first. The same question as fold C1's acceptance audit (an observation the
+  unchanged engine already gives) does not apply; this is new: a sort key that a reader consumes as a preference.
+- C7-2: the plan held the recorded context canonical, and its key list does not make it so for nested arrays of
+  plain values. The claim came from the key list's design, not from an enumeration of what a decision records.
+
+Both are facts about every reader or every recorded array, which my own reads do not settle. Research round e1
+(`GAPS.md` G1 to G3), on the source as built through Slice 2 (application root recreated at 7fede55). Verdict
+`needs-research`.

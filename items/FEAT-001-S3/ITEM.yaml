@@ -19,7 +19,7 @@ gates:
   - gate: code-review-S3
     result: pending
     cleared_commit: null
-    record: "items/FEAT-001-S3/build/S3-REVIEW.md: eighteen cycles run, none passing; the owner allowed up to seventeen more (D-008, ceiling 27); cycle 18's findings designed with deep in items/FEAT-001-S3/fix-C18/ (review-cleared 2026-12-06, APPROVAL.yaml, design digest cc93c498; clearance 07_CYCLES/C6.closer.md)"
+    record: "items/FEAT-001-S3/build/S3-REVIEW.md: eighteen cycles run, none passing; the owner allowed up to seventeen more (D-008, ceiling 27); cycle 18's findings designed with deep in items/FEAT-001-S3/fix-C18/ (review-cleared 2026-12-06 at design digest cc93c498, superseded the same day by re-entry 1 after the build's Slice 2 review; design gate pending the new freeze)"
   - gate: verification
     result: pending
     cleared_commit: null

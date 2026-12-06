@@ -396,3 +396,34 @@ Each raise's text is verbatim in its `RAISE-C1-<k>.md`; the code facts each rest
   resolution order), its third return. Method change (step 9, a new discovery method): the order is transcribed from
   the source, every condition of every step, and the plan's stages are written as changes to named steps, so nothing
   the plan does not name can drop out.
+
+## Items of re-entry 1 (external review after freeze, `07_CYCLES/C7.external.md`: the build's Slice 2 review)
+
+## R-C7-1
+- Identity: C7-1 (P2) · source: the build's Slice 2 blind review, adjudicated "the design is wrong"
+  (`../build/C18-S2-ADJ-1.md`) · `RAISE-C7-1.md`
+- Text: "Sorting amounts by meaning name makes 'balance' the preferred fallback, so a scheduled notice holds the
+  account balance."
+- Truth: confirmed (the reviewer's probe and the adjudicator's, on 7fede55 and 8dd04d1: a scheduled notice with no
+  `scheduled` amount carrying `[due 10000, balance 50000]` creates a $500 payment, no hold, in both orders; before
+  Slice 2 the supply order decided). The plan's own text produces it: amounts sorted by `meaning`, and `anyAmount`
+  "unchanged in rule, over canonical order"; the impact list marked the readers that fall back as "holds".
+- Relationship: owed (principle 3 and C3's own aim, "readers that choose say what they prefer"; principle 7; 02 "Field
+  meaning"). The fallback across meanings itself predates the fix; the alphabetical preference is the plan's.
+- Closure: open; research round e1 (`GAPS.md` G1, G2) first: every reader that falls back, what it does with the
+  amount, and what the texts say.
+- Closure state: open.
+
+## R-C7-2
+- Identity: C7-2 (test gap with its residual risk) · source: the build's Slice 2 blind review, adjudicated "the design
+  is wrong" (`../build/C18-S2-ADJ-2.md`) · `RAISE-C7-2.md`
+- Text: "the permutation helper does not reorder nested arrays outside the design's key list ... `proposal.inputs.
+  context` (calendar, binding views) still records them in the order they were supplied."
+- Truth: confirmed (the adjudicator's probe: reversing calendar closures and a binding's `signingDomains` changes no
+  decision but changes the recorded `inputs.context`). The plan contradicts itself: its key list names no key for
+  these arrays, while Seam closure says the recorded context's arrays are canonical and the Conventions and C18-3a
+  permute every supplied array.
+- Relationship: owed (principle 3; the plan's own seam closure; the no-spurious-revision argument in Residual Risks).
+- Closure: open; research round e1 (`GAPS.md` G3) first: every array a recorded decision carries, its order and its
+  readers, digests and comparisons.
+- Closure state: open.
