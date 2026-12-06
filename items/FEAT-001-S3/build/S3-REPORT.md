@@ -4,7 +4,7 @@ Builds `items/FEAT-001/design/08_HANDOFF.md` slice S3 (DESIGN.md revision 17), a
 mandate (`authorized_by: AUTHORITY.md` on FEAT-001's design gate; not the owner's review of the design). Implementer:
 the build session (implement-slices-fable as the main agent, on Opus, the `developer` model; judge independence of its
 Opus reviewers: same-model). Two build sessions: the first built the slice and folded review cycles 1 to 5; after a
-planned handoff mid-slice, a successor session folded cycles 6 to 9 and ran the rest.
+planned handoff mid-slice, a successor session folded cycles 6 to 12 and handed off again, mid-slice.
 
 ## Changed or created
 
@@ -26,18 +26,18 @@ planned handoff mid-slice, a successor session folded cycles 6 to 9 and ran the 
 - Tests under `src/engine/__tests__/`: the outcome-table enumerator and its independent 03 oracle
   (`outcomeTable.test.ts`, `oracle.ts`), the scenario tests (`decide*.test.ts`, `combined.test.ts`,
   `matching.test.ts`, `displace.test.ts`, fixtures `fixturesA.ts`, `fixturesB.ts`), and one regression file per review
-  cycle (`reviewCycle1.test.ts` to `reviewCycle9.test.ts`).
+  cycle (`reviewCycle1.test.ts` to `reviewCycle12.test.ts`).
 
 ## Ship criterion
 
 `npm test -- src/engine && npm run typecheck && npm run check` exits 0, including the outcome-table enumerator with
 zero combinations whose first-match outcome violates the 03 oracle without a recorded decision, and the replay test:
-met (694 tests in the repository pass at the cycle 9 fold; the replay check runs after every engine test).
+met (707 tests in the repository pass at the cycle 12 fold; the replay check runs after every engine test).
 
 ## Design choices
 
 Settled before the scenarios gate in `build/S3-DESIGN-NOTES.md` (sections 0 to 10) and amended while building and
-reviewing (A1 to A24); ruling D-009 records them. The amendments from review re-grounded one recurring defect class,
+reviewing (A1 to A26); ruling D-009 records them. The amendments from review re-grounded one recurring defect class,
 how claims relate to known payments and dates, four times rather than patching it: the cycle a receipt belongs to
 (A16), one rule for "a claim is about a payment already known" (A18), one rule for a statement's date (A20 (1)), a
 full pass over the relation rules giving every test one set of known payments (A21), completed in A22, and the record
