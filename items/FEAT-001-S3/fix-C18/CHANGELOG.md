@@ -21,3 +21,6 @@
   after each change list), C6, C7, C8 sharpened; premises P12-P16 added; X8 chipped. Understanding otherwise unchanged;
   verdict still `candidate`. Requests: `SCOPE: X1, C9 ← ruling D-011`. Dispatched triage 2 (16) and impact questions
   round c1 on C1-C9 (17) together.
+- Impact questions round c1 returned (the worker wrote its own files; saved as `questions/MISSIONS-c1.md` and
+  `QUESTIONS-c1.md`): 39 missions in seven groups (A-G). Premise check 2 (P12-P16, dispatch 18) and impact research
+  c1 (dispatches 19-25, one per group) dispatched alongside triage 2.
