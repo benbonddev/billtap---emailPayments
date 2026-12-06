@@ -198,3 +198,15 @@ with obligations in `context/CONTRACTS.md`. Every cycle still runs as before (a 
 with regression tests), and a defect class that recurs is re-grounded, not re-patched. Exhaustion at the new ceiling
 parks the slice for the owner again. Other slices keep D-004's ceilings. S3's closing ruling, drafted as "D-008" in
 `items/FEAT-001-S3/build/S3-CLOSE-DRAFT.md`, takes the next free number when it is written.
+
+### D-011: FEAT-001-S3's cycle 18 fix also carries the newer-statement rule (T-X1)
+
+Reach: item · Item: FEAT-001-S3 · Decider: coordinator, under the owner's mandate (AUTHORITY.md: process and coordination choices are the coordinator's to decide and record; the coordinator may choose and record justified solutions within the explicit scope) · Disposition: adopt
+Authority: AUTHORITY.md, default mandate and the owner's wording of 2026-12-05; D-008 (S3's gate passes only when a review cycle finds nothing above P3)
+
+The cycle 18 fix design (`items/FEAT-001-S3/fix-C18/`) carries T-X1 as part of its required behavior: a newer verified
+statement replaces a cycle's balance assertion (spec 03 "Balance as of the statement", last sentence), so what the cycle
+owes then follows 07 "The combined view" step 5 without a statement balance. The reason is order and cost: S3 cannot
+close with a known false "settled" in its own engine, and the fix's impact round is already running over the same
+files, where a separate run later would repeat research, gate and review. The other tickets of that triage (T-X2,
+T-X3, T-X4, T-X6, T-X7) stay outside the repair; each is recorded with its owner at S3's close.

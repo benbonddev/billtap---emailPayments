@@ -230,3 +230,19 @@ text, to the place deep's orchestration gives it, and records in the run's `00_O
 file was transcribed. Nothing is summarized or edited in transit. Deep's flow, roles and dispatches are otherwise
 unchanged; the cost is the coordinator's context, so the run takes planned handoffs as its context requires. D-009
 stays reserved for S3's closing ruling, as D-008 recorded.
+
+## D-011: FEAT-001-S3's cycle 18 fix also carries the newer-statement rule (T-X1)
+- Decider: coordinator, under the owner's mandate (AUTHORITY.md: process and coordination choices are the coordinator's to decide and record; the coordinator may choose and record justified solutions within the explicit scope)
+- Authority: AUTHORITY.md, default mandate and the owner's wording of 2026-12-05; D-008 (S3's gate passes only when a review cycle finds nothing above P3)
+- Advice: the architect's scope triage 1 of the cycle 18 fix (`items/FEAT-001-S3/fix-C18/SCOPE.md`) placed X1 as ticket T-X1 outside that repair's required behavior, adding that it is a money-path defect in S3's own code that one `decide` call reaches and that "S3's gate cannot honestly pass with it open. When it is worked is the coordinator's call."
+- Disposition: adopt
+- Reach: item
+- Item: FEAT-001-S3
+- Supersedes: none
+
+The cycle 18 fix design (`items/FEAT-001-S3/fix-C18/`) carries T-X1 as part of its required behavior: a newer verified
+statement replaces a cycle's balance assertion (spec 03 "Balance as of the statement", last sentence), so what the cycle
+owes then follows 07 "The combined view" step 5 without a statement balance. The reason is order and cost: S3 cannot
+close with a known false "settled" in its own engine, and the fix's impact round is already running over the same
+files, where a separate run later would repeat research, gate and review. The other tickets of that triage (T-X2,
+T-X3, T-X4, T-X6, T-X7) stay outside the repair; each is recorded with its owner at S3's close.

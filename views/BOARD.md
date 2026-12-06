@@ -20,7 +20,7 @@ Nothing.
 | Item | Type | Title | State | Gates passed | Next action | Branch |
 | --- | --- | --- | --- | --- | --- | --- |
 | FEAT-001 | feature | Email Payment Detection foundation stage from design v2.13 (slices: 2 of 9 complete) | parked | 1 of 2 | The parent is **parked, waiting for its slices**. Build the first slice in the queue whose dependencies | item/FEAT-001 |
-| FEAT-001-S3 | slice of FEAT-001 | FEAT-001 slice S3: Engine I: ownership, outcomes and money | active | 1 of 3 | 1. Continue the deep run in `fix-C18/` from its `00_ORIENT.md`: the round p1 follow-up round, then diagnose, and on | item/FEAT-001-S3 |
+| FEAT-001-S3 | slice of FEAT-001 | FEAT-001 slice S3: Engine I: ownership, outcomes and money | active | 1 of 3 | 1. Continue the deep run in `fix-C18/` from its `00_ORIENT.md`: apply scope triage 1, then impact questions, impact | item/FEAT-001-S3 |
 
 ## Queue
 
