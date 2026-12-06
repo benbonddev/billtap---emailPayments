@@ -13,8 +13,8 @@
   fable)
 - tooling: python3 with yaml 6.0.3 and jsonschema 4.26.0; nothing missing
 - workspace: `items/FEAT-001-S3/fix-C18/` (the caller's mount); application roots per `SOURCE.md`
-- dispatches: plan1 0 · plan2 0 · verify 0 · investigate 0 · gate 0 · red-team 0 · closer 0 · architect 0 · total 0
+- dispatches: plan1 1 · plan2 6 · verify 0 · investigate 0 · gate 0 · red-team 0 · closer 0 · architect 0 · total 7
 
-- stage: orientation complete
-- next: plan1 (problem) on `SOURCE.md`
+- stage: plan1 (problem, round p1) complete: 21 missions in 6 groups
+- next: plan2 on groups 1 to 6 of `MISSIONS-p1.md` (in flight), then their one follow-up round, then diagnose
 - ready: no
