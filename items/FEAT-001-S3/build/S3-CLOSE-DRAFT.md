@@ -12,17 +12,18 @@
 - Supersedes: none
 
 Slice S3 settled what C4 and C4a leave open (`items/FEAT-001-S3/build/S3-DESIGN-NOTES.md`, sections 0 to 10 and
-amendments A1 to A15) and built the pure engine to them. What later slices rely on, and their obligations, is in
+amendments A1 to A20) and built the pure engine to them. What later slices rely on, and their obligations, is in
 `context/CONTRACTS.md`. In short:
 
-- **The outcome table reads role-typed facts.** `OUTCOME_RULES` (40 rules in 03's order) reads only `OutcomeFacts`,
+- **The outcome table reads role-typed facts.** `OUTCOME_RULES` (43 rules in 03's order) reads only `OutcomeFacts`,
   a union by role whose every dimension has a listed domain; the enumerator runs every combination (about 3.8
   million) against an oracle of 03's "All of these must hold" table written from 03's text by a hand that had not
   read the rules. Identifier meaning acts through the owner count; trash, set aside and copy are one dimension.
 - **Recorded exceptions to the 03 oracle** (each a predicate in the enumerator with its 03 source): E1 a receipt
   tied to a known payment is applied to it as evidence (Auto), and confirming a scheduled or assumed payment or the
   user's entry needs the Auto row's evidence conditions; E2 a receipt kept as evidence changes nothing; E3 no owner
-  is Ignore; E4 an undatable return against a statement reconciles; E5 a cancellation of an accepted payment is its
+  is Ignore; E4 an undatable return against a statement reconciles, and so does a past due whose statement date can't
+  be read, on a closed cycle or an open one holding a payment; E5 a cancellation of an accepted payment is its
   failure; E7 a credit asks only when verified by its one owner; E8 a repeated scheduled notice is kept as evidence;
   E9 disagreeing parts or BillTap's uncertainty keep an email from Auto and a hold; E10 a failure tied to a
   scheduled or assumed payment follows coverage; E11 a correction several bills could own reconciles; E12 a returned
@@ -33,21 +34,30 @@ amendments A1 to A15) and built the pure engine to them. What later slices rely 
   eligible fresh template; E21 a correction of a payment already ended is kept as evidence; E22 a failure or
   cancellation of a payment the same email schedules is kept as evidence. Overlaps O1 to O6 are
   03's own rows holding together, each resolved by 03's order.
-- **Additions to C2:** `CycleState.statementDate` (the verified statement's date that opens the window) and
+- **Additions to C2:** `CycleState.statementDate` (the verified statement's date that opens the window; only a
+  statement or sent date, never a due date) and
   `CycleState.closedAsOf` (the date of the statement that settled a cycle per statement, so a later-dated return
   adds back).
   `Decision.inputs` stays plain JSON in the record codec; the engine's `decodeDecisionInputs` checks a stored value
   before replay.
 - **Additions to C4:** the `Change` kinds `attach_evidence`, `apply_statement`, `set_displaced`,
   `move_cycle_state` and `clear_closure`, `linkedPaymentId` on `set_attempt_status` (DD-30), `asOf` on
-  `set_closure`, and `CardSpec.payments` (the user's entry a card concerns); `put_card` is the
+  `set_closure` (a statement or sent date only), `statementDate` optional on `apply_statement`, `CardSpec.payments`
+  (the user's entry a card concerns) and `DecisionContext.unitOwner` (the unit's owner as the event gave it, so
+  replay rebuilds that unit); `put_card` is the
   proposal's `cards` list; `displace` returns `{ proposals, moves }` and takes `now`; the facts carry a `mismatch`
-  trust value (a signature mismatch is never silent on a receipt, MN-45).
+  trust value (a signature mismatch is never silent on a receipt, MN-45), and the past-due facts `dateKnown` and
+  `paymentsHeld`.
 - **Readings that settle 03 and 07 where they are open,** among them: a statement belongs to the first occurrence
-  due on or after its date; a receipt not tied to a known payment is assigned to the oldest open cycle whose window
-  has opened, else to a paid cycle whose window still holds its date (D+5), else early, and asks when that cycle
-  already holds a payment (a within-5-days attach to the user's entry holds on any cycle); a receipt on a deferred
-  occurrence or one marked to cancel asks; a
+  due on or after its date; one rule dates a statement's balance (`statementDateOf`: its statement or sent date,
+  never a due date), so a claim dated only by its due date opens no window, asserts no balance and settles no
+  earlier cycle, and asks where the date would decide; a receipt not tied to a known payment is assigned to the
+  oldest open cycle whose window has opened, else to a cycle holding a payment whose window still holds its date
+  (D+5), else early, and asks when that cycle already holds a payment (a within-5-days attach to the user's entry
+  holds on any cycle); a new receipt placed on a cycle that is not open asks; a receipt on a deferred occurrence or
+  one marked to cancel asks; a failure or cancellation also matches a scheduled payment of equal amount within 35
+  days either side; a notice naming a scheduled payment with another usable amount or scheduled date replaces it; a
+  credit is tested against the user's entries too; a failed overlay speaks for an entry whatever its position; a
   linked email payment's failure fails the user's entry in the combined view; one rule decides whether any claim is
   about a payment already known (an identifier, or the same-payment test against email payments and the user's
   entries), and a failure or cancellation names a same-email scheduled payment only by identifier or the same
@@ -56,14 +66,17 @@ amendments A1 to A15) and built the pure engine to them. What later slices rely 
 - **Process, recorded:** the scenarios were written by two writers in parallel (two groups), each blind-reviewed and
   compared; the outcome oracle and the scenario tests were written by delegated Opus workers (figures from the
   settled scenarios only, no implementation edits); one scenario was disputed back to the scenarios step and
-  re-settled there (Dispute 1). The implementation and every disposition are the build session's.
+  re-settled there (Dispute 1). The implementation and every disposition are the build sessions': the first built
+  the slice and folded review cycles 1 to 5; a successor session, after a planned handoff mid-slice, folded cycle 6
+  and ran the rest. The recurring defect class (how claims relate to known payments and dates) was re-grounded, not
+  re-patched, three times (A16, A18, A20 (1)).
 
 ## CONTRACTS.md section (for context/CONTRACTS.md, written at the close)
 
 ## C4 the decision engine (`src/engine/`, FEAT-001-S3)
 
 Pure: every function reads only its arguments (no clock, store or host). Import from `src/engine/index.ts`.
-Design notes: `items/FEAT-001-S3/build/S3-DESIGN-NOTES.md` (sections 0 to 10, amendments A1 to A15); ruling D-008.
+Design notes: `items/FEAT-001-S3/build/S3-DESIGN-NOTES.md` (sections 0 to 10, amendments A1 to A20); ruling D-008.
 
 - **`decide(input: DecideInput): DecisionProposal[]`.** `DecideInput` is the observation (`id`, `location`,
   `verdict`, `setAsideReason`), its events (per `eventIndex`, each interpretation's binding revision and claims as

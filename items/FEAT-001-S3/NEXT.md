@@ -26,7 +26,8 @@
 
 ## In flight
 
-Nothing.
+Nothing. Cycle 7 returned (P1 2, P2 2; `build/S3-REVIEW.md`), all four in the recurring class: the
+re-grounding of `owner.ts`'s relation rules is under way, then cycle 8.
 
 ## Decision cards
 

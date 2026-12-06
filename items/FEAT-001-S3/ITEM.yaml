@@ -24,5 +24,6 @@ gates:
     result: pending
     cleared_commit: null
     record: null
-unfinished: []
+unfinished:
+  - "code-review-S3 cycle 7 returned (P1 2, P2 2, the recurring relation class) and is not folded: build/S3-REVIEW.md, section 'Cycle 7'; the class is re-grounded before cycle 8"
 exceptions: []

@@ -1085,3 +1085,103 @@ the fold re-grounds the date half of it as one rule for a statement's date rathe
 | Not verified by the reviewer: S6 writes a `CycleState` before any allocation | Already an S6 obligation (CONTRACTS.md, S2's records; the close draft carries it). No change. |
 
 Validation after the fold: `npm run typecheck` clean, `npm test` 672/672, `npm run check` ok.
+
+## Cycle 7: candidate `e3e2498` (reviewer read a detached checkout of it)
+
+Verdict: P0 0, P1 2, P2 2. Overall residual risk HIGH. Returned verbatim below; dispositions after it. All four are
+the recurring class (how corrections, notices and receipts relate to known payments and dates), so, as cycle 6's
+plan set out, the class is re-grounded in one pass over `owner.ts`'s relation rules before cycle 8, not patched.
+
+````text
+# Risk Review: FEAT-001-S3 pure decision engine (`src/engine/*`, `CycleState.statementDate`/`closedAsOf`)
+
+**Change Intent**: A pure engine that resolves each email claim's owner, reduces it to role-typed facts, applies spec 03's ordered outcome table, and emits the changes, cards and effects for each decision. It also covers the combined view, displacement and replay.
+**Files Reviewed**: all 12 named files, read in full under `/home/claude/benbonddev/billtap---emailpayments-c7/`: `src/engine/{types,facts,rules,owner,relate,decide,combine,state,displace,replay,index}.ts` and `src/records/records.ts`. Context: spec `03-Decisions-and-scheduling.md`, `items/FEAT-001-S3/build/S3-DESIGN-NOTES.md`, the test fixtures. I did not open the earlier review record (`S3-REVIEW.md`), so this cycle stays blind.
+**Findings**: P0: 0 · P1: 2 · P2: 2
+
+How it was checked: the engine suite passes (15 suites, 345 tests). Each finding below was reproduced by a probe test run in a throwaway copy at `/tmp/c7probe`, which I then deleted. The reviewed checkout is unchanged (`git status` shows only the untracked `node_modules` symlink).
+
+All four findings are in one area: how corrections and receipts relate to payments already known, and to dates.
+
+---
+
+### [P1] A receipt and the return of that same payment in one email: the receipt is recorded and the cycle closes
+
+**Impact**: Suppose one email (for example an activity summary) carries both "payment $100 received Oct 10, conf C1" and "payment C1 returned Oct 14". The engine records the returned payment as accepted and closes the cycle. That is a false "paid", the outcome 03 principle 7 exists to prevent. 03 says "a late receipt never brings a returned attempt back", and a receipt dated on or before the failure "is kept as evidence".
+**Evidence**:
+- 03's order decides corrections before receipts (`decide.ts:96-129`, `KIND_RANK` at `owner.ts:61`). So the return is resolved first, while no payment exists yet. `resolveCorrection` (`owner.ts:403-446`) only sees stored attempts, finds none, and gives `link: 'none'`. On the open cycle that is `R6.open.alert`, with no change and no stored trace of the failure.
+- The receipt is decided next. Step 1 of `resolveReceived` (`owner.ts:276-282`) finds no attempt for C1, so the relation is `new`, and `R9.auto` emits `create_attempt` and `allocate`.
+- The same-email guard added for corrections (`owner.ts:437`, `scheduledHere`) covers only scheduled claims. Nothing does the reverse: no check makes a receipt look at a failure or return of the same payment in the same email.
+- Reproduced in both shapes. One event `[received C1 10-10, returned C1 10-14]` gives `0:returned R6.open.alert` (no changes), then `0:received R9.auto create_attempt,allocate`. Two events give the same result.
+- The same gap exists across emails: a return processed before its receipt arrives also ends in Auto, because `EngineState` holds no unlinked corrections. 03 says "Arrival order never decides what happened to the money". Whether S6 re-deciding past claims would cover the cross-email case is unverified.
+
+**Fix direction**: When a receipt is decided, treat a failure, return or cancellation for the same payment (by confirmation number, or by amount and date) elsewhere in the email as tied to it. Apply 03's rule: dated on or before the failure, the receipt is kept as evidence.
+**Confidence**: high for the same-email behavior (demonstrated). The cross-email variant depends on unbuilt S6 behavior.
+
+---
+
+### [P1] A verified return of the user's own BillTap payment is attributed to the next cycle; the cycle it paid stays "paid"
+
+**Impact**: Example: the user marks the Oct 15 cycle paid with a $100 entry on Oct 20. A verified "$100 returned" email arrives dated Oct 27. The engine raises a high-priority Alert on the *Nov 15* cycle, which holds no payment. The Oct cycle stays settled in the combined view, and no card names the user's entry. That is a false "paid" on the cycle actually owed.
+**Evidence**:
+- `resolveCorrection` (`owner.ts:404-420`) matches only `state.attempts`; host entries (`HostOccurrence.payments`) are never candidates. 03's records table says "A payment the user marks by hand is an attempt too", and "Who owns a claim" matches returns against existing payments in any cycle.
+- With no link, the owner is `homeCycle(claim date)` (`owner.ts:443-445`, `198-203`): the latest cycle whose window opened by that date. Once the next cycle's window has opened (here Oct 25), that is the next cycle. It is open, so `R6.open.alert` fires (`rules.ts:129-135`) with no card.
+- Reproduced:
+  - paid 10-12, returned 10-16: `R6.failed.reconcile` on Oct, with a card naming `p-oct`. Acceptable.
+  - paid 10-20, returned 10-27: `R6.open.alert` on `bill-A@2026-11-15`, no card.
+  - paid 10-12, returned 10-27: same as above.
+
+**Fix direction**: Let correction linking consider the bill's host entries (equal amount, dated on or before the return, within the same lookback as attempts). At the very least, pick the cycle from the matching entry rather than from the claim's date window.
+**Confidence**: medium. The behavior is demonstrated. The open assumption is whether 03 intends the user's entry to be linkable for corrections; design notes section 4 limits linking to attempts, but nothing sanctions sending the return to the next cycle.
+
+---
+
+### [P2] A return dated only by its sent date, on a cycle settled per statement: Reopen where 03 says Reconcile
+
+**Impact**: 03 "Balance as of the statement": a return dated only by its sent date, sent after the statement, "its date can't be told, and it goes to Reconcile". On a cycle closed as `settled_per_statement`, the engine instead reopens the cycle for the returned amount, with no question. If the return actually took effect before that statement, its $0.00 past due already reflected it and the reopen is wrong.
+**Evidence**:
+- `dateKnown` (`decide.ts:346-347`) compares only against the stored `balanceAssertion`. A cycle settled per statement carries `closedAsOf` and usually no assertion, so `dateKnown` is true.
+- Coverage (`decide.ts:343`) then applies `unclose`, which sets a $0 assertion as of `closedAsOf` (`decide.ts:531-541`). The return's sent date falls after it and is added back, so the cycle is uncovered and `R6.failed.reopen` fires.
+- Reproduced: P closed per statement as of 10-26, an email payment of $50 on 10-10 (conf C1), a return of C1 sent 11-02. Result: `R6.failed.reopen` with `set_attempt_status, reverse_allocation, clear_closure, set_balance_assertion`.
+- The mirror case: assertion as of 10-20, `closedAsOf` 10-26, return sent 10-23. This gives `R6.date_unknown`, though the governing statement (10-26) places the return on or before it. That case is conservative, but it comes from the same mismatch.
+
+**Fix direction**: Compute `dateKnown` against the same as-of date the coverage test uses after `unclose`: the newer of `balanceAssertion.statementDate` and `closedAsOf`.
+**Confidence**: high
+
+---
+
+### [P2] A failure naming a scheduled payment by its schedule ID, with no amount, is not linked; the payment stays "scheduled"
+
+**Impact**: A verified "your scheduled payment SCH-1 failed" email with no readable amount raises an Alert but leaves the scheduled attempt `scheduled`, with its allocation live. The combined view still shows the $100 as scheduled, so the not-yet-scheduled amount stays $0. Anything that later reads that attempt (S4's settlement end, the paycheck view's planned amount) sees a payment the biller said failed.
+**Evidence**:
+- Linking by ID (`owner.ts:408-410`) uses `scheduleId` only when `claim.kind === 'cancelled'`. A `failed` or `returned` claim falls back to the amount test (`owner.ts:412-419`), which needs an amount.
+- This is inconsistent with `namesScheduled` (`owner.ts:222-230`), which honors `scheduleId` for any correction kind.
+- Reproduced: failed with no amount gives `R6.open.alert` with no changes, and `cycleFacts.scheduled` stays `{10000, 2026-10-15}`. The same claim as a cancellation gives `set_attempt_status, reverse_allocation`.
+
+**Fix direction**: Link by `scheduleId` for failed and returned claims too, as for cancellations.
+**Confidence**: high
+
+---
+
+## Test Gaps
+
+- `decide.ts:decide` / `owner.ts:resolveReceived`: no test where one email carries a receipt and a failure or return of the same payment (relates to the first P1). Existing same-email tests cover only scheduled plus cancellation.
+- `owner.ts:resolveCorrection`: no test of a verified return matching only a user-entered BillTap payment, dated after the next cycle's window opens (relates to the second P1).
+- `decide.ts:correctionFacts`: no test of a sent-dated return on a `settled_per_statement` cycle. The existing sent-date test (`reviewCycle1.test.ts:149`) uses a stored balance assertion.
+- `owner.ts:resolveCorrection`: no test of a `failed`/`returned` claim carrying only a `scheduleId`.
+
+## Residual Risk
+
+**Overall**: HIGH
+
+Two P1s produce or keep a false "paid" on ordinary inputs, which is the outcome the module's principles rank worst. Severity of the second P1 depends on whether 03's "a manual mark is an attempt too" governs correction linking. Not fully verified: displacement with a successor that already has a CycleState, replay when twin bindings re-resolve differently, and the cross-email form of the first P1, which may depend on S6's re-decision.
+
+## Dismissed
+
+- **An event whose receipt fits two cycles drops its other claims** (`decide.ts:74-79`): reproduced, but DD-47 (amended) rules that an event with no single owner is one `:owner` decision that asks.
+- **Two $50 receipts without confirmation numbers within 5 days merge**: this is 03's own same-payment test (same cycle and amount, within 5 days, no conflicting number).
+- **`cycleStateOrNew` throwing for an occurrence missing from the host read**: every cycle-writing change targets a host occurrence or is guarded by `cycleOf` (`endHold`, `unclose`).
+- **A return that also matches next month's scheduled payment within ±35 days goes to Reconcile**: it asks rather than guesses, consistent with principle 7.
+- **`R9.kept_as_evidence` / `R9.unverified_evidence` add nothing to the attempt's `evidenceIds`** (`decide.ts:484`): provenance survives on the decision's owner. Hygiene only, P3, so not ranked above.
+````
+
