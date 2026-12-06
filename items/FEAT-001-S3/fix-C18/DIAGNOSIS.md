@@ -904,3 +904,48 @@ S3 notes; no figure depends on it).
 ### 19.9 Process note
 Workers g1 and g7 shared the disposable copy `/tmp/ep-copy`; g1 overlaid it with root sources and restored the file
 it instrumented. The roots were untouched by every worker; findings rest on each worker's own runs.
+
+## 20. Premise check 3 (`research/VERIFICATION-3.md`, contract sweep), compared with the decisions
+
+Verdict incomplete: 19 answered, 4 partial (P05, P11, P15, P17), eleven unasked questions. The verifier wrote its own
+files. Each answer compared with the decision it supports:
+
+- P01 to P04, P06 to P10, P12 to P14, P16, P18, P23 answered, consistent with the diagnosis and the plan (they
+  describe today's behavior the slices change: P06 is F3; P07 is F2; P08, C6; P09 and P18, F4 and C5's card shape;
+  P10, F5; P13, X1; P16, the Conventions' text order; P23, C3's unit order and option (a)).
+- P19 answered, consistent with C7's picker exemption: allocation writes never raise the attempt's revision; every
+  engine write that ends or moves a picker's suspended allocation also writes the attempt (a failure, cancellation
+  or reschedule); the suspension itself is written in the commit that makes the picker, before its stamps; a later
+  lineage re-key of a displaced key is T-X11's. P20 answered, consistent (the HANDOFF stamps; DD-09's "returned key
+  among its choices" is T-X11's).
+- P21 answered, consistent with C18-1b's derivation (an ended email payment dated on or before a `settled` entry ends
+  its settle; probe: owed 10000, entry 6000, remaining 4000).
+- P22 answered; it corrects two statements of the plan, folded now:
+  - a statement's own cycle can hold `settled_per_statement` in a supplied or moved state, not only `nothing_due`; C10's
+    lift is stated for statement closures (both kinds `unclose` reads as a $0.00 balance), a user's `skipped` closure
+    excepted (`CHANGE.md` C10; Slice 4 Change). In engine-built states an own cycle's `settled_per_statement` is
+    always newer than its own statement (its closing statement was dated after that cycle's due date), so the gate sets
+    the statement aside before C10 runs;
+  - a $0.00 statement that closes replaces a `skipped` closure today; Slice 4's Preserve now says the user's closures
+    stand where C9 and C10 change a statement's writes, with that built replacement left to T-X15.
+- P05 partial: the engine's writes never introduce disagreeing overlays (answered); the open half, S6's persisted
+  `put_overlay` write, is stated as S6's obligation (B3), which the design does not rely on as existing.
+- P11 partial: no test pinned a supply order under reversal (all 417 pass); the specific canonical order is
+  covered by a pilot in Basis (B7: the existing suite under canonical order first in Slice 2; stop to design).
+- P15 partial: the engine's handling of duplicates is answered; whether a host or S6 can supply them stays B4's open,
+  not load-bearing host question.
+- P17 partial: the store canonicalizes stored instants; the engine checks none; what S6 passes in is B3's obligation.
+- Unasked questions: (1) C2's tie and B5; (2) a suspended payment that later fails (section 19.8: its row sits on
+  the displaced key, counted nowhere, DD-09 (3)); (3) a receipt for a scheduled payment whose only allocation is
+  suspended confirms it on the displaced key, then `needsPlacing` asks to place it: X22's territory (scheduled
+  payments suspended at all), noted there; (4) occurrence keys shared across bills: B4; (5) a successor already holding
+  a cycle: T-X2; (6) several successors: T-X11; (7) validation: C8 for keys and indexes, B3 for ids and instants;
+  (8) the picker's options in host order and by host state: C3 canonicalizes `displace`'s input; host state as built;
+  (9) signer order: C3 (C18-3g); (10) several undone payments sharing a number: the first in (`effectiveDate`, `id`)
+  as today, with T-X10; (11) the link-several card: C7 (C18-7a). None changes a decision.
+- Freeze standing: every premise is answered and consistent, stated as S6's or the host's and not relied on as
+  existing (P05, P15, P17), or covered by a pilot (P11).
+
+Amendment footprint: C10's lift widened from `nothing_due` to statement closures (an existing change kind; its writers
+and readers enumerated in `research/REPORT-v1-g6.md` M16 and `VERIFICATION-3.md` P22); Preserve and Basis wording. No
+impact round; the direction is unchanged.

@@ -205,7 +205,8 @@ Each raise's text is verbatim in its `RAISE-C1-<k>.md`; the code facts each rest
   payment, and `resolveCorrection`'s `pairedTo`, which would drop the entry from a failure's candidates); the host half
   unestablished (H-03); none of R1 to R8 left incorrect; money-safe (owed-ward only); unchanged by the plan; already
   named under T-X2. Consistent with the closure: the expansion is added to X21.
-- Closure state: supportive (examined against the digest above).
+- Closure state: supportive on digest d8d4ee8c; due again on the amended digest
+  8b8953edba00c7812fbf67453a50ea7460b15a2757382bb9eba92f931862b6da (premise-answer fold; closure check 2 dispatched).
 
 ## R-C1-8
 - Identity: C1-8 (unverified assumption) · source: red-team C1 · `RAISE-C1-8.md`

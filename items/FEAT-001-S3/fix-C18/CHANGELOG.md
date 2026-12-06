@@ -116,3 +116,13 @@
   a file (`dispatch/70-investigate-C1-7/in/MESSAGE.md`) rather than pasted, the coordinator's transport choice.
 - Closure check 1 returned (`research/CLOSURE-C1-7-1.md`, transcribed under D-010): confirmed and expanded, none of R1
   to R8 left incorrect. R-C1-7 supportive on digest d8d4ee8c; X21 carries the expansion.
+- Premise check 3 returned (`research/VERIFICATION-3.md`; the verifier wrote its own files): incomplete, 19 answered,
+  P05, P11, P15, P17 partial, eleven unasked questions. Compared in `DIAGNOSIS.md` section 20. P22 corrected two plan
+  statements: C10's lift now covers statement closures (`nothing_due`, `settled_per_statement`), and Slice 4's Preserve
+  says where the user's closures stand (a closing $0.00 statement still replaces `skipped`, T-X15). P11 covered by a
+  pilot (Basis B7); P05, P15, P17's open halves are S6's or the host's (B3, B4). `CHANGE.md` C10, `DESIGN.md` and
+  `CHIPS.md` (X22) amended; footprint covered (v1 g6 M16, VERIFICATION-3 P22); no re-gate.
+- Review copy re-rendered: the copy the first closure check read is kept as `07_CYCLES/C1-7.closure-1.handoff.md`;
+  `07_CYCLES/C2.handoff.md` now holds copy sha256 480d4ebd0e09bcdf4a67e39a20c9d11346a7cc15dafa15b7ce19d7ebb688c0ed,
+  design digest 8b8953edba00c7812fbf67453a50ea7460b15a2757382bb9eba92f931862b6da; application root f91b06b, clean.
+  R-C1-7 due again on the new digest. Closer dispatched (71, `fix-plan-review-red`) and closure check 2 (72).

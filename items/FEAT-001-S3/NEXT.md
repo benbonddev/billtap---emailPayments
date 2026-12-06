@@ -28,10 +28,11 @@ and continues it in this session (the owner: no planned handoffs for context). E
 
 ## In flight
 
-- The red-team returned (`fix-C18/07_CYCLES/C1.redteam.md`); its twelve raises went through research round v1 and
-  fold C1 (`fix-C18/DIAGNOSIS.md` section 19; `REGISTER.md` R-C1-1 to R-C1-12): verdict `amended`, with a contract
-  sweep (premises P01 to P23) and one closure check due (R-C1-7). Next: the premise check (verify, dispatch 69), its
-  answers at the next move, then the review copy `07_CYCLES/C2.handoff.md`, the closer and the closure check.
+- Fold C1 and premise check 3 are folded (`fix-C18/DIAGNOSIS.md` sections 19, 20). The closer (`fix-C18/dispatch/71-closer-C2`,
+  `fix-plan-review-red` on `fix-C18/07_CYCLES/C2.handoff.md`, design digest 8b8953ed) and closure check 2 for R-C1-7
+  (`fix-C18/dispatch/72-investigate-C1-7-2`) are running. A session resuming without their results re-dispatches
+  them: the closer with one line, `Use /home/claude/agent-os/kit/skills/fix-plan-review-red/SKILL.md to review
+  <abs path of fix-C18/07_CYCLES/C2.handoff.md>.`; the check by pointing the worker at its `in/MESSAGE.md`.
 - Obligations for S3's close, gathered so far:
   - S6 injects record instants that are canonical (`now.device`, `displace`'s `now`, `observation.sentAt` as stored,
     a future `mergedAt`), and each decision a store commits carries a `now.device` later than every `reversedAt`,

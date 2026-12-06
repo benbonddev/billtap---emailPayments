@@ -265,12 +265,15 @@
   statement's date would make it read (the combined view's balance branch on the state with that assertion and
   without a closure). When that reading's remaining amount is zero, the closure and its `end_hold` are emitted as today
   (a flagged payment alone does not stop the closure). When it is above zero, the statement emits `set_balance_assertion` of $0.00 as of its date for that cycle in place of the closure, and
-  no `end_hold`; when that cycle is its own cycle and holds a `nothing_due` closure (from an earlier statement the gate
-  and C9 (c) have already shown it is not older than, nor the same figure as), it also emits `clear_closure`, so the
-  newer $0.00 balance stands in place of the older closure's (added at fold C1; D-012). A user's `skipped` closure
-  is not lifted. Undated statements, and the `earlier_open` cards, are unchanged.
+  no `end_hold`; when that cycle is its own cycle and holds a statement's closure (`nothing_due` or
+  `settled_per_statement`, the kinds `unclose` reads as a $0.00 balance; one the gate and C9 (c) have already shown
+  is not newer than, nor the same figure as, this statement), it also emits `clear_closure`, so the newer $0.00
+  balance stands in place of the older closure's (added at fold C1, statement closures named at the premise answers;
+  D-012). A user's `skipped` closure is not lifted there. Undated statements, and the `earlier_open` cards, are
+  unchanged; in the branch that closes, a $0.00 statement still replaces any closure the cycle holds, a `skipped` one
+  included, as today (T-X15).
 - Newly emitted: `set_balance_assertion` of $0.00 from a statement outcome, on its own cycle or an earlier one;
-  `clear_closure` of an older `nothing_due` closure on its own cycle with it. Newly not emitted: those closures and
+  `clear_closure` of an older statement closure on its own cycle with it. Newly not emitted: those closures and
   their `end_hold`, when the cycle still owes as of the statement's date.
 - Relies on: the balance branch of `combineFacts`; `applyChanges` on a hypothetical state (as `correctionFacts` uses
   it today); the payment and failure dates the combined view's add-back reads (`paidOn`, a failed overlay's

@@ -285,6 +285,9 @@ under `research/` (`p1-gN` = `REPORT-p1-gN.md`, `p1f-gN` = `REPORT-p1f-gN.md`). 
   (`research/REPORT-v1-g4.md` M10, probe P4).
 - Expected: DD-09 (1): "live allocations of accepted payments are suspended".
 - Why chipped: pre-existing; no cycle 18 finding; C1 leaves the no-lineage branch as it is.
+- Also (premise check 3, unasked question 3): a receipt confirming such a payment, whose only allocation is
+  suspended, is tied to it on the displaced key (the places test treats a suspended allocation as counted), and the
+  confirmed payment is then listed as needing placing.
 - Acceptance: a scheduled payment on a displaced key is either kept visible as scheduled or placed by the rule, with a
   test.
 

@@ -15,13 +15,12 @@
 - tooling: python3 with yaml 6.0.3 and jsonschema 4.26.0; nothing missing. Workers cannot write their `out/` report files here;
   the coordinator transcribes them (D-010)
 - workspace: `items/FEAT-001-S3/fix-C18/` (the caller's mount); application roots per `SOURCE.md`
-- dispatches: plan1 7 · plan2 54 · verify 3 · investigate 0 · gate 1 · red-team 1 · closer 0 · architect 3 · total 69
+- dispatches: plan1 7 · plan2 54 · verify 3 · investigate 2 · gate 1 · red-team 1 · closer 1 · architect 3 · total 72
 
-- stage: gate cleared; `DESIGN.md` written; red-team returned (needs-changes, four MEDIUM); raises `RAISE-C1-1` to
-  `-12` researched in round v1 (62-68, returned); fold C1 done (`DIAGNOSIS.md` section 19): `amended`, contract sweep
-  `PREMISES: P01-P23`, one closure check due (R-C1-7); premise check 3 dispatched (69)
-- next: answer premise check 3 at the next move; render `07_CYCLES/C2.handoff.md`; the closer and the R-C1-7 closure
-  check; then freeze when clean
+- stage: gate cleared; `DESIGN.md` written; red-team (C1) folded (fold C1, `DIAGNOSIS.md` section 19); premise check 3
+  answered (section 20; P11 by pilot B7); R-C1-7 closure check 1 supportive on d8d4ee8c, due again on 8b8953ed; review
+  copy `07_CYCLES/C2.handoff.md` (design digest 8b8953ed); closer (71) and closure check 2 (72) dispatched
+- next: fold the closer's verdict and closure check 2; if "Good as is" and R-C1-7 supportive on 8b8953ed, freeze
 - ready: no
 - transcribed under D-010 so far: every p1/p1f report but p1f-g2; triages 1 and 2; c1 groups A, C, D, E, F (B extracted
   by script); c1f groups A-D, G; c2 groups 1-4; c3 groups 1, 5, 6 (2 from the runtime's saved copy); c4 groups 1, 3, 4, 5 (2 wrote its own files); c5 groups 1, 3, 4, 5, 7 (6 wrote its own files; 2 from the runtime's saved copy); v1 groups 1-5, 7 (6 wrote its own files)
