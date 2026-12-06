@@ -37,7 +37,7 @@ met (694 tests in the repository pass at the cycle 9 fold; the replay check runs
 ## Design choices
 
 Settled before the scenarios gate in `build/S3-DESIGN-NOTES.md` (sections 0 to 10) and amended while building and
-reviewing (A1 to A23); ruling D-008 records them. The amendments from review re-grounded one recurring defect class,
+reviewing (A1 to A24); ruling D-009 records them. The amendments from review re-grounded one recurring defect class,
 how claims relate to known payments and dates, four times rather than patching it: the cycle a receipt belongs to
 (A16), one rule for "a claim is about a payment already known" (A18), one rule for a statement's date (A20 (1)), a
 full pass over the relation rules giving every test one set of known payments (A21), completed in A22, and the record
@@ -48,7 +48,7 @@ model under it, one transfer as one attempt whose state follows its latest claim
 - **Test authoring was delegated.** The scenario tests and the independent outcome oracle were written by fresh Opus
   workers from the settled scenarios and 03's text (figures from the settled scenarios only; they could not change
   implementation code). implement-slices-fable says the main agent writes every test; the implementation and every
-  review-cycle regression test are the build sessions' own. Recorded under "Not performed" and in ruling D-008.
+  review-cycle regression test are the build sessions' own. Recorded under "Not performed" and in ruling D-009.
 - **A planned handoff mid-slice.** The first build session's context grew long before the review loop converged; it
   committed every step and handed off with cycle 6 saved unfolded. The successor checked each cycle 6 finding against
   the earlier dispositions before folding it.
@@ -60,5 +60,5 @@ model under it, one transfer as one attempt whose state follows its latest claim
 
 - The implement skill's "main agent writes every test itself": the scenario tests and the oracle were written by
   delegated workers, as above.
-- The skill's two-cycle review limit for a keystone slice: D-004 raised it by eight; the review ran the cycles
+- The skill's two-cycle review limit for a keystone slice: D-004 raised it by eight and D-008 by seventeen more for S3; the review ran the cycles
   recorded in `build/S3-REVIEW.md`.

@@ -2,7 +2,7 @@ schema: module-item-v1
 id: FEAT-001-S3
 type: slice
 title: "FEAT-001 slice S3: Engine I: ownership, outcomes and money"
-state: parked
+state: active
 parent: FEAT-001
 branch: item/FEAT-001-S3
 started_on:
@@ -19,11 +19,10 @@ gates:
   - gate: code-review-S3
     result: pending
     cleared_commit: null
-    record: "items/FEAT-001-S3/build/S3-REVIEW.md: ten blind review-with-risk cycles, D-004's ceiling, none passing; cycle 10 folded (A24), unreviewed; decision card DC-2"
+    record: "items/FEAT-001-S3/build/S3-REVIEW.md: ten cycles run, none passing; the owner allowed up to seventeen more (D-008, ceiling 27)"
   - gate: verification
     result: pending
     cleared_commit: null
     record: null
-unfinished:
-  - "code-review-S3 reached D-004's ceiling of ten cycles without a passing cycle; cycle 10's findings are folded (A24) but not reviewed. Decision card DC-2 (NEXT.md) is the owner's."
+unfinished: []
 exceptions: []

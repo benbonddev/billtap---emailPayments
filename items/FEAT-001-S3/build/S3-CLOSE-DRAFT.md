@@ -1,8 +1,8 @@
 # S3 close drafts (prepared during the code review; finalize after the gate passes)
 
-## Ruling D-008 (for decisions/DECISIONS.md, written in the final merge)
+## Ruling D-009 (for decisions/DECISIONS.md, written in the final merge; D-008 is the owner's review-ceiling ruling)
 
-## D-008: FEAT-001-S3's engine choices, its oracle exceptions and its additions to C2 and C4
+## D-009: FEAT-001-S3's engine choices, its oracle exceptions and its additions to C2 and C4
 - Decider: coordinator, under the owner's mandate
 - Authority: `AUTHORITY.md` (resolve gaps by design and record justified decisions; deviations allowed for the better, not shortcuts)
 - Advice: the scenario reviews (`items/FEAT-001-S3/scenarios/REVIEW-A.md`, `REVIEW-B.md`, with Dispute 1); the independent 03 oracle (`src/engine/__tests__/oracle.ts`); the blind `review-with-risk` cycles (`items/FEAT-001-S3/build/S3-REVIEW.md`)
@@ -90,7 +90,7 @@ amendments A1 to A24) and built the pure engine to them. What later slices rely 
 ## C4 the decision engine (`src/engine/`, FEAT-001-S3)
 
 Pure: every function reads only its arguments (no clock, store or host). Import from `src/engine/index.ts`.
-Design notes: `items/FEAT-001-S3/build/S3-DESIGN-NOTES.md` (sections 0 to 10, amendments A1 to A24); ruling D-008.
+Design notes: `items/FEAT-001-S3/build/S3-DESIGN-NOTES.md` (sections 0 to 10, amendments A1 to A24); ruling D-009.
 
 - **`decide(input: DecideInput): DecisionProposal[]`.** `DecideInput` is the observation (`id`, `location`,
   `verdict`, `setAsideReason`), its events (per `eventIndex`, each interpretation's binding revision and claims as

@@ -2,8 +2,7 @@
 
 ## Where work stopped
 
-**Parked for the owner: decision card DC-2.** D-004's ceiling (ten review cycles for this keystone slice) is reached
-without a passing cycle; D-004 says exhaustion at the ceiling parks for the owner.
+**Resumed.** The owner answered DC-2: up to seventeen more review cycles (ruling D-008; ceiling 27, gate unchanged).
 
 - **Scenarios gate:** passed (`684c21c`; 68 scenarios, blind-reviewed and compared; Dispute 1 re-settled S-31).
 - **Built:** the pure engine in `src/engine/` (11 files), `CycleState.statementDate`/`closedAsOf` and
@@ -23,10 +22,10 @@ without a passing cycle; D-004 says exhaustion at the ceiling parks for the owne
 
 ## Next action
 
-1. Push the local commits (see "Not pushed"), then act on the owner's answer to DC-2.
-2. If the ceiling is raised: run the next cycle with the same minimal handoff on the A24 fold; the gate passes when a
-   cycle finds nothing above P3 (record its P3s as residuals in CONTRACTS.md). Then verification on a clean checkout
-   (`build/VERIFICATION.md`), the close from the drafts, the final merge, and end the slice.
+1. Push the local commits (see "Not pushed").
+2. Run the next cycle (11 of 27, D-008) with the same minimal handoff; the gate passes when a cycle finds nothing above
+   P3 (record its P3s as residuals in CONTRACTS.md). Then verification on a clean checkout (`build/VERIFICATION.md`),
+   the close from the drafts (its ruling takes the next free number), the final merge, and end the slice.
 3. Meanwhile, the work that does not depend on S3 goes on: FEAT-001-S5 and FEAT-001-S8 depend only on S2.
 
 ## In flight
@@ -35,25 +34,4 @@ Nothing.
 
 ## Decision cards
 
-### DC-2: S3's code review has used the ten cycles D-004 allows without a passing cycle
-
-**What is asked:** whether S3 may have more review cycles, and how many; or a different way to close its review.
-
-**Where it stands:** ten blind Opus `review-with-risk` cycles. Findings above P3 per cycle: 9, 5, 6, 4, 6, 4, 4, 3, 4,
-3. Since cycle 4 they all fall in one area: how corrections, notices and receipts relate to payments BillTap already
-knows (the user's entries included), to statement dates, and to the order emails are read in. Every finding was
-confirmed and fixed with a regression test asserting 03's requirement; the area was re-grounded four times rather than
-patched. Cycle 10's three findings are fixed (A24) but not yet reviewed. 698 tests pass.
-
-**Options:**
-
-- **A. Raise S3's ceiling by four cycles (to 14), gate unchanged** (nothing above P3). *Recommended.* The engine is the
-  keystone every later slice decides through, and these findings are the "false paid" kind 03 ranks worst; the find
-  rate is falling (from 9 to 3). If cycle 14 still finds P1s, the next card proposes re-cutting the relation layer.
-- **B. Close on "no P0 or P1":** run cycles until one finds no P0 or P1, record its P2s as queued BUG items with S4/S6
-  obligations, and land S3. Faster; accepts known P2-level edge cases into later slices.
-- **C. Land S3 now with the A24 fold unreviewed,** relying on the stage terminal review. Not recommended: it skips the
-  slice gate that S4 and S6 build on.
-
-**Meanwhile:** nothing waits on this card but S3 and S4 (which depends on it); S5 and S8 depend only on S2 and can be
-built.
+None open. DC-2 was answered by the owner (D-008: up to seventeen more cycles).
