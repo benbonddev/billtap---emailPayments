@@ -69,3 +69,6 @@
   `SOURCE.md`. Settle 4 (`DIAGNOSIS.md` section 16): C1, C2, C3, C6, C8, C9, C10 revised (`CHANGE.md` round 5); tickets
   filed in `CHIPS.md`; competing pairs Q-K to Q-M added; `APPROACH.md` marked superseded. Impact questions round c5
   dispatched (51).
+- Impact questions round c5 returned (the worker wrote its own files; saved as `questions/MISSIONS-c5.md` and
+  `QUESTIONS-c5.md`): 39 missions in seven groups for C1, C2, C3, C6, C8, C9 and C10. Impact research c5 dispatched,
+  one researcher per group (52-58).
