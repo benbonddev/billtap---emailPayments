@@ -173,6 +173,14 @@ blind review cycle finds nothing above P3.
 
 ## Rulings
 
+- **D-011** (coordinator, under the owner's mandate, 2026-12-06, `decisions/DECISIONS.md` on `main` at f2ff55c),
+  verbatim: "The cycle 18 fix design (`items/FEAT-001-S3/fix-C18/`) carries T-X1 as part of its required behavior: a
+  newer verified statement replaces a cycle's balance assertion (spec 03 "Balance as of the statement", last
+  sentence), so what the cycle owes then follows 07 "The combined view" step 5 without a statement balance. The reason
+  is order and cost: S3 cannot close with a known false "settled" in its own engine, and the fix's impact round is
+  already running over the same files, where a separate run later would repeat research, gate and review. The other
+  tickets of that triage (T-X2, T-X3, T-X4, T-X6, T-X7) stay outside the repair; each is recorded with its owner at
+  S3's close."
 - **D-008** (owner, coordinator session of 2026-12-05, `decisions/DECISIONS.md`): "FEAT-001-S3's `code-review-S3` loop
   may run up to seventeen cycles beyond the ten D-004 allowed: twenty-seven in all. The gate is unchanged: it passes
   when a cycle finds nothing above P3, and that cycle's P3s are recorded as residuals with obligations in

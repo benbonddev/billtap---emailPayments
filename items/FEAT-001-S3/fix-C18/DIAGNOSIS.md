@@ -24,6 +24,9 @@ Current problem model (revised in place). Every fact cites the report it rests o
   `ignored: malformed_evidence` "when one interpretation repeats a key" (HANDOFF:641-642, DD-47; p1f-g5 M1).
 - **R6. One rule decides which allocation holds a payment.** The design's rule is "the allocation that last held it,
   live if any, else the one reversed last" (NOTES A29 (3), A30 (3); p1f-g1 M1 1c); principle 3 (R2).
+- **R7. A newer statement replaces a balance assertion (D-011).** 03 "Balance as of the statement": "A newer statement
+  replaces the assertion"; what the cycle owes then follows 07 "The combined view" step 5 without a statement balance
+  (p1f-g1 Mission 2: a $0 assertion of 09-20 and a statement of 10-01 with $150 due still read settled).
 - **R-FOLD (owner, 2026-12-06).** Fold at the root with a regression test asserting the spec's requirement; re-ground a
   recurring defect class rather than re-patch; carry every condition to an extended path and test its negative cases.
 
@@ -137,6 +140,11 @@ Placement and necessity (one line each; the change set is `CHANGE.md`):
 - **C4, C5, C6 (several possible payments ask).** Necessity: R3 stays wrong at step 0 (F3), steps 3/3b (F2) and credit
   K1. Placement: within each resolution step, keeping the established step order.
 - **C7 (card occurrences).** Necessity: R4 stays wrong while a card omits a named payment's cycle (V1).
+- **C9 (newer statement, D-011).** Necessity: R7 stays wrong while `apply_statement` leaves an older assertion that the
+  combined view's balance branch prefers (p1f-g1 Mission 2). Placement: the statement's own change clears it, at the
+  one writer of `expected` from a statement; teaching `combineFacts` to compare dates instead would leave a stale
+  assertion stored for every later reader (`unclose`, the staleness gate). Walk: assertion of 09-20, statement of
+  10-01 → assertion removed, basis `expected`; same-date statement → kept; older statement → no `expected`, kept.
 - **C8 (repeated key refused).** Necessity: R5 stays wrong while two units share a key (probe J). Placement: the engine
   entry; C6's seam refusal stays S6's. A refusal: listed for triage.
 
@@ -168,3 +176,42 @@ Drafted as backlog tickets in `CHIPS.md` (same ids) and listed for the scope tri
 - NOTES A21 (2) "35 days before to 5 after" vs A23 (3) watch-period rule: the code follows A23 (p1f-g3 M2).
 - DD-22's `{kind:'claim', claimId}` subject vs C2/DD-47's `{eventKey, observationId}`; the code follows C2 (p1f-g5 M1).
 - HANDOFF:346 omits `cycleRevisions` for the picker while DD-23 says cards stamp each occurrence they show (p1f-g4).
+
+## 10. Scope triage 1 applied (`SCOPE.md`, Triage 1)
+
+- **fix-now:** C3, C4, C5, C6, C7, C8. Register unchanged; design unchanged except as below.
+- **other-layer:** F6's device-clock part and X5 (one concern): S6 injects record instants that never run backwards in
+  a store. R-F6 stays owed, its clock half addressed by that layer; C2 names the premise under "Relies on"; the
+  obligation and its acceptance test go to `context/CONTRACTS.md` at S3's close. C2 takes impact research with the
+  rest of the change set (none has run yet).
+- **ticket:** X1, X2, X3, X4, X6, X7, filed in `CHIPS.md` as drafted and listed under the design's Non-goals. X1 then
+  came back in by ruling D-011 (the coordinator, 2026-12-06, after this triage): it is now required behavior R7 with
+  entry C9, and goes to triage again with the ruling (`SCOPE: X1, C9 ← ruling D-011`).
+- **Direction, what was taken:** (1) the sort must not become the chooser: C3 now makes `amountOf` read its meanings
+  as a preference order and states the rule for equal-rank claims, overlays and amounts; (2) the order a unit reads is
+  the order replay rebuilds: C3 now keeps state canonical after every change list, so a stored context is already
+  canonical; (3) id tie-breaks are premises: P16. C8 is shaped as an exported check the seam can call without
+  catching an error. C7 says what it lists for a key the host read no longer has. C6 passes over a match with no
+  occurrence, as today. **Not taken:** the class (B) member "an email payment and a user's entry that both fit a
+  receipt or credit": chipped as X8 (`CHIPS.md`), because their usual relation is one payment recorded twice, which
+  DD-27's link governs (S6), and asking there would ask about the common case; the decision belongs with the link
+  design.
+
+## 11. Premise check 1 (`research/VERIFICATION-1.md`), compared with the decisions
+
+- P01, P02, P03 support C1 and C2 as written (lineage re-keys live allocations only; the row follows the last-reversed
+  allocation; two rules disagree, probe `zzProbe2`).
+- P04 supports C3 and lists the positional reads C3 must reach; every one is in C3's collection list or reader list.
+- P05 partial: `applyChanges` keeps a payment's overlays agreeing; the persisted `put_overlay` write is S6's. C3 relies
+  on agreement and names it; S6 obligation: its write of `put_overlay` removes the superseded overlay and copies the
+  amount and date as `applyChanges` does.
+- P06 supports C4 (step 0 ahead of step 1, naming the undone payment even when the number names a live one).
+- P07 supports C5 (both tests pick one silently; supply order changed the outcome in a probe).
+- P08 supports C6 and adds a member: an earlier amount match beats a later payment named by number. C6 collects both,
+  so the card names both.
+- P09 supports C7; P10 supports C8 (identical subjects; replay rebuilds the first; C6's refusal unbuilt).
+- P11: no test pins a supply order a canonical order would change (417 tests pass under three permutations).
+- Unasked questions: (1), (2), (3) are C2 and C1's subject; (4) is T-X2; (5) is P05's S6 obligation; (6) is C8's;
+  (7) the reported failure's end date is its effective date, kept by C5 (an entry's end date is step 4's, unchanged);
+  (8) C6 passes over a match with no occurrence as today; the correction and scheduled paths are T-X3's; (9) is P15;
+  (10) with C8 one event's interpretation holds one claim per kind, so `unitsOf` rebuilds one unit per key.

@@ -94,5 +94,7 @@ given. Truth, relationship and closure follow the finding-disposition covenant. 
   part is recorded as X5 for triage.
 - Relationship: owed: R6 (NOTES A29 (3), A30 (3)) and R2 (principle 3), path `occurrenceOfAttempt`, `cycleFacts`,
   `needsPlacing`, `displace`'s live test.
-- Closure: open; candidate mechanism C2.
+- Closure: open; candidate mechanism C2. The device-clock part is addressed at another layer (`SCOPE.md` Triage 1,
+  `other-layer`): S6 injects record instants that never run backwards in a store; the obligation and its acceptance
+  test go to `context/CONTRACTS.md` at S3's close.
 - Closure state: owed.

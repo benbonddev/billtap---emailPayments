@@ -62,3 +62,24 @@ under `research/` (`p1-gN` = `REPORT-p1-gN.md`, `p1f-gN` = `REPORT-p1f-gN.md`). 
 - Expected: the frozen design (HANDOFF:195): "a payment claim carries exactly one paid, scheduled, failed or credit
   amount; a statement may carry several"; C6's seam answers `malformed_evidence` for malformed input.
 - Acceptance: such a claim is refused where C6 places the refusal, or the engine refuses it.
+
+## Dispositions from scope triage 1 (`SCOPE.md`, Triage 1)
+
+- X1: ticket T-X1, then carried by this repair as C9 by ruling D-011 (sent to triage again with the ruling).
+- X2, X3, X4, X6, X7: tickets T-X2, T-X3, T-X4, T-X6, T-X7, filed as the triage drafted them (`SCOPE.md`, "Tickets",
+  verbatim there); listed under the design's Non-goals. The triage corrected two drafted acceptances above: X6's (the
+  replay promise, not a rename of every field) and X7's (refuse, or read as no amount so the receipt asks).
+- X5: with F6's device-clock part, `other-layer` (S6 injects record instants that never run backwards); no ticket.
+
+## X8. An email payment and a user's entry that both fit a receipt or a credit resolve to the earlier test's match
+- Observed: `resolveReceived` tests email payments (steps 1 to 3b) before the user's entries (step 4), and
+  `resolveCredit` tests email payments (K1) before entries (K2); when both fit, the entry is never examined
+  (`src/engine/owner.ts:444-457` ahead of `:480`; `:711-714` ahead of `:717`; p1-g3 p4b to p4d; p1f-g3 F6). Raised in
+  the Direction of scope triage 1 ("Chip it or take it on purpose").
+- Expected: 03 "Possible match": "Ask when it could belong to more than one payment"; DD-27: an email payment and the
+  user's entry of one transfer are linked and count once.
+- Why chipped, not taken: their usual relation is one transfer recorded twice, which DD-27's link governs (S6, unbuilt);
+  asking there would ask about the common case. What a receipt or credit does when an unlinked email payment and an
+  entry both fit belongs with the link design.
+- Acceptance: S6's link design states the outcome for a receipt and for a credit that fit an unlinked email payment and
+  an entry, and a test pins it in both supply orders.

@@ -14,9 +14,10 @@
 - tooling: python3 with yaml 6.0.3 and jsonschema 4.26.0; nothing missing. Workers cannot write their `out/` report files here;
   the coordinator transcribes them (D-010)
 - workspace: `items/FEAT-001-S3/fix-C18/` (the caller's mount); application roots per `SOURCE.md`
-- dispatches: plan1 1 · plan2 12 · verify 1 · investigate 0 · gate 0 · red-team 0 · closer 0 · architect 1 · total 15
+- dispatches: plan1 2 · plan2 12 · verify 1 · investigate 0 · gate 0 · red-team 0 · closer 0 · architect 2 · total 17
 
-- stage: diagnose round 1 done (verdict `candidate`, C1-C8, premises P01-P11, X1-X7 in `CHIPS.md`); scope triage 1
-  (dispatch 14) and premise check 1 (dispatch 15) running
-- next: apply `SCOPE.md` in diagnose, then impact questions (plan1 change) on `CHANGE.md`, impact research, settle
+- stage: diagnose round 1 with scope triage 1 applied (C1-C9; D-011 added C9); premise check 1 saved as
+  `research/VERIFICATION-1.md`; triage 2 (dispatch 16, X1 and C9) and impact questions c1 (dispatch 17) running
+- next: impact research on `MISSIONS-c1.md` groups with premise check 2 (P12-P16); then settle
 - ready: no
+- transcribed under D-010 so far: every p1/p1f report but p1f-g2; triage 1's `SCOPE.md` and `RESULT.md`

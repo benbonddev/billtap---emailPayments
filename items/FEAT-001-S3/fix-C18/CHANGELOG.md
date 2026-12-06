@@ -13,3 +13,11 @@
   C5, C6, C7 ← widened to the class; C8 ← adds a refusal; F6 ← ask (device clock); X1-X7 ← ask`; `PREMISES: P01-P11`.
   Scope triage 1 and premise check 1 dispatched together (the triage's `in/` adds `CHIPS.md`, where the X items are
   written); impact questions follow once `SCOPE.md` is applied.
+- Premise check 1 returned (`research/VERIFICATION-1.md`; the worker wrote its own files): ten of eleven answered, P05
+  partial, ten unasked questions; each compared with the decisions in `DIAGNOSIS.md` section 11.
+- Scope triage 1 returned (`SCOPE.md`, Triage 1; transcribed verbatim under D-010): C3-C8 fix-now; F6's clock part and
+  X5 other-layer (S6); X1-X4, X6, X7 tickets. Applied in diagnose (section 10). Ruling D-011 (coordinator) then brought
+  X1 into the repair: required behavior R7, entry C9. C3 revised per Direction (stated preferences; state kept canonical
+  after each change list), C6, C7, C8 sharpened; premises P12-P16 added; X8 chipped. Understanding otherwise unchanged;
+  verdict still `candidate`. Requests: `SCOPE: X1, C9 ← ruling D-011`. Dispatched triage 2 (16) and impact questions
+  round c1 on C1-C9 (17) together.

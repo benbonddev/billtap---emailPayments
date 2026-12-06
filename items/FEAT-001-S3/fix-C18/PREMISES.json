@@ -1,15 +1,68 @@
 {
   "premises": [
-    {"id": "P01", "question": "Which allocations does displace's lineage branch re-key to the successor, and which stay on the replaced key?"},
-    {"id": "P02", "question": "From which allocation does cycleFacts place the row of a failed, cancelled or withdrawn payment, and which readers add that payment's amount back to a balance?"},
-    {"id": "P03", "question": "Which functions decide an attempt's occurrence or an allocation's live, held or suspended status, and what rule does each use?"},
-    {"id": "P04", "question": "Which supplied collections does the engine read by position (first match, last element, last-wins map), and which does it sort before reading?"},
-    {"id": "P05", "question": "Can the engine's own writes leave two overlays of one payment whose amounts or dates differ?"},
-    {"id": "P06", "question": "In resolveReceived, in what order do the undone-payment test and the confirmation-number test run, and what does each return when both match?"},
-    {"id": "P07", "question": "How do resolveReceived's failed-attempt and reported-failure tests choose among several fitting failures, and what decides the relation they return?"},
-    {"id": "P08", "question": "How does resolveCredit choose among several matching accepted attempts?"},
-    {"id": "P09", "question": "Which occurrences and candidates do cards and proposals carry when a resolution names payments on several cycles?"},
-    {"id": "P10", "question": "What key does decide give two claims of one kind in one interpretation, which claim does replay rebuild for that key, and does C6 refuse such input?"},
-    {"id": "P11", "question": "Do any existing tests decide claims of equal kind rank, or several collection members, in a fixed supply order that a canonical order would change?"}
+    {
+      "id": "P01",
+      "question": "Which allocations does displace's lineage branch re-key to the successor, and which stay on the replaced key?"
+    },
+    {
+      "id": "P02",
+      "question": "From which allocation does cycleFacts place the row of a failed, cancelled or withdrawn payment, and which readers add that payment's amount back to a balance?"
+    },
+    {
+      "id": "P03",
+      "question": "Which functions decide an attempt's occurrence or an allocation's live, held or suspended status, and what rule does each use?"
+    },
+    {
+      "id": "P04",
+      "question": "Which supplied collections does the engine read by position (first match, last element, last-wins map), and which does it sort before reading?"
+    },
+    {
+      "id": "P05",
+      "question": "Can the engine's own writes leave two overlays of one payment whose amounts or dates differ?"
+    },
+    {
+      "id": "P06",
+      "question": "In resolveReceived, in what order do the undone-payment test and the confirmation-number test run, and what does each return when both match?"
+    },
+    {
+      "id": "P07",
+      "question": "How do resolveReceived's failed-attempt and reported-failure tests choose among several fitting failures, and what decides the relation they return?"
+    },
+    {
+      "id": "P08",
+      "question": "How does resolveCredit choose among several matching accepted attempts?"
+    },
+    {
+      "id": "P09",
+      "question": "Which occurrences and candidates do cards and proposals carry when a resolution names payments on several cycles?"
+    },
+    {
+      "id": "P10",
+      "question": "What key does decide give two claims of one kind in one interpretation, which claim does replay rebuild for that key, and does C6 refuse such input?"
+    },
+    {
+      "id": "P11",
+      "question": "Do any existing tests decide claims of equal kind rank, or several collection members, in a fixed supply order that a canonical order would change?"
+    },
+    {
+      "id": "P12",
+      "question": "When applyChanges adds a record to a collection, where in the collection does it go, and in what order do the later decisions of the same decide call, and the state stored in their decision contexts, see it?"
+    },
+    {
+      "id": "P13",
+      "question": "Which code writes, reads, replaces or removes a cycle's balanceAssertion, and what does an apply_statement change do to it?"
+    },
+    {
+      "id": "P14",
+      "question": "Which readers choose among several amounts of one claim, several overlays of one payment, several verified signers, or several claims of equal kind rank, and by what rule does each choose?"
+    },
+    {
+      "id": "P15",
+      "question": "Can an engine state supplied to decide, replay or displace hold two records with one id, or two cycles or occurrences with one key, and what does each reader do then?"
+    },
+    {
+      "id": "P16",
+      "question": "Where are provisional record ids (@N:M) and stored ids compared with each other or sorted together, and how do they order as text?"
+    }
   ]
 }

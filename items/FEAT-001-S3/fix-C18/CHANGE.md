@@ -32,29 +32,48 @@
   `live`.
 - Newly: an allocation with both `reversedAt` and `suspendedAt` is no longer listed as needing placing;
   `occurrenceOfAttempt` no longer depends on array position.
-- Relies on: `reversedAt` and `mergedAt` are instants written from injected time; allocation ids are unique.
+- Relies on: `reversedAt` and `mergedAt` are instants written from injected time, and the record instants one store
+  receives never run backwards (S6 injects them); allocation ids are unique.
 - Must keep true: DD-09 (1): a suspended payment is listed as needing placing on each open occurrence the picker offers
   until placed; NOTES A29 (3)/A30 (3): an ended payment is one row, on the cycle whose allocation last held it.
 
-## C3. Supplied collections are read in one canonical order (new this round)
+## C3. Every state and input the engine reads is in one canonical order; readers that choose say what they prefer (new this round)
 - Where: the engine's entry points: `decide` (`src/engine/decide.ts`, where the input becomes engine state and
   environment), `replay` (`src/engine/replay.ts`, where stored inputs become state and environment), `displace`
-  (`src/engine/displace.ts`, its input)
-- Before: collections are read in the order supplied; several readers take the first or last element or let a later
-  element overwrite an earlier one.
-- After: before any reader runs, each supplied collection is sorted by a total key: records with an `id`
-  (attempts, allocations, overlays) by `id`; cycles by `occurrence`; pending manual payments by `operationId`; bindings
-  by (`bindingId`, `revision`); host bills by `billId`, their occurrences by (`dueDate`, `key`), their payments by
-  (`paidOn`, `paymentId`); reported failures by (claim `effectiveDate`, claim `kind`, `observationId`, the claim's
-  canonical serialization); the verdict's `verifiedSigners` by (`domain`, `selector`); events by `eventIndex`; each
-  interpretation's claims by (kind rank, `kind`, `effectiveDate`, canonical serialization); each claim's amounts by
-  (`meaning`, canonical serialization). The decision context stores the sorted collections.
-- Newly: none refused or allowed; stored decision contexts hold sorted arrays.
-- Relies on: ids and keys named above are unique within their collection; a canonical serialization exists
-  (`src/core/digest.ts` `stableStringify`).
+  (`src/engine/displace.ts`, its input); `applyChanges` (`src/engine/state.ts`), on the state it returns; the readers
+  `amountOf`, `anyAmount` (`src/engine/relate.ts`), `statementAmount` (`src/engine/decide.ts`), `primaryClaim`
+  (`src/engine/owner.ts`), `unitsOf` and `compareUnits` (`src/engine/decide.ts`)
+- Before: collections are read in the order supplied; `applyChanges` appends the records a decision creates at the end
+  of their collection, and the next decision of the same call (and its stored context) reads that order. Several
+  readers take the first or last element or let a later element overwrite an earlier one. `amountOf(claim, meanings)`
+  returns the first amount in the claim's array whose meaning is any of `meanings`. Claims of equal kind rank keep
+  supply order.
+- After:
+  - Canonical order, a total key per collection: attempts, allocations and overlays by `id`; cycles by `occurrence`;
+    pending manual payments by `operationId`; bindings by (`bindingId`, `revision`); host bills by `billId`, their
+    occurrences by (`dueDate`, `key`), their payments by (`paidOn`, `paymentId`); reported failures by (claim
+    `effectiveDate`, claim `kind`, `observationId`, the claim's canonical serialization); the verdict's
+    `verifiedSigners` by (`domain`, `selector`); events by `eventIndex`; each interpretation's claims by (kind rank,
+    `effectiveDate`, `kind`, canonical serialization); each claim's amounts by (`meaning`, canonical serialization)
+    and identifiers by (`meaning`, `value`). Ids compare as text.
+  - `decide`, `replay` and `displace` put their input in canonical order before any reader runs. `applyChanges`
+    returns its state in canonical order, so every state a decision reads, and every state stored in a decision's
+    context, is canonical; putting a stored context in canonical order changes nothing.
+  - `amountOf(claim, meanings)` treats `meanings` as a preference order: the first meaning with a usable amount wins,
+    and within one meaning the first in canonical order. `anyAmount` takes the first usable amount in canonical order.
+  - Within one kind rank, claims and units are taken by (`effectiveDate`, `kind`, canonical serialization).
+  - `correctionFor` and `overlayFor` keep their rules (a failed overlay speaks for the entry whatever its position;
+    each field from the last overlay carrying it), now over overlays in `id` order.
+- Newly: none refused or allowed; decision contexts hold canonically ordered arrays; of a `failed` and a `returned`
+  claim in one interpretation, the earlier-dated is decided first.
+- Relies on: ids and keys named above are unique within their collection (the store keys records by id); a canonical
+  serialization exists (`src/core/digest.ts` `stableStringify`); overlays of one payment agree on amount and date
+  (`applyChanges` keeps them agreeing; the persisted write of `put_overlay` is S6's); provisional ids (`@N:M`) and
+  stored ids compare as text, the same within a call and in its replay.
 - Must keep true: principle 3: "The same email, rules and stored verdict always give the same result"; 03 "Arrival
   order never decides what happened to the money"; the deciding order of claims of different kinds (03: statement,
-  past-due, failed or returned, cancellation, received, scheduled, credit).
+  past-due, failed or returned, cancellation, received, scheduled, credit); a card tracked by its statement balance
+  expects that balance, a minimum alone never stands for it (A28); 04 "Three replay promises".
 
 ## C4. A receipt: a number naming a live payment is tested before the undone-payment test; an undone payment tied by amount and date is one possible match among others (new this round)
 - Where: `src/engine/owner.ts`, `resolveReceived`, the steps before the same-payment test on email payments (the
@@ -91,8 +110,10 @@
 - Where: `src/engine/owner.ts`, `resolveCredit`, the accepted-attempt test
 - Before: the first accepted attempt matching by number, or by amount within its watch period, in (`effectiveDate`,
   `id`) order; the resolution and its card name that one.
-- After: every matching accepted attempt is collected; one resolves as today; several resolve naming all of them
-  (`attemptIds`), on the cycle of the first in (`effectiveDate`, `id`) order.
+- After: every matching accepted attempt that has an occurrence is collected (an attempt with none is passed over, as a
+  single one is today); one resolves as today; several resolve naming all of them (`attemptIds`), on the cycle of the
+  first in (`effectiveDate`, `id`) order. When none has an occurrence, resolution continues to the user's entries as
+  today.
 - Newly: a credit card can name several email payments.
 - Relies on: `watchEnds` (`src/engine/relate.ts`).
 - Must keep true: 03 rule 4 (a verified credit matching a payment asks); 03 "Possible match".
@@ -107,19 +128,40 @@
   attempt it names (by the last-held rule of C2) and the host occurrence listing each user payment it names. A
   correction whose link is `several` has proposal `candidates` equal to its owner's options, and its reconcile or
   review card carries `options` for each of those occurrences.
-- Newly: cards can list several occurrences; link-several proposals carry candidates.
-- Relies on: C2's last-held function; the host read lists each user payment under one occurrence.
+- Newly: cards can list several occurrences, including a key the host read no longer lists when a named payment's
+  last-held allocation is on it (its `CycleState` stays stored); link-several proposals carry candidates.
+- Relies on: C2's last-held function; the host read lists each user payment under one occurrence; S6 stamps a card's
+  `cycleRevisions` for every occurrence it lists and `hostFingerprints` for those in the host read.
 - Must keep true: DD-23: cards store "the post-commit `cycleRevision` of each occurrence they show ... a card is stale
   exactly when one of those moved"; 03 "Reconcile": "nothing changes until answered".
 
 ## C8. An interpretation that repeats a claim kind is refused (new this round)
-- Where: `src/engine/decide.ts` (`decide`, before deciding) and `src/engine/replay.ts` (`replay`, before deciding)
+- Where: a new exported check in `src/engine/decide.ts`, `repeatedClaimKind(events)`; `decide` (before deciding) and
+  `replay` (`src/engine/replay.ts`, before deciding)
 - Before: an interpretation may hold several claims of one kind; each becomes a unit with the same key
   `${eventIndex}:${kind}` and each is decided.
-- After: when any interpretation of any event holds two claims of one kind, `decide` and `replay` throw an error
-  naming the event index, the kind and C6's reason `malformed_evidence`, and decide nothing.
+- After: `repeatedClaimKind(events)` returns the first event index and kind, in canonical order, of any interpretation
+  holding two claims of one kind, or nothing. When it returns one, `decide` and `replay` throw an error naming the
+  event index, the kind and C6's reason `malformed_evidence`, and decide nothing. The seam can call the check and
+  answer C6's ignored email without catching an error.
 - Newly refused: such inputs.
 - Relies on: none.
 - Must keep true: C6: the seam answers `{ kind: 'ignored', reason: 'malformed_evidence' }` "when one interpretation
   repeats a key"; claims of one kind in different events, and in different interpretations of one event, stay
   accepted.
+
+## C9. A newer statement replaces a balance assertion (new this round)
+- Where: `src/engine/decide.ts` `statementChanges`; the `apply_statement` change (`src/engine/types.ts`) and its
+  application (`src/engine/state.ts`)
+- Before: a statement that writes `expected` leaves the cycle's `balanceAssertion` in place; the combined view takes
+  its balance branch whenever an assertion is stored, so the new `expected` changes only `owedCents`.
+- After: when a statement writes `expected` and its statement date is later than the cycle's
+  `balanceAssertion.statementDate`, the same `apply_statement` change carries `clearsBalanceAssertion: true`, and
+  applying it removes the cycle's `balanceAssertion`. A statement dated on or before the assertion's date leaves the
+  assertion as today (it writes no `expected` when older; one of the same date keeps the assertion).
+- Newly: a cycle that held an assertion reads what it owes from the newer statement's `expected`.
+- Relies on: the gate that writes `expected` only from a statement not older than anything the cycle's balance rests
+  on (`olderThanBalance`); `statementDateOf`.
+- Must keep true: 03 "Balance as of the statement": "A newer statement replaces the assertion" and "processing the
+  same statement again changes nothing"; 07 "The combined view" step 5: "Without one, what's still owed is step 4
+  less the counted payments"; a statement older than the assertion changes nothing; a $0.00 statement closes.
