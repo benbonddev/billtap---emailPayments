@@ -2384,3 +2384,87 @@ the $0.00 statement stays in its balance; a receipt within 5 days of one entry o
 
 Validation after the fold: `npm run typecheck` clean, `npm test` 732/732 (the enumerator and its oracle included),
 `npm run check` ok.
+
+## Cycle 17: candidate `98aa454` (reviewer read a detached checkout of it)
+
+Verdict: P0 0, P1 1, P2 1, P3 0. Overall residual risk MEDIUM. Reviewer: a fresh blind Opus subagent (effort high),
+`review-with-risk`, the same minimal handoff. Returned verbatim below; dispositions after it.
+
+````text
+# Risk Review: FEAT-001-S3 engine at 98aa454 (review cycle 17)
+
+**Change Intent**: The pure decision engine of slice S3 (ownership, outcome rules, money and the combined view), as it stands after the cycle 16 fold (A30). A30 treats a "nothing due" closure as a $0.00 balance as of the statement's date. It sends a failure on a cycle closed by an undated statement to Reconcile. It asks when a receipt matches several of the user's entries that still stand. And it shows an ended payment as one row across cycles.
+**Files Reviewed**: all 12 dispatched files in full: `src/engine/{types,facts,rules,owner,relate,decide,combine,state,displace,replay,index}.ts` and `src/records/records.ts`. I also read the diff of the cycle 16 fold (7754b57..98aa454).
+**Findings**: P0 0, P1 1, P2 1, P3 0
+
+**Baseline**: 732 tests pass (33 suites) and `npm run typecheck` is clean at 98aa454. Both findings were reproduced with throwaway Jest probes kept outside the repo (since deleted), built from `src/engine/__tests__/fixturesA.ts`. Nothing in the repo was written or changed.
+
+**Blindness note**: while getting oriented I opened `items/FEAT-001-S3/NEXT.md` and `ITEM.yaml`, which summarise earlier cycles. I did not open `S3-REVIEW.md`, the design notes or the specs. The two findings come from the code and the probes, not from those files.
+
+---
+
+### [P1] A cancellation of an accepted payment on a cycle closed by an undated $0.00 statement is applied as Correct, and the cycle stays paid
+
+**Impact**: A30's rule is that when a statement closed the cycle but gave no date its balance is as of, "whether a failed or returned payment was in that $0.00 can't be told, so the failure goes to Reconcile". That rule was only carried to failed and returned claims, not to cancellations, although a cancellation of an accepted payment is that payment's failure (E5, `owner.ts:657-658`).
+- Result: the payment is marked cancelled and the cycle stays closed, settled, with $0.00 remaining. Only a medium `payment_corrected` event is raised, with no card.
+- If the cancelled payment is what made the statement read $0.00, the user is shown a bill as paid that is not. That is the false "paid" that principle 7 rules out.
+- The same root shows in a milder, cautious direction: a cancellation dated only by its send date, after a dated closure, reopens the cycle for the full amount. A return in the same position reconciles (`R6.date_unknown`).
+
+**Evidence**:
+- `rules.ts:98-101`: `R6.date_unknown` applies only to `failedOrReturned`, so a cancellation never reads `dateKnown`.
+- `decide.ts:397-401`: `statementClosureAsBalance` returns `[]` when `closedAsOf` is undefined. The coverage test at `decide.ts:429-430` therefore keeps the closure, the combined view returns `settled` (`combine.ts:139-143`), and coverage is `covered`.
+- `rules.ts:133-136`: `R6.cancelled.correct` fires and gives the outcome `correct`. `correctionOutcome` (`decide.ts:953-961`) does not unclose for `correct`, so `closedBy: 'nothing_due'` remains.
+- Reproduced (the cycle 16 test's setup: a $100.00 fixed bill due Nov 15, a verified $100.00 receipt of Oct 26, then a $0.00-due statement of Oct 28 with `dateMeaning: 'due'`, then a correction of Nov 2):
+  - `returned`: R6.date_unknown → reconcile
+  - `failed`: R6.date_unknown → reconcile
+  - `cancelled`: **R6.cancelled.correct → correct, cycle `{settled: true, remainingCents: 0}`**
+  - With a statement-dated closure, all three reopen to $100.00 owed, as expected.
+  - A `cancelled` with `dateMeaning: 'sent'` after a dated closure → R6.cancelled.accepted → reopen with $100.00 owed. A `returned` in the same case → reconcile.
+- `reviewCycle16.test.ts` covers the undated-closure case for `returned` only.
+
+**Fix direction**: Give a cancellation of an accepted payment (`target: 'accepted'`) the same date-unknown handling as a failure or return. That means the undated statement closure and the send-dated-after-the-balance case both go to Reconcile. Add the negative tests for a cancellation of a scheduled payment.
+**Confidence**: high
+
+---
+
+### [P2] A receipt that matches both a failed entry and a standing one is decided by the host's payment order
+
+**Impact**: A30 says "An entry is never chosen by the order the cycles are read in", and 03 "Possible match" says to ask when a receipt could belong to more than one payment.
+- The new check (`owner.ts:489-504`) asks only when two or more matching entries still stand.
+- With one failed entry and one standing entry, both within 5 days and of equal amount, the second loop (`owner.ts:505-520`) returns whichever it meets first.
+- Within a cycle that is `o.payments` in host order, which is never sorted. So the same email, state and verdict give different outcomes depending only on the order the host lists the payments, against principle 3.
+- Neither outcome asks. One attaches a confirmation to an entry from evidence that may describe the failed payment. The other drops the receipt.
+- No money figure changes: the entry is already counted. This is evidence and explainability, not a balance error.
+
+**Evidence**: Reproduced with a $100.00 bill due Nov 15 and the user's entries p-1 ($50.00, Nov 3, failed overlay Nov 6) and p-2 ($50.00, Nov 8), plus a verified $50.00 receipt of Nov 5.
+- Payments listed `[p-1, p-2]`: `R9.kept_as_evidence`, ignore, no changes.
+- Payments listed `[p-2, p-1]`: `R9.user_payment`, auto, `put_overlay` confirmed on p-2.
+
+`occurrencesInOrder` (`relate.ts:48-51`) sorts cycles but not the payments within a cycle.
+
+**Fix direction**: Treat a receipt that ties to more than one entry, whether ended or standing, as several payments and ask, or else order a cycle's entries by a stable key before choosing.
+**Confidence**: high (nondeterminism confirmed); medium on the outcome 03 wants
+
+---
+
+## Test Gaps
+
+- `rules.ts` / `decide.ts:correctionFacts`: no test for a `cancelled` claim on a cycle closed by an undated `nothing_due` statement, or for a send-dated `cancelled` after a dated closure (relates to the P1).
+- `owner.ts:resolveReceived` step 4: no test where one ended and one standing entry both match a receipt, and none that reverses the host's payment order (relates to the P2).
+
+## Residual Risk
+
+**Overall**: MEDIUM
+
+The P1 lets a cycle stay "paid" after its only payment is cancelled. It needs an undated $0.00 statement, which is rare, but it is the exact case A30 set out to close. Open assumptions:
+- I rate P1 on the premise that a cancellation of an accepted payment is its failure for the date test, as E5 and the code's own comment say.
+- If the spec deliberately exempts cancellations from 03 "Balance as of the statement", the undated case drops to P2 and the send-dated case is not a defect.
+
+I did not verify the following against the specs (blind review): the card that the several-entries Ask produces, `another_payment_email` with actions `same_payment`/`separate_payment` and two `payments`, gives the user no way to pick which entry. Nor did I verify the S6 mapping of `Change` to record writes.
+
+## Dismissed
+
+- **`occurrenceOfAttempt` against the A30 `lastHeld` ranking**: the first picks the last allocation in array order, the second the one reversed last, so they could disagree on an ended payment's cycle. Not reproducible in the engine: every reschedule or correction reverses all of an attempt's open allocations, so creation order and reversal order agree.
+- **A failure sent after a dated `nothing_due` closure, for a payment made after that statement, now reconciles** (because A30 widened `balanceAsOf`): the extra ask is cautious and costs one tap. Not a defect.
+- **Old stored `nothing_due` closures without `closedAsOf` now read as undated**: no store has shipped (S7 not built), so there is no rollout or migration risk.
+````
