@@ -1,0 +1,67 @@
+# aos-approval-record-v1 — review-cleared testimony from the deep fix design of FEAT-001-S3's code-review cycle 18.
+# Review-cleared is not approved by the owner: the standing mandate (AUTHORITY.md, "Carry each item through to
+# landing") authorizes the build (module-coordinator-fix, design gate). This record is never set to `approved` by the
+# designer.
+
+# --- flat contractual core (validated; never nested) ---
+schema: aos-approval-record-v1
+design_path: DESIGN.md
+design_digest: "sha256:cc93c498c63de400c47e4a528a31a496ea9f0619b55ffa27fd698457a2abe54d"
+state: review-cleared
+scope_exclusions: []
+
+# --- extension fields ---
+item: FEAT-001-S3
+lineage: fix-C18 (code-review cycle 18, findings F1 to F6; rulings D-011 to D-015)
+variant: deep
+mode: autonomous-park
+cleared_at: "2026-12-06"
+cleared_by: "design-fix-plan-next-deep (designer: the coordinator session, claude-opus-5-5)"
+
+clearance:
+  closer: 07_CYCLES/C6.closer.md
+  verdict: good-as-is
+  review_copy: 07_CYCLES/C6.handoff.md
+  review_copy_sha256: "432411d64e2109266fb2f1acaa322ebb30cc03557f1b42e656140423441c1e62"
+  freeze_copy: 07_CYCLES/C6.freeze.handoff.md
+  freeze_copy_identical: true
+
+closer_time_source_state:
+  captured_at: dispatch 85 (closer C6) and dispatch 86 (closure check 6)
+  application_root: "/home/claude/billtap---emailpayments-src at f91b06bc17197723cd85dcfa5470a7666c38262e, clean"
+  design_copies: "/home/claude/billtap---emailpayments-design, byte-equal to their originals at f91b06bc17197723cd85dcfa5470a7666c38262e"
+freeze_time_source_state:
+  application_root: "/home/claude/billtap---emailpayments-src at f91b06bc17197723cd85dcfa5470a7666c38262e, clean (git rev-parse HEAD; git status --short: empty)"
+  design_copies:
+    FEAT-001-design-08_HANDOFF.md: "sha256:8d879455896dc7c65c4d17e1f9339bfd7473627a3122a8552c21d2d954c168e1 (= items/FEAT-001/design/08_HANDOFF.md at f91b06b)"
+    FEAT-001-design-04_DECISIONS.md: "sha256:00d86b5124b80f10e8ece5f1efac2cd35e37dc72c214f4200e774fb6b41e98df (= items/FEAT-001/design/04_DECISIONS.md at f91b06b)"
+    FEAT-001-S3-DESIGN-NOTES.md: "sha256:818c7d54a9f043d1ce7e57f312ca27316fd459a8e419f8de5aa8e777ae6fa4f5 (= items/FEAT-001-S3/build/S3-DESIGN-NOTES.md at f91b06b)"
+  changed_paths: none (no source-change research due)
+
+freeze_conditions:
+  clean_closer_on_current_digest: "closer C6, good-as-is, design digest cc93c498"
+  material_raises_settled: "R-C1-1 to R-C5-1 (REGISTER.md)"
+  rows_closed_without_correction_supportive: "R-C1-7: closure check 6 supportive on cc93c498 (research/CLOSURE-C1-7-6.md)"
+  premises: "P01-P04, P06-P10, P12-P14, P16, P18-P23 answered and consistent; P05, P15, P17 no longer depended on (stated as S6's or the host's obligations); P11 covered by the pilot B7 (DIAGNOSIS.md sections 20, 26)"
+
+cycles:
+  review_cycles_in_lineage: "6 of 18 (red-team C1; closers C2 to C6)"
+  rounds:
+    - {id: C1, lens: red-team, verdict_class: minor-local, verdict: needs-changes, findings: 12, folded: "DIAGNOSIS.md section 19"}
+    - {id: C2, lens: closer, verdict_class: good-as-is, notes: 2, folded: "section 21 (one observation, one opportunity)"}
+    - {id: C3, lens: closer, verdict_class: minor-local, findings: 1, folded: "sections 22, 23 (research p2, the acceptance-case audit)"}
+    - {id: C4, lens: closer, verdict_class: minor-local, findings: 2, folded: "section 24"}
+    - {id: C5, lens: closer, verdict_class: minor-local, findings: 1, folded: "section 25"}
+    - {id: C6, lens: closer, verdict_class: good-as-is, findings: 0, folded: "section 26"}
+  dispatches_total: 86
+
+settled_without_the_owner: []   # no scope triage row returned `settled` (SCOPE.md)
+listed_for_the_owner_at_S3_close: "DESIGN.md Basis B2 (proposed rules); CHIPS.md, X27 first"
+
+degraded_modes:
+  judge_independence: "same-model (the judges run on opus, the designer's model; the architect on fable)"
+  isolation: procedural
+  worker_reports: "workers could not write their out/ files; the coordinator transcribed each verbatim (D-010)"
+  effect: >
+    No independent model judged the plan; independence rests on blind dispatch with one-line messages. Nothing in the
+    plan is claimed built or passed: its checks are planned, and the B7 pilot runs at Slice 2's build.

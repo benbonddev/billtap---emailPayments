@@ -8,31 +8,27 @@ and continues it in this session (the owner: no planned handoffs for context). E
 - **Built and green:** the engine at `32851b2` (A1 to A31), 744 tests; cycle 18 reviewed `f91b06b` (same source).
 - **Code review:** eighteen cycles of 27 used (D-008). Findings above P3 per cycle: 9, 5, 6, 4, 6, 4, 4, 3, 4, 3, 3,
   5, 1, 5, 5, 2, 2, 5. Cycles 1 to 17 are folded; cycle 18 is being designed with deep.
-- **Deep run `fix-C18/`:** research p1/p1f, diagnose, scope triages 1 and 2 (D-011, D-012), premise checks 1 and 2,
-  impact research c1 to c5, settles 1 to 5 and the approach triage (triage 3: every entry `fix-now`, X10-X20 tickets)
-  are done (`DIAGNOSIS.md` sections 10-17); `APPROACH.md` is ready for the gate. Rulings D-013 (same-date clause), D-014 (the $0.00 statement
-  rule) and D-015 (impact rounds 4 to 6) recorded. `CHANGE.md` is at round 5 (C1, C2, C3, C6, C8, C9, C10 revised).
-  Workers cannot write their own `out/` files here; the coordinator transcribes each returned report verbatim (D-010).
+- **Deep run `fix-C18/`: frozen** (2026-12-06). Closer C6 "Good as is" on design digest cc93c498; `fix-C18/APPROVAL.yaml`
+  review-cleared; `fix-C18/08_HANDOFF.md` is the cleared handoff (four slices, cases C18-1a to C18-10g). Six review
+  cycles in its lineage (red-team C1, closers C2 to C6); 86 dispatches. Workers cannot write their own `out/` files
+  here; the coordinator transcribes each returned report verbatim (D-010).
 - **Ready for the close, once a cycle passes:** `build/S3-CLOSE-DRAFT.md` (ruling D-009) and `build/S3-REPORT.md`.
 
 ## Next action
 
-1. Continue the deep run from `fix-C18/00_ORIENT.md`: the gate cleared, `DESIGN.md` is written, the red team is
-   folded (fold C1); the premise check, closer, closure check and freeze. Round c6 is the last impact round D-015 allows; past it, a changed mechanism is
-   a resource stop for the owner. The application roots are a fixed checkout of `f91b06b`: recreate it with `git
-   worktree add --detach ../billtap---emailpayments-src f91b06b`.
-2. After freeze, an implementer subagent builds the cleared `08_HANDOFF.md` on this branch with regression tests;
-   then code-review cycle 19 (same minimal handoff). The gate passes when a cycle finds nothing above P3; then
-   verification, the close (D-009), the final merge and the end of the slice.
+1. Build `fix-C18/08_HANDOFF.md` on this branch: an implementer subagent (`developer`, opus high) runs
+   `implement-slices-fable`, one slice per dispatch (reused for later slices), the regression tests in
+   `src/engine/__tests__/reviewCycle18.test.ts`. After each slice the coordinator re-runs `npm run typecheck`, `npm
+   test` and `npm run check`, then commits and pushes it. A finding whose fix would depart from the handoff goes to a
+   fresh adjudicator (this session wrote the design).
+2. Then code-review cycle 19 (same minimal handoff, `review-with-risk`, fresh blind opus). The gate passes when a
+   cycle finds nothing above P3; then verification, the close (D-009), the final merge and the end of the slice.
 3. Then S4 to S9 in queue order (S5 and S8 need only S2), and FEAT-001's stage terminal review.
 
 ## In flight
 
-- Closer C5's MEDIUM is folded (`fix-C18/DIAGNOSIS.md` section 25). A fresh closer (`fix-C18/dispatch/85-closer-C6`,
-  `fix-plan-review-red` on `fix-C18/07_CYCLES/C6.handoff.md`, design digest cc93c498) and closure check 6 for R-C1-7
-  (`fix-C18/dispatch/86-investigate-C1-7-6`) are running. A session resuming without their results re-dispatches
-  them: the closer with one line, `Use /home/claude/agent-os/kit/skills/fix-plan-review-red/SKILL.md to review <abs
-  path of fix-C18/07_CYCLES/C6.handoff.md>.`; the check by pointing the worker at its `in/MESSAGE.md`.
+- The build of `fix-C18/08_HANDOFF.md` (Next action 1). A session resuming mid-build restores the slice's files from the
+  last commit and dispatches the implementer for that slice again.
 - Found by the audit, outside this fix: X27 (`fix-C18/CHIPS.md`), a statement read before a return can leave the earlier
   cycle settled by the returned payment (a false "paid" in one reading order, pre-existing). First on the owner's list
   at S3's close, and for the next review's fold if cycle 19 reports it.

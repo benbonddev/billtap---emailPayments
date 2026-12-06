@@ -346,6 +346,9 @@ assertion, g6 M15 gap 3).
   S3's close and for the next review's fold.
 - Acceptance: a return of a payment, read after a statement that opens the next cycle's window, is tied to that payment
   as it is when read first (both reading orders give the same owed figure), with a test.
+- Also observed (closer C6, by reading): in that order the return is routed to `R6.failed.reconcile` or
+  `R6.open.alert` (`rules.ts:113`, `:140`), so the user gets a card; the earlier cycle's figure is still the one the
+  return should have changed.
 
 ## X28. A reported failure the receipt's number names ranks below the receipt's other ties
 - Observed (`src/engine/owner.ts:424-479`, read at closer C5's review): a reported failure tied to a receipt by

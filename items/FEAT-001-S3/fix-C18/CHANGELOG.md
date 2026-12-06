@@ -199,3 +199,13 @@
 - Review copy `07_CYCLES/C6.handoff.md` rendered: copy sha256 432411d64e2109266fb2f1acaa322ebb30cc03557f1b42e656140423441c1e62,
   design digest cc93c498c63de400c47e4a528a31a496ea9f0619b55ffa27fd698457a2abe54d; application root f91b06b, clean. R-C1-7 closure check 6 (`dispatch/86-investigate-C1-7-6`) and a
   fresh closer (`dispatch/85-closer-C6`) dispatched.
+- Closure check 6 returned (`research/CLOSURE-C1-7-6.md`, transcribed under D-010): supportive on digest cc93c498.
+- Closer returned (`07_CYCLES/C6.closer.md`, transcribed under D-010): Good as is, no finding; one residual note (X27 in
+  C18-10b's other reading order, already chipped; its routing detail added to `CHIPS.md` X27). Folded (`DIAGNOSIS.md`
+  section 26): verdict `unchanged`; contract sweep since premise check 3: nothing relied on as existing outside
+  `PREMISES.json`. Freeze needs all four: met.
+- Freeze: `07_CYCLES/C6.freeze.handoff.md` rendered and byte-identical to the copy closer C6 read; source state at
+  freeze equal to the closer's (application root f91b06b clean; the three design copies byte-equal to their originals
+  at f91b06b): no source-change research. `APPROVAL.yaml` written (review-cleared, digest cc93c498, schema-valid).
+  `08_HANDOFF.md` rendered; its body equals the reviewed copy's. Settled without the owner: none (no triage row
+  returned `settled`). Review-cleared; the standing mandate authorizes the build.

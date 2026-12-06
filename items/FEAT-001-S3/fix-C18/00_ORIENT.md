@@ -17,13 +17,10 @@
 - workspace: `items/FEAT-001-S3/fix-C18/` (the caller's mount); application roots per `SOURCE.md`
 - dispatches: plan1 8 · plan2 59 · verify 3 · investigate 6 · gate 1 · red-team 1 · closer 5 · architect 3 · total 86
 
-- stage: gate cleared; red-team (C1) folded (section 19); premise check 3 answered (section 20); closers C2 (section
-  21) and C3 (section 22) folded; the acceptance-case audit p2 folded (section 23: eleven cases amended, five guards);
-  closer C4 folded (section 24: the receipt's whole resolution order, the picker class); closer C5 folded (section
-  25: the order transcribed from the source); review copy `07_CYCLES/C6.handoff.md` (design digest cc93c498); closer
-  (85) and R-C1-7 closure check 6 (86) dispatched
-- next: fold the closer and closure check 6; if "Good as is" with nothing to amend and R-C1-7 supportive on the current
-  digest, freeze
-- ready: no
+- stage: frozen (2026-12-06): closer C6 "Good as is" on design digest cc93c498 (section 26); `APPROVAL.yaml`
+  review-cleared; `08_HANDOFF.md` rendered, body equal to the reviewed copy
+- next: the build of `08_HANDOFF.md` on `item/FEAT-001-S3` (implementer subagent, `implement-slices-fable`), then
+  code-review cycle 19
+- ready: yes (review-cleared; the standing mandate authorizes the build)
 - transcribed under D-010 so far: every p1/p1f report but p1f-g2; triages 1 and 2; c1 groups A, C, D, E, F (B extracted
   by script); c1f groups A-D, G; c2 groups 1-4; c3 groups 1, 5, 6 (2 from the runtime's saved copy); c4 groups 1, 3, 4, 5 (2 wrote its own files); c5 groups 1, 3, 4, 5, 7 (6 wrote its own files; 2 from the runtime's saved copy); v1 groups 1-5, 7 (6 wrote its own files)

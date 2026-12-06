@@ -1056,3 +1056,31 @@ One MEDIUM, in Slice 3, accepted (`REGISTER.md` R-C5-1); the rest of the review 
 Footprint: `resolveReceived`'s step 3b, already in C5's footprint (`research/REPORT-p2-g3.md` M14, `REPORT-v1-g3.md`
 M07, M09); no new reader or writer; covered, no impact round. Closure check 5 on R-C1-7 is supportive on digest f0bd97a2
 and due again on the new digest. Verdict `amended`.
+
+## 26. The closer, review cycle C6 (`07_CYCLES/C6.closer.md`): Good as is; freeze standing
+
+No finding. The closer verified Slices 1 to 4 against the code at f91b06b, the T0 to T5 transcription condition by
+condition, and traced C18-4a, 4e, 4f, 5c to 5f, 9e, 9f, 9h, 10a, 10b, 10g. Its one residual note is X27 in C18-10b's
+other reading order (already chipped and in Non-goals; the closer adds that the return gets a card there, recorded in
+`CHIPS.md`). Nothing to amend. Verdict `unchanged`.
+
+Closure checks due: R-C1-7's check 6 on digest cc93c498, supportive (`research/CLOSURE-C1-7-6.md`); its one new detail,
+the failed overlay on a later failure, is X21's text already.
+
+Premises since premise check 3 (section 20), a contract sweep over the folds that followed: fold C2 narrowed C9 (c)
+and depends on no email's identity (section 21); the audit p2 changed cases only, on observed reports (section 23);
+fold C4 enumerated the resolver's pairs and the picker producers from research reports (p2 g3 M14, g4 M18); fold C5
+transcribed today's resolver, the code this fix changes, checked clause by clause by the designer and by closer C6.
+The obligations added in those folds (B3's instants and reported-failures supply, the card stamps) are stated as S6's
+and not relied on as existing. No contract the design relies on as existing was added outside `PREMISES.json`.
+
+Freeze needs all four, each met:
+- a clean closer on the current digest: closer C6, "Good as is", on cc93c498;
+- every material raise settled: R-C1-1 to R-C5-1 each closed by correction, fixed in the plan (owed by a slice's
+  acceptance), filed with a ticket, or closed as an opportunity (`REGISTER.md`);
+- every row closed without a correction supportive on this digest: R-C1-7, check 6;
+- every premise answered and consistent (P01 to P04, P06 to P10, P12 to P14, P16, P18 to P23), no longer depended on
+  (P05, P15, P17: S6's or the host's, stated as obligations), or covered by a pilot (P11: B7).
+
+Settled without the owner: none (no scope triage row returned `settled`; `SCOPE.md`). Listed for the owner at S3's
+close instead: the proposed rules in B2, X27 first among the chips.

@@ -232,8 +232,13 @@ Each raise's text is verbatim in its `RAISE-C1-<k>.md`; the code facts each rest
   DD-09, stay incorrect only under the host reading H-03 leaves unstated, which is X21's). Consistent with the closure.
   The investigator disclosed reading the first five lines of `CHIPS.md`, outside its roots, and relying on nothing
   from it; the plan copy it was given names X21 in full, so the slip adds nothing it did not hold.
-- Closure state: supportive on digest f0bd97a2; due again on the amended digest cc93c498 (closer C5's fold): closure
-  check 6 dispatched (`dispatch/86-investigate-C1-7-6`).
+- Closure check 6 (`research/CLOSURE-C1-7-6.md`; examined: sha256:cc93c498c63de400c47e4a528a31a496ea9f0619b55ffa27fd698457a2abe54d
+  @ /home/claude/billtap---emailpayments-src=f91b06bc17197723cd85dcfa5470a7666c38262e,
+  /home/claude/billtap---emailpayments-design=f91b06bc17197723cd85dcfa5470a7666c38262e): partially correct (mechanism
+  reproduced, a false "owed" only, and on a later failure a failed overlay on the user's entry, both already in X21;
+  already named under T-X2; none of R1 to R8 left incorrect; DD-34 across a lineage move unmet only under the host
+  reading H-03 leaves unstated, X21's). Consistent with the closure.
+- Closure state: supportive on digest cc93c498 (the frozen digest).
 
 ## R-C1-8
 - Identity: C1-8 (unverified assumption) · source: red-team C1 · `RAISE-C1-8.md`
