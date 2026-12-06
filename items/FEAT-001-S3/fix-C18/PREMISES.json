@@ -63,6 +63,10 @@
     {
       "id": "P16",
       "question": "Where are provisional record ids (@N:M) and stored ids compared with each other or sorted together, and how do they order as text?"
+    },
+    {
+      "id": "P17",
+      "question": "Are the record instants the engine compares as text (an allocation's reversedAt and mergedAt) always in one canonical form, so that their text order is their time order, and what checks or produces that form?"
     }
   ]
 }

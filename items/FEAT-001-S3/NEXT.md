@@ -2,23 +2,24 @@
 
 ## Where work stopped
 
-Planned handoff in cycle 18's deep fix design, after round p1 research (the coordinator's context grew long). This
-session folded cycles 16 and 17 (A30, A31), ran cycle 18 (P1 1, P2 4, P3 1) and, by the owner's instruction
-(2026-12-06), opened `design-fix-plan-next-deep` on its findings in `fix-C18/`. Every step is committed and pushed.
+The coordinator session is the designer of cycle 18's deep fix in `fix-C18/` (the owner's instruction, 2026-12-06),
+and continues it in this session (the owner: no planned handoffs for context). Every step is committed and pushed.
 
 - **Built and green:** the engine at `32851b2` (A1 to A31), 744 tests; cycle 18 reviewed `f91b06b` (same source).
 - **Code review:** eighteen cycles of 27 used (D-008). Findings above P3 per cycle: 9, 5, 6, 4, 6, 4, 4, 3, 4, 3, 3,
   5, 1, 5, 5, 2, 2, 5. Cycles 1 to 17 are folded; cycle 18 is being designed with deep.
-- **Deep run `fix-C18/`:** this session is the designer (`variant: deep`); a fresh coordinator resuming it becomes the
-  designer and starts from `fix-C18/00_ORIENT.md` and the files it names (no `DIAGNOSIS.md` yet). Workers cannot write
-  their own `out/` files here; the coordinator transcribes each returned report verbatim (D-010).
+- **Deep run `fix-C18/`:** research p1/p1f, diagnose, scope triages 1 and 2 (D-011, D-012), premise checks 1 and 2,
+  impact research c1, c1f and c2, and settle 1 are done (`DIAGNOSIS.md` sections 10-13). `CHANGE.md` is at round 3
+  (C1-C10); chips X1-X17 are in `CHIPS.md`. Workers cannot write their own `out/` files here; the coordinator
+  transcribes each returned report verbatim (D-010).
 - **Ready for the close, once a cycle passes:** `build/S3-CLOSE-DRAFT.md` (ruling D-009) and `build/S3-REPORT.md`.
 
 ## Next action
 
-1. Continue the deep run in `fix-C18/` from its `00_ORIENT.md`: apply scope triage 1, then impact questions, impact
-   research and settle, and on through its flow to freeze. Recreate the application roots first: `git worktree add --detach
-   ../billtap---emailpayments-src f91b06b`.
+1. Continue the deep run from `fix-C18/00_ORIENT.md`: impact questions and research round c3 on the round 3 entries,
+   settle 2, `APPROACH.md`, the approach triage (every CHANGE entry and X10-X17), the gate, the plan, the red team,
+   fold, closer and freeze. The application roots are a fixed checkout of `f91b06b`: recreate it with `git worktree
+   add --detach ../billtap---emailpayments-src f91b06b`.
 2. After freeze, an implementer subagent builds the cleared `08_HANDOFF.md` on this branch with regression tests;
    then code-review cycle 19 (same minimal handoff). The gate passes when a cycle finds nothing above P3; then
    verification, the close (D-009), the final merge and the end of the slice.
@@ -26,14 +27,13 @@ session folded cycles 16 and 17 (A30, A31), ran cycle 18 (P1 1, P2 4, P3 1) and,
 
 ## In flight
 
-- Code-review cycle 18 returned (P1 1, P2 4, P3 1; saved verbatim in `build/S3-REVIEW.md`). Its fix is being designed
-  with agent-os `design-fix-plan-next-deep` (the owner's instruction, 2026-12-06), the coordinator session as
-  designer, workspace `fix-C18/`; the application roots are a fixed checkout of `f91b06b` at
-  `../billtap---emailpayments-src` (recreate it with `git worktree add --detach ../billtap---emailpayments-src f91b06b`).
-  Research rounds p1 and p1f are saved; diagnose round 1 is written (`DIAGNOSIS.md`, `CHANGE.md` C1-C8,
-  `REGISTER.md`, `PREMISES.json`, `CHIPS.md` X1-X7); scope triage 1 and premise check 1 were dispatched (dispatches 14
-  and 15). A session resuming after they return without saved results re-dispatches them from their `in/` folders. Workers' reports are transcribed by the coordinator (D-010). After freeze, the
-  cleared `08_HANDOFF.md` is built by an implementer subagent, then cycle 19 reviews it.
+- Impact questions round c3 (`fix-C18/dispatch/37-plan1-c3`, plan1 change preset) on C3, C5-C10. A session resuming
+  without its result re-dispatches it from its `in/` folder (`in/` is never committed: rebuild it from `CHANGE.md`
+  and the `CONTEXT.md` of dispatch 26).
+- Obligations for S3's close, gathered so far: S6 injects record instants that are canonical and never run backwards;
+  S6's `put_overlay` write mirrors `applyChanges`; S6 stamps a card's `cycleRevisions` for every occurrence it lists
+  and `hostFingerprints` for those in the host read; S6 persists or recovers a card's attempts, payments and options
+  after commit; the ticket owners of `CHIPS.md`; D-011 and D-012 listed for the owner.
 
 ## Decision cards
 

@@ -35,3 +35,12 @@
   follow-up files; c2 groups 1-4, all three files each. c1f E wrote its own files; c1f A and B wrote their own result
   and follow-up files. Saved as `research/IMPACT-c1f-g*`, `IMPACT-c2-g*` and their `FOLLOWUP-*`. The follow-up
   round's own follow-up lists are not researched again automatically; the designer reads them at settle.
+- Settle 1 (designer): every impact item of rounds c1, c1f and c2 disposed (`DIAGNOSIS.md` section 13); premise check
+  2 compared (P15 and P16 partial, not load-bearing; P17 added, answered by c1-gA A-M03); competing pairs built (Q-A,
+  a return read before the $0.00 statement it postdates, leaves the cycle settled today, the opposite order owes).
+  `CHANGE.md` round 3: C3 (interpretations ordered), C5 (ended attempts sharing a number), C6 (all matching
+  payments), C7 (de-duplicated options, payments and occurrences), C8 (shared event index), C9 (a same-date statement
+  leaves the stored figure in force, per D-012) revised; C10 added (Q-A); C1, C2 (premise P17 named) and C4 carried.
+  Chips X10-X17 filed (`CHIPS.md`); X10 and the rest go to the approach triage. S6 obligations noted for S3's close:
+  canonical instants; a card's attempts, payments and options persisted or recoverable after commit. Impact questions
+  round c3 dispatched (37).

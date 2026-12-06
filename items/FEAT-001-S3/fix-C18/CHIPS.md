@@ -102,3 +102,97 @@ under `research/` (`p1-gN` = `REPORT-p1-gN.md`, `p1f-gN` = `REPORT-p1f-gN.md`). 
   figure relates to payments before it (D-012 covers only a cycle whose balance already rests on an earlier statement
   figure).
 - Acceptance: the decision recorded; the case reads what it says by rule, pinned in both arrival orders.
+
+## Found at settle 1 (impact rounds c1, c1f and c2); listed for the approach triage
+
+## X10. An undone payment is ignored by every resolver but the receipt's
+- Observed: a `withdrawn` attempt is dropped from `resolveScheduled`, `resolveCorrection` and `resolveCredit`
+  (`src/engine/owner.ts:389, 564-572, 619, 707`): a scheduled notice naming the undone payment's number creates a new
+  scheduled attempt with a hold (`R8.pending`, `create_attempt`, `allocate`, `set_hold`); a failure naming it is tied
+  to nothing (`R6.open.alert`); a credit naming it is ignored (research IMPACT-c1-gC C-M07 disagreement 1, probes P3,
+  P4, P5). Only the receipt's step 0 names it.
+- Expected: 03 "Undo and demotion": Undo "records the decision as `rejected`", and a copy inherits the rejection; the
+  frozen design's undone (`withdrawn`) payment counts for nothing (HANDOFF C2); principle 7.
+- Why chipped: the cycle 18 findings concern the receipt's order (F3); the other resolvers' treatment of an undone
+  payment is a separate decision per claim kind (what a notice, a failure and a credit about an undone payment mean).
+- Acceptance: each of the three claim kinds naming an undone payment by its number has a stated outcome, pinned by a
+  test; none records the undone payment again.
+
+## X11. A displaced key that returns, or is moved back, keeps `displacedAt`
+- Observed: `displacedAt` is read only by `displace` (`src/engine/displace.ts:58`) and never cleared. A key that
+  returns to the host read counts its stored fields again (IMPACT-c1-gD D-M05 item 8; probe L); a key moved to a
+  successor and back by a later lineage read, then absent again, is never displaced again, so its email state stays
+  on an absent key (IMPACT-c1-gA A-M06 conflict 3). A stored `displaced_payment` picker is never recomputed, so a
+  returned key is not among its choices (IMPACT-c1f-gD M4). When two host occurrences list one key in `replaces`, one
+  successor is taken by host order (with C3, by due date then key).
+- Expected: DD-09 (3) "counted nowhere"; DD-09 (6) "the picker lists the returned key among its choices"; DD-09 "no
+  email state is lost when an identifier disappears".
+- Why chipped: what a returned key's stored state means, and which component rebuilds a picker, belong to the
+  displacement design with S6's `reevaluate`; no cycle 18 finding reaches them.
+- Acceptance: a returned key, a key moved back and away again, and a key claimed by two successors each have a stated
+  outcome pinned by a test; the picker offers a returned key.
+
+## X12. A statement decision records the locator of the first-listed amount, not of the amount it used
+- Observed: `withSigner` (`src/engine/decide.ts:541-545`) takes `anyAmount` for a statement, so a statement with
+  `[due 40000, statement_balance 50000]` writes `expected` 50000 and records `ownerLocator` of the `due` amount
+  (IMPACT-c2-g1 5.3).
+- Expected: principle 3: every decision stores the evidence it rests on.
+- Why chipped: no cycle 18 finding; the readers of `Decision.ownerLocator` are outside the slice (FEAT-002's template
+  learning).
+- Acceptance: a statement decision's recorded locator and template digest are those of the amount it wrote.
+
+## X13. One bill with several open cycles: only the event's first claim is decided; the exported `resolveOwner` disagrees with `decide`
+- Observed: when several open cycles could own a single-owner event, `unitsOf` keeps only the first claim by kind
+  rank (`src/engine/decide.ts:82`), so a `credit` or `scheduled` claim beside a `received` one gets no decision and no
+  record (IMPACT-c1-gE E-M01.3 surprise; probes R2-R4). The exported `resolveOwner` (`src/engine/owner.ts:117-124`)
+  names the oldest cycle as owner where `decide` resolves `candidates` (IMPACT-c1-gD cross-mission 1).
+- Expected: principle 5 (when rules cannot decide, ask; never guess) and principle 3; C4 (HANDOFF:365-380) declares
+  `resolveOwner`.
+- Why chipped: no cycle 18 finding; what the other claims of such an event become after the user picks a cycle is
+  S6's re-decision.
+- Acceptance: every claim of such an event is decided or recorded as waiting on the pick; `resolveOwner` and `decide`
+  agree, pinned by a test.
+
+## X14. Under a balance assertion, "owed" reads the expected amount while "remaining" reads the assertion
+- Observed: `combineFacts` returns `owedCents` from `expected` (or the host) in every branch and `remainingCents` from
+  the assertion when one is stored (`src/engine/combine.ts:148-171`): after a return reopens a cycle a $0.00 statement
+  closed, it reads owed 0 with $100 remaining; with a past due beside a statement, owed is the statement's amount and
+  remaining the past due's (IMPACT-c2-g2 M05 probe; IMPACT-c2-g3 Q1, P5).
+- Expected: 07 "The combined view" defines what the cycle owes; it says nothing of "owed" beside a statement balance.
+- Why chipped: a product statement of what "owed" shows under a statement balance is needed; C9 makes the two agree
+  in the case it covers (a newer statement writes both).
+- Acceptance: the meaning of `owedCents` under a balance assertion is stated and pinned by a test in each case above.
+
+## X15. Same-date and older-date guards differ between the statement and past-due writers
+- Observed: a past due of the same date as a stored assertion replaces it (last read wins), where D-012 keeps the
+  stored figure for a statement (IMPACT-c1-gF F-M04; IMPACT-c2-g2 M07 pair 6); a statement older than the cycle's
+  balance but not older than its stored `statementDate` still moves `statementDate` earlier, which opens the window
+  earlier (IMPACT-c2-g1 6.4); a $0.00 statement turns a user's `skipped` closure into `nothing_due` (IMPACT-c2-g1 6.3),
+  where A28 (1) says the user's closures stand.
+- Expected: D-012's tie-break for one figure of one date; A28 (1); 03 "Arrival order never decides what happened to
+  the money".
+- Why chipped: the past-due writer and the window date are outside cycle 18's findings; D-012's tie-break is a
+  proposed rule listed for the owner at S3's close, and aligning the past-due path with it waits on that answer.
+- Acceptance: one tie rule for every writer of a cycle's balance figure; the window date follows the same staleness
+  test as the balance; a `skipped` closure stands against a statement; each pinned in both reading orders.
+
+## X16. An undated $0.00 statement read after a return closes the cycle; read before it, the return asks
+- Observed: an undated $0.00 statement writes `expected` 0 and a `nothing_due` closure without `asOf`; a return read
+  after it finds an undated statement closure and goes to Reconcile (`R6.date_unknown`), while a return read before
+  it is followed by a closure that reads settled (`src/engine/decide.ts:408-411, 433-435, 901-905`).
+- Expected: 03 "Statements": "When the dates can't be read, Ask"; 03:21 "Arrival order never decides what happened to
+  the money".
+- Why chipped: C10 covers the dated statement; for an undated one the engine cannot tell whether the $0.00 reflects
+  the return, and the outcome (ask, or leave the cycle owing) is a design choice beyond the findings.
+- Acceptance: an undated $0.00 statement and a return give the same outcome in both reading orders, pinned by a test.
+
+## X17. A decision's rules version is never written; replay runs today's rules
+- Observed: `Decision.rulesVersion` is required by the schema (`src/records/records.ts:147`) and written by nothing;
+  `replay` decides with the current code; a decision recorded under an earlier commit replays to a different outcome
+  with nothing noting it (IMPACT-c2-g4 M12, cross-version replay `7754b57` against HEAD). `DecisionInputs.version`
+  stayed 1 while the stored context grew (IMPACT-c1-gG G-M02).
+- Expected: 04 "Three replay promises": "A decision's stored claim, verdict and inputs reproduce it".
+- Why chipped: what a rules version is, who writes it and what replay does across versions belong with S6's decision
+  writes; no store or deployed decision exists yet.
+- Acceptance: each decision records a rules version that changes when the rules do; replay of a decision recorded
+  under another version is reported as such, pinned by a test.

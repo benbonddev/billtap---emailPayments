@@ -117,6 +117,12 @@ sequenced, not concurrent.
 | P09 | Which occurrences and candidates do cards and proposals carry when the resolution names payments on several cycles? | C7 |
 | P10 | What key does `decide` give two claims of one kind in one interpretation, which claim does `replay` rebuild, and does C6 refuse that input? | C8 |
 | P11 | Do any existing tests decide claims of equal kind rank in a fixed supply order that a canonical order would change? | C3 |
+| P12 | Where does `applyChanges` put a new record, and what do later decisions of the call and their stored contexts see? | C3 |
+| P13 | Which code writes, reads, replaces or removes a cycle's `balanceAssertion`, and what does `apply_statement` do to it? | C9, C10 |
+| P14 | Which readers choose among several amounts of one claim, overlays of one payment, verified signers, or claims of equal rank, and by what rule? | C3 |
+| P15 | Can a supplied state hold two records with one id or two cycles or occurrences with one key, and what does each reader do? | C3 |
+| P16 | Where are provisional ids (`@N:M`) and stored ids compared or sorted together, and how do they order as text? | C2, C3 |
+| P17 | Are the record instants the engine compares (`reversedAt`, `mergedAt`) canonical, so their text order is their time order? | C2 |
 
 ## 6. Sufficiency
 
@@ -146,7 +152,14 @@ Placement and necessity (one line each; the change set is `CHANGE.md`):
   assertion stored for every later reader (`unclose`, the staleness gate). Walk: assertion of 09-20, statement of
   10-01 → assertion removed, basis `expected`; same-date statement → kept; older statement → no `expected`, kept.
 - **C8 (repeated key refused).** Necessity: R5 stays wrong while two units share a key (probe J). Placement: the engine
-  entry; C6's seam refusal stays S6's. A refusal: listed for triage.
+  entry; C6's seam refusal stays S6's. A refusal: listed for triage. Extended at settle 1 to two events sharing an
+  event index (one is dropped with no signal today).
+- **C10 (a $0.00 statement and a return read before it).** Found at settle 1 (pair Q-A below). Necessity: R1 and R2
+  stay wrong while a return read before the $0.00 statement it postdates leaves the cycle settled, where the opposite
+  reading order owes the payment. Placement: the statement outcome, where the closure is written; teaching
+  `combineFacts` to read every statement closure as a $0.00 balance would change every reader of `closed`. Walk (by
+  rule from 03:161, not from the code): payment of $100 on Oct 26, $0.00 statement of Oct 28, return dated Nov 2;
+  either reading order → the cycle owes $100.
 
 No entry protects already-issued or historical state: no store or deployment exists (`SOURCE.md` deployment facts;
 p1-g6 M21; nothing outside `src/engine` calls the engine).
@@ -229,3 +242,213 @@ Drafted as backlog tickets in `CHIPS.md` (same ids) and listed for the scope tri
   `unclose`'s older test, the same-date tie as a proposed tie-break) go to impact questions c2. **Not taken:** case C
   is chipped (X9), as the triage advised.
 - C9 needs its impact questions asked again (round c2); C1-C8 keep round c1's.
+
+## 13. Settle 1 (impact rounds c1, c1f and c2; premise check 2)
+
+Reports: `research/IMPACT-c1-g{A..G}.md`, `IMPACT-c1f-g{A,B,C,D,E,G}.md`, `IMPACT-c2-g{1..4}.md`, their `FOLLOWUP-*`
+files, `research/VERIFICATION-2.md`. Every item those reports raise is disposed below, by the entry it bears on.
+Dispositions: **holds** (the contract stays valid, with evidence), **companion** (a coordinated change elsewhere, with
+its owner), **boundary** (an existing boundary prevents it), **mechanism** (the entry changes), **outside** (outside
+the repair; chipped when real), **open** (with its next check).
+
+### 13.1 Impact dispositions
+
+**C1 (lineage move re-keys every allocation).**
+- `reallocate` writes only `occurrence`; the target `CycleState` comes from `move_cycle_state` in the same list
+  (c1-gA A-M01, A-M08): **holds**. Store side: a re-key raises both occurrences and needs the target's `CycleState` in
+  the same commit (`kernel.ts:492-500`; CONTRACTS.md:153-155): **companion**, S6's existing write obligation, unchanged
+  in kind (live allocations already do this).
+- Which keys are displaced is unchanged (`holdsEmailState`; S-64 case e): **holds** (P01).
+- A suspended allocation never sits on a lineage-moved key: a no-lineage displacement sets `displacedAt`, which skips
+  the key forever (`displace.ts:58`): **boundary**. Merged allocations move with their user payment's cycle: **holds**.
+- Chains compose hop by hop (A-M06 1): **holds**. Two successors claim one key (A-M06 2; c1-gB site 32); a key moved
+  back and away again is stranded (A-M06 3); a returned key counts again (D-M05 8); the picker never lists a returned
+  key (c1f-gD M4): **outside**, chipped X11. The target's own fields overwritten and `closedRedacted` lowered (A-M06 5):
+  **outside**, T-X2 (filed).
+
+**C2 (one allocation-state rule).**
+- The places test (`owner.ts:395`) treats an attempt as unplaced only when every allocation is reversed; under C2's
+  vocabulary that is "no allocation whose state is not `reversed`", the same set (c1-gA A-M04 site 6;
+  reviewCycle12.test.ts:30-41): **holds**; the implementer routes it through the shared state function so the five
+  readers and this one use one rule (C2's reader list, DESIGN).
+- The reversal loops (`decide.ts:325, 841`) reverse suspended and merged allocations of a payment that fails or is
+  rescheduled (A-M02 E7a, E7b). DD-09 (1)'s "never reversed" is about displacement, whose rejected alternative was
+  "reversing allocations (would read as a failed payment)" (DECISIONS DD-09): a payment that does fail is reversed:
+  **holds**.
+- An ended payment whose last-held allocation is suspended has no row anywhere today and under C2; the built path
+  reverses that allocation first (above), so the row lands on its (displaced, unread) key: **holds**, no listed cycle
+  changes.
+- `needsPlacing` drops reversed-and-suspended allocations (p1f-g6 M4 repro E): **mechanism**, as C2 states.
+- Instants compare as text (A-M03): non-canonical forms misorder. **Premise P17** named in C2's "Relies on"
+  (CONTRACTS.md:53-57; answered by c1-gA A-M03: the store canonicalizes, the engine does not check). The engine
+  stores `now.device` raw in decision contexts: **companion**, S6 passes canonical instants (added to S3's close
+  obligations with the non-decreasing instants of triage 1).
+- A decision can name a key absent from the host read through a suspended payment's last-held allocation (A-M05 1;
+  c1f-gD M2 probe B): **holds** under C7 (a card lists it; S6 stamps its `cycleRevision`, no fingerprint).
+- `source === 'scheduled'` attempts give no email row (A-M04 cross 3): **outside**, not a defect (the engine creates
+  that source only with lifecycle `scheduled`).
+
+**C3 (canonical order).**
+- The 38 order-dependent sites (c1-gB B-M02) against C3's collections: every one is reached, except **an event's
+  interpretations**, whose order reaches `several()`'s card claim when two interpretations share (binding, revision)
+  (site 27; c1-gD probes C, C2): **mechanism**, added to C3.
+- Two amounts of one meaning become ordered by their serialization (B-M05 matrix): a deterministic pick; which one is
+  right is T-X7 (filed): **outside**.
+- Under a minimum-due target, statement balance is preferred to amount due (B-M05; c2-g1 M04; NOTES:320-322 "otherwise
+  the statement balance, else the amount due"): **mechanism**, as C3 states.
+- `withSigner` records the first-listed amount's locator for a statement (c2-g1 5.3): **outside**, chipped X12.
+- Provisional ids sort as text (`@10:0 < @2:0`) and stored hash ids sort around them (B-M03; P16): within one call the
+  order is a function of the input, and replay reads the stored canonical state: **holds**. Rename of stored-context
+  ids: T-X6 (filed).
+- Duplicate keys (P15 partial): C3 totals the order with the canonical serialization, so every reader is
+  deterministic whatever the assembler supplies; the store keys records uniquely per kind (`records.ts:254-274`), so
+  an assembler reading store lists supplies none: **holds**; occurrence-key uniqueness across bills (VERIFICATION-2
+  unasked 7) is a host contract question, not load-bearing here: **open**, next check a read of BillTap at
+  `e7a512b` (not reachable from this host).
+- Store list order is key text order, creation order is not recoverable (c1f-gG M2): C2 and C3 never read creation
+  order; overlay "latest" by id is not write order, so C3 relies on overlays agreeing (P05): **companion**, S6's
+  `put_overlay` write (obligation already recorded).
+- Stored contexts written before C3 are not canonical; none exists (SOURCE deployment facts; c1-gG G-M02; c2-g4 M12
+  framing 4): **holds**. `contentDigest` over `changes` (specified, unbuilt) gets a deterministic list: **holds**.
+- `decodeDecisionInputs` checks shape shallowly (c1-gG G-M01): **outside**, contexts are written by `decide`.
+
+**C4 (number before undone payment).**
+- A withdrawn attempt tied by amount and date joins the same-payment set by step 0's own test (equal amount, no
+  conflicting number, within 5 calendar days), not `samePaymentAsAttempt`, whose accepted branch needs lifecycle
+  `accepted` (c1-gC C-M03): **holds**, stated in DESIGN. `billAttempts` excludes withdrawn ones (`owner.ts:389`): the
+  set is built with them added.
+- A number naming a withdrawn and an ended attempt but no live one keeps today's outcome (step 0 names the withdrawn):
+  **holds** (C4's After).
+- Scheduled notices, failures and credits about an undone payment (c1-gC C-M07 1; P3, P4, P5): **outside**, chipped
+  X10 (asked of the approach triage).
+
+**C5 (receipt and every fitting failure).**
+- Ended numbered attempts that share a number, cancelled before failed (c1-gC P6a): **mechanism**, C5 now collects
+  them at the number step.
+- Duplicates of one failure across the email and `reportedFailures` (c1-gC C-M04 P8c): identical end dates, so "on
+  or before every" is unchanged: **holds**.
+- The number tie of a reported failure has no date bound (c1f-gC probe 2): the supplier gives failures within 35 days
+  (types.ts:61-66; S3 close draft obligation): **boundary** (S6 obligation, already recorded).
+- A receipt and a failure in one email disagree on whether they tie (c1-gC C-M07 2): both ask; no change of money:
+  **outside**, not chipped.
+- Receipt read before a failure it postdates attaches as the same payment, read after it asks: the payment ends
+  failed either way and the receipt is kept or asked about (safe side, principle 7): **outside**, not chipped.
+
+**C6 (credit names every matching payment).**
+- A first match with no allocation shadowing a later allocated one (P10): **mechanism**, C6. A number naming several
+  attempts (P24): **mechanism**, C6. An email payment and an entry that both fit: T-X8 (filed). A number match with
+  another amount weeks later (P10d): asks: **outside**, not chipped.
+
+**C7 (card occurrences).**
+- `several()` lists an option twice when two interpretations reach one bill's cycle (c1-gD D-M02 probe D;
+  c1f-gD M5 probes C, C2): **mechanism**, added to C7.
+- Duplicate host payment ids across occurrences give `payments ['p-1','p-1']` (c1-gD probe P; c1f-gD probe F):
+  **mechanism**, C7's de-duplication; the double count in the combined view is the host's uniqueness question:
+  **open** with P15's next check.
+- The stored `Card` has no field for `attempts`, `payments` or `options` (c1-gD D-M01; c1f-gG M3; c1f-gC M3): the
+  engine's card says what `act` needs; where it lives after commit is **companion**, S6 (added to S3's close
+  obligations: persist or recover a card's attempts, payments and options).
+- An overlay raises only its bill (effects.ts:119-121) while H:288 says its user payment's occurrence: **companion**,
+  S6 (CONTRACTS.md:157, existing). One `attemptRevision` cannot stamp a card naming two attempts: their allocations'
+  occurrences are now in `occurrences`, so their changes move a stamped `cycleRevision`: **holds** under C7.
+- The two pickers test "open" differently (D-M02): **outside**, not chipped (the placing picker is DD-09's, by host
+  state). `resolveOwner` disagrees with `decide` for one bill with several cycles: **outside**, chipped X13.
+- `receipt_differs` names no attempt (c1-gC P22): the attempt is on the card's own cycle, so staleness is covered;
+  the answer's target is S6's `act`: **companion** with the card-content obligation above.
+
+**C8 (repeated key refused).**
+- Two events sharing an event index: the second is dropped with no signal (c1-gE E-M01.3 (b); c1f-gE M4): **mechanism**,
+  added to C8.
+- Malformed dates are written into state and rejected only at the store (c1-gE E-M01.2; c1f-gE M2): the seam writes
+  the claims and decisions in one commit (C6), and the `Claim` schema rejects a non-civil date (`records.ts:108`,
+  `kernel.ts:347`), so nothing is committed: **boundary**.
+- The seam's input shape (C6) differs from `EngineEvent` (c1-gE E-M01.1; c1f-gE M3): the conversion is S6's; C8
+  checks the engine's shape: **holds**.
+- Claims after the first of a single-owner event with several open cycles are never decided (c1-gE surprise): **outside**,
+  chipped X13.
+
+**C9 (newer statement as of its date).**
+- Q1 (c2-g3: $0.00 statement, return, then a $70.00 statement) and P5 (assertion, then a newer $70.00 statement):
+  C9 (a) gives the newer statement's figure as of its date: **mechanism** confirmed against 03:161 and D-012.
+- Q3 (c2-g3: re-reading a $0.00 statement re-closes a cycle a return reopened): **mechanism**, C9 (c).
+- A statement of the same date as a `nothing_due` closure lifts it, and one of the same date as an assertion writes
+  `expected` beside it (c2-g1 table rows "sd == D", "A == D"; c2-g4 C4b): **mechanism**, C9 (c) now keeps the stored
+  figure, as D-012 words it ("A figure of the same date as the stored one leaves the stored one in force").
+- `correctionFacts.dateKnown` reads `balanceAsOf`, which C9 moves to the newer statement's date (c2-g2 R5): the rule
+  ("a return dated only by when it was sent can't be placed once sent after the balance's date") now reads the date
+  the balance rests on: **holds**, improved.
+- `matchAmount` (c2-g2 R4), `variableSettlement` (R10), `pastDueFacts` (R9), `unclose` (R8), `move_cycle_state`
+  (R16), `holdsEmailState` (R17), the store's raise (R18): each reads the assertion's presence or date by its own
+  rule, which C9 feeds a newer figure: **holds**.
+- `EmailCycleView.balanceAsOf` is a declaration (`app/types.ts:95`) with no wording tying it to a past due: **holds**.
+- "owed" reads `expected` while "remaining" reads the assertion (c2-g2 M05; c2-g3 Q1): **outside**, chipped X14.
+- Past-due same-date tie, window date moving earlier, a $0.00 statement over `skipped` (c2-g1 6.3, 6.4; c2-g2 pair 6):
+  **outside**, chipped X15. Earlier cycles settled while the own cycle's statement is stale (c2-g1 2.4): each earlier
+  cycle is tested against its own balance (`decide.ts:918`): **holds**.
+- An `applied` statement decision that changed nothing still raises its cycle's revision in the store (c2-g4 M11):
+  **outside**, S6's write; not chipped. Re-processing and the decision id (c2-g1 3.3; c2-g4): S6: **outside**.
+- Replay across code versions differs and nothing records the rules version (c2-g4 M12): **outside**, chipped X17.
+
+### 13.2 What only the impact research found (the measure of what the diagnosis missed)
+
+The pair Q-A below (a return read before a $0.00 statement), Q3, the same-date statement over a closure, duplicate
+event indexes, duplicate host payment ids, two interpretations of one bill, ended attempts sharing a number, the
+stored card's missing fields, and X10-X17. The diagnosis had the statement and order classes; it had not walked the
+statement outcome against every reading order.
+
+### 13.3 Premises compared (premise check 2, and P17)
+
+- P12 answered: new records are appended; supports C3 (state returned canonical).
+- P13 answered: `apply_statement` never touches the assertion; only `set_balance_assertion` replaces it; supports C9
+  and C10 (both emit it).
+- P14 answered: amounts, overlays, signers and equal-rank claims are chosen by array position; every reader is in
+  C3's list.
+- P15 partial: what each reader does with duplicates is answered; whether an assembler can supply them is open. The
+  design no longer depends on it (C3 orders duplicates too); not load-bearing.
+- P16 partial: order answered; whether `decide` reaches a `lastHeld` tie is open. C2 states the tie (the greater id)
+  and needs no answer.
+- P17 answered by c1-gA A-M03 (canonical at every boundary is CONTRACTS.md's rule; the store canonicalizes; the engine
+  does not check): S6 obligation, as above.
+- Unasked by set 2: (1) is C8; (2) is C3; (3) is P16's tie, stated by C2; (4) is C9; (5) several past-due amounts:
+  T-X7; (6) `update_binding` sets `statementSeen` on every revision of a binding: not load-bearing; (7) occurrence keys
+  across bills: open with P15.
+
+### 13.4 Competing pairs (the candidate in place)
+
+The engine is pure: nothing is committed inside it, so it has no interruption point of its own. S6 commits one
+email's decisions, claims and observation in one `guardedCommit` (C6; DD-08 one writer at a time); a crash before that
+commit leaves nothing written, and the email is read again into the same stored state, which C3 makes decide the
+same way. The pairs are therefore reading orders, across emails (arrival) and within one email (kind rank, then event
+index, canonical under C3).
+
+| Pair (one cycle) | A then B | B then A | What makes them agree |
+|---|---|---|---|
+| Q-A: $0.00 statement S0 (date D) and a return R of a payment paid on or before D, dated after D | S0 closes; R reopens (`unclose`: $0.00 as of D, payment added back): owes the payment | today: R is decided on an open cycle, then S0 closes it: settled (a false "paid"). With C10: S0 finds the cycle owing as of D and records $0.00 as of D: owes the payment | C10; the combined view's add-back by dates (03:161) |
+| Q-B: S0, R, S0 read again | — | — | C9 (c): the same-date statement leaves the $0.00-as-of-D figure in force |
+| Q-C: statement S (date D, amount X) and a return R of a payment paid on or before D, dated after D | S writes X (as of D when C9 applies); R adds the payment back | R first; S then writes X; the payment ended after D adds back | the balance rule reads dates, not reading order |
+| Q-D: statement S and an older or newer past due P | the newer figure stands (C9 (a) or the past due's own test) | the older one is stale either way (`olderThanBalance`) | date order; same-date past due: X15 |
+| Q-E: two statements of one date | the first stands (D-012's tie-break, C9 (c)) | the first stands | a proposed rule, listed for the owner (D-012); reading order picks between two different figures of one date |
+| Q-F: lineage move M and a return R on the replaced key | M carries every allocation and the assertion; R adds back on the successor | R first on the old key; M carries the reversed allocation and the assertion: the same add-back on the successor | C1 |
+| Q-G: receipt and an undone payment (Undo is S6's `act`) | receipt recorded, then withdrawn | withdrawn first; a receipt about it asks and records nothing | C4 |
+| Q-H: receipt and several failures | — | — | C5: every fitting failure considered; reading order of the failures no longer matters |
+| Q-I: credit and a second matching payment | credit asks naming the payment(s) present | — | C6; the card's stamps cover each named payment's cycle (C7) |
+| Q-J: units of one email | kind rank, then event index, then C3's order | — | C3; C8 refuses the inputs that would tie |
+
+Proof triggers (`references/proof-triggers.md`): section 1 fires (C2, C4, C5, C6 select a payment or an allocation;
+C7 the cycles a card covers): must-change and must-not-change pairs at the decision and the combined view. Section 2
+fires (C8 refuses an input): valid inputs that survive (same kind in two events; two interpretations of one event)
+and invalid ones refused at `decide` and `replay`. Section 3 fires (the pairs above): complete reading sequences in
+both orders, observed in the combined view after the last decision. Section 4 does not fire: no fallible read,
+durable evidence or retry changes.
+
+### 13.5 New policy
+
+C8 now also refuses two events that share an event index: an index is a position (HANDOFF:195), and the alternative
+today is a silently dropped event; it goes to the approach triage as a refusal. C10 refuses nothing and destroys no
+data; it writes the $0.00 balance the closure already stands for (A30 (1)). C9 (c) follows D-012's words. No new
+product question.
+
+### 13.6 Route
+
+C3, C5, C6, C7, C8, C9 and C10 are new or revised in `CHANGE.md` round 3; impact questions round c3 are asked of them
+(C1, C2 and C4 keep their research; C2's change is unchanged, its premise P17 answered). Verdict: `needs-impact`.
