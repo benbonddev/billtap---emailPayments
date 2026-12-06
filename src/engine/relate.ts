@@ -141,9 +141,19 @@ export function samePaymentAsAttempt(
   return attempt.lifecycle === 'accepted' && withinDays(claim.effectiveDate, attempt.effectiveDate, 5);
 }
 
-/** The amount a claim uses (S3 notes, item 8): its amount of the given meaning, if usable. */
+const usable = (a: Claim['amounts'][number]): boolean => a.currency === 'usd' && a.amountCents !== undefined;
+
+/**
+ * The amount a claim uses (S3 notes, item 8): its amount of the given meanings, if usable. `meanings` is a preference
+ * order: the first meaning with a usable amount wins; within it, the first in canonical order (cycle 18: the order the
+ * parser lists amounts in never decides).
+ */
 export function amountOf(claim: ClaimView, meanings: readonly Claim['amounts'][number]['meaning'][]): Claim['amounts'][number] | undefined {
-  return claim.amounts.find((a) => meanings.includes(a.meaning) && a.currency === 'usd' && a.amountCents !== undefined);
+  for (const meaning of meanings) {
+    const found = claim.amounts.find((a) => a.meaning === meaning && usable(a));
+    if (found !== undefined) return found;
+  }
+  return undefined;
 }
 
 /**
@@ -156,9 +166,37 @@ export function statementDateOf(claim: ClaimView): CivilDate | undefined {
   return claim.dateMeaning === 'statement' || claim.dateMeaning === 'sent' ? claim.effectiveDate : undefined;
 }
 
-/** The first usable amount, whatever its meaning. */
+/** The first usable amount, whatever its meaning, in canonical order (amounts by meaning; cycle 18). */
 export function anyAmount(claim: ClaimView): Claim['amounts'][number] | undefined {
-  return claim.amounts.find((a) => a.currency === 'usd' && a.amountCents !== undefined);
+  return claim.amounts.find(usable);
+}
+
+/** The statement amount that would set the expected amount, per the card target (S3 notes, "Expected amount"). */
+export function statementAmount(claim: ClaimView, bill: HostBill): Claim['amounts'][number] | undefined {
+  if (bill.cardTarget === 'minimum_due') return amountOf(claim, ['minimum_due']) ?? amountOf(claim, ['statement_balance', 'due']);
+  // A card tracked by its statement balance expects that balance (03 "Enough money": "the amount the user tracks"):
+  // a minimum alone never stands for it, so paying the minimum is never read as paying the bill (cycle 14, A28).
+  if (bill.cardTarget === 'statement_balance') return amountOf(claim, ['statement_balance']) ?? amountOf(claim, ['due']);
+  return amountOf(claim, ['statement_balance']) ?? amountOf(claim, ['due']) ?? amountOf(claim, ['minimum_due']);
+}
+
+/**
+ * One rule for the amount a claim states, for the readers that do not name a meaning (cycle 18, F2's class): a receipt
+ * its paid amount, a scheduled payment its scheduled amount, a credit its credit, a past due its past-due amount, a
+ * failure, return or cancellation the payment's amount (paid, then scheduled), a statement the amount its card target
+ * expects; else its first usable amount (NOTES:75-76: a receipt with only an amount due shows that amount).
+ */
+export function claimAmount(claim: ClaimView, bill: HostBill): Claim['amounts'][number] | undefined {
+  let own: Claim['amounts'][number] | undefined;
+  switch (claim.kind) {
+    case 'received': own = amountOf(claim, ['paid']); break;
+    case 'scheduled': own = amountOf(claim, ['scheduled']); break;
+    case 'credit': own = amountOf(claim, ['credit']); break;
+    case 'past_due': own = amountOf(claim, ['past_due']); break;
+    case 'failed': case 'returned': case 'cancelled': own = amountOf(claim, ['paid', 'scheduled']); break;
+    case 'statement': own = statementAmount(claim, bill); break;
+  }
+  return own ?? anyAmount(claim);
 }
 
 /** 03 "Matching rules" for a receipt amount against its owner cycle (S3 notes, section 4). */

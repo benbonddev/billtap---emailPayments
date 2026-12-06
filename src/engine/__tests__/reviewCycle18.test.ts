@@ -4,9 +4,11 @@
 // pair or permutation is built explicitly, one order per input.
 
 import { cycleFacts, combineFacts, findOccurrence } from '../combine';
+import { decide, malformedEvidence } from '../decide';
 import { displace } from '../displace';
 import type { DisplaceInput, DisplacementPlan } from '../displace';
 import { allocationState, lastHeldAllocation, occurrenceOfAttempt } from '../relate';
+import { replay } from '../replay';
 import { applyChanges } from '../state';
 import type { DecideInput, DecisionProposal, EngineEvent, EngineState } from '../types';
 import type { HostBill, HostOccurrence } from '../../ports/host';
@@ -432,5 +434,254 @@ describe('[logic] code review cycle 18, Slice 1: R6 and R2, one rule for the all
       expect(rowsOf(s, O3)).toEqual([{ ref: 'att-2', status: 'accepted', amountCents: 2000 }]);
       expect(cycleFacts(CS2, s).needsPlacing).toBeUndefined();
     });
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// Slice 2: one canonical order, one rule for a claim's amount, and refusing repeated keys (F2's class, F5)
+
+const NOV15 = 'bill-A@2026-11-15';
+
+/** A fixed $100.00 bill due Nov 15, its stored cycle, and one verified email read on `on`. */
+function oneEmail(on: string, events: readonly EngineEvent[], o: Partial<Parameters<typeof input>[0]> = {}): DecideInput {
+  return input({
+    bills: [bill({ occurrences: [openOcc('bill-A', '2026-11-15', 10000)] })], bindings: [binding()], cycles: [cycle(NOV15)],
+    verdict: verified(at(on)), now: at(on), events, ...o,
+  });
+}
+
+function bothInputs(make: (flip: boolean) => DecideInput): [DecisionProposal[], DecisionProposal[]] {
+  return [run(make(false)), run(make(true))];
+}
+
+const twice = <T>(flip: boolean, a: T, b: T): T[] => (flip ? [b, a] : [a, b]);
+
+function deepFreeze<T>(x: T): T {
+  if (x !== null && typeof x === 'object' && !Object.isFrozen(x)) {
+    Object.freeze(x);
+    for (const v of Object.values(x as Record<string, unknown>)) deepFreeze(v);
+  }
+  return x;
+}
+
+describe('[logic] code review cycle 18, Slice 2: R2, one canonical order (principle 3; 03:21)', () => {
+  it('[C18-3a][principle 3] every existing run() input, permuted, gives equal proposals and replays (checked after every test by the fixtures)', () => {
+    // The check itself runs in fixturesA's afterEach (`expectOrderFree`) for every run() input of every suite, these
+    // cases' included; here, one input with several members in every collection shows the helper enumerates them.
+    const i = oneEmail('2026-11-04', [
+      ev(1, interp('bnd-A1', [claim('received', [loc(4000, 'paid'), loc(9999, 'due')], '2026-11-04', { conf: 'C2' })])),
+      ev(0, interp('bnd-A1', [claim('received', [loc(10000, 'paid')], '2026-11-03', { conf: 'C1' })])),
+    ], {
+      attempts: [attempt({ id: 'att-2', amountCents: 5000, effectiveDate: '2026-10-21' }), attempt({ id: 'att-1', amountCents: 5000, effectiveDate: '2026-10-20' })],
+      allocations: [alloc('al-2', 'att-2', NOV15, 5000), alloc('al-1', 'att-1', NOV15, 5000)],
+    });
+    run(i);
+  });
+
+  it('[C18-3b][03 Auto row: "never an amount due or a balance"; B2: a receipt\'s card shows its paid amount] a receipt carrying a due and a paid amount reads its paid amount in both orders', () => {
+    const [a, b] = bothInputs((flip) => oneEmail('2026-11-04', [ev(0, interp('bnd-A1', [
+      claim('received', twice(flip, loc(9999, 'due'), loc(4000, 'paid')), '2026-11-04')]))]));
+    for (const ps of [a, b]) {
+      const p = only(ps);
+      // 03 "Matching rules": $40.00 paid against $100.00 owed is below; the card shows the $40.00 paid.
+      expect(p.outcome).toBe('ask');
+      expect((p.inputs.facts as { match?: string }).match).toBe('below');
+      expect(p.cards[0]?.amountCents).toBe(4000);
+      expect(p.ownerLocator).toBe('loc-paid');
+    }
+    expect(b).toEqual(a);
+  });
+
+  it('[C18-3c][03 "A failure tied to a payment"; claimAmount] a failure stating a balance and a paid amount ties to the $100.00 payment in both orders', () => {
+    const [a, b] = bothInputs((flip) => oneEmail('2026-10-30', [ev(0, interp('bnd-A1', [
+      claim('failed', twice(flip, loc(20000, 'balance'), loc(10000, 'paid')), '2026-10-30')]))], {
+      attempts: [attempt({ id: 'att-1', amountCents: 10000, effectiveDate: '2026-10-26' })],
+      allocations: [alloc('al-1', 'att-1', NOV15, 10000)],
+    }));
+    // The failure's own amount is the payment's ($100.00 paid), equal to the accepted payment's within its watch.
+    for (const ps of [a, b]) expect(only(ps).owner).toEqual({ kind: 'existing_attempt', attemptId: 'att-1' });
+    expect(b).toEqual(a);
+  });
+
+  it('[C18-3d][B2: a minimum-due target prefers the statement balance to the amount due; A28 (3)] a statement with no minimum expects its statement balance in both orders', () => {
+    const [a, b] = bothInputs((flip) => input({
+      bills: [bill({ cardTarget: 'minimum_due', occurrences: [openOcc('bill-A', '2026-11-15', 12000)] })], bindings: [binding()],
+      cycles: [cycle(NOV15)], verdict: verified(at('2026-10-28')), now: at('2026-10-28'),
+      events: [ev(0, interp('bnd-A1', [claim('statement', twice(flip, loc(5000, 'due'), loc(12000, 'statement_balance')), '2026-10-28')]))],
+    }));
+    for (const ps of [a, b]) {
+      const p = only(ps);
+      const stmt = p.changes.find((c) => c.kind === 'apply_statement');
+      // No minimum due: the target's preference falls to the statement balance, $120.00, before the $50.00 due.
+      expect(stmt?.kind === 'apply_statement' ? stmt.expected?.amountCents : undefined).toBe(12000);
+      expect(p.ownerLocator).toBe('loc-sb');
+    }
+    expect(b).toEqual(a);
+  });
+
+  it('[C18-3e][03 "Credits"; claimAmount] a credit stating a paid and a credit amount shows its credit amount in both orders', () => {
+    const [a, b] = bothInputs((flip) => oneEmail('2026-10-30', [ev(0, interp('bnd-A1', [
+      claim('credit', twice(flip, loc(2500, 'paid'), loc(10000, 'credit')), '2026-10-30')]))], {
+      attempts: [attempt({ id: 'att-1', amountCents: 10000, effectiveDate: '2026-10-26' })],
+      allocations: [alloc('al-1', 'att-1', NOV15, 10000)],
+    }));
+    // The credit's own amount is $100.00, the accepted payment's.
+    for (const ps of [a, b]) expect(only(ps).cards[0]?.amountCents).toBe(10000);
+    expect(b).toEqual(a);
+  });
+
+  it('[C18-3f][B2: of a failure and a return in one interpretation the earlier-dated is decided first] the failure of Oct 12 decides first, and the payment ends Oct 12, in both orders', () => {
+    const OCT = 'bill-A@2026-10-15';
+    const make = (flip: boolean): DecideInput => input({
+      bills: [bill({ occurrences: [openOcc('bill-A', '2026-10-15', 10000)] })], bindings: [binding()], cycles: [cycle(OCT)],
+      attempts: [attempt({ id: 'att-1', amountCents: 10000, effectiveDate: '2026-10-08' })],
+      allocations: [alloc('al-1', 'att-1', OCT, 10000)],
+      verdict: verified(at('2026-10-14')), now: at('2026-10-14'),
+      events: [ev(0, interp('bnd-A1', twice(flip, claim('failed', [loc(10000, 'paid')], '2026-10-12'), claim('returned', [loc(10000, 'paid')], '2026-10-14'))))],
+    });
+    const [a, b] = bothInputs(make);
+    for (const [ps, flip] of [[a, false], [b, true]] as const) {
+      expect(ps.map((p) => p.inputs.context.claimKind)).toEqual(['failed', 'returned']);
+      const ended = after(stateOf(make(flip)), ps).attempts.find((x) => x.id === 'att-1');
+      expect(ended?.endedOn).toBe('2026-10-12');
+    }
+    expect(b).toEqual(a);
+  });
+
+  it('[C18-3g][principle 3] two views of one binding revision, and two verified signers, in either order give equal proposals and one accepted signer', () => {
+    const second = binding({ autoLevel: 'ask', signingDomains: ['acmepower.example', 'pay.acmepower.example'] });
+    const first = binding({ signingDomains: ['acmepower.example', 'pay.acmepower.example'] });
+    const [a, b] = bothInputs((flip) => oneEmail('2026-11-04', [ev(0, interp('bnd-A1', [claim('received', [loc(10000, 'paid')], '2026-11-04')]))], {
+      bindings: twice(flip, first, second), verdict: verified(at('2026-11-04'), ...twice(flip, 'pay.acmepower.example', 'acmepower.example')),
+    }));
+    expect(b).toEqual(a);
+    expect(only(a).acceptedSigner).toBe(only(b).acceptedSigner);
+    expect(only(a).acceptedSigner).toBeDefined();
+  });
+
+  it('[C18-3h][04 "Three replay promises"] a stored decision replays to its recorded outcome, rule and facts with its other events reordered', () => {
+    const i = oneEmail('2026-10-25', [
+      ev(0, interp('bnd-A1', [claim('scheduled', [loc(10000, 'scheduled')], '2026-11-10', { scheduleId: 'SCH-1' })])),
+      ev(1, interp('bnd-A1', [claim('cancelled', [loc(10000, 'scheduled')], '2026-10-25', { scheduleId: 'SCH-1' })])),
+      ev(2, interp('bnd-A1', [claim('received', [loc(4000, 'paid')], '2026-10-24')])),
+    ]);
+    const ps = run(i);
+    for (const p of ps) {
+      const recorded = { outcome: p.outcome, ruleId: p.ruleId, facts: p.inputs.facts };
+      for (const otherEvents of [p.inputs.context.otherEvents.slice().reverse(), [...p.inputs.context.otherEvents.slice(1), ...p.inputs.context.otherEvents.slice(0, 1)]]) {
+        expect(replay(i.observation.verdict, { ...p.inputs, context: { ...p.inputs.context, otherEvents } })).toEqual(recorded);
+      }
+    }
+  });
+
+  it('[C18-3i][numbers compare as numbers] event 9 decides before event 10 of the same rank, and binding revisions order 9 before 10', () => {
+    const r9 = binding({ revision: 9, current: false });
+    const r10 = binding({ revision: 10 });
+    const ps = run(oneEmail('2026-11-04', [
+      ev(10, interp('bnd-A1', [claim('received', [loc(3000, 'paid')], '2026-11-03', { conf: 'C10' })], 10)),
+      ev(9, interp('bnd-A1', [claim('received', [loc(2000, 'paid')], '2026-11-04', { conf: 'C9' })], 10)),
+    ], { bindings: [r10, r9] }));
+    expect(ps.map((p) => (p.subject.kind === 'claim' ? p.subject.eventKey : ''))).toEqual(['9:received', '10:received']);
+    expect(ps[0]?.inputs.context.state.bindings.map((b) => b.revision)).toEqual([9, 10]);
+  });
+
+  it('[C18-3m][B2: across events the built order, kind rank then event index] index 0 decides before index 1 whatever their dates, in both orders', () => {
+    const [a, b] = bothInputs((flip) => oneEmail('2026-10-07', twice(flip,
+      ev(0, interp('bnd-A1', [claim('received', [loc(5000, 'paid')], '2026-10-06', { conf: 'C0' })])),
+      ev(1, interp('bnd-A1', [claim('received', [loc(5000, 'paid')], '2026-10-05', { conf: 'C1' })])))));
+    for (const ps of [a, b]) expect(ps.map((p) => (p.subject.kind === 'claim' ? p.subject.eventKey : ''))).toEqual(['0:received', '1:received']);
+    expect(b).toEqual(a);
+  });
+
+  it('[C18-3j][04 "Three replay promises"] a call of twelve proposals: each replays to its recorded outcome and rule', () => {
+    const events = Array.from({ length: 12 }, (_, n) =>
+      ev(n, interp('bnd-A1', [claim('received', [loc(100 + n, 'paid')], `2026-10-${String(10 + n).padStart(2, '0')}`, { conf: `C${n}` })])));
+    const i = oneEmail('2026-10-25', events);
+    const ps = run(i);
+    expect(ps).toHaveLength(12);
+    for (const p of ps) expect(replay(i.observation.verdict, p.inputs)).toMatchObject({ outcome: p.outcome, ruleId: p.ruleId });
+  });
+
+  it('[C18-3k][the engine is pure] decide, replay, displace and applyChanges leave a deep-frozen input byte-identical', () => {
+    const i = deepFreeze(oneEmail('2026-11-04', [
+      ev(1, interp('bnd-A1', [claim('received', [loc(4000, 'paid'), loc(9999, 'due')], '2026-11-04', { conf: 'C2' })])),
+      ev(0, interp('bnd-A1', [claim('received', [loc(10000, 'paid')], '2026-11-03', { conf: 'C1' })])),
+    ], {
+      attempts: [attempt({ id: 'att-2', amountCents: 5000, effectiveDate: '2026-10-21' }), attempt({ id: 'att-1', amountCents: 5000, effectiveDate: '2026-10-20' })],
+      allocations: [alloc('al-2', 'att-2', NOV15, 5000), alloc('al-1', 'att-1', NOV15, 5000)],
+    }));
+    const text = JSON.stringify(i);
+    const ps = run(i);
+    for (const p of ps) replay(i.observation.verdict, deepFreeze(JSON.parse(JSON.stringify(p.inputs))));
+    const withExtra = deepFreeze({ ...i, extra: 'kept' });
+    const applied = applyChanges(withExtra, ps[0]?.changes ?? [], 0) as typeof withExtra;
+    expect(applied.extra).toBe('kept');
+    expect(applied.events).toBe(i.events);
+    const dInput = deepFreeze(displaceInput(stateOf(i), [bill({ occurrences: [openOcc('bill-A', '2026-12-15', 10000)] })], '2026-11-04', { from: '2026-10-01', through: '2026-12-31' }));
+    const dText = JSON.stringify(dInput);
+    displace(dInput);
+    expect(JSON.stringify(i)).toBe(text);
+    expect(JSON.stringify(dInput)).toBe(dText);
+  });
+
+  it('[C18-3l][NOTES:75-76; 03 Auto row] negative: a receipt carrying only an amount due asks, reads no paid amount, and shows the amount due', () => {
+    const p = only(run(oneEmail('2026-11-04', [ev(0, interp('bnd-A1', [claim('received', [loc(10000, 'due')], '2026-11-04')]))])));
+    expect(p.outcome).toBe('ask');
+    expect((p.inputs.facts as { paid?: boolean }).paid).toBe(false);
+    expect(p.cards[0]?.amountCents).toBe(10000);
+  });
+});
+
+describe('[logic] code review cycle 18, Slice 2: R5, one key per decision; the seam refuses a repeated key (04; C6; DD-47)', () => {
+  const twoReceived = (eventIndex = 0) => ev(eventIndex, interp('bnd-A1', [
+    claim('received', [loc(10000, 'paid')], '2026-11-04'), claim('received', [loc(4000, 'paid')], '2026-11-04')]));
+
+  it('[C18-8a][C6: "malformed_evidence"; F5\'s probe] two received claims in one interpretation are refused by malformedEvidence, decide and replay', () => {
+    expect(malformedEvidence([twoReceived()])).toEqual([
+      { kind: 'repeated_key', eventIndex: 0, binding: { bindingId: 'bnd-A1', revision: 1 }, claimKind: 'received', reason: 'malformed_evidence' },
+    ]);
+    expect(() => decide(oneEmail('2026-11-04', [twoReceived()]))).toThrow(/repeated_key.*received.*malformed_evidence/);
+    // A stored context holding it (built from a well-formed decision's, its interpretation replaced) is refused too.
+    const i = oneEmail('2026-11-04', [ev(0, interp('bnd-A1', [claim('received', [loc(10000, 'paid')], '2026-11-04')]))]);
+    const p = only(run(i));
+    const bad = { ...p.inputs, context: { ...p.inputs.context, interpretations: twoReceived().interpretations } };
+    expect(() => replay(i.observation.verdict, bad)).toThrow(/repeated_key/);
+  });
+
+  it('[C18-8b][an event index is a position] two events with one index are refused, with no C6 reason', () => {
+    const events = [
+      ev(0, interp('bnd-A1', [claim('received', [loc(10000, 'paid')], '2026-11-04')])),
+      ev(0, interp('bnd-A1', [claim('received', [loc(4000, 'paid')], '2026-11-03')])),
+    ];
+    expect(malformedEvidence(events)).toEqual([{ kind: 'repeated_event_index', eventIndex: 0 }]);
+    expect(() => decide(oneEmail('2026-11-04', events))).toThrow(/repeated_event_index/);
+  });
+
+  it('[C18-8c][C6] valid inputs survive: one kind in two events; one kind in two interpretations of one event', () => {
+    const twoEvents = [
+      ev(0, interp('bnd-A1', [claim('received', [loc(10000, 'paid')], '2026-11-04', { conf: 'C1' })])),
+      ev(1, interp('bnd-A1', [claim('received', [loc(4000, 'paid')], '2026-11-04', { conf: 'C2' })])),
+    ];
+    expect(malformedEvidence(twoEvents)).toEqual([]);
+    run(oneEmail('2026-11-04', twoEvents));
+    const twoReadings = [ev(0,
+      interp('bnd-A1', [claim('received', [loc(10000, 'paid')], '2026-11-04')]),
+      interp('bnd-B1', [claim('received', [loc(10000, 'paid')], '2026-11-04')]))];
+    expect(malformedEvidence(twoReadings)).toEqual([]);
+    run(oneEmail('2026-11-04', twoReadings, {
+      bills: [bill({ occurrences: [openOcc('bill-A', '2026-11-15', 10000)] }), bill({ billId: 'bill-B', occurrences: [openOcc('bill-B', '2026-11-15', 10000)] })],
+      bindings: [binding(), binding({ bindingId: 'bnd-B1', billId: 'bill-B' })],
+      cycles: [cycle(NOV15), cycle('bill-B@2026-11-15')],
+    }));
+  });
+
+  it('[C18-8c][C6] both problems together are both listed, in canonical order, whatever the supply order', () => {
+    const want = [
+      { kind: 'repeated_event_index', eventIndex: 0 },
+      { kind: 'repeated_key', eventIndex: 0, binding: { bindingId: 'bnd-A1', revision: 1 }, claimKind: 'received', reason: 'malformed_evidence' },
+    ];
+    const plain = ev(0, interp('bnd-A1', [claim('scheduled', [loc(10000, 'scheduled')], '2026-11-10')]));
+    expect(malformedEvidence([twoReceived(), plain])).toEqual(want);
+    expect(malformedEvidence([plain, twoReceived()])).toEqual(want);
   });
 });

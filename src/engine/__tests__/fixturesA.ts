@@ -9,6 +9,7 @@ import type { HostBill, HostOccurrence } from '../../ports/host';
 import type { Allocation, Claim, CycleState, Overlay, PaymentAttempt, Verdict } from '../../records/records';
 import { decide } from '../decide';
 import { decodeDecisionInputs, replay } from '../replay';
+import { expectOrderFree } from './permute';
 import type {
   BindingRevisionView, CardSpec, Change, ChangeKind, ClaimView, DecideInput, DecisionProposal, EngineEvent, Freshness, RecordRef,
 } from '../types';
@@ -315,6 +316,8 @@ export function expectReplays(i: DecideInput, proposals: readonly DecisionPropos
 afterEach(() => {
   const all = decided.splice(0, decided.length);
   for (const d of all) expectReplays(d.input, d.proposals);
+  // C18-3a (code review cycle 18): every `run()` input, each of its collections reordered, decides and replays alike.
+  for (const d of all) expectOrderFree(d.input, d.proposals);
 });
 
 // ---------------------------------------------------------------------------------------------

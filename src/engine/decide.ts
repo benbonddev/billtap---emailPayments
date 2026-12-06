@@ -3,6 +3,7 @@
 
 import { bankingCalendar } from '../core/bankingCalendar';
 import type { BankingCalendar } from '../core/bankingCalendar';
+import { stableStringify } from '../core/digest';
 import type { Cents, OccurrenceKey } from '../core/types';
 import type { HostBill } from '../ports/host';
 import type { Claim, OwnerResolution, Verdict } from '../records/records';
@@ -17,11 +18,12 @@ import {
   withoutPayment,
 } from './owner';
 import {
-  acceptSigner, acceptedSignerOf, amountOf, anyAmount, cycleOf, holdMoney, isDuplicatedHeader, isOpen, matchAmount,
-  occurrenceOfAttempt, occurrencesInOrder, statementDateOf,
+  acceptSigner, acceptedSignerOf, amountOf, anyAmount, claimAmount, cycleOf, holdMoney, isDuplicatedHeader, isOpen, matchAmount,
+  occurrenceOfAttempt, occurrencesInOrder, statementAmount, statementDateOf,
 } from './relate';
 import { firstMatch, resultOf } from './rules';
 import type { OutcomeRule } from './rules';
+import { canonicalInput, sortByKey } from './canonical';
 import { applyChanges, refId, refTo } from './state';
 import type {
   CardSpec, Change, ClaimView, DecideInput, DecisionContext, DecisionProposal, Effect, EngineEvent, EngineState, Reason, RecordRef,
@@ -71,14 +73,15 @@ function stateOf(input: DecideInput): EngineState {
   };
 }
 
+/** A claim's place in 03's deciding order: kind rank, then (within one rank) the earlier date, then kind (cycle 18). */
+const claimKey = (c: ClaimView): readonly (string | number)[] => [KIND_RANK[c.kind], c.effectiveDate, c.kind];
+
 /** The units an event gives under an owner, in 03's order. */
 export function unitsOf(event: EngineEvent, owner: EventOwner): Unit[] {
   if (owner.kind === 'single') {
     // Several open cycles of one bill are no single owner either (DD-47): the event is one `:owner` decision.
     const severalCycles = owner.res.cycles !== undefined;
-    return owner.res.cand.claims
-      .slice()
-      .sort((a, b) => KIND_RANK[a.kind] - KIND_RANK[b.kind])
+    return sortByKey(owner.res.cand.claims, claimKey)
       .slice(0, severalCycles ? 1 : undefined)
       .map((claim) => ({ event, eventKey: severalCycles ? `${event.eventIndex}:owner` : `${event.eventIndex}:${claim.kind}`, kind: claim.kind, claim, owner }));
   }
@@ -88,16 +91,82 @@ export function unitsOf(event: EngineEvent, owner: EventOwner): Unit[] {
   return [{ event, eventKey: `${event.eventIndex}:owner`, kind, claim: null, owner }];
 }
 
-const unitRank = (u: Unit): [number, number, number] => [KIND_RANK[u.kind], u.event.eventIndex, 0];
-
+/**
+ * 03's deciding order of units: kind rank, then event index (across events, as built: B2), then within one event the
+ * claim's date and kind, then the claim's canonical JSON. Total, so the order never rests on a stable sort or on the
+ * order claims were supplied in (principle 3; cycle 18). A unit with no claim is its event's only unit.
+ */
 function compareUnits(a: Unit, b: Unit): number {
-  const ra = unitRank(a);
-  const rb = unitRank(b);
-  return ra[0] - rb[0] || ra[1] - rb[1];
+  const rank = KIND_RANK[a.kind] - KIND_RANK[b.kind] || a.event.eventIndex - b.event.eventIndex;
+  if (rank !== 0) return rank;
+  const da = a.claim?.effectiveDate ?? '';
+  const db = b.claim?.effectiveDate ?? '';
+  if (da !== db) return da < db ? -1 : 1;
+  if (a.kind !== b.kind) return a.kind < b.kind ? -1 : 1;
+  const sa = stableStringify(a.claim);
+  const sb = stableStringify(b.claim);
+  return sa < sb ? -1 : sa > sb ? 1 : 0;
+}
+
+/** A problem that makes an email's evidence malformed: the seam refuses it, so nothing is decided (C6; DD-47). */
+export type MalformedEvidence =
+  | {
+      readonly kind: 'repeated_key';
+      readonly eventIndex: number;
+      readonly binding: { readonly bindingId: string; readonly revision: number };
+      readonly claimKind: Claim['kind'];
+      readonly reason: 'malformed_evidence';
+    }
+  | { readonly kind: 'repeated_event_index'; readonly eventIndex: number };
+
+/**
+ * The problems that make an email's events malformed, in canonical order; empty when well formed (cycle 18, F5). An
+ * interpretation holding two claims of one kind repeats a decision key (`eventIndex:kind`; C6: the seam answers
+ * `malformed_evidence`), and two events with one index repeat a position (an event index is a position, HANDOFF:195).
+ * A kind repeated across events or across interpretations of one event is well formed.
+ */
+export function malformedEvidence(events: readonly EngineEvent[]): MalformedEvidence[] {
+  const problems: MalformedEvidence[] = [];
+  const indexes = new Map<number, number>();
+  for (const e of events) indexes.set(e.eventIndex, (indexes.get(e.eventIndex) ?? 0) + 1);
+  for (const [eventIndex, count] of indexes) if (count > 1) problems.push({ kind: 'repeated_event_index', eventIndex });
+  for (const e of events) {
+    for (const i of e.interpretations) {
+      const kinds = new Map<Claim['kind'], number>();
+      for (const c of i.claims) kinds.set(c.kind, (kinds.get(c.kind) ?? 0) + 1);
+      for (const [claimKind, count] of kinds) {
+        if (count > 1) {
+          problems.push({
+            kind: 'repeated_key', eventIndex: e.eventIndex, binding: { bindingId: i.binding.bindingId, revision: i.binding.revision },
+            claimKind, reason: 'malformed_evidence',
+          });
+        }
+      }
+    }
+  }
+  // Canonical order: by event index, then problem kind, binding and claim kind; a problem found twice (two events of
+  // one index reading alike) is listed once.
+  const ordered = sortByKey(problems, (p) => p.kind === 'repeated_key'
+    ? [p.eventIndex, p.kind, p.binding.bindingId, p.binding.revision, KIND_RANK[p.claimKind], p.claimKind]
+    : [p.eventIndex, p.kind]);
+  return ordered.filter((p, n) => n === 0 || stableStringify(p) !== stableStringify(ordered[n - 1]));
+}
+
+/** Refuses malformed evidence: throws an `Error` naming each problem, deciding nothing (C6; DD-47; cycle 18). */
+export function refuseMalformed(events: readonly EngineEvent[]): void {
+  const problems = malformedEvidence(events);
+  if (problems.length === 0) return;
+  const named = problems.map((p) => (p.kind === 'repeated_key'
+    ? `repeated_key (event ${p.eventIndex}, binding ${p.binding.bindingId} revision ${p.binding.revision}, kind ${p.claimKind}): ${p.reason}`
+    : `repeated_event_index (event ${p.eventIndex})`));
+  throw new Error(`malformed evidence: ${named.join('; ')}`);
 }
 
 /** C4 `decide`: one proposal per decision, in 03's order, each against the state the earlier ones leave. */
-export function decide(input: DecideInput): DecisionProposal[] {
+export function decide(supplied: DecideInput): DecisionProposal[] {
+  refuseMalformed(supplied.events);
+  // One canonical order before any reader runs: supply order never decides (principle 3; 03:21; cycle 18).
+  const input = canonicalInput(supplied);
   const env = envOf(input);
   let state = stateOf(input);
   // Order every unit by 03's kind order, from owners resolved against the email's starting state.
@@ -268,21 +337,12 @@ function scheduledFacts(common: CommonFacts, claim: ClaimView, res: CandidateRes
   // So does one read earlier that tied to no payment (03: "Arrival order never decides what happened to the money"; A21).
   const earlier = (state.reportedFailures ?? []).filter((r) => r.billId === res.cand.view.billId).map((r) => r.claim);
   const cancelled = [...res.cand.claims, ...res.cand.emailClaims, ...earlier].some((c) =>
-    (c.kind === 'cancelled' || c.kind === 'failed' || c.kind === 'returned') && c !== claim && namesScheduled(c, claim));
+    (c.kind === 'cancelled' || c.kind === 'failed' || c.kind === 'returned') && c !== claim && namesScheduled(c, claim, res.cand.bill));
   return {
     ...common, role: 'scheduled', relation: res.scheduledRelation ?? 'new', source: sourceOf(amount, res.cand, env),
     templateBinding: isTemplateBinding(res.cand), stampFresh: stampFresh(env),
     money: holdMoney(state, res.cand.bill, res.occurrence, res.cand.view, amount?.amountCents), current: !cancelled,
   };
-}
-
-/** The statement amount that would set the expected amount, per the card target (S3 notes, "Expected amount"). */
-function statementAmount(claim: ClaimView, bill: HostBill): Claim['amounts'][number] | undefined {
-  if (bill.cardTarget === 'minimum_due') return amountOf(claim, ['minimum_due']) ?? amountOf(claim, ['statement_balance', 'due']);
-  // A card tracked by its statement balance expects that balance (03 "Enough money": "the amount the user tracks"):
-  // a minimum alone never stands for it, so paying the minimum is never read as paying the bill (cycle 14, A28).
-  if (bill.cardTarget === 'statement_balance') return amountOf(claim, ['statement_balance']) ?? amountOf(claim, ['due']);
-  return amountOf(claim, ['statement_balance']) ?? amountOf(claim, ['due']) ?? amountOf(claim, ['minimum_due']);
 }
 
 function qualifies(amount: Claim['amounts'][number], c: Candidate): boolean {
@@ -537,8 +597,8 @@ function withSigner(p: DecisionProposal, single: CandidateResolution | null, uni
   const signer = acceptedSignerOf(env.observation.verdict, single.cand.view);
   if (signer !== undefined) out.acceptedSigner = signer;
   const claim = unit.claim;
-  const meaning = claim?.kind === 'received' ? 'paid' : claim?.kind === 'scheduled' ? 'scheduled' : claim?.kind === 'credit' ? 'credit' : null;
-  const amount = claim === null ? undefined : (meaning === null ? undefined : amountOf(claim, [meaning])) ?? anyAmount(claim);
+  // The recorded locator is that of the amount the decision read (`claimAmount`; cycle 18).
+  const amount = claim === null ? undefined : claimAmount(claim, single.cand.bill);
   if (amount?.source === 'template' && amount.templateDigest !== undefined) out.templateDigest = amount.templateDigest;
   if (amount?.source === 'locator' && amount.locatorId !== undefined) out.ownerLocator = amount.locatorId;
   else if (amount?.source === 'template' && amount.templateDigest !== undefined) out.ownerLocator = amount.templateDigest;
@@ -607,7 +667,7 @@ function buildProposal(unit: Unit, facts: ClaimFacts, rule: OutcomeRule, state: 
     case 'reconcile':
       out.cards.push({
         kind: 'which_payment_failed', billIds: [billId], occurrences: [occ ?? res.occurrence], actions: ['didnt_go_through', 'reject'],
-        ...amountFields(claim), verified, priority: 'medium', wording: { reasonCode: rule.reason, params: {} },
+        ...amountFields(claim, res.cand.bill), verified, priority: 'medium', wording: { reasonCode: rule.reason, params: {} },
         attempts: (res.attemptIds.length > 0 || res.paymentIds !== undefined ? res.attemptIds : acceptedOn(state, occ ?? res.occurrence)).map(refTo),
         ...(res.paymentIds !== undefined ? { payments: res.paymentIds } : res.attemptIds.length === 0 ? entriesOn(res.cand.bill, occ ?? res.occurrence) : {}),
       });
@@ -616,7 +676,7 @@ function buildProposal(unit: Unit, facts: ClaimFacts, rule: OutcomeRule, state: 
     case 'review':
       out.cards.push({
         kind: 'failure_unverified', billIds: [billId], occurrences: occ === null ? [] : [occ], actions: ['didnt_go_through', 'did_pay'],
-        ...amountFields(claim), verified: false, priority: 'medium', wording: { reasonCode: rule.reason, params: {} },
+        ...amountFields(claim, res.cand.bill), verified: false, priority: 'medium', wording: { reasonCode: rule.reason, params: {} },
         attempts: res.attemptIds.map(refTo),
         ...(res.paymentId !== undefined ? { payments: [res.paymentId] } : res.paymentIds !== undefined ? { payments: res.paymentIds } : {}),
       });
@@ -655,8 +715,9 @@ function entriesOn(bill: HostBill, key: OccurrenceKey): { payments?: string[] } 
   return ids.length === 0 ? {} : { payments: ids };
 }
 
-function amountFields(claim: ClaimView): { amountCents?: Cents; paidOn?: string } {
-  const amount = anyAmount(claim)?.amountCents;
+/** A card's amount and date: the claim's own amount (`claimAmount`; a receipt's card shows its paid amount, cycle 18). */
+function amountFields(claim: ClaimView, bill: HostBill): { amountCents?: Cents; paidOn?: string } {
+  const amount = claimAmount(claim, bill)?.amountCents;
   return amount === undefined ? { paidOn: claim.effectiveDate } : { amountCents: amount, paidOn: claim.effectiveDate };
 }
 
@@ -673,8 +734,8 @@ function several(unit: Unit, facts: ClaimFacts, rule: OutcomeRule, out: Built): 
   const billIds = [...new Set(options.map((o) => o.billId))];
   const occurrences = options.map((o) => o.occurrence);
   // The card shows the claim being decided: one of the unit's kind, in the candidates' sorted order (cycle 6, P2).
-  const claim = list.flatMap((r) => r.cand.claims).find((c) => c.kind === unit.kind);
-  const amount = claim === undefined ? {} : amountFields(claim);
+  const shown = list.flatMap((r) => r.cand.claims.map((c) => ({ c, bill: r.cand.bill }))).find((x) => x.c.kind === unit.kind);
+  const amount = shown === undefined ? {} : amountFields(shown.c, shown.bill);
   const verified = facts.trust === 'verified_accepted';
   if (rule.outcome === 'ask') {
     out.cards.push({
@@ -760,7 +821,7 @@ function autoChanges(rule: OutcomeRule, claim: ClaimView, res: CandidateResoluti
 function askCard(rule: OutcomeRule, facts: ReceivedFacts | CreditFacts, claim: ClaimView, res: CandidateResolution, state: EngineState, out: Built): void {
   const billId = res.cand.view.billId;
   const verified = facts.trust === 'verified_accepted';
-  const base = { billIds: [billId], ...amountFields(claim), verified, priority: 'medium' as const };
+  const base = { billIds: [billId], ...amountFields(claim, res.cand.bill), verified, priority: 'medium' as const };
   // The user's entries the card concerns: the one the receipt is about, or the several it could be (A30).
   const entry = res.paymentId !== undefined ? { payments: [res.paymentId] } : res.paymentIds !== undefined ? { payments: [...res.paymentIds] } : {};
   const card = (kind: CardSpec['kind'], actions: CardSpec['actions'], reasonCode: string, extra: Partial<CardSpec> = {}): void => {

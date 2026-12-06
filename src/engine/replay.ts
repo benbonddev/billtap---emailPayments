@@ -4,8 +4,9 @@
 
 import type { Verdict } from '../records/records';
 import { bankingCalendar } from '../core/bankingCalendar';
+import { canonicalContext, canonicalEvents, canonicalVerdict } from './canonical';
 import type { DecideEnv } from './decide';
-import { decideUnit, unitsOf } from './decide';
+import { decideUnit, refuseMalformed, unitsOf } from './decide';
 import type { OutcomeFacts } from './facts';
 import { checkFacts } from './facts';
 import { candidatesOf, resolveEvent } from './owner';
@@ -21,8 +22,11 @@ export interface Replayed {
  * Decides one stored decision again. `verdict` is the observation's stored verdict; the claims are the
  * ones `inputs.context.interpretations` carries (the stored claims of the event).
  */
-export function replay(verdict: Verdict, inputs: DecisionInputs): Replayed {
-  const ctx = inputs.context;
+export function replay(storedVerdict: Verdict, inputs: DecisionInputs): Replayed {
+  // The same canonical order `decide` reads in, its rebuilt events included (principle 3; cycle 18).
+  refuseMalformed([{ eventIndex: inputs.context.eventIndex, interpretations: inputs.context.interpretations }, ...inputs.context.otherEvents]);
+  const ctx = canonicalContext(inputs.context);
+  const verdict = canonicalVerdict(storedVerdict);
   const env: DecideEnv = {
     observation: {
       id: ctx.observation.id, location: ctx.observation.location, verdict,
@@ -35,7 +39,7 @@ export function replay(verdict: Verdict, inputs: DecisionInputs): Replayed {
     calendar: bankingCalendar(ctx.calendar),
     homeZone: ctx.homeZone,
     now: ctx.now,
-    events: [{ eventIndex: ctx.eventIndex, interpretations: ctx.interpretations }, ...ctx.otherEvents],
+    events: canonicalEvents([{ eventIndex: ctx.eventIndex, interpretations: ctx.interpretations }, ...ctx.otherEvents]),
   };
   const event = { eventIndex: ctx.eventIndex, interpretations: ctx.interpretations };
   const sentAt = ctx.observation.sentAt;

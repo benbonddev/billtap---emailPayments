@@ -5,6 +5,7 @@ import type { CivilDate, Instant, OccurrenceKey } from '../core/types';
 import type { HostBill } from '../ports/host';
 import type { Allocation, CycleState, PaymentAttempt } from '../records/records';
 import { allocationState } from './allocation';
+import { canonicalDisplaceInput } from './canonical';
 import type { CardSpec, Change, DecisionProposal } from './types';
 
 export interface DisplaceInput {
@@ -47,7 +48,9 @@ function holdsEmailState(cs: CycleState, allocations: readonly Allocation[]): bo
     cs.closedBy !== undefined || cs.holdEndsAt !== undefined || cs.backupReminderAt !== undefined;
 }
 
-export function displace(input: DisplaceInput): DisplacementPlan {
+export function displace(supplied: DisplaceInput): DisplacementPlan {
+  // One canonical order before any reader runs (principle 3; cycle 18).
+  const input = canonicalDisplaceInput(supplied);
   const proposals: DisplacementProposal[] = [];
   const moves: CycleMove[] = [];
   const cycles = input.cycles.slice().sort((a, b) => (a.occurrence < b.occurrence ? -1 : a.occurrence > b.occurrence ? 1 : 0));

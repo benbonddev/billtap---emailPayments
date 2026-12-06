@@ -4,6 +4,7 @@
 
 import type { OccurrenceKey } from '../core/types';
 import type { Allocation, CycleState, Overlay, PaymentAttempt } from '../records/records';
+import { canonicalState } from './canonical';
 import type { Change, EngineState, RecordRef } from './types';
 
 /** The ID a new record takes inside one decide call; S6 renames it `${decisionId}:${local}`. */
@@ -221,5 +222,6 @@ export function applyChanges(state: EngineState, changes: readonly Change[], pro
         break;
     }
   }
-  return { ...state, attempts, allocations, overlays, cycles, bindings };
+  // Canonical order out, so the state the next reader gets never depends on append order (cycle 18).
+  return canonicalState({ ...state, attempts, allocations, overlays, cycles, bindings });
 }

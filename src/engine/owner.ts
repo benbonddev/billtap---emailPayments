@@ -10,7 +10,7 @@ import type { Claim, OwnerResolution, PaymentAttempt } from '../records/records'
 import { correctionFor, cycleFacts, emailHeldByBilltap, overlayFor } from './combine';
 import type { ReceivedRelation } from './facts';
 import {
-  allocationState, amountOf, anyAmount, billerSuffix, conflictingNumber, isOpen, occurrenceOfAttempt, occurrencesInOrder, ruledOut,
+  allocationState, amountOf, anyAmount, billerSuffix, claimAmount, conflictingNumber, isOpen, occurrenceOfAttempt, occurrencesInOrder, ruledOut,
   samePaymentAsAttempt, watchEnds, watchEndsFor, windowOpens, entriesInOrder } from './relate';
 import type { BindingRevisionView, ClaimView, EngineEvent, EngineState } from './types';
 
@@ -274,12 +274,12 @@ export function newPaymentCycle(
  * code review cycle 4): the same schedule ID or confirmation number, or, with neither on both, the same amount on
  * the same date. A return of an earlier payment and a retry scheduled for later are different payments.
  */
-export function namesScheduled(correction: ClaimView, scheduled: ClaimView): boolean {
+export function namesScheduled(correction: ClaimView, scheduled: ClaimView, bill: HostBill): boolean {
   if (correction.scheduleId !== undefined && scheduled.scheduleId !== undefined) return correction.scheduleId === scheduled.scheduleId;
   if (correction.confirmationNumber !== undefined && scheduled.confirmationNumber !== undefined) {
     return correction.confirmationNumber === scheduled.confirmationNumber;
   }
-  const a = anyAmount(correction)?.amountCents;
+  const a = claimAmount(correction, bill)?.amountCents;
   const b = (amountOf(scheduled, ['scheduled']) ?? anyAmount(scheduled))?.amountCents;
   return a !== undefined && a === b && correction.effectiveDate === scheduled.effectiveDate;
 }
@@ -293,7 +293,7 @@ export function namesReceived(correction: ClaimView, receipt: ClaimView, state: 
   if (correction.confirmationNumber !== undefined && receipt.confirmationNumber !== undefined) {
     return correction.confirmationNumber === receipt.confirmationNumber;
   }
-  const a = anyAmount(correction)?.amountCents;
+  const a = claimAmount(correction, bill)?.amountCents;
   const b = amountOf(receipt, ['paid'])?.amountCents;
   // The failure follows the reported payment within its watch period, as for a stored payment (cycle 9, P2).
   return a !== undefined && a === b && watchedAt(state, bill, receipt.effectiveDate, correction.effectiveDate);
@@ -467,7 +467,7 @@ function resolveReceived(cand: Candidate, claim: ClaimView, state: EngineState, 
   // that payment's watch period (as a stored payment's would; cycle 9, P2), or the receipt within 5 days after it.
   const reported = reportedFailuresOf(cand, state).find((f) =>
     (claim.confirmationNumber !== undefined && f.confirmationNumber === claim.confirmationNumber) ||
-    (amount !== undefined && anyAmount(f)?.amountCents === amount &&
+    (amount !== undefined && claimAmount(f, cand.bill)?.amountCents === amount &&
       !(claim.confirmationNumber !== undefined && f.confirmationNumber !== undefined) &&
       (watchedAt(state, cand.bill, claim.effectiveDate, f.effectiveDate) ||
         (claim.effectiveDate > f.effectiveDate && claim.effectiveDate <= addDays(f.effectiveDate, 5)))));
@@ -628,7 +628,7 @@ function resolveCorrection(cand: Candidate, claim: ClaimView, state: EngineState
   if (live.length > 0) linked = live;
   let entries: { occurrence: OccurrenceKey; paymentId: PaymentId }[] = [];
   if (linked.length === 0) {
-    const amount = anyAmount(claim)?.amountCents;
+    const amount = claimAmount(claim, cand.bill)?.amountCents;
     const lookback = addDays(claim.effectiveDate, -35);
     // An accepted payment, the email's or the user's, is one the failure follows within that payment's watch period
     // (03 "Watch period and corrections": the watch after a paid mark is when a failure is tied to it; A21). A
@@ -689,7 +689,7 @@ function resolveCorrection(cand: Candidate, claim: ClaimView, state: EngineState
   if (cand.earlier) return null;   // an earlier sender only corrects its own payments (03 "An earlier sender")
   // A payment this same email reports, scheduled (cycle 3, P1) or received (A21), is the one it fails or cancels.
   const here = [...cand.claims, ...cand.emailClaims].some((c) =>
-    c !== claim && ((c.kind === 'scheduled' && namesScheduled(claim, c)) || (c.kind === 'received' && namesReceived(claim, c, state, cand.bill))));
+    c !== claim && ((c.kind === 'scheduled' && namesScheduled(claim, c, cand.bill)) || (c.kind === 'received' && namesReceived(claim, c, state, cand.bill))));
   if (here) {
     const where = newPaymentCycle(state, cand.bill, claim.effectiveDate)?.occurrence ?? homeCycle(state, cand.bill, claim.effectiveDate);
     if (where === null) return null;

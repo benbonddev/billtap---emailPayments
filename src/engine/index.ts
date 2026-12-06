@@ -16,7 +16,8 @@ export { OUTCOME_RULES, firstMatch, matchingRules, resultOf, ruleById } from './
 export { acceptSigner, holdMoney, matchAmount, samePaymentAsAttempt, usualRange, watchEnds, windowOpens } from './relate';
 export type { OwnerInput } from './owner';
 export { assignReceipt, resolveOwner } from './owner';
-export { decide } from './decide';
+export type { MalformedEvidence } from './decide';
+export { decide, malformedEvidence } from './decide';
 export type { EmailCycleFacts } from './combine';
 export { combineCycle, combineFacts, cycleFacts, emailHeldByBilltap, withinDays } from './combine';
 export { applyChanges, provisionalId } from './state';
