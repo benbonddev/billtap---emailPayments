@@ -15,12 +15,12 @@
 - tooling: python3 with yaml 6.0.3 and jsonschema 4.26.0; nothing missing. Workers cannot write their `out/` report files here;
   the coordinator transcribes them (D-010)
 - workspace: `items/FEAT-001-S3/fix-C18/` (the caller's mount); application roots per `SOURCE.md`
-- dispatches: plan1 8 · plan2 54 · verify 3 · investigate 3 · gate 1 · red-team 1 · closer 2 · architect 3 · total 75
+- dispatches: plan1 8 · plan2 59 · verify 3 · investigate 3 · gate 1 · red-team 1 · closer 2 · architect 3 · total 80
 
 - stage: gate cleared; red-team (C1) folded (section 19); premise check 3 answered (section 20); closer C2 folded
   (section 21); closer C3: one MEDIUM (C3-1), folded with C18-2b amended (section 22); convergence checkpoint routes a
   targeted research round p2 (`GAPS.md`: every acceptance case against the unchanged engine); problem questions p2
-  dispatched (75)
+  returned; research p2 dispatched (76-80)
 - next: research p2; fold its report (a case the unchanged engine already satisfies is made to discriminate); render;
   a fresh closer and R-C1-7's closure check on the new digest; freeze when clean
 - ready: no

@@ -154,3 +154,8 @@
   - Route: a targeted research round. Round p2 (`GAPS.md`, G1): every acceptance case's input run against the
     unchanged engine, its observed fields reported, by a researcher who runs code (a method not yet used on this
     question; the closers read without running). Problem questions p2 dispatched (75).
+- Problem questions round p2 returned (the worker wrote its own files; saved as `questions/MISSIONS-p2.md` and
+  `QUESTIONS-p2.md`): 26 missions in five groups covering every case row; researchers report each case's observed
+  fields without the stated observations, and the designer compares. It lists five strengths of guarantee the rows
+  leave open (equality across orders, byte-identical inputs, "both orders" for reading sequences, rotations, replay
+  equality), for the fold. Research p2 dispatched, one researcher per group (76-80).
