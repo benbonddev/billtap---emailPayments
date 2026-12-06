@@ -742,3 +742,12 @@ this version.
   "Possible match"); an entry is never chosen by reading order. (3) A29 (3) completed: an ended or withdrawn payment
   is one row in all, on the cycle whose allocation last held it across all its allocations, so a payment that moved
   between cycles adds nothing back to the cycle it left.
+- **A31. Code review cycle 17: A30's extensions carried to every path they reach.** (1) **A cancellation of an
+  accepted payment is that payment's failure for the date test too** (E5): rule 14 (`R6.date_unknown`) reads it as a
+  failure or return, so on a cycle a statement closed without a readable date, or dated only by a sent time after the
+  date the balance is as of, it reconciles (03 "Balance as of the statement"; Reconcile: "nothing changes until
+  answered"). A cancelled scheduled payment never went out and keeps rules 19 and 21. `dateKnown` (section 2) is read
+  for that cancellation as for a return. (2) **Every entry a receipt ties to counts, standing or ended**: step 4 ties
+  the receipt to all the user's entries of equal amount within 5 days; several, of either kind, ask, naming them
+  (sorted, so the host's order of cycles or payments decides nothing; principle 3); exactly one is decided as before
+  (ended: a failed payment; standing: that payment, or the later cycle's ask of A29 (4)).

@@ -12,7 +12,7 @@
 - Supersedes: none
 
 Slice S3 settled what C4 and C4a leave open (`items/FEAT-001-S3/build/S3-DESIGN-NOTES.md`, sections 0 to 10 and
-amendments A1 to A30) and built the pure engine to them. What later slices rely on, and their obligations, is in
+amendments A1 to A31) and built the pure engine to them. What later slices rely on, and their obligations, is in
 `context/CONTRACTS.md`. In short:
 
 - **The outcome table reads role-typed facts.** `OUTCOME_RULES` (43 rules in 03's order) reads only `OutcomeFacts`,
@@ -80,9 +80,10 @@ amendments A1 to A30) and built the pure engine to them. What later slices rely 
   latest occurrence due before its date, so a final or one-time cycle owns one, alone or carried by a statement no
   occurrence follows (A28, A29); a variable bill settles at a confirmed amount only with the range setting on and the
   amount in range (A29); an ended or withdrawn payment is one row in all, on the cycle that last held it (A29, A30); a receipt within 5 days of a payment counted on
-  one cycle whose date falls in a later open cycle's window asks (A29), as does one matching several of the user's
-  entries (A30); a failed entry is no accepted payment (A29); a statement's closure, nothing due or settled per
-  statement, is a $0.00 balance as of its date, so a payment returned or cancelled after it reopens the cycle (A30); a
+  one cycle whose date falls in a later open cycle's window asks (A29), as does one tied to several of the user's
+  entries, standing or ended (A30, A31); a failed entry is no accepted payment (A29); a statement's closure, nothing due or settled per
+  statement, is a $0.00 balance as of its date, so a payment returned or cancelled after it reopens the cycle, and a cancellation
+  of an accepted payment is read against that date as a return is (A30, A31); a
   receipt places a scheduled payment counted on no cycle as it confirms it, with a new receipt's checks, and leaves
   a displaced one to its picker; a statement whose date can't be read never overrides a dated one (A25, A26); a
   linked email payment's failure fails the user's entry in the combined view; one rule decides whether any claim is
@@ -108,7 +109,7 @@ amendments A1 to A30) and built the pure engine to them. What later slices rely 
 ## C4 the decision engine (`src/engine/`, FEAT-001-S3)
 
 Pure: every function reads only its arguments (no clock, store or host). Import from `src/engine/index.ts`.
-Design notes: `items/FEAT-001-S3/build/S3-DESIGN-NOTES.md` (sections 0 to 10, amendments A1 to A30); ruling D-009.
+Design notes: `items/FEAT-001-S3/build/S3-DESIGN-NOTES.md` (sections 0 to 10, amendments A1 to A31); ruling D-009.
 
 - **`decide(input: DecideInput): DecisionProposal[]`.** `DecideInput` is the observation (`id`, `location`,
   `verdict`, `setAsideReason`), its events (per `eventIndex`, each interpretation's binding revision and claims as
@@ -168,6 +169,7 @@ Design notes: `items/FEAT-001-S3/build/S3-DESIGN-NOTES.md` (sections 0 to 10, am
     and keep `PaymentAttempt.noticeSentAt` as the engine writes it, so notices are ordered by when they were sent (A22);
     map `reschedule_attempt` to an update of that attempt (raising its revision), and `put_overlay` so that a
     confirmation or failure keeps the user's corrected amount and date on the entry (A23); any overlay S6 writes itself
-    carries the entry's correction forward the same way (A24, A25).
+    carries the entry's correction forward the same way (A24, A25); a `same_payment` answer on an
+    `another_payment_email` card naming several payments (attempts or entries) asks which one (A30, A31).
   - **FEAT-002:** the verifier writes reason code `duplicated_header` for a duplicated header; binding history keeps
     revision views for corrections from an earlier sender; the evidence seam sends twin bindings as interpretations.

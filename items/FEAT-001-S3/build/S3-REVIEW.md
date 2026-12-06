@@ -2468,3 +2468,23 @@ I did not verify the following against the specs (blind review): the card that t
 - **A failure sent after a dated `nothing_due` closure, for a payment made after that statement, now reconciles** (because A30 widened `balanceAsOf`): the extra ask is cautious and costs one tap. Not a defect.
 - **Old stored `nothing_due` closures without `closedAsOf` now read as undated**: no store has shipped (S7 not built), so there is no rollout or migration risk.
 ````
+
+### Cycle 17 dispositions
+
+Both findings are conditions the A30 fold did not carry to a neighbouring path (the note NEXT.md keeps for every
+fold): its date test reached failures and returns but not a cancellation of an accepted payment, which E5 makes that
+payment's failure; and its several-entries ask counted standing entries only, so a standing and an ended entry were
+still chosen between by the host's order. Both confirmed and fixed at that root (design notes A31);
+`src/engine/__tests__/reviewCycle17.test.ts` holds seven tests: five regression tests, each failing on `98aa454`, and
+two negative cases (a cancelled scheduled payment is not sent to the date test; a receipt tied to one failed entry
+alone stays its evidence).
+
+| Finding | Disposition |
+| --- | --- |
+| P1 a cancellation of an accepted payment on an undated $0.00 closure stays Correct | Fixed (A31 (1)): rule 14 reads a cancellation of an accepted payment as a failure; undated closures and sent-dated cancellations after the balance's date reconcile, changing nothing until answered. |
+| P2 a receipt matching a failed and a standing entry is decided by host order | Fixed (A31 (2)): every entry tied, standing or ended, counts; several ask, naming them in a sorted order; the result no longer depends on the host's order. |
+| Test gaps (2) | Covered by the tests above, including the reversed host order. |
+| Residual: the several-payments card offers no way to pick one; S6's mapping of changes | The card shape is the design's (`another_payment_email`, as step 2 already gives several email payments); S6's `act` owes it: a `same_payment` answer on a card naming several payments asks which. Recorded as an S6 obligation in the close. |
+
+Validation after the fold: `npm run typecheck` clean, `npm test` 739/739 (the enumerator and its oracle included),
+`npm run check` ok.

@@ -96,8 +96,10 @@ const RULES: readonly Draft[] = [
     when: linkCorrection((f) => f.link === 'one' && f.ended),
   },
   {
+    // A cancellation of an accepted payment is that payment's failure (E5), so its date is read against the balance's
+    // as a return's is (03 "Balance as of the statement"; cycle 17, A31). A cancelled scheduled payment never went out.
     ruleId: 'R6.date_unknown', outcome: 'reconcile', reason: 'date_unknown',
-    when: linkCorrection((f) => failedOrReturned(f) && f.link === 'one' && !f.dateKnown),
+    when: linkCorrection((f) => (failedOrReturned(f) || (f.role === 'cancelled' && f.target === 'accepted')) && f.link === 'one' && !f.dateKnown),
   },
   {
     ruleId: 'R6.failed.reopen', outcome: 'reopen', reason: 'payment_failed',

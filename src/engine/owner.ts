@@ -481,43 +481,37 @@ function resolveReceived(cand: Candidate, claim: ClaimView, state: EngineState, 
   // 4. The user's own entries. A receipt of equal amount within 5 days of an entry is about it on whatever cycle,
   // confirmed already or not (03 "How emails relate"; SEQ-10; cycle 1, P1); an entry that failed (its overlay, or its
   // DD-30 pair) is a failed payment, as step 3 (cycle 1, P2). Any other entry relates only on the cycle whose window
-  // holds the receipt's date (A13, Dispute 1).
+  // holds the receipt's date (A13, Dispute 1). Several entries the receipt ties to this way, standing or ended, are
+  // several payments it could belong to: it asks, naming them, as step 2 does for email payments (03 "Possible match":
+  // "Ask when it could belong to more than one payment"; cycles 16, 17, A30, A31), so no entry is ever chosen by the
+  // order the host lists cycles or payments in.
   if (amount !== undefined) {
-    // Several entries that still stand, each the same payment by this test, are several payments it could belong to:
-    // it asks, naming them, as step 2 does for email payments (03 "Possible match": "Ask when it could belong to more
-    // than one payment"; cycle 16, A30). An entry is never chosen by the order the cycles are read in.
-    const standing: { occurrence: OccurrenceKey; paymentId: PaymentId }[] = [];
+    const tied: { occurrence: OccurrenceKey; paymentId: PaymentId; ended: CivilDate | null | undefined }[] = [];
     for (const o of occurrencesInOrder(cand.bill)) {
       const facts = cycleFacts(o.key, state);
       for (const p of o.payments) {
         const now = entryNow(state, o.key, p);
         if (now.amountCents !== amount || Math.abs(dayNumber(now.paidOn) - dayNumber(claim.effectiveDate)) > 5) continue;
-        if (entryEnded(facts, p.paymentId) === null) standing.push({ occurrence: o.key, paymentId: p.paymentId });
+        tied.push({ occurrence: o.key, paymentId: p.paymentId, ended: entryEnded(facts, p.paymentId) });
       }
     }
-    const first = standing[0];
-    if (standing.length > 1 && first !== undefined) {
+    const first = tied[0];
+    if (tied.length > 1 && first !== undefined) {
       return {
         cand, owner: ownerOf(cand, first.occurrence, false), occurrence: first.occurrence, early: false, relation: 'other_accepted',
-        attemptIds: [], paymentIds: standing.map((e) => e.paymentId),
+        attemptIds: [], paymentIds: tied.map((e) => e.paymentId).sort(),
       };
     }
-    for (const o of occurrencesInOrder(cand.bill)) {
-      const facts = cycleFacts(o.key, state);
-      for (const p of o.payments) {
-        const now = entryNow(state, o.key, p);
-        if (now.amountCents !== amount || Math.abs(dayNumber(now.paidOn) - dayNumber(claim.effectiveDate)) > 5) continue;
-        const ended = entryEnded(facts, p.paymentId);
-        if (ended !== null) {
-          return {
-            cand, owner: ownerOf(cand, o.key, false), occurrence: o.key, early: false, relation: failedRelation(ended ?? undefined),
-            attemptIds: [], paymentId: p.paymentId,
-          };
-        }
-        const later = laterCycle(state, cand.bill, claim.effectiveDate, o.key);
-        if (later !== null) return { cand, owner: ownerOf(cand, later, false), occurrence: later, early: false, relation: 'other_accepted', attemptIds: [], paymentId: p.paymentId };
-        return { cand, owner: ownerOf(cand, o.key, false), occurrence: o.key, early: false, relation: 'user_payment_same', attemptIds: [], paymentId: p.paymentId };
+    if (first !== undefined) {
+      if (first.ended !== null) {
+        return {
+          cand, owner: ownerOf(cand, first.occurrence, false), occurrence: first.occurrence, early: false,
+          relation: failedRelation(first.ended ?? undefined), attemptIds: [], paymentId: first.paymentId,
+        };
       }
+      const later = laterCycle(state, cand.bill, claim.effectiveDate, first.occurrence);
+      if (later !== null) return { cand, owner: ownerOf(cand, later, false), occurrence: later, early: false, relation: 'other_accepted', attemptIds: [], paymentId: first.paymentId };
+      return { cand, owner: ownerOf(cand, first.occurrence, false), occurrence: first.occurrence, early: false, relation: 'user_payment_same', attemptIds: [], paymentId: first.paymentId };
     }
   }
   // 5. Not tied to a known payment: assign the receipt to its cycle (A16, re-grounded after code review cycle 2), then
