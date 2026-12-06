@@ -300,3 +300,22 @@ Each raise's text is verbatim in its `RAISE-C1-<k>.md`; the code facts each rest
 - Relationship: supportive (the behavior D-013 requires is pinned by C18-9e and now C18-9h).
 - Closure: declined with that reason.
 - Closure state: closed (opportunity).
+
+## Items of review cycle C3 (closer, `07_CYCLES/C3.closer.md`: Good with targeted amendments)
+
+## R-C3-1
+- Identity: C3-1 (M1, MED) · source: closer C3 · `RAISE-C3-1.md`
+- Text: "Slice 1, case C18-2b (combine's last-held rank)": "One acceptance case cannot observe the change it is meant
+  to prove."
+- Truth: confirmed (the reviewer's trace: `combine.ts:296-300` ranks a suspended allocation with a live one and
+  breaks the tie by id; an accepted attempt's rows never read the rank; array order never reaches the tie).
+- Relationship: owed (R6, NOTES A29 (3); the user's instruction to test the spec's requirement).
+- Closure: fixed in the plan: C18-2b is a withdrawn attempt run in both array and both id orders, its row asserted on
+  the live allocation's cycle; Slice 1's wrong repairs list it. Route G2 for the example; the class (acceptance cases
+  that the unchanged engine already satisfies) goes to research round p2 (`GAPS.md`, G1), a method not yet used.
+- Closure state: owed (Slice 1; with the round's audit at the next fold).
+- Why it escaped: earliest stage plan; the evidence was there but not integrated (the case named no lifecycle, and no
+  check ran each case against the unchanged engine); the same question as C1-4's (an acceptance observation that does
+  not tell the fix from today's code) returning through a different example, and C2-2's opportunity is a third
+  member: the method change C1-4 named was applied to its own case, not swept. Method change: an audit of every case
+  against the unchanged engine, by a researcher who runs it (round p2), before the next review.

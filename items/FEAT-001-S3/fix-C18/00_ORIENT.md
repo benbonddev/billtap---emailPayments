@@ -15,13 +15,14 @@
 - tooling: python3 with yaml 6.0.3 and jsonschema 4.26.0; nothing missing. Workers cannot write their `out/` report files here;
   the coordinator transcribes them (D-010)
 - workspace: `items/FEAT-001-S3/fix-C18/` (the caller's mount); application roots per `SOURCE.md`
-- dispatches: plan1 7 · plan2 54 · verify 3 · investigate 3 · gate 1 · red-team 1 · closer 2 · architect 3 · total 74
+- dispatches: plan1 8 · plan2 54 · verify 3 · investigate 3 · gate 1 · red-team 1 · closer 2 · architect 3 · total 75
 
-- stage: gate cleared; `DESIGN.md` written; red-team (C1) folded (section 19); premise check 3 answered (section 20);
-  closer C2 Good as is, its observation folded (section 21: C9 (c) narrowed; `amended`); review copy
-  `07_CYCLES/C3.handoff.md` (design digest 529a143a); closer (73) and R-C1-7 closure check 3 (74) dispatched
-- next: fold the closer's verdict and closure check 3; if "Good as is" with nothing to amend and R-C1-7 supportive on
-  the current digest, freeze
+- stage: gate cleared; red-team (C1) folded (section 19); premise check 3 answered (section 20); closer C2 folded
+  (section 21); closer C3: one MEDIUM (C3-1), folded with C18-2b amended (section 22); convergence checkpoint routes a
+  targeted research round p2 (`GAPS.md`: every acceptance case against the unchanged engine); problem questions p2
+  dispatched (75)
+- next: research p2; fold its report (a case the unchanged engine already satisfies is made to discriminate); render;
+  a fresh closer and R-C1-7's closure check on the new digest; freeze when clean
 - ready: no
 - transcribed under D-010 so far: every p1/p1f report but p1f-g2; triages 1 and 2; c1 groups A, C, D, E, F (B extracted
   by script); c1f groups A-D, G; c2 groups 1-4; c3 groups 1, 5, 6 (2 from the runtime's saved copy); c4 groups 1, 3, 4, 5 (2 wrote its own files); c5 groups 1, 3, 4, 5, 7 (6 wrote its own files; 2 from the runtime's saved copy); v1 groups 1-5, 7 (6 wrote its own files)

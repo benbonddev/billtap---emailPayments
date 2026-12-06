@@ -138,3 +138,19 @@
   Fresh closer dispatched (73) and R-C1-7's closure check 3 (74).
 - Closure check 3 returned (`research/CLOSURE-C1-7-3.md`, transcribed under D-010): confirmed, none of R1 to R8 left
   incorrect; R-C1-7 supportive on digest 529a143a. Waiting on the closer (73).
+- Closer returned (`07_CYCLES/C3.closer.md`, transcribed under D-010): Good with targeted amendments, one MEDIUM
+  (C3-1: C18-2b cannot observe the last-held change). Saved as `RAISE-C3-1.md`; no research round on the review's
+  doubts is due (a closer's MEDIUM, no open question). C18-2b amended (a withdrawn attempt, both array and id orders);
+  Slice 1's wrong repairs list it.
+- Convergence checkpoint (the first fold after the second closer with a material raise):
+  - New information or a class? A class. C3-1, C1-4 and C2-2 are one: an acceptance case that the unchanged engine
+    may already satisfy. Review is still finding members of it, not new mechanisms; every other point of the last two
+    closers held (both verified the diagnosis, the anchors and the hand-worked figures).
+  - Did the step-9 method changes work? No: C1-4's method change ("each acceptance figure states what the unfixed
+    engine gives") was applied to C18-1b alone, never swept across the cases.
+  - Where has `DESIGN.md` grown? From 701 to about 790 lines, in cases (C18-3m, 4d, 5d, 5e, 7e, 9h, 10g), Basis (B5,
+    B7), Seams (the unchanged card producers) and Verified Safe (the order-dependent readers): earned detail, each
+    answering a raise; no compensating guards.
+  - Route: a targeted research round. Round p2 (`GAPS.md`, G1): every acceptance case's input run against the
+    unchanged engine, its observed fields reported, by a researcher who runs code (a method not yet used on this
+    question; the closers read without running). Problem questions p2 dispatched (75).

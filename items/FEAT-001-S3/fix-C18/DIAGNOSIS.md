@@ -963,3 +963,17 @@ No High or Medium finding; F1 to F6 and D-011 to D-014 verified against the code
 Footprint: C9 (c) narrowed toward built behavior (today's `apply_statement` writes kept); no new writer or reader;
 covered by the c5 impact research on C9 and `VERIFICATION-3.md` P13 and P22. The direction is unchanged. Verdict
 `amended`: a fresh closer on a newly rendered copy; R-C1-7's closure check is due again on the new digest.
+
+## 22. The closer, review cycle C3 (`07_CYCLES/C3.closer.md`): Good with targeted amendments
+
+One MEDIUM, C3-1: C18-2b could not observe the last-held change (an accepted attempt's rows never read the rank; the
+rank's tie is decided by id, not array order). Accepted and folded: C18-2b is a withdrawn attempt in both array and id
+orders (`REGISTER.md` R-C3-1). The rest of the review confirmed the diagnosis, anchors and figures (C18-1a, 1b, 9a,
+9b, 9c, 9e, 10a, 10b, 10g worked by hand).
+
+C3-1 is the third member of one class (C1-4, C2-2): an acceptance observation the unchanged engine may already give,
+so a wrong repair would pass it. The method change C1-4 named was applied to its own case only. Fold step 9: research
+by a method not yet used: run every case's input against the unchanged engine and report the observed fields
+(`GAPS.md`, G1; round p2). Its report folds with this review; then a fresh closer on a newly rendered copy.
+
+Direction unchanged; no new mechanism (the amendment is an acceptance case). Verdict `needs-research`.

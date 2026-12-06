@@ -337,7 +337,7 @@ them at this revision.
 | Case | Path | Acceptance observation |
 |---|---|---|
 | C18-2a The review's probe: an ended attempt with two reversed allocations, Oct reversed first, Nov later, in both array orders | `occurrenceOfAttempt`, `cycleFacts` row | The decision's `occurrence` is Nov and the failed row is on Nov, in both orders |
-| C18-2b A live allocation and a suspended one of one attempt (supplied), both orders | `lastHeldAllocation` | The live one is chosen in both orders; the row and `occurrenceOfAttempt` agree |
+| C18-2b A withdrawn attempt (supplied: a split payment partly displaced, then undone) with a live allocation L on one cycle and a suspended one S on another; both array orders and both id orders (S's `id` above and below L's) | `lastHeldAllocation`, `cycleFacts`' withdrawn row | In every order the withdrawn row (`withdrawnPayments`) is on L's cycle and `occurrenceOfAttempt` names L's cycle (NOTES A29 (3): live if any); today, with S's `id` above L's, the row is on no cycle |
 | C18-2c Two allocations of one attempt reversed at one instant, one of them suspended before (a failure reversing a live and a suspended allocation together) | tie by meaning | The one without `suspendedAt` holds the row, in both array orders and both id orders |
 | C18-2d seq2: a scheduled payment displaced (suspended), rescheduled (its suspended allocation reversed, a new live one allocated), then confirmed | `needsPlacing`, rows | The payment is a counted row on the new cycle and is not listed as needing placing anywhere |
 | C18-2e Negative: a suspended allocation of an accepted payment (DD-09 (1)) | `needsPlacing` | Still listed on each other open occurrence until placed; the existing S-55 and displace tests pass |
@@ -549,8 +549,8 @@ records are in `DIAGNOSIS.md` sections 13 to 17):
   `applyChanges` of the plan's moves.
 - Wrong repairs these catch: re-keying only reversed allocations (C18-1c catches the suspended and merged ones);
   widening the gate without a successor (C18-1d catches it); fixing `cycleFacts` but not `occurrenceOfAttempt` (C18-2a
-  catches it); a tie broken only by id (C18-2c catches it); dropping suspended allocations from `needsPlacing`
-  entirely (C18-2e catches it).
+  catches it); a last-held rank that ties live and suspended (C18-2b catches it); a tie broken only by id (C18-2c
+  catches it); dropping suspended allocations from `needsPlacing` entirely (C18-2e catches it).
 
 **Stop conditions.**
 - A reader of allocation state not listed in Seams turns up: back to design.

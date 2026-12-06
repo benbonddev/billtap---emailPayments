@@ -28,12 +28,10 @@ and continues it in this session (the owner: no planned handoffs for context). E
 
 ## In flight
 
-- Fold C1, premise check 3 and closer C2 (Good as is, its observation folded) are done (`fix-C18/DIAGNOSIS.md`
-  sections 19 to 21). A fresh closer (`fix-C18/dispatch/73-closer-C3`, `fix-plan-review-red` on
-  `fix-C18/07_CYCLES/C3.handoff.md`, design digest 529a143a) and closure check 3 for R-C1-7
-  (`fix-C18/dispatch/74-investigate-C1-7-3`) are running. A session resuming without their results re-dispatches
-  them: the closer with one line, `Use /home/claude/agent-os/kit/skills/fix-plan-review-red/SKILL.md to review <abs
-  path of fix-C18/07_CYCLES/C3.handoff.md>.`; the check by pointing the worker at its `in/MESSAGE.md`.
+- Closers C2 (Good as is) and C3 (one MEDIUM: C18-2b could not observe its change) are folded
+  (`fix-C18/DIAGNOSIS.md` sections 21, 22). The convergence checkpoint found one recurring class (acceptance cases the
+  unchanged engine may already satisfy) and routes research round p2 (`fix-C18/GAPS.md`): problem questions
+  (`fix-C18/dispatch/75-plan1-p2`), then research, a fold, a fresh closer and R-C1-7's closure check, then freeze.
 - Obligations for S3's close, gathered so far:
   - S6 injects record instants that are canonical (`now.device`, `displace`'s `now`, `observation.sentAt` as stored,
     a future `mergedAt`), and each decision a store commits carries a `now.device` later than every `reversedAt`,
