@@ -1,0 +1,11 @@
+# FOLLOWUP
+
+Neutral missions found outside group 6 or left partial. None blocks group 6's answers.
+
+1. **F1 · B + C · Duplicate binding references in one event.** Document what `decide` and `replay` do when one event has two interpretations naming the same `{ bindingId, revision }` (and when two interpretations name two bindings of one bill): the candidates `candidatesOf` builds, the owner `resolveEvent` gives, the `eventKey` and `owner.options` the decision records, and what replay of that stored decision does. Start at `src/engine/owner.ts:80-141` and `src/engine/decide.ts:75-89`. Sufficient evidence: per-case traces and probes. (Probe P5 shows one `0:owner ask/R9.ask` whose `owner.options` repeats one option; nothing beyond that was traced.)
+
+2. **F2 · J · Claim-field validation before `decide` reads it.** For each `ClaimView` field (`kind`, `effectiveDate`, `dateMeaning`, `amounts[]`, `identifiers`) and each `EngineEvent` field, find every site in `src/engine` that parses, compares or does arithmetic on it, and whether each site throws, coerces or accepts a value outside the field's declared domain. Probe observation to extend: a non-date `effectiveDate` threw `RangeError` for `failed`/`returned`/`cancelled` (`src/engine/owner.ts:632`) and was accepted for `received`, `scheduled`, `statement`, `past_due`, `credit`. Sufficient evidence: a table of read sites by field with the outcome for an out-of-domain value.
+
+3. **F3 · A · Reachability of the two non-validation throws.** From inputs a caller could build, find whether `src/engine/rules.ts:218` (`no outcome rule matched`) or `src/engine/state.ts:45` (`no occurrence ... in the host read`) can be reached through `decide` or `replay`, and by what input. A fuzz of `ClaimView`/state fields in a disposable copy would settle it.
+
+4. **F4 · H · Decision identity for a claim decision.** Establish where, if anywhere, `src/` derives a `Decision.id` or `Claim.id` (the design says from the observation ID, `eventKey` and interpretation index), and whether `provisionalId`'s `@${proposal}:${local}` form (`src/engine/state.ts:9-12`) is consumed by anything other than `applyChanges` and `refId`. I found no derivation in `src/`; the question is whether a reader beyond the greps I ran (`decisionId`, `eventKey`) exists.
