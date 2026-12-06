@@ -186,7 +186,8 @@ export type Change =
       readonly kind: 'set_closure';
       readonly occurrence: OccurrenceKey;
       readonly closedBy: 'nothing_due' | 'settled_per_statement';
-      /** For `settled_per_statement`: the date of the statement whose $0.00 past due settled it (03 "Old open cycles"). */
+      /** The date of the statement that closed it: whose $0.00 past due settled it (03 "Old open cycles"), or whose $0.00 due
+       *  closed it as nothing due (A30); the $0.00 balance the closure stands for is as of this date. */
       readonly asOf?: CivilDate;
     }
   /** A Reopen of a cycle closed by a reason (03 "Old open cycles": "a later past-due statement reopens it"). */

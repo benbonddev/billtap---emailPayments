@@ -350,13 +350,22 @@ function linkedCorrectionChanges(claim: ClaimView, res: CandidateResolution, sta
 }
 
 /**
+ * A statement's closure ("nothing due" on the cycle's own statement, or "settled per statement" by a later one) is a
+ * $0.00 balance as of that statement's date (03 Statement row, "Old open cycles", "Balance as of the statement"; A16,
+ * cycle 16, A30): one reading for both, so a payment returned after the statement adds its amount back either way.
+ */
+function statementClosure(cs: ReturnType<typeof cycleOf>): boolean {
+  return cs?.closedBy === 'settled_per_statement' || cs?.closedBy === 'nothing_due';
+}
+
+/**
  * The date a cycle's balance is as of (03 "Balance as of the statement"): its balance assertion's statement date, or
- * the newer statement that settled it, whichever is later; coverage and the date test read the same one (A16, A21).
+ * the newer statement that closed it, whichever is later; coverage and the date test read the same one (A16, A21, A30).
  */
 function balanceAsOf(state: EngineState, key: OccurrenceKey): string | undefined {
   const cs = cycleOf(state, key);
   const asserted = cs?.balanceAssertion?.statementDate;
-  const settled = cs?.closedBy === 'settled_per_statement' ? cs.closedAsOf : undefined;
+  const settled = statementClosure(cs) ? cs?.closedAsOf : undefined;
   if (asserted === undefined) return settled;
   if (settled === undefined) return asserted;
   return asserted > settled ? asserted : settled;
@@ -385,10 +394,20 @@ function olderThanBalance(state: EngineState, key: OccurrenceKey, date: string |
   return restsOn !== undefined && (date === undefined || date < restsOn);
 }
 
-/** A cycle settled per statement is covered as its $0.00 balance as of that statement, not by its closure (A16). */
-function settledPerStatementAsBalance(state: EngineState, key: OccurrenceKey): Change[] {
+/** A cycle a statement closed is covered as its $0.00 balance as of that statement, not by its closure (A16, A30). */
+function statementClosureAsBalance(state: EngineState, key: OccurrenceKey): Change[] {
   const cs = cycleOf(state, key);
-  return cs?.closedBy === 'settled_per_statement' && cs.closedAsOf !== undefined ? unclose(state, key) : [];
+  return statementClosure(cs) && cs?.closedAsOf !== undefined ? unclose(state, key) : [];
+}
+
+/**
+ * A statement closed the cycle but gave no date its balance is as of: whether a failed or returned payment was in that
+ * $0.00 can't be told, so the failure goes to Reconcile (03 "Balance as of the statement": "its date can't be told, and
+ * it goes to Reconcile"; E4; A30).
+ */
+function undatedStatementClosure(state: EngineState, key: OccurrenceKey): boolean {
+  const cs = cycleOf(state, key);
+  return statementClosure(cs) && cs?.closedAsOf === undefined;
 }
 
 function isClosed(state: EngineState, key: OccurrenceKey): boolean {
@@ -407,12 +426,13 @@ function correctionFacts(common: CommonFacts, claim: ClaimView, res: CandidateRe
   if (linkedId !== undefined || linkedEntry !== undefined) {
     const att = linkedId === undefined ? undefined : state.attempts.find((a) => a.id === linkedId);
     if (att !== undefined && (att.lifecycle === 'scheduled' || att.source === 'assumed')) target = 'scheduled_or_assumed';
-    const after = applyChanges(state, [...linkedCorrectionChanges(claim, res, state, env), ...settledPerStatementAsBalance(state, res.occurrence)], -1);
+    const after = applyChanges(state, [...linkedCorrectionChanges(claim, res, state, env), ...statementClosureAsBalance(state, res.occurrence)], -1);
     coverage = combinedOf(res.occurrence, after)?.settled === true ? 'covered' : 'uncovered';
   }
   // A return dated only by when it was sent can't be placed against the balance's date once sent after it (03).
   const asOf = balanceAsOf(state, res.occurrence);
-  const dateKnown = !(claim.dateMeaning === 'sent' && asOf !== undefined && claim.effectiveDate > asOf);
+  const dateKnown = !(claim.dateMeaning === 'sent' && asOf !== undefined && claim.effectiveDate > asOf) &&
+    !(link === 'one' && undatedStatementClosure(state, res.occurrence));
   const linkedAttempt = linkedId === undefined ? undefined : state.attempts.find((a) => a.id === linkedId);
   const ended = (linkedAttempt !== undefined && (linkedAttempt.lifecycle === 'failed' || linkedAttempt.lifecycle === 'cancelled')) ||
     (linkedEntry !== undefined && entryEnded(cycleFacts(res.occurrence, state), linkedEntry) !== null);
@@ -608,9 +628,9 @@ function buildProposal(unit: Unit, facts: ClaimFacts, rule: OutcomeRule, state: 
 }
 
 /**
- * Reopening a cycle settled per statement: its closure becomes the $0.00 balance it stood for, as of that
- * statement's date, so a return dated after the statement adds its amount back (03 "Balance as of the statement",
- * "Old open cycles"; A16).
+ * Reopening a cycle a statement closed: its closure becomes the $0.00 balance it stood for, as of that statement's
+ * date, so a return dated after the statement adds its amount back (03 "Balance as of the statement", "Old open
+ * cycles", the Statement row; A16, A30).
  */
 function unclose(state: EngineState, key: OccurrenceKey): Change[] {
   const cs = cycleOf(state, key);
@@ -618,7 +638,7 @@ function unclose(state: EngineState, key: OccurrenceKey): Change[] {
   const out: Change[] = [{ kind: 'clear_closure', occurrence: key }];
   // The newer statement's balance stands (03 "A newer statement replaces the assertion"; cycle 3, P2).
   const older = cs.balanceAssertion === undefined || cs.balanceAssertion.statementDate < (cs.closedAsOf ?? '');
-  if (cs.closedBy === 'settled_per_statement' && cs.closedAsOf !== undefined && older) {
+  if (statementClosure(cs) && cs.closedAsOf !== undefined && older) {
     out.push({ kind: 'set_balance_assertion', occurrence: key, amountCents: 0, statementDate: cs.closedAsOf });
   }
   return out;
@@ -741,7 +761,8 @@ function askCard(rule: OutcomeRule, facts: ReceivedFacts | CreditFacts, claim: C
   const billId = res.cand.view.billId;
   const verified = facts.trust === 'verified_accepted';
   const base = { billIds: [billId], ...amountFields(claim), verified, priority: 'medium' as const };
-  const entry = res.paymentId === undefined ? {} : { payments: [res.paymentId] };
+  // The user's entries the card concerns: the one the receipt is about, or the several it could be (A30).
+  const entry = res.paymentId !== undefined ? { payments: [res.paymentId] } : res.paymentIds !== undefined ? { payments: [...res.paymentIds] } : {};
   const card = (kind: CardSpec['kind'], actions: CardSpec['actions'], reasonCode: string, extra: Partial<CardSpec> = {}): void => {
     out.cards.push({ kind, actions, occurrences: [res.occurrence], wording: { reasonCode, params: {} }, ...base, ...entry, ...extra });
   };
@@ -878,7 +899,8 @@ function statementChanges(facts: StatementFacts, claim: ClaimView, res: Candidat
   }
   if (!res.cand.view.statementSeen) out.changes.push({ kind: 'update_binding', bindingId: res.cand.view.bindingId, set: { statementSeen: true } });
   if (sets && facts.amount === 'qualifying_zero' && !staleBalance) {
-    out.changes.push({ kind: 'set_closure', occurrence: res.occurrence, closedBy: 'nothing_due' });
+    // The closure is the statement's $0.00 balance as of its date, kept with it (A30).
+    out.changes.push({ kind: 'set_closure', occurrence: res.occurrence, closedBy: 'nothing_due', ...(statementDate !== undefined ? { asOf: statementDate } : {}) });
     out.changes.push(...endHold(state, res.occurrence));
   }
   // 03 "Old open cycles": an explicit $0.00 past due from an Auto-eligible template's past-due locator.

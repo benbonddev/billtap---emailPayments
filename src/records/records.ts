@@ -193,7 +193,8 @@ const SCHEMAS = {
       amountCents: cents, basis: lit('user', 'assumed_from_range'), decisionId: nullable(str), replacedCents: cents,
     })),
     closedBy: opt(lit('nothing_due', 'settled_per_statement', 'skipped')),
-    // Addition to C2 (S3 design notes, A16): the date of the statement that settled the cycle per statement.
+    // Addition to C2 (S3 design notes, A16, A30): the date of the statement that closed the cycle, settled per
+    // statement or nothing due; the $0.00 balance the closure stands for is as of this date.
     closedAsOf: opt(civilDate),
     balanceAssertion: opt(obj({ amountCents: cents, statementDate: civilDate, decisionId: nullable(str) })),
     closedRedacted: bool, openRedacted: opt(obj({ paymentsToCheck: arr(str) })), holdEndsAt: opt(instant),

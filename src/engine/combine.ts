@@ -285,12 +285,13 @@ export function cycleFacts(key: OccurrenceKey, state: EngineState): EmailCycleFa
   const withdrawn: NonNullable<EmailCycleFacts['withdrawnPayments']>[number][] = [];
   let scheduledCents = 0;
   let scheduledOn: CivilDate | null = null;
-  // An ended or withdrawn payment is one row per cycle, however many allocations it had there (a notice that moved its
-  // date within the cycle reverses one and allocates another): the one that last held it, live if any, else the one
-  // reversed last (cycle 15, A29). An accepted payment's rows are its live allocations, as before.
+  // An ended or withdrawn payment is one row, on the cycle whose allocation last held it, however many allocations it
+  // had on this cycle or others (a notice that moved its date reverses one and allocates another): the allocation that
+  // last held it, live if any, else the one reversed last, across all its allocations (cycle 15, A29; cycle 16, A30).
+  // It shows on that allocation's cycle unless that allocation is suspended (a displaced payment is placed by its
+  // picker, item 12). An accepted payment's rows are its live allocations, as before.
   const lastHeld = new Map<string, (typeof state.allocations)[number]>();
   for (const a of state.allocations) {
-    if (a.occurrence !== key || a.suspendedAt !== undefined) continue;
     const held = lastHeld.get(a.attemptId);
     const rank = (x: typeof a): string => (x.reversedAt === undefined && x.mergedAt === undefined ? '\uffff' : x.reversedAt ?? x.mergedAt ?? '');
     if (held === undefined || rank(a) > rank(held) || (rank(a) === rank(held) && a.id > held.id)) lastHeld.set(a.attemptId, a);
@@ -300,7 +301,7 @@ export function cycleFacts(key: OccurrenceKey, state: EngineState): EmailCycleFa
     const att = attemptsById.get(a.attemptId);
     if (att === undefined) continue;
     const live = a.reversedAt === undefined && a.mergedAt === undefined;
-    const oneRow = lastHeld.get(a.attemptId) === a;
+    const oneRow = lastHeld.get(a.attemptId) === a;   // on this cycle and not suspended, by the loop's own filter
     if (att.lifecycle === 'withdrawn') {
       if (!oneRow) continue;
       withdrawn.push({ ref: att.id, amountCents: a.amountCents, effectiveDate: att.effectiveDate, withdrawnBy: att.withdrawnBy ?? 'undo' });

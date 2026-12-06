@@ -483,6 +483,25 @@ function resolveReceived(cand: Candidate, claim: ClaimView, state: EngineState, 
   // DD-30 pair) is a failed payment, as step 3 (cycle 1, P2). Any other entry relates only on the cycle whose window
   // holds the receipt's date (A13, Dispute 1).
   if (amount !== undefined) {
+    // Several entries that still stand, each the same payment by this test, are several payments it could belong to:
+    // it asks, naming them, as step 2 does for email payments (03 "Possible match": "Ask when it could belong to more
+    // than one payment"; cycle 16, A30). An entry is never chosen by the order the cycles are read in.
+    const standing: { occurrence: OccurrenceKey; paymentId: PaymentId }[] = [];
+    for (const o of occurrencesInOrder(cand.bill)) {
+      const facts = cycleFacts(o.key, state);
+      for (const p of o.payments) {
+        const now = entryNow(state, o.key, p);
+        if (now.amountCents !== amount || Math.abs(dayNumber(now.paidOn) - dayNumber(claim.effectiveDate)) > 5) continue;
+        if (entryEnded(facts, p.paymentId) === null) standing.push({ occurrence: o.key, paymentId: p.paymentId });
+      }
+    }
+    const first = standing[0];
+    if (standing.length > 1 && first !== undefined) {
+      return {
+        cand, owner: ownerOf(cand, first.occurrence, false), occurrence: first.occurrence, early: false, relation: 'other_accepted',
+        attemptIds: [], paymentIds: standing.map((e) => e.paymentId),
+      };
+    }
     for (const o of occurrencesInOrder(cand.bill)) {
       const facts = cycleFacts(o.key, state);
       for (const p of o.payments) {

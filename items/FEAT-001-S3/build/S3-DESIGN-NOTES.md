@@ -730,3 +730,15 @@ this version.
   payment's evidence. A scheduled notice keeps the cycle-blind test (a wrong hold is the riskier error). (5) **The
   user's entries that still stand** (`liveEntries`): one that failed (its overlay or its DD-30 pair) is no accepted
   payment for the held-payment test (A28 (2)) or the paid-cycle fallback.
+- **A30. Code review cycle 16.** (1) **A statement's closure is a $0.00 balance as of its date, whatever closed the
+  cycle** (`statementClosure`): "nothing due" on the cycle's own statement keeps that statement's date
+  (`closedAsOf`, as "settled per statement" already did, A16), and coverage, the date test (`balanceAsOf`) and Reopen
+  read both closures alike, so a payment returned or cancelled after the $0.00 statement adds its amount back and
+  reopens the cycle, one dated on or before it stays in the balance, and one dated only by a later sent time
+  reconciles (03 Statement row, "Balance as of the statement"). A closure whose statement gave no readable date can't
+  show the failed payment was in its $0.00, so a failure or return tied to one payment there reconciles (E4). (2)
+  **Several of the user's entries** that still stand, each the same payment as a receipt, are several payments it
+  could belong to: it asks, naming them (`other_accepted`, `payments`), as step 2 does for email payments (03
+  "Possible match"); an entry is never chosen by reading order. (3) A29 (3) completed: an ended or withdrawn payment
+  is one row in all, on the cycle whose allocation last held it across all its allocations, so a payment that moved
+  between cycles adds nothing back to the cycle it left.

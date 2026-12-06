@@ -2363,3 +2363,24 @@ What I couldn't check:
 
 Nothing here came from memory.
 ````
+
+### Cycle 16 dispositions
+
+Each finding was checked against cycles 1 to 15, the design notes and 03. The P1's assumption holds: 03's Statement
+row closes a cycle on an explicit $0.00 due, and "Balance as of the statement" reads statement evidence as a balance
+as of its date, which A16 already applied to "settled per statement" and not to "nothing due". The P3 is A29 (3) left
+incomplete (one row per cycle, not one row in all); it is fixed at its root with the rest rather than carried. All
+three confirmed and fixed (design notes A30); `src/engine/__tests__/reviewCycle16.test.ts` holds nine tests: seven
+regression tests, each failing on `eee9c7e`, and two negative cases of the extensions (a return dated on or before
+the $0.00 statement stays in its balance; a receipt within 5 days of one entry only stays that entry's evidence).
+
+| Finding | Disposition |
+| --- | --- |
+| P1 a return after a $0.00 statement leaves the cycle closed and paid | Fixed (A30 (1)): one reading for a statement's closure, nothing due or settled per statement, as a $0.00 balance as of the statement's date, in coverage, the date test and Reopen; carried over with every condition of A16's path (a newer balance assertion stands; a sent-dated return after it reconciles), and its negative case tested. A closure with no readable date reconciles a failure tied to one payment. |
+| P2 a receipt matching two of the user's entries confirms the first | Fixed (A30 (2)): several standing entries matched by the same-payment test ask, naming them, as several email payments do. |
+| P3 a failed payment shows a row on a cycle it moved off | Fixed (A30 (3)): one row in all, on the cycle of the allocation that last held it. |
+| Test gaps (3) | Covered by the tests above. |
+| Residual: S6's mapping of changes, the host read covering the previous cycle, `displace` onto a successor holding its own state | Not findings; S6 obligations and the close's residuals (the last already carried from cycle 14). |
+
+Validation after the fold: `npm run typecheck` clean, `npm test` 732/732 (the enumerator and its oracle included),
+`npm run check` ok.
