@@ -136,3 +136,5 @@
 - Review copy `07_CYCLES/C3.handoff.md` rendered: copy sha256 4a0e2d4364f3c56b96b2c3ac41882c716ec59c8b0964e7c890eda56a8820ac11,
   design digest 529a143af906ad0839e8b913d2e24013e0382f58da70b250247188e6350c9c56; application root f91b06b, clean.
   Fresh closer dispatched (73) and R-C1-7's closure check 3 (74).
+- Closure check 3 returned (`research/CLOSURE-C1-7-3.md`, transcribed under D-010): confirmed, none of R1 to R8 left
+  incorrect; R-C1-7 supportive on digest 529a143a. Waiting on the closer (73).
