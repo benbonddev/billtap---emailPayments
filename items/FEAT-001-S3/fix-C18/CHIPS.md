@@ -271,8 +271,12 @@ under `research/` (`p1-gN` = `REPORT-p1-gN.md`, `p1f-gN` = `REPORT-p1f-gN.md`). 
 - Expected: DD-09 "the open email state of a replaced key moves to the replacing key in one commit"; DD-34.
 - Why chipped: raise C1-7; outside the repair (S6 writes pending payments; what a host lists on a successor is H-03's,
   unstated, g5 M13); the safe direction (owes more).
-- Acceptance, with T-X2's: a pending manual payment on a replaced key is read on its successor, or the rule records
-  why not.
+- Expanded by closure check 1 (`research/CLOSURE-C1-7-1.md`, reproduced: remaining 5000 against 0 with the pending
+  payment re-keyed): the lost exclusion also reaches `pairOf` (`decide.ts:305-312`; a later return of the email payment
+  would write a failed overlay on the user's own entry, the harm DD-34 names) and `resolveCorrection`'s `pairedTo`
+  (`owner.ts:656-661`; a failure that could belong to either is tied to the email payment alone). Owed-ward only.
+- Acceptance, with T-X2's: a pending manual payment on a replaced key is read on its successor by `cycleFacts`,
+  `pairOf` and `resolveCorrection`, or the rule records why not.
 
 ## X22. Displacement suspends a scheduled payment's live allocation too (with T-X11)
 - Observed: `displace` suspends every live allocation on the displaced key whatever its attempt's lifecycle

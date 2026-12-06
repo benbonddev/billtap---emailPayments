@@ -198,8 +198,14 @@ Each raise's text is verbatim in its `RAISE-C1-<k>.md`; the code facts each rest
   T-X2's class.
 - Closure: filed with T-X2 by the designer (X21; `DESIGN.md` Non-goals names it); its acceptance with T-X2's. Closed
   without a correction to the repair.
-- Closure state: pending (closure check due: that no engine change writes a pending manual payment, and that the case
-  is the lineage move's T-X2 class).
+- Closure check 1 (`research/CLOSURE-C1-7-1.md`; examined: sha256:d8d4ee8cc7a469d6fa972e9e8f82eaa920b54b45d24c513cc30da5b84c579476
+  @ /home/claude/billtap---emailpayments-src=f91b06bc17197723cd85dcfa5470a7666c38262e,
+  /home/claude/billtap---emailpayments-design=f91b06bc17197723cd85dcfa5470a7666c38262e): confirmed and expanded (the
+  lost exclusion also reaches `pairOf`, which would fail the user's own entry with a later return of the email
+  payment, and `resolveCorrection`'s `pairedTo`, which would drop the entry from a failure's candidates); the host half
+  unestablished (H-03); none of R1 to R8 left incorrect; money-safe (owed-ward only); unchanged by the plan; already
+  named under T-X2. Consistent with the closure: the expansion is added to X21.
+- Closure state: supportive (examined against the digest above).
 
 ## R-C1-8
 - Identity: C1-8 (unverified assumption) · source: red-team C1 · `RAISE-C1-8.md`

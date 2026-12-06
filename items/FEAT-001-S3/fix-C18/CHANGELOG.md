@@ -109,3 +109,10 @@
   edits (no change of direction: no re-gate); `CHIPS.md` X21 to X26; contract sweep: `PREMISES.json` P01 to P23 (P18
   to P23 new). Verdict `amended`, with `PREMISES: P01-P23 (contract sweep)` and one closure check due (R-C1-7).
   Convergence checkpoint: not due (first fold, before any closer).
+- Review copy `07_CYCLES/C2.handoff.md` rendered (copy sha256 2b2eafbb22e5657425f9ce6014ddc00a5b46d473306a62cf4a190d5c8bd4a3d4;
+  design digest d8d4ee8cc7a469d6fa972e9e8f82eaa920b54b45d24c513cc30da5b84c579476; application root at f91b06b, clean).
+  Closure check for R-C1-7 dispatched (70) on it, alongside premise check 3 (69). Its handoff message, built verbatim
+  by script (raise, question, assignment and rulings from `SOURCE.md`, the rendered copy), was handed to the worker as
+  a file (`dispatch/70-investigate-C1-7/in/MESSAGE.md`) rather than pasted, the coordinator's transport choice.
+- Closure check 1 returned (`research/CLOSURE-C1-7-1.md`, transcribed under D-010): confirmed and expanded, none of R1
+  to R8 left incorrect. R-C1-7 supportive on digest d8d4ee8c; X21 carries the expansion.
