@@ -53,3 +53,6 @@
   D-010; g2 copied from the runtime's saved copy of its returned text). Settle 2 (`DIAGNOSIS.md` section 14): C3
   revised (one rule for the amount a claim is about; takes in X12), `CHANGE.md` round 4; X15 extended, X18 filed.
   Impact questions round c4 (C3 only) dispatched (44).
+- Impact questions round c4 returned (the worker wrote its own files; saved as `questions/MISSIONS-c4.md` and
+  `QUESTIONS-c4.md`): 15 missions in five groups for C3 and C2's named premise. Impact research c4 dispatched
+  (45-49), the fourth and last impact round the resource policy allows for this candidate.
