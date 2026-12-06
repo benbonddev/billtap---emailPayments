@@ -470,7 +470,12 @@ function monitoring(event: Effect['event'], priority: Effect['priority'], billId
 function refineUnit(unit: Unit, state: EngineState, env: DecideEnv): Unit {
   if (unit.owner.kind !== 'single' || unit.claim === null) return unit;
   const res = unit.owner.res;
-  if (unit.claim.kind === 'statement' || unit.claim.kind === 'past_due' || unit.claim === primaryClaim(res.cand.claims)) return unit;
+  // A statement belongs only to an occurrence due on or after its date: on an event its past due owns (A29), it has none.
+  if (unit.claim.kind === 'statement') {
+    const due = res.cand.bill.occurrences.find((o) => o.key === res.occurrence)?.dueDate;
+    return due !== undefined && due < unit.claim.effectiveDate ? { ...unit, owner: { kind: 'none', cands: [res.cand], bound: true } } : unit;
+  }
+  if (unit.claim.kind === 'past_due' || unit.claim === primaryClaim(res.cand.claims)) return unit;
   const own = resolveCandidateFor(res.cand, unit.claim, state, env.calendar);
   return own === null
     ? { ...unit, owner: { kind: 'none', cands: [res.cand], bound: true } }
@@ -671,11 +676,14 @@ function several(unit: Unit, facts: ClaimFacts, rule: OutcomeRule, out: Built): 
  * range". One settlement for every Auto that counts a payment on such a cycle, a new receipt or one confirming a
  * scheduled or assumed payment (cycle 14, A28).
  */
-function variableSettlement(state: EngineState, res: CandidateResolution, amount: number): Change[] {
+function variableSettlement(state: EngineState, res: CandidateResolution, amount: number, matchedIn: EngineState): Change[] {
   const facts = cycleOf(state, res.occurrence);
   const variable = res.cand.bill.amount.kind === 'varies' && facts?.expected === undefined && facts?.settledAmount === undefined &&
     facts?.balanceAssertion === undefined;
-  if (!variable) return [];
+  // Only "with the user's setting on" and the amount in the usual range (03 "Variable bills: payment and settlement";
+  // the Auto row): otherwise the payment counts and settles nothing (cycle 15, A29). `matchedIn` is the state the
+  // amount is matched in: the cycle apart from a payment being confirmed.
+  if (!variable || matchAmount(matchedIn, res.cand.bill, res.occurrence, res.cand.view, amount) !== 'in_range_on') return [];
   const host = findOccurrence(state, res.occurrence)?.occurrence;
   return [{ kind: 'set_settled_amount', occurrence: res.occurrence, amountCents: amount, basis: 'assumed_from_range', replacedCents: host?.owedCents ?? 0 }];
 }
@@ -699,7 +707,7 @@ function autoChanges(rule: OutcomeRule, claim: ClaimView, res: CandidateResoluti
     if (upgrade && res.places === true && att !== undefined) {
       out.changes.push({ kind: 'allocate', local: 0, billId, attempt: refTo(id), occurrence: res.occurrence, amountCents: att.amountCents });
     }
-    if (upgrade && att !== undefined) out.changes.push(...variableSettlement(state, res, amount));
+    if (upgrade && att !== undefined) out.changes.push(...variableSettlement(state, res, amount, withoutPayment(state, id)));
     if (upgrade) out.changes.push(...endHold(state, res.occurrence));
     // 03 "Monitoring events": every Auto raises the silent `payment_confirmed` (A11).
     out.effects.push(monitoring('payment_confirmed', 'silent', billId, res.occurrence));
@@ -720,7 +728,7 @@ function autoChanges(rule: OutcomeRule, claim: ClaimView, res: CandidateResoluti
     ...(claim.confirmationNumber !== undefined ? { confirmationNumber: claim.confirmationNumber } : {}),
   });
   out.changes.push({ kind: 'allocate', local: 1, billId, attempt: { local: 0 }, occurrence: res.occurrence, amountCents: amount });
-  out.changes.push(...variableSettlement(state, res, amount));
+  out.changes.push(...variableSettlement(state, res, amount, state));
   out.changes.push(...endHold(state, res.occurrence));
   out.cards.push({
     kind: 'payment_row', billIds: [billId], occurrences: [res.occurrence], actions: ['undo', 'remove'], amountCents: amount,

@@ -12,7 +12,7 @@
 - Supersedes: none
 
 Slice S3 settled what C4 and C4a leave open (`items/FEAT-001-S3/build/S3-DESIGN-NOTES.md`, sections 0 to 10 and
-amendments A1 to A28) and built the pure engine to them. What later slices rely on, and their obligations, is in
+amendments A1 to A29) and built the pure engine to them. What later slices rely on, and their obligations, is in
 `context/CONTRACTS.md`. In short:
 
 - **The outcome table reads role-typed facts.** `OUTCOME_RULES` (43 rules in 03's order) reads only `OutcomeFacts`,
@@ -77,7 +77,10 @@ amendments A1 to A28) and built the pure engine to them. What later slices rely 
   payment: a cycle holding another payment the receipt does not attach to asks, and a confirmed payment below or above
   a fixed or statement-backed amount asks while on a variable bill its Auto settles at the paid amount (A28); a card
   tracked by its statement balance never takes the minimum as its expected amount (A28); a past due concerns the
-  latest occurrence due before its date, so a final or one-time cycle owns one (A28); a
+  latest occurrence due before its date, so a final or one-time cycle owns one, alone or carried by a statement no
+  occurrence follows (A28, A29); a variable bill settles at a confirmed amount only with the range setting on and the
+  amount in range (A29); an ended payment is one row per cycle (A29); a receipt within 5 days of a payment counted on
+  one cycle whose date falls in a later open cycle's window asks (A29); a failed entry is no accepted payment (A29); a
   receipt places a scheduled payment counted on no cycle as it confirms it, with a new receipt's checks, and leaves
   a displaced one to its picker; a statement whose date can't be read never overrides a dated one (A25, A26); a
   linked email payment's failure fails the user's entry in the combined view; one rule decides whether any claim is
@@ -102,7 +105,7 @@ amendments A1 to A28) and built the pure engine to them. What later slices rely 
 ## C4 the decision engine (`src/engine/`, FEAT-001-S3)
 
 Pure: every function reads only its arguments (no clock, store or host). Import from `src/engine/index.ts`.
-Design notes: `items/FEAT-001-S3/build/S3-DESIGN-NOTES.md` (sections 0 to 10, amendments A1 to A28); ruling D-009.
+Design notes: `items/FEAT-001-S3/build/S3-DESIGN-NOTES.md` (sections 0 to 10, amendments A1 to A29); ruling D-009.
 
 - **`decide(input: DecideInput): DecisionProposal[]`.** `DecideInput` is the observation (`id`, `location`,
   `verdict`, `setAsideReason`), its events (per `eventIndex`, each interpretation's binding revision and claims as

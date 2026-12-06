@@ -717,3 +717,16 @@ this version.
   amount it asks (03 "Partial payments", "Overpayment"), and on a variable bill with no statement its Auto writes the
   same settlement at the paid amount as a new receipt's (`variableSettlement`; 03 Auto row). A variable range keeps
   E1's reading (the payment was matched when it was scheduled).
+- **A29. Code review cycle 15.** (1) A28 (5)'s settlement is written only "with the user's setting on" and the amount
+  in the usual range (`variableSettlement` matches the amount itself, against the cycle apart from a payment being
+  confirmed; 03 "Variable bills"; the Auto row): otherwise a confirmed payment counts toward the balance and settles
+  nothing. (2) A28 (4) for a past due that shares its event with a statement: when no occurrence follows the
+  statement, the event resolves by its past due and the statement is decided with no owner (a statement belongs only
+  to an occurrence due on or after its date). (3) An ended or withdrawn payment is one row per cycle in the combined
+  view, from the allocation that last held it there (live, else the one reversed last), so a return adds back its
+  amount once. (4) **"Same payment … for the same cycle"** on receipts: within 5 days of a payment counted on one
+  cycle, a receipt whose own date already falls in a later open cycle's window (`assignReceipt`) could be either, so it
+  asks (`other_accepted`, naming the payment; 03 "Possible match"); one inside the paid cycle's window stays that
+  payment's evidence. A scheduled notice keeps the cycle-blind test (a wrong hold is the riskier error). (5) **The
+  user's entries that still stand** (`liveEntries`): one that failed (its overlay or its DD-30 pair) is no accepted
+  payment for the held-payment test (A28 (2)) or the paid-cycle fallback.

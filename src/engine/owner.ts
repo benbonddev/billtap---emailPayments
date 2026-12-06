@@ -156,7 +156,12 @@ function existing(attempt: PaymentAttempt): CandidateResolution['owner'] {
 function resolveCandidate(cand: Candidate, state: EngineState, calendar: BankingCalendar): CandidateResolution | null {
   const claim = primaryClaim(cand.claims);
   if (claim === undefined) return null;
-  return resolveCandidateFor(cand, claim, state, calendar);
+  const res = resolveCandidateFor(cand, claim, state, calendar);
+  // A statement no occurrence follows owns nothing, but the past due it carries is still about the cycle it says is past
+  // due (A28 (4)): the event resolves by its past due, and the statement is decided with no owner (cycle 15, A29).
+  const pastDue = cand.claims.find((c) => c.kind === 'past_due');
+  if (res === null && claim.kind === 'statement' && pastDue !== undefined) return resolveCandidateFor(cand, pastDue, state, calendar);
+  return res;
 }
 
 /** One claim of a candidate's reading, resolved on its own against the state it is decided in (cycle 1, P1). */
@@ -218,7 +223,31 @@ export function receiptCycle(state: EngineState, bill: HostBill, date: CivilDate
 
 /** A cycle holds a payment: a user's entry, or an accepted email payment allocated to it. */
 function holdsPayment(state: EngineState, o: HostBill['occurrences'][number]): boolean {
-  return o.payments.length > 0 || cycleFacts(o.key, state).emailPayments.some((e) => e.status === 'accepted');
+  return liveEntries(state, o).length > 0 || cycleFacts(o.key, state).emailPayments.some((e) => e.status === 'accepted');
+}
+
+/**
+ * The user's entries on a cycle that still stand: one that failed (its overlay, or its DD-30 pair) is no accepted
+ * payment, as a failed email payment is none (03 Auto row: "no other accepted payment"; cycle 15, A29).
+ */
+function liveEntries(state: EngineState, o: HostBill['occurrences'][number]): HostBill['occurrences'][number]['payments'][number][] {
+  const facts = cycleFacts(o.key, state);
+  return o.payments.filter((p) => entryEnded(facts, p.paymentId) === null);
+}
+
+/**
+ * 03 "Same payment" ties a receipt to a payment "for the same cycle": a receipt within 5 days of a payment counted on
+ * one cycle whose own date already falls in a later open cycle's window could be either payment; it asks (03 "Possible
+ * match": "Ask when it could belong to more than one payment"), never attaching silently nor recording a second one
+ * (cycle 15, A29). A "posted" email inside the paid cycle's window (D+5) stays that payment's evidence.
+ */
+function laterCycle(state: EngineState, bill: HostBill, date: CivilDate, paymentCycle: OccurrenceKey | undefined): OccurrenceKey | null {
+  if (paymentCycle === undefined) return null;
+  const placed = assignReceipt(state, bill, date);
+  if (placed === null || placed.early || placed.cycles !== undefined || placed.occurrence === paymentCycle) return null;
+  const later = bill.occurrences.find((o) => o.key === placed.occurrence);
+  const paid = bill.occurrences.find((o) => o.key === paymentCycle);
+  return later !== undefined && paid !== undefined && later.dueDate > paid.dueDate && isOpen(state, later) ? later.key : null;
 }
 
 /** The latest occurrence whose window opened by a date, else the earliest one (S3 notes, section 4, step 4). */
@@ -322,7 +351,7 @@ function heldPayment(
 ): { relation: ReceivedRelation; paymentId?: PaymentId; attemptIds?: string[] } | null {
   // An entry the receipt attaches to (the same amount within 5 days of the entry as the user corrected it) is that
   // payment, not another one (03: "attaches to that payment as evidence instead of creating a second one").
-  const entry = o.payments.find((p) => {
+  const entry = liveEntries(state, o).find((p) => {
     const now = entryNow(state, o.key, p);
     return !(amount !== undefined && now.amountCents === amount && Math.abs(dayNumber(now.paidOn) - dayNumber(claim.effectiveDate)) <= 5);
   });
@@ -417,7 +446,12 @@ function resolveReceived(cand: Candidate, claim: ClaimView, state: EngineState, 
   if (amount !== undefined) {
     const same = attempts.filter((a) =>
       (a.lifecycle === 'accepted' || a.lifecycle === 'scheduled') && samePaymentAsAttempt(claim, amount, a, calendar));
-    if (same.length === 1 && same[0] !== undefined) return at(same[0], knownRelation(same[0]));
+    if (same.length === 1 && same[0] !== undefined) {
+      const a = same[0];
+      const later = knownRelation(a) === 'same_payment' ? laterCycle(state, cand.bill, claim.effectiveDate, occurrenceOfAttempt(state, a.id) ?? undefined) : null;
+      if (later !== null) return { cand, owner: ownerOf(cand, later, false), occurrence: later, early: false, relation: 'other_accepted', attemptIds: [a.id] };
+      return at(a, knownRelation(a));
+    }
     if (same.length > 1 && same[0] !== undefined) {
       const r = at(same[0], 'other_accepted');
       return r === null ? null : { ...r, owner: ownerOf(cand, r.occurrence, false), attemptIds: same.map((a) => a.id) };
@@ -461,6 +495,8 @@ function resolveReceived(cand: Candidate, claim: ClaimView, state: EngineState, 
             attemptIds: [], paymentId: p.paymentId,
           };
         }
+        const later = laterCycle(state, cand.bill, claim.effectiveDate, o.key);
+        if (later !== null) return { cand, owner: ownerOf(cand, later, false), occurrence: later, early: false, relation: 'other_accepted', attemptIds: [], paymentId: p.paymentId };
         return { cand, owner: ownerOf(cand, o.key, false), occurrence: o.key, early: false, relation: 'user_payment_same', attemptIds: [], paymentId: p.paymentId };
       }
     }
