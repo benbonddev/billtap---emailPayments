@@ -949,3 +949,17 @@ files. Each answer compared with the decision it supports:
 Amendment footprint: C10's lift widened from `nothing_due` to statement closures (an existing change kind; its writers
 and readers enumerated in `research/REPORT-v1-g6.md` M16 and `VERIFICATION-3.md` P22); Preserve and Basis wording. No
 impact round; the direction is unchanged.
+
+## 21. The closer, review cycle C2 (`07_CYCLES/C2.closer.md`): Good as is
+
+No High or Medium finding; F1 to F6 and D-011 to D-014 verified against the code by reading, C18-1a, C18-1b, C18-9a,
+9b, 9f and C18-10a, 10b, 10g worked by hand to the stated figures. One observation and one opportunity, folded:
+- C2-1: C9 (c), as worded, also matched a balance figure another email wrote (a past due of the statement's date and
+  amount) and then dropped the statement's own expected amount and minimum due, a behavior change no authority asks
+  for. C9 (c) now suppresses only the balance-figure writes; D-013's "changes nothing" is read as governing the
+  balance figure. C18-9h added. No premise: the design no longer depends on which email wrote the figure.
+- C2-2: declined: no state the engine builds distinguishes C9 (c) from its absence (`REGISTER.md` R-C2-2).
+
+Footprint: C9 (c) narrowed toward built behavior (today's `apply_statement` writes kept); no new writer or reader;
+covered by the c5 impact research on C9 and `VERIFICATION-3.md` P13 and P22. The direction is unchanged. Verdict
+`amended`: a fresh closer on a newly rendered copy; R-C1-7's closure check is due again on the new digest.

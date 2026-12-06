@@ -129,3 +129,10 @@
 - Closure check 2 returned (`research/CLOSURE-C1-7-2.md`, transcribed under D-010): confirmed mechanism, none of R1 to
   R8 left incorrect; R-C1-7 supportive on digest 8b8953ed; X21 notes the DD-09 text gap and the `saving` resume, for
   the owner at S3's close. Waiting on the closer (71).
+- Closer returned (`07_CYCLES/C2.closer.md`, transcribed under D-010): Good as is, no High or Medium; one observation
+  (C2-1) and one opportunity (C2-2). Folded (`DIAGNOSIS.md` section 21; `REGISTER.md` R-C2-1, R-C2-2): C9 (c) narrowed
+  to the balance-figure writes, keeping a statement's own expected amount and minimum due; C18-9h added; the
+  opportunity declined with reason. Verdict `amended`.
+- Review copy `07_CYCLES/C3.handoff.md` rendered: copy sha256 4a0e2d4364f3c56b96b2c3ac41882c716ec59c8b0964e7c890eda56a8820ac11,
+  design digest 529a143af906ad0839e8b913d2e24013e0382f58da70b250247188e6350c9c56; application root f91b06b, clean.
+  Fresh closer dispatched (73) and R-C1-7's closure check 3 (74).

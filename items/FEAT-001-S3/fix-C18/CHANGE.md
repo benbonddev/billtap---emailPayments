@@ -236,14 +236,17 @@
   `clear_closure` of a `nothing_due` closure and has a statement date, it also emits that `set_balance_assertion`;
   (c) a statement whose date and amount equal those of the stored figure the cycle's balance rests on (`balanceAsOf`:
   the later of a stored assertion's `statementDate` and a statement closure's `closedAsOf`; a `nothing_due` closure's
-  amount is $0.00) changes nothing for its own cycle: it writes no `expected` and no minimum due, and emits no
-  `set_closure`, `clear_closure` or `set_balance_assertion` (its `apply_statement` keeps the statement date, as today);
+  amount is $0.00), whichever email wrote that figure, changes no balance figure for its own cycle: it emits no
+  `set_closure` (nor its `end_hold`), `clear_closure` or `set_balance_assertion`, and its `apply_statement` writes the
+  statement date, `expected` and minimum due as today (on the same statement read again those are the values already
+  stored; when another email of that date, such as a past due, wrote the figure, the statement's own expected amount
+  and minimum due are kept; narrowed at the closer's C2 observation);
   (d) a statement of that date stating an amount above $0.00 where the stored figure is a `nothing_due` closure is
   treated as (b): `clear_closure` with `set_balance_assertion` of its amount and date. Every other statement of the
   stored figure's date is decided as today. Otherwise `apply_statement`, `clear_closure` and `set_closure` are emitted
   as today. The combined view's balance branch is unchanged.
 - Newly emitted: `set_balance_assertion` from a statement outcome, in cases (a), (b) and (d). Newly not emitted:
-  `expected`, minimum due, `set_closure` and `clear_closure` for the own cycle, in case (c).
+  `set_closure` (with its `end_hold`) and `clear_closure` for the own cycle, in case (c).
 - Relies on: the gate that writes `expected` only from a statement not older than anything the cycle's balance rests
   on (`olderThanBalance`); `statementDateOf`; the balance branch of `combineFacts` (an assertion's amount, plus each
   payment that took effect on or before its date and ended after it, less each counted payment after it).

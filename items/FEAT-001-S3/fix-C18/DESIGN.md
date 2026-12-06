@@ -409,6 +409,7 @@ Figures worked from 03:161 and MN-62 (`SCOPE.md`, Triage 2, "Newer figure held a
 | C18-9e The same statement read again (same date and amount) after a return reopened the cycle | C9 (c) | Nothing changes: the cycle still owes the returned payment |
 | C18-9f A stored $0.00 "nothing due" closure of D and a verified statement of D stating $50 due | C9 (d), D-013 | The closure lifts; remaining 5000 as of D |
 | C18-9g Negatives: an older statement (`reviewCycle13.test.ts:62-75`); a newer statement that sets no amount; S-42 E and F | | Unchanged: no change, assertion kept, S-42 pass |
+| C18-9h Negative: on a card bill, a verified past due dated D stating $80.00 (assertion 8000 as of D), then a statement dated D stating $80.00 due with a $25.00 minimum | C9 (c), a figure another email wrote | The assertion stands (8000 as of D, no new assertion or closure); `expected` 8000 and `minimumDue` 2500 are written, as today (D-013 governs the balance figure only) |
 
 **R8 · the $0.00 statement (D-014) · owner Slice 4**
 
@@ -673,8 +674,11 @@ records are in `DIAGNOSIS.md` sections 13 to 17):
 - C9 in `statementChanges`: (a) when the statement writes `expected` with a statement date and the stored assertion is
   dated earlier, it also emits `set_balance_assertion` (its amount, its date); (b) when it emits `clear_closure` of a
   `nothing_due` closure and has a statement date, it also emits that assertion; (c) a statement of the date and amount
-  of the stored figure the balance rests on changes nothing for its own cycle (no `expected`, no minimum due, no
-  `set_closure`, `clear_closure` or `set_balance_assertion`; its `apply_statement` keeps the statement date); (d) a
+  of the stored figure the balance rests on, whichever email wrote that figure, changes no balance figure for its own
+  cycle: no `set_closure` (nor its `end_hold`), `clear_closure` or `set_balance_assertion`, while its `apply_statement`
+  writes the statement date, `expected` and minimum due as today (D-013's "changes nothing" read as governing the
+  balance figure: a statement read again writes the values already stored, and a statement after a past due of its
+  date and amount keeps its own expected amount and minimum due); (d) a
   statement of that date stating an amount above $0.00 over a `nothing_due` closure is treated as (b); every other
   statement of that date is decided as today.
 - C10 in `statementChanges`: for a dated statement, before the own cycle's `nothing_due` closure and each earlier
@@ -697,10 +701,11 @@ records are in `DIAGNOSIS.md` sections 13 to 17):
 - Shipped after Slices 1 to 3, the change set is complete; shipped earlier, nothing in Slices 1 to 3 depends on it.
 
 **Acceptance.**
-- C18-9a to C18-9g and C18-10a to C18-10g, in `reviewCycle18.test.ts`, each in both reading orders where a pair is
+- C18-9a to C18-9h and C18-10a to C18-10g, in `reviewCycle18.test.ts`, each in both reading orders where a pair is
   named, with figures worked from 03:161, MN-62 and the rulings; commands as above.
 - Wrong repairs these catch: deleting the assertion instead of replacing it (C18-9b reads settled); leaving the
-  same-date clause as D-012 wrote it (C18-9f stays settled); testing "not settled" instead of "remaining zero"
+  same-date clause as D-012 wrote it (C18-9f stays settled); dropping a statement's own expected amount and minimum due
+  under D-013 (C18-9h); testing "not settled" instead of "remaining zero"
   (C18-10d does not close); gating only the own cycle's closure (C18-10b closes October); ending the hold in the
   not-settled branch (C18-10a's hold expectation); recording the $0.00 balance under an older closure the combined
   view reads first (C18-10g stays settled).
@@ -776,5 +781,5 @@ gate's verdict is `05_GATE.md`; the scope triages are `SCOPE.md`; the rulings ar
 | F4 | blind review cycle 18 | confirmed, expanded | owed (R4) | P-4 | 3 | owed: C18-7a to C18-7e (C18-6a to C18-6d for the credit's names) |
 | F5 | blind review cycle 18 | confirmed, with a second shape | owed (R5) | P-5 | 2 | owed: C18-8a to C18-8c |
 | F6 | blind review cycle 18 | confirmed, expanded | owed (R6, R2); clock part other-layer (S6) | P-6 | 1 | owed: C18-2a to C18-2e |
-| X1 (D-011) | scope triage 1, by ruling | confirmed | owed (R7) | P-7 | 4 | owed: C18-9a to C18-9g |
+| X1 (D-011) | scope triage 1, by ruling | confirmed | owed (R7) | P-7 | 4 | owed: C18-9a to C18-9h |
 | Q-A (settle 1) | impact research | observed | owed (R8, D-014) | P-8 | 4 | owed: C18-10a to C18-10g |

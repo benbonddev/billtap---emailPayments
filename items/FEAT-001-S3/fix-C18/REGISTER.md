@@ -213,7 +213,8 @@ Each raise's text is verbatim in its `RAISE-C1-<k>.md`; the code facts each rest
   email state" includes a recorded pending payment (DD-09 (4) treats one only without lineage; the S3 notes' moved
   fields exclude it). The designer's reading: not inside this repair's required behavior; listed with X21 for the
   owner at S3's close. Consistent with the closure.
-- Closure state: supportive (examined against digest 8b8953ed, the current one).
+- Closure state: supportive on digest 8b8953ed; due again on the amended digest 529a143af906ad0839e8b913d2e24013e0382f58da70b250247188e6350c9c56 (closer C2's fold;
+  closure check 3 dispatched).
 
 ## R-C1-8
 - Identity: C1-8 (unverified assumption) · source: red-team C1 · `RAISE-C1-8.md`
@@ -268,3 +269,28 @@ Each raise's text is verbatim in its `RAISE-C1-<k>.md`; the code facts each rest
 - Relationship: owed, with C1-1.
 - Closure: with R-C1-1: the cross-event reorder is removed; C18-3m pins the built order.
 - Closure state: owed (Slice 2).
+
+## Items of review cycle C2 (closer, `07_CYCLES/C2.closer.md`: Good as is)
+
+## R-C2-1
+- Identity: C2-1 (observation, premise check requested) · source: closer C2 · `07_CYCLES/C2.closer.md`, "Observation"
+- Text: "C9(c) "the same figure read again" may also match a past-due figure from a different email."
+- Truth: confirmed against the plan as worded (the stored assertion can come from a past due of the statement's date,
+  `decide.ts:939`; today a same-date statement writes its expected amount and minimum due, `decide.ts:887-892`).
+- Relationship: owed: the plan as worded dropped a statement's own expected amount and minimum due, which no authority
+  requires (D-013 governs the balance figure), changing a later receipt's card (`decide.ts:807-810`).
+- Closure: fixed in the plan: C9 (c) suppresses only balance-figure writes; `apply_statement` writes `expected` and
+  minimum due as today; C18-9h pins it. With the narrowing, both readings of "the stored figure" give the same result,
+  so the design no longer depends on the premise the closer asked about: no premise added.
+- Closure state: owed (Slice 4; reviewed by the next closer).
+
+## R-C2-2
+- Identity: C2-2 (opportunity) · source: closer C2 · `07_CYCLES/C2.closer.md`, "Opportunity"
+- Text: "Add a test that detects C9(c) missing."
+- Truth: confirmed that C18-9e passes without C9 (c); in every engine-built state found, C9 (c)'s result equals the
+  gate, C9 (a) and C10 composed (an equal date does not fire (a); a closed cycle re-closes with the same closure; a
+  reopened one stays reopened through C10), and `set_hold` writes nothing at S3, so no test can tell the clause from
+  its absence.
+- Relationship: supportive (the behavior D-013 requires is pinned by C18-9e and now C18-9h).
+- Closure: declined with that reason.
+- Closure state: closed (opportunity).
