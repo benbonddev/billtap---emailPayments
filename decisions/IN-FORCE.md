@@ -199,18 +199,39 @@ with regression tests), and a defect class that recurs is re-grounded, not re-pa
 parks the slice for the owner again. Other slices keep D-004's ceilings. S3's closing ruling, drafted as "D-008" in
 `items/FEAT-001-S3/build/S3-CLOSE-DRAFT.md`, takes the next free number when it is written.
 
-### D-012: A newer verified statement's amount stands as the cycle's balance as of its date (amends D-011's clause)
+### D-013: A same-date statement leaves the stored figure in force only when it is the same figure (amends D-012's same-date clause)
 
 Reach: item · Item: FEAT-001-S3 · Decider: coordinator, under the owner's mandate (AUTHORITY.md: deviations for the better are recorded as rulings with their reason; specs govern behavior ahead of a ruling) · Disposition: adopt
-Authority: spec 03 "Balance as of the statement" ("A newer statement replaces the assertion"; earlier payments "are never subtracted again"); spec 05 MN-62 ("A statement's balance is never reduced again by payments it already reflects"); principle 7 (asking beats being wrong); the architect's scope triage 2 of the cycle 18 fix (`items/FEAT-001-S3/fix-C18/SCOPE.md`, Triage 2), which showed that reading D-011's clause literally turns a correct reading into a false "settled" (its case D) and leaves another $100 short (case E)
+Authority: principle 7 (asking beats being wrong; a false "paid" can cost a late fee); spec 03 "Balance as of the statement" ("processing the same statement again changes nothing"); the architect's approach triage of the cycle 18 fix (`items/FEAT-001-S3/fix-C18/SCOPE.md`, Triage 3, C9's row and Direction (2)), which showed that D-012's same-date clause, read as written, keeps a $0.00 "nothing due" closure of date D in force against a verified statement of D that states an amount due, so the cycle reads settled where today it reads open
 
-When a verified statement sets a cycle's expected amount and the cycle's balance already rests on an earlier statement
-figure (a balance assertion dated before this statement, or a "nothing due" closure the statement lifts), the newer
-statement's amount becomes the cycle's balance as of the newer statement's date, replacing the older figure. The
-combined view's balance rule then applies to it unchanged: payments that took effect on or before its date are already
-in it and are never subtracted again, a payment that took effect on or before it and failed after it adds back, and
-counted payments after it reduce it. A figure of the same date as the stored one leaves the stored one in force (a
-proposed tie-break, so processing the same statement again changes nothing). This is a proposed rule, listed for the
-owner at S3's close, because specs 03 (glossary), 07:205 and 07:378 describe a statement balance as set by a past-due
-statement only. A plain second statement on a cycle with no earlier statement figure is not covered here (chipped in
-the fix's `CHIPS.md`): the engine cannot tell a net amount due from a restated one there.
+The same figure read again (a statement of the stored figure's date and amount) changes nothing. A statement of the
+stored figure's date that states an amount due, where the stored figure is a $0.00 "nothing due" closure, is treated as
+a statement lifting that closure (D-012): its amount becomes the cycle's balance as of its date. Other conflicts between
+two figures of one date stay as the engine decides them today; one tie rule for every place a figure is stored is the
+fix's ticket T-X15, which waits on the owner's answer to this rule. This remains a proposed rule, listed for the owner
+at S3's close.
+
+### D-014: A dated $0.00 statement closes a cycle only when the cycle owes nothing as of its date (proposed rule)
+
+Reach: item · Item: FEAT-001-S3 · Decider: coordinator, under the owner's mandate (AUTHORITY.md: deviations for the better are recorded as rulings with their reason; specs govern behavior ahead of a ruling) · Disposition: adopt
+Authority: spec 03 "Balance as of the statement" (03:161, a payment that took effect on or before the statement and failed after it adds back); 03:21 ("Arrival order never decides what happened to the money"); principle 7; D-012 (a newer statement's figure is the balance as of its date, and a payment that failed after it adds back); NOTES A30 (1); the architect's approach triage of the cycle 18 fix (`items/FEAT-001-S3/fix-C18/SCOPE.md`, Triage 3, C10's row), which observed at f91b06b that a $0.00 statement read after a later-dated return closes the cycle as settled while the other reading order owes the payment, and asked for this ruling
+
+A verified statement with a statement date and an explicit $0.00 amount closes its cycle as "nothing due" (and the
+earlier cycles a $0.00 past due would close, as "settled per statement") only when the cycle owes nothing as of that
+date: read as a $0.00 balance of that date would read it, its remaining amount is zero. Otherwise the statement records
+$0.00 as the cycle's balance as of its date and closes nothing, so a payment that took effect on or before the date and
+failed after it is owed whichever order the statement and the failure are read in. A flagged payment alone does not
+stop a closure. 03's Statement row closes on an explicit $0.00 without that condition; in the statement-first order the
+cycle already ends owing the payment today, so the rule makes the other order agree with it. This is a proposed rule,
+listed for the owner at S3's close.
+
+### D-015: The cycle 18 fix may take up to two more impact rounds
+
+Reach: item · Item: FEAT-001-S3 · Decider: coordinator, under the owner's mandate (AUTHORITY.md: process and coordination choices are the coordinator's to decide and record; the owner's standing instruction that the coordinator makes and records budget and process choices itself, without asking) · Disposition: adopt
+Authority: the deep flow's resource policy (`_shared/fix-deep-orchestration.md`, *Resource policy and stops*: a count only stops work and never chooses a route; a ceiling is raised only after the open work is triaged); the approach triage of the cycle 18 fix (`items/FEAT-001-S3/fix-C18/SCOPE.md`, Triage 3), run after the impact-round counter reached 4 of 4, which triaged every change entry and chip and returned six entries to revise before the gate, one of them (C1) explicitly to take impact research
+
+The cycle 18 fix (`items/FEAT-001-S3/fix-C18/`) raises its impact rounds per candidate from 4 to 6. Triage 3 stands
+as the triage of the open work the policy requires before a ceiling is raised. The other counters are unchanged
+(re-gates 2; dispatches 150, 51 used). The two rounds are a ceiling, not a plan: the revised entries take one round, and
+the second is held for what that round's settle finds. If both are spent with a mechanism still changing, the run
+stops as the policy says and the stop goes to the owner.
