@@ -1838,3 +1838,103 @@ in A23 (1)'s code; the statement finding is A25 (1)'s guard missing the undatabl
 
 Validation after the fold: `npm run typecheck` clean, `npm test` 707/707, `npm run check` ok.
 
+## Cycle 13: candidate `37bf839` (reviewer read a detached checkout of it)
+
+Verdict: P0 0, P1 1, P2 0, P3 1. Overall residual risk MEDIUM. Reviewer: a fresh blind Opus subagent (effort high),
+`review-with-risk`, the minimal handoff of the 12 slice files; dispatched by the successor session of 2026-12-06.
+Returned verbatim below (its closing note about memory, addressed to its caller, left out); dispositions after it.
+
+````text
+# Risk Review: FEAT-001-S3 engine I (the `src/engine/` files and the `CycleState` additions)
+
+**What the change does:** It adds the pure decision engine. The engine works out who owns each claim, turns it into facts, picks the outcome with the ordered rules, writes each proposal's changes, cards and effects, and also does the combined view, displacement and replay. `CycleState` gains `statementDate` and `closedAsOf`.
+
+**Files reviewed:** all 12 files in the dispatch, read in full. I also read `src/ports/host.ts` and the test fixtures (`fixturesA.ts`, `reviewCycle12.test.ts`) for context.
+
+**Findings:** P0 0 · P1 1 · P2 0 · P3 1
+
+**Checks:** `npm run typecheck` is clean and `npx jest src/engine` passes (21 suites, 380 tests). I confirmed the P1 with a throwaway test in `/tmp`, outside the repo; it is now deleted and I wrote nothing in the workspace.
+
+---
+
+### [P1] A statement read after a newer past-due notice closes a cycle that notice reopened, so the cycle shows as paid
+
+**Impact:** The result depends on the order the two emails are read in. The engine's own comments cite 03's rules "Arrival order never decides what happened to the money" and "A newer statement replaces the assertion". In this case a cycle that a newer verified past-due notice says still owes money ends up closed and settled. That is a false "paid", the error principle 7 ranks worst, and the user's reminder for that cycle goes quiet.
+
+**Reproduced (bill-A, cycles due Oct 15 and Nov 15, binding with `autoBasis` digest `dg`, freshness fresh):**
+- **Path 1, earlier cycle settled.** A notice dated Oct 28 says $100 past due on the Oct cycle (`R6.open.alert`, which writes `balanceAssertion {10000, 2026-10-28}`). Then a statement dated Oct 20, owning the Nov cycle, is read. It has a template `past_due` amount of $0.00 and decides as `R7.statement`. Its changes include `set_closure {Oct cycle, settled_per_statement, asOf 2026-10-20}`. The Oct cycle's combined view is then `settled: true, basis: 'closed'`, even though its newer balance assertion is $100.
+  - Read in the other order (statement, then notice), `R6.past_due.reopen` clears the closure and the cycle stays open with $100 remaining.
+- **Path 2, the statement's own cycle closed "nothing due".** A notice dated Nov 25 says $50 past due on the Nov cycle. Then a statement dated Oct 20 for the Nov cycle with a $0 template statement balance is read. It writes `expected: 0` and `set_closure {Nov cycle, nothing_due}`, so the Nov cycle becomes settled. Read in the other order, the cycle is reopened with $50 owed.
+
+**Evidence:**
+- `src/engine/decide.ts:815-818`: `older` compares the statement's date only with the stored `CycleState.statementDate` of the statement's own cycle. That field is undefined when the newer evidence was a past-due claim, which writes only `balanceAssertion` on the previous cycle (`decide.ts:861`).
+- `decide.ts:824-829`: the `apply_statement` and `nothing_due` closure checks look only at `older`, never at the cycle's `balanceAsOf` (`decide.ts:347-354`).
+- `decide.ts:830-852`: the loop that settles earlier cycles on a $0.00 past due checks neither `older` nor each earlier cycle's `balanceAsOf`. At `:848` it writes `set_closure settled_per_statement` on any open earlier cycle due before the statement's date.
+- `combine.ts:139-144`: any `closed` state returns `settled: true`, so the closure overrides the newer balance assertion.
+- The past-due direction already has this guard (`decide.ts:401-409`, an older statement contradicts nothing). The statement direction does not.
+- No test covers the statement direction. `reviewCycle10.test.ts` covers only an older past-due claim against a newer closure.
+
+**Fix direction:** Do not let a statement close or settle a cycle, or set its expected amount, when that cycle's balance already rests on a newer date (`balanceAsOf(state, key) > statementDate`, and also when the statement has no readable date). This applies to the statement's own cycle (`nothing_due` and `expected`) and to each earlier cycle in the $0.00 past-due loop. Also skip that loop when `older` is true.
+
+**Confidence:** high (both paths reproduced).
+
+---
+
+### [P3] Displacement skips a cycle whose only email-side state is its statement date or minimum due
+
+**Impact:** Suppose a cycle's only email-side data is a `statementDate` (left by a statement whose amount did not qualify) or a `minimumDue`, and the host re-keys that occurrence. The lineage move never runs, so the replacing occurrence loses the statement date. Its check window then falls back to the default lead time (`relate.ts:65-68`), and the minimum due used for the `card_below_balance` choice is lost. Nothing is counted wrongly; only the window and the card wording are affected.
+
+**Evidence:** `displace.ts:40-44` (`holdsEmailState`) checks allocations, `expected`, `settledAmount`, `balanceAssertion`, `closedBy` and holds, but not `statementDate` or `minimumDue`. `state.ts:27-30` (`MOVED_FIELDS`) does carry both fields, so the move would preserve them if it ran. `displace.ts:55` skips the cycle before reaching that move.
+
+**Fix direction:** Count `statementDate` and `minimumDue` as email state in `holdsEmailState`, at least when a successor exists.
+
+**Confidence:** medium (from reading the code; not run).
+
+---
+
+## Test Gaps
+
+- `decide.ts` `statementChanges`: no test that a statement read after a newer past-due or balance assertion leaves the cycle open, for either the `nothing_due` path or the $0.00 past-due settlement path. This is the P1 above.
+- `displace.ts` `displace`: no test of a displaced cycle that holds only `statementDate` or `minimumDue`.
+
+## Residual Risk
+
+**Overall: MEDIUM**
+
+- **The P1 is real and reproduces.** It needs the newer past-due evidence to be read before the older statement. That can happen whenever S6 or backfill processes mail out of date order, which S3 does not control. The P1 blocks the "nothing above P3" gate.
+- **Severity was judged without the specs.** Following the dispatch's minimal handoff, I did not open `context/specs`, the S3 design notes or the earlier review records. I judged severity against the 03 rules quoted in the code's own comments.
+- **Not fully verified:**
+  - Replay when one email's events change owner between their first and later units. The fallback in `replay.ts:47-57` covers the single-owner case only.
+  - When several open cycles could own an event (`unitsOf`, `decide.ts:76-80`), only its first claim is decided. This is harmless if each event carries one payment's claims, which the per-kind `eventKey` format suggests.
+- **Files read beyond the named ones:** to find the diff base, I read `items/FEAT-001-S3/NEXT.md` and `ITEM.yaml` at the start. They hold status only, not findings.
+
+## Dismissed
+
+- **Two claims of one kind in one event would share an `eventKey`.** Refuted: the stored key format `<eventIndex>:<kind>` (`records.ts:101`, `storeSuite.ts`) means one claim per kind per event.
+- **`set_attempt_status` could re-end an attempt that has already failed.** Refuted: `R6.already_ended` (`rules.ts:86-89`) runs first and only attaches the evidence.
+- **`applyChanges` could throw on an occurrence missing from the host read.** Refuted: every change the engine writes targets an occurrence from the host read, and `end_hold` only touches cycles already stored (`state.ts:174`).
+- **A notice that reschedules a payment could create a duplicate attempt.** Refuted: `scheduledChanges` writes `reschedule_attempt` and never `create_attempt` when `reschedules` is set (`decide.ts:767-783`).
+- **A cancelled payment on a "nothing due" cycle would never reopen it.** Intended: that closure holds after the failure, so the outcome is `correct`, not `reopen`. This matches the coverage rule.
+````
+
+### Cycle 13 dispositions
+
+Checked against cycles 1 to 12 and against 03: neither finding had a disposition. The P1 is the recurring class
+(evidence about a cycle's balance read out of date order) that A24 (3), A25 (1) and A26 (4) each patched for one field
+and one direction. It is re-grounded rather than patched again (design notes A27): one rule, `balanceRestsOn`, the newest
+statement evidence a cycle's balance rests on (its own statement's date, its balance assertion's, or the statement
+that settled it), and one test, `olderThanBalance`, now read by every statement-borne claim about a balance: a past due
+(replacing A24 (3)'s narrower comparison), a statement's expected amount, minimum due and "nothing due" closure on its
+own cycle, and the $0.00 past due's settling of (or asking about) each earlier open cycle, each judged by that cycle's
+own evidence. A statement's date still opens its cycle's window unless a newer statement of the same cycle did (A25
+(1)), since a past due or a settlement opens none. `src/engine/__tests__/reviewCycle13.test.ts` holds three regression
+tests, each asserting 03's requirement (reading order never changes the outcome) and each failing on `37bf839`.
+
+| Finding | Disposition |
+| --- | --- |
+| P1 a statement read after a newer past due closes or settles a cycle that past due says still owes | Fixed at the root (A27): one rule for what a cycle's balance rests on, read by statements and past dues alike. The reviewer's "skip the loop when the statement is older" is not taken: each earlier cycle is judged by its own evidence, which covers that case and leaves 03's settlement where the earlier cycle rests on nothing newer. |
+| P3 displacement skips a cycle holding only a statement date or minimum due | Fixed (A27 (2)): both count as email state, as `MOVED_FIELDS` already carries them. |
+| Test gaps (2) | Covered by the regression tests above. |
+| Residual: replay when one email's events change owner between units; only the first claim of a several-owner event is decided | Not findings; the reviewer did not reach them. Carried to the close's residuals. |
+
+Validation after the fold: `npm run typecheck` clean, `npm test` 710/710, `npm run check` ok.

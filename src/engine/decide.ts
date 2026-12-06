@@ -353,6 +353,29 @@ function balanceAsOf(state: EngineState, key: OccurrenceKey): string | undefined
   return asserted > settled ? asserted : settled;
 }
 
+/**
+ * The newest statement evidence a cycle's balance already rests on: its own statement's date, its balance assertion's,
+ * or the statement that settled it. One rule for every statement-borne claim about a balance, whichever is read first
+ * (03 "Arrival order never decides what happened to the money"; "A newer statement replaces the assertion"; cycle 13,
+ * A27): a claim older than this changes nothing about the cycle's balance.
+ */
+function balanceRestsOn(state: EngineState, key: OccurrenceKey): string | undefined {
+  const own = cycleOf(state, key)?.statementDate;
+  const asOf = balanceAsOf(state, key);
+  if (own === undefined) return asOf;
+  if (asOf === undefined) return own;
+  return own > asOf ? own : asOf;
+}
+
+/**
+ * Whether a statement dated `date` is older than what the cycle's balance already rests on. One whose date can't be
+ * read can't be shown newer, so it counts as older (03 "When the dates can't be read"; A26 (4)).
+ */
+function olderThanBalance(state: EngineState, key: OccurrenceKey, date: string | undefined): boolean {
+  const restsOn = balanceRestsOn(state, key);
+  return restsOn !== undefined && (date === undefined || date < restsOn);
+}
+
 /** A cycle settled per statement is covered as its $0.00 balance as of that statement, not by its closure (A16). */
 function settledPerStatementAsBalance(state: EngineState, key: OccurrenceKey): Change[] {
   const cs = cycleOf(state, key);
@@ -398,10 +421,10 @@ function pastDueFacts(common: CommonFacts, claim: ClaimView, res: CandidateResol
     return { ...common, role: 'past_due', probation: res.cand.view.probation, cycle: 'open', contradicts: false, dateKnown, paymentsHeld: false };
   }
   const counted = combinedOf(key, state)?.countedPayments ?? [];
-  // A statement older than the one the cycle's balance already rests on contradicts nothing: the newer stands (03 "A
-  // newer statement replaces the assertion"; "a later past-due statement reopens it"; cycle 10).
-  const asOf = balanceAsOf(state, key);
-  if (statementDate !== undefined && asOf !== undefined && statementDate < asOf) {
+  // A statement older than what the cycle's balance already rests on contradicts nothing: the newer stands (03 "A
+  // newer statement replaces the assertion"; "a later past-due statement reopens it"; cycles 10 and 13, A27). One whose
+  // date can't be read is asked about below (03 "Statements": "When the dates can't be read, Ask").
+  if (statementDate !== undefined && olderThanBalance(state, key, statementDate)) {
     return {
       ...common, role: 'past_due', probation: res.cand.view.probation, cycle: isClosed(state, key) ? 'closed' : 'open',
       contradicts: false, dateKnown, paymentsHeld: counted.length > 0,
@@ -810,20 +833,22 @@ function statementChanges(facts: StatementFacts, claim: ClaimView, res: Candidat
   // Only a statement or sent date opens the window; a due date cannot stand for the statement's (cycles 5, 6).
   const statementDate = statementDateOf(claim);
   if (statementDate !== undefined) change.statementDate = statementDate;
-  // A statement older than the one the cycle already rests on changes nothing about that cycle: the newer stands
-  // (03 "A newer statement replaces the assertion"; cycle 11, A25; the past-due counterpart is A24 (3)).
+  // A statement older than one of the same cycle opens no window: the newer did (03 "A newer statement replaces the
+  // assertion"; A25 (1)). One whose date can't be read can't be shown newer, so it counts as older (A26 (4)).
   const stored = cycleOf(state, res.occurrence)?.statementDate;
-  // One whose date can't be read can't be shown newer, so it is treated as older (03: "When the dates can't be read";
-  // cycle 12, A26): the dated statement stands, and the reminder is never silenced by an undatable one.
-  const older = stored !== undefined && (statementDate === undefined || statementDate < stored);
-  if (sets && chosen?.amountCents !== undefined) {
+  const olderStatement = stored !== undefined && (statementDate === undefined || statementDate < stored);
+  // Its balance (expected amount, minimum due, "nothing due") changes the cycle only when it is not older than
+  // anything the cycle's balance already rests on, a newer past due included, so reading order never settles a cycle
+  // a newer statement says still owes (03 "Arrival order never decides what happened to the money"; cycle 13, A27).
+  const staleBalance = olderThanBalance(state, res.occurrence, statementDate);
+  if (sets && chosen?.amountCents !== undefined && !staleBalance) {
     const basis = bill.cardTarget === 'minimum_due' && chosen.meaning === 'minimum_due' ? 'minimum_due' : 'statement';
     change.expected = { amountCents: chosen.amountCents, basis };
     if (minimum?.amountCents !== undefined && qualifies(minimum, res.cand)) change.minimumDueCents = minimum.amountCents;
   }
-  if (!older) out.changes.push(change);
+  if (!olderStatement) out.changes.push(change);
   if (!res.cand.view.statementSeen) out.changes.push({ kind: 'update_binding', bindingId: res.cand.view.bindingId, set: { statementSeen: true } });
-  if (sets && facts.amount === 'qualifying_zero' && !older) {
+  if (sets && facts.amount === 'qualifying_zero' && !staleBalance) {
     out.changes.push({ kind: 'set_closure', occurrence: res.occurrence, closedBy: 'nothing_due' });
     out.changes.push(...endHold(state, res.occurrence));
   }
@@ -838,6 +863,8 @@ function statementChanges(facts: StatementFacts, claim: ClaimView, res: Candidat
     const ownDue = bill.occurrences.find((o) => o.key === res.occurrence)?.dueDate ?? claim.effectiveDate;
     for (const o of occurrencesInOrder(bill)) {
       if (o.key === res.occurrence || o.dueDate >= (statementDate ?? ownDue) || !isOpen(state, o)) continue;
+      // An earlier cycle whose balance rests on newer evidence is not this statement's to settle or ask about (A27).
+      if (olderThanBalance(state, o.key, statementDate)) continue;
       if (bill.cardTarget === 'statement_balance' || statementDate === undefined) {
         out.cards.push({
           kind: 'earlier_open', billIds: [billId], occurrences: [o.key], actions: ['i_paid', 'not_yet', 'skip'], verified: true,

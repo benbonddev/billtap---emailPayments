@@ -36,10 +36,13 @@ export interface DisplacementPlan {
 
 const live = (a: Allocation): boolean => a.reversedAt === undefined && a.suspendedAt === undefined && a.mergedAt === undefined;
 
-/** Holds email state: a live allocation, an expected or settled amount, a balance assertion, a closure or a hold. */
+/**
+ * Holds email state: a live allocation, a statement's date or minimum due, an expected or settled amount, a balance
+ * assertion, a closure or a hold (every field a move carries; cycle 13).
+ */
 function holdsEmailState(cs: CycleState, allocations: readonly Allocation[]): boolean {
-  return allocations.some((a) => a.occurrence === cs.occurrence && live(a)) ||
-    cs.expected !== undefined || cs.settledAmount !== undefined || cs.balanceAssertion !== undefined ||
+  return allocations.some((a) => a.occurrence === cs.occurrence && live(a)) || cs.statementDate !== undefined ||
+    cs.minimumDue !== undefined || cs.expected !== undefined || cs.settledAmount !== undefined || cs.balanceAssertion !== undefined ||
     cs.closedBy !== undefined || cs.holdEndsAt !== undefined || cs.backupReminderAt !== undefined;
 }
 

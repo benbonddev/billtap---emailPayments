@@ -689,4 +689,15 @@ this version.
   (3) A reschedule ends the hold on the cycle the payment leaves (its live allocation's). (4) A statement whose date
   can't be read, on a cycle that already rests on a dated statement, is treated as older (A25 (1)): it changes nothing
   about that cycle, so an undatable statement never silences the reminder.
-
+- **A27. Code review cycle 13: one rule for what a cycle's balance rests on.** The recurring class (statement-borne
+  evidence about a balance read out of date order; A24 (3), A25 (1), A26 (4)) is re-grounded. (1) **A cycle's balance
+  rests on the newest statement evidence it holds** (`balanceRestsOn`): its own statement's date, its balance
+  assertion's, or the statement that settled it. A statement-borne claim older than that, or one whose date can't be
+  read, changes nothing about the cycle's balance (`olderThanBalance`; 03 "Arrival order never decides what happened to
+  the money"; "A newer statement replaces the assertion"). Every such claim reads the one test: a past due (it
+  contradicts nothing, replacing A24 (3)'s comparison; an undatable past due is still asked about, 03 "Statements"); a
+  statement's expected amount, minimum due and "nothing due" closure on its own cycle; and an explicit $0.00 past due's
+  settling of, or asking about, each earlier open cycle, each judged by that cycle's own evidence. A statement's date
+  still opens its cycle's window unless a newer statement of the same cycle did (A25 (1)): a past due or a settlement
+  opens none. (2) A cycle holding only a statement's date or a minimum due holds email state, so displacement moves it
+  (DD-09; `MOVED_FIELDS` already carries both).
