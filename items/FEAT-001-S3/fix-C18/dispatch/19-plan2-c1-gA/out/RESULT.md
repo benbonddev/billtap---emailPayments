@@ -1,0 +1,3 @@
+verdict: complete
+Summary: all eight missions answered from src at revision f91b06bc17197723cd85dcfa5470a7666c38262e (context/ and design copies read-only; scratch tests run only in disposable copy /tmp/ep-work/copy; roots and git state untouched). Three sub-questions end at the edge of the code and are recorded as trail cold or unresolved (A-M03 monotonic-instant contract text; the S6 DD-27 link commit; the S6 application layer past the engine outputs). No mission is partial.
+Follow-up requests: F1 (S6 text on record-instant ordering and clock regression); F2 (what a DD-27 link commit writes and on which allocation/occurrence).

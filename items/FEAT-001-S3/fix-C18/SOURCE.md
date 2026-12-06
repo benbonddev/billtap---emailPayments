@@ -173,6 +173,19 @@ blind review cycle finds nothing above P3.
 
 ## Rulings
 
+- **D-012** (coordinator, under the owner's mandate, 2026-12-06, `decisions/DECISIONS.md` on `main` at bb0282d;
+  supersedes D-011's clause "so what the cycle owes then follows 07 "The combined view" step 5 without a statement
+  balance"), verbatim: "When a verified statement sets a cycle's expected amount and the cycle's balance already rests
+  on an earlier statement figure (a balance assertion dated before this statement, or a "nothing due" closure the
+  statement lifts), the newer statement's amount becomes the cycle's balance as of the newer statement's date,
+  replacing the older figure. The combined view's balance rule then applies to it unchanged: payments that took effect
+  on or before its date are already in it and are never subtracted again, a payment that took effect on or before it
+  and failed after it adds back, and counted payments after it reduce it. A figure of the same date as the stored one
+  leaves the stored one in force (a proposed tie-break, so processing the same statement again changes nothing). This
+  is a proposed rule, listed for the owner at S3's close, because specs 03 (glossary), 07:205 and 07:378 describe a
+  statement balance as set by a past-due statement only. A plain second statement on a cycle with no earlier statement
+  figure is not covered here (chipped in the fix's `CHIPS.md`): the engine cannot tell a net amount due from a restated
+  one there."
 - **D-011** (coordinator, under the owner's mandate, 2026-12-06, `decisions/DECISIONS.md` on `main` at f2ff55c),
   verbatim: "The cycle 18 fix design (`items/FEAT-001-S3/fix-C18/`) carries T-X1 as part of its required behavior: a
   newer verified statement replaces a cycle's balance assertion (spec 03 "Balance as of the statement", last

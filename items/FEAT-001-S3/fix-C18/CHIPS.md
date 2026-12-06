@@ -83,3 +83,22 @@ under `research/` (`p1-gN` = `REPORT-p1-gN.md`, `p1f-gN` = `REPORT-p1f-gN.md`). 
   entry both fit belongs with the link design.
 - Acceptance: S6's link design states the outcome for a receipt and for a credit that fit an unlinked email payment and
   an entry, and a test pins it in both supply orders.
+
+## Dispositions from scope triage 2 (`SCOPE.md`, Triage 2)
+
+- X1: `fix-now` with C9; C9 revised by ruling D-012 (the newer statement's amount stands as the cycle's balance as of
+  its date; the "nothing due" lift beside it, triage 2's case B, is in D-012's words and in C9 (b)). The acceptance
+  line drafted under X1 above ("basis `expected`", "less payments counted against `expected`") is withdrawn; C9's
+  acceptance is cases A, D, E and the late return, worked from 03 and MN-62, with the same-date and no-amount
+  statements named.
+
+## X9. A plain second statement on a cycle with an earlier statement and a payment between them
+- Observed: statement of $100, the user's $60 entry of Nov 1, then a statement of Nov 8 with "$40 due": the cycle reads
+  settled, because the second statement's `expected` ($40) is reduced by the $60 entry it may already reflect
+  (`src/engine/combine.ts:160-163`; scope triage 2, case C, observed through `decide`).
+- Expected: 05 MN-62 ("A statement's balance is never reduced again by payments it already reflects") against 07:378
+  read to the letter (expected less the counted payments). The engine cannot tell a net amount due from a restated one.
+- Why chipped: it needs a product decision on how a second statement's amount on a cycle with no earlier balance
+  figure relates to payments before it (D-012 covers only a cycle whose balance already rests on an earlier statement
+  figure).
+- Acceptance: the decision recorded; the case reads what it says by rule, pinned in both arrival orders.

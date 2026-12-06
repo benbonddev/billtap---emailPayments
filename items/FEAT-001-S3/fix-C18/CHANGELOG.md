@@ -24,3 +24,8 @@
 - Impact questions round c1 returned (the worker wrote its own files; saved as `questions/MISSIONS-c1.md` and
   `QUESTIONS-c1.md`): 39 missions in seven groups (A-G). Premise check 2 (P12-P16, dispatch 18) and impact research
   c1 (dispatches 19-25, one per group) dispatched alongside triage 2.
+- Impact research c1 returned for groups A, C, D, E, F, G (A, C, D, E, F transcribed verbatim under D-010; G wrote its
+  own files); premise check 2 returned (`research/VERIFICATION-2.md`; wrote its own files). Group B still running.
+- Scope triage 2 returned (`SCOPE.md`, Triage 2; transcribed under D-010): X1 and C9 fix-now, C9's After to change.
+  Ruling D-012 (coordinator) amends D-011's clause. C9 rewritten (`CHANGE.md` round 2; C1-C8 carried); X9 chipped;
+  `DIAGNOSIS.md` section 12. Impact questions round c2 on C9 dispatched (26).

@@ -215,3 +215,17 @@ Drafted as backlog tickets in `CHIPS.md` (same ids) and listed for the scope tri
   (7) the reported failure's end date is its effective date, kept by C5 (an entry's end date is step 4's, unchanged);
   (8) C6 passes over a match with no occurrence as today; the correction and scheduled paths are T-X3's; (9) is P15;
   (10) with C8 one event's interpretation holds one claim per kind, so `unitsOf` rebuilds one unit per key.
+
+## 12. Scope triage 2 applied (`SCOPE.md`, Triage 2) and ruling D-012
+
+- **X1, C9: fix-now.** C9 as first drafted deleted the assertion, which subtracts payments the newer statement already
+  reflects (05 MN-62); the triage's cases D (a correct $40 reading turned settled) and E ($150 due read as $50) show it.
+  R7 is restated by D-012 (coordinator): the newer statement's amount stands as the cycle's balance as of its date, in
+  place of an earlier assertion, and when it lifts a "nothing due" closure (case B, settled today with $35 stated due).
+  C9 is rewritten so (`CHANGE.md`, round 2). Walk (by rule from 03:161 and MN-62, not from the code): A → $135; D →
+  $40, then $100 after the $60 is returned Nov 10; E → $150; B → $35; the same statement again → unchanged; a statement
+  of the same date as the stored assertion → the assertion stands; an older statement → nothing.
+- **Direction, taken:** the as-of reading; consumers to check (`EmailCycleView.balanceAsOf`'s wording, `matchAmount`,
+  `unclose`'s older test, the same-date tie as a proposed tie-break) go to impact questions c2. **Not taken:** case C
+  is chipped (X9), as the triage advised.
+- C9 needs its impact questions asked again (round c2); C1-C8 keep round c1's.

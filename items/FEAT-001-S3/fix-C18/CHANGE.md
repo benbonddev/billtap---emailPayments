@@ -1,6 +1,6 @@
-# Change set, round 1
+# Change set, round 2
 
-## C1. The lineage move re-keys every allocation of the replaced key (new this round)
+## C1. The lineage move re-keys every allocation of the replaced key (carried)
 - Where: `src/engine/displace.ts`, `displace`, the branch taken when a host occurrence lists the displaced key in
   `replaces`
 - Before: emits `reallocate` for the displaced key's allocations that have none of `reversedAt`, `suspendedAt`,
@@ -14,7 +14,7 @@
 - Must keep true: DD-09: "With lineage, the open email state of a replaced key moves to the replacing key in one
   commit"; 03 "Balance as of the statement": "a return dated after the statement adds its amount back".
 
-## C2. One rule for an allocation's state and for the allocation that last held a payment (new this round)
+## C2. One rule for an allocation's state and for the allocation that last held a payment (carried)
 - Where: `src/engine/relate.ts` (`occurrenceOfAttempt` and a new shared function beside it); its readers in
   `src/engine/combine.ts` (`cycleFacts`: the last-held ranking, the ended/withdrawn row, `needsPlacing`),
   `src/engine/displace.ts` (its live test)
@@ -37,7 +37,7 @@
 - Must keep true: DD-09 (1): a suspended payment is listed as needing placing on each open occurrence the picker offers
   until placed; NOTES A29 (3)/A30 (3): an ended payment is one row, on the cycle whose allocation last held it.
 
-## C3. Every state and input the engine reads is in one canonical order; readers that choose say what they prefer (new this round)
+## C3. Every state and input the engine reads is in one canonical order; readers that choose say what they prefer (carried)
 - Where: the engine's entry points: `decide` (`src/engine/decide.ts`, where the input becomes engine state and
   environment), `replay` (`src/engine/replay.ts`, where stored inputs become state and environment), `displace`
   (`src/engine/displace.ts`, its input); `applyChanges` (`src/engine/state.ts`), on the state it returns; the readers
@@ -75,7 +75,7 @@
   past-due, failed or returned, cancellation, received, scheduled, credit); a card tracked by its statement balance
   expects that balance, a minimum alone never stands for it (A28); 04 "Three replay promises".
 
-## C4. A receipt: a number naming a live payment is tested before the undone-payment test; an undone payment tied by amount and date is one possible match among others (new this round)
+## C4. A receipt: a number naming a live payment is tested before the undone-payment test; an undone payment tied by amount and date is one possible match among others (carried)
 - Where: `src/engine/owner.ts`, `resolveReceived`, the steps before the same-payment test on email payments (the
   undone-payment test, the confirmation-number test, the same-payment test on accepted and scheduled attempts)
 - Before: the undone-payment test runs first: a `withdrawn` attempt with the receipt's number, or of equal amount with
@@ -92,7 +92,7 @@
   payment and an ended one names the live one; a different email about an undone payment asks and never records it
   again.
 
-## C5. A receipt tied to failures: every fitting failure is considered (new this round)
+## C5. A receipt tied to failures: every fitting failure is considered (carried)
 - Where: `src/engine/owner.ts`, `resolveReceived`, the failed-attempt test and the reported-failure test
 - Before: the failed-attempt test takes the first `failed` or `cancelled` attempt of equal amount within 5 days in
   (`effectiveDate`, `id`) order; the reported-failure test takes the first fitting failure in the order of the
@@ -106,7 +106,7 @@
 - Must keep true: 03 "Possible match"; 03 "Watch period" (a receipt dated on or before the failure is kept as
   evidence); principle 3.
 
-## C6. A credit that matches several accepted email payments names them all (new this round)
+## C6. A credit that matches several accepted email payments names them all (carried)
 - Where: `src/engine/owner.ts`, `resolveCredit`, the accepted-attempt test
 - Before: the first accepted attempt matching by number, or by amount within its watch period, in (`effectiveDate`,
   `id`) order; the resolution and its card name that one.
@@ -118,7 +118,7 @@
 - Relies on: `watchEnds` (`src/engine/relate.ts`).
 - Must keep true: 03 rule 4 (a verified credit matching a payment asks); 03 "Possible match".
 
-## C7. A card's occurrences cover every payment it names; several-payment corrections carry candidates (new this round)
+## C7. A card's occurrences cover every payment it names; several-payment corrections carry candidates (carried)
 - Where: `src/engine/decide.ts`: the reconcile and review cards built for a single owner, `askCard`'s cards naming
   attempts or payments (`another_payment_email`, `receipt_differs`, `receipt_after_return`, `refund_matches`), and the
   proposal's `candidates` in `decideUnit`
@@ -135,7 +135,7 @@
 - Must keep true: DD-23: cards store "the post-commit `cycleRevision` of each occurrence they show ... a card is stale
   exactly when one of those moved"; 03 "Reconcile": "nothing changes until answered".
 
-## C8. An interpretation that repeats a claim kind is refused (new this round)
+## C8. An interpretation that repeats a claim kind is refused (carried)
 - Where: a new exported check in `src/engine/decide.ts`, `repeatedClaimKind(events)`; `decide` (before deciding) and
   `replay` (`src/engine/replay.ts`, before deciding)
 - Before: an interpretation may hold several claims of one kind; each becomes a unit with the same key
@@ -150,18 +150,24 @@
   repeats a key"; claims of one kind in different events, and in different interpretations of one event, stay
   accepted.
 
-## C9. A newer statement replaces a balance assertion (new this round)
-- Where: `src/engine/decide.ts` `statementChanges`; the `apply_statement` change (`src/engine/types.ts`) and its
-  application (`src/engine/state.ts`)
-- Before: a statement that writes `expected` leaves the cycle's `balanceAssertion` in place; the combined view takes
-  its balance branch whenever an assertion is stored, so the new `expected` changes only `owedCents`.
-- After: when a statement writes `expected` and its statement date is later than the cycle's
-  `balanceAssertion.statementDate`, the same `apply_statement` change carries `clearsBalanceAssertion: true`, and
-  applying it removes the cycle's `balanceAssertion`. A statement dated on or before the assertion's date leaves the
-  assertion as today (it writes no `expected` when older; one of the same date keeps the assertion).
-- Newly: a cycle that held an assertion reads what it owes from the newer statement's `expected`.
+## C9. A newer statement's amount replaces an earlier statement figure as the cycle's balance as of its date (new this round)
+- Where: `src/engine/decide.ts` `statementChanges` (the statement outcome's changes); the changes it emits
+  (`set_balance_assertion`, `clear_closure`, `apply_statement`, `src/engine/types.ts`, applied in `src/engine/state.ts`)
+- Before: a statement not older than what the cycle's balance rests on writes `expected` (and `statementDate`); it
+  leaves a stored `balanceAssertion` in place, so the combined view keeps reading what the cycle owes from the older
+  assertion; when the cycle is closed `nothing_due` and the statement's amount is above zero, it emits `clear_closure`,
+  and the cycle then reads `expected` less every counted payment.
+- After: when the statement writes `expected` with a statement date (its `statementDateOf`), and either (a) the cycle
+  holds a `balanceAssertion` whose `statementDate` is earlier than the statement's date, or (b) the statement emits
+  `clear_closure` of a `nothing_due` closure, the statement also emits `set_balance_assertion` with the amount it
+  writes to `expected` and its statement date. `apply_statement` and `clear_closure` are emitted as today. A
+  statement dated the same day as the stored assertion, or older, emits no `set_balance_assertion`. The combined view's
+  balance branch is unchanged.
+- Newly emitted: `set_balance_assertion` from a statement outcome, in the cases (a) and (b).
 - Relies on: the gate that writes `expected` only from a statement not older than anything the cycle's balance rests
-  on (`olderThanBalance`); `statementDateOf`.
-- Must keep true: 03 "Balance as of the statement": "A newer statement replaces the assertion" and "processing the
-  same statement again changes nothing"; 07 "The combined view" step 5: "Without one, what's still owed is step 4
-  less the counted payments"; a statement older than the assertion changes nothing; a $0.00 statement closes.
+  on (`olderThanBalance`); `statementDateOf`; the balance branch of `combineFacts` (an assertion's amount, plus each
+  payment that took effect on or before its date and ended after it, less each counted payment after it).
+- Must keep true: 03 "Balance as of the statement": "A newer statement replaces the assertion"; earlier payments "are
+  never subtracted again"; "processing the same statement again changes nothing"; 05 MN-62: "A statement's balance is
+  never reduced again by payments it already reflects"; a statement older than the cycle's balance changes nothing; a
+  $0.00 statement closes; D-012.
