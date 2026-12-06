@@ -29,8 +29,9 @@ and continues it in this session (the owner: no planned handoffs for context). E
 
 ## In flight
 
-- Impact questions round c5 (`fix-C18/dispatch/51-plan1-c5`, plan1 change preset). A session resuming without its
-  result re-dispatches it from its `in/` folder (`CHANGE.md` round 5 and the `CONTEXT.md` of dispatch 44).
+- Impact research round c5, seven groups (`fix-C18/dispatch/52-plan2-c5-g1` to `58-plan2-c5-g7`; missions in
+  `fix-C18/questions/MISSIONS-c5.md`). A session resuming without a group's result re-dispatches it from its `in/`
+  folder (rebuild `in/` from that group's section of the missions file and the `CONTEXT.md` of dispatch 44).
 - Obligations for S3's close, gathered so far:
   - S6 injects record instants that are canonical, and each decision a store commits carries an instant later than
     every instant already stored (`now.device`, `observation.sentAt` and `displace`'s `now` included; C2); the host
