@@ -170,19 +170,36 @@ export function resolveCandidateFor(cand: Candidate, claim: ClaimView, state: En
   }
 }
 
-/** A statement belongs to the first occurrence due on or after its date (03 "Who owns a claim": the period it names). */
+/**
+ * A statement belongs to the first occurrence due on or after its date (03 "Who owns a claim": the period it names).
+ * A past due with no occurrence due on or after its date (a one-time bill, a final cycle, a read that stops at the
+ * current cycle) is about the latest occurrence due before it, the cycle it says is past due (cycle 14, A28).
+ */
 function resolveStatement(cand: Candidate, claim: ClaimView, state: EngineState): CandidateResolution | null {
   void state;
-  const occ = occurrencesInOrder(cand.bill).find((o) => o.dueDate >= claim.effectiveDate);
+  const ordered = occurrencesInOrder(cand.bill);
+  const occ = ordered.find((o) => o.dueDate >= claim.effectiveDate) ??
+    (claim.kind === 'past_due' ? ordered.filter((o) => o.dueDate < claim.effectiveDate).pop() : undefined);
   if (occ === undefined) return null;
   return { cand, owner: ownerOf(cand, occ.key, false), occurrence: occ.key, early: false, attemptIds: [] };
 }
 
-/** The occurrence immediately before one, in due-date order (C15-4: the past-due claim's cycle). */
+/** The occurrence immediately before one, in due-date order. */
 export function previousOccurrence(bill: HostBill, key: OccurrenceKey): OccurrenceKey | null {
   const ordered = occurrencesInOrder(bill);
   const i = ordered.findIndex((o) => o.key === key);
   return i > 0 ? ordered[i - 1]?.key ?? null : null;
+}
+
+/**
+ * The cycle a past-due claim concerns (C15-4): the latest occurrence due before its date. That is the one before the
+ * cycle its statement names, or, when none follows it, the occurrence the claim resolved to (A28). One rule for the
+ * decision's facts, changes and owner alike.
+ */
+export function pastDueCycle(bill: HostBill, key: OccurrenceKey, date: CivilDate): OccurrenceKey | null {
+  const own = bill.occurrences.find((o) => o.key === key);
+  if (own !== undefined && own.dueDate < date) return key;
+  return previousOccurrence(bill, key);
 }
 
 /**
@@ -293,6 +310,46 @@ export function entryEnded(facts: ReturnType<typeof cycleFacts>, paymentId: Paym
   return pair === undefined ? null : pair.endedOn ?? undefined;
 }
 
+/**
+ * 03 "How emails relate": a receipt counted on a cycle that already holds an accepted payment it does not attach to by
+ * the same-payment test goes to Ask: the user's entry (`user_payment_differs`) or an accepted email payment
+ * (`other_accepted`). One test for every receipt counted on a cycle, a new one, one that places a payment and one
+ * that confirms a scheduled or assumed payment, so no path counts a receipt beside a payment it was never compared
+ * with (A16, A26 (2); cycle 14, A28). `except` is the payment the receipt confirms, never held against it.
+ */
+function heldPayment(
+  state: EngineState, o: HostBill['occurrences'][number], claim: ClaimView, amount: number | undefined, except?: string,
+): { relation: ReceivedRelation; paymentId?: PaymentId; attemptIds?: string[] } | null {
+  // An entry the receipt attaches to (the same amount within 5 days of the entry as the user corrected it) is that
+  // payment, not another one (03: "attaches to that payment as evidence instead of creating a second one").
+  const entry = o.payments.find((p) => {
+    const now = entryNow(state, o.key, p);
+    return !(amount !== undefined && now.amountCents === amount && Math.abs(dayNumber(now.paidOn) - dayNumber(claim.effectiveDate)) <= 5);
+  });
+  if (entry !== undefined) return { relation: 'user_payment_differs', paymentId: entry.paymentId };
+  const accepted = cycleFacts(o.key, state).emailPayments.filter((e) => e.status === 'accepted' && e.ref !== except);
+  return accepted.length > 0 ? { relation: 'other_accepted', attemptIds: accepted.map((e) => e.ref) } : null;
+}
+
+/** The engine state without one payment's allocations: the cycle as it stands apart from the payment confirmed. */
+export function withoutPayment(state: EngineState, attemptId: string): EngineState {
+  return { ...state, allocations: state.allocations.filter((x) => x.attemptId !== attemptId) };
+}
+
+/**
+ * A receipt that confirms a scheduled or assumed payment gets a new receipt's checks on the cycle it is counted on
+ * (03 "How emails relate"; the Auto row's open cycle; A26 (2), A28): that cycle, apart from the payment confirmed, not
+ * open, or holding another payment the receipt does not attach to, asks.
+ */
+function confirmChecks(
+  state: EngineState, o: HostBill['occurrences'][number] | undefined, claim: ClaimView, amount: number | undefined, a: PaymentAttempt,
+): { relation: ReceivedRelation; paymentId?: PaymentId; attemptIds?: string[] } | null {
+  if (o === undefined) return null;
+  const held = heldPayment(state, o, claim, amount, a.id);
+  if (held !== null) return { ...held, attemptIds: [a.id, ...(held.attemptIds ?? [])] };
+  return isOpen(withoutPayment(state, a.id), o) ? null : { relation: 'other_accepted', attemptIds: [a.id] };
+}
+
 function billAttempts(state: EngineState, billId: BillId): PaymentAttempt[] {
   return state.attempts.filter((a) => a.billId === billId)
     .sort((a, b) => cmp(a.effectiveDate, b.effectiveDate) || cmp(a.id, b.id));
@@ -314,9 +371,8 @@ function resolveReceived(cand: Candidate, claim: ClaimView, state: EngineState, 
       if (placed.cycles !== undefined) return { ...base, owner: ownerOf(cand, placed.occurrence, false), early: false, cycles: placed.cycles };
       const host = cand.bill.occurrences.find((o) => o.key === placed.occurrence);
       // A cycle not open, or one already holding a payment, asks (03 "How emails relate"; the Auto row's open cycle).
-      if (host !== undefined && (!isOpen(state, host) || holdsPayment(state, host))) {
-        return { ...base, owner: ownerOf(cand, placed.occurrence, false), early: false, relation: 'other_accepted' };
-      }
+      const asks = confirmChecks(state, host, claim, amount, a);
+      if (asks !== null) return { ...base, owner: ownerOf(cand, placed.occurrence, false), early: false, ...asks, attemptIds: asks.attemptIds ?? [a.id] };
       return { ...base, owner: placed.early ? ownerOf(cand, placed.occurrence, true) : existing(a), early: placed.early };
     }
     const occ = occurrenceOfAttempt(state, a.id) ?? homeCycle(state, cand.bill, claim.effectiveDate);
@@ -325,6 +381,9 @@ function resolveReceived(cand: Candidate, claim: ClaimView, state: EngineState, 
     // never reaches Auto; A18).
     const hostOcc = cand.bill.occurrences.find((o) => o.key === occ);
     const early = relation === 'confirms_scheduled' && hostOcc !== undefined && windowOpens(state, cand.bill, hostOcc) > claim.effectiveDate;
+    // Confirming it gets a new receipt's checks wherever the payment is counted (A28; the places branch above).
+    const asks = relation === 'confirms_scheduled' && !early ? confirmChecks(state, hostOcc, claim, amount, a) : null;
+    if (asks !== null) return { cand, owner: ownerOf(cand, occ, false), occurrence: occ, early, ...asks, attemptIds: asks.attemptIds ?? [a.id] };
     const owner = early ? ownerOf(cand, occ, true) : existing(a);
     return { cand, owner, occurrence: occ, early, relation, attemptIds: [a.id] };
   };
@@ -416,11 +475,9 @@ function resolveReceived(cand: Candidate, claim: ClaimView, state: EngineState, 
     relation: 'new', attemptIds: [],
   };
   if (placed.cycles !== undefined) return { ...base, cycles: placed.cycles };
-  const entry = cand.bill.occurrences.find((o) => o.key === placed.occurrence)?.payments[0];
-  if (entry !== undefined) return { ...base, relation: 'user_payment_differs', paymentId: entry.paymentId };
-  const accepted = cycleFacts(placed.occurrence, state).emailPayments.filter((e) => e.status === 'accepted');
-  if (accepted.length > 0) return { ...base, relation: 'other_accepted', attemptIds: accepted.map((e) => e.ref) };
-  return base;
+  const host = cand.bill.occurrences.find((o) => o.key === placed.occurrence);
+  const held = host === undefined ? null : heldPayment(state, host, claim, amount);
+  return held === null ? base : { ...base, ...held, attemptIds: held.attemptIds ?? [] };
 }
 
 /**

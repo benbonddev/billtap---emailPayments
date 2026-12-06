@@ -12,7 +12,10 @@ import type {
   Source, StatementFacts, Trust,
 } from './facts';
 import type { Candidate, CandidateResolution, EventOwner } from './owner';
-import { KIND_RANK, SEVERAL_PRECEDENCE, entryEnded, namesScheduled, optionsOf, previousOccurrence, primaryClaim, resolveCandidateFor, resolveEvent } from './owner';
+import {
+  KIND_RANK, SEVERAL_PRECEDENCE, entryEnded, namesScheduled, optionsOf, pastDueCycle, primaryClaim, resolveCandidateFor, resolveEvent,
+  withoutPayment,
+} from './owner';
 import {
   acceptSigner, acceptedSignerOf, amountOf, anyAmount, cycleOf, holdMoney, isDuplicatedHeader, isOpen, matchAmount,
   occurrenceOfAttempt, occurrencesInOrder, statementDateOf,
@@ -216,7 +219,7 @@ export function factsOf(unit: Unit, state: EngineState, env: DecideEnv): ClaimFa
 
 /** The cycle a unit's claim concerns: the event's occurrence, or the one before it for a past-due claim (C15-4). */
 function occurrenceForUnit(unit: Unit, res: CandidateResolution): OccurrenceKey | null {
-  if (unit.kind === 'past_due') return previousOccurrence(res.cand.bill, res.occurrence);
+  if (unit.kind === 'past_due') return pastDueCycle(res.cand.bill, res.occurrence, unit.claim?.effectiveDate ?? '');
   return res.occurrence;
 }
 
@@ -248,9 +251,12 @@ function receivedFacts(common: CommonFacts, claim: ClaimView, res: CandidateReso
   // settled with no open cycle to take it), it asks (cycle 6, P2; folded into `uncertain`, as A16 (4) is).
   const notOpen = relation === 'new' && occ !== undefined && !isOpen(state, occ);
   const asks = occ !== undefined && (occ.deferred || occ.cancelling || notOpen);
+  const confirmed = relation === 'confirms_scheduled' ? res.attemptIds[0] : undefined;
   return {
     ...common, uncertain: common.uncertain || asks, role: 'received', relation, source: sourceOf(amount, res.cand, env), paid: paid !== undefined,
-    match: matchAmount(state, res.cand.bill, res.occurrence, res.cand.view, paid?.amountCents),
+    // A receipt confirming a scheduled or assumed payment is matched against what the cycle owes apart from that
+    // payment, as the receipt of a new one is (03 Auto row, "Partial payments", "Overpayment"; cycle 14, A28).
+    match: matchAmount(confirmed === undefined ? state : withoutPayment(state, confirmed), res.cand.bill, res.occurrence, res.cand.view, paid?.amountCents),
     history: res.cand.view.autoLevel === 'auto', demoted: res.cand.view.demotedCyclesLeft > 0,
   };
 }
@@ -273,6 +279,9 @@ function scheduledFacts(common: CommonFacts, claim: ClaimView, res: CandidateRes
 /** The statement amount that would set the expected amount, per the card target (S3 notes, "Expected amount"). */
 function statementAmount(claim: ClaimView, bill: HostBill): Claim['amounts'][number] | undefined {
   if (bill.cardTarget === 'minimum_due') return amountOf(claim, ['minimum_due']) ?? amountOf(claim, ['statement_balance', 'due']);
+  // A card tracked by its statement balance expects that balance (03 "Enough money": "the amount the user tracks"):
+  // a minimum alone never stands for it, so paying the minimum is never read as paying the bill (cycle 14, A28).
+  if (bill.cardTarget === 'statement_balance') return amountOf(claim, ['statement_balance']) ?? amountOf(claim, ['due']);
   return amountOf(claim, ['statement_balance']) ?? amountOf(claim, ['due']) ?? amountOf(claim, ['minimum_due']);
 }
 
@@ -522,7 +531,7 @@ function ownerResolutionOf(unit: Unit): OwnerResolution {
   if (o.kind === 'none') return { kind: 'none' };
   if (o.kind === 'several') return { kind: 'candidates', options: o.list.flatMap(optionsOf) };
   if (unit.kind === 'past_due') {
-    const prev = previousOccurrence(o.res.cand.bill, o.res.occurrence);
+    const prev = pastDueCycle(o.res.cand.bill, o.res.occurrence, unit.claim?.effectiveDate ?? '');
     if (prev === null) return { kind: 'none' };
     return { kind: 'owner', binding: { bindingId: o.res.cand.view.bindingId, revision: o.res.cand.view.revision }, occurrence: prev, early: false };
   }
@@ -657,6 +666,20 @@ function several(unit: Unit, facts: ClaimFacts, rule: OutcomeRule, out: Built): 
   for (const b of billIds) out.effects.push(monitoring('payment_needs_review', 'medium', b, null));
 }
 
+/**
+ * 03 Auto row on a variable bill with no statement: "the cycle closes at the paid amount, as assumed from the usual
+ * range". One settlement for every Auto that counts a payment on such a cycle, a new receipt or one confirming a
+ * scheduled or assumed payment (cycle 14, A28).
+ */
+function variableSettlement(state: EngineState, res: CandidateResolution, amount: number): Change[] {
+  const facts = cycleOf(state, res.occurrence);
+  const variable = res.cand.bill.amount.kind === 'varies' && facts?.expected === undefined && facts?.settledAmount === undefined &&
+    facts?.balanceAssertion === undefined;
+  if (!variable) return [];
+  const host = findOccurrence(state, res.occurrence)?.occurrence;
+  return [{ kind: 'set_settled_amount', occurrence: res.occurrence, amountCents: amount, basis: 'assumed_from_range', replacedCents: host?.owedCents ?? 0 }];
+}
+
 function autoChanges(rule: OutcomeRule, claim: ClaimView, res: CandidateResolution, state: EngineState, env: DecideEnv, out: Built): void {
   const billId = res.cand.view.billId;
   const amount = amountOf(claim, ['paid'])?.amountCents ?? anyAmount(claim)?.amountCents ?? 0;
@@ -676,6 +699,7 @@ function autoChanges(rule: OutcomeRule, claim: ClaimView, res: CandidateResoluti
     if (upgrade && res.places === true && att !== undefined) {
       out.changes.push({ kind: 'allocate', local: 0, billId, attempt: refTo(id), occurrence: res.occurrence, amountCents: att.amountCents });
     }
+    if (upgrade && att !== undefined) out.changes.push(...variableSettlement(state, res, amount));
     if (upgrade) out.changes.push(...endHold(state, res.occurrence));
     // 03 "Monitoring events": every Auto raises the silent `payment_confirmed` (A11).
     out.effects.push(monitoring('payment_confirmed', 'silent', billId, res.occurrence));
@@ -696,16 +720,7 @@ function autoChanges(rule: OutcomeRule, claim: ClaimView, res: CandidateResoluti
     ...(claim.confirmationNumber !== undefined ? { confirmationNumber: claim.confirmationNumber } : {}),
   });
   out.changes.push({ kind: 'allocate', local: 1, billId, attempt: { local: 0 }, occurrence: res.occurrence, amountCents: amount });
-  const facts = cycleOf(state, res.occurrence);
-  const variable = res.cand.bill.amount.kind === 'varies' && facts?.expected === undefined && facts?.settledAmount === undefined &&
-    facts?.balanceAssertion === undefined;
-  if (variable) {
-    const host = findOccurrence(state, res.occurrence)?.occurrence;
-    out.changes.push({
-      kind: 'set_settled_amount', occurrence: res.occurrence, amountCents: amount, basis: 'assumed_from_range',
-      replacedCents: host?.owedCents ?? 0,
-    });
-  }
+  out.changes.push(...variableSettlement(state, res, amount));
   out.changes.push(...endHold(state, res.occurrence));
   out.cards.push({
     kind: 'payment_row', billIds: [billId], occurrences: [res.occurrence], actions: ['undo', 'remove'], amountCents: amount,
@@ -847,6 +862,12 @@ function statementChanges(facts: StatementFacts, claim: ClaimView, res: Candidat
     if (minimum?.amountCents !== undefined && qualifies(minimum, res.cand)) change.minimumDueCents = minimum.amountCents;
   }
   if (!olderStatement) out.changes.push(change);
+  // Not older than anything the cycle rests on, its balance replaces an older statement's: an amount owed lifts the
+  // "nothing due" an older statement closed the cycle with (03 "A newer statement replaces the assertion"; "Arrival
+  // order never decides what happened to the money"; cycle 14, A28).
+  if (change.expected !== undefined && change.expected.amountCents > 0 && cycleOf(state, res.occurrence)?.closedBy === 'nothing_due') {
+    out.changes.push({ kind: 'clear_closure', occurrence: res.occurrence });
+  }
   if (!res.cand.view.statementSeen) out.changes.push({ kind: 'update_binding', bindingId: res.cand.view.bindingId, set: { statementSeen: true } });
   if (sets && facts.amount === 'qualifying_zero' && !staleBalance) {
     out.changes.push({ kind: 'set_closure', occurrence: res.occurrence, closedBy: 'nothing_due' });

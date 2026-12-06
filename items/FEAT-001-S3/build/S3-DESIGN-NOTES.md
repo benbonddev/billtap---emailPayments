@@ -701,3 +701,19 @@ this version.
   still opens its cycle's window unless a newer statement of the same cycle did (A25 (1)): a past due or a settlement
   opens none. (2) A cycle holding only a statement's date or a minimum due holds email state, so displacement moves it
   (DD-09; `MOVED_FIELDS` already carries both).
+- **A28. Code review cycle 14.** (1) **A newer statement replaces what an older one wrote** (the other half of A27):
+  a statement not older than anything the cycle's balance rests on, setting an amount owed, lifts the "nothing due"
+  an older statement closed the cycle with (03 "A newer statement replaces the assertion"). The user's closures stand.
+  (2) **One test for every receipt counted on a cycle** (`heldPayment`): a cycle holding the user's entry or an
+  accepted email payment that the receipt does not attach to by the same-payment test asks (`user_payment_differs`,
+  `other_accepted`; 03 "How emails relate"). A new receipt, one that places a payment (A26 (2)) and one that confirms
+  a scheduled or assumed payment (`confirmChecks`, which also asks when the cycle, apart from that payment, is not
+  open) all read it. (3) A card tracked by its statement balance expects the statement balance, else the amount due;
+  a minimum alone never stands for it (03 "Enough money": "the amount the user tracks"; S3 notes, "Expected amount").
+  (4) **One rule for the cycle a past due concerns** (`pastDueCycle`): the latest occurrence due before its date, the
+  one before the cycle its statement names or, when none follows, the occurrence it resolved to, so a past due on a
+  one-time bill or a final cycle is never left without an owner. (5) A receipt confirming a scheduled or assumed
+  payment is matched against what the cycle owes apart from that payment; below or above a fixed or statement-backed
+  amount it asks (03 "Partial payments", "Overpayment"), and on a variable bill with no statement its Auto writes the
+  same settlement at the paid amount as a new receipt's (`variableSettlement`; 03 Auto row). A variable range keeps
+  E1's reading (the payment was matched when it was scheduled).

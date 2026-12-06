@@ -40,6 +40,14 @@ type Draft = Omit<OutcomeRule, 'order'>;
 const autoEvidence = (f: ReceivedFacts): boolean =>
   !f.uncertain && f.agrees && f.paid && (f.source === 'label' || f.source === 'template_fresh') && !f.demoted;
 
+/**
+ * Confirming a scheduled or assumed payment counts it as a completed payment, so it meets the Auto row's amount
+ * rules as a new receipt does: below a fixed or statement-backed remaining amount it is a partial payment, above it an
+ * overpayment, and both ask (03 "Partial payments", "Overpayment"; cycle 14, A28). A variable bill's range keeps
+ * E1's reading: the scheduled payment was matched when it was scheduled.
+ */
+const confirmMatch = (f: ReceivedFacts): boolean => f.match !== 'below' && f.match !== 'above';
+
 const RULES: readonly Draft[] = [
   // 03 rule 1: trash, a copy, set aside.
   { ruleId: 'R1.trash', outcome: 'ignore', reason: 'trash', when: claim((f) => f.mail === 'trash') },
@@ -161,7 +169,7 @@ const RULES: readonly Draft[] = [
     // the Auto row's evidence conditions (cycle 1, P1).
     ruleId: 'R9.same_payment', outcome: 'auto', reason: 'same_payment',
     when: received((f) => trusted(f) && f.owner === 'one' &&
-      (f.relation === 'same_payment' || (f.relation === 'confirms_scheduled' && autoEvidence(f)))),
+      (f.relation === 'same_payment' || (f.relation === 'confirms_scheduled' && autoEvidence(f) && confirmMatch(f)))),
   },
   {
     ruleId: 'R9.user_payment', outcome: 'auto', reason: 'user_payment_confirmed',

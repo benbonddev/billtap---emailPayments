@@ -38,12 +38,13 @@ met (707 tests in the repository pass at the cycle 12 fold; the replay check run
 ## Design choices
 
 Settled before the scenarios gate in `build/S3-DESIGN-NOTES.md` (sections 0 to 10) and amended while building and
-reviewing (A1 to A27); ruling D-009 records them. The amendments from review re-grounded one recurring defect class,
+reviewing (A1 to A28); ruling D-009 records them. The amendments from review re-grounded one recurring defect class,
 how claims relate to known payments and dates, four times rather than patching it: the cycle a receipt belongs to
 (A16), one rule for "a claim is about a payment already known" (A18), one rule for a statement's date (A20 (1)), a
 full pass over the relation rules giving every test one set of known payments (A21), completed in A22, and the record
 model under it, one transfer as one attempt whose state follows its latest claim (A23). A second class, statement evidence read out of date order (A24 to A26), was
-re-grounded as one rule for what a cycle's balance rests on (A27).
+re-grounded as one rule for what a cycle's balance rests on (A27, A28), and a third, a receipt path
+missing a new receipt's checks, as one test for every receipt counted on a cycle (A28).
 
 ## Deviations
 

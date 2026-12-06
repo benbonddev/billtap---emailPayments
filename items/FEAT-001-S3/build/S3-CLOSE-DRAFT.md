@@ -12,7 +12,7 @@
 - Supersedes: none
 
 Slice S3 settled what C4 and C4a leave open (`items/FEAT-001-S3/build/S3-DESIGN-NOTES.md`, sections 0 to 10 and
-amendments A1 to A27) and built the pure engine to them. What later slices rely on, and their obligations, is in
+amendments A1 to A28) and built the pure engine to them. What later slices rely on, and their obligations, is in
 `context/CONTRACTS.md`. In short:
 
 - **The outcome table reads role-typed facts.** `OUTCOME_RULES` (43 rules in 03's order) reads only `OutcomeFacts`,
@@ -72,7 +72,12 @@ amendments A1 to A27) and built the pure engine to them. What later slices rely 
   whichever overlay carries it, failed or not, by the combined view and the relation tests alike; a statement-borne
   claim about a balance (a past due; a statement's expected amount, minimum due or "nothing due"; a $0.00 past due's
   settling of an earlier cycle) older than what that cycle's balance already rests on (its own statement, its balance
-  assertion or its settlement) changes nothing about it, in either reading order (A24, A25, A27); a
+  assertion or its settlement) changes nothing about it, in either reading order (A24, A25, A27), and a newer statement's amount owed lifts an older one's "nothing
+  due" (A28); one test for every receipt counted on a cycle, new, placing or confirming a scheduled or assumed
+  payment: a cycle holding another payment the receipt does not attach to asks, and a confirmed payment below or above
+  a fixed or statement-backed amount asks while on a variable bill its Auto settles at the paid amount (A28); a card
+  tracked by its statement balance never takes the minimum as its expected amount (A28); a past due concerns the
+  latest occurrence due before its date, so a final or one-time cycle owns one (A28); a
   receipt places a scheduled payment counted on no cycle as it confirms it, with a new receipt's checks, and leaves
   a displaced one to its picker; a statement whose date can't be read never overrides a dated one (A25, A26); a
   linked email payment's failure fails the user's entry in the combined view; one rule decides whether any claim is
@@ -89,14 +94,15 @@ amendments A1 to A27) and built the pure engine to them. What later slices rely 
   re-patched, four times (A16, A18, A20 (1), A21, the last a full pass over the relation rules), and A22 completed
   the pass's known-payment set and A23 the record model under it (one transfer, one attempt). The class of
   statement evidence read out of date order (A24 to A26) was re-grounded as one rule for what a cycle's balance rests
-  on (A27).
+  on (A27, with its converse in A28), and the class of a receipt path missing a new receipt's checks (A16, A26) as one
+  test for every receipt counted on a cycle (A28).
 
 ## CONTRACTS.md section (for context/CONTRACTS.md, written at the close)
 
 ## C4 the decision engine (`src/engine/`, FEAT-001-S3)
 
 Pure: every function reads only its arguments (no clock, store or host). Import from `src/engine/index.ts`.
-Design notes: `items/FEAT-001-S3/build/S3-DESIGN-NOTES.md` (sections 0 to 10, amendments A1 to A27); ruling D-009.
+Design notes: `items/FEAT-001-S3/build/S3-DESIGN-NOTES.md` (sections 0 to 10, amendments A1 to A28); ruling D-009.
 
 - **`decide(input: DecideInput): DecisionProposal[]`.** `DecideInput` is the observation (`id`, `location`,
   `verdict`, `setAsideReason`), its events (per `eventIndex`, each interpretation's binding revision and claims as

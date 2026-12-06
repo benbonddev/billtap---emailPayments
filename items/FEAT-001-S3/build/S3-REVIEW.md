@@ -1938,3 +1938,158 @@ tests, each asserting 03's requirement (reading order never changes the outcome)
 | Residual: replay when one email's events change owner between units; only the first claim of a several-owner event is decided | Not findings; the reviewer did not reach them. Carried to the close's residuals. |
 
 Validation after the fold: `npm run typecheck` clean, `npm test` 710/710, `npm run check` ok.
+
+## Cycle 14: candidate `d6fd4fc` (reviewer read a detached checkout of it)
+
+Verdict: P0 0, P1 4, P2 1. Overall residual risk HIGH. Reviewer: a fresh blind Opus subagent (effort high),
+`review-with-risk`, the same minimal handoff. Returned verbatim below (its closing note about memory, addressed to its
+caller, left out); dispositions after it.
+
+````text
+# Risk Review: FEAT-001-S3 engine I (ownership, outcomes, money), the 12 files named in the dispatch
+
+**Change Intent**: These files add the pure decision engine. It takes an email's claims, works out which bill, cycle or known payment each one belongs to, picks an outcome from the ordered rule table, and proposes record changes, cards and effects. It also adds the combined "paid / still owed" view, displacement and replay, plus `statementDate` and `closedAsOf` on `CycleState`.
+**Files Reviewed**: `src/engine/{types,facts,rules,owner,relate,decide,combine,state,displace,replay,index}.ts`, `src/records/records.ts`. I also read the callers and helpers they use (`src/ports/host.ts`, `src/core/civilDate.ts`, `src/engine/__tests__/fixturesA.ts`, `reviewCycle12/13.test.ts`) and spec 03 (`context/specs/.../03-Decisions-and-scheduling.md`), using the spec to judge what the code is meant to do.
+**Findings**: P0 0 · P1 4 · P2 1
+**Baseline**: `tsc --noEmit` is clean. `jest src/engine` passes: 22 suites, 383 tests. The working tree is unchanged.
+
+The repository has no `context/REVIEW.md`. I ran every finding below in throwaway Jest tests in a scratch copy under `/tmp/probe`, which I have deleted. All figures quoted come from running the engine on the inputs described.
+
+---
+
+### [P1] A newer statement never lifts an older statement's "nothing due" closure, so reading order decides whether the cycle is paid
+
+**Impact**: Two verified, qualifying statements for one cycle: an older $0.00 statement dated Oct 20 and a newer $50.00 statement dated Oct 25.
+- Read older-first: the cycle stays closed as nothing due and shows settled with $0 remaining. The reminder is cancelled even though the newest statement says $50 is owed, so the user can miss the payment.
+- Read newer-first: the cycle owes $50, because the older statement is correctly treated as stale.
+
+This breaks 03 "Arrival order never decides what happened to the money" and "A newer statement replaces the assertion". It is the same class as the past-due fix in cycle 13 (A27), in the opposite direction.
+
+**Evidence**:
+- `src/engine/decide.ts:844-854`: a newer statement with a non-zero qualifying amount pushes only `apply_statement` with `expected`. Nothing clears the existing `closedBy: 'nothing_due'`.
+- `src/engine/state.ts:142-151`: `apply_statement` deletes `settledAmount` but never `closedBy`.
+- `src/engine/combine.ts:139-144`: any `closed` state returns owed 0 and settled.
+- Probe results: older-first gave `{settled:true, remainingCents:0, basis:'closed'}`; newer-first gave `{settled:false, remainingCents:5000, basis:'expected'}`.
+
+**Fix direction**: When a statement that is not stale sets a non-zero expected amount on a cycle closed `nothing_due` by an older statement, the proposal should also clear that closure.
+**Confidence**: high
+
+---
+
+### [P1] Confirming a scheduled payment skips "the cycle has no other accepted payment", so the cycle can be falsely settled or double-counted
+
+**Impact**: The case is a scheduled email payment allocated to a cycle that already holds the user's own entry, or another accepted payment, which the receipt does not attach to.
+- The receipt is applied automatically and counted next to the entry instead of asking "same payment, or a second one?".
+- Probe: on a fixed $200 bill, the user's entry of $120 on Nov 3 plus a scheduled $100 for Nov 10 became `R9.same_payment` (outcome Auto, match `above`). The cycle became settled with total payments of $220.
+- If the user's entry was in fact this same transfer, recorded with a different amount, or dated more than 5 days away (users often mark "paid" on the day they schedule), the bill is falsely paid. Spending totals are double-counted either way.
+- 03 lines 33–34: "A receipt for a cycle that already has an accepted payment, and doesn't attach to it by the same-payment test, always goes to Ask", and a receipt that differs from a hand-marked payment goes to Ask.
+
+**Evidence**:
+- `src/engine/owner.ts:316-319`: the branch where the receipt places a payment that is on no cycle (`places`) already asks when the cycle is not open or `holdsPayment`. Its comment cites this very rule.
+- `src/engine/owner.ts:322-329`: the ordinary branch, where the scheduled payment is still allocated, has no such check.
+- Step 2 (`owner.ts:358-361`) runs before step 4, which handles the user's entries (`owner.ts:392-408`), so the entry is never considered.
+- `src/engine/rules.ts:162-165`: `R9.same_payment` for `confirms_scheduled` checks only `autoEvidence`.
+- Result: the same receipt asks or is applied automatically depending only on whether the scheduled payment's allocation happens to have been reversed.
+
+**Fix direction**: Apply the same "cycle not open, or holds another payment" check to the ordinary confirm branch, and route those cases to Ask (relation `other_accepted` or `user_payment_differs`).
+**Confidence**: high (behaviour reproduced; the rule's wording is explicit)
+
+---
+
+### [P1] For a card whose user tracks the statement balance, the minimum due becomes the expected amount, so paying the minimum is recorded as paying the bill in full
+
+**Impact**: The case is a card where `cardTarget: 'statement_balance'` and the statement gives only a qualifying minimum-due amount (for example, a binding label whose meaning is minimum due).
+- The minimum is stored as `expected {basis: 'statement'}`.
+- Probe: a $35 minimum on a card with $1,200 owed, then a $35 receipt, gave `R9.auto` with match `equal`. The cycle was settled with $0 remaining.
+- 03 line 82: for a card, the amount is "the amount the user tracks, the statement balance or the minimum if they chose it". Line 112: a payment at or above the minimum but below the statement balance goes to Ask ("Paid minimum").
+- The opposite case is already safe: 03 line 149 says "$0.00 past due proves only the minimum" for these users, and the minimum-tracker branch never substitutes the larger amount.
+
+**Evidence**:
+- `src/engine/decide.ts:274-277`: `statementAmount` falls back `statement_balance → due → minimum_due` for statement-balance trackers.
+- `decide.ts:845`: the basis is `'statement'` whenever the chosen amount is not a minimum for a minimum tracker.
+- `relate.ts:162-167` then matches equality against that figure.
+
+**Fix direction**: For a statement-balance tracker, a minimum-due amount alone should not set the expected amount. It can still be stored as `minimumDueCents`.
+**Confidence**: medium. The behaviour is reproduced, but the S3 design notes' "Expected amount" section, which I did not open, may record this fallback deliberately. If so, it conflicts with 03 and principle 7.
+
+---
+
+### [P1] A past-due notice about the last cycle in the host read has no owner and is silently ignored
+
+**Impact**: A verified past-due notice dated after the latest due date in the read (a one-time bill, a bill's final cycle, or any read that does not include the next cycle) gets `R6.no_owner`, outcome Ignore.
+- Probe: a settled one-time cycle due Nov 15 and a $100.00 past-due notice dated Nov 25 (statement-dated or sent-dated) gave `ignore / R6.no_owner`. The bill stays falsely paid, which is the late-fee risk principle 7 guards against.
+- 03 "No owner" is for claims that "no bill could own"; here one bill clearly could.
+
+**Evidence**:
+- `src/engine/owner.ts:174-179`: `resolveStatement` returns null when no occurrence is due on or after the claim's date.
+- `src/engine/decide.ts:218-221` and `524-527`: the past-due cycle is defined as `previousOccurrence` of that owner.
+- So the most recent occurrence can never be the subject of a past-due notice dated after its due date.
+
+**Fix direction**: When no occurrence is due on or after a past-due claim's date, use the latest occurrence due before that date.
+**Confidence**: medium. It is certain for one-time and final cycles. For recurring bills it depends on whether S6's host read always includes the next occurrence, which is not built or specified here.
+
+---
+
+### [P2] Confirming a scheduled payment also skips the amount match and the variable-bill settlement
+
+**Impact**:
+- **Variable bill** with the usual-range setting on: a receipt confirming a scheduled $92 payment leaves the cycle owing $8, measured against BillTap's $100 estimate (`basis 'billtap'`), so reminders continue. The same receipt with no scheduled payment gives `R9.auto` and settles at the paid amount, as the 03 Auto row requires ("the cycle closes at the paid amount, as assumed from the usual range").
+- **Fixed bill**: a confirmed $92 against $100 owed is recorded silently as a partial payment, with no partial Ask offering "That was the whole bill".
+- The cost is an extra reminder, not a false "paid", hence P2.
+
+**Evidence**:
+- `src/engine/rules.ts:40-41` and `162-165`: `autoEvidence` leaves out `match`.
+- `src/engine/decide.ts:663-683`: the upgrade path never emits `set_settled_amount`, unlike the `R9.auto` path at `decide.ts:699-708`.
+- Probe results — varies: confirm `R9.same_payment` (`in_range_on`) gave `remainingCents 800`, while a new receipt gave `R9.auto` settled. Fixed: confirm (`below`) gave `remainingCents 800`, while a new receipt gave `R9.ask`.
+
+**Fix direction**: Run the matching rule on the confirm path too. On a variable bill with no statement, add the same settled-amount change as `R9.auto`; send below or above amounts to Ask.
+**Confidence**: high on behaviour, medium on intent (the `autoEvidence` comment limits the check to "evidence conditions" on purpose, after cycle 1).
+
+---
+
+## Test Gaps
+
+- `decide.ts:statementChanges`: no test reads two qualifying statements for one cycle in both orders where the older one is $0.00 (finding 1).
+- `owner.ts:resolveReceived` confirm branch: no test of a receipt confirming an allocated scheduled payment on a cycle that already holds a user entry or another accepted payment (findings 2 and 5). The cycle 12 test covers only the `places` branch.
+- `decide.ts:statementAmount`: the existing `cardTarget: 'statement_balance'` tests (`decideStatements.test.ts:136`, `decideOutcomes.test.ts:184`) never give a statement with only a minimum due (finding 3).
+- `owner.ts:resolveStatement`: no test of a past-due notice dated after the latest occurrence in the read (finding 4).
+
+## Residual Risk
+
+**Overall**: HIGH
+
+There are four P1s on money paths, three of which can leave a bill falsely shown as paid. Findings 3 and 4 rest on one open assumption each: that the S3 design notes do not deliberately allow the minimum-due fallback, and that S6's host read for recurring bills may stop at the current cycle. The review did not cover the S4 hold timing (`set_hold` is a no-op here), how S6 maps proposals to record writes, or what `displace` does when the successor occurrence already has its own email state.
+
+## Dismissed
+
+- **Same-payment test ignores "same cycle"** (`relate.ts:116-129`): a receipt within 5 days of an accepted payment for the previous cycle is attached as evidence. Refuted as a defect: reading "same cycle" by the receipt's date would turn the usual "posted" follow-up email into a new payment on the next cycle (a false paid). The cycle-blind test is the safer reading, and the worst case is a missed detection.
+- **Failed row reappears on a cycle the payment left** (`combine.ts:288-313`): an attempt rescheduled or placed elsewhere, then confirmed and failed, still shows as failed on its first cycle, through its reversed allocation. This only matters if that cycle has a balance assertion dated between the payment and the failure. Too contrived to rank.
+- **Re-reading a past due with the same date raises a second high alert**: exact copies are caught by `R1.copy`. A different email with the same date only repeats the effect and changes no balance.
+
+## Process notes
+
+- Early on I opened `items/FEAT-001-S3/ITEM.yaml`, `NEXT.md` and `REQUEST.md` before noticing the worker rule to read only what the dispatch names. They hold status counts only, no earlier findings. I did not open `S3-REVIEW.md`, the design notes or the scenarios.
+- I wrote nothing in the repository; `git status` is clean.
+````
+
+### Cycle 14 dispositions
+
+Each finding was checked against cycles 1 to 13, the design notes and 03; none had a disposition. All five confirmed
+and fixed at their roots (design notes A28); `src/engine/__tests__/reviewCycle14.test.ts` holds six regression tests,
+each asserting 03's requirement and each failing on `d6fd4fc`. Two are recurring classes and are re-grounded, not
+re-patched: the statement-order class of A24 to A27 (a newer statement now replaces what an older one wrote, as an
+older one already changed nothing), and the class of a receipt path missing a new receipt's checks (A16, A26 (2)),
+now one test (`heldPayment`, `confirmChecks`) read by every receipt counted on a cycle.
+
+| Finding | Disposition |
+| --- | --- |
+| P1 a newer statement never lifts an older one's "nothing due" | Fixed (A28 (1)): a statement not older than what the cycle rests on, setting an amount owed, lifts a "nothing due" closure. The user's own closures are untouched. |
+| P1 confirming a scheduled payment skips "the cycle has no other accepted payment" | Fixed at the root (A28 (2)): one test for every receipt counted on a cycle, new, placing or confirming; an entry the receipt attaches to by the same-payment test is that payment, not another. |
+| P1 a statement-balance card takes the minimum as the expected amount | Fixed (A28 (3)): the code's fallback to the minimum was not in the design notes ("the statement balance, else the amount due"); a statement-balance tracker never takes the minimum as expected. A non-card bill keeps the fallback (03's statement row lists "minimum due" among the meanings that set the amount). |
+| P1 a past due after the last occurrence in the read has no owner | Fixed (A28 (4)): one rule for the cycle a past due concerns (`pastDueCycle`, the latest occurrence due before its date), read by the facts, the changes and the owner alike. |
+| P2 confirming skips the amount match and the variable-bill settlement | Fixed (A28 (5)): the confirmed payment is matched against the cycle apart from itself; below or above a fixed or statement-backed amount asks; on a variable bill the Auto writes the same settlement as a new receipt's (one `variableSettlement`). A variable range keeps E1's reading. |
+| Test gaps (4) | Covered by the regression tests above. |
+| Residual: S4 hold timing, S6's record writes, `displace` onto a successor holding its own email state | Outside S3 (S4, S6) or not reached; the last is carried to the close's residuals. |
+
+Validation after the fold: `npm run typecheck` clean, `npm test` 716/716 (the outcome-table enumerator and its oracle
+included), `npm run check` ok.
