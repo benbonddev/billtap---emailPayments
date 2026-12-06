@@ -3,8 +3,9 @@
 Builds `items/FEAT-001/design/08_HANDOFF.md` slice S3 (DESIGN.md revision 17), authorized under the standing
 mandate (`authorized_by: AUTHORITY.md` on FEAT-001's design gate; not the owner's review of the design). Implementer:
 the build session (implement-slices-fable as the main agent, on Opus, the `developer` model; judge independence of its
-Opus reviewers: same-model). Two build sessions: the first built the slice and folded review cycles 1 to 5; after a
-planned handoff mid-slice, a successor session folded cycles 6 to 12 and handed off again, mid-slice.
+Opus reviewers: same-model). Three build sessions: the first built the slice and folded review cycles 1 to 5; after a
+planned handoff mid-slice, a successor session folded cycles 6 to 12 and handed off again, mid-slice; a second
+successor ran cycle 13 onward.
 
 ## Changed or created
 
@@ -26,7 +27,7 @@ planned handoff mid-slice, a successor session folded cycles 6 to 12 and handed 
 - Tests under `src/engine/__tests__/`: the outcome-table enumerator and its independent 03 oracle
   (`outcomeTable.test.ts`, `oracle.ts`), the scenario tests (`decide*.test.ts`, `combined.test.ts`,
   `matching.test.ts`, `displace.test.ts`, fixtures `fixturesA.ts`, `fixturesB.ts`), and one regression file per review
-  cycle (`reviewCycle1.test.ts` to `reviewCycle12.test.ts`).
+  cycle (`reviewCycle1.test.ts` to `reviewCycle13.test.ts` and on).
 
 ## Ship criterion
 
@@ -37,11 +38,12 @@ met (707 tests in the repository pass at the cycle 12 fold; the replay check run
 ## Design choices
 
 Settled before the scenarios gate in `build/S3-DESIGN-NOTES.md` (sections 0 to 10) and amended while building and
-reviewing (A1 to A26); ruling D-009 records them. The amendments from review re-grounded one recurring defect class,
+reviewing (A1 to A27); ruling D-009 records them. The amendments from review re-grounded one recurring defect class,
 how claims relate to known payments and dates, four times rather than patching it: the cycle a receipt belongs to
 (A16), one rule for "a claim is about a payment already known" (A18), one rule for a statement's date (A20 (1)), a
 full pass over the relation rules giving every test one set of known payments (A21), completed in A22, and the record
-model under it, one transfer as one attempt whose state follows its latest claim (A23).
+model under it, one transfer as one attempt whose state follows its latest claim (A23). A second class, statement evidence read out of date order (A24 to A26), was
+re-grounded as one rule for what a cycle's balance rests on (A27).
 
 ## Deviations
 

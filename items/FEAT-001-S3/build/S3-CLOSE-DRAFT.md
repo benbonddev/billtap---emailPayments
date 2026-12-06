@@ -12,7 +12,7 @@
 - Supersedes: none
 
 Slice S3 settled what C4 and C4a leave open (`items/FEAT-001-S3/build/S3-DESIGN-NOTES.md`, sections 0 to 10 and
-amendments A1 to A26) and built the pure engine to them. What later slices rely on, and their obligations, is in
+amendments A1 to A27) and built the pure engine to them. What later slices rely on, and their obligations, is in
 `context/CONTRACTS.md`. In short:
 
 - **The outcome table reads role-typed facts.** `OUTCOME_RULES` (43 rules in 03's order) reads only `OutcomeFacts`,
@@ -69,8 +69,10 @@ amendments A1 to A26) and built the pure engine to them. What later slices rely 
   changes a schedule reschedules the same payment, and an identifier naming a live and an ended payment names the
   live one; a return ties only to a payment whose date has come; reported failures and same-email receipts tie by
   the watch-period rule; the user's entry is matched as it stands after the user's correction (A23), read from
-  whichever overlay carries it, failed or not, by the combined view and the relation tests alike; a past due older
-  than the cycle's balance date contradicts nothing (A24), and an older statement changes nothing about its cycle; a
+  whichever overlay carries it, failed or not, by the combined view and the relation tests alike; a statement-borne
+  claim about a balance (a past due; a statement's expected amount, minimum due or "nothing due"; a $0.00 past due's
+  settling of an earlier cycle) older than what that cycle's balance already rests on (its own statement, its balance
+  assertion or its settlement) changes nothing about it, in either reading order (A24, A25, A27); a
   receipt places a scheduled payment counted on no cycle as it confirms it, with a new receipt's checks, and leaves
   a displaced one to its picker; a statement whose date can't be read never overrides a dated one (A25, A26); a
   linked email payment's failure fails the user's entry in the combined view; one rule decides whether any claim is
@@ -82,17 +84,19 @@ amendments A1 to A26) and built the pure engine to them. What later slices rely 
   compared; the outcome oracle and the scenario tests were written by delegated Opus workers (figures from the
   settled scenarios only, no implementation edits); one scenario was disputed back to the scenarios step and
   re-settled there (Dispute 1). The implementation and every disposition are the build sessions': the first built
-  the slice and folded review cycles 1 to 5; a successor session, after a planned handoff mid-slice, folded cycle 6
-  and ran the rest. The recurring defect class (how claims relate to known payments and dates) was re-grounded, not
+  the slice and folded review cycles 1 to 5; a successor session, after a planned handoff mid-slice, folded cycles 6
+  to 12; a second successor, after another planned handoff, ran cycle 13 onward. The recurring defect class (how claims relate to known payments and dates) was re-grounded, not
   re-patched, four times (A16, A18, A20 (1), A21, the last a full pass over the relation rules), and A22 completed
-  the pass's known-payment set and A23 the record model under it (one transfer, one attempt).
+  the pass's known-payment set and A23 the record model under it (one transfer, one attempt). The class of
+  statement evidence read out of date order (A24 to A26) was re-grounded as one rule for what a cycle's balance rests
+  on (A27).
 
 ## CONTRACTS.md section (for context/CONTRACTS.md, written at the close)
 
 ## C4 the decision engine (`src/engine/`, FEAT-001-S3)
 
 Pure: every function reads only its arguments (no clock, store or host). Import from `src/engine/index.ts`.
-Design notes: `items/FEAT-001-S3/build/S3-DESIGN-NOTES.md` (sections 0 to 10, amendments A1 to A26); ruling D-009.
+Design notes: `items/FEAT-001-S3/build/S3-DESIGN-NOTES.md` (sections 0 to 10, amendments A1 to A27); ruling D-009.
 
 - **`decide(input: DecideInput): DecisionProposal[]`.** `DecideInput` is the observation (`id`, `location`,
   `verdict`, `setAsideReason`), its events (per `eventIndex`, each interpretation's binding revision and claims as
