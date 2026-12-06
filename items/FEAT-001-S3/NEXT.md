@@ -35,7 +35,9 @@ resumed after the cycle 12 handoff and folded cycles 13 to 15 (A27 to A29); ever
 
 ## In flight
 
-Nothing. Cycle 16 is folded as A30 (732 tests green).
+- Code-review cycle 17 (`review-with-risk`, Opus high, fresh blind subagent, the same minimal handoff of the twelve
+  slice files) on a detached checkout of `98aa454` (A30) at `../billtap---emailpayments-c17`. Its return goes
+  verbatim into `build/S3-REVIEW.md`, appended after cycle 16.
 
 ## Decision cards
 
