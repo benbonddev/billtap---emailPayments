@@ -1,0 +1,4 @@
+Neutral missions found outside group 4's scope:
+1. For one `CycleState` holding both `expected` and `balanceAssertion` (any date ordering), trace every reader that chooses between them, from `combineFacts` (`engine/combine.ts:148`, `:160`) to its final consumer, recording which basis each reads and what changes it. Include `balanceRestsOn`, `balanceAsOf` and `olderThanBalance` in `engine/decide.ts`, and `matchAmount` in `engine/relate.ts`.
+2. List every writer of `CycleState.balanceAssertion` and every writer that clears it, across `src`, with the claim kind, rule and era that triggers each (history of `set_balance_assertion` and `clear_closure`).
+3. Establish whether `HostOccurrence.dueDate` for a given `OccurrenceKey` can change between host reads (deferral, edit), using `ports/host.ts` and `context/HOST-REFERENCE.md`, and what `CycleState.dueDate` records when it does.

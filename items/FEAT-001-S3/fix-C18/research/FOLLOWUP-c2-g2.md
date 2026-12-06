@@ -1,0 +1,5 @@
+1. For one occurrence key, enumerate every sequence of (host `dueDate` change, past-due claim, statement claim, `move_cycle_state`) that leaves `CycleState.statementDate` earlier than, equal to, or later than `balanceAssertion.statementDate`, and the stored `expected` and `balanceAssertion` that result.
+2. Find every writer outside `src/engine` of `CycleState.closedBy` (for example a user "Skip") and of `closedRedacted`/`openRedacted`, and what each leaves in `balanceAssertion`, `expected` and `closedAsOf`.
+3. Trace how a stored `expected` older than a stored `balanceAssertion` on one cycle reaches `owedCents` versus `remainingCents` in every consumer of `CombinedCycle` (`owedCents` is read where?).
+4. For the future BillTap-side reader (host reference, read-only), list what it does with `basis`, `owedCents`, `remainingCents` and `settled` when `owedCents < remainingCents`.
+5. Establish what happens, per input, when two statements or two past-due claims carry the same date for the same cycle, read in either order (strict `<` comparisons in `decide.ts:392-395, 640, 883`).

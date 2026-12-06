@@ -1,0 +1,4 @@
+Neutral missions found outside this group:
+1. Establish, in `items/` and `src/`, every place that persists the user's answer to a card (which record holds `Decision.userAssertion`, `Decision.result` of `rejected` or `resolved_by_user`, and `EmailFingerprint.rejected`), and every writer of each, including where the design says `act` step 4 obtains the action it "decides".
+2. Document the exact shape of the data a card-answering consumer would need to recover `CardSpec.attempts`, `CardSpec.payments` and `CardSpec.options` after commit: every field of `Card`, `Decision.candidates` and `Decision.inputs` that could hold them, and every document that says where they live.
+3. Find every site that decides whether a failure claim "tied to no payment", under any name (`link`, `ended`, `relation`), and whether the tests agree for every input the contract accepts.

@@ -29,3 +29,9 @@
 - Scope triage 2 returned (`SCOPE.md`, Triage 2; transcribed under D-010): X1 and C9 fix-now, C9's After to change.
   Ruling D-012 (coordinator) amends D-011's clause. C9 rewritten (`CHANGE.md` round 2; C1-C8 carried); X9 chipped;
   `DIAGNOSIS.md` section 12. Impact questions round c2 on C9 dispatched (26).
+- Impact research c1 group B returned (extracted verbatim by script from the runtime's saved copy of its returned
+  text); follow-up round c1f (groups A, B, C, D, E, G; dispatches 27-32) and impact research c2 on C9 (groups 1-4;
+  dispatches 33-36) returned. Transcribed verbatim under D-010: c1f A, B, C, D, G reports and C, D, G result and
+  follow-up files; c2 groups 1-4, all three files each. c1f E wrote its own files; c1f A and B wrote their own result
+  and follow-up files. Saved as `research/IMPACT-c1f-g*`, `IMPACT-c2-g*` and their `FOLLOWUP-*`. The follow-up
+  round's own follow-up lists are not researched again automatically; the designer reads them at settle.
