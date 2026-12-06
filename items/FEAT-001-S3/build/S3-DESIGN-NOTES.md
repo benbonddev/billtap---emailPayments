@@ -676,4 +676,10 @@ this version.
   statement older than the one the cycle's balance already rests on (`balanceAsOf`) contradicts nothing: it never
   reopens a cycle a newer statement settled nor replaces a newer balance (03 "A newer statement replaces the
   assertion"; "a later past-due statement reopens it").
+- **A25. Code review cycle 11.** (1) A statement older than the one the cycle already rests on (its stored
+  `statementDate`) changes nothing about that cycle: no window, expected amount or `nothing_due` closure; the newer
+  stands (03 "A newer statement replaces the assertion"), as A24 (3) holds for a past due. (2) A receipt that confirms
+  a scheduled payment counted on no cycle (a notice moved it where several cycles could own it, A23 (1)) places it as
+  a new receipt would be placed (`assignReceipt`): on one cycle it is allocated there as it is upgraded (`places`);
+  with several, it asks which (`two_cycles`). A confirmed payment is never left uncounted (principle 3).
 

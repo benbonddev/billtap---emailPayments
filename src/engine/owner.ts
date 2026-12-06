@@ -42,6 +42,8 @@ export interface CandidateResolution {
   readonly link?: 'one' | 'several' | 'none' | 'same_email';
   readonly attemptIds: readonly string[];
   readonly paymentId?: PaymentId;
+  /** A receipt confirming a scheduled payment that sits on no cycle places it on `occurrence` (cycle 11; A25). */
+  readonly places?: boolean;
   /** The user's entries a correction could belong to, besides `attemptIds` (link several; A21). */
   readonly paymentIds?: readonly PaymentId[];
   /** A scheduled payment this notice changes, which it reschedules (cycle 5; A23). */
@@ -301,6 +303,16 @@ function resolveReceived(cand: Candidate, claim: ClaimView, state: EngineState, 
   const amount = amountOf(claim, ['paid'])?.amountCents;
   const attempts = billAttempts(state, cand.view.billId).filter((a) => a.lifecycle !== 'withdrawn');
   const at = (a: PaymentAttempt, relation: ReceivedRelation): CandidateResolution | null => {
+    // A scheduled payment counted on no cycle (a notice moved it where several cycles could own it) is placed by its
+    // receipt as a new payment would be (03 "Check windows and cycle assignment"; cycle 11, A25): one cycle, or ask.
+    if (relation === 'confirms_scheduled' && !state.allocations.some((x) => x.attemptId === a.id && x.reversedAt === undefined &&
+      x.suspendedAt === undefined && x.mergedAt === undefined)) {
+      const placed = assignReceipt(state, cand.bill, claim.effectiveDate);
+      if (placed === null) return null;
+      const base = { cand, occurrence: placed.occurrence, relation, attemptIds: [a.id], places: true };
+      if (placed.cycles !== undefined) return { ...base, owner: ownerOf(cand, placed.occurrence, false), early: false, cycles: placed.cycles };
+      return { ...base, owner: placed.early ? ownerOf(cand, placed.occurrence, true) : existing(a), early: placed.early };
+    }
     const occ = occurrenceOfAttempt(state, a.id) ?? homeCycle(state, cand.bill, claim.effectiveDate);
     if (occ === null || occ === undefined) return null;
     // Confirming a scheduled payment whose cycle's window has not opened is an early payment (03: an early payment

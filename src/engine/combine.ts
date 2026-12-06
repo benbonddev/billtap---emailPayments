@@ -39,7 +39,6 @@ export interface EmailCycleFacts {
   readonly withdrawnPayments?: readonly { readonly ref: string; readonly amountCents: Cents; readonly effectiveDate: CivilDate; readonly withdrawnBy: 'undo' | 'remove' }[];
 }
 
-/** The overlay that speaks for a user's entry: a failed one whatever its position (03: "Failed is final"), else the last. */
 /**
  * The user's own correction of an entry: the latest amount and date any of its overlays carries, whether it later
  * failed or not (cycle 10: a failure never erases what the user said the payment was). Read by the combined view and
@@ -57,6 +56,7 @@ export function correctionFor<O extends { readonly paymentId: PaymentId; readonl
   return out;
 }
 
+/** The overlay that speaks for a user's entry: a failed one whatever its position (03: "Failed is final"), else the last. */
 export function overlayFor<O extends { readonly paymentId: PaymentId; readonly status: 'confirmed' | 'failed' }>(
   overlays: readonly O[], paymentId: PaymentId,
 ): O | undefined {

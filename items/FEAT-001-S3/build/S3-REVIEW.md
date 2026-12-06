@@ -1591,3 +1591,110 @@ completed that model. Each finding was confirmed by a probe and fixed with a reg
 requirement. Two cycle 9 findings were defects introduced by earlier folds (A19 (2)'s cancel-and-create; A21's flat
 window). The find rate has fallen but not reached zero.
 
+## Cycle 11: candidate `1cc888f` (reviewer read a detached checkout of it)
+
+The first cycle under D-008 (the owner allowed up to seventeen more; ceiling 27). Verdict: P0 0, P1 2, P2 1. Overall
+residual risk HIGH. Returned verbatim below; dispositions after it.
+
+````text
+# Risk Review: FEAT-001-S3 pure engine (src/engine/*, records.ts additions), at 1cc888f
+
+**Change intent**: This is the pure decision engine. It resolves owners, builds role-typed facts and runs an ordered outcome table, then emits each proposal's changes, cards and effects. It also computes the combined cycle view, displacement and replay, and adds `CycleState.statementDate`/`closedAsOf` and `PaymentAttempt.noticeSentAt`.
+**Files reviewed**: all 12 named files, read in full. `src/ports/host.ts` and the test fixtures were read for context. Typecheck is clean and `jest src/engine` passes (19 suites, 371 tests).
+**Findings**: P0 0, P1 2, P2 1, P3 0
+
+How it was verified: each finding was reproduced with scratch Jest probes built on `fixturesA` (including its replay check after each test). The probes ran from /tmp and have been deleted. The repo is unchanged (`git status` clean apart from the `node_modules` symlink).
+
+Process note: before narrowing to the dispatch, I read `items/FEAT-001-S3/ITEM.yaml`, `NEXT.md`, `REQUEST.md` and `git log`. I did not open the design notes, `S3-REVIEW.md`, the scenarios or the specs. `context/REVIEW.md` does not exist.
+
+---
+
+### [P1] An older statement read after a newer one overwrites the cycle's expected amount and can close it as "nothing due"
+
+**Impact**: A false "paid" (the failure principle 7 names). If two statements resolve to the same cycle and the older one is processed second, the older one wins:
+- If the older one says $0.00, the cycle is closed `nothing_due`.
+- If it states a lower amount, a later receipt of that lower amount reaches Auto and settles the cycle while the newer balance is still owed.
+
+**Evidence**:
+- `decide.ts:793-816` (`statementChanges`) always emits `apply_statement` with the claim's date and expected amount. It emits `set_closure nothing_due` for `qualifying_zero`. Nothing compares the claim's date with the cycle's stored `statementDate`.
+- `state.ts:142-150` overwrites `statementDate` and `expected` unconditionally.
+- Repro: cycle Nov 15 has `statementDate 2026-10-25` and `expected 12000`. A verified statement dated 2026-10-20 then gives:
+  - $0 → `R7.statement`, `apply_statement {expected 0}` plus `set_closure nothing_due`, and the combined view shows `settled: true`.
+  - $80 → expected 8000; a $80 receipt then fires `R9.auto` and the cycle shows `settled: true, remainingCents 0`.
+- The cycle 10 fix (A24, "an older statement contradicts nothing") guards only the past-due path (`decide.ts:401-409`). The statement path has the same arrival-order problem.
+
+**Fix direction**: When the cycle already holds a `statementDate` later than the claim's statement date, apply nothing from the older statement: no `expected`, `statementDate` or closure.
+**Confidence**: The mechanism is demonstrated (high). How often it happens is medium: it needs two statements for one cycle (a reissued or corrected statement, or a reminder classified as a statement) to be processed out of order.
+
+---
+
+### [P1] A rescheduling notice that resolves to several open cycles leaves the payment counted on no cycle; a later receipt then Auto-confirms it there
+
+**Impact**:
+- The scheduled payment drops off every cycle and its hold ends, but no card asks the user where it belongs.
+- When the receipt arrives, `R9.same_payment` upgrades the attempt to accepted and raises `payment_confirmed`, yet no cycle counts it. Both cycles keep showing the full amount owed.
+- The Auto decision names a cycle that does not hold the payment, which breaks "to which payment and bill" (principle 3).
+
+**Evidence**:
+- `owner.ts:479-485`: `newPaymentCycle` returns `cycles` when more than one open cycle's window has opened. A rescheduled-later date often does this, because the original cycle stays open while the payment is only scheduled.
+- `decide.ts:761-775`: `reschedule_attempt` and `reverse_allocation` are emitted whenever the notice is verified. `allocate` is emitted only when `single` (owner one or early), so with several cycles nothing re-allocates.
+- `owner.ts:341-343` then matches the receipt to the still-scheduled attempt (`confirms_scheduled`). `relate.ts:85-89` (`occurrenceOfAttempt`) falls back to the reversed allocation's cycle. `decide.ts:640-655` upgrades the attempt without allocating it.
+- `combine.ts:304` skips reversed allocations of accepted attempts.
+- Repro: Oct 15 and Nov 15 cycles are both open. `att-s` (scheduled Oct 10, allocated to Oct 15). A notice moves it to Oct 28 → `R8.notice`, `reschedule_attempt` plus `reverse_allocation`, no `allocate`, no card. A receipt on Oct 28 → `R9.auto`/`R9.same_payment` with `attach_evidence` upgrade and `payment_confirmed` on Oct 15. Both cycles then show `remainingCents 10000` and no counted payments.
+
+**Fix direction**: When the notice cannot place the payment on a single cycle, either leave the old allocation in place or reach a placing decision (a picker). A receipt that confirms an attempt with no live allocation should not Auto-apply without allocating it.
+**Confidence**: high
+
+---
+
+### [P2] Statement windows and replay depend on the same arrival order
+
+**Impact**: The overwrite in the first finding also moves `statementDate` earlier. `windowOpens` (`relate.ts:65-67`) reads that date, so the cycle's window opens earlier. That changes which cycle later receipts are placed on, and early versus not early. The effect is wrong ownership rather than wrong money; it is the second-order effect of the same root cause.
+**Evidence**: `state.ts:144`; `relate.ts:66`; `owner.ts:420`.
+**Fix direction**: The same guard as the first finding.
+**Confidence**: medium
+
+---
+
+## Test Gaps
+
+- `decide.ts:statementChanges` has no test of a statement older than the cycle's stored `statementDate`, either $0 or a lower amount. This relates to the first finding.
+- `decide.ts:scheduledChanges` has no test of a reschedule whose new date resolves to several cycles, or of a receipt confirming an attempt whose allocation is reversed. This relates to the second finding. The existing reschedule tests (`reviewCycle5`, `reviewCycle8`, `reviewCycle9`) cover only single-cycle owners.
+
+## Residual Risk
+
+**Overall**: HIGH
+
+Two P1s are demonstrated and both fail on the money side. The second finding needs only a late reschedule while the previous cycle is unpaid. The first needs two statements for one cycle processed out of order.
+
+Areas not fully verified:
+- `displace.ts` `move_cycle_state` (`state.ts:184-198`) overwrites any email state the successor occurrence already holds. I could not show this is reachable.
+- The combined view's `hasOverlay` and `amountChanged` (`combine.ts:119-120`) read only the speaking overlay, while `correctionFor` reads all overlays (A24). This is consistent only because `put_overlay` copies the correction forward. Overlays written outside the engine (S6, not yet built) could make them disagree.
+- Code commits did not reach the remote (per NEXT.md), so this review is of the local workspace at `1cc888f`.
+
+## Dismissed
+
+- **Older past-due statement reopening a newer-settled cycle**: refuted. Guarded at `decide.ts:401-409` and tested in `reviewCycle10`.
+- **Double counting a failed paired attempt in the balance add-back**: refuted. `correctionChanges` links the pair (`decide.ts:309-322`), and add-back excludes linked email rows (`combine.ts:155`).
+- **Step 4 of `resolveReceived` picks the first of several equal-amount entries** (`owner.ts:374-389`): real but low impact. It only confirms an entry, with no money change.
+- **Duplicate, misplaced JSDoc above `correctionFor`** (`combine.ts:42`): style only.
+````
+
+### Cycle 11 dispositions
+
+Each finding was checked against cycles 1 to 10 and against 03: none had a disposition. P1 1 and P2 3 are one root,
+the statement counterpart of A24 (3); P1 2 is a case A23 (1)'s reschedule left open. All confirmed (each reproduces on
+`1cc888f`) and fixed at the root (design notes A25); `src/engine/__tests__/reviewCycle11.test.ts` holds four
+regression tests, each failing on `1cc888f`.
+
+| Finding | Disposition |
+| --- | --- |
+| P1 an older statement overwrites the cycle's expected amount, or closes it `nothing_due` | Fixed (A25 (1)): an older statement changes nothing about the cycle. |
+| P1 a payment moved where several cycles could own it is later confirmed uncounted | Fixed (A25 (2)): its receipt places it (allocates on one cycle, asks with several). |
+| P2 the older statement's date moves the window | Fixed by A25 (1). |
+| Dismissed by the reviewer: a misplaced comment above `correctionFor` | Tidied. |
+| Not verified by the reviewer: `hasOverlay` and `amountChanged` read the speaking overlay while `correctionFor` reads all | Consistent within the engine (`put_overlay` carries the correction forward, A24 (1)); recorded for the close as an S6 obligation: overlays S6 writes carry the entry's correction forward the same way. |
+| Test gaps (2) | Covered by the regression tests above. |
+
+Validation after the fold: `npm run typecheck` clean, `npm test` 702/702, `npm run check` ok.
+

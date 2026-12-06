@@ -649,6 +649,10 @@ function autoChanges(rule: OutcomeRule, claim: ClaimView, res: CandidateResoluti
       ...(claim.confirmationNumber !== undefined && att?.confirmationNumber === undefined ? { confirmationNumber: claim.confirmationNumber } : {}),
     };
     out.changes.push(change);
+    // A payment counted on no cycle is allocated where its receipt placed it (cycle 11; A25).
+    if (upgrade && res.places === true && att !== undefined) {
+      out.changes.push({ kind: 'allocate', local: 0, billId, attempt: refTo(id), occurrence: res.occurrence, amountCents: att.amountCents });
+    }
     if (upgrade) out.changes.push(...endHold(state, res.occurrence));
     // 03 "Monitoring events": every Auto raises the silent `payment_confirmed` (A11).
     out.effects.push(monitoring('payment_confirmed', 'silent', billId, res.occurrence));
@@ -803,14 +807,18 @@ function statementChanges(facts: StatementFacts, claim: ClaimView, res: Candidat
   // Only a statement or sent date opens the window; a due date cannot stand for the statement's (cycles 5, 6).
   const statementDate = statementDateOf(claim);
   if (statementDate !== undefined) change.statementDate = statementDate;
+  // A statement older than the one the cycle already rests on changes nothing about that cycle: the newer stands
+  // (03 "A newer statement replaces the assertion"; cycle 11, A25; the past-due counterpart is A24 (3)).
+  const stored = cycleOf(state, res.occurrence)?.statementDate;
+  const older = statementDate !== undefined && stored !== undefined && statementDate < stored;
   if (sets && chosen?.amountCents !== undefined) {
     const basis = bill.cardTarget === 'minimum_due' && chosen.meaning === 'minimum_due' ? 'minimum_due' : 'statement';
     change.expected = { amountCents: chosen.amountCents, basis };
     if (minimum?.amountCents !== undefined && qualifies(minimum, res.cand)) change.minimumDueCents = minimum.amountCents;
   }
-  out.changes.push(change);
+  if (!older) out.changes.push(change);
   if (!res.cand.view.statementSeen) out.changes.push({ kind: 'update_binding', bindingId: res.cand.view.bindingId, set: { statementSeen: true } });
-  if (sets && facts.amount === 'qualifying_zero') {
+  if (sets && facts.amount === 'qualifying_zero' && !older) {
     out.changes.push({ kind: 'set_closure', occurrence: res.occurrence, closedBy: 'nothing_due' });
     out.changes.push(...endHold(state, res.occurrence));
   }
