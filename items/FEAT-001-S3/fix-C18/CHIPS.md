@@ -208,3 +208,31 @@ under `research/` (`p1-gN` = `REPORT-p1-gN.md`, `p1f-gN` = `REPORT-p1f-gN.md`). 
 - Expected: one rule for what ties a claim to a payment across claim kinds (03 "Possible match").
 - Why chipped: no cycle 18 finding; a credit asks in every such case (`R4.credit.ask`), so no money changes on it.
 - Acceptance: the credit's ties follow the receipt's and the correction's exclusions, pinned by a test for each.
+
+## Found at settle 3 (impact round c4); listed for the approach triage
+
+## X19. A statement's expected amount and kept minimum differ from the S3 notes
+- Observed (IMPACT-c4-g2 M08, outcome table over three tracking settings, reproduced with `decide`):
+  (a) with no card target (every card bill until H-06, HANDOFF:547), a statement carrying only a minimum due sets the
+  expected amount to the minimum (`src/engine/decide.ts:280-286`, third branch);
+  (b) under statement-balance tracking, a statement carrying only a minimum keeps no `minimumDue` (`decide.ts:888`
+  encloses `:891`), so the `card_below_balance` card cannot occur on that cycle;
+  (c) a minimum is kept only when the statement writes an expected amount and the minimum qualifies;
+  (d) the generic-amount test counts an amount of an unsupported currency (`decide.ts:299`).
+- Expected: NOTES "Expected amount" (:320-323): "otherwise the statement balance, else the amount due (basis
+  `statement`). A minimum due is kept as `minimumDue` whenever present"; A28 (3): "a minimum alone never stands for
+  it".
+- Why chipped: no cycle 18 finding; found by impact research on C3, which changes only the order `statementAmount`
+  reads amounts in.
+- Acceptance: a statement carrying only a minimum sets no expected amount under either setting short of a minimum-due
+  target, and keeps the minimum wherever NOTES says; each pinned by a test asserting the notes' figure.
+
+## X20. Two readers of a user entry's failure date
+- Observed: `entryEnded` reads the first ended email payment linked to the entry (`src/engine/owner.ts:337-338`);
+  `combineFacts` reads the last (`src/engine/combine.ts:98-101`). With two ended email payments linked to one entry
+  they disagree, and the balance add-back follows one while owner resolution follows the other (IMPACT-c4-g2 M05 B15,
+  D3, reproduced). Whether built writers can link two email payments to one entry is unresolved: `heldByBilltap`
+  pairs one at a time (`combine.ts:194-195`), an explicit `linkedPaymentId` is not limited.
+- Expected: principle 3; one rule per fact, as C2 gives the last-held allocation.
+- Why chipped: no cycle 18 finding; its population is not shown to exist.
+- Acceptance: one function gives an entry's failure date and both readers use it, pinned by a test in both orders.

@@ -38,7 +38,7 @@
 - Must keep true: DD-09 (1): a suspended payment is listed as needing placing on each open occurrence the picker offers
   until placed; NOTES A29 (3)/A30 (3): an ended payment is one row, on the cycle whose allocation last held it.
 
-## C3. Every state and input the engine reads is in one canonical order; readers that choose say what they prefer (new this round)
+## C3. Every state and input the engine reads is in one canonical order; readers that choose say what they prefer (carried; two statements made exact)
 - Where: the engine's entry points: `decide` (`src/engine/decide.ts`, where the input becomes engine state and
   environment), `replay` (`src/engine/replay.ts`, where stored inputs become state and environment), `displace`
   (`src/engine/displace.ts`, its input); `applyChanges` (`src/engine/state.ts`), on the state it returns; the readers
@@ -61,8 +61,8 @@
     (`dueDate`, `key`), their payments by (`paidOn`, `paymentId`); reported failures by (claim `effectiveDate`, claim
     `kind`, `observationId`); the verdict's `verifiedSigners` by (`domain`, `selector`); events by `eventIndex`; each
     event's interpretations by (binding `bindingId`, binding `revision`); each interpretation's claims by (kind rank,
-    `effectiveDate`, `kind`); each claim's amounts by `meaning` and identifiers by (`meaning`, `value`). Ids and keys
-    compare as text.
+    `effectiveDate`, `kind`); each claim's amounts by `meaning` and identifiers by (`meaning`, `value`). Numbers (kind
+    rank, `eventIndex`, `revision`) compare as numbers; ids, keys, dates and kinds compare as text.
   - `decide`, `replay` and `displace` put their input in canonical order before any reader runs. `applyChanges`
     returns its state in canonical order, so every state a decision reads, and every state stored in a decision's
     context, is canonical; putting a stored context in canonical order changes nothing.
@@ -73,7 +73,9 @@
     cancelled: `paid`, then `scheduled`; statement: the amount `statementAmount` chooses for the bill), then any usable
     amount in canonical order. The card's amount, the recorded locator and template digest, and the correction and
     reported-failure matchers read it; the readers that already name a meaning keep it.
-  - Within one kind rank, claims and units are taken by (`effectiveDate`, `kind`, canonical serialization).
+  - Within one kind rank, claims and units are taken by (`effectiveDate`, `kind`, canonical serialization). A unit with
+    no claim (an event several bills or none could own) takes the key of the first claim of its kind in its event, in
+    canonical order.
   - `correctionFor` and `overlayFor` keep their rules (a failed overlay speaks for the entry whatever its position;
     each field from the last overlay carrying it), now over overlays in canonical order.
 - Newly: none refused or allowed; decision contexts hold canonically ordered arrays; of a `failed` and a `returned`

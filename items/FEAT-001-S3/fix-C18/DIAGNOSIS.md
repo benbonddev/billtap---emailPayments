@@ -538,3 +538,132 @@ Unchanged from 13.4; c3-g5 H3 and H1c reproduce Q-A and Q-B independently.
 ### 14.4 Route
 
 C3 is revised (round 4); its amount rule needs impact questions (round c4, C3 only). Verdict: `needs-impact`.
+
+## 15. Settle 3 (impact round c4)
+
+Reports: `research/IMPACT-c4-g1.md` to `IMPACT-c4-g5.md` and `FOLLOWUP-c4-g2.md` (the follow-up lists of g1, g3, g4
+and g5 are inside their reports). Dispositions as in section 13.
+
+### 15.1 Impact dispositions
+
+**C3, what it relies on (c4-g1 M01 to M04; c4-g4 M12, M13).**
+- **Key comparison.** `eventIndex`, binding `revision` and kind rank are numbers, and the engine's own sorts compare
+  them as numbers (`owner.ts:103`, `decide.ts:96`); C3 said "Ids and keys compare as text" (c4-g1 M01 F4; `"10"`
+  sorts before `"9"` as text). **Contradicted claim, corrected from the evidence**: numbers compare as numbers; ids,
+  keys, dates and kinds compare as text. On every reader the two give one outcome for input the store can hold
+  (readers select a binding by exact (`bindingId`, `revision`) or the first `current`, and `candidatesOf` and
+  `compareUnits` sort numerically again), and the corrected comparison is the built one every impact round read as
+  its baseline, so it raises no impact question. `CHANGE.md` C3 corrected in place.
+- **Civil dates** order as calendar dates only in `YYYY-MM-DD`; the engine checks no format, the codec does (`schema.ts:61-65`),
+  and a host read has no schema (M01, F2): **companion**, beside P17: S6 and the host adapter hand the engine
+  canonical civil dates (added to S3's close obligations).
+- **Stored id counters** order as text (`…:10` before `…:9`; M01, c4-g5 B.2): C3 needs a total order, not creation
+  order; where creation order matters (the last-held allocation) C2 ranks by instant first: **holds**.
+- **Repeated keys in supplied state** (bindings, host bills, occurrences, host payments, cycles, attempts,
+  allocations; M01.3): no built path produces one, and the store keys each record by its id; C3's serialization tie
+  makes the pick deterministic: **holds**. A repeated occurrence key or bill id in one host read joins P15's open
+  host-contract question (14.1, C7).
+- **`stableStringify`** (M02): total over plain JSON data; the values it writes alike (`-0` and `0`, an `undefined`
+  member and an absent one, a null-prototype object and a plain one) are read alike by every engine reader. It throws on
+  non-plain values (non-finite numbers, `undefined` array elements, class instances), which no codec-decoded record
+  holds and the host port's types exclude: **holds**; such input throws at the entry point, as a malformed closure list
+  already does (`bankingCalendar.ts:90,107`): a case introduced.
+- **Overlays of one payment** (M04; c4-g3 M10 O1, O2): from a state with at most one non-failed and one failed overlay
+  per payment, agreeing on amount and date, `put_overlay` keeps them so; nothing in the engine writes an overlay's amount
+  or date except that carry. A supplied state that disagrees picks by position today and by id under C3. P05 answered
+  (no). **Companion**, S6: the persisted overlays of one payment stay at most one non-failed and one failed and agree on
+  amount and date, a user's edit of either included (added to the close obligations beside "a `put_overlay` write that
+  mirrors `applyChanges`").
+- **Provisional ids** (M12, M13; c4-g5 cross 1): `replay` assigns none and reads the ids stored in the context;
+  `owner.attemptId` and `context.state` hold `@N:M`. T-X6 (filed) carries the rename, with the acceptance "a tie the
+  engine breaks by id resolves in replay as it did when decided": **holds** under T-X6. No test has ten or more
+  proposals in one call (M12 sizes): a case introduced.
+- **Stored contexts** (M13): no `Decision` writer exists in `src` or its history, so no stored context predates C3
+  (deployed data unresolved; no writer could have made one). Contexts shaped by earlier commits make today's `replay`
+  throw; nothing stores them: **holds** for C3's "a stored context in canonical order changes nothing" (S6 writes
+  contexts after C3). `version: 1` unchanged across shapes, and `replay` not calling `decodeDecisionInputs`: **outside**,
+  X17's rules-version concern covers replay against today's rules; not chipped further.
+- **`applyChanges`** keeps the extra properties of its argument, and tests rely on it (M11): **holds**; the design keeps
+  that when it returns the state canonical.
+- **Retention**: a stored context holds references to the caller's objects (M11 B1): S6 encodes the proposal at
+  commit: **outside**, not chipped.
+
+**C2, its named premise (c4-g1 M03).** `reversedAt` and `suspendedAt` come from injected time; nothing in the engine
+stops a later write carrying an earlier instant; `mergedAt` has no writer at this revision. P17 stands as S6's
+premise (non-decreasing canonical instants, already on the close obligations): **holds** as recorded. Equal instants
+arise within one call (one `now.device`) and tie to the greater id (C2); within a call every correction is decided
+before any receipt or schedule (kind rank), so a reversal followed by a second reversal of its replacement in one call
+needs a left-over unit (`decide.ts:127-133`): **holds**, deterministic by C2's tie.
+
+**C3, what depends on it (c4-g2 M05 to M08; c4-g3 M09, M10).**
+- **Equal-rank failure and return** (M06 rows 1-8; M09 E1): supply order sets which date becomes `endedOn` and, when the
+  two dates relate differently to the payment, the outcomes. C3 decides the earlier-dated first; both claims describe one
+  undoing, and the earlier date is when it happened, which the add-back reads (`combine.ts:153-156`): **mechanism**, as
+  C3 states.
+- **Units with no claim** (`:owner`, `decide.ts:85-88`; M06 step 2) have no claim date for C3's within-rank key: a
+  case C3 did not state. The unit takes the key of the first claim of its kind in its event, in canonical order (the
+  kind is chosen from those claims, so one exists): C3's own key applied to a unit without a claim, recorded in
+  `CHANGE.md` C3 and `APPROACH.md`.
+- Several open cycles decide only the first claim (M05 A2, M06): X13 (chipped): **outside**.
+- A repeated event index or claim kind (M05 A3, A7; M06; M12): C8: **holds**.
+- The `now` filter (`decide.ts:118`) decides an event's undecided units together when its owner changed (M06):
+  unchanged and deterministic under C3: **holds**.
+- **Amount readers** (M07 D1 to D7): the card shows the paid amount (D1); the statement records the locator of the
+  amount it wrote (D4); a failure carrying `[balance, paid]` matches by the paid amount (D5); the minimum-due target
+  prefers the statement balance (D6); a past-due card shows the past-due amount (D7): each is C3's claim-amount rule:
+  **mechanism**, as C3 states. Two paid amounts in one claim (D2): T-X7 (filed): **outside**. A receipt with no paid
+  amount shows and records its other amount (D3; NOTES:75-76 "its first amount for display"); C3's fallback keeps it:
+  **holds**. Which meanings each claim kind can carry is the parser's (trail cold, M07); C3's rule ends in "any usable
+  amount", so it is total without that table: **holds**. HANDOFF:195 names a "failed" amount the meaning enum lacks:
+  **outside**, wording only.
+- **Statement amount** (M08): the minimum-due target's fallback reads `statement_balance` or `due` by position; C3's
+  preference order fixes it: **mechanism**, as stated. Four differences from NOTES "Expected amount" (:320-323): with no
+  card target a minimum alone becomes the expected amount; under statement-balance tracking a minimum alone is not kept
+  as `minimumDue`; a minimum is kept only when the statement writes an expected amount; the generic test counts an amount
+  of an unsupported currency: **outside**, chipped X19.
+- Reported failures by position (M05 B14; M09 R1): C5 considers every fitting failure: **holds**.
+- Two readers of an attempt's last allocation (M05 C5 and D4; M09 L1 and L2): C2: **holds**, confirmed again.
+- **Two readers of an entry's failure date** (M05 B15 and D3): `entryEnded` reads the first ended email payment linked
+  to the entry, `combineFacts` the last; they disagree when two ended email payments link to one entry. Whether built
+  writers can link two is unresolved (an explicit `linkedPaymentId` is not limited; `heldByBilltap` is): **outside**,
+  chipped X20 (one fact, two readers: C2's class on another record).
+- A scheduled notice mixing two tests in one `find` (M09 A7): T-X3: **outside**.
+- `displace`'s successor and option order follow host order (M09 H2, H3): C3 orders host occurrences: **holds**; two
+  successors of one key: X11.
+- `countedPayments`, `flaggedPayments` and `needsPlacing` order (M09 H9, L4): C3: **holds**.
+- `applyChanges` (M10): appends; `put_overlay` re-appends and carries; `update_binding` marks every revision (13.3 (6));
+  unknown ids are silent no-ops; C3 returns its state canonical: **holds**.
+- **Sort stability** on the shipping runtime (M05; CONTRACTS H-10): C3's comparators end in the canonical
+  serialization, so no reader depends on a stable sort: **holds**; C3 removes that reliance.
+
+**Outside the engine (c4-g5 M14, M15).** Nothing outside `src/engine` reads engine output; the stored `Card` lacks
+options, attempts and payments: **companion**, S6 (recorded). Reordering an array inside a guarded record raises
+revisions (B.3): C3 makes the engine's arrays a function of its input: **holds**, and supports C3. No digest is
+computed and `contentDigest` has no producer: **companion**, S6 (recorded). The calendar version is documented as
+stored but is not: **outside**; the S3 notes settled the context's shape (NOTES:433-441).
+
+### 15.2 Premises
+
+- P05 answered: the engine's writes cannot leave a payment's overlays disagreeing; the persisted writes are S6's
+  (companion above).
+- P15 partial, unchanged; repeated host keys join its host-contract question.
+- P16 answered (c4-g4 M12): ids order as text; `replay` assigns none; ties across S6's rename are T-X6's acceptance.
+- P17 stands as S6's premise; its scope now names the civil dates of a host read beside the three instants.
+- C3's claim "ids and keys compare as text" was contradicted for numeric keys and is corrected (15.1).
+
+### 15.3 Competing pairs
+
+Unchanged from 13.4, except Q-J: units of one email go by kind rank, then claim date, then kind, then canonical order
+(a claimless unit by the first claim of its kind), and C8 refuses the inputs that would tie.
+
+### 15.4 New policy
+
+None. X19 and X20 go to the approach triage with X10 to X18.
+
+### 15.5 Route
+
+No entry's mechanism changed this round: C3's comparison is corrected from the evidence to the built one, and the
+claimless unit takes C3's own key. Every item of round c4 is disposed; what remains open (P15's host question, D-012's
+tie-break for the owner) cannot change the approach. Round c4 was the last impact round the resource policy allows;
+the route does not rest on that. `APPROACH.md` written. Verdict: `ready-for-gate`, with the approach triage first
+(heavy rung).

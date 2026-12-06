@@ -56,3 +56,10 @@
 - Impact questions round c4 returned (the worker wrote its own files; saved as `questions/MISSIONS-c4.md` and
   `QUESTIONS-c4.md`): 15 missions in five groups for C3 and C2's named premise. Impact research c4 dispatched
   (45-49), the fourth and last impact round the resource policy allows for this candidate.
+- Impact research c4 returned, five groups (g2 wrote its own files; g1, g3, g4, g5 transcribed verbatim under D-010).
+  Settle 3 (`DIAGNOSIS.md` section 15): every item disposed; C3's key comparison corrected from the evidence (numbers
+  as numbers; ids, keys, dates and kinds as text) and its within-rank key stated for a unit with no claim; P05 and P16
+  answered; P17's scope names a host read's civil dates; S6 obligations added (canonical civil dates; a payment's
+  persisted overlays agree, a user's edit included). X19 (a statement's expected amount and kept minimum against the
+  S3 notes) and X20 (two readers of an entry's failure date) filed for the approach triage. `APPROACH.md` written;
+  verdict `ready-for-gate`. Approach triage dispatched (50).
