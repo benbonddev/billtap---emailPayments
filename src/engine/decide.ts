@@ -746,18 +746,26 @@ function scheduledChanges(rule: OutcomeRule, facts: ScheduledFacts, claim: Claim
   const billId = res.cand.view.billId;
   const amount = amountOf(claim, ['scheduled'])?.amountCents ?? anyAmount(claim)?.amountCents;
   const single = facts.owner === 'one' || facts.owner === 'early';
-  // A notice that changes a known scheduled payment replaces it: the old schedule ends, its hold with it (cycle 5).
-  if (res.replaces !== undefined && facts.trust === 'verified_accepted') {
-    const old = res.replaces;
-    out.changes.push({ kind: 'set_attempt_status', attempt: refTo(old), lifecycle: 'cancelled', endedOn: claim.effectiveDate, observationId: env.observation.id });
+  // A notice that changes a known scheduled payment reschedules that payment (03: one transfer, whose state follows
+  // its latest claim; cycle 5, re-grounded in A23): its old allocation and hold end, and it is allocated and held
+  // again as this notice's outcome allows. No second attempt shares its identifiers.
+  if (res.reschedules !== undefined && facts.trust === 'verified_accepted' && amount !== undefined) {
+    const id = res.reschedules;
+    out.changes.push({
+      kind: 'reschedule_attempt', attempt: refTo(id), amountCents: amount, effectiveDate: claim.effectiveDate, observationId: env.observation.id,
+      ...(env.observation.sentAt !== undefined ? { noticeSentAt: env.observation.sentAt } : {}),
+    });
     for (const a of state.allocations) {
-      if (a.attemptId === old && a.reversedAt === undefined) out.changes.push({ kind: 'reverse_allocation', allocationId: a.id, at: env.now.device });
+      if (a.attemptId === id && a.reversedAt === undefined) out.changes.push({ kind: 'reverse_allocation', allocationId: a.id, at: env.now.device });
     }
-    const oldOcc = state.allocations.find((a) => a.attemptId === old)?.occurrence;
+    const oldOcc = state.allocations.find((a) => a.attemptId === id)?.occurrence;
     if (oldOcc !== undefined) out.changes.push(...endHold(state, oldOcc));
-  }
-  // A notice of a payment the same email cancels records nothing scheduled (cycle 3, P1).
-  if (facts.trust === 'verified_accepted' && single && amount !== undefined && facts.current) {
+    if (single && facts.current) {
+      out.changes.push({ kind: 'allocate', local: 0, billId, attempt: refTo(id), occurrence: res.occurrence, amountCents: amount });
+      if (rule.outcome === 'pending') out.changes.push({ kind: 'set_hold', occurrence: res.occurrence, attempt: refTo(id), scheduledOn: claim.effectiveDate });
+    }
+  } else if (facts.trust === 'verified_accepted' && single && amount !== undefined && facts.current) {
+    // A notice of a payment the same email cancels records nothing scheduled (cycle 3, P1).
     out.changes.push({
       kind: 'create_attempt', local: 0, billId, bindingRevision: res.cand.view.revision, amountCents: amount,
       effectiveDate: claim.effectiveDate, source: 'scheduled', lifecycle: 'scheduled', evidenceIds: [env.observation.id],

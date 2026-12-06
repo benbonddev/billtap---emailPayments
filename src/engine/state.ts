@@ -93,6 +93,14 @@ export function applyChanges(state: EngineState, changes: readonly Change[], pro
         attempts.push(a);
         break;
       }
+      case 'reschedule_attempt':
+        updateAttempt(refId(c.attempt, proposal), (a) => {
+          a.amountCents = c.amountCents;
+          a.effectiveDate = c.effectiveDate;
+          if (c.noticeSentAt !== undefined) a.noticeSentAt = c.noticeSentAt;
+          if (!a.evidenceIds.includes(c.observationId)) a.evidenceIds.push(c.observationId);
+        });
+        break;
       case 'attach_evidence':
         updateAttempt(refId(c.attempt, proposal), (a) => {
           if (!a.evidenceIds.includes(c.observationId)) a.evidenceIds.push(c.observationId);
@@ -195,7 +203,13 @@ export function applyChanges(state: EngineState, changes: readonly Change[], pro
           status: c.status, decisionId: null,
         };
         if (c.failedOn !== undefined) o.failedOn = c.failedOn;
-        overlays = overlays.filter((x) => x.paymentId !== c.paymentId || x.status !== c.status);
+        // The overlay it replaces may hold the user's own correction of the entry (its amount or date); a confirmation
+        // or failure keeps it (cycle 9, P2: the entry as it stands is what later claims are matched against).
+        const failed = c.status === 'failed';
+        const prior = overlays.filter((x) => x.paymentId === c.paymentId && (x.status === 'failed') === failed).pop();
+        if (prior?.amountCents !== undefined) o.amountCents = prior.amountCents;
+        if (prior?.effectiveDate !== undefined) o.effectiveDate = prior.effectiveDate;
+        overlays = overlays.filter((x) => x.paymentId !== c.paymentId || (x.status === 'failed') !== failed);
         overlays.push(o);
         break;
       }

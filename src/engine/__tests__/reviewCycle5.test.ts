@@ -29,7 +29,9 @@ describe('[logic] code review cycle 5: a scheduled payment cancelled or changed'
   it('[03 "Still current": changed] a notice changing a scheduled payment\'s amount never leaves the old hold standing', () => {
     const p = only(run(make(claim('scheduled', [loc(5000, 'scheduled')], '2026-11-03', { scheduleId: 'SCH-1' }), '2026-10-20')));
     expect(p.outcome).not.toBe('ignore');
-    expect(p.changes.some((c) => c.kind === 'set_attempt_status' && 'id' in c.attempt && c.attempt.id === 'att-s')).toBe(true);
+    // The payment is changed (its state follows its latest claim; cycle 9 re-grounded the mechanism, A23) and the old
+    // hold ends.
+    expect(p.changes.some((c) => c.kind === 'reschedule_attempt' && 'id' in c.attempt && c.attempt.id === 'att-s' && c.amountCents === 5000)).toBe(true);
     expect(kinds(p)).toContain('end_hold');
   });
 });

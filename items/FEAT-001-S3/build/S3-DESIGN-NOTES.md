@@ -656,4 +656,16 @@ this version.
   for a scheduled payment) let a notice change a known schedule (A19 (2), A20 (2)) only when it was not sent before the
   notice the schedule rests on; an older one is that payment as it then stood, kept as evidence. With either time
   unknown, a notice that states a change still changes it (A19), so S6 owes both times.
+- **A23. Code review cycle 9.** (1) **A changed schedule is the same payment** (03 "Same payment": "Claims attach to
+  one payment attempt, whose status follows its latest effective claim"): a notice that changes a known scheduled
+  payment now reschedules that attempt (new `Change` kind `reschedule_attempt`: amount, date, the notice's sent time,
+  evidence), reversing its old allocation and ending its old hold, then allocating and holding it again as the
+  notice's outcome allows. This replaces A19 (2)'s cancel-and-create, which left a cancelled twin sharing the schedule
+  ID and number. An identifier that names a live payment and an ended one names the live one. (2) A return ties only
+  to a payment whose date has come: money that never went out cannot come back (a failure or cancellation still ties
+  within 35 days either side, A19 (1)). (3) A receipt ties to a reported failure (A21 (2)), and a failure to a receipt
+  the same email reports (`namesReceived`), by the watch-period rule a stored payment gets, not a flat 35 days, so
+  the order the two are read in decides nothing. (4) **The user's entry as it stands** (`entryNow`): every relation
+  test matches the entry's amount and date after the user's own correction (an overlay), as the combined view counts
+  it; and putting a confirmation or failure overlay keeps the corrected amount and date of the overlay it replaces.
 

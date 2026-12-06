@@ -122,6 +122,18 @@ export type Change =
       readonly noticeSentAt?: Instant;
     }
   | {
+      /**
+       * A later notice changes a scheduled payment's amount or date: the same transfer, whose state follows its latest
+       * claim (03 "Same payment": "Claims attach to one payment attempt"; A23).
+       */
+      readonly kind: 'reschedule_attempt';
+      readonly attempt: RecordRef;
+      readonly amountCents: Cents;
+      readonly effectiveDate: CivilDate;
+      readonly observationId: string;
+      readonly noticeSentAt?: Instant;
+    }
+  | {
       readonly kind: 'attach_evidence';
       readonly attempt: RecordRef;
       readonly observationId: string;

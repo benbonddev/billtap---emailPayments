@@ -1330,3 +1330,137 @@ that a newer notice still changes a schedule).
 
 Validation after the fold: `npm run typecheck` clean, `npm test` 686/686, `npm run check` ok.
 
+## Cycle 9: candidate `55b9adb` (reviewer read a detached checkout of it)
+
+Verdict: P0 0, P1 2, P2 2. Overall residual risk MEDIUM. Returned verbatim below; dispositions after it. Like cycle 8's,
+this reviewer did not read the specs; its findings were checked against 03 at the fold.
+
+````text
+# Risk review, cycle 9: FEAT-001-S3 engine (`src/engine/*`, `src/records/records.ts`)
+
+**Worktree:** `/home/claude/benbonddev/billtap---emailpayments-c9` at `55b9adb`. Detached, the same commit as `item/FEAT-001-S3`. The working tree is clean.
+
+**What the code is meant to do:** this is the pure decision engine for S3. It resolves which bill, cycle and payment each claim is about, then the ordered outcome table decides, and the engine produces the proposal's changes, cards and effects. It also covers the combined view, displacement and replay. `records.ts` adds `CycleState.statementDate` and `closedAsOf`, and `PaymentAttempt.noticeSentAt`.
+
+**Files reviewed:** all 12 named files, read in full. Beyond them I read `src/ports/host.ts`, `src/engine/__tests__/fixturesA.ts` and the review-cycle 5, 6 and 8 tests (for context and test gaps), and `CLAUDE.md`. At the start I also opened `items/FEAT-001-S3/NEXT.md` and `ITEM.yaml` to orient, which summarise earlier cycles in one line each. I did **not** read `S3-REVIEW.md`, `S3-DESIGN-NOTES.md` or the specs in `context/specs/`. So I checked against the code's own stated rules and real-world payment logic, not against the text of spec 03. There is no `context/REVIEW.md`.
+
+**Checks:** `npm run typecheck` is clean and `npx jest` passes 686 of 686. Every finding below was confirmed with a throwaway probe test using the repo's own fixtures; the probes were run outside the repo and deleted.
+
+**Findings:** P1: 2, P2: 2. This cycle does **not** meet the gate (nothing above P3).
+
+---
+
+### [P1] A changed schedule's replacement shares the old one's IDs, so later emails about it reach the cancelled attempt
+
+**Impact:** whenever a notice changes a scheduled payment, the cancelled old attempt and the live new one share a schedule ID, and a confirmation number if the notice had one. Every later email naming that ID or number finds the dead attempt first:
+- **A verified cancellation of the live schedule** gives `R6.several` with a "which payment failed" card that offers the already-cancelled attempt too. Nothing changes, so the live schedule and its hold stay. The reminder stays held for a payment that will not happen, which is the late-fee direction.
+- **A second change notice** gives `R8.same_payment` and is ignored; the evidence attaches to the dead attempt. The schedule and hold stay on the stale amount and date.
+- **The biller's verified receipt carrying the confirmation number** gives `R9.kept_as_evidence` and is ignored. The live payment is never confirmed.
+
+**Evidence:**
+- `decide.ts:750-768`: the replacement copies `claim.scheduleId` and `confirmationNumber` onto the new attempt. It sets the old attempt's `endedOn` to the *new* scheduled date (`claim.effectiveDate`), not the date it was cancelled.
+- `owner.ts:276-279` sorts attempts by date, so the older, cancelled attempt comes first. Then:
+  - `owner.ts:313-315` (receipt, step 1): `attempts.find` by confirmation number returns the cancelled attempt. `failedRelation(endedOn)` gives `failed_on_or_before` whenever the receipt is dated on or before the new date.
+  - `owner.ts:418-423` (notice): the `ended` check runs before `changed` and `known`, so a further change is treated as the same payment.
+  - `owner.ts:476-478` (correction): linking by number or schedule ID gets two attempts, so `link: 'several'`.
+- Probe: start with a $100 schedule on Nov 5 (SCH-1, C-1), then a change to $120 on Nov 10. The receipt "$120, C-1, Nov 10" was ignored as `R9.kept_as_evidence` against the old attempt. A change to $130 on Nov 12 was ignored as `R8.same_payment`. "Cancelled SCH-1" gave `R6.several` with no changes and a card listing both attempts.
+
+**Fix direction:** when an ID or number names both an ended attempt and a live one, the live one should win. The replaced schedule's `endedOn` should not be the new date.
+
+**Confidence:** high.
+
+---
+
+### [P1] A return dated before a scheduled payment's date can be tied to it and mark it failed
+
+**Impact:** suppose a late return of an older payment arrives after that payment's watch period, and the same amount is scheduled within the next 35 days. The return ties to the future schedule alone (`link: 'one'`). That schedule is marked failed, which is final; its allocation is reversed and its hold ended, and the user gets a **high "payment_failed" alert** about a payment that has not been made yet. When that payment really goes through, its receipt only asks (`failed_after`). The user may pay twice.
+
+**Evidence:** `owner.ts:492` and `owner.ts:496`: `neverOut` attempts match from 35 days before the claim to 35 days after it, for every correction kind. A `returned` claim is not excluded, though money that never went out cannot be returned. Probe: accepted $100 on Oct 3 (its watch ends Oct 25), scheduled $100 on Nov 3, then a `returned` $100 dated Oct 28. Result: `R6.open.alert`, `set_attempt_status att-nov failed` with `endedOn` Oct 28, `reverse_allocation`, `end_hold`, and `payment_failed` at high priority.
+
+**Fix direction:** a `returned` claim should not tie to a payment still scheduled after the claim's date. The window "before its date" belongs to cancelled and failed claims, which is the case the code comment cites (05 ROLE-09).
+
+**Confidence:** medium. The behaviour is certain; the one assumption is that 03 does not intend returns to use the "either side" window, which I could not check against the spec.
+
+---
+
+### [P2] Arrival order decides whether an earlier cycle's receipt counts (step 3b)
+
+**Impact:** the step uses a flat window of 35 days before a failure, not the watch-period rule that stored payments use. So a genuine receipt from the previous cycle is silently ignored if a failure from this cycle was read first. Read the other way round, it is recorded. The code states it follows "Arrival order never decides what happened to the money". If FEAT-002 reads its backlog newest-first, this is the normal first-sync order.
+
+**Evidence:** `owner.ts:337-346` ties a receipt to a known failure when its date is between 35 days before and 5 days after the failure. Stored accepted payments and the user's entries instead tie only within the watch period (`owner.ts:486-495`, `509`). Probe on a fixed $100 bill:
+- Receipt (Oct 3) read first: `R9.auto` records October. The failure (Nov 4) then gets `R6.open.alert`, because Oct 3 is outside its watch.
+- Failure read first, so it sits in `reportedFailures`: the Oct 3 receipt then gets `R9.kept_as_evidence` and **is ignored**.
+
+**Fix direction:** tie a receipt to a known failure by the same watch-period rule a stored payment would get.
+
+**Confidence:** high.
+
+---
+
+### [P2] Payment matching ignores the user's corrected amount and date on their entries
+
+**Impact:** the combined view counts the user's entry at its corrected amount (an overlay with `amountCents` or `effectiveDate`). Payment matching still uses BillTap's original amount and date. After the user takes "update entry" on a "receipt differs" card:
+- another receipt of the same payment shows "receipt differs" again;
+- a failure of that payment cannot be tied to the entry, so it goes to "which payment failed" (`R6.failed.reconcile`) instead of reopening the cycle.
+
+**Evidence:** the code that applies the corrected values is `combine.ts:86-95`, `171-172` and `300-305`. The matching that ignores them is `owner.ts:356` (receipt step 4), `owner.ts:446` (notice), `owner.ts:509` (corrections) and `owner.ts:566` (credits). All of them read `p.amountCents` and `p.paidOn` straight from BillTap.
+
+Probe: entry $100 on Nov 10, corrected to $95; the combined view reads it as settled at $95. A receipt of $95 on Nov 10 gives `R9.ask` with a `receipt_differs` card. A return of $95 gives `R6.failed.reconcile`.
+
+Related, lower confidence: `state.ts:198` replaces any confirmed overlay with a new confirmed one that has no amount, so an `R9.user_payment` on a corrected entry would undo the correction.
+
+**Fix direction:** match against the entry's amount and date after corrections, as `combineFacts` does.
+
+**Confidence:** high on the behaviour, medium on how often it happens (it needs S6's update-entry overlay).
+
+---
+
+## Test gaps
+
+- Changed schedule, then a later cancellation, change notice or numbered receipt naming the shared schedule ID or confirmation number. `reviewCycle5.test.ts:29` stops at the change itself.
+- `returned` against a scheduled payment dated after the return, with no other candidate in its watch.
+- Step 3b against a receipt from the previous cycle, in both reading orders. `reviewCycle7.test.ts` covers `reportedFailures` only around the same payment.
+- Owner resolution against entries whose amount or date the user corrected. `combined.test.ts` covers this only for the combined arithmetic.
+
+## Residual risk
+
+**Overall: MEDIUM.** The two P1s hit routine flows (a schedule changed by the biller; a monthly fixed bill) and can leave a hold standing or invent a failure. Not verified, because the specs were outside this brief:
+- whether 03 allows a `failed` claim to tie, by amount alone, to a schedule up to 35 days later (the same mechanism as P1 #2);
+- whether a later statement should override the user's own answer: `state.ts:137-140` deletes `settledAmount` even when its basis is `user`, which silently reopens a cycle the user said was paid in full;
+- `unitsOf` (`decide.ts:75-80`) decides only the first claim when one bill has several open cycles, dropping any other claims in that event.
+
+## Dismissed
+
+- **A hold left after a schedule and its receipt in one email** (`set_hold` changes nothing in S3). Dismissed: the receipt is decided before the scheduled notice, so the notice is then known as the same payment and no hold is set.
+- **Replay diverging after a claim is re-resolved.** Dismissed: `refineUnit` re-resolves every claim after the first against the state it is decided in. Replay rebuilds from the recorded owner (`replay.ts:47-57`), and the suite's replay check after every test passes.
+- **Correction coverage on cycles closed as `nothing_due` or `skipped`.** Dismissed as a finding: the closure keeps them covered, so they are corrected, not reopened. That looks intended.
+
+## For the coordinator
+
+The NEXT.md gate rule ("passes when a cycle finds nothing above P3") is not met. D-004 allows ten cycles and this was the ninth. I changed no repository files; the probes lived in `/tmp` and are deleted.
+````
+
+### Cycle 9 dispositions
+
+Each finding was checked against cycles 1 to 8 and against 03. None had a disposition. P1 1 is a defect of A19 (2)'s
+mechanism (cancel and create), which 03's own record model rules out: one transfer is one attempt whose state follows
+its latest claim; P1 2 and P2 3 are windows A19 (1) and A21 (2) drew too wide or too flat; P2 4 is a reading of the
+user's entry that the relation tests and the combined view did not share. All four confirmed (each reproduces on
+`55b9adb`) and fixed at the root (design notes A23); `src/engine/__tests__/reviewCycle9.test.ts` holds eight
+regression tests, each failing on `55b9adb`. Two earlier regression tests (cycle 5's "a notice changing a scheduled
+payment's amount never leaves the old hold standing", and cycle 8's "a newer notice still changes it") asserted the
+replaced mechanism (`set_attempt_status` on the old payment); their assertions now state the same requirement through
+the new one (the payment is changed; the old hold ends). No scenario figure changed.
+
+| Finding | Disposition |
+| --- | --- |
+| P1 a changed schedule's twin shares its identifiers; later emails reach the cancelled one | Fixed at the root (A23 (1)): a change reschedules the same attempt (`reschedule_attempt`), so no twin exists; an identifier naming a live and an ended payment names the live one. |
+| P1 a return dated before a scheduled payment's date marks it failed | Fixed (A23 (2)): a return ties only to a payment whose date has come. |
+| P2 arrival order decides whether an earlier cycle's receipt counts | Fixed (A23 (3)): the watch-period rule, for reported failures and same-email receipts alike. |
+| P2 matching ignores the user's corrected entry | Fixed (A23 (4)): `entryNow` in every relation test; an overlay put by the engine keeps the user's correction. |
+| Not verified by the reviewer: a later statement removes a settled amount whose basis is the user's | Not a defect: 03 "Matching rules": a settled amount changes only by "a later verified statement or a user correction, each as a new recorded decision". No change. |
+| Not verified by the reviewer: several open cycles decide only the first claim of the event | DD-47 (amended): an event with no single owner is one `:owner` decision that asks (dismissed in cycle 7). No change. |
+| Test gaps (4) | Each covered by the regression tests above. |
+
+Validation after the fold: `npm run typecheck` clean, `npm test` 694/694, `npm run check` ok.
+

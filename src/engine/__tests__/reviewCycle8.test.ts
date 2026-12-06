@@ -87,12 +87,12 @@ describe('[logic] code review cycle 8: notices read out of order', () => {
 
   it('[03: each claim keeps when its email was sent; "Arrival order never decides"] an older notice never rolls the schedule back', () => {
     const p = only(run(make('2026-11-03', '2026-10-10T15:00:00.000Z')));
-    expect(p.changes.some((c) => c.kind === 'set_attempt_status' && 'id' in c.attempt && c.attempt.id === 'att-new')).toBe(false);
+    expect(p.changes.some((c) => (c.kind === 'set_attempt_status' || c.kind === 'reschedule_attempt') && 'id' in c.attempt && c.attempt.id === 'att-new')).toBe(false);
     expect(kinds(p)).not.toContain('create_attempt');
   });
 
   it('[03 "Still current": "changed it"] a newer notice still changes it', () => {
     const p = only(run(make('2026-11-03', '2026-10-24T15:00:00.000Z')));
-    expect(p.changes.some((c) => c.kind === 'set_attempt_status' && 'id' in c.attempt && c.attempt.id === 'att-new')).toBe(true);
+    expect(p.changes.some((c) => c.kind === 'reschedule_attempt' && 'id' in c.attempt && c.attempt.id === 'att-new' && c.effectiveDate === '2026-11-03')).toBe(true);
   });
 });

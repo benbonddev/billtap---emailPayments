@@ -12,7 +12,7 @@
 - Supersedes: none
 
 Slice S3 settled what C4 and C4a leave open (`items/FEAT-001-S3/build/S3-DESIGN-NOTES.md`, sections 0 to 10 and
-amendments A1 to A22) and built the pure engine to them. What later slices rely on, and their obligations, is in
+amendments A1 to A23) and built the pure engine to them. What later slices rely on, and their obligations, is in
 `context/CONTRACTS.md`. In short:
 
 - **The outcome table reads role-typed facts.** `OUTCOME_RULES` (43 rules in 03's order) reads only `OutcomeFacts`,
@@ -41,7 +41,7 @@ amendments A1 to A22) and built the pure engine to them. What later slices rely 
   `Decision.inputs` stays plain JSON in the record codec; the engine's `decodeDecisionInputs` checks a stored value
   before replay.
 - **Additions to C4:** the `Change` kinds `attach_evidence`, `apply_statement`, `set_displaced`,
-  `move_cycle_state` and `clear_closure`, `linkedPaymentId` on `set_attempt_status` (DD-30), `asOf` on
+  `move_cycle_state`, `clear_closure` and `reschedule_attempt` (a changed schedule is the same attempt, A23), `linkedPaymentId` on `set_attempt_status` (DD-30), `asOf` on
   `set_closure` (a statement or sent date only), `statementDate` optional on `apply_statement`, `CardSpec.payments`
   (the user's entry a card concerns) and `DecisionContext.unitOwner` (the unit's owner as the event gave it, so
   replay rebuilds that unit), the optional `EngineState.reportedFailures` (failures read earlier that tied to no
@@ -65,7 +65,10 @@ amendments A1 to A22) and built the pure engine to them. What later slices rely 
   scheduled payment is that payment; a notice never restores a failed or cancelled payment; a return dated by when
   it was sent is read against the date the cycle's balance is as of; an ended payment is matched as it was before it
   ended, so a repeat notice of one failure is kept as evidence; a number that names no email payment rules out none
-  of the user's entries; a notice sent before the one a schedule rests on never changes it (A22); a
+  of the user's entries; a notice sent before the one a schedule rests on never changes it (A22); a notice that
+  changes a schedule reschedules the same payment, and an identifier naming a live and an ended payment names the
+  live one; a return ties only to a payment whose date has come; reported failures and same-email receipts tie by
+  the watch-period rule; the user's entry is matched as it stands after the user's correction (A23); a
   linked email payment's failure fails the user's entry in the combined view; one rule decides whether any claim is
   about a payment already known (an identifier, or the same-payment test against email payments and the user's
   entries), and a failure or cancellation names a same-email scheduled payment only by identifier or the same
@@ -78,14 +81,14 @@ amendments A1 to A22) and built the pure engine to them. What later slices rely 
   the slice and folded review cycles 1 to 5; a successor session, after a planned handoff mid-slice, folded cycle 6
   and ran the rest. The recurring defect class (how claims relate to known payments and dates) was re-grounded, not
   re-patched, four times (A16, A18, A20 (1), A21, the last a full pass over the relation rules), and A22 completed
-  the pass's known-payment set.
+  the pass's known-payment set and A23 the record model under it (one transfer, one attempt).
 
 ## CONTRACTS.md section (for context/CONTRACTS.md, written at the close)
 
 ## C4 the decision engine (`src/engine/`, FEAT-001-S3)
 
 Pure: every function reads only its arguments (no clock, store or host). Import from `src/engine/index.ts`.
-Design notes: `items/FEAT-001-S3/build/S3-DESIGN-NOTES.md` (sections 0 to 10, amendments A1 to A22); ruling D-008.
+Design notes: `items/FEAT-001-S3/build/S3-DESIGN-NOTES.md` (sections 0 to 10, amendments A1 to A23); ruling D-008.
 
 - **`decide(input: DecideInput): DecisionProposal[]`.** `DecideInput` is the observation (`id`, `location`,
   `verdict`, `setAsideReason`), its events (per `eventIndex`, each interpretation's binding revision and claims as
@@ -101,7 +104,8 @@ Design notes: `items/FEAT-001-S3/build/S3-DESIGN-NOTES.md` (sections 0 to 10, am
   `ignored`), `reasons` (the rule's own code), `owner` (`OwnerResolution`), `candidates`, `acceptedSigner`,
   `ownerLocator`, `templateDigest`, `changes`, `effects` (monitoring events with 03's kind and priority), `cards`
   (`CardSpec`) and `inputs` (`DecisionInputs`).
-- **`Change`** kinds: `create_attempt`, `attach_evidence` (with `upgrade` for a confirmed scheduled or assumed
+- **`Change`** kinds: `create_attempt`, `reschedule_attempt` (a scheduled payment's new amount and date, from a
+  later notice; its allocation and hold follow as separate changes), `attach_evidence` (with `upgrade` for a confirmed scheduled or assumed
   payment), `set_attempt_status` (failed or cancelled, `endedOn`, `linkedPaymentId` for a DD-30 pair), `allocate`,
   `reverse_allocation`, `suspend_allocation`, `reallocate`, `set_settled_amount`, `apply_statement` (statement date,
   expected, minimum due; an expected amount clears a settled amount), `set_balance_assertion`, `set_closure` (with
@@ -141,6 +145,8 @@ Design notes: `items/FEAT-001-S3/build/S3-DESIGN-NOTES.md` (sections 0 to 10, am
     failed, returned and cancellation decisions on the candidate bills that tied to no payment, while within 35 days
     of their effective date, so a receipt or notice read after its payment's failure is decided as 03 says whatever
     the arrival order (A21); supply `DecideInput.observation.sentAt` (the observation's sent time) on every decision,
-    and keep `PaymentAttempt.noticeSentAt` as the engine writes it, so notices are ordered by when they were sent (A22).
+    and keep `PaymentAttempt.noticeSentAt` as the engine writes it, so notices are ordered by when they were sent (A22);
+    map `reschedule_attempt` to an update of that attempt (raising its revision), and `put_overlay` so that a
+    confirmation or failure keeps the user's corrected amount and date on the entry (A23).
   - **FEAT-002:** the verifier writes reason code `duplicated_header` for a duplicated header; binding history keeps
     revision views for corrections from an earlier sender; the evidence seam sends twin bindings as interpretations.
