@@ -15,7 +15,7 @@ import type { Candidate, CandidateResolution, EventOwner } from './owner';
 import { KIND_RANK, SEVERAL_PRECEDENCE, entryEnded, namesScheduled, optionsOf, previousOccurrence, primaryClaim, resolveCandidateFor, resolveEvent } from './owner';
 import {
   acceptSigner, acceptedSignerOf, amountOf, anyAmount, cycleOf, holdMoney, isDuplicatedHeader, isOpen, matchAmount,
-  occurrencesInOrder, statementDateOf,
+  occurrenceOfAttempt, occurrencesInOrder, statementDateOf,
 } from './relate';
 import { firstMatch, resultOf } from './rules';
 import type { OutcomeRule } from './rules';
@@ -707,6 +707,8 @@ function askCard(rule: OutcomeRule, facts: ReceivedFacts | CreditFacts, claim: C
     const options = res.cycles.map((occurrence) => ({ billId, occurrence }));
     out.cards.push({
       kind: 'two_cycles', actions: ['pick', 'reject'], occurrences: res.cycles, options, wording: { reasonCode: 'two_cycles', params: {} }, ...base,
+      // The scheduled payment a receipt confirms is the one to place (cycle 12; A26).
+      ...(res.places === true ? { attempts: res.attemptIds.map(refTo) } : {}),
     });
     return;
   }
@@ -771,7 +773,8 @@ function scheduledChanges(rule: OutcomeRule, facts: ScheduledFacts, claim: Claim
     for (const a of state.allocations) {
       if (a.attemptId === id && a.reversedAt === undefined) out.changes.push({ kind: 'reverse_allocation', allocationId: a.id, at: env.now.device });
     }
-    const oldOcc = state.allocations.find((a) => a.attemptId === id)?.occurrence;
+    // The cycle it is leaving: its live allocation's (cycle 12; A26).
+    const oldOcc = occurrenceOfAttempt(state, id);
     if (oldOcc !== undefined) out.changes.push(...endHold(state, oldOcc));
     if (single && facts.current) {
       out.changes.push({ kind: 'allocate', local: 0, billId, attempt: refTo(id), occurrence: res.occurrence, amountCents: amount });
@@ -810,7 +813,9 @@ function statementChanges(facts: StatementFacts, claim: ClaimView, res: Candidat
   // A statement older than the one the cycle already rests on changes nothing about that cycle: the newer stands
   // (03 "A newer statement replaces the assertion"; cycle 11, A25; the past-due counterpart is A24 (3)).
   const stored = cycleOf(state, res.occurrence)?.statementDate;
-  const older = statementDate !== undefined && stored !== undefined && statementDate < stored;
+  // One whose date can't be read can't be shown newer, so it is treated as older (03: "When the dates can't be read";
+  // cycle 12, A26): the dated statement stands, and the reminder is never silenced by an undatable one.
+  const older = stored !== undefined && (statementDate === undefined || statementDate < stored);
   if (sets && chosen?.amountCents !== undefined) {
     const basis = bill.cardTarget === 'minimum_due' && chosen.meaning === 'minimum_due' ? 'minimum_due' : 'statement';
     change.expected = { amountCents: chosen.amountCents, basis };

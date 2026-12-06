@@ -23,14 +23,14 @@
 ## Next action
 
 1. Push the local commits (see "Not pushed").
-2. Run the next cycle (12 of 27, D-008) with the same minimal handoff; the gate passes when a cycle finds nothing above
+2. Run the next cycle (13 of 27, D-008) with the same minimal handoff; the gate passes when a cycle finds nothing above
    P3 (record its P3s as residuals in CONTRACTS.md). Then verification on a clean checkout (`build/VERIFICATION.md`),
    the close from the drafts (its ruling takes the next free number), the final merge, and end the slice.
 3. Meanwhile, the work that does not depend on S3 goes on: FEAT-001-S5 and FEAT-001-S8 depend only on S2.
 
 ## In flight
 
-Nothing. Cycle 11 (P1 2, P2 1) is folded as A25.
+Nothing. Cycle 12 (P1 1, P2 4) is folded as A26.
 
 ## Decision cards
 

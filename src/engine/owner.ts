@@ -303,14 +303,20 @@ function resolveReceived(cand: Candidate, claim: ClaimView, state: EngineState, 
   const amount = amountOf(claim, ['paid'])?.amountCents;
   const attempts = billAttempts(state, cand.view.billId).filter((a) => a.lifecycle !== 'withdrawn');
   const at = (a: PaymentAttempt, relation: ReceivedRelation): CandidateResolution | null => {
-    // A scheduled payment counted on no cycle (a notice moved it where several cycles could own it) is placed by its
-    // receipt as a new payment would be (03 "Check windows and cycle assignment"; cycle 11, A25): one cycle, or ask.
-    if (relation === 'confirms_scheduled' && !state.allocations.some((x) => x.attemptId === a.id && x.reversedAt === undefined &&
-      x.suspendedAt === undefined && x.mergedAt === undefined)) {
+    // A scheduled payment counted on no cycle (every allocation reversed: a notice moved it where several cycles could
+    // own it) is placed by its receipt as a new payment would be (03 "Check windows and cycle assignment"; A25): one
+    // open cycle, or ask, with the same checks a new receipt gets (cycle 12). A suspended allocation is placed by the
+    // DD-09 picker, never by a receipt.
+    if (relation === 'confirms_scheduled' && !state.allocations.some((x) => x.attemptId === a.id && x.reversedAt === undefined)) {
       const placed = assignReceipt(state, cand.bill, claim.effectiveDate);
       if (placed === null) return null;
       const base = { cand, occurrence: placed.occurrence, relation, attemptIds: [a.id], places: true };
       if (placed.cycles !== undefined) return { ...base, owner: ownerOf(cand, placed.occurrence, false), early: false, cycles: placed.cycles };
+      const host = cand.bill.occurrences.find((o) => o.key === placed.occurrence);
+      // A cycle not open, or one already holding a payment, asks (03 "How emails relate"; the Auto row's open cycle).
+      if (host !== undefined && (!isOpen(state, host) || holdsPayment(state, host))) {
+        return { ...base, owner: ownerOf(cand, placed.occurrence, false), early: false, relation: 'other_accepted' };
+      }
       return { ...base, owner: placed.early ? ownerOf(cand, placed.occurrence, true) : existing(a), early: placed.early };
     }
     const occ = occurrenceOfAttempt(state, a.id) ?? homeCycle(state, cand.bill, claim.effectiveDate);

@@ -12,7 +12,7 @@
 - Supersedes: none
 
 Slice S3 settled what C4 and C4a leave open (`items/FEAT-001-S3/build/S3-DESIGN-NOTES.md`, sections 0 to 10 and
-amendments A1 to A25) and built the pure engine to them. What later slices rely on, and their obligations, is in
+amendments A1 to A26) and built the pure engine to them. What later slices rely on, and their obligations, is in
 `context/CONTRACTS.md`. In short:
 
 - **The outcome table reads role-typed facts.** `OUTCOME_RULES` (43 rules in 03's order) reads only `OutcomeFacts`,
@@ -71,7 +71,8 @@ amendments A1 to A25) and built the pure engine to them. What later slices rely 
   the watch-period rule; the user's entry is matched as it stands after the user's correction (A23), read from
   whichever overlay carries it, failed or not, by the combined view and the relation tests alike; a past due older
   than the cycle's balance date contradicts nothing (A24), and an older statement changes nothing about its cycle; a
-  receipt places a scheduled payment counted on no cycle as it confirms it (A25); a
+  receipt places a scheduled payment counted on no cycle as it confirms it, with a new receipt's checks, and leaves
+  a displaced one to its picker; a statement whose date can't be read never overrides a dated one (A25, A26); a
   linked email payment's failure fails the user's entry in the combined view; one rule decides whether any claim is
   about a payment already known (an identifier, or the same-payment test against email payments and the user's
   entries), and a failure or cancellation names a same-email scheduled payment only by identifier or the same
@@ -91,7 +92,7 @@ amendments A1 to A25) and built the pure engine to them. What later slices rely 
 ## C4 the decision engine (`src/engine/`, FEAT-001-S3)
 
 Pure: every function reads only its arguments (no clock, store or host). Import from `src/engine/index.ts`.
-Design notes: `items/FEAT-001-S3/build/S3-DESIGN-NOTES.md` (sections 0 to 10, amendments A1 to A25); ruling D-009.
+Design notes: `items/FEAT-001-S3/build/S3-DESIGN-NOTES.md` (sections 0 to 10, amendments A1 to A26); ruling D-009.
 
 - **`decide(input: DecideInput): DecisionProposal[]`.** `DecideInput` is the observation (`id`, `location`,
   `verdict`, `setAsideReason`), its events (per `eventIndex`, each interpretation's binding revision and claims as

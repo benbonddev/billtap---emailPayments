@@ -682,4 +682,11 @@ this version.
   a scheduled payment counted on no cycle (a notice moved it where several cycles could own it, A23 (1)) places it as
   a new receipt would be placed (`assignReceipt`): on one cycle it is allocated there as it is upgraded (`places`);
   with several, it asks which (`two_cycles`). A confirmed payment is never left uncounted (principle 3).
+- **A26. Code review cycle 12.** (1) A25 (2)'s "counted on no cycle" means every allocation reversed: a suspended
+  (DD-09) or merged allocation is still placed, by its picker or merge, never again by a receipt. (2) A receipt that
+  places such a payment gets a new receipt's checks: placed on a cycle not open, or one already holding a payment, it
+  asks (`other_accepted`, naming the payment); with several cycles, the `two_cycles` card names the payment to place.
+  (3) A reschedule ends the hold on the cycle the payment leaves (its live allocation's). (4) A statement whose date
+  can't be read, on a cycle that already rests on a dated statement, is treated as older (A25 (1)): it changes nothing
+  about that cycle, so an undatable statement never silences the reminder.
 

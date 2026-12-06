@@ -1698,3 +1698,143 @@ regression tests, each failing on `1cc888f`.
 
 Validation after the fold: `npm run typecheck` clean, `npm test` 702/702, `npm run check` ok.
 
+## Cycle 12: candidate `807dc37` (reviewer read a detached checkout of it)
+
+Verdict: P0 0, P1 1, P2 4. Overall residual risk MEDIUM. Returned verbatim below; dispositions after it.
+
+````text
+# Risk Review: emailPayments decision engine (FEAT-001-S3, at commit 807dc37, after cycle 11 was folded)
+
+**Change intent**: This is the pure decision engine (C4). It covers owner resolution, the facts the outcome table reads, the ordered outcome rules, proposals, the combined view, state application, displacement and replay. The newest change (cycle 11, A25) makes two behaviours new. A statement older than the one a cycle already rests on now changes nothing. A receipt that confirms a scheduled payment counted on no cycle now places that payment on a cycle.
+
+**Files reviewed**: all 12 named files in full: `src/engine/{types,facts,rules,owner,relate,decide,combine,state,displace,replay,index}.ts` and `src/records/records.ts`. I also read the cycle-11 diff (`git diff HEAD~1`).
+
+**Findings**: P0 0 · P1 1 · P2 4
+
+**How far this review reached**: `CLAUDE.md` says a worker reads only what its dispatch names, so I did not open the specs, decisions, `S3-REVIEW.md`, the test fixtures, or `src/core` / `src/ports` / `src/app`. Where a finding cites 03, the wording comes from the code's own comments, not the spec text. The full suite passes (`npx jest`: 28 suites, 702 tests), and `tsc --noEmit` is clean. No context/REVIEW.md exists.
+
+---
+
+### [P1] A receipt now places a displaced payment a second time while its DD-09 picker is still open (regression from cycle 11)
+
+**Impact**: Take a scheduled or assumed payment whose allocation was suspended by displacement (DD-09). When its receipt arrives, the payment gets a new live allocation, but the suspended allocation and its open `displaced_payment` picker stay. Right after the receipt, the payment is counted on the new cycle and also listed in that cycle's `needsPlacing`. If the user then answers the picker, the same transfer would sit on two cycles.
+
+**Evidence**:
+- `owner.ts:308-309`: the new A25 test calls a payment "unplaced" when it has no allocation that is live. A live allocation means one with no `reversedAt`, no `suspendedAt` and no `mergedAt`, so a suspended allocation counts as "unplaced" too.
+- `displace.ts:76`: `displace` suspends every live allocation on a displaced cycle, whatever the attempt's state, scheduled ones included.
+- `decide.ts:653-655`: the receipt therefore takes the `places` path and emits `allocate` on `res.occurrence`, next to `attach_evidence` with an upgrade to `accepted`.
+- `combine.ts:352-361`: once the attempt is `accepted`, its suspended allocation appears in `needsPlacing` on every other open occurrence of the bill. That includes the one it has just been allocated to, because the suspended allocation still carries the old key.
+- Before cycle 11 the payment went to its suspended allocation's old key (`occurrenceOfAttempt`, `relate.ts:85-89`, falls back to the latest allocation). The upgrade then made no allocation, and the picker placed the payment once.
+
+**Fix direction**: Limit the "unplaced" test to attempts whose allocations are all reversed, or leave suspended allocations to the DD-09 picker.
+
+**Confidence**: high that the state is inconsistent after the receipt; medium on the double count after the picker is answered, because the answer handler is outside this scope.
+
+---
+
+### [P2] A placed payment skips the checks a new payment gets, so it can be auto-allocated to a paid or closed cycle
+
+**Impact**: A25's comment (`owner.ts:306-307`) says the receipt places the payment "as a new payment would be … one cycle, or ask". A new payment, though, asks when:
+- its cycle already holds the user's entry or an accepted email payment (`owner.ts:413-416`), or
+- the cycle is not open (`decide.ts:249`, `notOpen` applies only when the relation is `new`).
+
+The `places` path keeps the relation `confirms_scheduled` and makes the owner `existing_attempt`. So `R9.same_payment` (`rules.ts:162-164`) auto-allocates when:
+- `assignReceipt` returns a cycle that is already paid (`owner.ts:435-436`, `receiptCycle`), or
+- it returns the latest cycle when no cycle is open, which may be closed `nothing_due` or `settled_per_statement` (`owner.ts:438-439`).
+
+The result is a silent extra payment on a settled cycle, where the rules for a new receipt would ask.
+
+**Evidence**: `owner.ts:310-314` (no relation check after placing); `decide.ts:249` (`notOpen` only for `relation === 'new'`); `decide.ts:653-654`.
+
+**Fix direction**: When placing, apply the same cycle-holds-a-payment and not-open checks a new receipt gets, so these cases go to Ask.
+
+**Confidence**: high
+
+---
+
+### [P2] When two cycles could own a placed payment, the card does not name the payment
+
+**Impact**: If `assignReceipt` returns several cycles, the unit asks with a `two_cycles` card. The card carries only bill and cycle options and no `attempts` reference. An answer to that card cannot allocate the existing scheduled attempt. The likely result is a new payment recorded beside it, while the original stays `scheduled` and on no cycle. Because it is still `scheduled`, later failures and cancellations can still tie to it within ±35 days (`owner.ts:531-537`), which can turn a clean `link: 'one'` into `several`.
+
+**Evidence**: `owner.ts:313` (the `places` result with `cycles`, `attemptIds: [a.id]`); `decide.ts:706-711` (the `two_cycles` card is built from `base` only, without `res.attemptIds`). The cycle-11 test accepts `outcome === 'ask'` without checking the card.
+
+**Fix direction**: Carry `attempts: res.attemptIds.map(refTo)` on the `two_cycles` card when `res.places` is set.
+
+**Confidence**: medium (how the card is answered is outside this scope)
+
+---
+
+### [P2] A reschedule can end the hold on the wrong cycle
+
+**Impact**: After a payment has been rescheduled once, a second reschedule can end the hold on the cycle the payment had already left. The cycle it is leaving keeps its hold, so that cycle's reminder stays suppressed although nothing is scheduled on it any more. That matters for principle 7 (a missed reminder can cost a late fee).
+
+**Evidence**: `decide.ts:774-775`: `oldOcc = state.allocations.find((a) => a.attemptId === id)?.occurrence` takes the first allocation, live or reversed. After one reschedule, the attempt has a reversed allocation on its old cycle and a live one on its current cycle. Which one is found first depends on the order `state.allocations` is read in. `occurrenceOfAttempt` (`relate.ts:85-89`) already prefers the live allocation; this code does not use it.
+
+**Fix direction**: End the hold on the occurrence of the attempt's live allocation (`occurrenceOfAttempt`).
+
+**Confidence**: medium (depends on the order allocations are read in)
+
+---
+
+### [P2] A statement dated only by its due date gets past the new "older statement" guard and can overwrite a newer one
+
+**Impact**: Two harms follow when a cycle already rests on a dated statement and a qualifying statement dated only by its due date arrives:
+- Its amount replaces the dated statement's `expected` amount.
+- If that amount is $0.00, it closes the cycle `nothing_due`.
+
+Its age cannot be read, so it may be the older one. The cycle-11 rule is that an older statement changes nothing, and the code's own comments say "When the dates can't be read, Ask". Today it overwrites silently.
+
+**Evidence**: `decide.ts:808` and `decide.ts:813`: `older` is true only when `statementDate !== undefined`, and `statementDateOf` (`relate.ts:142-144`) returns `undefined` for `dateMeaning: 'due'`. As a result, `decide.ts:814-823` pushes `apply_statement` with `expected` and possibly `set_closure`. `state.ts:145-148` then overwrites `expected` and deletes `settledAmount`.
+
+**Fix direction**: When the cycle already has a `statementDate` and the incoming statement has none, do not replace `expected` and do not close the cycle; ask, or treat it as older.
+
+**Confidence**: medium (I did not read 03's text; this rests on the code's quotations of it)
+
+---
+
+## Test Gaps
+
+- `owner.ts` `resolveReceived`, the `places` path, and `decide.ts` `autoChanges`: there is no test where the attempt's allocation is suspended rather than reversed (relates to the P1).
+- The `places` path landing on a cycle that already holds a payment, or on a closed cycle (P2).
+- The first cycle-11 test (`reviewCycle11.test.ts`) accepts `ask` without checking that the card names the attempt (P2).
+- `scheduledChanges`, the reschedule branch: no test of a second reschedule after an earlier allocation was reversed, checking which cycle's hold ends.
+- `statementChanges`: no test of a due-date-only statement arriving after a dated one.
+
+(Only the cycle-11 test file was read, through the diff. The other gaps are inferred from the code paths, not checked against the suite.)
+
+## Residual Risk
+
+**Overall**: MEDIUM
+
+The P1 is a cycle-11 regression on the DD-09 displacement path. It leaves the combined view inconsistent: the payment is both counted and listed as needing placement. The impact of the P1 and of the `two_cycles` finding depends on how S5/S6 answer the picker and card. That code was not in scope. Specs, decisions and fixtures were not read, so no finding is checked against the text of 03; the spec claims rest on the code's quotations.
+
+One edge I did not raise as a finding: the `older` comparison (`decide.ts:813`) sets a sent date, which can run later than the real statement date, against a statement date. A genuinely newer statement dated a day or two after an older one that was dated only by when it was sent could be skipped as "older". This is plausible only when a biller reissues a statement; low confidence.
+
+## Dismissed
+
+- **Replay placeholder with `occurrence: ''`** (`replay.ts:51-55`): Refuted. The placeholder is used only for a non-primary claim. `refineUnit` re-resolves such a claim (`decide.ts:441-442`), and the primary claim is always the event's first unit, so replay re-resolves it the same way.
+- **`put_overlay` dropping the user's correction of an entry** (`state.ts:206-216`): Refuted. It copies the amount and date before filtering, and it keeps the overlay of the other status, so `overlayFor` still prefers the failed one.
+- **The new `records.ts` fields breaking stored records**: Refuted. `statementDate`, `closedAsOf` and `noticeSentAt` are all `opt(...)` under schema version 1, so records stored before them still decode.
+- **`correctionChanges` reversing a suspended allocation**: Not a defect. The filter allows it (`decide.ts:315`); reversing a displaced allocation when its payment fails is correct.
+````
+
+### Cycle 12 dispositions
+
+Each finding was checked against cycles 1 to 11 and against 03: none had a disposition. The P1 and two P2s are cases
+A25 (2) left open (a regression on the DD-09 path, and the checks a placed receipt skipped); the reschedule finding is
+in A23 (1)'s code; the statement finding is A25 (1)'s guard missing the undatable case. All five confirmed and fixed
+(design notes A26); `src/engine/__tests__/reviewCycle12.test.ts` holds five regression tests, each failing on
+`807dc37`.
+
+| Finding | Disposition |
+| --- | --- |
+| P1 a displaced payment is placed again by its receipt | Fixed (A26 (1)): only a payment whose every allocation is reversed is placed by a receipt. |
+| P2 a placed payment skips a new receipt's checks | Fixed (A26 (2)): a cycle not open or already holding a payment asks. |
+| P2 the `two_cycles` card does not name the payment | Fixed (A26 (2)). |
+| P2 a reschedule ends the hold on the wrong cycle | Fixed (A26 (3)). |
+| P2 an undatable statement passes the older-statement guard | Fixed (A26 (4)). |
+| Not raised by the reviewer: a sent-dated statement compared with a statement-dated one | 03 accepts a sent date as a statement's date (A20 (1)); a reissued statement is the edge the reviewer names, at low confidence. No change; noted for the close as a residual. |
+| Test gaps (5) | Covered by the regression tests above. |
+
+Validation after the fold: `npm run typecheck` clean, `npm test` 707/707, `npm run check` ok.
+
