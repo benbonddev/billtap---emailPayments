@@ -1,0 +1,519 @@
+start OCT view: settled=false remaining=5000 owed=10000 basis=balance
+--- A1 assertion 5000@10-01; statement $100.00 dated 10-01
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","statementDate":"2026-10-01","expected":{"amountCents":10000,"basis":"statement"}}
+    change {"kind":"update_binding","bindingId":"bnd-A1","set":{"statementSeen":true}}
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"statementDate":"2026-10-01","balanceAssertion":{"amountCents":5000,"statementDate":"2026-10-01","decisionId":null},"expected":{"amountCents":10000,"basis":"statement","decisionId":null}} :: settled=false remaining=5000 owed=10000 basis=balance
+--- A2 assertion 5000@10-01; statement $0.00 dated 10-01
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","statementDate":"2026-10-01","expected":{"amountCents":0,"basis":"statement"}}
+    change {"kind":"update_binding","bindingId":"bnd-A1","set":{"statementSeen":true}}
+    change {"kind":"set_closure","occurrence":"bill-A@2026-10-15","closedBy":"nothing_due","asOf":"2026-10-01"}
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"statementDate":"2026-10-01","balanceAssertion":{"amountCents":5000,"statementDate":"2026-10-01","decisionId":null},"expected":{"amountCents":0,"basis":"statement","decisionId":null},"closedBy":"nothing_due","closedAsOf":"2026-10-01"} :: settled=true remaining=0 owed=0 basis=closed
+--- A3 assertion 5000@10-01; statement $100.00 dated 09-30 (older)
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"update_binding","bindingId":"bnd-A1","set":{"statementSeen":true}}
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"statementDate":"2026-10-01","balanceAssertion":{"amountCents":5000,"statementDate":"2026-10-01","decisionId":null}} :: settled=false remaining=5000 owed=10000 basis=balance
+--- A4 assertion 5000@10-01; statement $100.00 dated 10-02 (newer)
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","statementDate":"2026-10-02","expected":{"amountCents":10000,"basis":"statement"}}
+    change {"kind":"update_binding","bindingId":"bnd-A1","set":{"statementSeen":true}}
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"statementDate":"2026-10-02","balanceAssertion":{"amountCents":5000,"statementDate":"2026-10-01","decisionId":null},"expected":{"amountCents":10000,"basis":"statement","decisionId":null}} :: settled=false remaining=5000 owed=10000 basis=balance
+--- A5 assertion 5000@10-01; undated statement $100.00 (dateMeaning due)
+  decision undefined outcome=ignore rule=R7.no_owner occ=null
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"statementDate":"2026-10-01","balanceAssertion":{"amountCents":5000,"statementDate":"2026-10-01","decisionId":null}} :: settled=false remaining=5000 owed=10000 basis=balance
+--- A6 assertion 5000@10-01; undated statement $0.00
+  decision undefined outcome=ignore rule=R7.no_owner occ=null
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"statementDate":"2026-10-01","balanceAssertion":{"amountCents":5000,"statementDate":"2026-10-01","decisionId":null}} :: settled=false remaining=5000 owed=10000 basis=balance
+start nothing_due OCT view: settled=true remaining=0 owed=0 basis=closed
+--- B1 nothing_due@10-01; statement $100.00 dated 10-01
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","statementDate":"2026-10-01","expected":{"amountCents":10000,"basis":"statement"}}
+    change {"kind":"clear_closure","occurrence":"bill-A@2026-10-15"}
+    change {"kind":"update_binding","bindingId":"bnd-A1","set":{"statementSeen":true}}
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"statementDate":"2026-10-01","expected":{"amountCents":10000,"basis":"statement","decisionId":null}} :: settled=false remaining=10000 owed=10000 basis=expected
+--- B2 nothing_due@10-01; same $0.00 statement again dated 10-01
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","statementDate":"2026-10-01","expected":{"amountCents":0,"basis":"statement"}}
+    change {"kind":"update_binding","bindingId":"bnd-A1","set":{"statementSeen":true}}
+    change {"kind":"set_closure","occurrence":"bill-A@2026-10-15","closedBy":"nothing_due","asOf":"2026-10-01"}
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"statementDate":"2026-10-01","closedBy":"nothing_due","closedAsOf":"2026-10-01","expected":{"amountCents":0,"basis":"statement","decisionId":null}} :: settled=true remaining=0 owed=0 basis=closed
+--- B3 nothing_due@10-01; statement $100.00 dated 09-30
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"update_binding","bindingId":"bnd-A1","set":{"statementSeen":true}}
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"statementDate":"2026-10-01","closedBy":"nothing_due","closedAsOf":"2026-10-01","expected":{"amountCents":0,"basis":"statement","decisionId":null}} :: settled=true remaining=0 owed=0 basis=closed
+--- B4 nothing_due@10-01; statement $100.00 dated 10-02
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","statementDate":"2026-10-02","expected":{"amountCents":10000,"basis":"statement"}}
+    change {"kind":"clear_closure","occurrence":"bill-A@2026-10-15"}
+    change {"kind":"update_binding","bindingId":"bnd-A1","set":{"statementSeen":true}}
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"statementDate":"2026-10-02","expected":{"amountCents":10000,"basis":"statement","decisionId":null}} :: settled=false remaining=10000 owed=10000 basis=expected
+--- B5 nothing_due@10-01; undated statement $100.00
+  decision undefined outcome=ignore rule=R7.no_owner occ=null
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"statementDate":"2026-10-01","closedBy":"nothing_due","closedAsOf":"2026-10-01","expected":{"amountCents":0,"basis":"statement","decisionId":null}} :: settled=true remaining=0 owed=0 basis=closed
+--- B6 settled_per_statement@10-01 on OCT; statement $100.00 dated 10-01
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","statementDate":"2026-10-01","expected":{"amountCents":10000,"basis":"statement"}}
+    change {"kind":"update_binding","bindingId":"bnd-A1","set":{"statementSeen":true}}
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"statementDate":"2026-10-01","closedBy":"settled_per_statement","closedAsOf":"2026-10-01","expected":{"amountCents":10000,"basis":"statement","decisionId":null}} :: settled=true remaining=0 owed=0 basis=closed
+--- B7 settled_per_statement@10-01 on OCT; statement $100.00 dated 10-02
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","statementDate":"2026-10-02","expected":{"amountCents":10000,"basis":"statement"}}
+    change {"kind":"update_binding","bindingId":"bnd-A1","set":{"statementSeen":true}}
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"statementDate":"2026-10-02","closedBy":"settled_per_statement","closedAsOf":"2026-10-01","expected":{"amountCents":10000,"basis":"statement","decisionId":null}} :: settled=true remaining=0 owed=0 basis=closed
+--- B8 nothing_due with no closedAsOf, no statementDate; statement $100.00 dated 10-01
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","statementDate":"2026-10-01","expected":{"amountCents":10000,"basis":"statement"}}
+    change {"kind":"clear_closure","occurrence":"bill-A@2026-10-15"}
+    change {"kind":"update_binding","bindingId":"bnd-A1","set":{"statementSeen":true}}
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"statementDate":"2026-10-01","expected":{"amountCents":10000,"basis":"statement","decisionId":null}} :: settled=false remaining=10000 owed=10000 basis=expected
+--- B9 nothing_due no closedAsOf; undated $100.00
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","expected":{"amountCents":10000,"basis":"statement"}}
+    change {"kind":"clear_closure","occurrence":"bill-A@2026-10-15"}
+    change {"kind":"update_binding","bindingId":"bnd-A1","set":{"statementSeen":true}}
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"expected":{"amountCents":10000,"basis":"statement","decisionId":null}} :: settled=false remaining=10000 owed=10000 basis=expected
+--- C1 fresh; undated $100.00
+  decision undefined outcome=ignore rule=R7.no_owner occ=null
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {} :: settled=false remaining=10000 owed=10000 basis=billtap
+--- C2 fresh; undated $0.00
+  decision undefined outcome=ignore rule=R7.no_owner occ=null
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {} :: settled=false remaining=10000 owed=10000 basis=billtap
+--- C3 fresh; dated $0.00 (own cycle)
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","statementDate":"2026-10-01","expected":{"amountCents":0,"basis":"statement"}}
+    change {"kind":"update_binding","bindingId":"bnd-A1","set":{"statementSeen":true}}
+    change {"kind":"set_closure","occurrence":"bill-A@2026-10-15","closedBy":"nothing_due","asOf":"2026-10-01"}
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"statementDate":"2026-10-01","expected":{"amountCents":0,"basis":"statement","decisionId":null},"closedBy":"nothing_due","closedAsOf":"2026-10-01"} :: settled=true remaining=0 owed=0 basis=closed
+--- C4 fresh; dated $100 + past_due $0 (SEP earlier open, due 09-07 < 10-01)
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","statementDate":"2026-10-01","expected":{"amountCents":10000,"basis":"statement"}}
+    change {"kind":"update_binding","bindingId":"bnd-A1","set":{"statementSeen":true}}
+    change {"kind":"set_closure","occurrence":"bill-A@2026-09-07","closedBy":"settled_per_statement","asOf":"2026-10-01"}
+  after: SEP {"closedBy":"settled_per_statement","closedAsOf":"2026-10-01"} :: settled=true remaining=0 owed=0 basis=closed
+  after: OCT {"statementDate":"2026-10-01","expected":{"amountCents":10000,"basis":"statement","decisionId":null}} :: settled=false remaining=10000 owed=10000 basis=expected
+--- C5 fresh; undated $100 + past_due $0
+  decision undefined outcome=ignore rule=R7.no_owner occ=null
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {} :: settled=false remaining=10000 owed=10000 basis=billtap
+--- C6 fresh; dated $0.00 due + past_due $0
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","statementDate":"2026-10-01","expected":{"amountCents":0,"basis":"statement"}}
+    change {"kind":"update_binding","bindingId":"bnd-A1","set":{"statementSeen":true}}
+    change {"kind":"set_closure","occurrence":"bill-A@2026-10-15","closedBy":"nothing_due","asOf":"2026-10-01"}
+    change {"kind":"set_closure","occurrence":"bill-A@2026-09-07","closedBy":"settled_per_statement","asOf":"2026-10-01"}
+  after: SEP {"closedBy":"settled_per_statement","closedAsOf":"2026-10-01"} :: settled=true remaining=0 owed=0 basis=closed
+  after: OCT {"statementDate":"2026-10-01","expected":{"amountCents":0,"basis":"statement","decisionId":null},"closedBy":"nothing_due","closedAsOf":"2026-10-01"} :: settled=true remaining=0 owed=0 basis=closed
+--- C7 card statement_balance; dated $100 + past_due $0
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","statementDate":"2026-10-01","expected":{"amountCents":10000,"basis":"statement"}}
+    change {"kind":"update_binding","bindingId":"bnd-A1","set":{"statementSeen":true}}
+    card earlier_open occ=["bill-A@2026-09-07"] reason=earlier_open_minimum_only
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"statementDate":"2026-10-01","expected":{"amountCents":10000,"basis":"statement","decisionId":null}} :: settled=false remaining=10000 owed=10000 basis=expected
+--- C8 card minimum_due; dated min $25 + sb $100 + past_due $0
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","statementDate":"2026-10-01","expected":{"amountCents":2500,"basis":"minimum_due"},"minimumDueCents":2500}
+    change {"kind":"update_binding","bindingId":"bnd-A1","set":{"statementSeen":true}}
+    change {"kind":"set_closure","occurrence":"bill-A@2026-09-07","closedBy":"settled_per_statement","asOf":"2026-10-01"}
+  after: SEP {"closedBy":"settled_per_statement","closedAsOf":"2026-10-01"} :: settled=true remaining=0 owed=0 basis=closed
+  after: OCT {"statementDate":"2026-10-01","expected":{"amountCents":2500,"basis":"minimum_due","decisionId":null},"minimumDue":{"amountCents":2500,"decisionId":null}} :: settled=false remaining=2500 owed=2500 basis=expected
+--- C9 generic (non-qualifying) $100 due
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","statementDate":"2026-10-01"}
+    change {"kind":"update_binding","bindingId":"bnd-A1","set":{"statementSeen":true}}
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"statementDate":"2026-10-01"} :: settled=false remaining=10000 owed=10000 basis=billtap
+--- C10 SEP has newer assertion@10-05; statement dated 10-01 past_due $0 -> earlier cycle skip
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","statementDate":"2026-10-01","expected":{"amountCents":10000,"basis":"statement"}}
+    change {"kind":"update_binding","bindingId":"bnd-A1","set":{"statementSeen":true}}
+  after: SEP {"balanceAssertion":{"amountCents":3000,"statementDate":"2026-10-05","decisionId":null}} :: settled=false remaining=3000 owed=10000 basis=balance
+  after: OCT {"statementDate":"2026-10-01","expected":{"amountCents":10000,"basis":"statement","decisionId":null}} :: settled=false remaining=10000 owed=10000 basis=expected
+--- U1 fresh; undated $100 (effective=due 10-15, dateMeaning due)
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","expected":{"amountCents":10000,"basis":"statement"}}
+    change {"kind":"update_binding","bindingId":"bnd-A1","set":{"statementSeen":true}}
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"expected":{"amountCents":10000,"basis":"statement","decisionId":null}} :: settled=false remaining=10000 owed=10000 basis=expected
+--- U2 fresh; undated $0.00
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","expected":{"amountCents":0,"basis":"statement"}}
+    change {"kind":"update_binding","bindingId":"bnd-A1","set":{"statementSeen":true}}
+    change {"kind":"set_closure","occurrence":"bill-A@2026-10-15","closedBy":"nothing_due"}
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"expected":{"amountCents":0,"basis":"statement","decisionId":null},"closedBy":"nothing_due"} :: settled=true remaining=0 owed=0 basis=closed
+--- U3 fresh; undated $100 + past_due $0 (SEP open)
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","expected":{"amountCents":10000,"basis":"statement"}}
+    change {"kind":"update_binding","bindingId":"bnd-A1","set":{"statementSeen":true}}
+    card earlier_open occ=["bill-A@2026-09-07"] reason=earlier_open_date_unknown
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"expected":{"amountCents":10000,"basis":"statement","decisionId":null}} :: settled=false remaining=10000 owed=10000 basis=expected
+--- U4 card statement_balance; undated + past_due $0
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","expected":{"amountCents":10000,"basis":"statement"}}
+    change {"kind":"update_binding","bindingId":"bnd-A1","set":{"statementSeen":true}}
+    card earlier_open occ=["bill-A@2026-09-07"] reason=earlier_open_date_unknown
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"expected":{"amountCents":10000,"basis":"statement","decisionId":null}} :: settled=false remaining=10000 owed=10000 basis=expected
+--- U5 assertion@10-01, no statementDate; undated $100
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15"}
+    change {"kind":"update_binding","bindingId":"bnd-A1","set":{"statementSeen":true}}
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"balanceAssertion":{"amountCents":5000,"statementDate":"2026-10-01","decisionId":null}} :: settled=false remaining=5000 owed=10000 basis=balance
+--- U6 assertion@10-01, no statementDate; undated $0.00
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15"}
+    change {"kind":"update_binding","bindingId":"bnd-A1","set":{"statementSeen":true}}
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"balanceAssertion":{"amountCents":5000,"statementDate":"2026-10-01","decisionId":null}} :: settled=false remaining=5000 owed=10000 basis=balance
+--- U7 stored statementDate 10-01 (no assertion); undated $0.00
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"update_binding","bindingId":"bnd-A1","set":{"statementSeen":true}}
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"statementDate":"2026-10-01","expected":{"amountCents":10000,"basis":"statement","decisionId":null}} :: settled=false remaining=10000 owed=10000 basis=expected
+--- U8 nothing_due, no closedAsOf, no dates; undated $0.00
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","expected":{"amountCents":0,"basis":"statement"}}
+    change {"kind":"update_binding","bindingId":"bnd-A1","set":{"statementSeen":true}}
+    change {"kind":"set_closure","occurrence":"bill-A@2026-10-15","closedBy":"nothing_due"}
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"closedBy":"nothing_due","expected":{"amountCents":0,"basis":"statement","decisionId":null}} :: settled=true remaining=0 owed=0 basis=closed
+--- U9 sent-date statement $100 (dateMeaning sent 10-02)
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","statementDate":"2026-10-02","expected":{"amountCents":10000,"basis":"statement"}}
+    change {"kind":"update_binding","bindingId":"bnd-A1","set":{"statementSeen":true}}
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"statementDate":"2026-10-02","expected":{"amountCents":10000,"basis":"statement","decisionId":null}} :: settled=false remaining=10000 owed=10000 basis=expected
+--- H1a first: $0.00@10-01
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","statementDate":"2026-10-01","expected":{"amountCents":0,"basis":"statement"}}
+    change {"kind":"update_binding","bindingId":"bnd-A1","set":{"statementSeen":true}}
+    change {"kind":"set_closure","occurrence":"bill-A@2026-10-15","closedBy":"nothing_due","asOf":"2026-10-01"}
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"statementDate":"2026-10-01","expected":{"amountCents":0,"basis":"statement","decisionId":null},"closedBy":"nothing_due","closedAsOf":"2026-10-01"} :: settled=true remaining=0 owed=0 basis=closed
+--- H1a second: same $0.00@10-01
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","statementDate":"2026-10-01","expected":{"amountCents":0,"basis":"statement"}}
+    change {"kind":"set_closure","occurrence":"bill-A@2026-10-15","closedBy":"nothing_due","asOf":"2026-10-01"}
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"statementDate":"2026-10-01","expected":{"amountCents":0,"basis":"statement","decisionId":null},"closedBy":"nothing_due","closedAsOf":"2026-10-01"} :: settled=true remaining=0 owed=0 basis=closed
+  states equal (cycles JSON): true
+--- H1b first: $100 + past_due 0 @10-01
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","statementDate":"2026-10-01","expected":{"amountCents":10000,"basis":"statement"}}
+    change {"kind":"update_binding","bindingId":"bnd-A1","set":{"statementSeen":true}}
+    change {"kind":"set_closure","occurrence":"bill-A@2026-09-07","closedBy":"settled_per_statement","asOf":"2026-10-01"}
+  after: SEP {"closedBy":"settled_per_statement","closedAsOf":"2026-10-01"} :: settled=true remaining=0 owed=0 basis=closed
+  after: OCT {"statementDate":"2026-10-01","expected":{"amountCents":10000,"basis":"statement","decisionId":null}} :: settled=false remaining=10000 owed=10000 basis=expected
+--- H1b second: same
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","statementDate":"2026-10-01","expected":{"amountCents":10000,"basis":"statement"}}
+  after: SEP {"closedBy":"settled_per_statement","closedAsOf":"2026-10-01"} :: settled=true remaining=0 owed=0 basis=closed
+  after: OCT {"statementDate":"2026-10-01","expected":{"amountCents":10000,"basis":"statement","decisionId":null}} :: settled=false remaining=10000 owed=10000 basis=expected
+  states equal: true
+--- H1c-1: payment 10-12 present; $0.00@10-14
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","statementDate":"2026-10-14","expected":{"amountCents":0,"basis":"statement"}}
+    change {"kind":"update_binding","bindingId":"bnd-A1","set":{"statementSeen":true}}
+    change {"kind":"set_closure","occurrence":"bill-A@2026-10-15","closedBy":"nothing_due","asOf":"2026-10-14"}
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"statementDate":"2026-10-14","expected":{"amountCents":0,"basis":"statement","decisionId":null},"closedBy":"nothing_due","closedAsOf":"2026-10-14"} :: settled=true remaining=0 owed=0 basis=closed
+--- H1c-2: return dated 10-20 read
+  decision undefined outcome=reopen rule=R6.failed.reopen occ=bill-A@2026-10-15
+    change {"kind":"set_attempt_status","attempt":{"id":"a1"},"lifecycle":"failed","endedOn":"2026-10-20","observationId":"obs-1"}
+    change {"kind":"reverse_allocation","allocationId":"al1","at":"2026-10-21T15:00:00.000Z"}
+    change {"kind":"clear_closure","occurrence":"bill-A@2026-10-15"}
+    change {"kind":"set_balance_assertion","occurrence":"bill-A@2026-10-15","amountCents":0,"statementDate":"2026-10-14"}
+    effect payment_reopened high occ=bill-A@2026-10-15
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"statementDate":"2026-10-14","expected":{"amountCents":0,"basis":"statement","decisionId":null},"balanceAssertion":{"amountCents":0,"statementDate":"2026-10-14","decisionId":null}} :: settled=false remaining=10000 owed=0 basis=balance
+--- H1c-3: SAME $0.00@10-14 statement processed again after the return
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","statementDate":"2026-10-14","expected":{"amountCents":0,"basis":"statement"}}
+    change {"kind":"set_closure","occurrence":"bill-A@2026-10-15","closedBy":"nothing_due","asOf":"2026-10-14"}
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"statementDate":"2026-10-14","expected":{"amountCents":0,"basis":"statement","decisionId":null},"balanceAssertion":{"amountCents":0,"statementDate":"2026-10-14","decisionId":null},"closedBy":"nothing_due","closedAsOf":"2026-10-14"} :: settled=true remaining=0 owed=0 basis=closed
+--- H1c-4: and once more
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","statementDate":"2026-10-14","expected":{"amountCents":0,"basis":"statement"}}
+    change {"kind":"set_closure","occurrence":"bill-A@2026-10-15","closedBy":"nothing_due","asOf":"2026-10-14"}
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"statementDate":"2026-10-14","expected":{"amountCents":0,"basis":"statement","decisionId":null},"balanceAssertion":{"amountCents":0,"statementDate":"2026-10-14","decisionId":null},"closedBy":"nothing_due","closedAsOf":"2026-10-14"} :: settled=true remaining=0 owed=0 basis=closed
+--- H2a-1 $100@10-01
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","statementDate":"2026-10-01","expected":{"amountCents":10000,"basis":"statement"}}
+    change {"kind":"update_binding","bindingId":"bnd-A1","set":{"statementSeen":true}}
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"statementDate":"2026-10-01","expected":{"amountCents":10000,"basis":"statement","decisionId":null}} :: settled=false remaining=10000 owed=10000 basis=expected
+--- H2a-2 then $0.00@10-01 (same date)
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","statementDate":"2026-10-01","expected":{"amountCents":0,"basis":"statement"}}
+    change {"kind":"set_closure","occurrence":"bill-A@2026-10-15","closedBy":"nothing_due","asOf":"2026-10-01"}
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"statementDate":"2026-10-01","expected":{"amountCents":0,"basis":"statement","decisionId":null},"closedBy":"nothing_due","closedAsOf":"2026-10-01"} :: settled=true remaining=0 owed=0 basis=closed
+--- H2b-1 $0.00@10-01
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","statementDate":"2026-10-01","expected":{"amountCents":0,"basis":"statement"}}
+    change {"kind":"update_binding","bindingId":"bnd-A1","set":{"statementSeen":true}}
+    change {"kind":"set_closure","occurrence":"bill-A@2026-10-15","closedBy":"nothing_due","asOf":"2026-10-01"}
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"statementDate":"2026-10-01","expected":{"amountCents":0,"basis":"statement","decisionId":null},"closedBy":"nothing_due","closedAsOf":"2026-10-01"} :: settled=true remaining=0 owed=0 basis=closed
+--- H2b-2 then $100@10-01 (same date)
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","statementDate":"2026-10-01","expected":{"amountCents":10000,"basis":"statement"}}
+    change {"kind":"clear_closure","occurrence":"bill-A@2026-10-15"}
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"statementDate":"2026-10-01","expected":{"amountCents":10000,"basis":"statement","decisionId":null}} :: settled=false remaining=10000 owed=10000 basis=expected
+--- H2c-2 $100@10-01 then $75@10-01
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","statementDate":"2026-10-01","expected":{"amountCents":7500,"basis":"statement"}}
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"statementDate":"2026-10-01","expected":{"amountCents":7500,"basis":"statement","decisionId":null}} :: settled=false remaining=7500 owed=7500 basis=expected
+--- H2d-2 $75@10-01 then $100@10-01
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","statementDate":"2026-10-01","expected":{"amountCents":10000,"basis":"statement"}}
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"statementDate":"2026-10-01","expected":{"amountCents":10000,"basis":"statement","decisionId":null}} :: settled=false remaining=10000 owed=10000 basis=expected
+--- H2e one email, two events: $100@10-01 (event 0) and $0.00@10-01 (event 1)
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","statementDate":"2026-10-01","expected":{"amountCents":10000,"basis":"statement"}}
+    change {"kind":"update_binding","bindingId":"bnd-A1","set":{"statementSeen":true}}
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","statementDate":"2026-10-01","expected":{"amountCents":0,"basis":"statement"}}
+    change {"kind":"set_closure","occurrence":"bill-A@2026-10-15","closedBy":"nothing_due","asOf":"2026-10-01"}
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"statementDate":"2026-10-01","expected":{"amountCents":0,"basis":"statement","decisionId":null},"closedBy":"nothing_due","closedAsOf":"2026-10-01"} :: settled=true remaining=0 owed=0 basis=closed
+--- H2f one email, two events: $0.00@10-01 (event 0) and $100@10-01 (event 1)
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","statementDate":"2026-10-01","expected":{"amountCents":0,"basis":"statement"}}
+    change {"kind":"update_binding","bindingId":"bnd-A1","set":{"statementSeen":true}}
+    change {"kind":"set_closure","occurrence":"bill-A@2026-10-15","closedBy":"nothing_due","asOf":"2026-10-01"}
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","statementDate":"2026-10-01","expected":{"amountCents":10000,"basis":"statement"}}
+    change {"kind":"clear_closure","occurrence":"bill-A@2026-10-15"}
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"statementDate":"2026-10-01","expected":{"amountCents":10000,"basis":"statement","decisionId":null}} :: settled=false remaining=10000 owed=10000 basis=expected
+H3 start: settled=true remaining=0 owed=10000 basis=billtap
+--- H3A-1 $0.00@10-14 read first
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","statementDate":"2026-10-14","expected":{"amountCents":0,"basis":"statement"}}
+    change {"kind":"update_binding","bindingId":"bnd-A1","set":{"statementSeen":true}}
+    change {"kind":"set_closure","occurrence":"bill-A@2026-10-15","closedBy":"nothing_due","asOf":"2026-10-14"}
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"statementDate":"2026-10-14","expected":{"amountCents":0,"basis":"statement","decisionId":null},"closedBy":"nothing_due","closedAsOf":"2026-10-14"} :: settled=true remaining=0 owed=0 basis=closed
+--- H3A-2 return dated 10-20 read second
+  decision undefined outcome=reopen rule=R6.failed.reopen occ=bill-A@2026-10-15
+    change {"kind":"set_attempt_status","attempt":{"id":"a1"},"lifecycle":"failed","endedOn":"2026-10-20","observationId":"obs-1"}
+    change {"kind":"reverse_allocation","allocationId":"al1","at":"2026-10-21T15:00:00.000Z"}
+    change {"kind":"clear_closure","occurrence":"bill-A@2026-10-15"}
+    change {"kind":"set_balance_assertion","occurrence":"bill-A@2026-10-15","amountCents":0,"statementDate":"2026-10-14"}
+    effect payment_reopened high occ=bill-A@2026-10-15
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"statementDate":"2026-10-14","expected":{"amountCents":0,"basis":"statement","decisionId":null},"balanceAssertion":{"amountCents":0,"statementDate":"2026-10-14","decisionId":null}} :: settled=false remaining=10000 owed=0 basis=balance
+--- H3B-1 return dated 10-20 read first
+  decision undefined outcome=reopen rule=R6.failed.reopen occ=bill-A@2026-10-15
+    change {"kind":"set_attempt_status","attempt":{"id":"a1"},"lifecycle":"failed","endedOn":"2026-10-20","observationId":"obs-1"}
+    change {"kind":"reverse_allocation","allocationId":"al1","at":"2026-10-21T15:00:00.000Z"}
+    effect payment_reopened high occ=bill-A@2026-10-15
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {} :: settled=false remaining=10000 owed=10000 basis=billtap
+--- H3B-2 $0.00@10-14 read second
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","statementDate":"2026-10-14","expected":{"amountCents":0,"basis":"statement"}}
+    change {"kind":"update_binding","bindingId":"bnd-A1","set":{"statementSeen":true}}
+    change {"kind":"set_closure","occurrence":"bill-A@2026-10-15","closedBy":"nothing_due","asOf":"2026-10-14"}
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"statementDate":"2026-10-14","expected":{"amountCents":0,"basis":"statement","decisionId":null},"closedBy":"nothing_due","closedAsOf":"2026-10-14"} :: settled=true remaining=0 owed=0 basis=closed
+H3 final A: settled=false remaining=10000 owed=0 basis=balance || final B: settled=true remaining=0 owed=0 basis=closed
+--- H3C-1 return dated 10-14 read first
+  decision undefined outcome=reopen rule=R6.failed.reopen occ=bill-A@2026-10-15
+    change {"kind":"set_attempt_status","attempt":{"id":"a1"},"lifecycle":"failed","endedOn":"2026-10-14","observationId":"obs-1"}
+    change {"kind":"reverse_allocation","allocationId":"al1","at":"2026-10-21T15:00:00.000Z"}
+    effect payment_reopened high occ=bill-A@2026-10-15
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {} :: settled=false remaining=10000 owed=10000 basis=billtap
+--- H3C-2 $0.00@10-14 second
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","statementDate":"2026-10-14","expected":{"amountCents":0,"basis":"statement"}}
+    change {"kind":"update_binding","bindingId":"bnd-A1","set":{"statementSeen":true}}
+    change {"kind":"set_closure","occurrence":"bill-A@2026-10-15","closedBy":"nothing_due","asOf":"2026-10-14"}
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"statementDate":"2026-10-14","expected":{"amountCents":0,"basis":"statement","decisionId":null},"closedBy":"nothing_due","closedAsOf":"2026-10-14"} :: settled=true remaining=0 owed=0 basis=closed
+--- H3D-2 $0.00@10-14 first then return dated 10-14
+  decision undefined outcome=correct rule=R6.failed.correct occ=bill-A@2026-10-15
+    change {"kind":"set_attempt_status","attempt":{"id":"a1"},"lifecycle":"failed","endedOn":"2026-10-14","observationId":"obs-1"}
+    change {"kind":"reverse_allocation","allocationId":"al1","at":"2026-10-22T15:00:00.000Z"}
+    effect payment_corrected medium occ=bill-A@2026-10-15
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"statementDate":"2026-10-14","expected":{"amountCents":0,"basis":"statement","decisionId":null},"closedBy":"nothing_due","closedAsOf":"2026-10-14"} :: settled=true remaining=0 owed=0 basis=closed
+--- H3E-1 $100 statement@10-14 with payment 10-12 present
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","statementDate":"2026-10-14","expected":{"amountCents":10000,"basis":"statement"}}
+    change {"kind":"update_binding","bindingId":"bnd-A1","set":{"statementSeen":true}}
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"statementDate":"2026-10-14","expected":{"amountCents":10000,"basis":"statement","decisionId":null}} :: settled=true remaining=0 owed=10000 basis=expected
+H4 start skipped: settled=true remaining=0 owed=0 basis=closed
+--- H4a skipped; statement $100@10-01
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","statementDate":"2026-10-01","expected":{"amountCents":10000,"basis":"statement"}}
+    change {"kind":"update_binding","bindingId":"bnd-A1","set":{"statementSeen":true}}
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"closedBy":"skipped","statementDate":"2026-10-01","expected":{"amountCents":10000,"basis":"statement","decisionId":null}} :: settled=true remaining=0 owed=0 basis=closed
+--- H4b skipped; statement $0.00@10-01
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","statementDate":"2026-10-01","expected":{"amountCents":0,"basis":"statement"}}
+    change {"kind":"update_binding","bindingId":"bnd-A1","set":{"statementSeen":true}}
+    change {"kind":"set_closure","occurrence":"bill-A@2026-10-15","closedBy":"nothing_due","asOf":"2026-10-01"}
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"closedBy":"nothing_due","statementDate":"2026-10-01","expected":{"amountCents":0,"basis":"statement","decisionId":null},"closedAsOf":"2026-10-01"} :: settled=true remaining=0 owed=0 basis=closed
+--- H4c skipped; past_due $50 notice dated 10-20 (claim kind past_due, resolves to cycle before 11-?)
+  decision undefined outcome=reopen rule=R6.past_due.reopen occ=bill-A@2026-10-15
+    change {"kind":"set_balance_assertion","occurrence":"bill-A@2026-10-15","amountCents":5000,"statementDate":"2026-10-20"}
+    change {"kind":"clear_closure","occurrence":"bill-A@2026-10-15"}
+    card past_due_after_payments occ=["bill-A@2026-10-15"] reason=past_due_after_payments
+    effect payment_reopened high occ=bill-A@2026-10-15
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"balanceAssertion":{"amountCents":5000,"statementDate":"2026-10-20","decisionId":null}} :: settled=false remaining=5000 owed=10000 basis=balance
+--- H4d skipped; generic statement (apply_statement date only)
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","statementDate":"2026-10-01"}
+    change {"kind":"update_binding","bindingId":"bnd-A1","set":{"statementSeen":true}}
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"closedBy":"skipped","statementDate":"2026-10-01"} :: settled=true remaining=0 owed=0 basis=closed
+--- H4e SEP skipped; OCT statement $100 + past_due 0
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","statementDate":"2026-10-01","expected":{"amountCents":10000,"basis":"statement"}}
+    change {"kind":"update_binding","bindingId":"bnd-A1","set":{"statementSeen":true}}
+  after: SEP {"closedBy":"skipped"} :: settled=true remaining=0 owed=0 basis=closed
+  after: OCT {"statementDate":"2026-10-01","expected":{"amountCents":10000,"basis":"statement","decisionId":null}} :: settled=false remaining=10000 owed=10000 basis=expected
+--- H4f SEP skipped; past_due claim $40 dated 10-01 on event owning OCT
+  decision undefined outcome=reopen rule=R6.past_due.reopen occ=bill-A@2026-09-07
+    change {"kind":"set_balance_assertion","occurrence":"bill-A@2026-09-07","amountCents":4000,"statementDate":"2026-10-01"}
+    change {"kind":"clear_closure","occurrence":"bill-A@2026-09-07"}
+    card past_due_after_payments occ=["bill-A@2026-09-07"] reason=past_due_after_payments
+    effect payment_reopened high occ=bill-A@2026-09-07
+  after: SEP {"balanceAssertion":{"amountCents":4000,"statementDate":"2026-10-01","decisionId":null}} :: settled=false remaining=4000 owed=10000 basis=balance
+  after: OCT {} :: settled=false remaining=10000 owed=10000 basis=billtap
+M27 frozen-input decide of return after $0.00 closure: error=none outcome=reopen rule=R6.failed.reopen unchanged=true
+M27 hypothetical (clear_closure + assertion 0@10-14) with payment still counted: settled=true remaining=0 owed=0 basis=balance ; original: settled=true remaining=0 owed=0 basis=closed ; original cycle json unchanged: true
+M27 hypothetical + failed payment 10-20: settled=false remaining=10000 owed=0 basis=balance
+M27 same without the assertion (closure only cleared): settled=true remaining=0 owed=0 basis=expected
+M28 $0.00 assertion@10-01, no closure, no payments: settled=true remaining=0 owed=10000 basis=balance ; SEP: settled=false remaining=10000 owed=10000 basis=billtap
+M28 $0.00 assertion@10-01, no closure, payment 10-12 (before assertion): settled=true remaining=0 owed=10000 basis=balance
+--- M28a $0.00 assertion + hold, statement $100@10-02 (newer)
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","statementDate":"2026-10-02","expected":{"amountCents":10000,"basis":"statement"}}
+    change {"kind":"update_binding","bindingId":"bnd-A1","set":{"statementSeen":true}}
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"balanceAssertion":{"amountCents":0,"statementDate":"2026-10-01","decisionId":null},"holdEndsAt":"2026-10-20T00:00:00.000Z","backupReminderAt":"2026-10-20T16:00:00.000Z","statementDate":"2026-10-02","expected":{"amountCents":10000,"basis":"statement","decisionId":null}} :: settled=true remaining=0 owed=10000 basis=balance
+--- M28b $0.00 assertion + hold, statement $0.00@10-02
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","statementDate":"2026-10-02","expected":{"amountCents":0,"basis":"statement"}}
+    change {"kind":"update_binding","bindingId":"bnd-A1","set":{"statementSeen":true}}
+    change {"kind":"set_closure","occurrence":"bill-A@2026-10-15","closedBy":"nothing_due","asOf":"2026-10-02"}
+    change {"kind":"end_hold","occurrence":"bill-A@2026-10-15"}
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"balanceAssertion":{"amountCents":0,"statementDate":"2026-10-01","decisionId":null},"statementDate":"2026-10-02","expected":{"amountCents":0,"basis":"statement","decisionId":null},"closedBy":"nothing_due","closedAsOf":"2026-10-02"} :: settled=true remaining=0 owed=0 basis=closed
+--- M28c $0.00 assertion + hold; later statement with past_due $0 over SEP
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","statementDate":"2026-10-02","expected":{"amountCents":10000,"basis":"statement"}}
+    change {"kind":"update_binding","bindingId":"bnd-A1","set":{"statementSeen":true}}
+    change {"kind":"set_closure","occurrence":"bill-A@2026-09-07","closedBy":"settled_per_statement","asOf":"2026-10-02"}
+  after: SEP {"closedBy":"settled_per_statement","closedAsOf":"2026-10-02"} :: settled=true remaining=0 owed=0 basis=closed
+  after: OCT {"balanceAssertion":{"amountCents":0,"statementDate":"2026-10-01","decisionId":null},"holdEndsAt":"2026-10-20T00:00:00.000Z","backupReminderAt":"2026-10-20T16:00:00.000Z","statementDate":"2026-10-02","expected":{"amountCents":10000,"basis":"statement","decisionId":null}} :: settled=true remaining=0 owed=10000 basis=balance
+--- M28d hold on OCT; generic statement leaves expected/min/closure untouched (hold stays?)
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","statementDate":"2026-10-02"}
+    change {"kind":"update_binding","bindingId":"bnd-A1","set":{"statementSeen":true}}
+  after: SEP {"holdEndsAt":"2026-09-20T00:00:00.000Z"} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"holdEndsAt":"2026-10-20T00:00:00.000Z","backupReminderAt":"2026-10-20T16:00:00.000Z","statementDate":"2026-10-02"} :: settled=false remaining=10000 owed=10000 basis=billtap
+--- M28e hold on OCT; $100 statement dated 10-02 (sets expected)
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","statementDate":"2026-10-02","expected":{"amountCents":10000,"basis":"statement"}}
+    change {"kind":"update_binding","bindingId":"bnd-A1","set":{"statementSeen":true}}
+  after: SEP {"holdEndsAt":"2026-09-20T00:00:00.000Z"} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"holdEndsAt":"2026-10-20T00:00:00.000Z","backupReminderAt":"2026-10-20T16:00:00.000Z","statementDate":"2026-10-02","expected":{"amountCents":10000,"basis":"statement","decisionId":null}} :: settled=false remaining=10000 owed=10000 basis=expected
+--- M28f hold on OCT; $0.00 statement
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","statementDate":"2026-10-02","expected":{"amountCents":0,"basis":"statement"}}
+    change {"kind":"update_binding","bindingId":"bnd-A1","set":{"statementSeen":true}}
+    change {"kind":"set_closure","occurrence":"bill-A@2026-10-15","closedBy":"nothing_due","asOf":"2026-10-02"}
+    change {"kind":"end_hold","occurrence":"bill-A@2026-10-15"}
+  after: SEP {"holdEndsAt":"2026-09-20T00:00:00.000Z"} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"statementDate":"2026-10-02","expected":{"amountCents":0,"basis":"statement","decisionId":null},"closedBy":"nothing_due","closedAsOf":"2026-10-02"} :: settled=true remaining=0 owed=0 basis=closed
+--- M28g hold on SEP and OCT; statement $100 + past_due $0 (earlier cycle SEP settled)
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","statementDate":"2026-10-02","expected":{"amountCents":10000,"basis":"statement"}}
+    change {"kind":"update_binding","bindingId":"bnd-A1","set":{"statementSeen":true}}
+    change {"kind":"set_closure","occurrence":"bill-A@2026-09-07","closedBy":"settled_per_statement","asOf":"2026-10-02"}
+    change {"kind":"end_hold","occurrence":"bill-A@2026-09-07"}
+  after: SEP {"closedBy":"settled_per_statement","closedAsOf":"2026-10-02"} :: settled=true remaining=0 owed=0 basis=closed
+  after: OCT {"holdEndsAt":"2026-10-20T00:00:00.000Z","backupReminderAt":"2026-10-20T16:00:00.000Z","statementDate":"2026-10-02","expected":{"amountCents":10000,"basis":"statement","decisionId":null}} :: settled=false remaining=10000 owed=10000 basis=expected
+--- M28h hold; statement $0.00 dated 10-01 (older than stored 10-05): untouched
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"update_binding","bindingId":"bnd-A1","set":{"statementSeen":true}}
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"statementDate":"2026-10-05","holdEndsAt":"2026-10-20T00:00:00.000Z","expected":{"amountCents":10000,"basis":"statement","decisionId":null}} :: settled=false remaining=10000 owed=10000 basis=expected
+--- M28i hold + assertion@10-05; statement $0.00@10-01 (stale balance, no stored statementDate)
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","statementDate":"2026-10-01"}
+    change {"kind":"update_binding","bindingId":"bnd-A1","set":{"statementSeen":true}}
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"holdEndsAt":"2026-10-20T00:00:00.000Z","balanceAssertion":{"amountCents":5000,"statementDate":"2026-10-05","decisionId":null},"statementDate":"2026-10-01"} :: settled=false remaining=5000 owed=10000 basis=balance
+H5 stmt1: stored outcome=statement rule=R7.statement; replay outcome=statement rule=R7.statement; facts equal=true; replay keys=outcome,ruleId,facts; stored ctx.state.cycles OCT={"occurrence":"bill-A@2026-10-15","billId":"bill-A","dueDate":"2026-10-15","closedRedacted":false,"cycleRevision":1,"planRevision":1,"planDigest":""}
+   facts={"trigger":"claim","trust":"verified_accepted","mail":"inbox","bound":true,"revision":"current","owner":"one","uncertain":false,"agrees":true,"role":"statement","templateBinding":true,"stampFresh":true,"amount":"qualifying_zero"}
+H5 return: stored outcome=reopen rule=R6.failed.reopen; replay outcome=reopen rule=R6.failed.reopen; facts equal=true; replay keys=outcome,ruleId,facts; stored ctx.state.cycles OCT={"occurrence":"bill-A@2026-10-15","billId":"bill-A","dueDate":"2026-10-15","closedRedacted":false,"cycleRevision":1,"planRevision":1,"planDigest":"","statementDate":"2026-10-14","expected":{"amountCents":0,"basis":"statement","decisionId":null},"closedBy":"not
+   facts={"trigger":"claim","trust":"verified_accepted","mail":"inbox","bound":true,"revision":"current","owner":"one","uncertain":false,"agrees":true,"role":"returned","probation":false,"link":"one","cycle":"closed","coverage":"uncovered","target":"accepted","dateKnown":true,"ended":false}
+H5 stmt again: stored outcome=statement rule=R7.statement; replay outcome=statement rule=R7.statement; facts equal=true; replay keys=outcome,ruleId,facts; stored ctx.state.cycles OCT={"occurrence":"bill-A@2026-10-15","billId":"bill-A","dueDate":"2026-10-15","closedRedacted":false,"cycleRevision":1,"planRevision":1,"planDigest":"","statementDate":"2026-10-14","expected":{"amountCents":0,"basis":"statement","decisionId":null},"balanceAsserti
+   facts={"trigger":"claim","trust":"verified_accepted","mail":"inbox","bound":true,"revision":"current","owner":"one","uncertain":false,"agrees":true,"role":"statement","templateBinding":true,"stampFresh":true,"amount":"qualifying_zero"}
+H5 replay of stmt1 uses stored ctx.state only: stored cycle closedBy=[["bill-A@2026-09-07",null],["bill-A@2026-10-15",null]]
+--- H1d-1 past_due $50 dated 10-20 over paid cycle (payment 10-12)
+  decision undefined outcome=reopen rule=R6.past_due.reopen occ=bill-A@2026-10-15
+    change {"kind":"set_balance_assertion","occurrence":"bill-A@2026-10-15","amountCents":5000,"statementDate":"2026-10-20"}
+    card past_due_after_payments occ=["bill-A@2026-10-15"] reason=past_due_after_payments
+    effect payment_reopened high occ=bill-A@2026-10-15
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"balanceAssertion":{"amountCents":5000,"statementDate":"2026-10-20","decisionId":null}} :: settled=false remaining=5000 owed=10000 basis=balance
+--- H1d-2 same past_due again
+  decision undefined outcome=alert rule=R6.open.alert occ=bill-A@2026-10-15
+    change {"kind":"set_balance_assertion","occurrence":"bill-A@2026-10-15","amountCents":5000,"statementDate":"2026-10-20"}
+    effect payment_failed high occ=bill-A@2026-10-15
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"balanceAssertion":{"amountCents":5000,"statementDate":"2026-10-20","decisionId":null}} :: settled=false remaining=5000 owed=10000 basis=balance
+--- H1d-3 and again
+  decision undefined outcome=alert rule=R6.open.alert occ=bill-A@2026-10-15
+    change {"kind":"set_balance_assertion","occurrence":"bill-A@2026-10-15","amountCents":5000,"statementDate":"2026-10-20"}
+    effect payment_failed high occ=bill-A@2026-10-15
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"balanceAssertion":{"amountCents":5000,"statementDate":"2026-10-20","decisionId":null}} :: settled=false remaining=5000 owed=10000 basis=balance
+--- H1d-0 past_due $0 over paid cycle
+  decision undefined outcome=ignore rule=R6.not_contradicted occ=bill-A@2026-10-15
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {} :: settled=true remaining=0 owed=10000 basis=billtap
+--- H3b-2 $0.00@10-14 arrives after past_due@10-20 asserted
+  decision undefined outcome=statement rule=R7.statement occ=bill-A@2026-10-15
+    change {"kind":"apply_statement","occurrence":"bill-A@2026-10-15","statementDate":"2026-10-14"}
+    change {"kind":"update_binding","bindingId":"bnd-A1","set":{"statementSeen":true}}
+  after: SEP {} :: settled=false remaining=10000 owed=10000 basis=billtap
+  after: OCT {"balanceAssertion":{"amountCents":5000,"statementDate":"2026-10-20","decisionId":null},"statementDate":"2026-10-14"} :: settled=false remaining=5000 owed=10000 basis=balance

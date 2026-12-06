@@ -132,7 +132,7 @@ under `research/` (`p1-gN` = `REPORT-p1-gN.md`, `p1f-gN` = `REPORT-p1f-gN.md`). 
 - Acceptance: a returned key, a key moved back and away again, and a key claimed by two successors each have a stated
   outcome pinned by a test; the picker offers a returned key.
 
-## X12. A statement decision records the locator of the first-listed amount, not of the amount it used
+## X12. A statement decision records the locator of the first-listed amount, not of the amount it used (taken into C3 at settle 2)
 - Observed: `withSigner` (`src/engine/decide.ts:541-545`) takes `anyAmount` for a statement, so a statement with
   `[due 40000, statement_balance 50000]` writes `expected` 50000 and records `ownerLocator` of the `due` amount
   (IMPACT-c2-g1 5.3).
@@ -168,7 +168,10 @@ under `research/` (`p1-gN` = `REPORT-p1-gN.md`, `p1f-gN` = `REPORT-p1f-gN.md`). 
   stored figure for a statement (IMPACT-c1-gF F-M04; IMPACT-c2-g2 M07 pair 6); a statement older than the cycle's
   balance but not older than its stored `statementDate` still moves `statementDate` earlier, which opens the window
   earlier (IMPACT-c2-g1 6.4); a $0.00 statement turns a user's `skipped` closure into `nothing_due` (IMPACT-c2-g1 6.3),
-  where A28 (1) says the user's closures stand.
+  where A28 (1) says the user's closures stand. Two positive statements of one date on a cycle with no stored balance
+  figure: the later read sets `expected` ($100 then $75 gives $75, the reverse $100; IMPACT-c3-g5 H2c, H2d). The same
+  past due decided again raises a second high-priority effect (`R6.past_due.reopen`, then `R6.open.alert` with
+  `payment_failed`; IMPACT-c3-g5 H1d).
 - Expected: D-012's tie-break for one figure of one date; A28 (1); 03 "Arrival order never decides what happened to
   the money".
 - Why chipped: the past-due writer and the window date are outside cycle 18's findings; D-012's tie-break is a
@@ -196,3 +199,12 @@ under `research/` (`p1-gN` = `REPORT-p1-gN.md`, `p1f-gN` = `REPORT-p1f-gN.md`). 
   writes; no store or deployed decision exists yet.
 - Acceptance: each decision records a rules version that changes when the rules do; replay of a decision recorded
   under another version is reported as such, pinned by a test.
+
+## X18. A credit matches a payment whose confirmation number conflicts, and a failed or paired entry
+- Observed: `resolveCredit`'s amount test has no conflicting-number test, so a credit carrying one confirmation number
+  matches an accepted payment carrying another; its entries test excludes neither a failed entry nor one already
+  paired with an email payment (`src/engine/owner.ts:706-735`; IMPACT-c3-g3 M16, M17). The receipt resolver excludes a
+  conflicting number (`relate.ts:119-122`) and the correction resolver a paired entry (`owner.ts:657-664`).
+- Expected: one rule for what ties a claim to a payment across claim kinds (03 "Possible match").
+- Why chipped: no cycle 18 finding; a credit asks in every such case (`R4.credit.ask`), so no money changes on it.
+- Acceptance: the credit's ties follow the receipt's and the correction's exclusions, pinned by a test for each.

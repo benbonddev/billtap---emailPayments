@@ -49,3 +49,7 @@
   dispatched, one researcher per group (38-43). Settle 1's Q-A observed by the designer's own probe in a disposable
   copy (both the own-cycle and the earlier-cycle closure); the watch-period difference in the earlier-cycle case is
   04's re-evaluation, S6's (`DIAGNOSIS.md` 13.4).
+- Impact research c3 returned, six groups (g3 and g4 wrote their own files; g1, g5, g6 transcribed verbatim under
+  D-010; g2 copied from the runtime's saved copy of its returned text). Settle 2 (`DIAGNOSIS.md` section 14): C3
+  revised (one rule for the amount a claim is about; takes in X12), `CHANGE.md` round 4; X15 extended, X18 filed.
+  Impact questions round c4 (C3 only) dispatched (44).

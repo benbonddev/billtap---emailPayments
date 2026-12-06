@@ -27,13 +27,15 @@ and continues it in this session (the owner: no planned handoffs for context). E
 
 ## In flight
 
-- Impact questions round c3 (`fix-C18/dispatch/37-plan1-c3`, plan1 change preset) on C3, C5-C10. A session resuming
-  without its result re-dispatches it from its `in/` folder (`in/` is never committed: rebuild it from `CHANGE.md`
-  and the `CONTEXT.md` of dispatch 26).
-- Obligations for S3's close, gathered so far: S6 injects record instants that are canonical and never run backwards;
+- Impact questions round c4 (`fix-C18/dispatch/44-plan1-c4`, plan1 change preset) on C3's revised amount rule. A
+  session resuming without its result re-dispatches it from its `in/` folder (rebuild `in/` from `CHANGE.md` and the
+  `CONTEXT.md` of dispatch 26).
+- Obligations for S3's close, gathered so far: S6 injects record instants that are canonical and never run backwards
+  (`now.device`, `observation.sentAt` and `displace`'s `now` included);
   S6's `put_overlay` write mirrors `applyChanges`; S6 stamps a card's `cycleRevisions` for every occurrence it lists
   and `hostFingerprints` for those in the host read; S6 persists or recovers a card's attempts, payments and options
-  after commit; the ticket owners of `CHIPS.md`; D-011 and D-012 listed for the owner.
+  after commit; the ticket owners of `CHIPS.md`; D-011 and D-012 listed for the owner; the host contract states whether one payment id
+  can be listed under two occurrences in one read.
 
 ## Decision cards
 

@@ -1,4 +1,4 @@
-# Change set, round 3
+# Change set, round 4
 
 ## C1. The lineage move re-keys every allocation of the replaced key (carried)
 - Where: `src/engine/displace.ts`, `displace`, the branch taken when a host occurrence lists the displaced key in
@@ -43,12 +43,17 @@
   environment), `replay` (`src/engine/replay.ts`, where stored inputs become state and environment), `displace`
   (`src/engine/displace.ts`, its input); `applyChanges` (`src/engine/state.ts`), on the state it returns; the readers
   `amountOf`, `anyAmount` (`src/engine/relate.ts`), `statementAmount` (`src/engine/decide.ts`), `primaryClaim`
-  (`src/engine/owner.ts`), `unitsOf` and `compareUnits` (`src/engine/decide.ts`)
+  (`src/engine/owner.ts`), `unitsOf` and `compareUnits` (`src/engine/decide.ts`); the readers of the amount a claim is
+  about: `amountFields` and `withSigner` (`src/engine/decide.ts`), `namesScheduled` and `namesReceived` for the
+  correction's amount, `resolveReceived`'s test of a reported failure, `resolveCorrection` (`src/engine/owner.ts`)
 - Before: collections are read in the order supplied; `applyChanges` appends the records a decision creates at the end
   of their collection, and the next decision of the same call (and its stored context) reads that order. Several
   readers take the first or last element or let a later element overwrite an earlier one. `amountOf(claim, meanings)`
   returns the first amount in the claim's array whose meaning is any of `meanings`. Claims of equal kind rank keep
-  supply order.
+  supply order. A card's amount (`amountFields`), and the correction and reported-failure matchers, take the first
+  usable amount of any meaning (`anyAmount`); the locator and template digest a decision records (`withSigner`) are
+  those of the first usable amount of the claim's own meaning for a receipt, notice or credit, and of any meaning
+  otherwise.
 - After:
   - Canonical order, a key per collection, each ending with the record's canonical serialization so the order is total
     even when a key repeats: attempts, allocations and overlays by `id`; cycles by `occurrence`; pending manual
@@ -63,12 +68,19 @@
     context, is canonical; putting a stored context in canonical order changes nothing.
   - `amountOf(claim, meanings)` treats `meanings` as a preference order: the first meaning with a usable amount wins,
     and within one meaning the first in canonical order. `anyAmount` takes the first usable amount in canonical order.
+  - The amount a claim is about is one rule, used by every reader that takes it: the claim's own meanings first, in
+    this order (received: `paid`; scheduled: `scheduled`; credit: `credit`; past due: `past_due`; failed, returned or
+    cancelled: `paid`, then `scheduled`; statement: the amount `statementAmount` chooses for the bill), then any usable
+    amount in canonical order. The card's amount, the recorded locator and template digest, and the correction and
+    reported-failure matchers read it; the readers that already name a meaning keep it.
   - Within one kind rank, claims and units are taken by (`effectiveDate`, `kind`, canonical serialization).
   - `correctionFor` and `overlayFor` keep their rules (a failed overlay speaks for the entry whatever its position;
     each field from the last overlay carrying it), now over overlays in canonical order.
 - Newly: none refused or allowed; decision contexts hold canonically ordered arrays; of a `failed` and a `returned`
   claim in one interpretation, the earlier-dated is decided first; a minimum-due card target with both a statement
-  balance and an amount due takes the statement balance.
+  balance and an amount due takes the statement balance; a receipt carrying an amount paid and an amount due shows
+  and matches the amount paid, a failure carrying an amount paid and another amount matches by the amount paid, and a
+  statement decision records the locator of the amount it wrote.
 - Relies on: a canonical serialization exists (`src/core/digest.ts` `stableStringify`); overlays of one payment agree
   on amount and date (`applyChanges` keeps them agreeing; the persisted write of `put_overlay` is S6's); provisional
   ids (`@N:M`) and stored ids compare as text, the same within a call and in its replay.
@@ -94,7 +106,7 @@
   payment and an ended one names the live one; a different email about an undone payment asks and never records it
   again.
 
-## C5. A receipt tied to failures: every fitting failure is considered (new this round)
+## C5. A receipt tied to failures: every fitting failure is considered (carried)
 - Where: `src/engine/owner.ts`, `resolveReceived`: the confirmation-number test when it names only ended attempts, the
   failed-attempt test and the reported-failure test
 - Before: the confirmation-number test names the first attempt with the number (a live one if any, else the first
@@ -116,7 +128,7 @@
 - Must keep true: 03 "Possible match"; 03 "Watch period" (a receipt dated on or before the failure is kept as
   evidence); principle 3; an identifier naming a live payment and an ended one names the live one.
 
-## C6. A credit that matches several accepted email payments names them all (new this round)
+## C6. A credit that matches several accepted email payments names them all (carried)
 - Where: `src/engine/owner.ts`, `resolveCredit`, the accepted-attempt test; `src/engine/decide.ts`, the credit facts'
   `matchesPayment`
 - Before: the first accepted attempt matching by number, or by amount within its watch period, in (`effectiveDate`,
@@ -131,7 +143,7 @@
 - Relies on: `watchEnds` (`src/engine/relate.ts`).
 - Must keep true: 03 rule 4 (a verified credit matching a payment asks); 03 "Possible match".
 
-## C7. A card's occurrences cover every payment it names; several-payment corrections carry candidates (new this round)
+## C7. A card's occurrences cover every payment it names; several-payment corrections carry candidates (carried)
 - Where: `src/engine/decide.ts`: the reconcile and review cards built for a single owner, `askCard`'s cards naming
   attempts or payments (`another_payment_email`, `receipt_differs`, `receipt_after_return`, `refund_matches`), the
   cards `several()` builds for an event with no single owner (`two_bills`, and `which_payment_failed` and
@@ -157,7 +169,7 @@
 - Must keep true: DD-23: cards store "the post-commit `cycleRevision` of each occurrence they show ... a card is stale
   exactly when one of those moved"; 03 "Reconcile": "nothing changes until answered".
 
-## C8. An event input that repeats a claim kind in one interpretation, or an event index, is refused (new this round)
+## C8. An event input that repeats a claim kind in one interpretation, or an event index, is refused (carried)
 - Where: a new exported check in `src/engine/decide.ts`, `malformedEvidence(events)`; `decide` (before deciding) and
   `replay` (`src/engine/replay.ts`, before deciding)
 - Before: an interpretation may hold several claims of one kind; each becomes a unit with the same key
@@ -173,7 +185,7 @@
   repeats a key"; HANDOFF:195: an event index is "the event's position in the email as the parser lists events";
   claims of one kind in different events, and in different interpretations of one event, stay accepted.
 
-## C9. A newer statement's amount replaces an earlier statement figure as the cycle's balance as of its date (new this round)
+## C9. A newer statement's amount replaces an earlier statement figure as the cycle's balance as of its date (carried)
 - Where: `src/engine/decide.ts` `statementChanges` (the statement outcome's changes); the changes it emits
   (`set_balance_assertion`, `set_closure`, `clear_closure`, `apply_statement`, `src/engine/types.ts`, applied in
   `src/engine/state.ts`)
@@ -203,7 +215,7 @@
   never reduced again by payments it already reflects"; a statement older than the cycle's balance changes nothing; a
   $0.00 statement closes a cycle whose balance rests on no figure of its date; D-012.
 
-## C10. A dated $0.00 statement closes a cycle only when the cycle owes nothing as of its date; otherwise it records the $0.00 balance as of that date (new this round)
+## C10. A dated $0.00 statement closes a cycle only when the cycle owes nothing as of its date; otherwise it records the $0.00 balance as of that date (carried)
 - Where: `src/engine/decide.ts` `statementChanges`: the own cycle's `set_closure` of `nothing_due` (with its
   `end_hold`) and each earlier cycle's `set_closure` of `settled_per_statement` (with its `end_hold`)
 - Before: a qualifying $0.00 statement not older than its cycle's balance emits `set_closure` `nothing_due` (with

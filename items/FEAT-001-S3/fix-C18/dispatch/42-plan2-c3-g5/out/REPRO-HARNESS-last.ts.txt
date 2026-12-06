@@ -1,0 +1,90 @@
+import { applyChanges } from '../state';
+import { combineFacts, cycleFacts, findOccurrence } from '../combine';
+import { replay } from '../replay';
+import type { DecideInput, DecisionProposal, EngineState } from '../types';
+import { at, bill, binding, claim, cycle, ev, input, interp, loc, openOcc, run, tpl, verified, settledOcc, alloc, attempt } from './fixturesA';
+import * as fs from 'fs';
+
+const SEP = 'bill-A@2026-09-07';
+const OCT = 'bill-A@2026-10-15';
+const out: string[] = [];
+const P = (s: string): void => { out.push(s); };
+
+const tb = binding({ directoryEntryId: 'dir-acme', autoBasis: { templateId: 't-acme', digest: 'D1' } }, ['amountLocator']);
+const mkBill = (cardTarget?: 'statement_balance' | 'minimum_due') => bill({ ...(cardTarget ? { cardTarget } : {}), occurrences: [openOcc('bill-A', '2026-09-07', 10000), openOcc('bill-A', '2026-10-15', 10000)] });
+
+const due = (c: number) => tpl(c, 'due', 'D1', 'loc-due');
+const pd0 = () => tpl(0, 'past_due', 'D1', 'loc-pastdue');
+type Cl = ReturnType<typeof claim>;
+const stmt = (amounts: Parameters<typeof claim>[1], date: string, dm?: 'statement' | 'due' | 'sent'): Cl =>
+  claim('statement', amounts, date, dm === undefined ? {} : { dateMeaning: dm });
+
+interface W { s: EngineState; log: DecisionProposal[] }
+function base(cycles: any[] = [cycle(SEP), cycle(OCT)], extra: Partial<DecideInput> = {}, cardTarget?: any): EngineState {
+  const i = input({ bills: [mkBill(cardTarget)], bindings: [tb], cycles, verdict: verified(at('2026-10-01')), now: at('2026-10-01'), events: [] });
+  return { ...(i as any), ...extra } as EngineState;
+}
+function step(s: EngineState, on: string, events: DecideInput['events']): { s: EngineState; ps: DecisionProposal[]; i: DecideInput } {
+  const i: DecideInput = { ...(s as DecideInput), events, observation: { id: 'obs-1', location: 'inbox', verdict: verified(at(on)) }, now: { device: at(on), anchored: { at: at(on), source: 'google_date', skewMs: 0 } }, copyOf: null, freshness: { sequence: 7, fresh: true }, calendar: { closuresAdded: [], closuresRemoved: [] }, homeZone: 'America/New_York' } as any;
+  const ps = run(i);
+  let n = s;
+  ps.forEach((p, k) => { n = applyChanges(n, p.changes, k); });
+  return { s: { ...(i as any), ...n } as EngineState, ps, i };
+}
+function view(s: EngineState, key: string): string {
+  const f = findOccurrence(s, key);
+  if (f === undefined) return 'none';
+  const r = combineFacts(f.occurrence, cycleFacts(key, s));
+  return `settled=${r.settled} remaining=${r.remainingCents} owed=${r.owedCents} basis=${r.basis}`;
+}
+const cyc = (s: EngineState, k: string): string => {
+  const c = s.cycles.find((x) => x.occurrence === k);
+  if (!c) return '(no CycleState)';
+  const { occurrence, billId, dueDate, cycleRevision, planRevision, planDigest, closedRedacted, ...rest } = c as any;
+  return JSON.stringify(rest);
+};
+function show(title: string, r: { s: EngineState; ps: DecisionProposal[]; i: DecideInput }): void {
+  P(`--- ${title}`);
+  for (const p of r.ps) {
+    P(`  decision ${p.eventKey} outcome=${p.outcome} rule=${p.ruleId} occ=${p.occurrence}`);
+    for (const c of p.changes) P(`    change ${JSON.stringify(c)}`);
+    for (const c of p.cards) P(`    card ${c.kind} occ=${JSON.stringify(c.occurrences)} reason=${c.wording.reasonCode}`);
+    for (const e of p.effects) P(`    effect ${e.event} ${e.priority} occ=${e.occurrence}`);
+  }
+  P(`  after: SEP ${cyc(r.s, SEP)} :: ${view(r.s, SEP)}`);
+  P(`  after: OCT ${cyc(r.s, OCT)} :: ${view(r.s, OCT)}`);
+}
+const E = (c: Cl) => [ev(0, interp('bnd-A1', [c]))];
+
+afterAll(() => { fs.writeFileSync('/tmp/probe-out4.txt', out.join('\n') + '\n'); });
+
+
+const OCTD = '2026-10-15';
+const pay = () => ({ attempts: [attempt({ id: 'a1', amountCents: 10000, effectiveDate: '2026-10-12' })], allocations: [alloc('al1', 'a1', OCT, 10000)] });
+const ret = (d: string, dm?: 'sent') => claim('returned', [loc(10000, 'paid')], d, dm === undefined ? {} : { dateMeaning: dm });
+function deepFreeze<T>(o: T): T { if (o !== null && typeof o === 'object' && !Object.isFrozen(o)) { Object.freeze(o); for (const v of Object.values(o as any)) deepFreeze(v); } return o; }
+
+
+describe('probe 4', () => {
+  it('H1d past-due twice', () => {
+    const c0 = { ...base(), ...pay() } as EngineState;
+    const pdc = claim('past_due', [loc(5000, 'past_due')], '2026-10-20');
+    const a = step(c0, '2026-10-21', E(pdc));
+    show('H1d-1 past_due $50 dated 10-20 over paid cycle (payment 10-12)', a);
+    const b = step(a.s, '2026-10-22', E(pdc));
+    show('H1d-2 same past_due again', b);
+    const c = step(b.s, '2026-10-23', E(pdc));
+    show('H1d-3 and again', c);
+    // $0 past_due
+    const z = step(c0, '2026-10-21', E(claim('past_due', [loc(0, 'past_due')], '2026-10-20')));
+    show('H1d-0 past_due $0 over paid cycle', z);
+  });
+  it('H3b zero stmt vs return and past due', () => {
+    const c0 = { ...base(), ...pay() } as EngineState;
+    const pdc = claim('past_due', [loc(5000, 'past_due')], '2026-10-20');
+    // statement $0 dated 10-14 after the past due 10-20 (arrival order)
+    const a = step(c0, '2026-10-21', E(pdc));
+    const b = step(a.s, '2026-10-22', E(stmt([due(0)], '2026-10-14')));
+    show('H3b-2 $0.00@10-14 arrives after past_due@10-20 asserted', b);
+  });
+});

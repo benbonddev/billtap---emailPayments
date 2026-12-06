@@ -465,3 +465,76 @@ product question.
 
 C3, C5, C6, C7, C8, C9 and C10 are new or revised in `CHANGE.md` round 3; impact questions round c3 are asked of them
 (C1, C2 and C4 keep their research; C2's change is unchanged, its premise P17 answered). Verdict: `needs-impact`.
+
+## 14. Settle 2 (impact round c3)
+
+Reports: `research/IMPACT-c3-g1.md` to `IMPACT-c3-g6.md` and `FOLLOWUP-c3-g3.md`, `FOLLOWUP-c3-g4.md` (the follow-up
+lists of g1, g2, g5 and g6 are inside their reports). Dispositions as in section 13.
+
+### 14.1 Impact dispositions
+
+**C2 (premise P17).** Instants the engine receives are stored as given and compared as text at two sites, the
+last-held rank (`combine.ts:296-297`) and a notice's `sentAt` against `noticeSentAt` (`owner.ts:579`); `'…:00Z'` sorts
+after `'…:00.500Z'` (c3-g1 M03, reproduced). CONTRACTS.md:53-57 makes canonical instants the obligation of every
+boundary; no code in `src` converts `now.device`, `observation.sentAt` or `DisplaceInput.now`: **companion**, S6 (its
+close obligation now names these three inputs). Allocation ids repeat across chained `decide` calls (`@0:1` twice,
+c3-g1 M04): within one call they are unique, and the store keys records by id; T-X6 (filed) holds the rename:
+**holds**. `lastHeld` ranks a suspended allocation as live (c3-g1 M04 surprise): **mechanism**, C2.
+
+**C3 (canonical order).**
+- A card's amount, the recorded locator and the correction matchers take the first usable amount of any meaning
+  (c3-g2 M10: a receipt `[due 9999, paid 4000]` matched as paid 4000 but its card showed 9999; c3-g2 M08 item 13).
+  Under canonical order the pick would follow meaning text ('due' before 'paid'), so the sort would choose:
+  **mechanism**, C3 revised (round 4): one rule for the amount a claim is about, the claim's own meanings first. This
+  takes in X12.
+- Equal-rank claims (c3-g2 M09 P1-P3), amounts (M08 items 12-14), signers (item 36), reported failures (item 28),
+  allocations and overlays (items 37, 40, 41), host payments (item 43), `needsPlacing` and `withdrawnPayments` order
+  (item 47), the displacement picker's options (item 54): each is in C3's list: **holds**.
+- Two zero and nonzero past-due amounts in one claim (M08 item 15): T-X7 (filed): **outside**.
+- `SEVERAL_PRECEDENCE` places a several-owner unit by `KIND_RANK` of its chosen kind (M09): a deterministic order the
+  S3 notes chose ("the most cautious first", NOTES:259-263): **holds**.
+- Change order feeds the specified (unbuilt) content digest; tests compare changes as multisets (M12): C3 makes the
+  order a function of the input: **holds**.
+- The left-over loop (`decide.ts:127-133`) and replay's fallback (`replay.ts:46-57`) are unexercised (c3-g2 F1, F2);
+  c1f-gB M3 reproduced the left-over loop once; neither is changed: **holds**.
+
+**C5, C6 (receipt, credit).** The baseline is as CHANGE states (c3-g3 M13, M16); a failed attempt named by number is
+not compared by amount (M13 surprise): unchanged, the number decides: **holds**. Credit ties ignore a conflicting
+number and failed or paired entries (M16, M17): **outside**, chipped X18. `watchEnds` boundaries inclusive, cap 35
+days (M18): **holds**.
+
+**C7 (cards).** Confirmed: a `link several` correction card lists one occurrence while its owner names all, and
+`candidates` is `[]` (c3-g4 M19 probes P3, P4); `several()` repeats an occurrence (P5); a correction's `paymentIds`
+are unsorted (probe 2): **mechanism**, C7 as written. Card stamps, staleness and answers have no code in `src`
+(M20, M22): **companion**, S6 (obligations already noted). One payment id under two host occurrences flips a receipt
+from Auto to Ask and a failure to Reconcile (M23 probes P1-P3): asking is the safe side, and C7 de-duplicates the
+lists; whether the host can list it so is the host contract's: **open**, with P15's next check (a read of BillTap at
+`e7a512b`), recorded for S3's close as a host-contract question.
+
+**C8 (refusal).** Both shapes confirmed: a repeated kind gives two decisions with one subject, and the second replays
+to another rule for received, scheduled, failed and returned (c3-g6 M31 Case A); a repeated event index drops an event
+with no signal, the winner chosen by kind order (Case B): **mechanism**, C8. No stored input in the repositories holds
+either (M32, 1150-call enumeration): **holds**. `decodeDecisionInputs` is not on `replay`'s path, against NOTES A5
+(M30): **outside**, not chipped (contexts are written by `decide`). A non-integer event index is accepted and keys
+stay distinct: **holds**.
+
+**C9, C10 (statements).** Confirmed by reproduction (c3-g5): Q3 (H1c), Q-A (H3A, H3B), the same-date lift of a
+closure (B1), a same-date statement beside an assertion (A1), a newer statement under an older assertion (A4). A hold
+survives a statement that does not close the cycle (M28), as 03:73 has it ("Closing a cycle by any route ends every
+hold"): C10's not-settled branch ends no hold: **holds**. `correctionFacts` already applies changes to a throwaway
+state and reads the combined view (M27, non-mutation reproduced): C10's reading rests on it: **holds**. A
+`settled_per_statement` closure on the statement's own cycle (B6, B7) needs a statement dated after its due date,
+which owner resolution never gives (`owner.ts:182-189`): **boundary**. Two positive statements of one date with no
+stored figure, and a past due decided again (H2c, H2d, H1d): **outside**, added to X15.
+
+### 14.2 Premises
+
+No new premise. P17's scope named three inputs (above). P15 stays open with the host question of 14.1.
+
+### 14.3 Competing pairs
+
+Unchanged from 13.4; c3-g5 H3 and H1c reproduce Q-A and Q-B independently.
+
+### 14.4 Route
+
+C3 is revised (round 4); its amount rule needs impact questions (round c4, C3 only). Verdict: `needs-impact`.
