@@ -84,3 +84,8 @@
   interleaving matrix; consumer dispositions), checked against the plan's list (ownership, scope ledger, seam closure,
   nothing dropped, heavy-rung gate, discriminating proof, prefix safety); it renders (review copy, nine sections).
   `REGISTER.md` closures name their owning slices. Verdict `ready-for-review`. Red-team dispatched (60).
+- Red-team returned (transcribed to `07_CYCLES/C1.redteam.md` under D-010): needs-changes, no HIGH, four MEDIUM
+  (M1 unit order across events; M2 several failures' resolution shape; M3 the picker card; M4 C18-1b's figure), four
+  unverified assumptions, two edge cases, two blast-radius wideners. Unverified assumptions still stand, so the
+  review's doubts are researched before the fold: twelve raises saved verbatim (`RAISE-C1-1` to `RAISE-C1-12`);
+  problem questions round v1 dispatched (61).

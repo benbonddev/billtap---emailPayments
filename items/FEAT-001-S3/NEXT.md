@@ -28,8 +28,9 @@ and continues it in this session (the owner: no planned handoffs for context). E
 
 ## In flight
 
-- The red-team (`vet4-redteam` on `fix-C18/DESIGN.md`, response to `fix-C18/07_CYCLES/C1.redteam.md`). A session
-  resuming without its result dispatches it again with the one-line message the reviewer handoff gives.
+- The red-team returned (`fix-C18/07_CYCLES/C1.redteam.md`); its twelve raises (`fix-C18/RAISE-C1-*.md`) go through
+  problem questions round v1 (`fix-C18/dispatch/61-plan1-v1`), research, then the fold. A session resuming without
+  the round's result re-dispatches it from its `in/` folder.
 - Obligations for S3's close, gathered so far:
   - S6 injects record instants that are canonical, and each decision a store commits carries an instant later than
     every instant already stored (`now.device`, `observation.sentAt` and `displace`'s `now` included; C2); the host
