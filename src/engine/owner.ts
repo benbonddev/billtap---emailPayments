@@ -4,7 +4,7 @@
 
 import { addDays, dayNumber } from '../core/civilDate';
 import type { BankingCalendar } from '../core/bankingCalendar';
-import type { BillId, CivilDate, OccurrenceKey, PaymentId } from '../core/types';
+import type { BillId, CivilDate, Instant, OccurrenceKey, PaymentId } from '../core/types';
 import type { HostBill } from '../ports/host';
 import type { Claim, OwnerResolution, PaymentAttempt } from '../records/records';
 import { cycleFacts, emailHeldByBilltap, overlayFor } from './combine';
@@ -24,6 +24,8 @@ export interface Candidate {
   readonly earlier: boolean;
   readonly claims: readonly ClaimView[];
   readonly bill: HostBill;
+  /** When this email was sent, when known (A22). */
+  readonly sentAt?: Instant;
 }
 
 /** One candidate's answer: what its reading of the event is about. */
@@ -57,6 +59,8 @@ export interface OwnerInput {
   readonly calendar: BankingCalendar;
   /** Every event of the email (this one included), for what one claim says about another (03 "Still current"). */
   readonly email?: readonly EngineEvent[];
+  /** When the email was sent, when known: a notice older than the one a schedule rests on never changes it (A22). */
+  readonly sentAt?: Instant;
 }
 
 /** The rank of a claim kind in 03's order (statement, past-due, failed or returned, cancellation, received, scheduled, credit). */
@@ -72,7 +76,9 @@ export const SEVERAL_PRECEDENCE: readonly Claim['kind'][] = [
 const bound = (v: BindingRevisionView): boolean => v.status === 'active' || v.status === 'broken';
 
 /** The event's bound candidates, sorted by (billId, bindingId, revision), with the suffix rule applied. */
-export function candidatesOf(event: EngineEvent, state: EngineState, email: readonly EngineEvent[] = []): { cands: Candidate[]; anyBound: boolean } {
+export function candidatesOf(
+  event: EngineEvent, state: EngineState, email: readonly EngineEvent[] = [], sentAt?: Instant,
+): { cands: Candidate[]; anyBound: boolean } {
   const allClaims = event.interpretations.flatMap((i) => i.claims);
   const suffix = billerSuffix(allClaims);
   const cands: Candidate[] = [];
@@ -91,7 +97,7 @@ export function candidatesOf(event: EngineEvent, state: EngineState, email: read
       .flatMap((e) => e.interpretations)
       .filter((i) => state.bindings.some((b) => b.bindingId === i.binding.bindingId && b.billId === view.billId))
       .flatMap((i) => i.claims);
-    cands.push({ view, revision: interp.binding.revision, earlier, claims: interp.claims, emailClaims, bill });
+    cands.push({ view, revision: interp.binding.revision, earlier, claims: interp.claims, emailClaims, bill, ...(sentAt !== undefined ? { sentAt } : {}) });
   }
   cands.sort((a, b) => cmp(a.view.billId, b.view.billId) || cmp(a.view.bindingId, b.view.bindingId) || a.view.revision - b.view.revision);
   return { cands, anyBound };
@@ -122,7 +128,7 @@ export function optionsOf(r: CandidateResolution): { binding: { bindingId: strin
 }
 
 export function resolveEvent(input: OwnerInput): EventOwner {
-  const { cands, anyBound } = candidatesOf(input.event, input.state, input.email ?? []);
+  const { cands, anyBound } = candidatesOf(input.event, input.state, input.email ?? [], input.sentAt);
   const list: CandidateResolution[] = [];
   for (const cand of cands) {
     const r = resolveCandidate(cand, input.state, input.calendar);
@@ -420,8 +426,11 @@ function resolveScheduled(cand: Candidate, claim: ClaimView, state: EngineState)
   // A notice naming a scheduled payment with another amount or date changes it (03 "Still current": "changed it"):
   // the old schedule is replaced and the notice decided on its own (cycle 5). Only a usable amount and a scheduled
   // date can state a change; a notice naming the payment without them says nothing new about it (cycle 6, P1).
+  // A notice sent before the one the schedule rests on is about that payment as it then stood; it never changes it
+  // back (03: each claim keeps when its email was sent; "Arrival order never decides"; A22).
   const states = amount !== undefined && claim.dateMeaning === 'scheduled';
-  const changed = !states ? undefined : attempts.find((a) => a.lifecycle === 'scheduled' && named(a) &&
+  const older = (a: PaymentAttempt): boolean => cand.sentAt !== undefined && a.noticeSentAt !== undefined && cand.sentAt < a.noticeSentAt;
+  const changed = !states ? undefined : attempts.find((a) => a.lifecycle === 'scheduled' && named(a) && !older(a) &&
     (a.amountCents !== amount || a.effectiveDate !== claim.effectiveDate));
   const known = changed !== undefined ? undefined : attempts.find((a) => named(a) ||
     (amount !== undefined && a.amountCents === amount && !conflictingNumber(claim, a) &&
@@ -476,17 +485,23 @@ function resolveCorrection(cand: Candidate, claim: ClaimView, state: EngineState
     // scheduled one may be cancelled or fail before its date (05 ROLE-09; cycle 5), so within 35 days either side.
     const watched = (mark: CivilDate, key: OccurrenceKey | undefined): boolean =>
       mark <= claim.effectiveDate && claim.effectiveDate <= watchEndsFor(state, cand.bill, key, mark);
+    // A payment that has already failed or been cancelled is matched as it was before it ended, so a second notice of
+    // one failure reaches it and is kept as evidence (03 "Failed and cancelled are final"; A22): one that had gone out
+    // as a payment by its watch period, one that never went out (scheduled) within 35 days either side.
+    const wentOut = (a: PaymentAttempt): boolean => a.lifecycle === 'accepted' || ((a.lifecycle === 'failed' || a.lifecycle === 'cancelled') && a.source !== 'scheduled');
+    const neverOut = (a: PaymentAttempt): boolean => a.lifecycle === 'scheduled' || ((a.lifecycle === 'failed' || a.lifecycle === 'cancelled') && a.source === 'scheduled');
     linked = pool.filter((a) => {
       if (amount === undefined || a.amountCents !== amount || conflictingNumber(claim, a)) return false;
-      if (a.lifecycle === 'accepted') return watched(a.effectiveDate, occurrenceOfAttempt(state, a.id));
-      return a.lifecycle === 'scheduled' && a.effectiveDate >= lookback && a.effectiveDate <= addDays(claim.effectiveDate, 35);
+      if (wentOut(a)) return watched(a.effectiveDate, occurrenceOfAttempt(state, a.id));
+      return neverOut(a) && a.effectiveDate >= lookback && a.effectiveDate <= addDays(claim.effectiveDate, 35);
     });
     // A cancellation is about a payment not yet gone out: one that fits a scheduled payment is that payment (03's
     // Reopen row names "a cancellation of a scheduled or assumed payment"; one of an accepted payment is its failure, E5).
     const scheduledFits = claim.kind === 'cancelled' ? linked.filter((a) => a.lifecycle === 'scheduled') : [];
     if (scheduledFits.length > 0) linked = scheduledFits;
-    // The user's own entries (an earlier sender's claims correct only its own payments).
-    if (amount !== undefined && !cand.earlier && claim.confirmationNumber === undefined && scheduledFits.length === 0) {
+    // The user's own entries, which carry no numbers, so a number that named no email payment rules none out (03 "no
+    // conflicting confirmation number"; A22). An earlier sender's claims correct only its own payments.
+    if (amount !== undefined && !cand.earlier && scheduledFits.length === 0) {
       const pairedTo = new Set(billAttempts(state, cand.view.billId).flatMap((a) => a.linkedPaymentId ?? []));
       for (const o of occurrencesInOrder(cand.bill)) {
         for (const id of emailHeldByBilltap(o, cycleFacts(o.key, state)).values()) pairedTo.add(id);

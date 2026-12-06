@@ -98,7 +98,9 @@ export function decide(input: DecideInput): DecisionProposal[] {
   const env = envOf(input);
   let state = stateOf(input);
   // Order every unit by 03's kind order, from owners resolved against the email's starting state.
-  const provisional = input.events.flatMap((event) => unitsOf(event, resolveEvent({ event, state, calendar: env.calendar, email: env.events })));
+  const sentAt = env.observation.sentAt;
+  const provisional = input.events.flatMap((event) =>
+    unitsOf(event, resolveEvent({ event, state, calendar: env.calendar, email: env.events, ...(sentAt !== undefined ? { sentAt } : {}) })));
   provisional.sort(compareUnits);
   const proposals: DecisionProposal[] = [];
   const resolved = new Map<number, Unit[]>();
@@ -107,7 +109,7 @@ export function decide(input: DecideInput): DecisionProposal[] {
     // Re-resolve the event's owner at its first unit, against the state the earlier claims left.
     let units = resolved.get(p.event.eventIndex);
     if (units === undefined) {
-      units = unitsOf(p.event, resolveEvent({ event: p.event, state, calendar: env.calendar, email: env.events }));
+      units = unitsOf(p.event, resolveEvent({ event: p.event, state, calendar: env.calendar, email: env.events, ...(sentAt !== undefined ? { sentAt } : {}) }));
       resolved.set(p.event.eventIndex, units);
     }
     const now = units.filter((u) => !decided.has(u.eventKey) && (u.kind === p.kind || !units?.some((x) => x.kind === p.kind)));
@@ -761,6 +763,7 @@ function scheduledChanges(rule: OutcomeRule, facts: ScheduledFacts, claim: Claim
       effectiveDate: claim.effectiveDate, source: 'scheduled', lifecycle: 'scheduled', evidenceIds: [env.observation.id],
       ...(claim.confirmationNumber !== undefined ? { confirmationNumber: claim.confirmationNumber } : {}),
       ...(claim.scheduleId !== undefined ? { scheduleId: claim.scheduleId } : {}),
+      ...(env.observation.sentAt !== undefined ? { noticeSentAt: env.observation.sentAt } : {}),
     });
     out.changes.push({ kind: 'allocate', local: 1, billId, attempt: { local: 0 }, occurrence: res.occurrence, amountCents: amount });
     if (rule.outcome === 'pending') {
@@ -866,7 +869,10 @@ function contextOf(unit: Unit, state: EngineState, env: DecideEnv, given: Unit =
     unitOwner: given.owner.kind === 'single'
       ? { kind: 'single', bindingId: given.owner.res.cand.view.bindingId, revision: given.owner.res.cand.view.revision }
       : { kind: given.owner.kind },
-    observation: { id: env.observation.id, location: env.observation.location, setAside: env.observation.setAsideReason !== undefined },
+    observation: {
+      id: env.observation.id, location: env.observation.location, setAside: env.observation.setAsideReason !== undefined,
+      ...(env.observation.sentAt !== undefined ? { sentAt: env.observation.sentAt } : {}),
+    },
     otherEvents: env.events
       .filter((e) => e.eventIndex !== unit.event.eventIndex)
       .map((e) => ({ eventIndex: e.eventIndex, interpretations: e.interpretations.filter((i) => bindingIds.has(i.binding.bindingId)) }))

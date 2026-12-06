@@ -90,7 +90,8 @@ export interface EngineNow {
 }
 
 export interface DecideInput extends EngineState {
-  readonly observation: Pick<Observation, 'id' | 'location' | 'verdict' | 'setAsideReason'>;
+  /** `sentAt`, when given, orders this email against the notices stored payments rest on (03; A22). */
+  readonly observation: Pick<Observation, 'id' | 'location' | 'verdict' | 'setAsideReason'> & { readonly sentAt?: Instant };
   readonly events: readonly EngineEvent[];
   readonly copyOf: { readonly rejected: boolean } | null;
   readonly freshness: Freshness | null;
@@ -117,6 +118,8 @@ export type Change =
       readonly confirmationNumber?: string;
       readonly scheduleId?: string;
       readonly evidenceIds: readonly string[];
+      /** When the notice that scheduled it was sent (03: each claim keeps when its email was sent; A22). */
+      readonly noticeSentAt?: Instant;
     }
   | {
       readonly kind: 'attach_evidence';
@@ -252,7 +255,7 @@ export interface DecisionContext {
   readonly unitOwner:
     | { readonly kind: 'single'; readonly bindingId: string; readonly revision: number }
     | { readonly kind: 'several' | 'none' };
-  readonly observation: { readonly id: string; readonly location: 'inbox' | 'spam'; readonly setAside: boolean };
+  readonly observation: { readonly id: string; readonly location: 'inbox' | 'spam'; readonly setAside: boolean; readonly sentAt?: Instant };
   /** The email's other events, as the candidate bills' bindings read them (03 "Still current"). */
   readonly otherEvents: readonly EngineEvent[];
   readonly copyOf: { readonly rejected: boolean } | null;

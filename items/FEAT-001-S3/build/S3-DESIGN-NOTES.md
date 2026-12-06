@@ -645,4 +645,15 @@ this version.
   only by when it was sent is read against the date the cycle's balance is as of, the later of its balance assertion
   and the statement that settled it (`balanceAsOf`), the same date coverage reads (03 "Balance as of the statement").
   Not changed by the pass, and recorded as an assumption: a schedule ID names one scheduled transfer, never a series.
+- **A22. Code review cycle 8: A21's known-payment set completed, and claims ordered by when they were sent.** (1) A
+  payment that has already failed or been cancelled is matched by amount and date as it was before it ended (one that
+  had gone out, by its watch period; one that never went out, within 35 days either side), so a second notice of one
+  failure ties to it and is kept as evidence (`R6.already_ended`), as an ended user's entry already was. (2) A claim's
+  number that names no email payment rules none of the user's entries out: entries carry no numbers, so there is no
+  conflicting one (03 "no conflicting confirmation number"). (3) 03: "Each claim keeps three times ... when the email
+  was sent ... Arrival order never decides what happened to the money." `DecideInput.observation.sentAt` (optional; S6
+  supplies the observation's) and `PaymentAttempt.noticeSentAt` (optional, addition to C2; written by `create_attempt`
+  for a scheduled payment) let a notice change a known schedule (A19 (2), A20 (2)) only when it was not sent before the
+  notice the schedule rests on; an older one is that payment as it then stood, kept as evidence. With either time
+  unknown, a notice that states a change still changes it (A19), so S6 owes both times.
 

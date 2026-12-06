@@ -1206,3 +1206,127 @@ on `e3e2498`.
 
 Validation after the fold: `npm run typecheck` clean, `npm test` 681/681, `npm run check` ok.
 
+## Cycle 8: candidate `7142561` (reviewer read a detached checkout of it)
+
+Verdict: P0 0, P1 2, P2 1. Overall residual risk MEDIUM-HIGH. Returned verbatim below; dispositions after it. This
+reviewer read the worker rule of `AGENTS.md` as ruling out `context/specs/` and judged intent from the code's own
+citations; earlier reviewers read spec 03. Its findings were checked against 03 at the fold.
+
+````text
+# Risk Review: FEAT-001-S3 engine I (state at commit 7142561, after cycle 7 was folded)
+
+**What the change does**: This is the pure decision engine. It resolves which bill, cycle or payment each email claim is about, reduces each decision to facts that the ordered outcome table reads, and emits changes, cards and effects that can be applied to state and replayed. `records.ts` adds two optional `CycleState` fields, `statementDate` and `closedAsOf`.
+
+**Files reviewed**: All 12 files in the dispatch, read in full under `/home/claude/benbonddev/billtap---emailpayments-c8/src/`. I also read `src/ports/host.ts` and the test kit (`src/engine/__tests__/fixturesA.ts`, `reviewCycle7.test.ts`).
+
+**Findings**: P0 0, P1 2, P2 1
+
+**How I checked**:
+- The working tree is clean at HEAD, so I reviewed the files as they stand.
+- `tsc --noEmit` passes, and all 16 engine test suites pass (354 tests).
+- I confirmed each finding with a throwaway jest test that used the existing fixtures. I then deleted it, and the tree is clean again.
+- There is no `context/REVIEW.md`.
+- Following AGENTS.md's worker rule, I did not open `context/specs/` or the item's build notes. I judged spec intent only from the rules the code quotes and from its own regression tests.
+
+---
+
+### [P1] A second failure notice for a payment that has already failed raises a new alert, or a "which payment failed" card that offers only the good payments
+
+**Impact**: Two emails about the same failure are common: a bank "failed" notice and a biller "returned" notice, usually without a confirmation number. When the second one arrives:
+- **If the cycle is open**, it raises another high-priority `payment_failed`.
+- **If the cycle is still covered by other payments**, it raises a `which_payment_failed` card. The card cannot offer the payment that actually failed. It offers only the user's good entries, so one tap marks a real payment as failed. That corrupts the cycle's record and contradicts "failed and cancelled are final", which `R6.already_ended` exists to enforce.
+
+**Evidence**:
+- `owner.ts:479-483`: matching by amount and date keeps only `accepted` attempts (within their watch period) and `scheduled` ones. An attempt already `failed` or `cancelled` can never become `link: 'one'`, so `R6.already_ended` (`rules.ts:86-89`) never fires on this path. It fires only through a confirmation number or schedule ID (`owner.ts:467-469`).
+- The user's entries, by contrast, are matched even when already failed (`owner.ts:491-496`; `ended` via `entryEnded`, `decide.ts:383-384`). So the asymmetry applies only to email attempts.
+- The claim then falls to `link: 'none'` (`owner.ts:530-532`), which leads to `R6.open.alert` (`rules.ts:129-135`) or `R6.failed.reconcile` (`rules.ts:102-105`).
+- The card's payment list is built from `acceptedOn` and `entriesOn` (`decide.ts:543-544, 580-588`). These exclude the failed attempt.
+- Probe A: accepted attempt of $100 on OCT. The first `failed` notice gives `R6.failed.reopen`. A second `returned` notice two days later gives `R6.open.alert`, `payment_failed:high`.
+- Probe B: OCT is covered by the user's p-1 of $100, plus attempt att-1 of $25. The first failure gives `R6.failed.correct`. The second gives `R6.failed.reconcile` with card `which_payment_failed`, `attempts: []`, `payments: ["p-1"]`.
+
+**Fix direction**: Let a correction match `failed` and `cancelled` email attempts by amount and date the way entries already are, so it reaches `R6.already_ended`.
+
+**Confidence**: high
+
+---
+
+### [P1] A return that carries a confirmation number, for a payment the user entered by hand, leaves the paid cycle "paid" and alerts on the next cycle
+
+**Impact**: A biller's return notice usually cites a reference number, but the user's own BillTap entries never have one. In that case the entry is never matched. The cycle it paid stays settled: a false "paid", the costliest error under principle 7. Meanwhile a high-priority `payment_failed` lands on a different, open cycle. Cycle 7's own regression test asserts that the same return without a number concerns the entry's cycle and unsettles it. Adding a reference number reverses that outcome.
+
+**Evidence**:
+- `owner.ts:489`: entries are considered only when `claim.confirmationNumber === undefined`.
+- A number that matches no email attempt (`owner.ts:467-471`) therefore skips the entries and falls to `homeCycle(claim.effectiveDate)` (`owner.ts:530-532`).
+- Probe C: OCT is settled by p-oct, $100 paid 10-20. A `returned` notice for $100 dated 10-27:
+  - Without a number: `R6.failed.reopen` on OCT, with `put_overlay failed` on p-oct.
+  - With number `R-9`: `R6.open.alert` on NOV, no changes. OCT stays settled.
+
+**Fix direction**: When a number matches no stored attempt, still try the user's entries by amount and watch period. Or, if keeping the exclusion is deliberate, send the claim to Reconcile rather than to the home cycle.
+
+**Confidence**: medium. The behaviour is proven, but I could not check against spec text whether excluding numbered claims from entries is a recorded rule.
+
+---
+
+### [P2] An older "scheduled" notice read after its update rolls the schedule back
+
+**Impact**: Suppose the newer notice, rescheduled to 11-05, is read first and stored. If the original 11-03 notice is read later (for example during a backfill or first scan), the engine cancels the correct 11-05 attempt. It then creates an 11-03 attempt and sets a hold that ends on the wrong date. This lets arrival order decide what happened to the money, which the code's own comments rule out.
+
+**Evidence**:
+- `owner.ts:423-425`: any verified notice that names a scheduled attempt and states a different amount or date counts as `changed`.
+- `decide.ts:748-768` then cancels the old attempt, reverses its allocation, and creates and holds the new one.
+- `DecideInput` (`types.ts:92-100`) carries no sent time for the observation or the stored attempt, so the engine cannot tell which notice is newer.
+- Probe D: stored attempt att-new, 11-05, SCH-1. A notice naming SCH-1 dated 11-03 gives `R8.pending` with `set_attempt_status cancelled` on att-new, `create_attempt` 11-03, and `set_hold` 11-03.
+
+**Fix direction**: Give the engine each notice's sent time (on the observation, and the stored evidence's on the attempt), and let a notice replace only an attempt backed by an older one.
+
+**Confidence**: medium. S6 does not exist yet, so nothing shows whether S6 will guarantee sent-time ordering. Nothing outside `src/engine/` calls `decide` yet.
+
+---
+
+## Test Gaps
+
+- `owner.ts:resolveCorrection`: no test for a second failure or return notice, without a confirmation number, about an email attempt that is already failed (P1 #1).
+- `owner.ts:resolveCorrection`: no test for a numbered return of the user's own entry. `reviewCycle7.test.ts` covers only the unnumbered case (P1 #2).
+- `owner.ts:resolveScheduled` / `decide.ts:scheduledChanges`: the replace path (`reviewCycle5.test.ts:29`) is tested only in arrival order. There is no out-of-order case (P2).
+
+## Residual Risk
+
+**Overall**: MEDIUM-HIGH
+
+Two of the findings break the "never a false paid; failed is final" guarantees on realistic mail. The third depends on how S6 orders processing, which is not built yet.
+
+I could not check the outcome table against the text of spec 03. Two asymmetries in it might be intended, and I set them aside rather than report them:
+- A `cancelled` claim that matches no payment, on a closed cycle, is silently ignored (`R6.not_contradicted`), while a `failed` one asks (`R6.failed.reconcile`).
+- A qualifying $0 statement's `nothing_due` closure is never cleared by a later corrected statement for the same cycle (`state.ts:133-141`).
+
+What is built versus available: the engine is built and tested, but nothing outside `src/engine/` reaches it yet.
+
+## Dismissed
+
+- **Two claims of the same kind in one event collide on `eventKey`** (`decide.ts:80`). Both are still decided. Whether the store accepts a duplicate key depends on FEAT-002's parser contract, which is out of scope.
+- **Replay's placeholder resolution** (`replay.ts:45-55`). It is reached only for non-primary claims, which `refineUnit` resolves again. A primary claim decided after a different state from the one it was resolved at needs the `left` path, which needs a statement plus a correction under an owner that changed from "several" to "single". That is too narrow to report, and `resolveStatement` does not read state anyway.
+- **The hold is invisible within one decide call** (`state.ts:161-163`). Within one email, a receipt (rank 4) is always decided before a notice (rank 5), so no hold set earlier in the same call needs ending.
+- **Pairing a failed email payment with the user's entry** (`decide.ts:295-321`, `combine.ts:132-139`). The add-back counts it once: the email side is excluded once `linkedTo` is set, and the entry's failed overlay adds it back.
+- **The new `CycleState` fields** (`records.ts:187, 197`). Both are optional, and the store is driven by the schema (`store/kernel.ts`), so there is no migration risk.
+````
+
+### Cycle 8 dispositions
+
+Each finding was checked against cycles 1 to 7 and against 03 (this reviewer did not read the specs). None had a
+disposition. P1 1 and P1 2 are gaps in A21's own known-payment set, which left out email payments that had already
+ended and, for a numbered claim, the user's entries; P2 3 is 03's own requirement that claims keep their sent times so
+arrival order never decides. All three confirmed (each reproduces on `7142561`) and fixed at the root (design notes
+A22); `src/engine/__tests__/reviewCycle8.test.ts` holds five regression tests (four fail on `7142561`; the fifth guards
+that a newer notice still changes a schedule).
+
+| Finding | Disposition |
+| --- | --- |
+| P1 a second failure notice for an already-failed payment alerts again, or asks to fail a good payment | Fixed (A22 (1)): an ended email payment is matched by amount and date as before it ended, so the notice reaches `R6.already_ended` and is kept as evidence. |
+| P1 a numbered return of the user's entry leaves its cycle paid | Fixed (A22 (2)): a number that names no email payment does not rule out the user's entries, which carry none. |
+| P2 an older notice read after its update rolls the schedule back | Fixed (A22 (3)): the observation's sent time and the scheduled payment's notice time order them; an older notice is kept as evidence. S6 owes both times (obligation in the close). |
+| Set aside by the reviewer: a cancellation tied to no payment on a closed cycle is Ignore | Already dismissed in cycle 6: 03 rule 6 names only failed and returned claims for Reconcile. No change. |
+| Set aside by the reviewer: a `nothing_due` closure is not cleared by a later statement for the same cycle | Not a finding. 03 names no corrected statement for a cycle; recorded as a residual with its obligation at the close. |
+| Test gaps (3) | Each covered by the regression tests above. |
+
+Validation after the fold: `npm run typecheck` clean, `npm test` 686/686, `npm run check` ok.
+

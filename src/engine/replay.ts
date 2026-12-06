@@ -27,6 +27,7 @@ export function replay(verdict: Verdict, inputs: DecisionInputs): Replayed {
     observation: {
       id: ctx.observation.id, location: ctx.observation.location, verdict,
       ...(ctx.observation.setAside ? { setAsideReason: 'replayed' } : {}),
+      ...(ctx.observation.sentAt !== undefined ? { sentAt: ctx.observation.sentAt } : {}),
     },
     copyOf: ctx.copyOf,
     freshness: ctx.freshness,
@@ -37,13 +38,14 @@ export function replay(verdict: Verdict, inputs: DecisionInputs): Replayed {
     events: [{ eventIndex: ctx.eventIndex, interpretations: ctx.interpretations }, ...ctx.otherEvents],
   };
   const event = { eventIndex: ctx.eventIndex, interpretations: ctx.interpretations };
-  const units = unitsOf(event, resolveEvent({ event, state: ctx.state, calendar: env.calendar, email: env.events }));
+  const sentAt = ctx.observation.sentAt;
+  const units = unitsOf(event, resolveEvent({ event, state: ctx.state, calendar: env.calendar, email: env.events, ...(sentAt !== undefined ? { sentAt } : {}) }));
   let unit = ctx.claimKind === null ? units.find((u) => u.claim === null) : units.find((u) => u.kind === ctx.claimKind && u.claim !== null);
   // A later claim of a single owner's event keeps that owner and is resolved on its own (decide's refineUnit): rebuild
   // that unit when the event, resolved again at this later state, no longer gives it (cycle 5).
   const recorded = ctx.unitOwner;
   if (recorded.kind === 'single' && ctx.claimKind !== null && (unit === undefined || unit.owner.kind !== 'single')) {
-    const cand = candidatesOf(event, ctx.state, env.events).cands.find((c) => c.view.bindingId === recorded.bindingId && c.view.revision === recorded.revision);
+    const cand = candidatesOf(event, ctx.state, env.events, sentAt).cands.find((c) => c.view.bindingId === recorded.bindingId && c.view.revision === recorded.revision);
     const claim = cand?.claims.find((c) => c.kind === ctx.claimKind);
     if (cand !== undefined && claim !== undefined) {
       const placeholder = { kind: 'owner' as const, binding: { bindingId: cand.view.bindingId, revision: cand.view.revision }, occurrence: '', early: false };

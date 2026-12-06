@@ -89,6 +89,7 @@ export function applyChanges(state: EngineState, changes: readonly Change[], pro
         };
         if (c.confirmationNumber !== undefined) a.confirmationNumber = c.confirmationNumber;
         if (c.scheduleId !== undefined) a.scheduleId = c.scheduleId;
+        if (c.noticeSentAt !== undefined) a.noticeSentAt = c.noticeSentAt;
         attempts.push(a);
         break;
       }

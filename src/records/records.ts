@@ -114,7 +114,7 @@ const SCHEMAS = {
     source: lit('scheduled', 'reported', 'recorded', 'assumed', 'manual'),
     lifecycle: lit('scheduled', 'accepted', 'failed', 'cancelled', 'withdrawn'), withdrawnBy: opt(lit('undo', 'remove')),
     linkedPaymentId: opt(str), endedOn: opt(civilDate), confirmationNumber: opt(str), scheduleId: opt(str),
-    firstShownAt: opt(instant), evidenceIds: arr(str),
+    firstShownAt: opt(instant), evidenceIds: arr(str), noticeSentAt: opt(instant),
   }),
   Overlay: obj({
     id: str, billId: str, paymentId: str, evidenceIds: arr(str), amountCents: opt(cents), effectiveDate: opt(civilDate),
