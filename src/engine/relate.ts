@@ -131,6 +131,16 @@ export function amountOf(claim: ClaimView, meanings: readonly Claim['amounts'][n
   return claim.amounts.find((a) => meanings.includes(a.meaning) && a.currency === 'usd' && a.amountCents !== undefined);
 }
 
+/**
+ * The date a statement's balance is as of (03 "Statements", "Balance as of the statement"; A20, re-grounded after code
+ * review cycle 6): its statement date, or the date it was sent, which a statement cannot postdate. A due date never
+ * stands for it, so a claim dated only by its due date opens no window, writes no balance assertion and settles no
+ * cycle (03: "When the dates can't be read, Ask").
+ */
+export function statementDateOf(claim: ClaimView): CivilDate | undefined {
+  return claim.dateMeaning === 'statement' || claim.dateMeaning === 'sent' ? claim.effectiveDate : undefined;
+}
+
 /** The first usable amount, whatever its meaning. */
 export function anyAmount(claim: ClaimView): Claim['amounts'][number] | undefined {
   return claim.amounts.find((a) => a.currency === 'usd' && a.amountCents !== undefined);

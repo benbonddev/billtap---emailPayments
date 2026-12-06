@@ -177,14 +177,21 @@ export function previousOccurrence(bill: HostBill, key: OccurrenceKey): Occurren
 
 /**
  * The cycle a receipt is about for the user's entries and other accepted payments (S3 notes, section 4, step 4,
- * with A13): the latest occurrence whose window opened by its date and whose window has not closed (D+5) by it.
+ * with A13): the latest occurrence holding a payment, the user's or an accepted email one, whose window opened by its
+ * date and has not closed (D+5) by it. A cycle closed without a payment (skipped, settled per statement, nothing due)
+ * holds none, so it never takes a receipt this way (cycle 6, P2).
  */
 export function receiptCycle(state: EngineState, bill: HostBill, date: CivilDate): OccurrenceKey | null {
   let home: OccurrenceKey | null = null;
   for (const o of occurrencesInOrder(bill)) {
-    if (o.state !== 'canceled' && windowOpens(state, bill, o) <= date && date <= addDays(o.dueDate, 5)) home = o.key;
+    if (o.state !== 'canceled' && holdsPayment(state, o) && windowOpens(state, bill, o) <= date && date <= addDays(o.dueDate, 5)) home = o.key;
   }
   return home;
+}
+
+/** A cycle holds a payment: a user's entry, or an accepted email payment allocated to it. */
+function holdsPayment(state: EngineState, o: HostBill['occurrences'][number]): boolean {
+  return o.payments.length > 0 || cycleFacts(o.key, state).emailPayments.some((e) => e.status === 'accepted');
 }
 
 /** The latest occurrence whose window opened by a date, else the earliest one (S3 notes, section 4, step 4). */
@@ -358,8 +365,10 @@ function resolveScheduled(cand: Candidate, claim: ClaimView, state: EngineState)
     (claim.confirmationNumber !== undefined && a.confirmationNumber === claim.confirmationNumber);
   const attempts = billAttempts(state, cand.view.billId).filter((a) => a.lifecycle === 'scheduled' || a.lifecycle === 'accepted');
   // A notice naming a scheduled payment with another amount or date changes it (03 "Still current": "changed it"):
-  // the old schedule is replaced and the notice decided on its own (cycle 5).
-  const changed = attempts.find((a) => a.lifecycle === 'scheduled' && named(a) &&
+  // the old schedule is replaced and the notice decided on its own (cycle 5). Only a usable amount and a scheduled
+  // date can state a change; a notice naming the payment without them says nothing new about it (cycle 6, P1).
+  const states = amount !== undefined && claim.dateMeaning === 'scheduled';
+  const changed = !states ? undefined : attempts.find((a) => a.lifecycle === 'scheduled' && named(a) &&
     (a.amountCents !== amount || a.effectiveDate !== claim.effectiveDate));
   const known = changed !== undefined ? undefined : attempts.find((a) => named(a) ||
     (amount !== undefined && a.amountCents === amount && !conflictingNumber(claim, a) &&

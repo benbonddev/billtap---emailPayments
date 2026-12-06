@@ -69,8 +69,13 @@ export interface PastDueFacts extends CommonFacts {
   readonly probation: boolean;
   readonly cycle: 'open' | 'closed';
   readonly contradicts: boolean;
-  /** The statement's date can be read (a statement or sent date); a due date cannot stand for it (cycle 5). */
+  /** The statement's date can be read (a statement or sent date); a due date cannot stand for it (cycles 5, 6). */
   readonly dateKnown: boolean;
+  /**
+   * The cycle holds a counted payment (the user's or email's), which the statement's date would place before or after
+   * it; with no such payment the date decides nothing about contradiction (cycle 6).
+   */
+  readonly paymentsHeld: boolean;
 }
 
 export interface CreditFacts extends CommonFacts {
@@ -149,7 +154,7 @@ export const ROLE_DOMAINS = {
     probation: B, link: ['one', 'several', 'none', 'same_email'], cycle: ['open', 'closed'], coverage: ['covered', 'uncovered'],
     target: ['scheduled_or_assumed', 'accepted'], dateKnown: B, ended: B,
   },
-  past_due: { probation: B, cycle: ['open', 'closed'], contradicts: B, dateKnown: B },
+  past_due: { probation: B, cycle: ['open', 'closed'], contradicts: B, dateKnown: B, paymentsHeld: B },
   credit: { matchesPayment: B },
   other: {},
 } as const;

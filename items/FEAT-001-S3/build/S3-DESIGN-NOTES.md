@@ -224,7 +224,8 @@ row only with a recorded decision. These are the ones this design makes, each ru
 - **E3 (rules 12, 26, 30, 37):** no owner is Ignore, logged (03 "Who owns a claim": "No owner ... is logged and
   changes nothing"). The Ignore row does not list it.
 - **E4 (rule 14):** a return whose date can't be told against the statement goes to Reconcile (03 "Balance as of
-  the statement"), though it is tied to one payment.
+  the statement"), though it is tied to one payment. So does a past due whose statement date can't be read, on a
+  closed cycle or an open one holding a payment (03 "Statements": "When the dates can't be read, Ask"; A19, A20).
 - **E5 (rules 13, 20, 21):** a cancellation is treated as a failure of the payment it cancels when that payment was
   accepted (03 "Failed and cancelled are final"), and an ambiguous one reconciles; 03's Reopen row names only a
   cancellation of a scheduled or assumed payment, and its Correct and Reconcile rows only failed or returned claims.
@@ -605,3 +606,17 @@ this version.
   date reconciles (`R6.past_due.date_unknown`; `PastDueFacts.dateKnown`). (4) A failed overlay speaks for a user's
   entry whatever its position. (5) A credit is tested against the user's entries too (within 35 days after one).
   (6) `DecisionContext.unitOwner` records the unit's owner as the event gave it; replay rebuilds that unit.
+- **A20. Code review cycle 6.** (1) **One rule for a statement's date** (`statementDateOf`): only a statement or sent
+  date is the date a statement's balance is as of; a due date never stands for it. A claim dated only by its due date
+  opens no window (A19 (3)), writes no balance assertion and settles no earlier cycle. A past due with no readable date
+  is read against every payment the cycle holds, as if the statement came first; on a closed cycle, or an open one
+  holding a payment (`PastDueFacts.paymentsHeld`, new), it asks (`R6.past_due.date_unknown`, now on either cycle;
+  E4); on an open cycle holding none it alerts without asserting a balance. An explicit $0.00 past due on such a
+  statement asks about each earlier open cycle (`earlier_open`, reason `earlier_open_date_unknown`) instead of
+  settling it. (2) A notice changes a known scheduled payment (A19 (2)) only when it states a usable amount and a
+  scheduled date; naming the payment without them, it is that payment, kept as evidence. (3) The paid-cycle fallback
+  of A16 (1) takes a receipt only for a cycle holding a payment (the user's or an accepted email one); a cycle closed
+  without one (skipped, settled per statement, nothing due) never takes it, so the receipt belongs to the oldest
+  open cycle as an early payment. A new receipt placed on a cycle that is not open asks (folded into the received
+  facts' `uncertain`, as A16 (4); E9). (4) With no single owner, the picker card carries the amount and date of a
+  claim of the kind decided, not the event's first claim.

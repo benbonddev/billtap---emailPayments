@@ -930,11 +930,11 @@ All six confirmed and fixed (design notes A19); `src/engine/__tests__/reviewCycl
 
 Validation after the fold: `npm run typecheck` clean, `npm test` 664/664, `npm run check` ok.
 
-## Cycle 6: candidate `e69c995` (returned; NOT YET FOLDED)
+## Cycle 6: candidate `e69c995`
 
-Verdict: P0 0, P1 2, P2 2. Overall residual risk HIGH. The reviewer did not open this record (a fresh read); the
-next session checks each finding against the earlier dispositions before folding. Returned verbatim below;
-dispositions are owed (listed under `unfinished` in `ITEM.yaml`).
+Verdict: P0 0, P1 2, P2 2. Overall residual risk HIGH. The reviewer did not open this record (a fresh read). Returned
+verbatim below; dispositions after it, folded by the successor session after checking each finding against the
+earlier dispositions.
 
 ````text
 # Risk Review: FEAT-001-S3 engine (`src/engine/*`, `src/records/records.ts`)
@@ -1064,3 +1064,24 @@ There are two P1 money-state defects, one producing a false "unpaid" (with a fal
 
 P3 items are left out under the skill's rule, since higher-severity findings exist.
 ````
+
+### Cycle 6 dispositions
+
+Each finding was first checked against cycles 1 to 5. None had a disposition already: each is a site an earlier fix
+did not reach (P1 1: A19 (3) covered the window and a closed cycle only; P1 2: a gap in A19 (2) itself; P2 3: A16 (1)'s
+paid-cycle fallback and its last fallback; P2 4: A15 (4) re-resolved each claim but left the picker card reading the
+first). All four confirmed (each reviewer probe reproduces on `e69c995`) and fixed at the root (design notes A20);
+`src/engine/__tests__/reviewCycle6.test.ts` holds eight regression tests, each asserting the spec's requirement, and
+each fails on `e69c995`. Three of the four are the recurring class (how claims relate to known payments and dates);
+the fold re-grounds the date half of it as one rule for a statement's date rather than another patch at one site.
+
+| Finding | Disposition |
+| --- | --- |
+| P1 a due date stands for the statement date in the balance-as-of arithmetic | **Fixed at the root: one rule for a statement's date** (`statementDateOf`, A20 (1)): only a statement or sent date is the date a balance is as of, used by every reader (the window, the balance assertion, the $0.00 closure, the past-due facts). A past due with no readable date asserts no balance; it is read against every payment as if the statement came first; on a closed cycle, or an open one holding a payment (new fact `paymentsHeld`), it asks (`R6.past_due.date_unknown` now on either cycle; E4 widened); on an open cycle holding none it alerts. Second site: an explicit $0.00 past due on such a statement settles no earlier cycle and asks about each (`earlier_open`, `earlier_open_date_unknown`). |
+| P1 a notice naming a known schedule with no usable amount cancels it | Fixed (A20 (2)): a notice changes a known schedule only when it states a usable amount and a scheduled date; otherwise it is that payment, kept as evidence, so the hold, the allocation and the later receipt are untouched. A notice dated only by its sent date is covered by the same rule. |
+| P2 Auto records a payment on a cycle closed without a payment | Fixed (A20 (3)): A16's paid-cycle fallback takes a receipt only for a cycle holding a payment, so a skipped or statement-settled cycle never takes one and the receipt is the open cycle's early payment (Ask naming it); a new receipt placed on any cycle that is not open asks (folded into `uncertain`, as A16 (4)). |
+| P2 the picker card shows another claim's amount and date | Fixed (A20 (4)): the card takes a claim of the decided kind. |
+| Test gaps (5) | Each covered by the regression tests above. |
+| Not verified by the reviewer: S6 writes a `CycleState` before any allocation | Already an S6 obligation (CONTRACTS.md, S2's records; the close draft carries it). No change. |
+
+Validation after the fold: `npm run typecheck` clean, `npm test` 672/672, `npm run check` ok.

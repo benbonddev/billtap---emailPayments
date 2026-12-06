@@ -15,7 +15,7 @@ import type { Candidate, CandidateResolution, EventOwner } from './owner';
 import { KIND_RANK, SEVERAL_PRECEDENCE, namesScheduled, optionsOf, previousOccurrence, primaryClaim, resolveCandidateFor, resolveEvent } from './owner';
 import {
   acceptSigner, acceptedSignerOf, amountOf, anyAmount, cycleOf, holdMoney, isDuplicatedHeader, isOpen, matchAmount,
-  occurrencesInOrder,
+  occurrencesInOrder, statementDateOf,
 } from './relate';
 import { firstMatch, resultOf } from './rules';
 import type { OutcomeRule } from './rules';
@@ -229,7 +229,7 @@ function neutralFacts(kind: Claim['kind'], common: CommonFacts): ClaimFacts {
     case 'failed': case 'returned': case 'cancelled':
       return { ...common, role: kind, probation: false, link: 'none', cycle: 'open', coverage: 'uncovered', target: 'accepted', dateKnown: true, ended: false };
     case 'past_due':
-      return { ...common, role: 'past_due', probation: false, cycle: 'open', contradicts: false, dateKnown: true };
+      return { ...common, role: 'past_due', probation: false, cycle: 'open', contradicts: false, dateKnown: true, paymentsHeld: false };
     case 'credit':
       return { ...common, role: 'credit', matchesPayment: false };
   }
@@ -240,9 +240,13 @@ function receivedFacts(common: CommonFacts, claim: ClaimView, res: CandidateReso
   const amount = paid ?? anyAmount(claim);
   // 03 "Bill edits": on a deferred occurrence, or one marked to cancel, a receipt that arrives asks (A16).
   const occ = res.cand.bill.occurrences.find((o) => o.key === res.occurrence);
-  const asks = occ !== undefined && (occ.deferred || occ.cancelling);
+  const relation = res.relation ?? 'new';
+  // 03 Auto row: a new payment needs "exactly one bill and open cycle"; placed on a cycle that is not open (closed, or
+  // settled with no open cycle to take it), it asks (cycle 6, P2; folded into `uncertain`, as A16 (4) is).
+  const notOpen = relation === 'new' && occ !== undefined && !isOpen(state, occ);
+  const asks = occ !== undefined && (occ.deferred || occ.cancelling || notOpen);
   return {
-    ...common, uncertain: common.uncertain || asks, role: 'received', relation: res.relation ?? 'new', source: sourceOf(amount, res.cand, env), paid: paid !== undefined,
+    ...common, uncertain: common.uncertain || asks, role: 'received', relation, source: sourceOf(amount, res.cand, env), paid: paid !== undefined,
     match: matchAmount(state, res.cand.bill, res.occurrence, res.cand.view, paid?.amountCents),
     history: res.cand.view.autoLevel === 'auto', demoted: res.cand.view.demotedCyclesLeft > 0,
   };
@@ -351,13 +355,18 @@ function correctionFacts(common: CommonFacts, claim: ClaimView, res: CandidateRe
 function pastDueFacts(common: CommonFacts, claim: ClaimView, res: CandidateResolution, state: EngineState, unit: Unit): PastDueFacts {
   const key = occurrenceForUnit(unit, res);
   const amount = amountOf(claim, ['past_due'])?.amountCents ?? 0;
-  const dateKnown = claim.dateMeaning === 'statement' || claim.dateMeaning === 'sent';
-  if (key === null) return { ...common, role: 'past_due', probation: res.cand.view.probation, cycle: 'open', contradicts: false, dateKnown };
-  const combined = combinedOf(key, state);
-  const after = (combined?.countedPayments ?? []).filter((p) => p.paidOn > claim.effectiveDate).reduce((s, p) => s + p.amountCents, 0);
+  const statementDate = statementDateOf(claim);
+  const dateKnown = statementDate !== undefined;
+  if (key === null) {
+    return { ...common, role: 'past_due', probation: res.cand.view.probation, cycle: 'open', contradicts: false, dateKnown, paymentsHeld: false };
+  }
+  const counted = combinedOf(key, state)?.countedPayments ?? [];
+  // Only payments after the statement's date are outside its balance. With that date unreadable, none can be placed
+  // after it: the amount is read against every payment, as if the statement came first (03 "Statements"; cycle 6).
+  const after = statementDate === undefined ? 0 : counted.filter((p) => p.paidOn > statementDate).reduce((s, p) => s + p.amountCents, 0);
   return {
     ...common, role: 'past_due', probation: res.cand.view.probation, cycle: isClosed(state, key) ? 'closed' : 'open',
-    contradicts: amount > after, dateKnown,
+    contradicts: amount > after, dateKnown, paymentsHeld: counted.length > 0,
   };
 }
 
@@ -559,7 +568,8 @@ function several(unit: Unit, facts: ClaimFacts, rule: OutcomeRule, out: Built): 
   const options = list.flatMap((r) => (r.cycles ?? [r.occurrence]).map((occurrence) => ({ billId: r.cand.view.billId, occurrence })));
   const billIds = [...new Set(options.map((o) => o.billId))];
   const occurrences = options.map((o) => o.occurrence);
-  const claim = list[0]?.cand.claims[0];
+  // The card shows the claim being decided: one of the unit's kind, in the candidates' sorted order (cycle 6, P2).
+  const claim = list.flatMap((r) => r.cand.claims).find((c) => c.kind === unit.kind);
   const amount = claim === undefined ? {} : amountFields(claim);
   const verified = facts.trust === 'verified_accepted';
   if (rule.outcome === 'ask') {
@@ -734,8 +744,9 @@ function statementChanges(facts: StatementFacts, claim: ClaimView, res: Candidat
   const change: { -readonly [K in keyof Extract<Change, { kind: 'apply_statement' }>]: Extract<Change, { kind: 'apply_statement' }>[K] } = {
     kind: 'apply_statement', occurrence: res.occurrence,
   };
-  // Only a statement or sent date opens the window; a due date cannot stand for the statement's (cycle 5).
-  if (claim.dateMeaning === 'statement' || claim.dateMeaning === 'sent') change.statementDate = claim.effectiveDate;
+  // Only a statement or sent date opens the window; a due date cannot stand for the statement's (cycles 5, 6).
+  const statementDate = statementDateOf(claim);
+  if (statementDate !== undefined) change.statementDate = statementDate;
   if (sets && chosen?.amountCents !== undefined) {
     const basis = bill.cardTarget === 'minimum_due' && chosen.meaning === 'minimum_due' ? 'minimum_due' : 'statement';
     change.expected = { amountCents: chosen.amountCents, basis };
@@ -753,15 +764,19 @@ function statementChanges(facts: StatementFacts, claim: ClaimView, res: Candidat
     res.cand.view.autoBasis !== undefined && zeroPastDue.templateDigest === res.cand.view.autoBasis.digest &&
     stampFresh(env) && !facts.uncertain && facts.agrees;
   if (eligible) {
+    // "Dated after an earlier open cycle's due date" needs the statement's date. Without one, the cycles before the
+    // statement's own are asked about, never settled (03 "Statements": "When the dates can't be read, Ask"; cycle 6).
+    const ownDue = bill.occurrences.find((o) => o.key === res.occurrence)?.dueDate ?? claim.effectiveDate;
     for (const o of occurrencesInOrder(bill)) {
-      if (o.key === res.occurrence || o.dueDate >= claim.effectiveDate || !isOpen(state, o)) continue;
-      if (bill.cardTarget === 'statement_balance') {
+      if (o.key === res.occurrence || o.dueDate >= (statementDate ?? ownDue) || !isOpen(state, o)) continue;
+      if (bill.cardTarget === 'statement_balance' || statementDate === undefined) {
         out.cards.push({
           kind: 'earlier_open', billIds: [billId], occurrences: [o.key], actions: ['i_paid', 'not_yet', 'skip'], verified: true,
-          priority: 'medium', wording: { reasonCode: 'earlier_open_minimum_only', params: {} },
+          priority: 'medium',
+          wording: { reasonCode: statementDate === undefined ? 'earlier_open_date_unknown' : 'earlier_open_minimum_only', params: {} },
         });
       } else {
-        out.changes.push({ kind: 'set_closure', occurrence: o.key, closedBy: 'settled_per_statement', asOf: claim.effectiveDate });
+        out.changes.push({ kind: 'set_closure', occurrence: o.key, closedBy: 'settled_per_statement', asOf: statementDate });
         out.changes.push(...endHold(state, o.key));
       }
     }
@@ -772,7 +787,9 @@ function pastDueChanges(rule: OutcomeRule, claim: ClaimView, res: CandidateResol
   if (occ === null) return;
   const billId = res.cand.view.billId;
   const amount = amountOf(claim, ['past_due'])?.amountCents ?? 0;
-  out.changes.push({ kind: 'set_balance_assertion', occurrence: occ, amountCents: amount, statementDate: claim.effectiveDate });
+  // A balance is asserted only as of a date the statement gives; a due date never stands for it (cycle 6, P1).
+  const statementDate = statementDateOf(claim);
+  if (statementDate !== undefined) out.changes.push({ kind: 'set_balance_assertion', occurrence: occ, amountCents: amount, statementDate });
   if (rule.outcome === 'reopen' && cycleOf(state, occ)?.closedBy !== undefined) out.changes.push({ kind: 'clear_closure', occurrence: occ });   // the past due's own balance follows
   out.changes.push(...endHold(state, occ));
   if (rule.outcome === 'reopen') {

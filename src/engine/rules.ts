@@ -104,9 +104,10 @@ const RULES: readonly Draft[] = [
     when: linkCorrection((f) => failedOrReturned(f) && f.link === 'none' && f.cycle === 'closed'),
   },
   {
-    // 03 "Statements": "When the dates can't be read, Ask" (cycle 5).
+    // 03 "Statements": "When the dates can't be read, Ask", on any cycle whose closure or payments the statement's date
+    // would be read against (cycles 5, 6). An open cycle holding no payment has nothing to date: it alerts below.
     ruleId: 'R6.past_due.date_unknown', outcome: 'reconcile', reason: 'date_unknown',
-    when: claim((f) => f.role === 'past_due' && !f.dateKnown && f.cycle === 'closed' && f.contradicts),
+    when: claim((f) => f.role === 'past_due' && !f.dateKnown && f.contradicts && (f.cycle === 'closed' || f.paymentsHeld)),
   },
   {
     ruleId: 'R6.past_due.reopen', outcome: 'reopen', reason: 'past_due_after_payments',
