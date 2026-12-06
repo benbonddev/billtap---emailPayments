@@ -9,17 +9,16 @@ and continues it in this session (the owner: no planned handoffs for context). E
 - **Code review:** eighteen cycles of 27 used (D-008). Findings above P3 per cycle: 9, 5, 6, 4, 6, 4, 4, 3, 4, 3, 3,
   5, 1, 5, 5, 2, 2, 5. Cycles 1 to 17 are folded; cycle 18 is being designed with deep.
 - **Deep run `fix-C18/`:** research p1/p1f, diagnose, scope triages 1 and 2 (D-011, D-012), premise checks 1 and 2,
-  impact research c1 to c4, settles 1 to 3, the approach triage (triage 3: every entry `fix-now`, X10-X20 tickets) and
-  settle 4 are done (`DIAGNOSIS.md` sections 10-16). Rulings D-013 (same-date clause), D-014 (the $0.00 statement
+  impact research c1 to c5, settles 1 to 5 and the approach triage (triage 3: every entry `fix-now`, X10-X20 tickets)
+  are done (`DIAGNOSIS.md` sections 10-17); `APPROACH.md` is ready for the gate. Rulings D-013 (same-date clause), D-014 (the $0.00 statement
   rule) and D-015 (impact rounds 4 to 6) recorded. `CHANGE.md` is at round 5 (C1, C2, C3, C6, C8, C9, C10 revised).
   Workers cannot write their own `out/` files here; the coordinator transcribes each returned report verbatim (D-010).
 - **Ready for the close, once a cycle passes:** `build/S3-CLOSE-DRAFT.md` (ruling D-009) and `build/S3-REPORT.md`.
 
 ## Next action
 
-1. Continue the deep run from `fix-C18/00_ORIENT.md`: impact questions and research round c5 on the round 5 entries,
-   settle 5, `APPROACH.md` rewritten, then `vet2-gate` (the approach triage is done once per lineage), the plan, the
-   red team, fold, closer and freeze. Round c6 is the last impact round D-015 allows; past it, a changed mechanism is
+1. Continue the deep run from `fix-C18/00_ORIENT.md`: the approach gate, then the plan (`DESIGN.md`), the red team,
+   fold, closer and freeze. Round c6 is the last impact round D-015 allows; past it, a changed mechanism is
    a resource stop for the owner. The application roots are a fixed checkout of `f91b06b`: recreate it with `git
    worktree add --detach ../billtap---emailpayments-src f91b06b`.
 2. After freeze, an implementer subagent builds the cleared `08_HANDOFF.md` on this branch with regression tests;
@@ -29,13 +28,13 @@ and continues it in this session (the owner: no planned handoffs for context). E
 
 ## In flight
 
-- Impact research round c5, seven groups (`fix-C18/dispatch/52-plan2-c5-g1` to `58-plan2-c5-g7`; missions in
-  `fix-C18/questions/MISSIONS-c5.md`). A session resuming without a group's result re-dispatches it from its `in/`
-  folder (rebuild `in/` from that group's section of the missions file and the `CONTEXT.md` of dispatch 44).
+- The approach gate (`vet2-gate` on `fix-C18/APPROACH.md`, verdict to `fix-C18/05_GATE.md`). A session resuming
+  without its result dispatches it again with the one-line message the reviewer handoff gives.
 - Obligations for S3's close, gathered so far:
   - S6 injects record instants that are canonical, and each decision a store commits carries an instant later than
     every instant already stored (`now.device`, `observation.sentAt` and `displace`'s `now` included; C2); the host
     adapter hands the engine canonical civil dates.
+  - The state a displacement plan is applied to holds the watch read's occurrences (C1).
   - S6's `put_overlay` write mirrors `applyChanges`, and a payment's persisted overlays stay at most one non-failed and
     one failed, agreeing on amount and date (a user's edit of either included).
   - S6 stamps a card's `cycleRevisions` for every occurrence it lists and `hostFingerprints` for those in the host

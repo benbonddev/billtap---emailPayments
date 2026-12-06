@@ -714,3 +714,111 @@ rounds; triage 3 stands as the triage of the open work), all in `SOURCE.md`, Rul
 
 C1, C2, C3, C6, C8, C9 and C10 are revised (`CHANGE.md` round 5, marked new); C4, C5, C7 are carried. Impact
 questions round c5 are asked of the revised entries (the fifth of six rounds under D-015). Verdict: `needs-impact`.
+
+## 17. Settle 5 (impact round c5)
+
+Reports: `research/IMPACT-c5-g1.md` to `IMPACT-c5-g7.md` and `FOLLOWUP-c5-g6.md` (the other groups' follow-up lists are
+inside their reports). Dispositions as in section 13. Group 6 shared a disposable copy (`/tmp/ep-copy`) with group 7
+for a moment and overwrote its sources with identical files; no repository root was touched.
+
+### 17.1 Impact dispositions
+
+**C1 (c5-g1 M01 to M06).**
+- The defect is reproduced again: a balance assertion of Oct 10 and a payment that failed Oct 15 read $140.00 owed on
+  the replaced key, $80.00 on the successor after a move of live allocations only, and $140.00 with the reversed
+  allocation also re-keyed (M04 I4): **mechanism**, C1 as revised.
+- C1's premise (every occurrence an allocation names has a stored cycle): the engine alone does not keep it
+  (`allocate` writes no cycle; a receipt on a state with no cycles leaves none, M03 repro F); the store does, per commit
+  (`kernel.ts:493-500` refuses a commit that raises an occurrence with no `CycleState`; cycle removal is refused while
+  an allocation names it, `kernel.ts:427-438`): **holds** for stored state; S6's existing obligation (the target
+  `CycleState` written with the moved allocations) covers the move.
+- `displace` reads `watchRead`; `applyChanges` builds a missing target from the state's `host` and throws when it lacks
+  the key (M05): **companion**, S6: the state a displacement plan is applied to holds the watch read's occurrences
+  (added to the close obligations).
+- The gate ignores `closedAsOf`, `closedRedacted`, `openRedacted`; a settled or canceled successor receives the move;
+  two sources merge into one successor field by field; `move_cycle_state` is not idempotent; `displacedAt` is never
+  cleared; a successor chosen by host read order (M01, M02, M05, M06): **outside**, T-X2 and T-X11 (filed). Under C3
+  the successor is the first by (`dueDate`, `key`): repeatable, still T-X11's to decide.
+- A merged allocation re-keyed by the move: no `mergedAt` writer exists (F-3): **boundary**.
+- Branch E (fields only) and S-64 case e (no successor) are unchanged: **holds**.
+
+**C2 (c5-g2 M07 to M13; c5-g1 M04).**
+- In states the engine builds, an attempt has at most one unreversed allocation (I1, derived over the four `allocate`
+  emitters). An equal end instant on two allocations of one attempt needs two proposals of one call acting on it after
+  a new allocation; two probes found none (F1, unresolved). C2's tie by meaning covers the case that does arise from a
+  failure reversing a suspended and a live allocation together: **holds**.
+- seq1 (accepted, displaced, then failed): the allocation is reversed and suspended; under C2 its state is `reversed`,
+  so the ended row is placed on it, on the displaced key, which the host no longer lists. The payment counted nowhere
+  after displacement, and the failure's own decision alerts (`R6.open.alert`, c5-g1 D1): **holds**; what a displaced
+  key's records mean is T-X11's.
+- seq2 (scheduled, displaced, rescheduled, confirmed): today the payment is both a counted row and needs-placing; under
+  C2 a reversed-and-suspended allocation is `reversed`, not listed: **mechanism**, as C2 states.
+- The sites' disagreements (M11 table: array position, instant then id, "no field set") are C2's subject; the places
+  test (`owner.ts:395`) treats suspended or merged as held, the same set under C2's states (13.1): **holds**.
+- Instants are not validated or ordered by the engine; the system clock is not monotonic (M09): C2's premise is S6's
+  (recorded): **companion**.
+- Provisional ids repeat across calls and survive in later contexts (M10): T-X6: **holds**.
+
+**C3 (c5-g3 M14 to M20; c5-g4 M21 to M23).**
+- Every order-sensitive reader (M16, 35 sites) is reached by C3's keys, C2, C5, C7 or C8; the mitigated readers keep
+  their sorts. Over the 241 existing `run()` inputs, every array reversed and shuffled gives no difference (M14): no
+  existing test pins a supplied order; the regression tests are owed: **holds**.
+- `replay` builds its events as [this event, ...otherEvents]; under C3 it canonicalizes them as `decide` does, so the
+  reordered-`otherEvents` difference (M16 #18) goes: **mechanism**, as C3 states (DESIGN names it).
+- A unit with no claim is placed by rank and event index today (M20): C3's round 5 key (the date of the first claim of
+  its kind): **mechanism**, as stated.
+- The claim-amount picture (c5-g4: five pickers; the card, the recorded locator and the expected amount can each rest
+  on a different amount): C3's one rule: **mechanism**, as stated. A received claim with no paid amount shows and
+  records its other amount (NOTES:75-76): **holds**. Negative amounts pass the schema; a negative statement balance
+  reads nothing owed: **outside**, not chipped. `expected.basis` has no engine reader: **holds** (stored for the
+  view).
+- Two paid amounts in one claim, the kind and meaning table: T-X7 and the parser's: **outside**.
+- `pairEnded` against `entryEnded` (M16 #22, #25): T-X20: **outside**.
+- Overlays of one payment that disagree come only from handed-in state (M19): P05's S6 half (recorded): **companion**.
+- Replay compares nothing; the helper compares outcome and rule only (M18): T-X17 and the owed regression tests:
+  **outside**.
+
+**C6 (c5-g5 M24 to M27).** The number test matches with no date, amount or watch bound, and the amount test has no
+conflicting-number exclusion; the first match by (`effectiveDate`, `id`) is named alone, and a first match with no
+allocation hides an allocated one (M24): C6 as revised collects every match, names a numbered payment alone and passes
+over one with no occurrence: **mechanism**, as stated. Whether the watch period bounds the number tie, 03 rule 4 does
+not say; C6 keeps today's reading (no bound): **holds**. Exact string comparison of numbers (no trim or case fold):
+the parser's: **outside**. Entry exclusions (failed or paired entries): T-X18. The card amount: C3's rule (credit
+first). Two credits naming one attempt give two cards: each asks: **holds**.
+
+**C8 (c5-g6 M28 to M30).** Both shapes reproduced again; the store accepts two decisions with one subject; no caller
+catches a throw (only test helpers): **mechanism**, C8 as revised. `rules.ts:218` and `state.ts:45` reachable from
+caller-built input: unresolved, unchanged by C8: **outside**.
+
+**C9, C10 (c5-g7 M31 to M39).**
+- The reading-order pair (SEQ1 against SEQ2) and the re-read that re-closes (SEQ1b) are reproduced: **mechanism**, C10
+  and C9 (c).
+- `statementChanges` never writes the assertion, and the combined view ranks a closure, then an assertion, then the
+  expected amount (M31, M34): C9 (a), (b), (d) write the assertion beside the expected amount: **mechanism**, as
+  stated.
+- An equal-date assertion and closure (unclose keeps the assertion, strict `<`), the same date with another amount
+  (the later read replaces `expected`): T-X15: **outside**.
+- `skipped` has no writer; a $0.00 statement overwrites it; a past-due reopen clears it (M33): T-X15 (b): **outside**.
+- Holds have no writer in `src` (`set_hold` is a no-op); C10's not-settled branch ends no hold (03:73): **holds**.
+- `correctionFacts`' throwaway state is copy-on-write (M35, observed on a frozen state): C10's reading rests on it:
+  **holds**.
+- `olderStatement` against `olderThanBalance`, `statementDate` written below an assertion's date, `closedRedacted`
+  surviving `clear_closure`, `isOpen` against `isClosed` for a canceled occurrence (M38): **outside**, not chipped
+  beyond T-X2 (b) and T-X15 (the window date is A27 (1)'s intent, triage 3).
+- After a past-due reopen a cycle can read owed $0.00 with $50.00 remaining (M34): T-X14: **outside**.
+
+### 17.2 Premises
+
+- P05 unchanged (answered; S6's half recorded).
+- C1's new premise (an allocation's occurrence has a stored cycle): holds for stored state by the store's commit guard.
+- C2's premise as revised (each decision's instant later than every stored one): S6's; recorded.
+- No premise is contradicted.
+
+### 17.3 Competing pairs
+
+Unchanged from 13.4 and 16.2 (Q-K and Q-M differ, each ticketed). Round c5 adds none.
+
+### 17.4 Route
+
+Every item of round c5 is disposed; no entry's mechanism changes. `APPROACH.md` rewritten. Verdict: `ready-for-gate`.
+The approach triage has run for this lineage (triage 3); the gate (`vet2-gate`) is next.

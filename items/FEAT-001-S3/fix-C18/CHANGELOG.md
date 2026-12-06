@@ -72,3 +72,8 @@
 - Impact questions round c5 returned (the worker wrote its own files; saved as `questions/MISSIONS-c5.md` and
   `QUESTIONS-c5.md`): 39 missions in seven groups for C1, C2, C3, C6, C8, C9 and C10. Impact research c5 dispatched,
   one researcher per group (52-58).
+- Impact research c5 returned, seven groups (g6 wrote its own files; g1, g3, g4, g5, g7 transcribed verbatim under
+  D-010; g2 copied from the runtime's saved copy of its returned text). Settle 5 (`DIAGNOSIS.md` section 17): every
+  item disposed, no mechanism changes; one S6 obligation added (the state a displacement plan is applied to holds the
+  watch read's occurrences). `APPROACH.md` rewritten for round 5 (C1, C2, C3, C6, C8, C9, C10; R8; pairs; proposed
+  rules for the owner); verdict `ready-for-gate`. `vet2-gate` dispatched (59).
