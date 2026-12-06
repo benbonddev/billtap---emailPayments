@@ -620,3 +620,29 @@ this version.
   open cycle as an early payment. A new receipt placed on a cycle that is not open asks (folded into the received
   facts' `uncertain`, as A16 (4); E9). (4) With no single owner, the picker card carries the amount and date of a
   claim of the kind decided, not the event's first claim.
+- **A21. Code review cycle 7: the relation rules re-grounded.** The recurring class (how corrections, notices and
+  receipts relate to known payments and dates) recurred in cycle 7, so `owner.ts`'s relation rules were checked in one
+  pass against 03 "How emails relate", "Who owns a claim", "Watch period" and "Statements", rather than patched at the
+  reported sites. The common root: each relation test read only part of what BillTap knows about payments, though 03's
+  payment attempt is "one transfer, which several claims can describe" ("A payment the user marks by hand is an
+  attempt too"; "Arrival order never decides what happened to the money"). Every relation test now reads the same
+  known payments: stored email attempts, the user's entries, the payments and failures the same email reports, and
+  failures read earlier that tied to no payment (`EngineState.reportedFailures`, new and optional; S6 supplies them).
+  The rules, as re-grounded: (1) **Corrections** tie by confirmation number or schedule ID whatever their kind; else by
+  amount and date, to an accepted payment, email or the user's, that the failure follows within that payment's watch
+  period (03 "Watch period and corrections"; `watchEndsFor`, replacing the flat 35-day lookback for accepted payments),
+  or to a scheduled one within 35 days either side (A19 (1)); an entry that is one transfer with an email attempt
+  counts once, as that attempt; a cancellation that fits a scheduled payment is that payment (03's Reopen row; E5).
+  Tied to the user's entry, the entry is marked failed (a failed overlay) and coverage decides Reopen or Correct as for
+  any payment; ambiguous, Reconcile lists entries and email payments alike. Then a payment this email reports,
+  scheduled (A17) or received (`namesReceived`: confirmation number, or the same amount with the receipt on or before
+  the failure and within 35 days), is `same_email`, kept as evidence. (2) **Receipts** tie to a reported failure (the
+  email's own, or one read earlier) as to a failed payment: by confirmation number, or with no conflicting one the
+  same amount dated from 35 days before it to 5 after; on or before it, kept as evidence; after, asks (03 "Watch
+  period", "Same day"). (3) **Notices**: one naming a failed or cancelled payment is that payment, kept as evidence
+  (failed and cancelled are final); "still current" also reads failures read earlier. (4) **Credits** tie to the
+  user's entry within its watch period, as to an email payment (03 rule 4). (5) **The balance's date**: a return dated
+  only by when it was sent is read against the date the cycle's balance is as of, the later of its balance assertion
+  and the statement that settled it (`balanceAsOf`), the same date coverage reads (03 "Balance as of the statement").
+  Not changed by the pass, and recorded as an assumption: a schedule ID names one scheduled transfer, never a series.
+

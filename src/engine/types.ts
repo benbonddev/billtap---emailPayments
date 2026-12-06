@@ -58,6 +58,20 @@ export interface EngineState {
   readonly allocations: readonly Allocation[];
   readonly overlays: readonly Overlay[];
   readonly pending: readonly PendingManualPayment[];
+  /**
+   * Failures, returns and cancellations already read for the candidate bills, verified, that tied to no known payment
+   * (earlier decisions' claims; S6 supplies them while within 35 days of their effective date). A receipt of the
+   * payment one reports is tied to it, whichever email arrived first (03: "Arrival order never decides what happened
+   * to the money"; A21). Absent means none.
+   */
+  readonly reportedFailures?: readonly ReportedFailure[];
+}
+
+/** A failure, return or cancellation BillTap read earlier that tied to no known payment (A21). */
+export interface ReportedFailure {
+  readonly billId: BillId;
+  readonly claim: ClaimView;
+  readonly observationId: string;
 }
 
 export interface Freshness {

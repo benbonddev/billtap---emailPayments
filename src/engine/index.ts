@@ -4,7 +4,7 @@
 export type {
   BindingRevisionView, CalendarClosures, CardSpec, Change, ChangeKind, ClaimView, CombinedCycle, DecideInput, DecisionContext,
   DecisionInputs, DecisionProposal, DecisionSubject, Effect, EngineEvent, EngineNow, EngineState, Freshness, MonitoringKind,
-  Reason, RecordRef,
+  Reason, RecordRef, ReportedFailure,
 } from './types';
 export type {
   ClaimFacts, CommonFacts, CorrectionFacts, CreditFacts, Mail, OutcomeFacts, OwnerCount, PastDueFacts, ReceivedFacts,

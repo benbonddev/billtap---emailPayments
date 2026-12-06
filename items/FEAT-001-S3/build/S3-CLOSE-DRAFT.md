@@ -12,7 +12,7 @@
 - Supersedes: none
 
 Slice S3 settled what C4 and C4a leave open (`items/FEAT-001-S3/build/S3-DESIGN-NOTES.md`, sections 0 to 10 and
-amendments A1 to A20) and built the pure engine to them. What later slices rely on, and their obligations, is in
+amendments A1 to A21) and built the pure engine to them. What later slices rely on, and their obligations, is in
 `context/CONTRACTS.md`. In short:
 
 - **The outcome table reads role-typed facts.** `OUTCOME_RULES` (43 rules in 03's order) reads only `OutcomeFacts`,
@@ -44,7 +44,8 @@ amendments A1 to A20) and built the pure engine to them. What later slices rely 
   `move_cycle_state` and `clear_closure`, `linkedPaymentId` on `set_attempt_status` (DD-30), `asOf` on
   `set_closure` (a statement or sent date only), `statementDate` optional on `apply_statement`, `CardSpec.payments`
   (the user's entry a card concerns) and `DecisionContext.unitOwner` (the unit's owner as the event gave it, so
-  replay rebuilds that unit); `put_card` is the
+  replay rebuilds that unit), and the optional `EngineState.reportedFailures` (failures read earlier that tied to no
+  payment); `put_card` is the
   proposal's `cards` list; `displace` returns `{ proposals, moves }` and takes `now`; the facts carry a `mismatch`
   trust value (a signature mismatch is never silent on a receipt, MN-45), and the past-due facts `dateKnown` and
   `paymentsHeld`.
@@ -57,7 +58,12 @@ amendments A1 to A20) and built the pure engine to them. What later slices rely 
   holds on any cycle); a new receipt placed on a cycle that is not open asks; a receipt on a deferred occurrence or
   one marked to cancel asks; a failure or cancellation also matches a scheduled payment of equal amount within 35
   days either side; a notice naming a scheduled payment with another usable amount or scheduled date replaces it; a
-  credit is tested against the user's entries too; a failed overlay speaks for an entry whatever its position; a
+  credit is tested against the user's entries too; a failed overlay speaks for an entry whatever its position; one
+  set of known payments for every relation test (A21): email attempts, the user's entries (a correction ties to an
+  entry and marks it failed), the payments and failures the same email reports, and failures read earlier; an
+  accepted payment, email or the user's, is tied to a failure within its watch period; a cancellation that fits a
+  scheduled payment is that payment; a notice never restores a failed or cancelled payment; a return dated by when
+  it was sent is read against the date the cycle's balance is as of; a
   linked email payment's failure fails the user's entry in the combined view; one rule decides whether any claim is
   about a payment already known (an identifier, or the same-payment test against email payments and the user's
   entries), and a failure or cancellation names a same-email scheduled payment only by identifier or the same
@@ -69,14 +75,14 @@ amendments A1 to A20) and built the pure engine to them. What later slices rely 
   re-settled there (Dispute 1). The implementation and every disposition are the build sessions': the first built
   the slice and folded review cycles 1 to 5; a successor session, after a planned handoff mid-slice, folded cycle 6
   and ran the rest. The recurring defect class (how claims relate to known payments and dates) was re-grounded, not
-  re-patched, three times (A16, A18, A20 (1)).
+  re-patched, four times (A16, A18, A20 (1), A21, the last a full pass over the relation rules).
 
 ## CONTRACTS.md section (for context/CONTRACTS.md, written at the close)
 
 ## C4 the decision engine (`src/engine/`, FEAT-001-S3)
 
 Pure: every function reads only its arguments (no clock, store or host). Import from `src/engine/index.ts`.
-Design notes: `items/FEAT-001-S3/build/S3-DESIGN-NOTES.md` (sections 0 to 10, amendments A1 to A20); ruling D-008.
+Design notes: `items/FEAT-001-S3/build/S3-DESIGN-NOTES.md` (sections 0 to 10, amendments A1 to A21); ruling D-008.
 
 - **`decide(input: DecideInput): DecisionProposal[]`.** `DecideInput` is the observation (`id`, `location`,
   `verdict`, `setAsideReason`), its events (per `eventIndex`, each interpretation's binding revision and claims as
@@ -128,6 +134,9 @@ Design notes: `items/FEAT-001-S3/build/S3-DESIGN-NOTES.md` (sections 0 to 10, am
     `allocationId` of the form `@<proposal>:<local>`, renamed `${decisionId}:${local}`); store `inputs` as given;
     build Notice display from Notice decisions (they carry no card); present an Alert as an attention item (07
     "Reminders"; C7's `CardKind` has no Alert kind); add DD-42's note; commit DD-27 links with the engine's
-    same-payment pairing (`emailHeldByBilltap`).
+    same-payment pairing (`emailHeldByBilltap`); supply `EngineState.reportedFailures`: the claims of verified
+    failed, returned and cancellation decisions on the candidate bills that tied to no payment, while within 35 days
+    of their effective date, so a receipt or notice read after its payment's failure is decided as 03 says whatever
+    the arrival order (A21).
   - **FEAT-002:** the verifier writes reason code `duplicated_header` for a duplicated header; binding history keeps
     revision views for corrections from an earlier sender; the evidence seam sends twin bindings as interpretations.

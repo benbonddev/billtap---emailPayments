@@ -12,7 +12,7 @@ import type {
   Source, StatementFacts, Trust,
 } from './facts';
 import type { Candidate, CandidateResolution, EventOwner } from './owner';
-import { KIND_RANK, SEVERAL_PRECEDENCE, namesScheduled, optionsOf, previousOccurrence, primaryClaim, resolveCandidateFor, resolveEvent } from './owner';
+import { KIND_RANK, SEVERAL_PRECEDENCE, entryEnded, namesScheduled, optionsOf, previousOccurrence, primaryClaim, resolveCandidateFor, resolveEvent } from './owner';
 import {
   acceptSigner, acceptedSignerOf, amountOf, anyAmount, cycleOf, holdMoney, isDuplicatedHeader, isOpen, matchAmount,
   occurrencesInOrder, statementDateOf,
@@ -64,6 +64,7 @@ function stateOf(input: DecideInput): EngineState {
   return {
     bindings: input.bindings, host: input.host, cycles: input.cycles, attempts: input.attempts,
     allocations: input.allocations, overlays: input.overlays, pending: input.pending,
+    ...(input.reportedFailures !== undefined ? { reportedFailures: input.reportedFailures } : {}),
   };
 }
 
@@ -256,7 +257,9 @@ function scheduledFacts(common: CommonFacts, claim: ClaimView, res: CandidateRes
   const amount = amountOf(claim, ['scheduled']) ?? anyAmount(claim);
   // 03 "Still current": no cancellation in the same email names this payment.
   // 03 "Still current": no failure or cancellation anywhere in the email names this payment for this bill (cycle 3, P1).
-  const cancelled = [...res.cand.claims, ...res.cand.emailClaims].some((c) =>
+  // So does one read earlier that tied to no payment (03: "Arrival order never decides what happened to the money"; A21).
+  const earlier = (state.reportedFailures ?? []).filter((r) => r.billId === res.cand.view.billId).map((r) => r.claim);
+  const cancelled = [...res.cand.claims, ...res.cand.emailClaims, ...earlier].some((c) =>
     (c.kind === 'cancelled' || c.kind === 'failed' || c.kind === 'returned') && c !== claim && namesScheduled(c, claim));
   return {
     ...common, role: 'scheduled', relation: res.scheduledRelation ?? 'new', source: sourceOf(amount, res.cand, env),
@@ -319,6 +322,35 @@ function correctionChanges(
   return changes;
 }
 
+/** A correction tied to the user's own entry: the entry is marked failed, with the date it took effect (03; A21). */
+function entryCorrectionChanges(claim: ClaimView, res: CandidateResolution, env: DecideEnv, paymentId: string, local: number): Change[] {
+  return [{
+    kind: 'put_overlay', local, billId: res.cand.view.billId, paymentId, status: 'failed', failedOn: claim.effectiveDate,
+    evidenceIds: [env.observation.id],
+  }];
+}
+
+/** The changes a correction tied to one payment makes: an email attempt's, or the user's entry's. */
+function linkedCorrectionChanges(claim: ClaimView, res: CandidateResolution, state: EngineState, env: DecideEnv): Change[] {
+  if (res.link !== 'one') return [];
+  const attemptId = res.attemptIds[0];
+  if (attemptId !== undefined) return correctionChanges(claim, res, state, env, attemptId, 0);
+  return res.paymentId === undefined ? [] : entryCorrectionChanges(claim, res, env, res.paymentId, 0);
+}
+
+/**
+ * The date a cycle's balance is as of (03 "Balance as of the statement"): its balance assertion's statement date, or
+ * the newer statement that settled it, whichever is later; coverage and the date test read the same one (A16, A21).
+ */
+function balanceAsOf(state: EngineState, key: OccurrenceKey): string | undefined {
+  const cs = cycleOf(state, key);
+  const asserted = cs?.balanceAssertion?.statementDate;
+  const settled = cs?.closedBy === 'settled_per_statement' ? cs.closedAsOf : undefined;
+  if (asserted === undefined) return settled;
+  if (settled === undefined) return asserted;
+  return asserted > settled ? asserted : settled;
+}
+
 /** A cycle settled per statement is covered as its $0.00 balance as of that statement, not by its closure (A16). */
 function settledPerStatementAsBalance(state: EngineState, key: OccurrenceKey): Change[] {
   const cs = cycleOf(state, key);
@@ -337,16 +369,19 @@ function correctionFacts(common: CommonFacts, claim: ClaimView, res: CandidateRe
   let coverage: CorrectionFacts['coverage'] = 'uncovered';
   let target: CorrectionFacts['target'] = 'accepted';
   const linkedId = link === 'one' ? res.attemptIds[0] : undefined;
-  if (linkedId !== undefined) {
-    const att = state.attempts.find((a) => a.id === linkedId);
+  const linkedEntry = link === 'one' && linkedId === undefined ? res.paymentId : undefined;
+  if (linkedId !== undefined || linkedEntry !== undefined) {
+    const att = linkedId === undefined ? undefined : state.attempts.find((a) => a.id === linkedId);
     if (att !== undefined && (att.lifecycle === 'scheduled' || att.source === 'assumed')) target = 'scheduled_or_assumed';
-    const after = applyChanges(state, [...correctionChanges(claim, res, state, env, linkedId, 0), ...settledPerStatementAsBalance(state, res.occurrence)], -1);
+    const after = applyChanges(state, [...linkedCorrectionChanges(claim, res, state, env), ...settledPerStatementAsBalance(state, res.occurrence)], -1);
     coverage = combinedOf(res.occurrence, after)?.settled === true ? 'covered' : 'uncovered';
   }
-  const assertion = cycleOf(state, res.occurrence)?.balanceAssertion;
-  const dateKnown = !(claim.dateMeaning === 'sent' && assertion !== undefined && claim.effectiveDate > assertion.statementDate);
+  // A return dated only by when it was sent can't be placed against the balance's date once sent after it (03).
+  const asOf = balanceAsOf(state, res.occurrence);
+  const dateKnown = !(claim.dateMeaning === 'sent' && asOf !== undefined && claim.effectiveDate > asOf);
   const linkedAttempt = linkedId === undefined ? undefined : state.attempts.find((a) => a.id === linkedId);
-  const ended = linkedAttempt !== undefined && (linkedAttempt.lifecycle === 'failed' || linkedAttempt.lifecycle === 'cancelled');
+  const ended = (linkedAttempt !== undefined && (linkedAttempt.lifecycle === 'failed' || linkedAttempt.lifecycle === 'cancelled')) ||
+    (linkedEntry !== undefined && entryEnded(cycleFacts(res.occurrence, state), linkedEntry) !== null);
   return {
     ...common, role: claim.kind as CorrectionFacts['role'], probation: res.cand.view.probation, link, cycle, coverage, target, dateKnown, ended,
   };
@@ -505,8 +540,8 @@ function buildProposal(unit: Unit, facts: ClaimFacts, rule: OutcomeRule, state: 
       out.cards.push({
         kind: 'which_payment_failed', billIds: [billId], occurrences: [occ ?? res.occurrence], actions: ['didnt_go_through', 'reject'],
         ...amountFields(claim), verified, priority: 'medium', wording: { reasonCode: rule.reason, params: {} },
-        attempts: (res.attemptIds.length > 0 ? res.attemptIds : acceptedOn(state, occ ?? res.occurrence)).map(refTo),
-        ...(res.attemptIds.length === 0 ? entriesOn(res.cand.bill, occ ?? res.occurrence) : {}),
+        attempts: (res.attemptIds.length > 0 || res.paymentIds !== undefined ? res.attemptIds : acceptedOn(state, occ ?? res.occurrence)).map(refTo),
+        ...(res.paymentIds !== undefined ? { payments: res.paymentIds } : res.attemptIds.length === 0 ? entriesOn(res.cand.bill, occ ?? res.occurrence) : {}),
       });
       out.effects.push(monitoring('payment_needs_review', 'medium', billId, occ));
       return out;
@@ -515,6 +550,7 @@ function buildProposal(unit: Unit, facts: ClaimFacts, rule: OutcomeRule, state: 
         kind: 'failure_unverified', billIds: [billId], occurrences: occ === null ? [] : [occ], actions: ['didnt_go_through', 'did_pay'],
         ...amountFields(claim), verified: false, priority: 'medium', wording: { reasonCode: rule.reason, params: {} },
         attempts: res.attemptIds.map(refTo),
+        ...(res.paymentId !== undefined ? { payments: [res.paymentId] } : res.paymentIds !== undefined ? { payments: res.paymentIds } : {}),
       });
       out.effects.push(monitoring('payment_needs_review', 'medium', billId, occ));
       return out;
@@ -805,8 +841,7 @@ function pastDueChanges(rule: OutcomeRule, claim: ClaimView, res: CandidateResol
 
 function correctionOutcome(rule: OutcomeRule, claim: ClaimView, res: CandidateResolution, state: EngineState, env: DecideEnv, out: Built): void {
   const billId = res.cand.view.billId;
-  const linked = res.link === 'one' ? res.attemptIds[0] : undefined;
-  if (linked !== undefined) out.changes.push(...correctionChanges(claim, res, state, env, linked, 0));
+  out.changes.push(...linkedCorrectionChanges(claim, res, state, env));
   if (rule.outcome === 'reopen') out.changes.push(...unclose(state, res.occurrence));
   out.changes.push(...endHold(state, res.occurrence));
   const event = rule.outcome === 'alert' ? 'payment_failed' : rule.outcome === 'reopen' ? 'payment_reopened' : 'payment_corrected';
@@ -849,6 +884,7 @@ function contextOf(unit: Unit, state: EngineState, env: DecideEnv, given: Unit =
       allocations: inBills(state.allocations),
       overlays: inBills(state.overlays),
       pending: inBills(state.pending),
+      ...(state.reportedFailures !== undefined ? { reportedFailures: inBills(state.reportedFailures) } : {}),
     },
   };
 }

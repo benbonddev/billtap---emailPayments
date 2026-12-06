@@ -74,6 +74,7 @@ export function decodeDecisionInputs(value: unknown): DecisionInputs | null {
   const state = ctx.state as Record<string, unknown> | null;
   const parts = ['bindings', 'host', 'cycles', 'attempts', 'allocations', 'overlays', 'pending'];
   if (typeof state !== 'object' || state === null || !parts.every((k) => Array.isArray(state[k]))) return null;
+  if ('reportedFailures' in state && !Array.isArray(state.reportedFailures)) return null;   // optional (A21)
   if (!Array.isArray(ctx.interpretations) || !Array.isArray(ctx.otherEvents) || typeof ctx.eventIndex !== 'number') return null;
   return value as DecisionInputs;
 }

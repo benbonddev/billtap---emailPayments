@@ -1185,3 +1185,24 @@ Two P1s produce or keep a false "paid" on ordinary inputs, which is the outcome 
 - **`R9.kept_as_evidence` / `R9.unverified_evidence` add nothing to the attempt's `evidenceIds`** (`decide.ts:484`): provenance survives on the decision's owner. Hygiene only, P3, so not ranked above.
 ````
 
+### Cycle 7 dispositions
+
+Each finding was checked against cycles 1 to 6: none had a disposition. All four confirmed (each reproduces on
+`e3e2498`) and in the recurring class, the fourth cycle running in which it recurred, so the class was **re-grounded,
+not patched** (design notes A21): one pass over `owner.ts`'s relation rules against 03 "How emails relate", "Who owns a
+claim", "Watch period" and "Statements". The pass found the common root (each relation test read only part of the
+payments BillTap knows) and three more sites of it that no reviewer had reported, fixed with the four. Regression
+tests: `src/engine/__tests__/reviewCycle7.test.ts`, nine tests, each asserting the spec's requirement and each failing
+on `e3e2498`.
+
+| Finding | Disposition |
+| --- | --- |
+| P1 a receipt and the return of that payment in one email: recorded, cycle closed | Fixed (A21 (1), (2)): a correction naming a payment the same email reports received is `same_email`; a receipt tied to a failure the email reports, or to one read earlier that tied to no payment (`EngineState.reportedFailures`, an S6 obligation), is a failed payment's receipt: on or before it kept as evidence, after it asks. The cross-email form is covered by the same rule once S6 supplies the reported failures. |
+| P1 a return of the user's own payment goes to the next cycle | Fixed (A21 (1)): corrections tie to the user's entries as to email payments, within the payment's watch period; the entry is marked failed (overlay) and coverage decides; ambiguous ones reconcile listing entries too. The watch period replaces the flat 35-day lookback for accepted payments, so last month's equal payment no longer competes with this month's scheduled one (S-08 holds). |
+| P2 a sent-dated return on a cycle settled per statement reopens | Fixed (A21 (5)): the date test reads the date the balance is as of (`balanceAsOf`: the later of the assertion and the settling statement), the one coverage reads; the mirror case is fixed by the same rule. |
+| P2 a failure naming a scheduled payment by schedule ID alone is not linked | Fixed (A21 (1)): identifiers tie whatever the correction's kind. |
+| Found by the pass (not reported) | A notice naming a cancelled or failed payment scheduled it again (now that payment, kept); "still current" ignored a cancellation read earlier (now read); a refund tied to the user's entry with a flat 35 days, not its watch period (now its watch). |
+| Test gaps (4) | Each covered by the regression tests above. |
+
+Validation after the fold: `npm run typecheck` clean, `npm test` 681/681, `npm run check` ok.
+

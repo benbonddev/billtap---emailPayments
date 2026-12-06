@@ -90,10 +90,12 @@ export function occurrenceOfAttempt(state: EngineState, attemptId: string): Occu
 
 /** 03 "Watch period": until the later of the next window opening and 14 days after the mark, never past 35 days. */
 export function watchEnds(state: EngineState, attempt: PaymentAttempt): CivilDate {
-  const mark = attempt.effectiveDate;
+  return watchEndsFor(state, state.host.find((b) => b.billId === attempt.billId), occurrenceOfAttempt(state, attempt.id), attempt.effectiveDate);
+}
+
+/** The watch period's end for a paid mark on a cycle, whoever made it (an email payment or the user's entry; A21). */
+export function watchEndsFor(state: EngineState, bill: HostBill | undefined, key: OccurrenceKey | undefined, mark: CivilDate): CivilDate {
   const cap = addDays(mark, 35);
-  const key = occurrenceOfAttempt(state, attempt.id);
-  const bill = state.host.find((b) => b.billId === attempt.billId);
   if (key === undefined || bill === undefined) return cap;
   const ordered = occurrencesInOrder(bill);
   const i = ordered.findIndex((o) => o.key === key);

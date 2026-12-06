@@ -7,11 +7,11 @@ import type { BankingCalendar } from '../core/bankingCalendar';
 import type { BillId, CivilDate, OccurrenceKey, PaymentId } from '../core/types';
 import type { HostBill } from '../ports/host';
 import type { Claim, OwnerResolution, PaymentAttempt } from '../records/records';
-import { cycleFacts, overlayFor } from './combine';
+import { cycleFacts, emailHeldByBilltap, overlayFor } from './combine';
 import type { ReceivedRelation } from './facts';
 import {
   amountOf, anyAmount, billerSuffix, conflictingNumber, isOpen, occurrenceOfAttempt, occurrencesInOrder, ruledOut,
-  samePaymentAsAttempt, watchEnds, windowOpens,
+  samePaymentAsAttempt, watchEnds, watchEndsFor, windowOpens,
 } from './relate';
 import type { BindingRevisionView, ClaimView, EngineEvent, EngineState } from './types';
 
@@ -40,6 +40,8 @@ export interface CandidateResolution {
   readonly link?: 'one' | 'several' | 'none' | 'same_email';
   readonly attemptIds: readonly string[];
   readonly paymentId?: PaymentId;
+  /** The user's entries a correction could belong to, besides `attemptIds` (link several; A21). */
+  readonly paymentIds?: readonly PaymentId[];
   /** A scheduled payment this notice changes, which it replaces (cycle 5). */
   readonly replaces?: string;
 }
@@ -229,8 +231,36 @@ export function namesScheduled(correction: ClaimView, scheduled: ClaimView): boo
   return a !== undefined && a === b && correction.effectiveDate === scheduled.effectiveDate;
 }
 
+/**
+ * Whether a failure, return or cancellation names the payment a receipt of the same email reports (A21): the same
+ * confirmation number, or, with no conflicting one, the same amount, the receipt dated on or before it and within the
+ * 35 days a failure looks back (03 "A failure tied to a payment").
+ */
+export function namesReceived(correction: ClaimView, receipt: ClaimView): boolean {
+  if (correction.confirmationNumber !== undefined && receipt.confirmationNumber !== undefined) {
+    return correction.confirmationNumber === receipt.confirmationNumber;
+  }
+  const a = anyAmount(correction)?.amountCents;
+  const b = amountOf(receipt, ['paid'])?.amountCents;
+  return a !== undefined && a === b && receipt.effectiveDate <= correction.effectiveDate &&
+    receipt.effectiveDate >= addDays(correction.effectiveDate, -35);
+}
+
+/**
+ * The failures BillTap knows of that no stored attempt records (A21): those this email reports for the bill, and
+ * those read earlier that tied to no payment (`EngineState.reportedFailures`). 03 "Payment attempt": one transfer,
+ * which several claims can describe; "Arrival order never decides what happened to the money".
+ */
+function reportedFailuresOf(cand: Candidate, state: EngineState): ClaimView[] {
+  const isFailure = (c: ClaimView): boolean => c.kind === 'failed' || c.kind === 'returned' || c.kind === 'cancelled';
+  return [
+    ...[...cand.claims, ...cand.emailClaims].filter(isFailure),
+    ...(state.reportedFailures ?? []).filter((r) => r.billId === cand.view.billId).map((r) => r.claim).filter(isFailure),
+  ];
+}
+
 /** When a user's entry failed (a failed overlay, or its linked or paired email payment ended): the date, else null. */
-function entryEnded(facts: ReturnType<typeof cycleFacts>, paymentId: PaymentId): CivilDate | undefined | null {
+export function entryEnded(facts: ReturnType<typeof cycleFacts>, paymentId: PaymentId): CivilDate | undefined | null {
   const overlay = overlayFor(facts.overlays, paymentId);
   if (overlay?.status === 'failed') return overlay.failedOn;
   const pair = facts.emailPayments.find((e) => e.linkedTo === paymentId && e.status !== 'accepted');
@@ -294,6 +324,20 @@ function resolveReceived(cand: Candidate, claim: ClaimView, state: EngineState, 
       (a.lifecycle === 'failed' || a.lifecycle === 'cancelled') && a.amountCents === amount && !conflictingNumber(claim, a) &&
       Math.abs(dayNumber(a.effectiveDate) - dayNumber(claim.effectiveDate)) <= 5);
     if (failed !== undefined) return at(failed, failedRelation(failed.endedOn));
+  }
+  // 3b. A failure BillTap knows of that no attempt records (this email's, or one read earlier with no payment to tie
+  // to): the receipt of the payment it reports is tied to it as to a failed payment (03 "Watch period", "Same day";
+  // A21): by confirmation number, or with no conflicting one the same amount, dated from 35 days before it to 5 after.
+  const reported = reportedFailuresOf(cand, state).find((f) =>
+    (claim.confirmationNumber !== undefined && f.confirmationNumber === claim.confirmationNumber) ||
+    (amount !== undefined && anyAmount(f)?.amountCents === amount &&
+      !(claim.confirmationNumber !== undefined && f.confirmationNumber !== undefined) &&
+      claim.effectiveDate >= addDays(f.effectiveDate, -35) && claim.effectiveDate <= addDays(f.effectiveDate, 5)));
+  if (reported !== undefined) {
+    const occ = assignReceipt(state, cand.bill, claim.effectiveDate)?.occurrence ?? homeCycle(state, cand.bill, claim.effectiveDate);
+    if (occ !== null) {
+      return { cand, owner: ownerOf(cand, occ, false), occurrence: occ, early: false, relation: failedRelation(reported.effectiveDate), attemptIds: [] };
+    }
   }
   // 4. The user's own entries. A receipt of equal amount within 5 days of an entry is about it on whatever cycle,
   // confirmed already or not (03 "How emails relate"; SEQ-10; cycle 1, P1); an entry that failed (its overlay, or its
@@ -363,6 +407,15 @@ function resolveScheduled(cand: Candidate, claim: ClaimView, state: EngineState)
   const named = (a: PaymentAttempt): boolean =>
     (claim.scheduleId !== undefined && a.scheduleId === claim.scheduleId) ||
     (claim.confirmationNumber !== undefined && a.confirmationNumber === claim.confirmationNumber);
+  // A notice naming a payment already failed or cancelled is that payment: failed and cancelled are final, never
+  // restored by a later-read notice (03 "Payment attempt"; "Arrival order never decides"; A21).
+  const ended = billAttempts(state, cand.view.billId).find((a) => (a.lifecycle === 'failed' || a.lifecycle === 'cancelled') && named(a));
+  if (ended !== undefined) {
+    const occ = occurrenceOfAttempt(state, ended.id);
+    if (occ !== undefined) {
+      return { cand, owner: existing(ended), occurrence: occ, early: false, scheduledRelation: 'same_payment', attemptIds: [ended.id] };
+    }
+  }
   const attempts = billAttempts(state, cand.view.billId).filter((a) => a.lifecycle === 'scheduled' || a.lifecycle === 'accepted');
   // A notice naming a scheduled payment with another amount or date changes it (03 "Still current": "changed it"):
   // the old schedule is replaced and the notice decided on its own (cycle 5). Only a usable amount and a scheduled
@@ -399,7 +452,13 @@ function resolveScheduled(cand: Candidate, claim: ClaimView, state: EngineState)
   return placed.cycles !== undefined ? { ...r, cycles: placed.cycles } : r;
 }
 
-/** Corrections are matched against payments, in any cycle (03 "Who owns a claim"; S3 notes, "Corrections"). */
+/**
+ * Corrections are matched against every payment known for the bill, in any cycle (03 "Who owns a claim", "A failure
+ * tied to a payment"; A21, re-grounded after code review cycle 7): email attempts by confirmation number or schedule ID,
+ * whatever the correction's kind; else by amount and date, email attempts and the user's own entries alike (03 "A
+ * payment the user marks by hand is an attempt too"), an entry one transfer with an email attempt counting once (as
+ * that attempt); then a payment this same email reports, scheduled or received.
+ */
 function resolveCorrection(cand: Candidate, claim: ClaimView, state: EngineState): CandidateResolution | null {
   let pool = billAttempts(state, cand.view.billId).filter((a) => a.lifecycle !== 'withdrawn');
   if (cand.earlier) {
@@ -407,35 +466,63 @@ function resolveCorrection(cand: Candidate, claim: ClaimView, state: EngineState
   }
   let linked = pool.filter((a) =>
     (claim.confirmationNumber !== undefined && a.confirmationNumber === claim.confirmationNumber) ||
-    (claim.kind === 'cancelled' && claim.scheduleId !== undefined && a.scheduleId === claim.scheduleId));
+    (claim.scheduleId !== undefined && a.scheduleId === claim.scheduleId));
+  let entries: { occurrence: OccurrenceKey; paymentId: PaymentId }[] = [];
   if (linked.length === 0) {
     const amount = anyAmount(claim)?.amountCents;
+    const lookback = addDays(claim.effectiveDate, -35);
+    // An accepted payment, the email's or the user's, is one the failure follows within that payment's watch period
+    // (03 "Watch period and corrections": the watch after a paid mark is when a failure is tied to it; A21). A
+    // scheduled one may be cancelled or fail before its date (05 ROLE-09; cycle 5), so within 35 days either side.
+    const watched = (mark: CivilDate, key: OccurrenceKey | undefined): boolean =>
+      mark <= claim.effectiveDate && claim.effectiveDate <= watchEndsFor(state, cand.bill, key, mark);
     linked = pool.filter((a) => {
       if (amount === undefined || a.amountCents !== amount || conflictingNumber(claim, a)) return false;
-      // An accepted payment took effect on or before its failure; a scheduled one may be cancelled or fail before
-      // its date (05 ROLE-09; cycle 5), so within 35 days either side.
-      if (a.lifecycle === 'accepted') return a.effectiveDate <= claim.effectiveDate && a.effectiveDate >= addDays(claim.effectiveDate, -35);
-      return a.lifecycle === 'scheduled' && a.effectiveDate >= addDays(claim.effectiveDate, -35) && a.effectiveDate <= addDays(claim.effectiveDate, 35);
+      if (a.lifecycle === 'accepted') return watched(a.effectiveDate, occurrenceOfAttempt(state, a.id));
+      return a.lifecycle === 'scheduled' && a.effectiveDate >= lookback && a.effectiveDate <= addDays(claim.effectiveDate, 35);
     });
+    // A cancellation is about a payment not yet gone out: one that fits a scheduled payment is that payment (03's
+    // Reopen row names "a cancellation of a scheduled or assumed payment"; one of an accepted payment is its failure, E5).
+    const scheduledFits = claim.kind === 'cancelled' ? linked.filter((a) => a.lifecycle === 'scheduled') : [];
+    if (scheduledFits.length > 0) linked = scheduledFits;
+    // The user's own entries (an earlier sender's claims correct only its own payments).
+    if (amount !== undefined && !cand.earlier && claim.confirmationNumber === undefined && scheduledFits.length === 0) {
+      const pairedTo = new Set(billAttempts(state, cand.view.billId).flatMap((a) => a.linkedPaymentId ?? []));
+      for (const o of occurrencesInOrder(cand.bill)) {
+        for (const id of emailHeldByBilltap(o, cycleFacts(o.key, state)).values()) pairedTo.add(id);
+        for (const p of o.payments) {
+          if (p.amountCents !== amount || !watched(p.paidOn, o.key) || pairedTo.has(p.paymentId)) continue;
+          entries.push({ occurrence: o.key, paymentId: p.paymentId });
+        }
+      }
+    }
   }
-  if (linked.length === 1 && linked[0] !== undefined) {
-    const occ = occurrenceOfAttempt(state, linked[0].id);
-    if (occ === undefined) return null;
-    return { cand, owner: existing(linked[0]), occurrence: occ, early: false, link: 'one', attemptIds: [linked[0].id] };
+  if (linked.length + entries.length === 1) {
+    const att = linked[0];
+    if (att !== undefined) {
+      const occ = occurrenceOfAttempt(state, att.id);
+      if (occ === undefined) return null;
+      return { cand, owner: existing(att), occurrence: occ, early: false, link: 'one', attemptIds: [att.id] };
+    }
+    const e = entries[0];
+    if (e === undefined) return null;
+    return { cand, owner: ownerOf(cand, e.occurrence, false), occurrence: e.occurrence, early: false, link: 'one', attemptIds: [], paymentId: e.paymentId };
   }
-  if (linked.length > 1) {
-    const occurrences = [...new Set(linked.flatMap((a) => occurrenceOfAttempt(state, a.id) ?? []))];
+  if (linked.length + entries.length > 1) {
+    const occurrences = [...new Set([...linked.flatMap((a) => occurrenceOfAttempt(state, a.id) ?? []), ...entries.map((e) => e.occurrence)])];
     const first = occurrences[0];
     if (first === undefined) return null;
     return {
       cand, owner: { kind: 'candidates', options: occurrences.map((occurrence) => ({ binding: bindingRef(cand), occurrence })) },
       occurrence: first, early: false, link: 'several', attemptIds: linked.map((a) => a.id),
+      ...(entries.length > 0 ? { paymentIds: entries.map((e) => e.paymentId) } : {}),
     };
   }
   if (cand.earlier) return null;   // an earlier sender only corrects its own payments (03 "An earlier sender")
-  // A payment this same email schedules (in another event, or this one) is the one it fails or cancels (cycle 3, P1).
-  const scheduledHere = [...cand.claims, ...cand.emailClaims].some((c) => c.kind === 'scheduled' && namesScheduled(claim, c));
-  if (scheduledHere) {
+  // A payment this same email reports, scheduled (cycle 3, P1) or received (A21), is the one it fails or cancels.
+  const here = [...cand.claims, ...cand.emailClaims].some((c) =>
+    c !== claim && ((c.kind === 'scheduled' && namesScheduled(claim, c)) || (c.kind === 'received' && namesReceived(claim, c))));
+  if (here) {
     const where = newPaymentCycle(state, cand.bill, claim.effectiveDate)?.occurrence ?? homeCycle(state, cand.bill, claim.effectiveDate);
     if (where === null) return null;
     return { cand, owner: ownerOf(cand, where, false), occurrence: where, early: false, link: 'same_email', attemptIds: [] };
@@ -460,8 +547,9 @@ function resolveCredit(cand: Candidate, claim: ClaimView, state: EngineState): C
   // The user's own entry is a payment too (03's records table; cycle 5): a refund of it in its watch asks.
   if (amount !== undefined) {
     for (const o of occurrencesInOrder(cand.bill)) {
+      // Still in its watch period (03 rule 4), as an email payment's is (A21).
       const entry = o.payments.find((p) => p.amountCents === amount && p.paidOn <= claim.effectiveDate &&
-        claim.effectiveDate <= addDays(p.paidOn, 35));
+        claim.effectiveDate <= watchEndsFor(state, cand.bill, o.key, p.paidOn));
       if (entry !== undefined) {
         return { cand, owner: ownerOf(cand, o.key, false), occurrence: o.key, early: false, attemptIds: [], paymentId: entry.paymentId };
       }
