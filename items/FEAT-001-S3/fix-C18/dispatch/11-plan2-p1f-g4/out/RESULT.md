@@ -1,0 +1,3 @@
+- verdict: complete
+- The missions asked what the design specifies. Where the design says nothing, I report the silence. The silences are listed at the end; they are not cold trails.
+- FOLLOWUP: None (the three silences need a design ruling, not more code reading).

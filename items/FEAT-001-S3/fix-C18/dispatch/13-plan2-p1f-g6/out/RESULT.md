@@ -1,0 +1,1 @@
+verdict: partial (Mission 2 partial: parser and verifier are not in the roots). Missions 1, 3, 4 and 5 are answered, each with an unresolved S6 part flagged. Mission 4 and 5 answers rest on "derived" for design-only behavior (S6 is unbuilt).

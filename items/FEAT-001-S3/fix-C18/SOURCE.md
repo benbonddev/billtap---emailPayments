@@ -199,3 +199,6 @@ From `AUTHORITY.md`, "Deployment facts", as of the workspace's setup (2026-12-04
 - `/home/claude/billtap---emailpayments-src/src` at `f91b06b` (the module's source, as reviewed)
 - `/home/claude/billtap---emailpayments-src/context` at `f91b06b`, read-only (the module's specs in `specs/`, its
   contracts in `CONTRACTS.md`, its scope and host reference)
+- `/home/claude/billtap---emailpayments-design`, read-only (added by the designer, 2026-12-06, after round p1 found the
+  governing design texts out of reach): fixed copies from `f91b06b` of the frozen FEAT-001 design (`08_HANDOFF.md`,
+  `04_DECISIONS.md`) and slice S3's design notes
