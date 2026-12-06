@@ -44,8 +44,13 @@ verdict: ready-for-gate
 
 Strengths chosen (the strongest the platform gives):
 - R2 holds for (a) the order of evidence within one email and (b) the order of records within supplied state, for
-  every collection the engine reads: every entry point puts its input in one canonical order and every state a reader
-  sees, mid-call included, is canonical. For (c) the order in which emails arrive across calls, sorting cannot help;
+  every collection the engine reads: the entry points that decide (`decide`, `replay`, `displace`) put their input in
+  one canonical order, `applyChanges` returns its state canonical, and so every state a decision's readers see,
+  mid-call included, is canonical. The other exported readers (`resolveOwner`, `assignReceipt`,
+  `cycleFacts`/`combineCycle`, `watchEnds`, `windowOpens`, `matchAmount`, `holdMoney`) read what their caller hands
+  them; inside the engine their caller is one of those three entry points, and outside it S6 builds their input from
+  canonical state. `resolveOwner`'s disagreement with `decide` is T-X13 (ii); the ties left to its caller are a
+  repeated claim kind (refused by C8 in `decide`) and two amounts of one meaning (T-X7). For (c) the order in which emails arrive across calls, sorting cannot help;
   the dates decide instead, and each pair of operations that compete over one cycle is shown below to end the same in
   both orders. Contexts written before this change: none exist (no store or device holds one).
 - A canonical-serialization tie-break carries no meaning: it makes the order total when a key repeats, which the store
@@ -136,8 +141,11 @@ Each entry is `CHANGE.md`'s; the necessity line says what stays wrong without it
   lists of payments and options are sorted and de-duplicated; a several-payment correction's proposal carries its
   owner's options as candidates. Necessity: R4 stays wrong while a card names a payment whose cycle it does not list.
 - **C8. An input that repeats a claim kind in one interpretation, or an event index, is refused** by an exported
-  check `malformedEvidence(events)`, which reports each problem with its own kind: a repeated key carries C6's reason
-  `malformed_evidence`; a repeated event index carries none (what the seam answers for it is S6's to state). `decide`
+  check `malformedEvidence(events)`, which returns an array (empty when the input is well formed) of problems in
+  canonical order, each one of `{ kind: 'repeated_key', eventIndex, claimKind, reason: 'malformed_evidence' }` (an
+  interpretation holding two claims of one kind; the interpretation's binding is named as `binding: { bindingId,
+  revision }`) or `{ kind: 'repeated_event_index', eventIndex }` (two events with one index; no C6 reason, what the
+  seam answers for it is S6's to state). `decide`
   and `replay` throw naming each problem, and the seam can call the check without catching. Necessity: R5 stays wrong
   while two decisions share a key or an event is dropped.
 - **C9. A newer statement's amount replaces an earlier statement figure as the balance as of its date**: with a stored
@@ -181,12 +189,14 @@ summary:
 - **Holds:** the combined view's balance arithmetic; `matchAmount`; `variableSettlement`; `pastDueFacts`; `unclose`;
   `move_cycle_state`; `holdsEmailState`; the store's revision raises; `correctionFacts.dateKnown` (it now reads the
   newer statement's date, the date the balance rests on); the places test (the same set under C2's vocabulary); the
-  reversal loops (a payment that fails is reversed, suspended or not); `watchEnds`; holds end only when a cycle closes
-  (03:73), so C10's not-settled branch ends none.
+  reversal loops (a payment that fails is reversed, suspended or not); `watchEnds`; C10's not-settled branch ends no
+  hold: closing a cycle ends every hold (03:73), and the engine also ends holds on a reopen, a correction, an alert, a
+  past due and Auto (`decide.ts:604-605, 752, 941, 957`), so the return's own decision ends the hold in either reading
+  order.
 - **Companion, S6 (obligations recorded for S3's close):** record instants canonical, each decision a store commits
   carrying an instant later than every instant already stored (`now.device`, `observation.sentAt`, `displace`'s `now`;
   C2), and a host read's civil dates canonical; the state a displacement plan is applied to holds the watch read's
-  occurrences (C1); `put_overlay`'s
+  occurrences (C1); what the seam answers for a repeated event index (C8); `put_overlay`'s
   persisted write mirrors `applyChanges`, and a payment's persisted overlays stay at most one non-failed and one failed,
   agreeing on amount and date (a user's edit of either included); stored contexts keep the ids their decision read
   (T-X6's replay acceptance);

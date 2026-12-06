@@ -15,11 +15,12 @@
 - tooling: python3 with yaml 6.0.3 and jsonschema 4.26.0; nothing missing. Workers cannot write their `out/` report files here;
   the coordinator transcribes them (D-010)
 - workspace: `items/FEAT-001-S3/fix-C18/` (the caller's mount); application roots per `SOURCE.md`
-- dispatches: plan1 6 · plan2 47 · verify 2 · investigate 0 · gate 1 · red-team 0 · closer 0 · architect 3 · total 59
+- dispatches: plan1 6 · plan2 47 · verify 2 · investigate 0 · gate 1 · red-team 1 · closer 0 · architect 3 · total 60
 
-- stage: settles 1 to 5 done (`DIAGNOSIS.md` sections 13-17); approach triage 3 applied; `CHANGE.md` round 5;
-  impact rounds used 5 of 6; `APPROACH.md` ready for the gate; `vet2-gate` dispatched (59)
-- next: transcribe the gate's verdict to `05_GATE.md` and route it
+- stage: gate cleared (`05_GATE.md`, (a)); notes folded; `DESIGN.md` written (verdict ready-for-review); the
+  opening review (`vet4-redteam` on `DESIGN.md`) dispatched (60), its response to `07_CYCLES/C1.redteam.md`
+- next: transcribe the red-team; research its doubts if any condition holds (orchestration, "Research on a review's
+  doubts"); fold; render; the closer
 - ready: no
 - transcribed under D-010 so far: every p1/p1f report but p1f-g2; triages 1 and 2; c1 groups A, C, D, E, F (B extracted
   by script); c1f groups A-D, G; c2 groups 1-4; c3 groups 1, 5, 6 (2 from the runtime's saved copy); c4 groups 1, 3, 4, 5 (2 wrote its own files); c5 groups 1, 3, 4, 5, 7 (6 wrote its own files; 2 from the runtime's saved copy)

@@ -15,8 +15,7 @@ given. Truth, relationship and closure follow the finding-disposition covenant. 
   (H5, H6); every reversed, suspended and merged allocation stays on the replaced key (p1f-g1 1c).
 - Relationship: owed: R1 (DD-09 lineage move; 03 "Balance as of the statement"; principle 7), path `displace` lineage
   branch → `cycleFacts` row placement → balance add-back.
-- Closure: open; candidate mechanism C1 (`CHANGE.md`), no owning slice or acceptance observation yet (design not
-  written).
+- Closure: open; owned by Slice 1 (C1), acceptance C18-1a to C18-1e (`DESIGN.md`); pending the build and the review that clears it.
 - Closure state: owed.
 
 ## R-F2
@@ -33,7 +32,7 @@ given. Truth, relationship and closure follow the finding-disposition covenant. 
   signer (p1-g3 M10.2; p1f-g3 1a-1c; p1-g6 M20; p1f-g6 M1).
 - Relationship: owed: R2 (principle 3; 03 "Arrival order never decides what happened to the money") and R3 (03
   "Possible match"), path `resolveReceived` steps 3/3b and every positional read of a supplied collection.
-- Closure: open; candidate mechanisms C3 (canonical order) and C5 (every fitting failure considered).
+- Closure: open; owned by Slices 2 and 3 (C3, C5), acceptance C18-3a to C18-3l and C18-5a to C18-5c; pending the build and the review that clears it.
 - Closure state: owed.
 
 ## R-F3
@@ -47,7 +46,7 @@ given. Truth, relationship and closure follow the finding-disposition covenant. 
 - Truth: confirmed, and expanded: with no number, an undone and a live payment both tied by amount and date name only
   the undone one (p1-g3 M10.2 a0, a2, a4b, a4c, p4d).
 - Relationship: owed: R3 (03 "Possible match"; NOTES A23 (1)), path `resolveReceived` step 0 before step 1.
-- Closure: open; candidate mechanism C4.
+- Closure: open; owned by Slice 3 (C4), acceptance C18-4a to C18-4c; pending the build and the review that clears it.
 - Closure state: owed.
 
 ## R-F4
@@ -62,7 +61,7 @@ given. Truth, relationship and closure follow the finding-disposition covenant. 
   the same shape (p1-g4 M13.3 (e), M13.5 V1, V1e, V3, W6, W7; p1f-g3 3b).
 - Relationship: owed: R4 (DD-23 card staleness; 07:351 commit guard), path `decideUnit` proposal candidates and the
   cards `askCard`/reconcile/review build.
-- Closure: open; candidate mechanism C7 (and C6 for the credit card's names).
+- Closure: open; owned by Slice 3 (C7, with C6 for the credit), acceptance C18-7a to C18-7d and C18-6a to C18-6d; pending the build and the review that clears it.
 - Closure state: owed.
 
 ## R-F5
@@ -76,8 +75,7 @@ given. Truth, relationship and closure follow the finding-disposition covenant. 
   order-independent and replay (p1f-g5 M4).
 - Relationship: owed: R5 (04 "Three replay promises"; C6), path `decide` unit keys and `replay` unit selection, for
   input the seam is required to refuse.
-- Closure: open; candidate mechanism C8 (engine refuses the input C6 forbids). Scope triage decides whether the guard is
-  this slice's.
+- Closure: open; owned by Slice 2 (C8), acceptance C18-8a to C18-8c; pending the build and the review that clears it.
 - Closure state: owed.
 
 ## R-F6
@@ -94,7 +92,5 @@ given. Truth, relationship and closure follow the finding-disposition covenant. 
   part is recorded as X5 for triage.
 - Relationship: owed: R6 (NOTES A29 (3), A30 (3)) and R2 (principle 3), path `occurrenceOfAttempt`, `cycleFacts`,
   `needsPlacing`, `displace`'s live test.
-- Closure: open; candidate mechanism C2. The device-clock part is addressed at another layer (`SCOPE.md` Triage 1,
-  `other-layer`): S6 injects record instants that never run backwards in a store; the obligation and its acceptance
-  test go to `context/CONTRACTS.md` at S3's close.
+- Closure: open; owned by Slice 1 (C2), acceptance C18-2a to C18-2e; the device-clock part is S6's (Basis B3); pending the build and the review that clears it.
 - Closure state: owed.

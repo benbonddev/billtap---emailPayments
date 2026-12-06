@@ -251,3 +251,11 @@ under `research/` (`p1-gN` = `REPORT-p1-gN.md`, `p1f-gN` = `REPORT-p1f-gN.md`). 
   card's attempts, payments and options kept or recoverable).
 - With T-X16: a return dated only by its sent time, read before a dated $0.00 statement (triage 3, Direction); the two
   reading orders still differ under C10 because a failed payment keeps no record that its date was a sent date.
+
+## Filed from the approach gate (`05_GATE.md`, note 5)
+
+- With T-X11 (displaced keys): DD-09 (6) says a suspension also ends "by lineage", but `displace` skips a key already
+  displaced (`src/engine/displace.ts:58`), so a suspended allocation never moves when a later host read names a
+  successor for its key. Pre-existing; C1 leaves the no-lineage branch and displaced keys as they are. Acceptance,
+  with T-X11's: a displaced key whose successor appears later moves its suspended allocations by lineage, or the rule
+  records why not.

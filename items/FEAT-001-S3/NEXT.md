@@ -17,7 +17,7 @@ and continues it in this session (the owner: no planned handoffs for context). E
 
 ## Next action
 
-1. Continue the deep run from `fix-C18/00_ORIENT.md`: the approach gate, then the plan (`DESIGN.md`), the red team,
+1. Continue the deep run from `fix-C18/00_ORIENT.md`: the gate cleared and `DESIGN.md` is written; the red team,
    fold, closer and freeze. Round c6 is the last impact round D-015 allows; past it, a changed mechanism is
    a resource stop for the owner. The application roots are a fixed checkout of `f91b06b`: recreate it with `git
    worktree add --detach ../billtap---emailpayments-src f91b06b`.
@@ -28,8 +28,8 @@ and continues it in this session (the owner: no planned handoffs for context). E
 
 ## In flight
 
-- The approach gate (`vet2-gate` on `fix-C18/APPROACH.md`, verdict to `fix-C18/05_GATE.md`). A session resuming
-  without its result dispatches it again with the one-line message the reviewer handoff gives.
+- The red-team (`vet4-redteam` on `fix-C18/DESIGN.md`, response to `fix-C18/07_CYCLES/C1.redteam.md`). A session
+  resuming without its result dispatches it again with the one-line message the reviewer handoff gives.
 - Obligations for S3's close, gathered so far:
   - S6 injects record instants that are canonical, and each decision a store commits carries an instant later than
     every instant already stored (`now.device`, `observation.sentAt` and `displace`'s `now` included; C2); the host

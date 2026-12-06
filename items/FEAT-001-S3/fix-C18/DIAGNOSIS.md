@@ -822,3 +822,12 @@ Unchanged from 13.4 and 16.2 (Q-K and Q-M differ, each ticketed). Round c5 adds 
 
 Every item of round c5 is disposed; no entry's mechanism changes. `APPROACH.md` rewritten. Verdict: `ready-for-gate`.
 The approach triage has run for this lineage (triage 3); the gate (`vet2-gate`) is next.
+
+## 18. The approach gate (`05_GATE.md`, gate round 1)
+
+Verdict (a), fits-as-is, cleared. Its five non-blocking notes are folded without a re-gate, as it says: R2's
+strength names the deciding entry points and `applyChanges`, and says what the other exported readers read (note 1);
+the seam's answer for a repeated event index is on S6's list (note 2); `malformedEvidence`'s result is named field by
+field (note 3); the hold wording is corrected (note 4); DD-09 (6) is filed with T-X11 (note 5). The gate read
+`CHANGE.md` beside `APPROACH.md` to check entries; its ledger rests on source, not on the designer's records. Route:
+the plan (`DESIGN.md`).

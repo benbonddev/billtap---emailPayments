@@ -77,3 +77,10 @@
   item disposed, no mechanism changes; one S6 obligation added (the state a displacement plan is applied to holds the
   watch read's occurrences). `APPROACH.md` rewritten for round 5 (C1, C2, C3, C6, C8, C9, C10; R8; pairs; proposed
   rules for the owner); verdict `ready-for-gate`. `vet2-gate` dispatched (59).
+- Approach gate returned (transcribed to `05_GATE.md` under D-010): (a) fits-as-is, cleared, gate round 1. Its five
+  non-blocking notes folded into `APPROACH.md` and `CHIPS.md` (DD-09 (6) with T-X11); `DIAGNOSIS.md` section 18.
+  Next: the plan.
+- Plan: `DESIGN.md` written (four slices: C2+C1, C3+C8, C4-C7, C9+C10; cases C18-1a to C18-10f; seam census;
+  interleaving matrix; consumer dispositions), checked against the plan's list (ownership, scope ledger, seam closure,
+  nothing dropped, heavy-rung gate, discriminating proof, prefix safety); it renders (review copy, nine sections).
+  `REGISTER.md` closures name their owning slices. Verdict `ready-for-review`. Red-team dispatched (60).
