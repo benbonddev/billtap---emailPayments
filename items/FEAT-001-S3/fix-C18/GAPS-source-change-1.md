@@ -1,0 +1,13 @@
+- src/engine/__tests__/fixturesA.ts
+- src/engine/__tests__/permute.ts
+- src/engine/__tests__/reviewCycle18.test.ts
+- src/engine/allocation.ts
+- src/engine/canonical.ts
+- src/engine/combine.ts
+- src/engine/decide.ts
+- src/engine/displace.ts
+- src/engine/index.ts
+- src/engine/owner.ts
+- src/engine/relate.ts
+- src/engine/replay.ts
+- src/engine/state.ts

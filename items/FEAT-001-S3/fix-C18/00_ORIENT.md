@@ -16,7 +16,7 @@
   their `out/` report files; the coordinator transcribed them (D-010). A replacement session checks its own tooling
   and records actual models/independence from the preserved `roles/<runtime>.yaml` bindings.
 - workspace: `items/FEAT-001-S3/fix-C18/` (the caller's mount); current e1 roots per `CONTEXT.md`, historical roots in `SOURCE.md`
-- dispatches: plan1 10 · plan2 62 · verify 3 · investigate 6 · gate 1 · red-team 1 · closer 5 · architect 3 · total 91
+- dispatches: plan1 11 · plan2 62 · verify 3 · investigate 6 · gate 1 · red-team 1 · closer 5 · architect 3 · total 92
 
 - stage: re-entry 1 (2026-12-06): the frozen pair superseded after two items of the build's Slice 2 review were
   adjudicated "the design is wrong" (section 27). The prior session recorded e1 dispatch 87, but its brief and
@@ -36,4 +36,4 @@
 - judge-independence: separate-model; architect-independence: separate-model, existing pin retained under STANDING.md.
 - tooling: Python 3, yaml and jsonschema imports passed; fresh subagent dispatch available. Mission writer 88 wrote all three returned files successfully; no transcription fallback used.
 - recovered returns: none for e1 in the complete newly cloned item tree; dispatch 87 stays consumed.
-- e1: mission-writing dispatch 88 returned and saved; research dispatches 89 and 91 running; dispatch 90 returned and saved. Existing review cycles 7/18, returns 7/36, impact rounds c1-c5/6, re-gates 0/2 remain unchanged.
+- e1: mission-writing dispatch 88 returned and saved; research dispatch 91 running; dispatches 89/90 returned and saved. Source-change mission dispatch 92 prepared to reconcile f91b06b → 7fede55. Existing review cycles 7/18, returns 7/36, impact rounds c1-c5/6, re-gates 0/2 remain unchanged.
