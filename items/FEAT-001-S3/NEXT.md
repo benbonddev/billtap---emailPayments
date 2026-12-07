@@ -20,7 +20,7 @@ and re-review, fix Slices 3/4, outer review cycle 19 and verification remain owe
 ## In flight
 
 - Research dispatch 89: `fix-C18/dispatch/89-plan2-e1-gA/out/`; gpt-6.2-sol high.
-- Research dispatch 90: `fix-C18/dispatch/90-plan2-e1-gB/out/`; gpt-6.2-sol high.
+- Research dispatch 90 returned: `fix-C18/research/REPORT-e1-gB.md` and `FOLLOWUP-e1-gB.md` saved verbatim; no follow-up requested. Awaiting the consolidated e1 fold.
 - Research dispatch 91: `fix-C18/dispatch/91-plan2-e1-gC/out/`; gpt-6.2-sol high.
 - Each returns `REPORT.md`, `FOLLOWUP.md`, `RESULT.md`. Fresh contexts; procedural isolation.
 - Historical dispatch 87 stays consumed; no prior worker is considered live.

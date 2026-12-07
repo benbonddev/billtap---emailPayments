@@ -36,4 +36,4 @@
 - judge-independence: separate-model; architect-independence: separate-model, existing pin retained under STANDING.md.
 - tooling: Python 3, yaml and jsonschema imports passed; fresh subagent dispatch available. Mission writer 88 wrote all three returned files successfully; no transcription fallback used.
 - recovered returns: none for e1 in the complete newly cloned item tree; dispatch 87 stays consumed.
-- e1: mission-writing dispatch 88 returned and saved; research dispatches 89-91 prepared. Existing review cycles 7/18, returns 7/36, impact rounds c1-c5/6, re-gates 0/2 remain unchanged.
+- e1: mission-writing dispatch 88 returned and saved; research dispatches 89 and 91 running; dispatch 90 returned and saved. Existing review cycles 7/18, returns 7/36, impact rounds c1-c5/6, re-gates 0/2 remain unchanged.
