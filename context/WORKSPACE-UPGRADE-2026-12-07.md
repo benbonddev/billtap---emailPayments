@@ -1,5 +1,5 @@
 ---
-status: prepared
+status: reviewed
 scope: workspace and recovery records
 ---
 
@@ -80,5 +80,32 @@ Those bytes are preserved to match the pinned manifest. Module-authored changes 
 pass `git diff --check` separately. Product test results recorded by earlier sessions
 remain historical evidence and are not presented as newly rerun checks.
 
-Publication, independent-review results and final verification will be recorded here
-before the upgrade is reported complete.
+### Prepared-candidate results
+
+- Bundled helper inspections passed for both open items and both `chatgpt`/`claude`
+  runtimes. Normal startup selects S3; the explicit parent inspections validate its
+  configuration without changing its parked state. The holder is released.
+- `render` is stable. Every prepared commit and branch merge passed `checkpoint-check`.
+  Module-authored whitespace checks pass; copied upstream bytes remain unchanged.
+- Exact Git comparisons preserved all 37 main product/test/configuration files and all
+  81 S3 product/test/configuration files. The parent receives exactly main's reviewed
+  source baseline. S3's `src` tree is still the source tree at `7fede55`.
+- Authority, queue, decision log, specifications and all 19 pre-existing model/effort
+  pairs per runtime remain unchanged. Item state, gates, method and original source
+  anchor remain unchanged; only the recorded kit migration is added to `ITEM.yaml`.
+- Historical review, design, findings and budget artifacts remain intact. `SOURCE.md`
+  preserves its original body, with its former root heading identified as historical
+  and an appended active binding. The original `STANDING.md` remains a verbatim prefix.
+- Independent Sol 6.2 xhigh review was saved verbatim before its fold in
+  [review 1](WORKSPACE-UPGRADE-REVIEW-1.md). Its three findings were corrected: source
+  binding for the later closer, runtime-placeholder instructions, and standing setup
+  provenance. [Review 2](WORKSPACE-UPGRADE-REVIEW-2.md) confirms all three resolved with
+  no new material regression and records executable startup checks.
+
+### Remaining publication checks
+
+Terminal Git writes have no authenticated credential in this environment, so publication
+uses the connected GitHub API. Every published commit tree must equal its prepared Git
+tree; transport commit IDs may differ because GitHub assigns author/time metadata.
+The merged PR, branch synchronization and fresh-GitHub-clone verification remain to be
+recorded before the upgrade is reported complete.
