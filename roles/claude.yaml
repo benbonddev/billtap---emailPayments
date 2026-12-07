@@ -25,6 +25,16 @@ judge_independence:
   bug-fix: separate-model when the coordinator runs on fable, otherwise same-model
   feature: separate-model when the coordinator runs on fable, otherwise same-model
   review: not applicable (no designer)
+  feature-deep: design-reviewer (opus) same-model, red-team-reviewer (fable) separate-model against designer (opus)
+
+# Each architect runs at the architect's tier, on a model other than the role whose work it
+# weighs where one is offered (agent-os _shared/scope-triage.md, Independence). Written by
+# upgrade from this file's own pins.
+architect_independence:
+  bug-fix: architect against the coordinator session; separate-model either way (pin the architect to fable when the coordinator runs on opus; same-model is never recorded here, since Claude offers both)
+  feature: module-architect (opus) against designer (opus); same-model
+  build: build-architect (fable) against developer (opus); separate-model
+  review: architect (opus) against investigator (sonnet); separate-model
 
 roles:
   # deep (bug-fix); the designer is the coordinator session
@@ -54,3 +64,5 @@ roles:
   # review
   group-reviewer:       {model: opus,   effort: high}
   investigator:         {model: sonnet, effort: high}
+  red-team-reviewer:    {model: fable,   effort: xhigh}   # runs vet4-redteam in the deep feature core's architecture preset
+  build-architect:      {model: fable,  effort: xhigh}   # the build's architect consultant (other-layer, unreachable); against developer (opus)
