@@ -2,39 +2,39 @@
 
 ## Where work stopped
 
-The coordinator session is the designer of cycle 18's deep fix in `fix-C18/` (the owner's instruction, 2026-12-06),
-and continues it in this session (the owner: no planned handoffs for context). Every step is committed and pushed.
-
-- **Built and green:** the engine at `32851b2` (A1 to A31), 744 tests; cycle 18 reviewed `f91b06b` (same source).
-- **Code review:** eighteen cycles of 27 used (D-008). Findings above P3 per cycle: 9, 5, 6, 4, 6, 4, 4, 3, 4, 3, 3,
-  5, 1, 5, 5, 2, 2, 5. Cycles 1 to 17 are folded; cycle 18 is being designed with deep.
-- **Deep run `fix-C18/`: reopened** (re-entry 1, 2026-12-06; first frozen the same day). Closer C6 "Good as is" on design digest cc93c498; `fix-C18/APPROVAL.yaml`
-  review-cleared; `fix-C18/08_HANDOFF.md` is the cleared handoff (four slices, cases C18-1a to C18-10g). Six review
-  cycles in its lineage (red-team C1, closers C2 to C6); 86 dispatches. Workers cannot write their own `out/` files
-  here; the coordinator transcribes each returned report verbatim (D-010).
-- **Ready for the close, once a cycle passes:** `build/S3-CLOSE-DRAFT.md` (ruling D-009) and `build/S3-REPORT.md`.
+The previous model went offline (owner clarification). S3's saved checkpoint is fix-C18
+external-review re-entry 1: **needs research, not ready to implement**. Fix Slice 1 is
+built and closed; Slice 2 is built but its two adjudicated design defects require an
+amendment and fresh review. The previous approval and handoff are superseded. Outer S3
+code review remains 18 of 27 cycles used, with verification still pending. The workspace
+upgrade preserves the implementation, gates, findings, budgets and fix lineage.
 
 ## Next action
 
-1. Build `fix-C18/08_HANDOFF.md` on this branch: an implementer subagent (`developer`, opus high) runs
-   `implement-slices-fable`, one slice per dispatch (reused for later slices), the regression tests in
-   `src/engine/__tests__/reviewCycle18.test.ts`. After each slice the coordinator re-runs `npm run typecheck`, `npm
-   test` and `npm run check`, then commits and pushes it. A finding whose fix would depart from the handoff goes to a
-   fresh adjudicator (this session wrote the design).
-2. Then code-review cycle 19 (same minimal handoff, `review-with-risk`, fresh blind opus). The gate passes when a
-   cycle finds nothing above P3; then verification, the close (D-009), the final merge and the end of the slice.
-3. Then S4 to S9 in queue order (S5 and S8 need only S2), and FEAT-001's stage terminal review.
+Resume the existing deep run at **research round e1**, using `fix-C18/GAPS.md` and
+[RECOVERY-2026-12-07.md](RECOVERY-2026-12-07.md). The current research source is
+`7fede5571de0c24d696acc5c96f7fd839d2dc526`; `fix-C18/CONTEXT.md` gives portable roots and
+keeps `f91b06b` as historical evidence. Follow the pinned feature coordinator and deep
+method with the current runtime's preserved roles. Check for saved returns, then prepare
+and commit a fresh mission-writing dispatch at the next unused sequence number (88 at
+this checkpoint); dispatch 87 stays consumed and is not represented as completed work.
+
+After e1 is returned and folded, amend the design, satisfy the method's required review
+and freeze gates, amend/re-review fix Slice 2, then build fix Slices 3 and 4. The
+superseded handoff must not be sent to an implementer. Code-review cycle 19 follows the
+completed repair; verification, the closing draft under D-009 and the final S3 merge
+remain future steps. S4-S9 and FEAT-001's terminal review follow their recorded queue.
 
 ## In flight
 
-- The build of fix-C18: Slice 1 built and closed (37088fa, eee4930, 8dd04d1; its P3 adjudicated "the design holds",
-  under T-X2). Slice 2 built (d9f8ca0; review triage 7fede55); two of its review's items were adjudicated "the design
-  is wrong" (`build/C18-S2-ADJ-1.md`, `-ADJ-2.md`), so the design is reopened by deep's external-review re-entry
-  (`fix-C18/DIAGNOSIS.md` section 27): the frozen pair is superseded, research round e1 runs
-  (`fix-C18/dispatch/87-plan1-e1`, then plan2 per group), then the fold, a fresh closer and freeze. The implementer
-  subagent waits; after the new freeze it amends Slice 2 as the amended handoff says (its review runs again), then
-  Slices 3 and 4. The application root `../billtap---emailpayments-src` is a detached checkout of 7fede55, removed
-  after the new freeze.
+No live worker is carried over from the offline session. Dispatch `87-plan1-e1` was
+recorded, but its package and e1 results are absent from the audited Git checkpoint
+`d0bbdd8`; the saved questions are in `fix-C18/GAPS.md`. The recovery inventory lists the
+checked paths, preserved consumption and open findings. No e1 research has been newly
+dispatched by the workspace upgrade.
+
+## Existing closing obligations
+
 - Found by the audit, outside this fix: X27 (`fix-C18/CHIPS.md`), a statement read before a return can leave the earlier
   cycle settled by the returned payment (a false "paid" in one reading order, pre-existing). First on the owner's list
   at S3's close, and for the next review's fold if cycle 19 reports it.
@@ -71,12 +71,7 @@ and continues it in this session (the owner: no planned handoffs for context). E
 
 ## Decision cards
 
-- **DC-3 (answered 2026-12-06, ruling D-010: the coordinator saves them verbatim): how deep's workers save their reports.** Deep's contract has every worker write its own
-  `out/` files; this runtime refuses report files from subagents, and a request that they save them through the shell
-  was refused by the runtime's permission check as working around that rule. Round p1's six research reports exist
-  only as returned text in this session. Options: (a) the owner allows workers to save their `out/` files (then the five
-  finished researchers save theirs); (b) the coordinator saves each worker's report verbatim from its returned text
-  (deep runs as designed, but the coordinator's context fills faster and the run needs more planned handoffs);
-  (c) cycle 18 is folded directly, as cycles 16 and 17 were, with round p1's findings as evidence. Recommendation: (b)
-  if (a) is not available, so deep's record stays verbatim.
-- DC-2 was answered by the owner (D-008: up to seventeen more cycles).
+No unanswered owner card is recorded for this recovery step. DC-2 was answered by D-008
+(the S3 outer-review ceiling is 27); DC-3 was answered by D-010 (verbatim coordinator
+transcription when workers cannot save returns). Those rulings and all existing owner
+choices remain intact. D-009 is still the eventual S3 closing ruling.
