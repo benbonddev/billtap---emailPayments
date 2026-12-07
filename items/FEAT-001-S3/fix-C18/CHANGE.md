@@ -83,7 +83,7 @@ amendment awaiting scope triage and impact research.
     guarantee covers the unordered input collections above with evidence sequences fixed; different evidence
     sequences remain different recorded inputs. Canonicalization is idempotent and does not mutate any caller array.
   - `decide`, `replay` (including rebuilt events) and `displace` normalize before their readers. `resolveOwner`
-    normalizes its supplied event and state by the same rules before resolving. `applyChanges` returns normalized
+    normalizes its supplied event, optional email event list and state by the same rules before resolving. `applyChanges` returns normalized
     state after applying changes in their stated sequence. A context captures that normalized state with its
     ordered evidence sequences intact.
   - `amountOf(claim, meanings)` keeps meanings as a preference order and canonical ordering within one meaning.

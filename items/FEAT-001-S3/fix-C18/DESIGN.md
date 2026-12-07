@@ -2,6 +2,8 @@
 
 ## Overview
 
+Candidate amendment for re-entry 1; scope triage, current-source premise checks, impact research and fresh review remain pending. The superseded approval is not implementation authority.
+
 Six findings of a blind review of the pure decision engine (`src/engine`, commit `f91b06b`) are folded at their root,
 with the defect classes they belong to:
 
@@ -101,6 +103,7 @@ chip, with its ticket. None is done here, and none may be done here under this d
 - Every case in Contracts, "Cases", was built against the unchanged engine at `f91b06b` (research round p2,
   `research/REPORT-p2-g1.md` to `-g5.md`). A case the unchanged engine already satisfies is marked Negative or Guard;
   every other case fails on it, and where the difference is not obvious the row says what the unchanged engine gives.
+- The unordered-input guarantee covers the enumerated keyed collections and nested membership lists below. Attempt and overlay `evidenceIds` are recorded sequences and remain fixed when testing unordered permutations. Different evidence sequences are different recorded input; they are preserved, not sorted or erased. Changes, actions, effects and proposal order keep their operation/presentation meaning.
 - What the cases' words mean, at their strictest: "equal proposals" is deep equality of every field, provisional ids
   and list order included; "in both orders" for a supplied array means each array permuted alone and all together;
   "in both reading orders" for a sequence of emails means the same final combined view (remaining, settled, basis)
@@ -113,8 +116,7 @@ chip, with its ticket. None is done here, and none may be done here under this d
 
 ### Assignment
 
-- **Repository:** `/home/claude/billtap---emailpayments-src` at `f91b06bc17197723cd85dcfa5470a7666c38262e` (the
-  engine under `src/engine`); the implementation lands on branch `item/FEAT-001-S3` of the module workspace.
+- **Repository:** `/workspace/scratch/628c0886f810/emailpayments-resume-src` at `7fede5571de0c24d696acc5c96f7fd839d2dc526`, detached and clean (the engine under `src/engine`). This source contains fix Slices 1 and 2; the amendment and remaining slices land on `item/FEAT-001-S3` in `/workspace/scratch/628c0886f810/emailpayments-resume`. Earlier evidence and unqualified historical line anchors refer to `f91b06bc17197723cd85dcfa5470a7666c38262e`; the separate historical root is `/workspace/scratch/628c0886f810/emailpayments-resume-before-fix`. Current-source evidence is named explicitly below. Implementation must re-ground against the active source and carry every existing case; no old implementation is reset.
 - **The owner's request, in its words** (coordinator session of 2026-12-06):
   > Run code-review cycle 16 of 27 (ruling D-008) with the same minimal blind reviewer handoff. Fold each finding at
   > its root with a regression test asserting the spec's requirement; re-ground a recurring defect class rather than
@@ -250,13 +252,8 @@ What the implementer must verify, or must not mistake for fact.
   id, as text), not necessarily the one ended last. That payment is still scheduled and counted on no cycle, so no
   figure changes; the cycle named reaches only a later decision's recorded occurrence and card cycle about it, as in
   F6's probe. Ids across S6's rename are T-X6's.
-- **B6. Facts not to mistake:** nothing outside `src/engine` calls the engine; no `Decision` writer exists, so no
-  stored context predates this change (`research/IMPACT-c4-g4.md` M13); `displace` has no production caller
-  (`research/IMPACT-c5-g1.md` F-1); `mergedAt` has no writer (F-3); `set_hold` writes nothing (`state.ts:170-172`).
-- **B7. Pilot (premise P11, partial):** whether any existing test pins a supply order that the canonical order
-  changes is settled by running the whole existing suite under C3's canonical order at the start of Slice 2, before
-  the slice's other changes. Pass: every existing outcome unchanged (as under reversal, `research/VERIFICATION-3.md`
-  P11, and under every permutation tried, `IMPACT-c5-g3.md` M14). Stop: Slice 2's stop condition (back to design).
+- **B6. Source and exposure boundary:** the pinned roots contain no application implementation wiring engine proposals into stored Decisions, and no application reader invoking replay; the generic store can persist caller-supplied Decision JSON. This establishes no fact about externally retained records. Source comparison shows historical version-1 contexts can decode but replay differently or throw, and earlier layouts sharing that version can fail the present decoder (`REPORT-source-change-1-g3.md`, `REPORT-source-change-1f-g3.md`). AUTHORITY says deployment facts are unknown and host migration is outside this module work. C8/X17 scope is being triaged on that evidence; the candidate makes no cross-version replay clearance claim. `displace` has no in-repository production caller, `mergedAt` has no built engine writer, and `set_hold` is an S4/S6 obligation rather than an effective S3 write. These are source boundaries, not claims of existing protection.
+- **B7. Existing pilot and amendment proof:** the original Slice 2 canonicalization is built. The recovered `7fede55` source passed typecheck, all 793 tests in 35 suites, and the repository check (`../build/RECOVERY-BASELINE.md`); this does not clear C7. The amendment preserves every previously specified assertion except the explicitly replaced no-meaning fallback expectations, which previously asserted equality alone. New semantic cases below specify those outcomes. Any other changed required result returns to design. Canonicalization-only changes are checked separately from the amount changes, so an amount correction cannot hide an ordering regression.
 
 ### Seams
 
@@ -278,33 +275,22 @@ Exact shapes; every existing one cited where it is defined.
 - **Lineage move (C1)** in `src/engine/displace.ts` (`displace.ts:49-106`): the gate at `:58` and the lineage branch
   at `:59-71`. The `Change` kinds stay `reallocate {allocationId, occurrence}` (`types.ts:163`) and `move_cycle_state
   {from, to, at}` (`types.ts:199`).
-- **Canonical order (C3)**: a module `src/engine/canonical.ts` (new) exporting `canonicalInput(input: DecideInput):
-  DecideInput`, `canonicalState(state: EngineState): EngineState`, `canonicalContext(ctx: DecisionContext):
-  DecisionContext` and `canonicalDisplaceInput(input: DisplaceInput): DisplaceInput`, each returning new arrays and
-  keeping every other property of its argument. Keys per collection: attempts, allocations,
-  overlays by `id`; cycles by `occurrence`; pending by `operationId`; bindings by (`bindingId`, `revision`); host bills
-  by `billId`, their occurrences by (`dueDate`, `key`), their payments by (`paidOn`, `paymentId`); reported failures by
-  (claim `effectiveDate`, claim `kind`, `observationId`); `verifiedSigners` by (`domain`, `selector`); events by
-  `eventIndex`; interpretations by (binding `bindingId`, binding `revision`); claims by (kind rank, `effectiveDate`,
-  `kind`); amounts by `meaning`; identifiers by (`meaning`, `value`). Two records with equal keys are ordered by
-  `stableStringify` (`core/digest.ts:170-224`), computed only for that tie. Entry points: `decide`
-  (`decide.ts:100-135`), `replay` (`replay.ts:24-61`, its rebuilt `events` included), `displace`
-  (`displace.ts:49`); `applyChanges` (`state.ts:49-225`) returns `canonicalState` of its result.
+- **Canonical order (C3)** in `src/engine/canonical.ts` (current source `:17–136`): retain `canonicalInput`, `canonicalState`, `canonicalContext`, `canonicalDisplaceInput`, and the shared claim/event/host/verdict primitives. Preserve every other caller property and optional absence; normalization is idempotent and nonmutating. Numeric keys compare numerically, other keys as text; equal primary keys use full canonical serialization lazily on that tie.
+  - Keep primary keys: attempts/allocations/overlays by `id`; cycles by `occurrence`; pending by `operationId`; bindings by (`bindingId`, `revision`); bills by `billId`; occurrences by (`dueDate`, `key`); payments by (`paidOn`, `paymentId`); reported failures by (claim `effectiveDate`, claim `kind`, `observationId`); signers by (`domain`, `selector`); events by `eventIndex`; interpretations by (binding ID, revision); claims by (rank, date, kind); amounts by meaning; identifiers by (meaning, value).
+  - Normalize nested membership lists before serializing or sorting a containing object: calendar `closuresAdded`/`closuresRemoved`, binding `signingDomains`, occurrence `replaces`, cycle `openRedacted.paymentsToCheck`, and pending `countedEmailPayments`, all in text order. Keep duplicates and original values; preserve absent optional structures. `canonicalDisplaceInput` uses the same cycle and host normalization. Normalize verdict `reasonCodes` as text membership; standalone Observation persistence is unchanged.
+  - Attempt and overlay `evidenceIds` retain their recorded sequence exactly. `applyChanges` still appends a new attempt evidence ID only when absent; existing IDs are neither removed nor reordered. Parent tie serialization includes this retained sequence, so changing it changes the recorded input rather than exercising the unordered-input guarantee.
+  - `decide`, `replay` (including rebuilt events) and `displace` normalize before reading; `applyChanges` applies its ordered change list and normalizes the resulting state. The exported `resolveOwner(OwnerInput)` normalizes its event, optional `email` event list, and state with these same primitives before resolution. Its supplied `BankingCalendar` and scalar arguments are retained; no new malformed-evidence refusal is added at that entry. The separately ticketed several-cycle output-shape discrepancy remains for triage.
+  - An engine-produced `DecisionContext` captures the normalized arrays and the original evidence sequences. The finite typed census is the 29 paths below; generic JSON extensions accepted by the record codec are not reinterpreted by the normalizer.
 - **Unit order (C3)**: `unitsOf` sorts claims by (kind rank, `effectiveDate`, `kind`) (`decide.ts:75-89`);
   `compareUnits` (`decide.ts:91-97`, used at `:107, 119, 127`) compares (kind rank, `eventIndex`, `effectiveDate`,
   `kind`), then `stableStringify` of the unit's claim on a tie. Across events the order is as built (kind rank, then
   event index); the date and kind decide only between units of one event. A unit with no claim (`claim: null`, or a
   several-cycles unit) is its event's only unit, so (kind rank, `eventIndex`) orders it. The order is total, so it no
   longer rests on `Array.prototype.sort` being stable on the production runtime (research v1 g1 M01).
-- **Amount readers (C3)** in `src/engine/relate.ts`: `amountOf(claim, meanings)` (`relate.ts:141-143`) treats
-  `meanings` as a preference order (the first meaning with a usable amount wins; within it, the first in canonical
-  order); `anyAmount(claim)` (`relate.ts:156-158`) unchanged in rule, over canonical order. New `claimAmount(claim:
-  ClaimView, bill: HostBill): Claim['amounts'][number] | undefined`: received `paid`; scheduled `scheduled`; credit
-  `credit`; past due `past_due`; failed, returned or cancelled `paid` then `scheduled`; statement
-  `statementAmount(claim, bill)` (`decide.ts:280-286`); then `anyAmount`. Its readers: `amountFields`
-  (`decide.ts:658-661`), `withSigner` (`decide.ts:534-546`), `namesScheduled` and `namesReceived` for the
-  correction's amount (`owner.ts:277-300`), the reported-failure test (`owner.ts:469-470`), `resolveCorrection`
-  (`owner.ts:631`). Readers that already name a meaning keep it.
+- **Amount readers (C3)** in `src/engine/relate.ts` (current `:144–201`): a usable amount has USD currency and defined cents; zero is usable. `amountOf(claim, meanings)` keeps the explicit preference list, with canonical tie order within one meaning. `statementAmount` keeps its existing target-specific priority. The financial `claimAmount` selects only `paid` for received, `scheduled` for scheduled, `credit` for credit, `past_due` for past due, and `statementAmount` for a statement. A failed/returned/cancelled claim selects paid then scheduled; if neither exists, it uses the sole usable USD amount, whatever its meaning, and otherwise returns undefined. No unrestricted fallback follows the switch. Duplicate usable entries of one preferred meaning retain the existing tie rule pending X7's scope decision.
+  - **Financial consumers:** every scheduled operand in `namesScheduled`, `resolveScheduled`, `scheduledFacts` and `scheduledChanges` uses scheduled only; credit's amount matching uses credit only. Received matching, facts/source classification and automatic writes use paid only. An absent financial amount cannot create/reschedule/allocate a payment or hold a reminder by borrowing due, balance or another meaning. A qualified template's extraction-time due fallback must arrive as a scheduled-meaning operand with its required provenance; the engine does not infer qualification from a generic due amount.
+  - **Corrections:** `resolveCorrection`, the correction operand of `namesScheduled`/`namesReceived`, and the reported-failure reader use the financial correction selector. Missing amount disables only amount comparison. Existing confirmation/schedule-ID routes retain their precedence, conflict, revision and date conditions.
+  - **Display and recorded amount provenance:** a separate `displayAmount(claim, bill)` starts with the financial selector and falls back to the first canonical usable amount only for a received claim without paid. `amountFields`, both single-owner and ambiguous-owner card builders, and `withSigner`'s amount locator/template metadata use that display selector. For other kinds absent semantic amount means absent displayed amount/provenance. Display fallback never supplies financial facts, matching, Auto, writes, allocation, a hold or correction comparison. Signer acceptance itself is unchanged.
 - **`malformedEvidence` (new, C8)**, exported from `src/engine/decide.ts` and `src/engine/index.ts`:
   `malformedEvidence(events: readonly EngineEvent[]): MalformedEvidence[]`, empty when well formed, the problems in
   canonical order, each one of:
@@ -394,6 +380,26 @@ Exact shapes; every existing one cited where it is defined.
   statementDate}`, `set_closure`, `clear_closure`, `apply_statement`, `end_hold` (`types.ts:108-209`), applied at
   `state.ts:142-169`.
 
+### Recorded array inventory
+
+The independently enumerated current-source census is `REPORT-e1-gC.md`, M04/M05. All 29 typed context paths have one explicit disposition; `[]` denotes an element, not an instruction to discard duplicates.
+
+| Context paths | Count | Proposed order and preservation |
+|---|---:|---|
+| `interpretations`; `interpretations[].claims`; their `amounts` and `identifiers` | 4 | Binding/revision, rank/date/kind, meaning, meaning/value; normalize children before parent ties |
+| `otherEvents`; their `interpretations`; their `claims`; their `amounts` and `identifiers` | 5 | Event index and the same nested rules |
+| `calendar.closuresAdded`; `calendar.closuresRemoved` | 2 | Text membership, keeping duplicates and values |
+| `state.bindings`; `state.bindings[].signingDomains` | 2 | Binding/revision; nested text membership before the parent's tie |
+| `state.host`; its `occurrences`; their `payments`; their optional `replaces` | 4 | Bill ID; due/key; paid date/payment ID; nested text membership before parent ties |
+| `state.cycles`; `state.cycles[].openRedacted.paymentsToCheck` | 2 | Occurrence; nested text membership, optional redaction object preserved |
+| `state.attempts`; `state.attempts[].evidenceIds` | 2 | Attempt ID; evidence sequence retained exactly |
+| `state.allocations` | 1 | Allocation ID |
+| `state.overlays`; `state.overlays[].evidenceIds` | 2 | Overlay ID; evidence sequence retained exactly |
+| `state.pending`; `state.pending[].countedEmailPayments` | 2 | Operation ID; nested text membership before parent ties |
+| Optional `state.reportedFailures`; its claim `amounts` and `identifiers` | 3 | Date/kind/observation ID with child claim normalization; preserve absence |
+
+The separate verdict contains `verifiedSigners` and `reasonCodes`; both are unordered inputs and neither is copied into `context.observation`. Output proposal, change, action and effect arrays keep their designed sequence. Record codecs preserve array order, so equality of replay's three returned fields alone cannot prove recorded-context equality. Acceptance separately observes the complete proposal, raw context and codec round trip. DD-12's specified content-digest preimage excludes `inputs`; its producer and DD-26's non-clock-input digest are not built. No test may claim to verify an unbuilt digest producer by hashing a substitute object.
+
 ### Cases
 
 One row per affected or introduced case, grouped by required behavior. "Final consumer" is the engine's returned
@@ -437,7 +443,20 @@ them at this revision.
 | C18-3m Guard (the built order, kept): two `received` events of one email, index 0 dated Oct 6 and index 1 dated Oct 5 (different numbers, one amount), both supply orders | `compareUnits` across events | Index 0's unit is decided first in both orders, whatever the dates (its proposal comes first): the cross-event order stays as built (B2) |
 | C18-3j Guard (today replays match; it catches an id order that breaks replay): a call of twelve proposals | provisional ids `@N:M` | Each decision replays to its recorded outcome and rule |
 | C18-3k Guard (today pure; it catches a canonicalization that sorts the caller's arrays in place): a deep-frozen input to `decide`, `replay`, `displace`, `applyChanges` | entry points | No throw; the input is byte-identical after the call; `applyChanges` keeps extra properties of its argument |
-| C18-3l Negative: a receipt carrying only a due amount | `claimAmount` fallback | It asks; `paid` is false; the card shows the due amount (NOTES:75-76) |
+| C18-3l Negative: a receipt carrying only a due amount | receipt-only `displayAmount` fallback | It asks; `paid` is false; the card shows the due amount (NOTES:75-76) |
+
+
+**Re-entry amount and recording cases (C3), against current `7fede55`.** Each amount permutation is tested separately from its required semantic result; equal wrong answers cannot pass.
+
+| Case | Input and required final observation |
+|---|---|
+| C18-3n Missing scheduled meaning | A scheduled claim with due 10000 and balance 50000, first on a bill owing 10000, then on one owing 50000, in both amount orders: Notice, money `no_basis`, no created/rescheduled attempt, allocation or hold, and no amount locator borrowed from those fields. With a known schedule ID and a changed date, retain the existing identifier-only evidence behavior and leave its amount, date, allocations and hold unchanged. A correctly qualified scheduled operand remains usable. |
+| C18-3o Missing credit meaning | A credit carrying paid 10000 and balance 50000 without credit: no amount match to either-sized attempt or manual entry and no refund card on amount alone. A valid confirmation-number match still asks about the named accepted payment, with no substitute amount displayed. A credit-meaning control keeps the existing correct match. |
+| C18-3p Correction fallback cardinality | A correction without paid/scheduled uses one usable USD amount, including explicit zero, independent of its label; zero usable amounts and two usable alternatives give no amount tie. Unusable currency/absent cents are excluded from that count. An exact confirmation or schedule ID still follows its existing route when the amount is absent. Paid plus balance keeps C18-3c; paid plus scheduled keeps paid preference. A mixed due/balance correction must not end a payment merely matching whichever sorts first. |
+| C18-3q Display cannot become payment evidence | Received claims with due alone and with due/balance: paid false, match `no_basis`, generic financial source, no Auto/payment/allocation/hold from that displayed value. The card displays the first canonical usable amount and its recorded locator/template metadata describes that displayed amount. Single and ambiguous owners use the same display rule. Paid present selects paid for display, provenance and financial facts as in C18-3b. |
+| C18-3r Complete unordered nested inputs | Exercise all membership lists in the census with at least two distinct entries, reverse/rotate each independently and together. Whole proposals including `inputs.context`, raw serialized recorded contexts, and replay outcome/rule/facts agree. Include equal-parent-key contrasts for signingDomains, replaces, paymentsToCheck and countedEmailPayments so normalizing only after the parent tie fails; assert the relevant trust, uncertainty, flags or pairing result too. Include displacement and `applyChanges` returned state. |
+| C18-3s Evidence history and optional structure | An attempt with evidence prefix `[obs-z, obs-a]` keeps that prefix exactly; attaching/rescheduling/ending with a new observation appends it once, and attaching an existing ID changes no sequence. Existing overlay evidence sequence is retained in state and context. Optional replaces, openRedacted and reportedFailures stay absent when absent, empty when present empty; membership normalization preserves duplicates. Ordered changes/proposals/actions keep their existing sequence. |
+| C18-3t Public ownership and purity | Deep-freeze and independently permute `resolveOwner`'s event, optional email events and state collections with evidence sequences fixed. Compare its complete result and the promised ordering behavior to the same canonical inputs used by decide; do not claim the separate X13 output-shape defect is repaired. Normalize twice with identical result; all input bytes remain unchanged, including replay contexts and nested arrays. |
 
 **R3 · several possible payments (03 "Possible match"; NOTES A23 (1)) · owner Slice 3**
 
@@ -525,7 +544,7 @@ Figures worked from 03:161 and MN-62 (`SCOPE.md`, Triage 2, "Newer figure held a
 
 | Seam | Writer(s) | Readers | Serializer / sanitizer | Version / migration | Cache / hydration | Terminal rules | Delete / reset surfaces | Fingerprint / equality | Concurrency peers |
 |---|---|---|---|---|---|---|---|---|---|
-| `DecisionInputs.context` (persisted by S6 as `Decision.inputs`) | `contextOf` (`decide.ts:964-1004`); its arrays now canonical (`proposed — new`) | `replay` (`replay.ts:24-61`), `decodeDecisionInputs` (`replay.ts:67-82`) | `json` schema sorts keys, keeps array order (`records/schema.ts:175-199`) | `version: 1`, shape unchanged; no stored context exists to migrate (`research/IMPACT-c4-g4.md` M13) | none: no cache or hydration of contexts in `src` (search, `research/IMPACT-c4-g5.md`) | none | none in `src` (search, `IMPACT-c4-g5.md`) | `contentDigest` caller-supplied, compared at `kernel.ts:206`; no producer (`IMPACT-c4-g5.md` M15) | S6's `guardedCommit` (unbuilt; DD-08) |
+| `DecisionInputs.context` (prospective S6 persistence as `Decision.inputs`) | `contextOf`; unordered arrays normalized, evidence sequences retained | `replay`, `decodeDecisionInputs` | `json` schema sorts keys and keeps arrays; raw context equality is separately proved | `version: 1`, shape unchanged; historical behavioral compatibility and external retention unresolved, triage C8/X17; no empty-population inference | none: no cache or hydration of contexts in `src` (search, `research/IMPACT-c4-g5.md`) | none | none in `src` (search, `IMPACT-c4-g5.md`) | `contentDigest` caller-supplied, compared at `kernel.ts:206`; no producer (`IMPACT-c4-g5.md` M15) | S6's `guardedCommit` (unbuilt; DD-08) |
 | `CardSpec` (`types.ts:225-241`) | card builders `decide.ts:604-625, 664-692, 760-825`; `displace.ts:85` | tests only; S6 unbuilt (`IMPACT-c4-g5.md` M14) | none in `src` | stored `Card` lacks `options`, `attempts`, `payments` (`records.ts:153-158`): S6 obligation (B3) | none | none | none | the stored card's `cycleRevisions` stamps (`records.ts:155`), set only by a finalizer (`kernel.ts:317-331`): S6 | `guardedCommit` |
 | `CycleState.balanceAssertion` / `closedBy` written by a statement | `statementChanges` (`decide.ts:867-931`) via `set_balance_assertion`, `set_closure`, `clear_closure` (`state.ts:152-169`); also `unclose` (`decide.ts:635-645`), `pastDueChanges` (`:933-946`) | `combineFacts` (`combine.ts:138-180`), `balanceAsOf`/`balanceRestsOn`/`olderThanBalance` (`decide.ts:365-395`), `isClosed` (`:413`), `unclose` | `CycleState` schema (`records.ts:184-202`) | no shape change | none | `closedBy` values `nothing_due`, `settled_per_statement`, `skipped`; `skipped` has no writer (`IMPACT-c5-g7.md` M33) | `clear_closure` (`state.ts:164`) | `cycleRevision` raised by the store on a cycle write (`effects.ts:124`, `kernel.ts:493`) | `guardedCommit` |
 | `Allocation.occurrence` via `reallocate` of marked allocations | `displace` lineage branch (`displace.ts:59-71`); applied `state.ts:134-136` | `cycleFacts` (`combine.ts:293-328`), `occurrenceOfAttempt` (`relate.ts:94-98`), kernel indexes (`effects.ts:112-118`) | `Allocation` schema (`records.ts:123-126`) | no shape change | none | the marks are kept (`state.ts:134-136`) | none | the store raises both occurrences on a change (`effects.ts:115-118`; `IMPACT-c5-g1.md` M03 repro E) | the commit guard needs the target's `CycleState` in the same commit (`kernel.ts:493-500`) |
@@ -569,23 +588,17 @@ records are in `DIAGNOSIS.md` sections 13 to 17):
 - `displace` (C1, C2, C3): tests only (no production caller): **holds**; the S-62, S-63, S-64 tests pass unchanged.
 - The places test (`owner.ts:395`): **holds** (the same set under C2's states).
 - The reversal loops (`decide.ts:324-326, 840-842`): **holds** (a payment that fails is reversed, suspended or not).
-- Entry points and `applyChanges` (C3): `decide`, `replay`, `displace`, the exported readers (`resolveOwner`,
-  `assignReceipt`, `cycleFacts`/`combineCycle`, `watchEnds`, `windowOpens`, `matchAmount`, `holdMoney`) read what
-  they are handed: **boundary** (inside the engine their caller is an entry point; outside it S6 builds their input
-  from canonical state; `resolveOwner`'s disagreement is T-X13).
+- Entry points and `applyChanges` (C3): `decide`, `replay`, `displace` and direct `resolveOwner`: **mechanism**, using the same normalizers including OwnerInput.email. The exported lower-level readers (`assignReceipt`, `cycleFacts`/`combineCycle`, `watchEnds`, `windowOpens`, `matchAmount`, `holdMoney`) remain readers of their supplied state; inside the decision path that state is normalized. Their raw row-order behavior is not silently promoted to an additional canonicalizing API guarantee. Source comparison enumerates that boundary; future S6 obligations are not claimed as a built adapter.
 - Test helpers that spread `applyChanges`' result back into a `DecideInput` (`reviewCycle16.test.ts:27`,
   `reviewCycle17.test.ts:27`): **holds** (`applyChanges` keeps extra properties).
-- `amountOf`, `anyAmount`, `statementAmount` callers (`IMPACT-c4-g2.md` M07; `IMPACT-c5-g4.md` M22, R1 to R20):
-  **mechanism** for the readers `claimAmount` replaces; **holds** for those that name a meaning (`receivedFacts`,
-  `resolveReceived`, `askCard`, `scheduledFacts`, `scheduledChanges`, `resolveScheduled`, `resolveCredit`, past-due
-  readers).
+- Amount consumers: **mechanism** for every fallback in `namesScheduled`, `resolveScheduled`, `scheduledFacts`, `scheduledChanges`, `resolveCredit`, `receivedFacts.source`, and automatic receipt writes; correction matching and reported-failure comparisons use the financial selector. **Mechanism** for cards and locator/template provenance through display selection. **Holds** for existing explicit paid/past_due readers and statement target priority. The consumer census is REPORT-e1-gA M01/M02 and REPORT-e1-gB M03; each consumer keeps its kind/date/trust/identifier conditions except the named amount substitution.
 - `withSigner` → `DecisionProposal.ownerLocator`, `templateDigest`: **mechanism**; no reader outside the engine.
 - `unitsOf`, `compareUnits`, `primaryClaim`: **mechanism**.
 - `resolveReceived`, `resolveCredit` results → facts, rules (`rules.ts`), cards: **mechanism**.
 - Card builders and `candidates`: **mechanism**; their consumer is S6 (B3).
 - `statementChanges` emissions → `applyChanges` → `combineFacts`: **mechanism**; `unclose`, `pastDueFacts`,
   `correctionFacts.dateKnown` (`decide.ts:433-436`): **holds** (they read the assertion and closure dates as before).
-- Store, records, codec: **outside** (no shape changes).
+- Store, records, codec: **preserved observers**. Shapes stay unchanged, but arrays are serialized and compared. Nested membership order now converges inside engine state/context; evidence sequences remain observable. Generic stored records and standalone Claim/Observation codecs are not globally rewritten. Raw context and round-trip checks prove this boundary; no unbuilt application writer is assumed.
 
 ## Slices
 
@@ -654,14 +667,12 @@ records are in `DIAGNOSIS.md` sections 13 to 17):
 
 **Change.**
 - Canonical order (Contracts, Seams, "Canonical order", "Unit order"): `decide`, `replay` (its rebuilt events
-  included) and `displace` canonicalize their input before any reader runs; `applyChanges` returns canonical state.
-- Amount readers (Seams, "Amount readers"): `amountOf` takes a preference order; `claimAmount` is the one rule its
-  listed readers use.
+  included), `displace`, and direct `resolveOwner` normalize their declared inputs before reading; `applyChanges` returns normalized state with evidence history retained.
+- Amount readers (Seams, "Amount readers"): separate financial `claimAmount` from receipt-only `displayAmount`; every listed financial consumer uses its semantic amount, and display/provenance never feeds a financial fallback.
 - `malformedEvidence` (Seams), called first by `decide` and `replay`.
 
 **Preserve.**
-- Every existing test passes: no existing test pins a supplied order (VERIFICATION-1 P11; `IMPACT-c5-g3.md` M14:
-  241 inputs, no difference under any permutation).
+- The 793-test current-source baseline and every named prior acceptance remain valid, except the previously equality-only missing-meaning cases now gain the semantic assertions C18-3n to C18-3q. The old order pilot covered its historical fixture population; complete new nested-array cases are independently required.
 - 03's deciding order of claims of different kinds (statement, past due, failed or returned, cancellation, received,
   scheduled, credit).
 - A28 (3): a card tracked by its statement balance expects that balance; a minimum alone never stands for it
@@ -671,9 +682,7 @@ records are in `DIAGNOSIS.md` sections 13 to 17):
   and the seam is unbuilt.
 
 **Acceptance.**
-- C18-3a to C18-3m and C18-8a to C18-8c, in `reviewCycle18.test.ts`. C18-3a uses a deterministic permutation helper
-  over the existing fixtures' `run()` inputs (reverse and one rotation per array), comparing whole proposals and
-  replays, not only outcome and rule.
+- C18-3a to C18-3t and C18-8a to C18-8c, in `reviewCycle18.test.ts`. Extend the deterministic fixture helper to every unordered path in the census (reverse and one rotation per array), with evidence sequences held fixed. Compare complete proposals including context, separately serialized/codec-round-tripped inputs, and replay triples; use the semantic cases to distinguish wrong-but-repeatable results. Include direct ownership, nested parent ties, absence/duplicates and append-history checks.
 - Commands: `npx jest src/engine/__tests__/reviewCycle18.test.ts`, `npx jest src/engine`, `npm run typecheck`.
 - Wrong repairs these catch: sorting only `reportedFailures` (C18-3a catches the others); sorting amounts by meaning
   text alone (C18-3b: "due" before "paid"); text order for event indexes (C18-3i); putting the claim date ahead of
@@ -683,7 +692,7 @@ records are in `DIAGNOSIS.md` sections 13 to 17):
 
 **Stop conditions.**
 - A reader that chooses by position not covered by Seams or by Slices 1 and 3: back to design.
-- An existing test changes outcome under canonical order: back to design (it means a supplied order was pinned).
+- An existing required outcome changes beyond the explicitly named amount corrections: back to design. Canonicalization alone must preserve semantic outcomes; all unordered variants must agree on the specified new result.
 - A non-plain value reaches a tie in a test's input: report it (Basis B1; the throw is the designed outcome).
 
 ### Slice 3. Several possible payments ask, naming them; cards list every cycle they name (F2, F3, F4)
@@ -817,8 +826,7 @@ Each reads a changed surface; the evidence shows nothing it relies on changes.
 - `correctionFacts.dateKnown` (`decide.ts:433-436`): reads the newer statement's date, the date the balance rests on.
 - `watchEnds` (`relate.ts:101-116`): reads `occurrenceOfAttempt`, now the last-held allocation's occurrence
   (`IMPACT-c5-g5.md` M25).
-- The store's revision raises (`effects.ts:74-160`): a canonical output makes identical inputs give identical
-  records, so no spurious raise (`IMPACT-c4-g5.md` B.3).
+- Store revision rules (`effects.ts:74-160`) stay unchanged. The repaired unordered engine inputs converge to equal contexts/state, with evidence sequences fixed. Standalone record-array changes still have their existing byte/revision effects; no blanket promise that a reordered record never raises a revision is made (REPORT-e1-gC).
 - The readers of engine state in one decide call, now handed canonical (id-text) order instead of append order by
   `applyChanges`: every reader whose result depends on a collection's order is enumerated (`research/REPORT-v1-g2.md`
   M06, table A, over `src/engine`), and none keeps a result that depends on it. `occurrenceOfAttempt` (A1) is replaced
@@ -835,8 +843,7 @@ Each reads a changed surface; the evidence shows nothing it relies on changes.
 ## Risk Checkpoints
 
 - After Slice 1: the full engine suite and the store suite pass; the S-62 to S-64 displacement tests pass unchanged.
-- After Slice 2: C18-3a's permutation run over every existing `run()` input shows no difference; if one appears, stop
-  (a supplied order was pinned somewhere).
+- After Slice 2 amendment: the expanded unordered-input permutations agree at full proposal/context and replay observations, and C18-3n–3t independently assert correct semantic results, sequence preservation and purity. Any unexplained required-result change returns to design.
 - After Slice 3: every card in the suite that names a payment lists that payment's cycle (a one-off scan of proposals
   in the test run, not a committed test).
 - After Slice 4: S-42, `reviewCycle13`, `reviewCycle16` and the statement suites pass with the figures stated.

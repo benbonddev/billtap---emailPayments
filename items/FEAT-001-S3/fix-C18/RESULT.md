@@ -1,34 +1,7 @@
-verdict: needs-impact
+verdict: needs-research
 
-The proposed C3 amendment is not cleared. Source-change research and its one follow-up are saved; external retained history remains unknown.
-SCOPE: C3 ← e1/source-change reports; outstanding chip or closure evidence
-SCOPE: C8 ← e1/source-change reports; outstanding chip or closure evidence
-SCOPE: X2 ← e1/source-change reports; outstanding chip or closure evidence
-SCOPE: X3 ← e1/source-change reports; outstanding chip or closure evidence
-SCOPE: X4 ← e1/source-change reports; outstanding chip or closure evidence
-SCOPE: X5 ← e1/source-change reports; outstanding chip or closure evidence
-SCOPE: X6 ← e1/source-change reports; outstanding chip or closure evidence
-SCOPE: X7 ← e1/source-change reports; outstanding chip or closure evidence
-SCOPE: X8 ← e1/source-change reports; outstanding chip or closure evidence
-SCOPE: X9 ← e1/source-change reports; outstanding chip or closure evidence
-SCOPE: X10 ← e1/source-change reports; outstanding chip or closure evidence
-SCOPE: X11 ← e1/source-change reports; outstanding chip or closure evidence
-SCOPE: X13 ← e1/source-change reports; outstanding chip or closure evidence
-SCOPE: X14 ← e1/source-change reports; outstanding chip or closure evidence
-SCOPE: X15 ← e1/source-change reports; outstanding chip or closure evidence
-SCOPE: X16 ← e1/source-change reports; outstanding chip or closure evidence
-SCOPE: X17 ← e1/source-change reports; outstanding chip or closure evidence
-SCOPE: X18 ← e1/source-change reports; outstanding chip or closure evidence
-SCOPE: X19 ← e1/source-change reports; outstanding chip or closure evidence
-SCOPE: X20 ← e1/source-change reports; outstanding chip or closure evidence
-SCOPE: X21 ← e1/source-change reports; outstanding chip or closure evidence
-SCOPE: X22 ← e1/source-change reports; outstanding chip or closure evidence
-SCOPE: X23 ← e1/source-change reports; outstanding chip or closure evidence
-SCOPE: X24 ← e1/source-change reports; outstanding chip or closure evidence
-SCOPE: X25 ← e1/source-change reports; outstanding chip or closure evidence
-SCOPE: X26 ← e1/source-change reports; outstanding chip or closure evidence
-SCOPE: X27 ← e1/source-change reports; outstanding chip or closure evidence
-SCOPE: X28 ← e1/source-change reports; outstanding chip or closure evidence
-SCOPE: R-C1-7 ← e1/source-change reports; outstanding chip or closure evidence
-Triage 4 precedes the consolidated amendment, impact c6 and current-source premise checks.
-PREMISES: P01, P02, P03, P04, P05, P06, P07, P08, P09, P10, P11, P12, P13, P14, P15, P16, P17, P18, P19, P20, P21, P22, P23, P24, P25, P26, P27, P28 (contract sweep)
+Triage 4 and current-source premise checks 98/99 are saved. All P01–P28 questions were answered; their additional questions must be mapped to the current scope and mechanism before review. The proposed C3 amendment is not cleared.
+
+RESEARCH: X27's statement/correction watch and matching class under D-014; `GAPS-X27.md`, dispatch 100, problem preset.
+OWNER: C8 historical retained Decisions; `DISCUSSION.md`, asynchronous question asked 2026-12-07. No assumption of zero external records.
+NEXT: fold triage and verification, research X27, settle combined C3/C10 mechanism, then impact c6 and remaining review/freeze. Authorized independent work continues while the external fact is pending.

@@ -422,3 +422,281 @@ tree:
       - {path: FEAT-001-S3-DESIGN-NOTES.md, sha256: 818c7d54a9f043d1ce7e57f312ca27316fd459a8e419f8de5aa8e777ae6fa4f5}
 # Heads and digests were rechecked before return and had not moved.
 ```
+
+## Triage 4
+
+## Direction
+
+Keep the cycle-18 repair focused on payment placement, deterministic decisions, sound claim amounts, and actionable cards. Include both reading orders of the earlier-cycle $0.00 past-due case. D-014 covers that case already. Its statement-first order changes whether the engine identifies the returned payment, so arithmetic on a correctly linked return alone cannot satisfy the ruling. Give the designer the required outcome and preserve 03’s watch, trust, unique-match and ambiguity conditions.
+
+C3 should give each monetary reader the amount that the claim actually asserts. Canonical order makes a selection repeatable. The field meaning and applicable rule determine whether the selected value can affect money. Preserve the sequence of evidence links and the order of operations. Compare captured input, proposal and replay when permuting membership lists. Validate read-before-write boundaries on the exported entry points covered by the guarantee.
+
+Keep C8’s new-evidence guard, and separate its recoverable C6 seam response from historical replay. The two pinned trees establish what the code can produce and what the replay entry can consume. They leave external retention unresolved. The same distinction applies to C3’s changes to otherwise decodable older inputs. A version tag of `1` by itself cannot establish which reader can reproduce a decision. Remove the unverified “no store or device holds one” premise in `APPROACH.md:55` and any claim derived from it. The open decision card concerns the retained population and the reader it needs.
+
+| Item | Disposition | Reason and evidence | Follow-up | decided-by |
+|---|---|---|---|---|
+| C3 | `fix-now` | F2, 03:21, principle 3 and the owner’s instruction to re-ground the class govern. **Verified current**: `canonical.ts:28–40,69–123` sorts outer keys and uses plain JSON only on ties. Nested membership lists are still carried in context (`decide.ts:1046–1063`). They also affect whole-parent tie text and stored record equality, even when a standalone result repeats (e1-gC M04–M05). Exported `resolveOwner` still reads raw input (`owner.ts:112–129`). Current scheduled fallback reaches link, money, schedule writes and holds (`owner.ts:277,553–608`, `decide.ts:333–345,889–926`). A balance-only match can produce a scheduled attempt or hold. The credit fallback can ask about the wrong payment. Selecting non-paid money only for a receipt’s card preserves its Ask and paid-source boundary (e1-gA M01–M02, e1-gB M03, 02:237–239, 05 “Field meaning”). All three differ from changing the watch or receipt ownership rule. | Keep purpose-specific selectors in the ordinary decide, replay and owner paths, including same-email and reported failures. Pin wrong-meaning/unsupported currency, explicit zero, the documented sole usable correction amount, two alternatives with no preferred correction amount, independent ID routes and matching display provenance. The extractor owns any qualified scheduled fallback and its provenance. Test full proposal and captured context equality over the added unordered lists, optional absence and duplicate membership, with evidence sequences fixed. For direct `applyChanges`, normalize sources before a covered positional read or state and demonstrate its canonical-input precondition: its overlay carry-forward reads input order before sorting the result (`state.ts:201–226`). Verify the same invariant where S6 feeds the combined reader. The existing reducer preserves a correction it receives. The schema and generic store can admit conflicting overlays, so record S6’s writer invariant and its scope explicitly (c5-g3 M19, `combine.ts:49–70`), without claiming that ID text means “latest.” Keep statement precedence and equal-rank choices explicit as proposed in the existing decisions record, and route historical replay exposure with C8/X17. | architect-recommendation |
+| C8 | `owner` | DD-47 and HANDOFF:195,641–642 settle fresh input. **Verified current**: `decide.ts:128–169` and `replay.ts:25–28` diagnose both kinds separately, throwing before evaluation. C6’s ignored reason applies to a repeated claim key. An event-index collision is a seam grouping error. Same kinds in distinct events or interpretations remain valid (`reviewCycle18.test.ts:729–765`). **Unverified exposure**: the historical engine produced indistinguishable same-kind subjects and could save a non-focal collision or lose a focal one during proposal capture. The generic store can hold those contexts and the shallow decoder can pass them on to the latest replay guard. Older shape revisions also reused version 1. Current in-tree wiring ends at in-process engine proposals and separate generic store fixtures. G found no external population evidence either way. `f91b06b:src/engine/decide.ts:74–134,963–1003`, current `replay.ts:25–28,71–85`, (REPORT-source-change-1f-g3.md), `SOURCE.md:233–239`. | See the C8 decision card. Keep the authorized fresh guard and negative controls while this is answered. S6 keeps the C6 reply for repeated keys and owns the diagnostic response to its own repeated index. Historical replay is the open side of this row. A collision dropped by old capture needs original producer evidence to recover. | owner-pending |
+| X2 | `ticket` | Verified on both pins: `move_cycle_state` overlays every defined source field and carries hold instants (`state.ts:26–35,185–198` current). Source false can clear successor redaction. Several source moves can still collide; canonical source ordering makes the winner predictable (`displace.ts:51–78`, source-change-1-g1 M01). DD-09 and 03’s bill-edit rule guide that work, and D-011 explicitly keeps T-X2 outside this repair. Even the reachable live-allocation counterexample with a populated destination exercises the successor’s merge of field authority, independently of retaining the ended allocation that F1 reports. | Keep **T-X2** with lineage-state ownership in S6 `reevaluate`, S3’s move reducer and S4 hold scheduling. Pin a successor with a newer figure, redaction staying attached to the right closure, concurrent successor state and hold re-evaluation. Include X21’s separate payment identity path below. | architect-recommendation |
+| X3 | `ticket` | Same-amount schedule first picks and an allocation-less first hit remain distinct from the receipt/failure ambiguity rule. 03 rule 8 and “Several candidates” give schedules Pending or Notice, with A29(4) defining their risk rule. p1f-g3 G2–G7 reproduced first-match/evidence placement and seeded the harmful unallocated hit. The normal schedule writer creates and allocates together on initial creation, while reschedule has separate placement rules (`decide.ts:889–926`). C3 closes wrong-meaning money dependence and D-011 leaves T-X3 outside. | Keep **T-X3**, S3 schedule ownership with S4. Pin duplicate prevention when the first fit lacks an allocation and the Notice/hold consequence for competing fits, using naturally producible histories where available. | architect-recommendation |
+| X4 | `ticket` | A several-bill path can collapse each bill’s results and omit the single-owner past-due shift (p1-g4 W2/W10b, current `decide.ts` several builder vs single-owner prior-cycle placement). DD-47 gives that event a separate unresolved-owner picker. F4’s result is a known bill with several payments, and D-011 explicitly keeps T-X4 outside. The strongest case is a bill pick whose subsequent payment or earlier-cycle choice has to be reconstructed. That choice is part of the post-pick contract. | Keep **T-X4**, S6’s bill-picker/re-decision contract with S3’s candidates. Preserve each interpretation’s correction options through the bill pick and test the past-due option against actual single-owner cycle placement. | architect-recommendation |
+| X5 | `other-layer` | F6 includes the clock assumption. `decide.ts` stamps reversals from injected device time, and `allocation.ts:31–55` ranks ended allocations by their instants. The rollback probe changes the winner (p1-g2 M09). A same-instant cross-commit tie is the stronger counterexample to “nondecreasing” and can leave ID text choosing the older holding cycle. 06’s injected clock and frozen last-held rule authorize a shared ordering fact. | Keep the F6 obligation at S6’s committing/injection layer. Pin that an end mark in a later commit for the same attempt is strictly later than the retained marks, including under clock rollback or equal ticks. Preserve capture for replay. Read the same winner in row placement and ownership. | architect-recommendation |
+| X6 | `ticket` | DD-12 makes permanent IDs the commit owner’s job. Context copies prior state and owner refs, and `state.ts:9–12` can produce `@N:M` before that commit. Renaming text can flip a tie even if every field was renamed (p1f-g6 M05, c1f-gB M01, current `decide.ts:1038–1063`). D-011 keeps T-X6 outside this repair. | Keep **T-X6**, S6’s proposal-to-Decision mapping. Preserve the identifiers or ordering facts the recorded computation read, prove replay through real commit and codec on provisional/permanent ties, and map live references to permanent records. | architect-recommendation |
+| X7 | `ticket` | HANDOFF:195 expects one payment amount, while C2’s array schema accepts several. Equal-meaning values still reach a deterministic tie (`canonical.ts:43–48`, e1-gA M01). DD-47’s existing refusal covers repeated keys, and D-011 expressly routes T-X7 outside this repair. Two distinct statement fields and two amounts with the same payment meaning are different cases. | Keep **T-X7**, FEAT-002 extraction with S6 seam. Pin an ambiguous payment amount and a valid multi-field statement. Use 02:239’s no-amount/Ask rule where its generic extraction conditions hold. Record any additional producer behavior through that work’s authority. | architect-recommendation |
+| X8 | `ticket` | The email-attempt branch precedes the host-entry branch for both claim kinds (`owner.ts` receipt and credit resolvers, p1f-g3 F6). R3 owes a choice among genuinely distinct plausible transfers. DD-27 and DD-30 say a paired attempt and user entry describe one transfer, and the receipt/credit probe alone cannot establish that two records are two transfers. Applying ambiguity indiscriminately would send the repeat-confirmation case to a redundant question. This cross-source identity choice is separate from F2/F3’s reported and same-class ties. | Draft **T-X8**, S6’s DD-27 link with S3 ownership. After honoring explicit linkage and DD-34 exclusions, pin a linked pair and two explicitly separate but otherwise fitting transfers for receipt and credit, in both input orders. | architect-recommendation |
+| X9 | `ticket` | Reproduced by triage 2 case C: $100 statement, $60 paid, then $40 stated due reads $0 in the expected-minus-payments branch (`combine.ts:160–168`). D-012 expressly excludes a plain second statement on a cycle with no earlier balance figure. The same face amount can be net of that payment or an independent restatement. MN-62 governs a payment the figure actually reflects. | Draft **T-X9**, statement semantics with S3 and FEAT-002 extraction. Establish which evidence distinguishes a net figure from a restatement, then pin both with $60 before $40, reverse read order, and an ambiguous case under the applicable decision. Keep the known false-settled case visible to S3’s close review. | architect-recommendation |
+| X10 | `ticket` | The non-receipt resolvers still exclude withdrawn attempts, and the scheduled notice can create a new attempt and hold (c1-gC C-M07 P3–P5). F3 concerns the receipt’s precedence. Spec 03 Undo fixes recorded rejection and copy behavior, while S6 will produce real `withdrawn` history through Undo. A new notice is materially different from the rejected email’s copy. | Keep **T-X10**, S6 Undo with S3 claim-specific ownership. Pin notice, failure and credit naming the undone transfer, including copied and genuinely new evidence. Establish the specified action for each and preserve rejection; prevent a second schedule or hold for the same transfer. | architect-recommendation |
+| X11 | `ticket` | DD-09(6) allows a return or later lineage, but the engine skips a source with `displacedAt` before checking `replaces` (`displace.ts:61–63`). Probes cover returned keys, back-and-away and late successor (c1-gA A-M06, c1-gD D-M05, c1f-gD M04). The new canonical tie selects a repeatable successor; DD-09/H-03 still need to resolve two successors claiming one key. F1 fixes what an eligible move carries. The retained marker/picker lifecycle remains separate. | Keep **T-X11**, S6 `reevaluate` and the host lineage contract with S3 displacement. Pin late lineage, key returning, move back then away, and two successors. A returned pick option leaves a suspension intact until the authorized pick or lineage transition. | architect-recommendation |
+| X13 | `ticket` | DD-47’s amended `:owner` result carries one unresolved event while its owner is selected (HANDOFF:428–433). S6 owns subsequent claim re-decision. Separately `resolveOwner` still returns a first-cycle answer where `decide` gives cycle candidates (current `owner.ts:112–129`, c1-gD cross-mission 1, v1-g1 M01). C3’s ordering fixes how each reads, while this gap concerns the representation of several owners. | Keep **T-X13**. S6 accounts for the claims pending the pick and applies the correct claims afterward. C4’s S3 owner surface should agree with `decide` on an otherwise identical multi-cycle input, with no automatic decision before selection. | architect-recommendation |
+| X14 | `ticket` | 07 combined view steps 4–5 give the expected amount and the remaining amount distinct calculations, and `combineFacts` exposes both (`combine.ts:142–175`). c2-g2 M05 and c2-g3 Q1 found reopened cycles showing owed 0 and remaining $100. The latter drives engine decisions. The user-facing meaning of displaying both belongs to the surfaces consuming the two fields. | Keep **T-X14**, S6 `cycleViews` and the host combined reader. Pin the displayed/qualified amounts for the reopened $0 closure and a past-due balance alongside statement expected. Work the figures from 07. | architect-recommendation |
+| X15 | `ticket` | D-013 orders equal-date/equal-amount idempotency and the specific lift of a $0 “nothing due” closure by a positive figure, and explicitly leaves other same-date conflicts to T-X15 (`SOURCE.md:191–199`). The past-due writer can still differ; the `skipped` closure and deciding a past-due email twice need their own S6 controls (c3-g5 M26; c2-g1 6.3). A27(1) already permits a statement to supply its window date separately from balance age. | Keep **T-X15**, S3 statement writers and S6 Skip/copy. Bring one same-date figure rule to the appropriate owner with D-013’s proposed rule. Test competing figures in both orders, user Skip preservation and duplicate ingest. Keep the A27(1) window rule. | architect-recommendation |
+| X16 | `ticket` | c2-g1 / triage 3’s probes show undated $0 closing in one order and a date-unknown Reconcile in the other. D-014 explicitly governs statements with a date. An undated statement can reach the engine through typed input and the complete parser is future work. Spec 03:160 supplies an Ask condition when the dates cannot be read, alongside the statement row’s closure behavior. This is a separate undated-evidence path. | Keep **T-X16**, S3 and FEAT-002’s parser. Establish date provenance and the recoverable question/no-closure behavior for an undated statement or sent-date-only return, then pin both orders and a qualifying dated control. Include X26. | architect-recommendation |
+| X17 | `other-layer` | **Verified current**: `records.ts:134–152` has a `rulesVersion` field, and bare `replay.ts:25–64` recomputes with the current code from its two arguments. Source-change-1-g3 M05 shows even structurally valid version-1 records can produce different matching facts or fail selection across pins. The pure calculator lacks the producer identity needed to choose an older replay contract. Prospective version issuance and dispatch belong at the S6 Decision write/read boundary; C8 covers the outstanding retained-population decision. | Carry **T-X17** as an S6 Decision persistence/replay obligation. Store the rules and calendar interpretation used, version actual context shape changes, and pin same-version reproduction plus explicit handling of an unavailable historical version through codec/store/replay. Verify before issuing decisions. Source G leaves external retention open, so an eventual historical read/remediation is conditional on C8’s evidence. | architect-recommendation |
+| X18 | `ticket` | A verified credit can ask about a payment with a different confirmation number, or a failed or already paired host entry (c3-g3 M16–M17, `owner.ts:704–739`). 03 rule 4 treats a credit amount and identification by number as alternatives, while a different refund reference can be legitimate. Every observed result needs a user answer before money changes. C3’s credit-only amount and C6’s candidate enumeration do not settle which transfers can fit. | Keep **T-X18**, S3 credit ownership with S6 pairing. Pin the credit’s own reference versus a conflicting payment reference and failed/paired entries, plus the legitimate amount-only and number-only cases under the recorded rule. | architect-recommendation |
+| X19 | `ticket` | The statement amount contract and S3’s notes leave different expectations for a minimum-only statement with no card target. 03 Statement permits a qualifying minimum; S3 notes:320–323 and A28(3) specify targeted expected and keeping qualifying minimum separately. The latter can affect an Ask (c4-g2 M08, current `relate.ts:174–181`, `decide.ts` statement write). C3 needs a stable selection and provenance; it does not need to choose this product policy. | Keep **T-X19**, S3 statement facts with FEAT-002 interpretation and H-06. Reconcile the three settings with the spec owner and pin expected and stored minimum independently, including the Ask affected by a retained minimum. | architect-recommendation |
+| X20 | `ticket` | `owner.ts:337–338` and `combine.ts:99–103` pick different ended linked rows; c4-g2 M05 B15/D3 seeded the difference. The current correction writer also writes a failed overlay when it links the pair, and the reader takes the overlay’s date (`decide.ts:366–401`, `combine.ts:104–118`). DD-27’s future link writer owns the actual one-transfer invariant. Neither pin exposes a supported path producing the seeded two-ended-link selection without the overlay. | Keep **T-X20**, S6 DD-27 with S3 read consequences. Demonstrate at the link/write boundary that a host entry has one transfer or define a shared effective failure date for both consumers and test the link and balance add-back. No exposure inference from the fixture. | architect-recommendation |
+| X21 | `ticket` | **Verified current**: displace carries allocations and cycle fields and takes no pending payments (`displace.ts:13–21,72–78`); on the successor `cycleFacts` filters DD-34 exclusions by the unchanged pending occurrence (`combine.ts:381–384`). The historical probe reached $50 falsely due when the host entry followed the successor, and the shared pairing also feeds a later incorrect failure overlay (CLOSURE-C1-7-6:18–42). DD-34 remains a module obligation. D-011 leaves the successor-state ticket outside, and DD-09’s frozen move contract enumerates allocations/CycleState, with DD-21 giving a `saving` request its original identity. A newly admitted ended allocation cannot on its own make an ended payment pairable. For the recorded case, H-03 gives no host placement assurance. | Add to **T-X2**, S6 pending/link/lineage with H-03 and DD-21. Test both a recorded manual payment whose host entry follows the successor and an interrupted `saving` request. Preserve the exclusion in combined, correction candidate and overlay paths. Establish host behavior with a contract-suite case and preserve idempotent request identity. Use the same ticket for R-C1-7. | architect-recommendation |
+| X22 | `ticket` | The no-lineage branch suspends a live scheduled allocation and the combined reader offers only accepted suspended attempts as `needsPlacing` (`displace.ts:82–99`, `combine.ts:301–319,368–378`; v1-g4 M10 P4). DD-09(1) describes suspension for accepted payments. A confirming receipt can later make it visible, which leaves an interim scheduled payment invisible. C1 repairs the lineage branch and C2 fixes old suspension marks after a real reversal, independently of what a live schedule should become on disappearance. | Add to **T-X11**, S3/S6 displaced schedule lifecycle with S4 holds. Pin schedule visibility and reminder terms through no-lineage displacement and later receipt or cancellation, preserving the accepted-payment picker. | architect-recommendation |
+| X23 | `ticket` | Current `displace.ts:84–99` sums the suspended allocations on the displaced key. The $40 split probe displayed $10 while $30 stayed live (v1-g4 M10 P4). DD-09(2) promises to place the suspended payment on choice; displaying $40 alone would also misstate the $10 being placed. The wording and partial-placement contract are distinct from F4’s card stamps and C7’s option/key correspondence. | Add to **T-X11**, S6 picker action and FEAT-002 wording. Verify the amount and action describe the portion being placed, leave the live $30 alone, and explain the full payment where needed. | architect-recommendation |
+| X24 | `other-layer` | F4/R4 depends on a listed cycle revision reaching the card checker when money on that cycle changes. HANDOFF C3a and DD-23 require the overlay’s user-payment occurrence. The `Overlay` row lacks that key; the store raises its bill only and explicitly assigns occurrence mapping to S6 (D-007, project/DECISIONS:195–197, `store/effects.ts:119–123`). Other writes can incidentally raise the cycle, while an overlay-only edit is the discriminating case. A bill guard or unchanged host fingerprint does not establish the card’s cycle stamp on that case. | S6’s overlay commit mapping with the store’s revision finalizer. Use the host read to resolve affected occurrence keys and raise them in the same commit. At the final action boundary prove that an overlay-only mutation on the second named cycle makes an existing two-cycle card stale, that a no-op preserves stamps and an unrelated occurrence leaves the card usable. Record the obligation until built and observed. | architect-recommendation |
+| X25 | `ticket` | 02:239’s Phase 1 one-payment-claim wording conflicts with explicit SEQ-40’s two transfers in one email. SEQ-35 pins same-day correction precedence and does not itself require the messages to be one email. HANDOFF:428–435 supports distinct kinds; C8 retains them. The conflict occurs at the intended parser producer and does not authorize dropping a valid engine input. | Draft **T-X25**, FEAT-002 parser and the 02/05 text owner, with S6 ingest. Reconcile the Phase 1 wording with SEQ-40 and the separate later line-item scope. Pin the two identified transfers as one commit, and independently prove SEQ-35 across arrival orders. | architect-recommendation |
+| X26 | `ticket` | Historic probe P14 (v1-g6 M14–M15) and current `combine.ts:149–159` agree that an ended row with an unknown date cannot be classified into the balance add-back. 03:161 settles known dates and the sent-date/Reconcile branch, but a date-free persisted end and an unknown producer version are different. D-014 authorizes the dated statement path, and X26 concerns missing correction date/provenance. | Add to **T-X16**, correction writer/record contract and S3 balance read. Define which date evidence survives withdrawal, failure or disconnect and how an unknown correction date reaches a recoverable outcome. Pin accepted, known-before, known-after and unknown-date cases for both overlays and email rows. | architect-recommendation |
+| X27 | `fix-now` | D-014 explicitly covers earlier cycles an eligible dated $0 past-due amount would close and says a later failed payment remains owed in either read order (`SOURCE.md:182–189`). The proposed C18-10b checks return first only (`DESIGN.md:502`). The audit observed the reverse order for both a stored email attempt and a user entry: the Nov statement sets Oct 20 as its window, moves the Oct 10 payment’s watch end to Oct 24, and makes the Oct 25 return alert on Nov without changing Oct’s settled $0 (`REPORT-p2-g5.md:440–469,2205–2237,2269–2295`). Current `relate.ts:75–91,110–119` and `owner.ts:630–662,689–700` retain that route. A generic alert leaves the wrong cycle and amount in place. C10’s closure guard cannot correct a payment that was never matched. This is the same acceptance case and a reachable false paid, even with the lineage defect fixed. | Keep with C10’s owning slice and research the watch/matching seam. Pin C18-10b in both read orders on email and host payment forms, starting from independently specified $100 due after the recognized return. Keep the ordinary watch bounds, trust and unique-match rules and test ambiguity, genuinely too-late returns and distinct payments. A genuinely ambiguous return uses the established reconciliation path and names the affected cycle. If the design requires a new watch policy or a weaker reading of D-014, bring that specific choice to its owner. | architect-recommendation |
+| X28 | `ticket` | Source and the C5 acceptance distinguish failure candidates within an applicable tier from priority across tiers (`owner.ts:424–479`, `CHANGE.md:159–179`, `DESIGN.md:452–457`). A21(2) gives a report’s number/amount routes and its dated consequence, while it leaves the rank against a live or undone amount tie open. A23 protects a live exact-number match. The cross-tier result can miss a question or attach evidence to the wrong live payment; it does not authorize another payment in the observed cases. C18-5f’s mixed-case proof within tiers, including differing failure dates, remains owed. | Draft **T-X28**, S3 receipt ownership with S6’s reported-failure producer. Specify the rank for a number-tied report versus live/undone amount ties and a numbered ended attempt, with exact-number live control, two report dates, and no automatic revival. Test arrival orders and whether a report represents the same failure as a stored attempt; preserve C18-5f. | architect-recommendation |
+| R-C1-7 | `ticket` | The raised behavior and DD-34 consequence are confirmed by the X21 trace and closure probe. The raise’s claim about the ticket is stale for this candidate (`DESIGN.md:45–48`). The finding needs the host entry to follow the moved key, which H-03 does not specify. DD-34 must hold when it does, including failure of the separate email payment. C1’s broadened ended-allocation gate does not make an ended attempt eligible for pairing (`combine.ts:218–227`). | One record with **T-X2 / X21**, including the wrong failure-overlay scenario and retry identity. Carry the host condition to the H-03 contract suite and the S6 integration obligation. | architect-recommendation |
+
+## C8 decision card
+
+**FEAT-001-S3 cycle-18 repair**
+
+**Stage — scope triage on historical replay**
+
+**Status — decision needed**
+
+Did a build before the current guard retain claim Decisions outside the repository fixtures, on devices or in an exported or replayable store? The guard for new evidence is settled. An older row can share the same version tag while its replay inputs produce a different result, contain a repeated claim key, or lose an event during capture.
+
+- **Confirm none.** Record a dated deployment fact covering those builds and retained stores. Proceed with the existing guard and require version-aware issuance before the first S6 writer. Keep the known source-built fixture repro as a regression.
+- **Check retention.** Identify or authorize an on-device/build inventory with the producer build, earliest retained payload layout and whether a supported replay path consumes it. Keep message contents on-device. If retained records exist, preserve their read contract with the identified producer’s replay path or address records whose captured data cannot identify the original decision under explicit authority.
+
+**Recommended — Check retention**, unless the owner can already verify the first option. The inventory needs producer version plus retained context shape, and pre-capture event evidence only where a collision was discarded.
+
+**If you do nothing** — The historical replay disposition stays open. The new-evidence guard and other authorized design work can continue. The current evidence does not support compatibility clearance or an exclusion based on an empty population.
+
+[Design](../in/DESIGN.md) · [Retained-payload research](../in/REPORT-source-change-1f-g3.md)
+
+## Evidence provenance
+
+The two application roots are the current and historical facts respectively. Source citations without an explicit old revision use the current root. The research packet, source excerpts and project-context copies in the dispatch are **working-tree, uncommitted** unless Git identifies them as tracked at the recorded workspace head. Read the governing rules and the cited source directly. Surveyed all research, impact and verification reports by mission and read the passages needed to discriminate the rows. Historical observations and scratch reproductions are attributed to their reports. This consult used static checks and did not rerun those probes. The separate BillTap reference and any external data store were unavailable for this dispatch.
+
+The native dispatch selected `gpt-6.2-sol / xhigh`, the explicitly preserved pin in `in/project/STANDING.md:20–26` and `roles-chatgpt.yaml`. The workspace records a separate model from the designer’s Astra role. This run is below the method’s reference architecture tier and is provisional under the skill’s default standard. The preserved pin is owner-directed; it does not constitute a tier-equivalent substitution.
+
+The workspace HEAD moved from `66dccda7a30e085379d7859c705fb412bcae5d7e` to `c2064d52604862d5a5a99c26080bec3c516f95e5` during intake when the coordinator checkpointed other dispatch inputs. The scoped recheck below records the final workspace head and revalidates the packet, method and both application inputs. The reference copies are outside Git and are pinned by the SHA-256 values in `SOURCE.md:277–279`.
+
+Heads, evidence status and 172 file digests were rechecked immediately before writing. The application pins and evidence bytes agreed with intake.
+
+```yaml
+status: blocked
+consult_mode: delegated
+model: gpt-6.2-sol
+reasoning_effort: xhigh
+tree:
+  - repository: /workspace/scratch/628c0886f810/emailpayments-resume
+    head: "c2064d52604862d5a5a99c26080bec3c516f95e5"
+    uncommitted_paths_read:
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/APPROACH.md
+        sha256: d2cc857294f2b9a262df09969ce93ad8e674d5f2d9a82a86730dc5ec93d4797d
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/CHANGE.md
+        sha256: 7cef72678a1b984c7a8e126595cdc4ec5206794874788d4846d9e70fc847e97d
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/CHIPS.md
+        sha256: cd8b30c2307ad88a61120c3e217b1113f9e7d33638d59d4a931725cd7fee67e6
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/CLOSURE-C1-7-6.md
+        sha256: 67e3281baf8d8a3801b7f04b5b0f6b8c2e4bd35d6f118d0b596716d0f807e777
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/CONTEXT.md
+        sha256: 9f7f374241d7e79d84e91a353415a096f8facf76ecab2871f563910336e10219
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/DESIGN.md
+        sha256: cc93c498c63de400c47e4a528a31a496ea9f0619b55ffa27fd698457a2abe54d
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/IMPACT-c1-gA.md
+        sha256: 148f6f63c3fca8668567d2be21e11d9598f91d076af8c2ebc67cd10b6bee727d
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/IMPACT-c1-gB.md
+        sha256: b2062995f87e099269e453bae75ab9bedac8cb41f3339797c851eec71ecf6db7
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/IMPACT-c1-gC.md
+        sha256: e415cd2af09d59cd149b12881c707eec0660c03b46b5573d35a1162431d3963b
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/IMPACT-c1-gD.md
+        sha256: eabac61f9c4f67fc01e14516cf06a47805a1efe2c5b5ea0e5d31bf7b6a01cf92
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/IMPACT-c1-gE.md
+        sha256: 9bed76ffd72ca069fcfa9da34ede0053977973615928b5df5c32a081be46d16e
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/IMPACT-c1-gF.md
+        sha256: e633f92a8493b2ba9d92c0be6db5d156b53316a0c16570a4feee8ab9b335b01e
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/IMPACT-c1-gG.md
+        sha256: d8a501c943b7a4661611844a4a955fca79502a34d1bbdee3bcab6c95f891941d
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/IMPACT-c1f-gA.md
+        sha256: 554a9c5c294a8a0fbcf4ba882478d575113d17a0540f1a73375efc960d61f844
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/IMPACT-c1f-gB.md
+        sha256: 128bbdceb709fd1f672391815f5151b3d0107596a306a774aa98e24d2c782e29
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/IMPACT-c1f-gC.md
+        sha256: eed0f5cdc7cd30fb55fa5350b979384ef245f0844f43c051c6919e47f7977b3d
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/IMPACT-c1f-gD.md
+        sha256: c682e2cd7131048b8a08c228b1f022a3fdbadf3bea1711d5758706be57ad87a1
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/IMPACT-c1f-gE.md
+        sha256: 4ba9185476520ac2c54c2aae3b7596a62b14ab5f59d8b04eb8f985e6388d9c77
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/IMPACT-c1f-gG.md
+        sha256: 164607a9ccb96bb358b1b65df1b2a28aef54f5e9556287f1a1405281e0669b44
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/IMPACT-c2-g1.md
+        sha256: d5288d0b624ef59025a005e4a0fa52646a3c617ae31aade993f5ffa264726897
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/IMPACT-c2-g2.md
+        sha256: 48f24b3f43edd57ccf46574bb30268cf12dbb3681ca2bd4292defbca32cb8662
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/IMPACT-c2-g3.md
+        sha256: 15f603922f221679cde02f9d6dd574954a79a71ffc7deb0634324eed2de9a44c
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/IMPACT-c2-g4.md
+        sha256: 00447580df05d5a70c80115a1f068e704df8d501880eda7ab8ba2aebd74779f7
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/IMPACT-c3-g1.md
+        sha256: 696e32807c294e110c782b196da1139e73542aea58a7b2597a5cbdbaaf1ace8f
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/IMPACT-c3-g2.md
+        sha256: e143579056906b69a26d38d12a849c1bfdbcdabb4d8ffa82503950f624dab714
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/IMPACT-c3-g3.md
+        sha256: 172b716c3e0af53e8e3ae7967a3538ad57096db82602bc123b769672082ef0d4
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/IMPACT-c3-g4.md
+        sha256: 21c02808515dc1da4898c9f9d3e352e6920479a2521af846fbd2f139ac7633ac
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/IMPACT-c3-g5.md
+        sha256: 0abaceb1b0eb7e168872ff59b87f460214e0f02a240c9c6ebc62134daf93d41b
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/IMPACT-c3-g6.md
+        sha256: b9a077c05c704cbb9009599d255e784e517e4f9993e60e2430e5f38a607c7cbc
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/IMPACT-c4-g1.md
+        sha256: 705d16da799fe8f2f30588d7a4fee5f0d81bb3e84a670e6110747fa380f2acb7
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/IMPACT-c4-g2.md
+        sha256: bfb2d9afd98a9eaafbc0bd0a483496ac51ada99862ea5f5d3a540c11d87dabfd
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/IMPACT-c4-g3.md
+        sha256: 05bfef40bee758960d5a717122e8b138bedde2e0afb4db31707d3b08a334552f
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/IMPACT-c4-g4.md
+        sha256: a3793d36444a6a3a2406cca23356bfe1a84e1eabf2bc5503ecc0b2a1d3f48564
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/IMPACT-c4-g5.md
+        sha256: 62916da105738e2879b28bcb3690ad5e3b2af345c6536af3b3ec03eb194d7d87
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/IMPACT-c5-g1.md
+        sha256: 120eaf2591dd2078d127c44e579239b753c01593d430afce9c2f768605f39bcf
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/IMPACT-c5-g2.md
+        sha256: 38bedfad915d3d84b57ce7006d26ec02f05c335f3221011c82296119356f711c
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/IMPACT-c5-g3.md
+        sha256: 77ab98d500fb79a2879e2514f07d721e427f1cb64dde64730ddc13abe276bb74
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/IMPACT-c5-g4.md
+        sha256: ee34c23d2324940a76e0e4d8f1073fd181299d99a8b1b2c9ab330375895873c6
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/IMPACT-c5-g5.md
+        sha256: 530d80cb2c51d4f8b4f75069029d1fde3c5027fffa7730aba0798d9695764840
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/IMPACT-c5-g6.md
+        sha256: 22b71c6c363727d6c5543ba9a6f9064f667a95e7fd9310caa61e0926527d82b3
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/IMPACT-c5-g7.md
+        sha256: fbad33c880e016b37421970e4c55cf0a9f33f3849e9da3bf2b3ac7ea5e45352f
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/RAISE-C1-7.md
+        sha256: 654d3ef15086bed374b050e2d99d1cf0179a0c7f7bb571e71baede9bc9304ee5
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/RAISE-C7-1.md
+        sha256: 9bd2c66307a9b945e032b0b1af87e250cb80d20c35b1f9b5338d519c462b71f4
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/RAISE-C7-2.md
+        sha256: 7d2673d1e70a681a8940d0d6c068304743d18e2b64ab13a32de840c5ba59d6b2
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/REPORT-e1-gA.md
+        sha256: baf69d0afb25508040af4db151e13608f0e6bb20c5c8851f51e1ccdb0026d432
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/REPORT-e1-gB.md
+        sha256: a2249d3bb26685a2f22fff2de8650888b7f433aae59aa2190288b088cb64aa08
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/REPORT-e1-gC.md
+        sha256: 9fdcd923b309241de443a209a81fe4a5db22619d4a683b8895b389ef0b79e191
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/REPORT-p1-g1.md
+        sha256: 519c70d1f28543995c6cdf1662748e0d52220608c58a7150353989d546c615f1
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/REPORT-p1-g2.md
+        sha256: 5f81c78dfdcf8fb8b4177bf93685ba1b3936f05ff204af3526d00d1a065bed7d
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/REPORT-p1-g3.md
+        sha256: 19d226dcce0d043ea444f96114bc62ca8a8a609c56e1d25305c545b6c5702d07
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/REPORT-p1-g4.md
+        sha256: d0aba617a8694cafd9f0dd0cb5726e3b1522e45cd6ad10c251a3aba59b8381a1
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/REPORT-p1-g5.md
+        sha256: afb853cc1a6ce61d38416d88d75fe51f95184426d815d9d447b996703beaaa68
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/REPORT-p1-g6.md
+        sha256: 6b568c52c2d8a06d6ef9f27f1c1c7dea926bf63b9971a938c9cd15323a278ebe
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/REPORT-p1f-g1.md
+        sha256: 61761da78c19026d442ad0d58927afaa40e53670b89f8102f1411f72939d700c
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/REPORT-p1f-g2.md
+        sha256: 8ffac1d38ea68aa4e9724971bf10deab4a78f9840e272778c64e4af4a468f711
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/REPORT-p1f-g3.md
+        sha256: 590aa6d706140938c662112e1bf07fe90ee56eb3f3cb12d77f4c2dee94ba7fce
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/REPORT-p1f-g4.md
+        sha256: 316d0aec7335978b309a45ed30e89d84a775a858e6d3816d7e9b66aed3cd2746
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/REPORT-p1f-g5.md
+        sha256: e7578c402a7209ab570d50df7f5110835dfacba5b316ea57c8e31b3fa995e998
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/REPORT-p1f-g6.md
+        sha256: 6e2da73ae39292a87b541acf52c911e1ea1aa90f55ac05665b464491ead19390
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/REPORT-p2-g1.md
+        sha256: 90f6e8f32d9034a7d4eee96d85c353e22e52f9e7b2026868be9d47c44b0fbead
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/REPORT-p2-g2.md
+        sha256: 9b3192ffcf8d53ec4c80048cae88487c7b34dec4a1f2c2d0af034dcf17d313b9
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/REPORT-p2-g3.md
+        sha256: bcc1beeed13feaab6dbc0f35664a1b4bbc24a3858eadd59fff9a840565d99380
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/REPORT-p2-g4.md
+        sha256: cfc8f8fe5da2c7a3568fd27da1bf26d0295cd938183c322c0e1f2cb8841aed28
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/REPORT-p2-g5.md
+        sha256: aa3446cf9b28aa3b2c6fb8054be432edb2d9e6e0c4ac03467c3a4e1df3a801bb
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/REPORT-source-change-1-g1.md
+        sha256: 25365b6f3b58ed0df52c249cdd7382c3aa425b8a5019f7b3744a57cd47213a11
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/REPORT-source-change-1-g2.md
+        sha256: 1b977115c74dbbffeb52ec536bc1db7d3648d80aca427f9044d2ef959352d83c
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/REPORT-source-change-1-g3.md
+        sha256: 0c8cb453cce3a7068478bf0a5517a333abc777926cb88e2692102a7651f2e384
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/REPORT-source-change-1f-g3.md
+        sha256: 4a129c591e41d5ae79edd53d33f4d696a0f15cd6177e688b3a3d0fdc54f627b9
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/REPORT-v1-g1.md
+        sha256: 56321da1637696fa0cb0cdbe2b8aabe3298562da7c7c56b1626d2086a006bd9b
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/REPORT-v1-g2.md
+        sha256: b525c7766cc4ccfadf79a41cf1fd3cc8f8a6ebcd395b367d4084a62ecdab62d5
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/REPORT-v1-g3.md
+        sha256: a8bb4e60bc220c7ae31d3fe68d86d7fd495f4b0aca7af8a0531b7baa8b79cac9
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/REPORT-v1-g4.md
+        sha256: d4c1aa695ec1c56d69fbd1ec658c77df2b1cdec369603770b9588364fe3f6d8c
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/REPORT-v1-g5.md
+        sha256: 81b841724d690c9e76ec65248628a4ba1f688d2b8165718d36a822e922bd7cbe
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/REPORT-v1-g6.md
+        sha256: 77eda5afc3b63cac95ca4c7aaa0c7cbbd453bf76d96d0aae64e2358abc0cdf3f
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/REPORT-v1-g7.md
+        sha256: ea93f514e6de8ce650a0a336cc3e0429ea0e983aa88eab04a8fcbcd3f07bde80
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/SCOPE.md
+        sha256: 216f41ae3da8147cdaba65be48618787bef6fb298555d3071f5b9b117c45ab95
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/SOURCE.md
+        sha256: 466799d1e0f7daf4a9d969bc2925b984d9783f43bb1150a180acfff897915add
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/TRIAGE.md
+        sha256: bd80c4b92f4c5acf59b84bebe4f2cee8ac3c67370fd24dd9c0844233a0afd2a7
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/VERIFICATION-1.md
+        sha256: ca9a58d3cc8d8382357d14e3ff98ad444145057a89957592842233de6f32a656
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/VERIFICATION-2.md
+        sha256: 3695b17681a09124cdeb336c7ae08376365d32dbb0a7ecdc7cf12dc77fdb3af6
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/VERIFICATION-3.md
+        sha256: 4a0e53cccc0f67fc09be925066ba91954fecae485de65edc1f635988609d6d88
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/project/AGENTS.md
+        sha256: 5fa33fcf4624608ac49832db83ad96c8367b659899d428d710ec0a0b9754148e
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/project/AUTHORITY.md
+        sha256: 2d394bf60c10c125a3837af3703720f70d8996879fd95e315bc814fc15068fd4
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/project/CONTRACTS.md
+        sha256: d01ca7c5d6b46c0e5625c34ab08c7126fd587b804184bc4f86b67d0c29dec01d
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/project/DECISIONS.md
+        sha256: 5b076c50eeda1e7bef82dd16151eaba4bb03a5075031a2ad94b42d320fac3f49
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/project/HOST-REFERENCE.md
+        sha256: afb84db29c046ea7f1a1f10f3cd47bcb70319876e51bafed731f3a36b9801830
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/project/MODULE.md
+        sha256: d8a5ef20bd2f28abc338dfbf3cb256a0aed04c191fded8a5fbc37b05a1d04f49
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/project/SCOPE.md
+        sha256: 28526ec250f47cf18f744a3c366905828581a7d0ae6eb6308c676ced05d996f2
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/project/STANDING.md
+        sha256: e334f2273b1bb03837ebdbbfba1110656c33c106fb992e683ed2848f245bb105
+      - path: items/FEAT-001-S3/fix-C18/dispatch/97-architect-triage-4/in/project/roles-chatgpt.yaml
+        sha256: 32d6b82d482903ae2ad1906b83bb4f170cd58716530b65e712982aeb84dc266d
+  - repository: /workspace/scratch/628c0886f810/emailpayments-resume-src
+    head: "7fede5571de0c24d696acc5c96f7fd839d2dc526"
+    uncommitted_paths_read: []
+  - repository: /workspace/scratch/628c0886f810/emailpayments-resume-before-fix
+    head: "f91b06bc17197723cd85dcfa5470a7666c38262e"
+    uncommitted_paths_read: []
+reference_copies:
+  - path: /workspace/scratch/628c0886f810/emailpayments-resume-design/04_DECISIONS.md
+    source_head: "f91b06bc17197723cd85dcfa5470a7666c38262e"
+    sha256: 00d86b5124b80f10e8ece5f1efac2cd35e37dc72c214f4200e774fb6b41e98df
+  - path: /workspace/scratch/628c0886f810/emailpayments-resume-design/08_HANDOFF.md
+    source_head: "f91b06bc17197723cd85dcfa5470a7666c38262e"
+    sha256: 8d879455896dc7c65c4d17e1f9339bfd7473627a3122a8552c21d2d954c168e1
+  - path: /workspace/scratch/628c0886f810/emailpayments-resume-design/S3-DESIGN-NOTES.md
+    source_head: "f91b06bc17197723cd85dcfa5470a7666c38262e"
+    sha256: 818c7d54a9f043d1ce7e57f312ca27316fd459a8e419f8de5aa8e777ae6fa4f5
+```

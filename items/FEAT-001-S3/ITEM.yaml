@@ -27,6 +27,7 @@ gates:
     cleared_commit: null
     record: null
 unfinished:
-  - {path: fix-C18/DESIGN.md, lacks: "C7 re-entry open; e1 complete, amendment/triage/impact and new review/freeze owed"}
-  - {path: fix-C18/GAPS-source-change-1.md, lacks: "all groups and follow-up saved; triage 4 pending for changed source basis and scope"}
+  - {path: fix-C18/DESIGN.md, lacks: "C7 re-entry open; triage/premise returns saved, X27 research then combined C3/C10 amendment/impact and new review/freeze owed"}
+  - {path: fix-C18/GAPS-X27.md, lacks: "problem mission dispatch 100 prepared; D-014 statement/return watch and matching class"}
+  - {path: fix-C18/DISCUSSION.md, lacks: "C8 retained historical Decision population unknown; asynchronous owner fact pending, independent work continues"}
 exceptions: []

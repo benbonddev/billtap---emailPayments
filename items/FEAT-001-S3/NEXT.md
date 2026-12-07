@@ -11,21 +11,19 @@ upgrade preserves the implementation, gates, findings, budgets and fix lineage.
 
 ## Next action
 
-Finish the source-change reconciliation, then scope-triage the proposed C3 amendment and X7 before impact round c6. The complete e1 reports are saved and their fold is in progress in `fix-C18/DIAGNOSIS.md` section 28. `CHANGE.md` records the proposed semantic/display amount split and complete input-array normalization boundary. The design is not cleared. Amended design, required impact/premise/review/freeze, fix Slice 2 amendment and re-review, fix Slices 3/4, outer review cycle 19 and verification remain owed.
+Triage 4 and current-source premise checks 98/99 have returned and are saved verbatim. Fold their decisions and answered premises into the design. X27 is now owed under D-014: research the watch/matching class with `GAPS-X27.md` and problem mission writer 100, then settle the combined C3/C10 amendment before spending the final impact round c6. C3 covers purpose-specific financial amounts, separate receipt display/provenance and complete unordered input normalization. No current design approval exists. Fix Slice 2 amendment/re-review, fix Slices 3/4, outer review cycle 19 and verification remain owed.
 
 ## In flight
 
-- Current-source premise checks 98/99 (gpt-6.2-sol high): `fix-C18/dispatch/98-verify-current-g1/out/` and `99-verify-current-g2/out/`; P01–P28, contract sweep.
-- Architect triage 4, dispatch 97: `fix-C18/dispatch/97-architect-triage-4/out/` (gpt-6.2-sol xhigh under the preserved role pin). It receives the proposed C3 amendment, C8 and affected/outstanding chips with all research and current authority.
-- Source-change dispatches 93–96 returned and are saved verbatim. The automatic follow-up is complete; externally retained historical Decisions remain unknown because no deployment archive or device snapshot was supplied. No further automatic follow-up is due.
-- E1 dispatches 89–91 returned and are saved verbatim; consolidated fold in progress, with C7 rows open pending the amended design.
+- Problem mission writer 100 is prepared in `fix-C18/dispatch/100-plan1-x27/` (gpt-6.2-astra high), on current source 7fede55.
+- Dispatches 97–99 returned; `SCOPE.md` Triage 4 and `research/VERIFICATION-4.md` / `VERIFICATION-5.md` preserve them verbatim. All 28 premise questions were answered; additional questions require an explicit fold.
+- C8's historical retained Decision population remains unknown. `fix-C18/DISCUSSION.md` holds the architect's decision card. The owner has been asked asynchronously; continue independent repairs.
+- Source-change dispatches 93–96 and e1 dispatches 89–91 are saved. No further automatic retained-history follow-up is due.
 - Historical dispatch 87 stays consumed; no prior worker is considered live.
 
 ## Existing closing obligations
 
-- Found by the audit, outside this fix: X27 (`fix-C18/CHIPS.md`), a statement read before a return can leave the earlier
-  cycle settled by the returned payment (a false "paid" in one reading order, pre-existing). First on the owner's list
-  at S3's close, and for the next review's fold if cycle 19 reports it.
+- X27 is owed in this fix under D-014 (Triage 4): both reading orders of a qualified zero past-due statement and later return must preserve the earlier cycle's correct balance. Its watch/matching mechanism awaits research; it is no longer a closing-only residual.
 - Obligations for S3's close, gathered so far:
   - S6 injects record instants that are canonical (`now.device`, `displace`'s `now`, `observation.sentAt` as stored,
     a future `mergedAt`), and each decision a store commits carries a `now.device` later than every `reversedAt`,
@@ -59,7 +57,7 @@ Finish the source-change reconciliation, then scope-triage the proposed C3 amend
 
 ## Decision cards
 
-No unanswered owner card is recorded for this recovery step. DC-2 was answered by D-008
+C8 historical retention is awaiting the owner's factual answer; see `fix-C18/DISCUSSION.md`. DC-2 was answered by D-008
 (the S3 outer-review ceiling is 27); DC-3 was answered by D-010 (verbatim coordinator
 transcription when workers cannot save returns). Those rulings and all existing owner
 choices remain intact. D-009 is still the eventual S3 closing ruling.
