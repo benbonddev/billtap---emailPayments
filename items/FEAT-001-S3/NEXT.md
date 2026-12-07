@@ -11,11 +11,13 @@ upgrade preserves the implementation, gates, findings, budgets and fix lineage.
 
 ## Next action
 
-Fold the complete **e1** reports (`fix-C18/research/REPORT-e1-gA.md`, `-gB.md`, `-gC.md`) into C7. All three groups returned complete and requested no follow-up. Source-change mission dispatch 92 is running on the changed-path list for `f91b06b` → `7fede55`; its independent research must support carrying any historical closures/premises to the current source. The amended design's required impact, review/freeze, fix Slice 2 amendment and re-review, fix Slices 3/4, outer review cycle 19 and verification remain owed.
+Fold the complete **e1** reports (`fix-C18/research/REPORT-e1-gA.md`, `-gB.md`, `-gC.md`) into C7. All three groups returned complete and requested no follow-up. Source-change research dispatches 93–95 are prepared from the saved missions on the changed-path list for `f91b06b` → `7fede55`; its independent research must support carrying any historical closures/premises to the current source. The amended design's required impact, review/freeze, fix Slice 2 amendment and re-review, fix Slices 3/4, outer review cycle 19 and verification remain owed.
 
 ## In flight
 
-- Source-change mission dispatch 92: `fix-C18/dispatch/92-plan1-source-change-1/out/`; gpt-6.2-astra high; input commit `906bb58942f5296d6134e41953cf73111ed80636`.
+- Source-change research dispatch 93: `fix-C18/dispatch/93-plan2-source-change-1-g1/out/`; gpt-6.2-sol high.
+- Source-change research dispatch 94: `fix-C18/dispatch/94-plan2-source-change-1-g2/out/`; gpt-6.2-sol high.
+- Source-change research dispatch 95: `fix-C18/dispatch/95-plan2-source-change-1-g3/out/`; gpt-6.2-sol high.
 - E1 dispatches 89–91 have returned and are saved verbatim; their consolidated design fold is pending.
 - Historical dispatch 87 stays consumed; no prior worker is considered live.
 

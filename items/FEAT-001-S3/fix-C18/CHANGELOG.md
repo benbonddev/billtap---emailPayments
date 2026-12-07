@@ -226,3 +226,5 @@
 - 2026-12-07T16:57:54Z: e1 group A returned complete and is saved verbatim, with no follow-up missions. Source-change research is required because historical closure/premise evidence names `f91b06b` and e1 reads `7fede55`. A clean historical worktree was restored; the neutral GAPS file contains only the thirteen changed source/test paths, and mission-writing dispatch 92 is prepared. No candidate amendment or renewed clearance yet.
 
 - 2026-12-07T16:58:55Z: e1 group C returned complete and is saved verbatim. All three groups returned, and every FOLLOWUP says none: e1 is complete. The consolidated C7 fold has not begun; the source-change mission writer is running on input commit `906bb58942f5296d6134e41953cf73111ed80636`. All counters retain their consumed values.
+
+- 2026-12-07T17:00:50Z: source-change mission writer 92 returned six neutral missions in three groups, saved verbatim. Dispatches 93–95 compare cycle balances/allocation placement, ownership/cards, and decision identity/replay/tests at the two pinned revisions. This research supports the source-basis reconciliation; it does not reset prior reviews, findings, premises or scope decisions.
