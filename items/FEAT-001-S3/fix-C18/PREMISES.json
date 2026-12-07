@@ -91,6 +91,26 @@
     {
       "id": "P23",
       "question": "What key does decide use to order units, does the sort span the units of different events of one email, and what decides the order of equal-key units?"
+    },
+    {
+      "id": "P24",
+      "question": "For every claim kind, which amount meanings and usability conditions are read by financial facts, matching, currentness, writes, card display and recorded amount provenance, including absent meanings, zero cents, unsupported currency and multiple usable entries? What do the governing field-meaning contracts require at these boundaries?"
+    },
+    {
+      "id": "P25",
+      "question": "Which typed array paths can reach DecisionInputs.context, the supplied verdict, and an engine state returned by applyChanges? Which writers and readers treat each as membership, identity order, operation order or evidence history, and how do normalization, serialization, equality and parent-key ties observe their order?"
+    },
+    {
+      "id": "P26",
+      "question": "Which exported engine entry points resolve ownership, what arguments do they accept and normalize, and which built callers or governing contracts consume the result for single, absent and several owners?"
+    },
+    {
+      "id": "P27",
+      "question": "Which DecisionInputs version-1 layouts and unit identities can the pinned historical and current engines produce, decode and replay, and what version or identity check occurs at each reader? Which fields form the specified and implemented decision digest, and which consumers observe arrays in recorded inputs?"
+    },
+    {
+      "id": "P28",
+      "question": "Which implemented boundaries supply or enforce engine record instants, clock ordering, reported-failure eligibility, provisional-ID replacement, card target persistence and staleness stamps, and host-read identity/date constraints? Where a requirement is documented without a built path, what is its owning contract and its first implemented consumer?"
     }
   ]
 }

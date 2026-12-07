@@ -31,3 +31,4 @@ SCOPE: X27 ← e1/source-change reports; outstanding chip or closure evidence
 SCOPE: X28 ← e1/source-change reports; outstanding chip or closure evidence
 SCOPE: R-C1-7 ← e1/source-change reports; outstanding chip or closure evidence
 Triage 4 precedes the consolidated amendment, impact c6 and current-source premise checks.
+PREMISES: P01, P02, P03, P04, P05, P06, P07, P08, P09, P10, P11, P12, P13, P14, P15, P16, P17, P18, P19, P20, P21, P22, P23, P24, P25, P26, P27, P28 (contract sweep)
