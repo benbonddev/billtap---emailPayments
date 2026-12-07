@@ -1,5 +1,5 @@
 ---
-status: reviewed
+status: complete
 scope: workspace and recovery records
 ---
 
@@ -102,10 +102,64 @@ remain historical evidence and are not presented as newly rerun checks.
   provenance. [Review 2](WORKSPACE-UPGRADE-REVIEW-2.md) confirms all three resolved with
   no new material regression and records executable startup checks.
 
-### Remaining publication checks
+### Publication and fresh-clone verification
 
-Terminal Git writes have no authenticated credential in this environment, so publication
-uses the connected GitHub API. Every published commit tree must equal its prepared Git
-tree; transport commit IDs may differ because GitHub assigns author/time metadata.
-The merged PR, branch synchronization and fresh-GitHub-clone verification remain to be
-recorded before the upgrade is reported complete.
+[PR #1](https://github.com/benbonddev/billtap---emailPayments/pull/1) merged at
+`1c11f37b525e4d2431a0757e91abf6efc6d29a69`. Both open item branches received their
+prepared migrations and a merge of that actual PR commit. These are the synchronized
+checkpoints tested in a new GitHub clone:
+
+| Branch | Verified checkpoint |
+| --- | --- |
+| `main` | `1c11f37b525e4d2431a0757e91abf6efc6d29a69` |
+| `item/FEAT-001` | `a32b33396735c9cac54f583e3f718a7d2d42c069` |
+| `item/FEAT-001-S3` | `a3a72a1bc136f2414027c35d750344057497583b` |
+
+The fresh clone used only its own bundled helper, with no external agent-os checkout.
+All four combinations of the two open items and the two runtimes passed `inspect`.
+The actual startup command also passed from the S3 worktree with main located beside it.
+Normal startup selects S3; its parent remains parked. The holder is `null`, with no
+live prior worker or new owner pause. Both item histories contain the PR merge commit.
+
+`render` reported `nothing changed`, and the fresh main worktree was clean. Exact Git
+comparisons confirmed main and S3 source/tests/configuration unchanged from their
+pre-upgrade checkpoints, prior model pins and authority preserved, S3 source identical
+to `7fede55`, the original STANDING prefix preserved, and the historical SOURCE body
+preserved apart from its explicitly historical root heading. The final publication
+adds this evidence/history note and synchronizes that documentation into both branches.
+No feature gate or budget is changed by that final record.
+
+Reproduce the workspace checks from main with the bundled helper:
+
+```bash
+python3 methods/agent-os/tools/module_workspace/cli.py inspect --workspace . --runtime chatgpt --item FEAT-001-S3
+python3 methods/agent-os/tools/module_workspace/cli.py inspect --workspace . --runtime claude --item FEAT-001-S3
+python3 methods/agent-os/tools/module_workspace/cli.py inspect --workspace . --runtime chatgpt --item FEAT-001
+python3 methods/agent-os/tools/module_workspace/cli.py inspect --workspace . --runtime claude --item FEAT-001
+python3 methods/agent-os/tools/module_workspace/cli.py render --workspace .
+```
+
+### Review snapshot provenance
+
+The connected GitHub API was used because terminal Git writes had no authenticated
+credential. Each of the 15 published commit trees was checked against its prepared
+local tree. GitHub assigned different commit IDs; these equivalents make the verbatim
+review reports reproducible from published history:
+
+| Prepared snapshot in review | Published commit with identical tree |
+| --- | --- |
+| `1be87cbc4b873e482cf77b53a457ca104fb5ca64` | `f7784eabca321ef744e515d097692f2a44156963` |
+| `aad5d044af234c502946743eed9b528731457845` | `e94a3b5f113f696a8c6aeebb219f98ddb6a3b79b` |
+| `38b0a4727fd8e342f3a38a65c956d86f0acd0946` | `c8a86183f869e907ec3de7f0ff5b528f605becbf` |
+| `02f5a9aad450af46ddfff2a87b5b15906285de7a` | `c48e62792acd6060c6aa0ca6732f6a4f476d8005` |
+| `d6ff49dcb17c21e131ea522f1a65204a1561e364` | `89478f45dd1ddc1b9d7c7b4fe1aab7f381b78f83` |
+| `bb70a9d7ad9603e490bd6410933627098158d94f` | `1abad717c25299f8017249a33cb3953ef2a198e1` |
+
+## Handoff
+
+The workspace upgrade is complete. A replacement session can claim the module and resume
+`module-coordinator-feature` on FEAT-001-S3, following its `NEXT.md` and recovery inventory.
+Before the new e1 dispatch it resolves and records the active source roots in both SOURCE
+and CONTEXT, checks for recovered returns, preserves dispatch 87 as consumed and uses the
+next unused sequence number. Research, revised design/clearance, Slice 2 amendment and
+re-review, fix Slices 3/4, outer code-review cycle 19 and verification remain feature work.
