@@ -1,0 +1,308 @@
+# design-feature-claude-only: a heavy, correctness-first feature design. Fresh Claude workers per stage;
+# the live manager session (design-manager-feature) owns the discussion and the delivery.
+# Shape: the platform design flow's spine without its platform-only machinery. A feature's facts live
+# in the codebase, so there is no collector, evidence corpus, freshness clock or classification policy:
+# workers read the registered checkout through the broker (the agent is dossier-only, no worktree).
+# What it leaves: design/PLAN.md, a clean slice-structured handoff for implement-slices-*, reviewed by
+# plan-review-ultimate, plus design/DESIGN.md and design/DECISIONS.md as the reasoning behind it.
+# Design notes: wip_os_designs/design-feature-claude-only/STAGES.md (Ben, 2026-10-06).
+# Worker files pin models and efforts; project seats override workers without copying this flow.
+schema: aos-playbook-v1
+playbook:
+  id: design-feature-claude-only
+  version: 0.2.0
+  owner: Ben
+  lifecycle: draft
+  work_kinds:
+  - feature-design
+  - scoped-change
+  agreement: design-through-review
+defaults:
+  automatic_retry: never
+  on_stage_failure: park-facing-downhill
+  night_eligible: false
+  single_writer: case
+  budgets:
+    wall_clock: 3h
+    turns: 1000
+stages:
+- id: questions
+  kind: engine-dispatch
+  worker: claude-plan1-feature
+  entry:
+    status: predecessor-complete
+  inputs:
+  - SOURCE_TICKET.md
+  outputs:
+  - questions/QUESTIONS.md
+  - questions/MISSIONS.md
+  exit:
+    status: questions-complete
+  on_outcome:
+    complete: research
+- id: research
+  kind: engine-dispatch
+  worker: claude-plan2-feature
+  entry:
+    status: predecessor-complete
+  inputs:
+  - questions/MISSIONS.md
+  # Own earlier work on re-entry; absent on the first pass. VERIFICATION arrives when a verifier disagreed.
+  - research/REPORT.md
+  - research/FOLLOWUP.md
+  - research/VERIFICATION.md
+  outputs:
+  - research/REPORT.md
+  - research/LEDGER.md
+  - research/FOLLOWUP.md
+  exit:
+    status: research-complete
+  on_outcome:
+    complete: design      # gaps travel in REPORT; there is nothing to collect
+    unchanged: verify     # a return from verification that changed no material finding: the design stands, re-check only
+  revise_loops_max: 15
+- id: design
+  kind: engine-dispatch
+  worker: claude-plan3-feature
+  entry:
+    status: predecessor-complete
+  inputs:
+  - SOURCE_TICKET.md
+  - research/REPORT.md
+  # Own current work on re-entry after research or outlining; absent on a fresh pass.
+  - design/DESIGN.md
+  - design/DECISIONS.md
+  - design/OUTLINE-ISSUES.md
+  - research/VERIFICATION.md
+  outputs: &design_outputs
+  - design/DESIGN.md
+  - design/DECISIONS.md
+  - design/DISCUSSION.md
+  - design/CHANGELOG.md
+  - research/FOLLOWUP.md
+  - research/PREMISES.json
+  exit:
+    status: design-complete
+  on_outcome:
+    ready-for-discussion: discuss
+    ready: outline        # re-entry only: recorded choices still cover the design
+    needs-research: research
+  revise_loops_max: 15
+  artifact_checks:
+    research/PREMISES.json: premises
+- id: discuss
+  kind: manual-handoff
+  entry:
+    status: manager-needed
+  prompt_from: design/DISCUSSION.md
+  inputs:
+  - design/DESIGN.md
+  - design/DECISIONS.md
+  exit:
+    status: manager-answer-recorded
+- id: revise
+  kind: engine-dispatch
+  worker: claude-plan3-feature
+  entry:
+    status: predecessor-complete
+  inputs:
+  - SOURCE_TICKET.md
+  - research/REPORT.md
+  - design/DESIGN.md
+  - design/DECISIONS.md
+  - design/DISCUSSION.md
+  - answers/ANSWERS.md
+  outputs: *design_outputs
+  exit:
+    status: revise-complete
+  on_outcome:
+    ready: outline
+    needs-research: research
+    needs-decision: discuss
+  revise_loops_max: 15
+  preset: revise
+  artifact_checks:
+    research/PREMISES.json: premises
+- id: outline
+  kind: engine-dispatch
+  worker: claude-plan4-feature
+  entry:
+    status: predecessor-complete
+  inputs: &outline_inputs
+  - SOURCE_TICKET.md
+  - design/DESIGN.md
+  - design/DECISIONS.md
+  - answers/ANSWERS.md
+  - research/REPORT.md
+  - research/PREMISES.json   # neutral questions under verification; a plan fact outside them goes back to design
+  # Own current plan on re-entry; carries corrections from earlier reviews. Absent on a first pass.
+  - design/PLAN.md
+  outputs: &outline_outputs
+  - design/PLAN.md
+  - design/OUTLINE-ISSUES.md
+  exit:
+    status: outline-complete
+  on_outcome:
+    ready: verify
+    needs-design: design
+  revise_loops_max: 15
+- id: verify
+  kind: engine-dispatch
+  worker: claude-verifier-feature
+  entry:
+    status: premises-ready
+  inputs:
+  - research/PREMISES.json   # the verifier checks the neutral questions against the code itself; it sees no report, design or plan
+  - research/VERIFICATION.md # its own earlier work on re-entry; absent on a first pass
+  outputs:
+  - research/VERIFICATION.md
+  exit:
+    status: premises-checked
+  on_outcome:
+    supported: checkpoint
+    disagreement: design   # the verifier already did the checking; the designer reads VERIFICATION and decides
+  revise_loops_max: 15
+- id: checkpoint
+  kind: trusted-transition
+  action: freeze-candidate-digest
+  entry:
+    status: outlined
+  exit:
+    status: candidate-frozen
+- id: review
+  kind: engine-dispatch
+  worker: claude-plan-reviewer-feature
+  entry:
+    status: predecessor-complete
+  inputs: [SOURCE_TICKET.md@candidate-digest, design/DESIGN.md@candidate-digest, design/PLAN.md@candidate-digest, research/REPORT.md, research/VERIFICATION.md, research/PREMISES.json]
+  outputs:
+  - reviews/REVIEW.md
+  exit:
+    status: review-complete
+  on_outcome:            # plan-review-ultimate's four verdicts; the word chooses the door, triage decides what each finding means
+    good-as-is: finalize
+    good-with-targeted-amendments: triage
+    needs-focused-rethink: triage
+    needs-material-revision-before-implementation: triage
+  revise_loops_max: 15
+  preset: opening
+- id: triage
+  kind: engine-dispatch
+  worker: claude-triager-feature
+  entry:
+    status: predecessor-complete
+  inputs:
+  - SOURCE_TICKET.md
+  - design/DESIGN.md
+  - design/PLAN.md
+  - reviews/REVIEW.md
+  - research/REPORT.md
+  - answers/ANSWERS.md
+  outputs:
+  - reviews/DISPOSITIONS.md
+  exit:
+    status: triage-complete
+- id: fold
+  kind: engine-dispatch
+  worker: claude-plan3-feature
+  entry:
+    status: predecessor-complete
+  inputs:
+  - SOURCE_TICKET.md
+  - research/REPORT.md
+  - design/DESIGN.md
+  - design/DECISIONS.md
+  - design/PLAN.md
+  - reviews/REVIEW.md
+  - reviews/DISPOSITIONS.md
+  outputs: *design_outputs
+  exit:
+    status: fold-complete
+  on_outcome:
+    ready: reoutline
+    needs-research: research
+    needs-decision: discuss
+  revise_loops_max: 15
+  preset: fold
+  artifact_checks:
+    research/PREMISES.json: premises
+- id: reoutline
+  kind: engine-dispatch
+  worker: claude-plan4-feature
+  entry:
+    status: predecessor-complete
+  inputs: *outline_inputs
+  outputs: *outline_outputs
+  exit:
+    status: reoutline-complete
+  on_outcome:
+    ready: reverify
+    needs-design: design
+  revise_loops_max: 15
+- id: reverify
+  kind: engine-dispatch
+  worker: claude-verifier-feature
+  entry:
+    status: premises-ready
+  inputs:
+  - research/PREMISES.json
+  - research/VERIFICATION.md
+  outputs:
+  - research/VERIFICATION.md
+  exit:
+    status: premises-checked
+  on_outcome:
+    supported: refreeze
+    disagreement: design
+  revise_loops_max: 15
+- id: refreeze
+  kind: trusted-transition
+  action: freeze-candidate-digest
+  entry:
+    status: reoutlined
+  exit:
+    status: candidate-frozen
+- id: confirmation
+  kind: engine-dispatch
+  worker: claude-plan-reviewer-feature
+  entry:
+    status: predecessor-complete
+  inputs: [SOURCE_TICKET.md@candidate-digest, design/DESIGN.md@candidate-digest, design/PLAN.md@candidate-digest, research/REPORT.md, research/VERIFICATION.md, research/PREMISES.json]
+  outputs:
+  - reviews/REVIEW.md
+  exit:
+    status: confirmation-complete
+  on_outcome:
+    good-as-is: finalize
+    good-with-targeted-amendments: triage
+    needs-focused-rethink: triage
+    needs-material-revision-before-implementation: triage
+  revise_loops_max: 15
+  preset: opening        # the same fresh review of the current candidate; the round-outcome preset is not used here
+- id: finalize
+  kind: manual-handoff
+  routes:
+    revise: revise       # "fine, but change X": the note is the answer revise reads; verification and review run again
+  requires_review:
+    stages:
+    - review
+    - confirmation
+    verdict: good-as-is
+  entry:
+    status: manager-needed
+  prompt_from: design/PLAN.md   # the handoff is what Ben is shown first
+  inputs:
+  - SOURCE_TICKET.md
+  - design/DESIGN.md
+  - reviews/REVIEW.md
+  - design/DECISIONS.md@candidate-digest  # bound provenance; kept out of blind reviewer context
+  exit:
+    status: manager-answer-recorded
+- id: close
+  kind: trusted-transition
+  action: complete
+  entry:
+    status: delivered-to-user
+  exit:
+    status: design-complete
+  terminal: true

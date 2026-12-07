@@ -1,0 +1,41 @@
+# One bounded question for the scope's technical lead/architect.
+# Shares its LEAD.yaml and knowledge; no backlog sweep or authority to change the subject case.
+schema: aos-playbook-v1
+playbook:
+  id: technical-consult
+  version: 0.1.0
+  owner: Ben
+  lifecycle: draft
+  work_kinds: [lead-pass, technical-consultation]
+defaults:
+  automatic_retry: never
+  on_stage_failure: park-facing-downhill
+  night_eligible: false
+  single_writer: case
+  budgets: {wall_clock: 2h, turns: 600}
+stages:
+  - id: consult
+    kind: engine-dispatch
+    worker: claude-lead
+    preset: consult
+    effort: high
+    entry: {status: requested}
+    inputs: [SOURCE_TICKET.md]
+    outputs: [lead/FINDINGS.md, lead/REPORT.md, lead/ACTIONS.yaml, lead/checkpoints/]
+    exit: {status: answered}
+  - id: propose
+    kind: trusted-transition
+    action: propose-lead-actions
+    entry: {status: answered}
+    exit: {status: proposed}
+  - id: apply
+    kind: trusted-transition
+    action: apply-lead-actions
+    entry: {status: proposed}
+    exit: {status: applied}
+  - id: close
+    kind: trusted-transition
+    action: complete
+    entry: {status: applied}
+    exit: {status: closed}
+    terminal: true

@@ -1,0 +1,28 @@
+{
+  "schema": "aos2-skill-contract-v1",
+  "skill_id": "collect-evidence-platform",
+  "context_scope": "declared-only",
+  "presets": {
+    "default": {
+      "reads": [
+        "context-manifest"
+      ],
+      "writes": [
+        "reserved-outputs"
+      ],
+      "completion": "artifacts",
+      "required_outputs": [
+        "collection/SUMMARY.md",
+        "research/OWNER-QUESTIONS.md"
+      ]
+    }
+  },
+  "tools": {
+    "shell": "forbidden",
+    "tests": "forbidden",
+    "web": "forbidden",
+    "consult": "forbidden",
+    "evidence-collection": "allowlist"
+  },
+  "nested_dispatch": "forbidden"
+}

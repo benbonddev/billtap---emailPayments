@@ -1,0 +1,24 @@
+schema: aos-case-v1
+case_id: "{{CASE_ID}}"
+project_id: "{{PROJECT_ID}}"
+area_id: "{{AREA_ID}}"
+board_id: "{{BOARD_ID}}"
+display_ticket_id: "{{DISPLAY_TICKET_ID}}"
+title: "{{TITLE}}"
+priority: unprioritized
+eligible_since: "{{CAPTURED_AT}}"
+lifecycle: ready
+phase: intake
+design_state: none
+baton:
+  state: unclaimed
+  holder: null
+  claim_id: null
+next_action:
+  capability: designer
+  operation: intake-readiness
+  required_inputs:
+    - SOURCE_TICKET.md
+    - TICKET.md
+  expected_output: intake/READINESS.md
+note: The deterministic helper supplies digests, classification, pointers, revision, and CAS seal.

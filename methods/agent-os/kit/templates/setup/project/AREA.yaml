@@ -1,0 +1,28 @@
+# A project with no areas is one scope: this file plays the part AREA.yaml plays for an area.
+schema: aos2-area-v1
+area: null
+project: {project}
+summary: "{summary}"
+
+knowledge:
+{knowledge_entries}
+
+source:
+  repositories:                          # a technology project lists every repository it is added to
+{repository_entries}
+
+boards:   [{boards}]
+backlogs: [backlog/inbox, backlog/queue, backlog/needs-you]
+
+leads: []
+
+capabilities:
+  proving: {proving}
+  review: {blind_exit_review: yes, conformance_audit: yes}
+  consults: {consults}
+  tools: {shell: no, web: by-environment}
+  default_agreement: {default_agreement}   # a default, not a limit: what a ticket here is taken in as when it names none (a board's own default wins). null = the flow's. The only limit is `agreements:` in PROJECT.yaml
+
+conventions: []
+
+updated: {by: os-setup-project, at: {date}}

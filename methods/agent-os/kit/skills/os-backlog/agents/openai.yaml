@@ -1,0 +1,4 @@
+interface:
+  display_name: "OS Backlog"
+  short_description: "Organize and prioritize Agent OS backlog tickets"
+  default_prompt: "Use $os-backlog to organize and prioritize the current project backlog inbox."

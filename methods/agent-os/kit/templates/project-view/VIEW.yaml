@@ -1,0 +1,14 @@
+schema: aos-project-view-v1
+view_id: example-project-home
+scope: {project: example}
+title: Example
+kind: home
+publisher: {host: selected-publisher}
+destination: example-project-home
+board_views: []
+sections: [boards, backlog, runs, library, team]
+inventory:
+  Designs: workspaces/designs
+navigation: {}
+team: []
+page_lead: Example project coordinator

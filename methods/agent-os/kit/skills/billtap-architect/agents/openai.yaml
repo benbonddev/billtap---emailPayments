@@ -1,0 +1,4 @@
+interface:
+  display_name: "BillTap Architect"
+  short_description: "Guide BillTap engineering as one coherent product"
+  default_prompt: "Use $billtap-architect to guide this engineering decision using BillTap's product and engineering visions, module contracts, and current code."

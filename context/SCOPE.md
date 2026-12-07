@@ -19,20 +19,45 @@ An absent host capability becomes a documented future host obligation and a test
 
 Keep original scenario phase/status fields unchanged. Record the integration deferral separately. The supplied design files remain read-only; use scope records and rulings for implementation boundaries.
 
-## Completion for FEAT-001
+## Completion by stage (D-001 and D-002)
 
-The acceptance claim is **module accepted for host integration**. It requires the approved module slice plan, module implementation, public contracts, reusable test kit, verification evidence and terminal review. Real parsing, verification, decision, state and repository-owned production components are built; fakes stand in for the external services and host seams under test.
+FEAT-001 is the foundation stage. Its `design-plan-next` design defines the architecture of
+the whole module and its inter-component contracts, and its nine slices build the record
+model, evidence ledger, pure engine, email-store commit, fake host, fake mailbox and testbed.
+It proves the module portions of integration exercises 20, 21 and 22 and ends with its own
+stage terminal review. S1 and S2 are merged; the current slice and gates are on the board
+and each open item's branch.
+
+FEAT-002 supplies the remaining v2.13 module functionality, designing each slice with
+`design-module-evolution` against the foundation as built. It may be split into further
+feature items by a recorded ruling. D-001 moved **module accepted for host integration**
+to the last stage (FEAT-002 or its final successor), not FEAT-001. That final acceptance
+requires the complete applicable module implementation, public contracts, reusable test
+kit, verification evidence and terminal review. Real parsing, verification, decision,
+state and repository-owned production components must be built; fakes stand in for the
+external services and host seams under test.
 
 The feature design must account for every applicable Phase 1 requirement and preserve the supplied scenario IDs, expected behavior and product phase/status. An executable scenario catalog should connect applicable cases to tests. A module test result must say whether it ran production logic, a fake adapter, a real adapter or a real device.
 
 Document future host obligations with the expected contract, source evidence where available, and acceptance tests or recipes for the later real adapter. Do not mark the full BillTap 1a gate, real-device behavior, live-mail qualification or production readiness complete from fake-host results.
 
-## First design work
+## Recorded design and build decisions
 
-1. Read the supplied documents and the pinned host reference; settle the module/host ownership boundary with evidence.
-2. Choose the module source layout, toolchain, validation commands and handback format. `src` is the provisional source root; no source was supplied. `validation: []` and `handback: null` are unresolved setup facts, to be resolved through design before implementation/final landing requires them.
-3. Turn the product design into reviewed slices with explicit requirements, dependencies, cases and integration handback obligations.
-4. Prove the module portions of integration exercises 20, 21 and 22 early: a past-due statement after two payments; restart after "Yes, I paid"; Undo against a stale reminder plan. Preserve the later real-host/device exercises.
+The source root is `src`. S1 implemented the package and toolchain; `WORKSPACE.yaml`
+records `npm ci`, `npm run typecheck`, `npm test` and `npm run check`. The handback is the
+whole `src/` subtree with the S9 manifest, copied to a BillTap folder the owner chooses in
+Phase 2, never the occupied `src/services/email-payments/` path (DD-04).
+
+The reviewed foundation design and its nine-slice plan live on the FEAT-001 parent branch.
+Continue that design and the existing slice records; the workspace upgrade does not start
+a new design lineage. `context/CONTRACTS.md` records built contracts separately from the
+design's requirements. The foundation still owes exercises 20, 21 and 22: a past-due
+statement after two payments, restart after "Yes, I paid", and Undo against a stale
+reminder plan. The real-host/device exercises remain deferred.
+
+D-003 excludes inspection or reuse of BillTap's prior email-payments implementation and
+its related tests. Only the permitted host and shared-tooling reference remains available,
+under the structured permissions and forbidden paths in `WORKSPACE.yaml`.
 
 The integration document's build order describes BillTap integration. The feature designer must also account for the module's connector, verifier, parser, directory, bindings and decision engine; that integration order alone is not a complete module implementation plan.
 
@@ -48,7 +73,8 @@ These are explicit pending verification obligations. They do not prevent indepen
 
 ## Sources
 
-- Owner clarification, verbatim in `AUTHORITY.md` and `items/FEAT-001.md`.
+- Owner clarification, verbatim in `AUTHORITY.md` and the FEAT-001 request on its parent branch.
+- `decisions/DECISIONS.md`: D-001 (stage split and final acceptance), D-002 (feature methods), D-003 (excluded prior implementation).
 - `specs/BillTap-Email-Payment-Detection/00-Overview.md`: Design principles; Phasing and rollout.
 - `specs/BillTap-Email-Payment-Detection/05-Testing-and-scenarios.md`: test layers, catalog, invariants and qualification gates.
 - `specs/BillTap-Email-Payment-Detection/06-Contracts-and-ownership.md`: ownership and component contracts.

@@ -1,0 +1,23 @@
+# kit/templates/setup/tech-lead/DEFINITION.yaml (draft)
+schema: aos2-setup-definition-v1
+thing: tech-lead
+needs:
+  - {key: scope, required: true, discover: [area-named, project-named], ask: "Technical lead of what? A project, or an area of one: {areas}"}
+  - {key: knowledge, required: false, discover: [area-CONTEXT, area-README, matching-pack, files-ben-named], default: none-and-report-the-gap}
+  - {key: source, required: true, discover: [area_ownership, AREA.yaml-source, pack-examples-and-sources], ask: "Which repositories and paths is it the lead of?"}
+  - {key: backlogs_and_boards, required: false, discover: [AREA.yaml, backlog.yaml], default: the-scope's}
+  - {key: reports_to, required: false, discover: [scope-delivery-lead, project-lead], default: ben}
+  - {key: say_on_other_tickets, required: false, default: recommendation, note: "required-check for a security or compliance technology; asked only when the pack says so"}
+  - {key: seating, required: false, discover: [words-in-request, the-only-runtime-on-this-machine], default: "claude: technical-lead and technical-consult; codex: technical-lead-codex and technical-consult-codex"}
+  - {key: cadence, required: false, default: none}
+  - {key: day_budget, required: false, discover: [project-default], default: "{wall_clock: 6h, turns: 1500}"}
+creates:
+  - {what: "{scope}/tech-lead/LEAD.yaml", from: LEAD.yaml}
+  - {what: "{scope}/tech-lead/RECOMMENDATIONS.md", from: RECOMMENDATIONS.md}
+  - {what: "{scope}/tech-lead/NOTES.md", from: NOTES.md}
+  - {what: "{scope}/tech-lead/FINDINGS/ and requests/", from: empty}
+  - {what: "agents/tech-lead-{scope-id}.yaml", from: agent.yaml, note: "enabled: false, trigger: manual"}
+  - {what: "agents/tech-lead-{scope-id}-consult.yaml", from: consult-agent.yaml, note: "manual, disabled; same lead folder and day budget; set consult_playbook from seating"}
+  - {what: "{scope}/<lead folder>/LOG.md, OPEN.md, STANDING.md, REVIEWS.md", from: "../project-lead/", when: "Ben asks for a lead he will hold long conversations with", note: "optional here; a lead asked one short question a day needs only its decision record"}
+tells: ["the responsible scope's config: the area's AREA.yaml, or the project-level one", "the scope's responsible lead, by a request: the board's or area's delivery lead, else the project lead"]
+never: [live-under-packs, write-a-pack-or-guide, run-the-lead, install-a-schedule]

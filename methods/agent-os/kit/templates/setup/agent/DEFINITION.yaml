@@ -1,0 +1,14 @@
+# kit/templates/setup/agent/DEFINITION.yaml (draft)
+schema: aos2-setup-definition-v1
+thing: agent
+needs:
+  - {key: scope, required: true, discover: [area-named, project-named], ask: "An agent for which project or area?"}
+  - {key: agreement, required: true, discover: [words-in-request], ask: "What should it do on its own? {scope-permitted-agreements}"}
+  - {key: seating, required: true, discover: [words-in-request, runtimes-on-this-machine], ask: "Which seating? Claude builds and Codex reviews, the reverse, or one runtime only.", note: "asked only when Ben did not say and the machine has both"}
+  - {key: queue, required: false, discover: [AREA.yaml-backlogs], default: "the scope's queue directory"}
+  - {key: risk_ceiling, required: false, default: T1}
+  - {key: workspace, required: false, default: "worktree for an implementing agreement, dossier-only for design-through-review"}
+creates:
+  - {what: "agents/{role}-{scope-id}-{seating}.yaml", from: "the existing agent of that agreement and seating, re-scoped", note: "enabled: false, trigger: manual"}
+tells: ["the responsible scope's config (area or project-level AREA.yaml): capabilities and the agent list", "the scope's responsible lead, by a request"]
+never: [write-a-playbook-or-worker, enable-it, install-a-schedule]

@@ -1,0 +1,20 @@
+schema: aos-spaces-local-v1
+host_id: this-host # Unique stable alias for THIS computer; never copy another host’s identity.
+publication_enabled: false
+destinations:
+  example-board:
+    account_alias: connected-account
+    page_id: null
+    destination_id: null
+    audience: owner-only
+    owner_principal_id: null # Read the actual owner from the destination’s sharing response.
+    include_file_locations: false # Enable only when the owner requests file-path controls on this Page.
+  example-mobile:
+    page_id: null
+    destination_id: null
+    audience: owner-only
+    owner_principal_id: null
+    include_file_locations: false
+    ticket_pages: {} # Optional work_id: actual-Page-ID; unbound items get native inline detail.
+# Bind the same existing Page IDs on a receiving host; repository roots live in repositories.yaml.
+# Transfer compares portable sources and preserves these host-local paths and credentials.

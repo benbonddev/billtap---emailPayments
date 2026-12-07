@@ -1,0 +1,16 @@
+schema: aos-design-workspace-v1
+workspace_id: "workspace/{{CASE_ID}}/design"
+case_id: "{{CASE_ID}}"
+capability: design
+binding_state: unbound
+skill_contract: null
+technology_profile: null
+phases: []
+current_phase: null
+last_completed_phase: null
+next_action: Bind one tested designer release before design work begins.
+canonical_output: design/DESIGN.md
+revision: 1
+created_at: "{{CAPTURED_AT}}"
+updated_at: "{{CAPTURED_AT}}"
+note: The deterministic helper supplies exact input refs and the CAS seal.

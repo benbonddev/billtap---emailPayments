@@ -1,0 +1,17 @@
+schema: aos-binder-v1
+name: DOMAIN-designer
+description: The design core dressed as a DOMAIN principal.
+user-invocable: true
+kind: binder
+core: auto            # design-plan | design-fix-plan | auto
+packs:
+  - packs/DOMAIN/PACK.md
+surfaces:
+  - corpus: repos.yaml rows tagged DOMAIN-TAG
+coverage_extra:
+  - DOMAIN-specific coverage item
+consultants:
+  - DOMAIN-architect
+weight: standard
+standing_orders:
+  - DOMAIN heuristic, one line

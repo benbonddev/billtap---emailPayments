@@ -1,0 +1,4 @@
+interface:
+  display_name: "OS Communication Steward"
+  short_description: "Ask the Agent OS Command Center what changed or needs attention"
+  default_prompt: "Use $os-communication-steward to answer this Command Center question from a freshly compiled, validated snapshot with exact evidence paths."

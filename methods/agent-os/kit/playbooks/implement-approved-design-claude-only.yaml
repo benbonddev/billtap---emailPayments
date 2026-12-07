@@ -1,0 +1,91 @@
+# implement-approved-design-claude-only: implement a design Ben already approved, prove it, review it blind, audit it against that design.
+# The agreement: execute the accepted direction; leave tested, reviewed, UNCOMMITTED changes; a material change to the design is
+# never adopted here. The implementer ends `blocked` with `needs: decision`, the case parks, and Ben decides.
+# Seats: Every seat on Claude, for a host where Codex is not allowed.
+# THE APPROVED DESIGN IS THE TICKET. `os-setup-case` files the approved DESIGN.md, byte for byte, as the ticket's body, with
+# front matter naming where it came from and that Ben approved it (`approved_design`, `approved_by`, `approved_at`). The engine
+# serves those bytes verbatim as `SOURCE_TICKET.md`, so every stage here reads the design from there and no model ever copies it.
+# `design/DESIGN.md` is deliberately not an input: an absent one would be rendered from the dossier template as an empty skeleton.
+# EXECUTION-SCOPE.md retains any partial approval. Implement, remediate and audit only that selection; exclusions are not missing work.
+# Stages and routes are the fix-with-design-* flow from `implement` on; change a route there and here.
+# Owed by the engine, not needed to run this: an `adopt-design` trusted transition that copies a referenced design (path and
+# digest) into `design/DESIGN.md`, so a design can be cited rather than pasted.
+schema: aos-playbook-v1
+playbook:
+  id: implement-approved-design-claude-only
+  version: 0.1.0     # high effort on every seat, to see real work (Ben, 2026-09-26)
+  owner: Ben
+  lifecycle: draft
+  work_kinds: [scoped-change]
+  agreement: implement-approved-design     # how far work under this flow goes on its own; a ticket agreed as something else is not this flow's to take
+defaults:
+  automatic_retry: never
+  on_stage_failure: park-facing-downhill
+  night_eligible: false
+  single_writer: case
+  budgets: {wall_clock: 8h, turns: 3000}   # ceiling: the largest stage, the implement run; pathology guards, not work limits
+stages:
+  - id: implement
+    kind: engine-dispatch
+    worker: claude-implementer
+    effort: high                            # adjust here: low | medium | high | xhigh | max
+    entry: {case_status: design-approved}
+    inputs: [EXECUTION-SCOPE.md, PICKUP.md, TICKET.md, SOURCE_TICKET.md, answers/ANSWERS.md, implementation/PATCH-FILES.md]   # PATCH-FILES is there only on a retry: what an earlier attempt left in the worktree
+    outputs: [implementation/WORK-REPORT.md, implementation/CHANGE-SET.md, implementation/DEVIATIONS.md]   # the change set is the owner's inventory; the deviation log is the conformance audit's
+    exit: {status: implemented}
+    budgets: {wall_clock: 8h, turns: 3000}   # unmeasured; a whole implement-slices run is one stage
+  - id: prove
+    kind: trusted-transition             # the engine runs the registry entry's proving commands on the sealed patch (tools/aos/prove.py); no model holds a shell
+    action: prove
+    entry: {status: implemented}
+    outputs: [proof/PROOF.md]
+    exit: {verdict: any}
+    on_outcome:
+      pass: exit-review
+      fail: remediate
+    revise_loops_max: 5                  # bounds what fail may enter: the same five remediations exit-review bounds
+  - id: exit-review
+    kind: engine-dispatch
+    worker: claude-exit-reviewer
+    effort: high                            # adjust here: low | medium | high | xhigh | max
+    entry: {verdict: pass}
+    inputs: [implementation/PATCH-FILES.md, implementation/PATCH.diff]   # the file list and the sealed diff itself
+    outputs: [reviews/exit/exit-review-current.md]
+    exit: {verdict: any}
+    on_outcome:
+      clean: conformance                 # blind review clean (no finding above P3; P3s stay in the record): now the audit against the design (Ben, 2026-09-17)
+      findings: remediate
+    revise_loops_max: 5                  # at most five remediations; the fifth is still reviewed
+    budgets: {wall_clock: 2h, turns: 600}
+  - id: remediate
+    kind: engine-dispatch
+    worker: claude-implementer
+    effort: high                            # adjust here: low | medium | high | xhigh | max
+    preset: remediate
+    entry: {verdict: findings}
+    inputs: [EXECUTION-SCOPE.md, SOURCE_TICKET.md, implementation/WORK-REPORT.md, implementation/CHANGE-SET.md, implementation/DEVIATIONS.md, proof/PROOF.md, reviews/exit/exit-review-current.md, reviews/conformance/conformance-current.md, answers/ANSWERS.md]   # the context's entered_from says which sent the case here: the proof, the exit review, or the audit
+    outputs: [implementation/WORK-REPORT.md, implementation/CHANGE-SET.md, implementation/DEVIATIONS.md]
+    exit: {status: remediated}
+    on_outcome:
+      complete: prove                    # proven again, then reviewed again; prove and exit-review bound the loop
+    budgets: {wall_clock: 4h, turns: 2000}
+  - id: conformance
+    kind: engine-dispatch
+    worker: claude-conformance-auditor   # the only reader holding both the design and the code
+    effort: high                            # adjust here: low | medium | high | xhigh | max
+    preset: upgrade                      # implement-slices-fable may improve on a designer's locked decision, on the record
+    entry: {verdict: clean}
+    inputs: [EXECUTION-SCOPE.md, TICKET.md, SOURCE_TICKET.md, implementation/DEVIATIONS.md, implementation/PATCH-FILES.md, proof/PROOF.md, answers/ANSWERS.md]   # not the work report, not the change set, not the exit review; Ben's answers amend the design it audits against
+    outputs: [reviews/conformance/conformance-current.md]
+    exit: {verdict: any}
+    on_outcome:
+      conforms: close
+      gaps: remediate
+    revise_loops_max: 5                  # the same five remediations prove and exit-review bound; the engine counts remediate's runs, whoever sent it
+    budgets: {wall_clock: 2h, turns: 600}
+  - id: close
+    kind: trusted-transition             # your merge gate returns here when slice 7 lands
+    action: complete
+    entry: {verdict: conforms}
+    exit: {status: closed}
+    terminal: true

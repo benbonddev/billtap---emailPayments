@@ -1,0 +1,29 @@
+{
+  "schema": "aos2-skill-contract-v1",
+  "skill_id": "verify-premises-platform",
+  "context_scope": "declared-only",
+  "presets": {
+    "default": {
+      "reads": [
+        "context-manifest"
+      ],
+      "writes": [
+        "reserved-outputs"
+      ],
+      "completion": "verdict",
+      "required_outputs": [
+        "research/VERIFICATION.md",
+        "research/VERIFIED-CLAIMS.json",
+        "research/REQUESTS.md",
+        "research/REQUESTS.json"
+      ]
+    }
+  },
+  "tools": {
+    "shell": "forbidden",
+    "tests": "forbidden",
+    "web": "forbidden",
+    "consult": "forbidden"
+  },
+  "nested_dispatch": "forbidden"
+}

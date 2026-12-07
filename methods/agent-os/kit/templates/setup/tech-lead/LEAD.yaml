@@ -1,0 +1,20 @@
+schema: aos2-tech-lead-v1
+lead: tech-lead-{scope_id}
+role: technical-lead
+kind: {kind}                             # area | project  (a technology lead is the lead of the technology's project or area)
+project: {project}
+scope: {area_or_null}
+knowledge:                               # starting points, never limits
+{knowledge_paths}
+source:
+  repositories:
+{repository_entries}
+backlogs: [{backlogs}]
+boards: [{boards}]
+records: {scope_path}/tech-lead
+reports_to: {reports_to}                 # a delivery lead id, the project lead, or ben
+research: {source: yes, project_docs: yes, web: by-environment}
+say_on_other_tickets: {say}              # recommendation | required-check
+estate_docs: []                           # optional: documents beside the projects (paths from the Agent OS root), granted one path at a time
+cadence: null                            # e.g. {calendar: "02:00", timezone: America/New_York}
+# optional, only when the project needs it: focus, first_reads, vocabulary, channels, autonomy

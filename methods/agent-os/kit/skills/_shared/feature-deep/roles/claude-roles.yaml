@@ -1,0 +1,38 @@
+# The deep feature core: default roles file for the Claude runtime (home installation).
+# The core names roles only; this file pins each role's model and effort. A project's module
+# binding may name its own roles file, which then wins (_shared/feature-deep/binding.md, roles.<runtime>).
+# Consistent with _shared/tier-binding.claude.md 0.3.0 (draft): the never-inherit law; mission
+# writer on opus; research and premise checks on sonnet; a Fable-class designer; judges and the
+# architect on opus, so neither shares the designer's model. The architect's floor is
+# project-architect's reference profile (Claude Opus, xhigh).
+
+runtime: claude
+
+# The main is the session's own model, assumed Fable-class; it is not set here. The main records
+# it, this file's path and the agent-os commit in the project's progress record at session start.
+main: session
+
+dispatch:
+  pin_model: true        # every dispatch names its model; none inherits the main's
+  fresh_context: true    # a new subagent each time: its brief and declared inputs only
+  record: BUDGET.md      # in the unit's work folder: one line per dispatch
+
+effort_floor: high
+
+# A substitution keeps the role's capability tier and independence, not only its effort. A
+# lower-tier module-architect run is provisional and does not count as the consult.
+substitution: same capability tier and independence, at the same or a higher effort, recorded in BUDGET.md
+
+# The design reviewer runs on a different model from the designer here (opus against fable).
+# A project that puts both on one model records judge_independence: same-model in its own file.
+judge_independence: different-model
+architect_independence: different-model   # opus against fable
+
+roles:
+  mission-writer:   { model: opus,   effort: high }
+  researcher:       { model: sonnet, effort: high }
+  premise-verifier: { model: sonnet, effort: high }
+  designer:         { model: fable,  effort: high }
+  module-architect: { model: opus,   effort: xhigh }
+  design-reviewer:  { model: opus,   effort: xhigh }   # runs plan-review-ultimate
+  red-team-reviewer: { model: opus,  effort: xhigh }   # runs vet4-redteam; the architecture preset only

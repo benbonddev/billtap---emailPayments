@@ -1,0 +1,4 @@
+interface:
+  display_name: "OS Case Provision"
+  short_description: "Create or adopt one canonical Agent OS case dossier"
+  default_prompt: "Use $os-case-provision to initialize or resolve one Agent OS case from the supplied source and explicit project, area, and board."

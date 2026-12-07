@@ -1,0 +1,404 @@
+# Fresh sessions; live manager owns discussion and import decisions.
+# Collector uses engine-scanned source snapshots; verifier sees neutral premises and evidence only.
+# Worker files pin models/efforts; project seats override workers without copying this flow.
+schema: aos-playbook-v1
+playbook:
+  id: design-with-research-platform-claude-only
+  version: 0.8.1
+  owner: Ben
+  lifecycle: draft
+  work_kinds:
+  - platform-design
+  - scoped-change
+  agreement: design-through-review
+  evidence:            # engine-written for this flow; no stage may reserve these
+    records: research/evidence/
+    context: research/EVIDENCE-CONTEXT.json
+    notes: manager/
+defaults:
+  automatic_retry: never
+  on_stage_failure: park-facing-downhill
+  night_eligible: false
+  single_writer: case
+  budgets:
+    wall_clock: 3h
+    turns: 1000
+stages:
+- id: questions
+  kind: engine-dispatch
+  worker: claude-plan1-platform
+  entry:
+    status: predecessor-complete
+  inputs:
+  - SOURCE_TICKET.md
+  - research/evidence/*.json
+  - research/EVIDENCE-CONTEXT.json
+  outputs:
+  - questions/QUESTIONS.md
+  - questions/MISSIONS.md
+  exit:
+    status: questions-complete
+  on_outcome:
+    complete: research    # collection runs only when evidence is requested
+- id: collect
+  kind: engine-dispatch
+  worker: claude-collector-platform
+  collection:
+    requests: research/REQUESTS.json
+  entry:
+    status: collection-requested
+  inputs:
+  - questions/MISSIONS.md
+  - research/REQUESTS.md
+  - research/REQUESTS.json
+  - research/EVIDENCE-CONTEXT.json
+  outputs:
+  - collection/SUMMARY.md
+  - research/OWNER-QUESTIONS.md
+  exit:
+    status: collection-drafted
+  revise_loops_max: 15
+- id: collect-evidence
+  kind: manual-handoff
+  answered_by:
+  - design-manager
+  accepts_evidence: true
+  entry:
+    status: manager-needed
+  prompt_from: collection/SUMMARY.md
+  inputs:
+  - questions/MISSIONS.md
+  - research/REQUESTS.md
+  - research/OWNER-QUESTIONS.md
+  exit:
+    status: manager-answer-recorded
+- id: research
+  kind: engine-dispatch
+  worker: claude-plan2-platform
+  entry:
+    status: predecessor-complete
+  inputs:
+  - questions/MISSIONS.md
+  # Supporting context: consult as relevant, especially when continuing prior work.
+  # Missing history is normal on the first pass; these are not reading prerequisites.
+  - research/REPORT.md
+  - research/LEDGER.md
+  - research/FOLLOWUP.md
+  - research/REQUESTS.md
+  - research/REQUESTS.json
+  - research/evidence/*.json
+  - research/EVIDENCE-CONTEXT.json
+  - research/VERIFICATION.md
+  outputs:
+  - research/REPORT.md
+  - research/LEDGER.md
+  - research/REQUESTS.md
+  - research/FOLLOWUP.md
+  - research/REQUESTS.json
+  - research/PACK-UPDATES.md
+  exit:
+    status: research-complete
+  on_outcome:
+    sufficient: design
+    needs-evidence: collect
+    needs-decision: design
+    unchanged: verify     # a return from verification that changed no material finding: the design stands, re-check only
+  revise_loops_max: 15
+  artifact_checks:
+    research/REQUESTS.json: requests
+- id: design
+  kind: engine-dispatch
+  worker: claude-plan3-platform
+  entry:
+    status: predecessor-complete
+  inputs:
+  - SOURCE_TICKET.md
+  - research/REPORT.md
+  # Own current work on re-entry after research or outlining; absent on a fresh pass.
+  - design/DESIGN.md
+  - design/DECISIONS.md
+  - design/OUTLINE-ISSUES.md
+  - research/VERIFICATION.md   # what the blind verifier disputed or could not settle; the verifier never sees the design
+  outputs: &id002
+  - design/DESIGN.md
+  - design/DECISIONS.md
+  - design/DISCUSSION.md
+  - design/CHANGELOG.md
+  - research/FOLLOWUP.md
+  - research/REQUESTS.md
+  - research/REQUESTS.json
+  - research/PREMISES.json
+  - design/GLOSSARY.md
+  - design/HANDOVER.md
+  exit:
+    status: design-complete
+  on_outcome:
+    ready-for-discussion: discuss
+    ready: outline        # re-entry only: recorded choices still cover the design
+    needs-evidence: research
+  revise_loops_max: 15
+  artifact_checks:
+    research/REQUESTS.json: requests
+    research/PREMISES.json: premises
+- id: discuss
+  kind: manual-handoff
+  entry:
+    status: manager-needed
+  prompt_from: design/DISCUSSION.md
+  inputs:
+  - design/DESIGN.md
+  - design/DECISIONS.md
+  - design/GLOSSARY.md
+  exit:
+    status: manager-answer-recorded
+- id: revise
+  kind: engine-dispatch
+  worker: claude-plan3-platform
+  entry:
+    status: predecessor-complete
+  inputs:
+  - SOURCE_TICKET.md
+  - research/REPORT.md
+  - design/DESIGN.md
+  - design/DECISIONS.md
+  - design/DISCUSSION.md
+  - answers/ANSWERS.md
+  outputs: *id002
+  exit:
+    status: revise-complete
+  on_outcome:
+    ready: outline
+    needs-evidence: research
+    needs-decision: discuss
+  revise_loops_max: 15
+  preset: revise
+  artifact_checks:
+    research/REQUESTS.json: requests
+    research/PREMISES.json: premises
+- id: outline
+  kind: engine-dispatch
+  worker: claude-plan4-platform
+  entry:
+    status: predecessor-complete
+  inputs: &id003
+  - SOURCE_TICKET.md
+  - design/DESIGN.md
+  - design/DECISIONS.md
+  - answers/ANSWERS.md
+  - research/REPORT.md
+  - research/LEDGER.md
+  - research/evidence/*.json
+  - research/PREMISES.json   # neutral questions under verification; plan facts outside them go back to design
+  # Own current plan on re-entry; carries corrections from earlier reviews. Absent on a first pass.
+  - design/PLAN.md
+  outputs: &id004
+  - design/PLAN.md
+  - design/OUTLINE-ISSUES.md
+  exit:
+    status: outline-complete
+  on_outcome:
+    ready: verify
+    needs-design: design
+  revise_loops_max: 15
+- id: verify
+  kind: engine-dispatch
+  worker: claude-verifier-platform
+  entry:
+    status: premises-ready
+  inputs:
+  - research/PREMISES.json
+  - questions/MISSIONS.md
+  - research/evidence/*.json
+  - research/EVIDENCE-CONTEXT.json
+  # Own earlier work on re-entry: re-check what changed or stayed unknown, carry the rest. Absent on a first pass.
+  - research/VERIFICATION.md
+  - research/VERIFIED-CLAIMS.json
+  outputs:
+  - research/VERIFICATION.md
+  - research/VERIFIED-CLAIMS.json
+  - research/REQUESTS.md
+  - research/REQUESTS.json
+  artifact_checks:
+    research/VERIFIED-CLAIMS.json: verification
+    research/REQUESTS.json: requests
+  exit:
+    status: premises-checked
+  on_outcome:
+    supported: checkpoint
+    needs-evidence: research
+    disagreement: research
+  revise_loops_max: 15
+- id: checkpoint
+  kind: trusted-transition
+  action: freeze-candidate-digest
+  entry:
+    status: outlined
+  exit:
+    status: candidate-frozen
+  evidence_freshness:
+    claims: research/VERIFIED-CLAIMS.json
+    route: research
+- id: review
+  kind: engine-dispatch
+  evidence_freshness:
+    claims: research/VERIFIED-CLAIMS.json
+    route: research
+  worker: claude-reviewer-platform
+  entry:
+    status: predecessor-complete
+  inputs: [SOURCE_TICKET.md@candidate-digest, design/DESIGN.md@candidate-digest, design/PLAN.md@candidate-digest, research/REPORT.md, research/LEDGER.md, research/evidence/*.json, research/VERIFICATION.md, research/VERIFIED-CLAIMS.json, research/PREMISES.json, design/HANDOVER.md]
+  outputs:
+  - reviews/REVIEW.md
+  exit:
+    status: review-complete
+  on_outcome:
+    good-as-is: finalize
+    findings: triage
+  revise_loops_max: 15
+  preset: opening
+- id: triage
+  kind: engine-dispatch
+  worker: claude-triager-platform
+  entry:
+    status: predecessor-complete
+  inputs:
+  - SOURCE_TICKET.md
+  - design/DESIGN.md
+  - design/PLAN.md
+  - reviews/REVIEW.md
+  - research/REPORT.md
+  - research/LEDGER.md
+  - research/evidence/*.json
+  - answers/ANSWERS.md
+  outputs:
+  - reviews/DISPOSITIONS.md
+  exit:
+    status: triage-complete
+- id: fold
+  kind: engine-dispatch
+  worker: claude-plan3-platform
+  entry:
+    status: predecessor-complete
+  inputs:
+  - SOURCE_TICKET.md
+  - research/REPORT.md
+  - design/DESIGN.md
+  - design/DECISIONS.md
+  - design/PLAN.md
+  - reviews/REVIEW.md
+  - reviews/DISPOSITIONS.md
+  outputs: *id002
+  exit:
+    status: fold-complete
+  on_outcome:
+    ready: reoutline
+    needs-evidence: research
+    needs-decision: discuss
+  revise_loops_max: 15
+  preset: fold
+  artifact_checks:
+    research/REQUESTS.json: requests
+    research/PREMISES.json: premises
+- id: reoutline
+  kind: engine-dispatch
+  worker: claude-plan4-platform
+  entry:
+    status: predecessor-complete
+  inputs: *id003
+  outputs: *id004
+  exit:
+    status: reoutline-complete
+  on_outcome:
+    ready: reverify
+    needs-design: design
+  revise_loops_max: 15
+- id: reverify
+  kind: engine-dispatch
+  worker: claude-verifier-platform
+  entry:
+    status: premises-ready
+  inputs:
+  - research/PREMISES.json
+  - questions/MISSIONS.md
+  - research/evidence/*.json
+  - research/EVIDENCE-CONTEXT.json
+  # Own earlier work on re-entry: re-check what changed or stayed unknown, carry the rest. Absent on a first pass.
+  - research/VERIFICATION.md
+  - research/VERIFIED-CLAIMS.json
+  outputs:
+  - research/VERIFICATION.md
+  - research/VERIFIED-CLAIMS.json
+  - research/REQUESTS.md
+  - research/REQUESTS.json
+  artifact_checks:
+    research/VERIFIED-CLAIMS.json: verification
+    research/REQUESTS.json: requests
+  exit:
+    status: premises-checked
+  on_outcome:
+    supported: refreeze
+    needs-evidence: research
+    disagreement: research
+  revise_loops_max: 15
+- id: refreeze
+  kind: trusted-transition
+  action: freeze-candidate-digest
+  entry:
+    status: reoutlined
+  exit:
+    status: candidate-frozen
+  evidence_freshness:
+    claims: research/VERIFIED-CLAIMS.json
+    route: research
+- id: confirmation
+  kind: engine-dispatch
+  evidence_freshness:
+    claims: research/VERIFIED-CLAIMS.json
+    route: research
+  worker: claude-reviewer-platform
+  entry:
+    status: predecessor-complete
+  inputs: [SOURCE_TICKET.md@candidate-digest, design/DESIGN.md@candidate-digest, design/PLAN.md@candidate-digest, research/REPORT.md, research/LEDGER.md, research/evidence/*.json, research/VERIFICATION.md, research/VERIFIED-CLAIMS.json, research/PREMISES.json, design/HANDOVER.md]
+  outputs:
+  - reviews/REVIEW.md
+  exit:
+    status: confirmation-complete
+  on_outcome:
+    good-as-is: finalize
+    findings: triage
+  revise_loops_max: 15
+  preset: confirmation
+- id: finalize
+  kind: manual-handoff
+  routes:
+    revise: revise      # "fine, but change X": the note is the answer revise reads; verification and review run again
+  requires_review:
+    stages:
+    - review
+    - confirmation
+    verdict: good-as-is
+  entry:
+    status: manager-needed
+  prompt_from: design/HANDOVER.md
+  inputs:
+  - SOURCE_TICKET.md
+  - design/DESIGN.md
+  - design/PLAN.md
+  - reviews/REVIEW.md
+  - design/DECISIONS.md@candidate-digest  # bound provenance; kept out of blind reviewer context
+  - design/GLOSSARY.md
+  - research/PACK-UPDATES.md
+  - research/VERIFIED-CLAIMS.json
+  exit:
+    status: manager-answer-recorded
+  evidence_freshness:
+    claims: research/VERIFIED-CLAIMS.json
+    route: research
+- id: close
+  kind: trusted-transition
+  action: complete
+  entry:
+    status: delivered-to-user
+  exit:
+    status: design-complete
+  terminal: true

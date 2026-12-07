@@ -1,0 +1,20 @@
+# sessions.yaml — the crew registry (delivery-lead design §13.2; case-conventions.md).
+#
+# Lazily materialized, like every dossier file: provisioning never renders it.
+# deck/scripts/spawn.sh creates it on the first crew spawn and appends one row per
+# named standing tmux session on this case; despawn.sh parks rows (status flips to
+# resumable). Row shape:
+#
+#   - name: <ticket>-<role>        # lowercase ticket + role; also the tmux target
+#     role: <role>                 # designer | reviewer | implementer | ...
+#     engine: claude | codex
+#     tmux: <name>                 # tmux session name while live
+#     dir: <pinned working directory>
+#     status: live | resumable | closed
+#     independence: standing       # standing crew; gates always spawn fresh + blind
+#     started: <ISO timestamp>
+#
+# Crews are interactive, visible, Ben-companioned (max 4 standing per machine).
+# They are never part of the unattended path: no wake surface messages a crew, and
+# crew work produces artifacts, not certified receipts (design §13.2).
+sessions:

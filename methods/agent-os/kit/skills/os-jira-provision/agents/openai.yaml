@@ -1,0 +1,4 @@
+interface:
+  display_name: "OS Jira Provision"
+  short_description: "Create an Agent OS case from an admitted Jira ticket capture"
+  default_prompt: "Use $os-jira-provision to normalize the supplied Jira ticket and delegate canonical dossier creation to $os-case-provision."

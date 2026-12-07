@@ -1,0 +1,9 @@
+schema: aos2-area-v1
+area: {area}
+project: {project}
+summary: {area_summary}
+knowledge: []
+boards: []
+backlogs: []
+leads: []
+# Merge the discovered board, queue and lead registrations; do not replace an existing AREA.

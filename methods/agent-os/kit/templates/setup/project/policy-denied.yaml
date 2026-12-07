@@ -1,0 +1,24 @@
+# Every egress denied. A grant is added by Ben, one runtime, destination and profile at a time.
+schema: aos-data-runtime-policy-v1
+policy_id: {project}-data-runtime-policy
+project_id: {project}
+revision: 1
+status: active
+owner: Ben
+effective_at: "{timestamp}"
+allowed_source_kinds: [inline, path]
+ticket_prose: raw
+storage:
+  repository_id: {agent_os_repository_id}
+  project_root: project:{project}
+  git_object_database: repository:agent-os
+  remotes: []
+  push: deny
+  sync: deny
+  backup: deny
+  mobile_projection: deny
+approved_runtimes: []
+egress:
+  synced_read: {posture: deny, destination_ids: [], content_profiles: []}
+  notify: {posture: deny, destination_ids: [], content_profiles: []}
+# record_digest is added by the policy tool when the file is sealed

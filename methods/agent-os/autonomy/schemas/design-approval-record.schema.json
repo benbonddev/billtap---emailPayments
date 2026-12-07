@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agent-os.local/autonomy/schemas/design-approval-record.schema.json",
+  "title": "Agent OS design approval record (aos-approval-record-v1)",
+  "description": "The digest-bound state authority for a design. Standalone flow: written at 4c freeze (state: review-cleared) and updated by the human's recorded acceptance (state: approved). Case-mounted flow: the case-transition core writes this record (flat core, state: approved) to decisions/APPROVAL.yaml when the design-approval gate resolves acted-on — the gate resolution IS the acceptance — while the design workspace's own record stays frozen review-cleared testimony. render-handoff requires it; a record bound to different design bytes is stale and refused. The handoff's approval stamp is a projection of this record — downstream execution verifies the record, never the stamp. Extension fields (cycles, gate, artifact metadata, ...) are permitted; only the flat core is contractual.",
+  "type": "object",
+  "required": ["schema", "design_path", "design_digest", "state"],
+  "properties": {
+    "schema": {"const": "aos-approval-record-v1"},
+    "design_path": {"type": "string", "minLength": 1},
+    "design_digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "state": {"enum": ["review-cleared", "approved"]},
+    "approved_by": {"type": "string", "minLength": 1},
+    "approved_at": {"type": "string", "minLength": 1},
+    "scope_exclusions": {
+      "type": "array",
+      "description": "provisional-on question ids explicitly excluded from the approved scope",
+      "items": {"type": "string", "minLength": 1}
+    }
+  },
+  "additionalProperties": true,
+  "allOf": [
+    {
+      "if": {"properties": {"state": {"const": "approved"}}, "required": ["state"]},
+      "then": {"required": ["approved_by", "approved_at"]}
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+# Delivery lead of {scope_label}. Set up by os-setup-delivery-lead on {date}; its config is {scope_path}/delivery-lead/LEAD.yaml.
+schema: aos2-agent-v1
+agent: delivery-lead-{scope_id}
+owner: Ben
+project: {project}
+enabled: false                      # Ben flips this; nothing else does.
+
+trigger:
+  kind: manual
+
+playbook: delivery-lead
+
+scope:
+  selector: {kind: tickets-in-directory, path: {scope_path}/delivery-lead/requests}
+  max_items: 1
+
+risk_ceiling: T1
+delegated_decisions: []             # every plan parks for Ben until he adds a rule
+workspace: {kind: dossier-only}
+tools: []
+permissions: stage-design-v1
+budgets: {wall_clock: 6h, turns: 1500, pending_decisions: 3, day: {day_budget}}   # day: what every firing of this lead on one day may spend together, across its seatings; e.g. {wall_clock: 6h, turns: 1500}
+output: decision-package
+recovery: {retry: never-auto, abnormal_runs_to_inhibit: 3}
