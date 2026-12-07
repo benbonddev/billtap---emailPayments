@@ -11,19 +11,12 @@ upgrade preserves the implementation, gates, findings, budgets and fix lineage.
 
 ## Next action
 
-Continue the existing deep run at research round **e1**. Missions from dispatch 88 are saved in
-`fix-C18/questions/MISSIONS-e1.md`; blind research groups A, B and C are prepared as dispatches
-89-91 against clean source `7fede55`. Save each return verbatim, complete the method's one
-follow-up round where requested, then fold C7. Required review/freeze, fix Slice 2 amendment
-and re-review, fix Slices 3/4, outer review cycle 19 and verification remain owed.
+Fold the complete **e1** reports (`fix-C18/research/REPORT-e1-gA.md`, `-gB.md`, `-gC.md`) into C7. All three groups returned complete and requested no follow-up. Source-change mission dispatch 92 is running on the changed-path list for `f91b06b` → `7fede55`; its independent research must support carrying any historical closures/premises to the current source. The amended design's required impact, review/freeze, fix Slice 2 amendment and re-review, fix Slices 3/4, outer review cycle 19 and verification remain owed.
 
 ## In flight
 
-- Research dispatch 89 returned: `fix-C18/research/REPORT-e1-gA.md` and `FOLLOWUP-e1-gA.md` saved verbatim; no follow-up requested. Awaiting the consolidated e1 fold.
-- Research dispatch 90 returned: `fix-C18/research/REPORT-e1-gB.md` and `FOLLOWUP-e1-gB.md` saved verbatim; no follow-up requested. Awaiting the consolidated e1 fold.
-- Research dispatch 91: `fix-C18/dispatch/91-plan2-e1-gC/out/`; gpt-6.2-sol high.
-- Each returns `REPORT.md`, `FOLLOWUP.md`, `RESULT.md`. Fresh contexts; procedural isolation.
-- Source-change mission dispatch 92 prepared: `fix-C18/dispatch/92-plan1-source-change-1/out/`; gpt-6.2-astra high. Its changed-path list compares historical `f91b06b` with current `7fede55`.
+- Source-change mission dispatch 92: `fix-C18/dispatch/92-plan1-source-change-1/out/`; gpt-6.2-astra high; input commit `906bb58942f5296d6134e41953cf73111ed80636`.
+- E1 dispatches 89–91 have returned and are saved verbatim; their consolidated design fold is pending.
 - Historical dispatch 87 stays consumed; no prior worker is considered live.
 
 ## Existing closing obligations

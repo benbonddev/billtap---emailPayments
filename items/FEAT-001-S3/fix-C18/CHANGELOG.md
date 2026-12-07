@@ -224,3 +224,5 @@
 - 2026-12-07T16:55:41Z: e1 group B returned complete and is saved verbatim, with no follow-up missions. Groups A/C remain in flight. The recovered implementation baseline passed typecheck, all 793 tests in 35 suites, and the repository check; `../build/RECOVERY-BASELINE.md` records the commands and source. This is an evidence checkpoint; the candidate and its clearance are unchanged.
 
 - 2026-12-07T16:57:54Z: e1 group A returned complete and is saved verbatim, with no follow-up missions. Source-change research is required because historical closure/premise evidence names `f91b06b` and e1 reads `7fede55`. A clean historical worktree was restored; the neutral GAPS file contains only the thirteen changed source/test paths, and mission-writing dispatch 92 is prepared. No candidate amendment or renewed clearance yet.
+
+- 2026-12-07T16:58:55Z: e1 group C returned complete and is saved verbatim. All three groups returned, and every FOLLOWUP says none: e1 is complete. The consolidated C7 fold has not begun; the source-change mission writer is running on input commit `906bb58942f5296d6134e41953cf73111ed80636`. All counters retain their consumed values.
