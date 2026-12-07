@@ -11,19 +11,19 @@ upgrade preserves the implementation, gates, findings, budgets and fix lineage.
 
 ## Next action
 
-Continue the existing deep run at research round **e1**. The replacement session has restored
-clean source `7fede5571de0c24d696acc5c96f7fd839d2dc526` and recorded the actual roots in
-`fix-C18/SOURCE.md` and `CONTEXT.md`. Mission-writing dispatch 88 is prepared from the saved
-`GAPS.md`; save its returned missions and dispatch their blind research groups. After research
-and its required follow-ups, fold C7, satisfy review/freeze gates, amend/re-review fix Slice 2,
-then build fix Slices 3 and 4. Outer code review cycle 19 and verification follow.
+Continue the existing deep run at research round **e1**. Missions from dispatch 88 are saved in
+`fix-C18/questions/MISSIONS-e1.md`; blind research groups A, B and C are prepared as dispatches
+89-91 against clean source `7fede55`. Save each return verbatim, complete the method's one
+follow-up round where requested, then fold C7. Required review/freeze, fix Slice 2 amendment
+and re-review, fix Slices 3/4, outer review cycle 19 and verification remain owed.
 
 ## In flight
 
-- Prepared: `fix-C18/dispatch/88-plan1-e1`, mission writer, `gpt-6.2-astra` high; outputs
-  `out/MISSIONS.md`, `out/QUESTIONS.md`, `out/RESULT.md`. Fresh context, procedural isolation.
-- Historical dispatch 87 has no saved package or return in the freshly cloned checkpoint.
-  It stays consumed; no prior worker is considered live.
+- Research dispatch 89: `fix-C18/dispatch/89-plan2-e1-gA/out/`; gpt-6.2-sol high.
+- Research dispatch 90: `fix-C18/dispatch/90-plan2-e1-gB/out/`; gpt-6.2-sol high.
+- Research dispatch 91: `fix-C18/dispatch/91-plan2-e1-gC/out/`; gpt-6.2-sol high.
+- Each returns `REPORT.md`, `FOLLOWUP.md`, `RESULT.md`. Fresh contexts; procedural isolation.
+- Historical dispatch 87 stays consumed; no prior worker is considered live.
 
 ## Existing closing obligations
 

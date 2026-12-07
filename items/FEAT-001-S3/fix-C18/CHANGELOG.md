@@ -218,3 +218,5 @@
   `needs-research`; `GAPS.md` round e1 (G1 to G3); problem questions dispatched (`dispatch/87-plan1-e1`).
 
 - 2026-12-07T16:45:46Z: replacement ChatGPT session resumed under upgraded methods. Verified the fresh remote checkpoint, recreated clean current source `7fede55` and the three historical design inputs from `f91b06b`, and found no saved e1 returns. Dispatch 87 remains consumed; mission-writing dispatch 88 prepared using the unchanged G1-G3 questions. No design change or clearance; the two C7 raises remain open.
+
+- 2026-12-07T16:49:20Z: mission writer 88 returned five missions in three independent groups, saved verbatim as `questions/MISSIONS-e1.md` and `QUESTIONS-e1.md`. The writer directly saved its own outputs. Research groups A (amount consumers), B (written contracts), C (recorded arrays) prepared as dispatches 89-91, using the same clean `7fede55` source. No design fold yet.
