@@ -1,0 +1,69 @@
+schema: aos-design-skill-contract-v1
+contract_id: design-plan
+contract_version: 0.3.1
+capability: design
+phases:
+  - id: orient
+    executor: main
+    artifacts: ["00_ORIENT.md"]
+  - id: questions
+    executor: main
+    artifacts: ["01_QUESTIONS.md", "02_MISSIONS.md"]
+  - id: research
+    executor: dispatch
+    tier: evidence
+    artifacts: ["03_RESEARCH.md"]
+  - id: sufficiency
+    executor: main
+    artifacts: []
+  - id: decide
+    executor: main
+    artifacts: ["04_DECISIONS.md"]
+  - id: gate
+    executor: dispatch
+    tier: judge
+    artifacts: ["05_GATE.md"]
+  - id: plan
+    executor: main
+    artifacts: ["DESIGN.md"]
+  - id: preflight
+    executor: main
+    artifacts: ["06_PREFLIGHT.md"]
+  - id: cycles
+    executor: dispatch
+    tier: judge
+    artifacts: ["07_CYCLES/"]
+  - id: freeze
+    executor: main
+    artifacts: ["APPROVAL.yaml"]
+  - id: render
+    executor: mechanical
+    artifacts: ["08_HANDOFF.md"]
+artifact_mapping:
+  "01_QUESTIONS.md": "intake/READINESS.md"
+  "workspace_root": "design/workspace/"
+resume:
+  class: never-auto-retry
+  entry: first-incomplete-phase
+inputs: ["ticket", "idea", "proposal", "scoped-change", "case"]
+request_shape: aos-request-v1  # evidence missions; reviews use _shared/reviewer-handoff.md (skill, target, result)
+auxiliary_write_roots:
+  - path: "projects/<project>/workspaces/terrain/"
+    write_mode:
+      supervised: direct-atomic-cas
+      unattended: staged-for-trusted-merge
+interaction_modes: ["interactive", "autonomous-park", "autonomous-to-end"]
+rungs: ["express", "light", "standard", "heavy"]
+rung_admission:
+  express: "single narrow ask; expected <=1 slice touching ~<=3 files; no shared code, no contract/schema change, no security/money/migration/privacy trigger; any doubt -> light"
+  light: "small, low blast radius; single obvious territory"
+  standard: "default"
+  heavy: "shared contracts / persistence / security / money / migration / ordering / prod-adjacent, or case profile high+"
+tier_binding: per-installation
+enforcement: standard   # standard | strict — strict = seam census mandatory whenever any seam changes, tripwires tightened; tier_binding decides who binds strict
+# Review loop (informational — the binding text is _shared/transmission-contract.md):
+#   selector: established effect on the design basis — reviewer labels orient (gears G1-G5 are Move-4 routing, not phases; G3 gates closure without a correction, never subsumed; G4 re-enters existing phase ids scoped; G5 requires the re-cut test)
+#   ceiling: 10 substantive cycles per lineage; 10 material folds trigger a recorded progress assessment whose answer selects the gear (nothing may raise the ceiling during a run)
+#   state owner: WORKSPACE.yaml (substantive_cycle_debt + lineage_basis: non-resettable except by a recorded G5 re-cut; substantive_cycles_total: never reset, bounds the run across lineages — default 15, agent-maintained, not runtime-enforced)
+# Shared contracts mounted: altitude-contract · transmission-contract · finding-disposition-covenant ·
+#   seam-closure-tables · review-contract · research-contract. Certification fixtures: fixtures/traps.md

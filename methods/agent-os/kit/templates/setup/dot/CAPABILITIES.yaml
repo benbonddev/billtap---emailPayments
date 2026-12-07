@@ -1,0 +1,46 @@
+# Manual evidence report, not engine state or an OpenAI configuration.
+# Capability status: not-run | passed | failed | blocked.
+# Each observation needs capability, status, observed_at, observer, source and evidence.
+# observer identifies native-tool observation or Ben's exact user-reported observation.
+schema: aos-dot-capabilities-v1
+profile: "{profile}"
+profile_digest: "{sha256_of_exact_profile_bytes}"
+hostname: "{hostname}"
+pilot_directory: "{pilot_directory}"
+prepared_at: "{prepared_at}"
+local_checks: [] # setup/installation tests only; never evidence of native phone success
+synthetic:
+  capabilities:
+    scope_read: not-run
+    handoff: not-run
+    return: not-run
+    wake: not-run
+    artifact: not-run
+    approval: not-run
+    stop: not-run
+    offline_recovery: not-run
+  observations: []
+project:
+  selection: null # project, lead, backend and permitted workflow, when selected
+  admission_evidence: [] # dedicated local runtime and cloud Dot destination
+  capabilities:
+    scope_read: not-run
+    return: not-run
+    artifact: not-run
+  observations: []
+follow_up:
+  owner: null
+  mechanism: null
+  binding: null
+  verified_at: null
+  next_obligation: "Historical report only; use an actual authorized Agent OS assignment."
+presentation:
+  packet: null
+  conversation: null
+  message_or_reply_evidence: null
+  execution: not-started
+  delivery: pending
+permission_prompts: [] # where shown, mobile completion possible, source/evidence
+open_gates:
+  - "Retired capability experiment; not an operational gate."
+  - "Admitted project read and return not yet observed."

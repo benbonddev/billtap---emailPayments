@@ -1,0 +1,26 @@
+# kit/templates/setup/console/DEFINITION.yaml
+# The Claude Code console (`./aos console`) reads a project's records as they are. Setting a project
+# up "for the console" means three files it cannot infer: what its Home shows, what a release needs
+# before it is ready, and which seat relays questions from the phone.
+schema: aos2-setup-definition-v1
+thing: console
+needs:
+  - {key: project, required: true, discover: [user-request, current-project], ask: "Which project should the console describe?"}
+  - {key: title, required: false, discover: [PROJECT.yaml-name, user-request], default: "the project's name"}
+  - {key: sections, required: false, discover: [user-request, releases-folder, boards, backlog-inbox, aos-cases], default: "releases and readiness when releases/ exists; boards when any board has a VIEW.yaml; one records section per backlog inbox or queue folder that exists; runs when projects/{project}/aos/ exists"}
+  - {key: summary, required: false, discover: [PROJECT.yaml-description, user-request], default: "empty"}
+  - {key: release, required: false, discover: [user-request, releases-folder], default: "none: no RELEASE.yaml is written unless Ben asks for a release"}
+  - {key: version, required: false, discover: [user-request, releases-folder-next], default: "none: a release is written only when Ben names its version, which names the folder"}
+  - {key: name, required: false, discover: [user-request], default: "the version"}
+  - {key: target, required: false, discover: [user-request], default: "empty: no target date"}
+  - {key: owner, required: false, discover: [project-lead, AREA.yaml-leads], default: "null"}
+  - {key: lead_requests_path, required: false, discover: [board-named-by-ben, first-board-by-name], default: "areas/{area}/boards/{board}/delivery-lead/requests of the primary board"}
+  - {key: checklist, required: false, discover: [user-request, project-release-policy], default: "regression suite green, release notes signed off; each item with an empty evidence list until a file exists"}
+  - {key: relay, required: false, discover: [existing-front-desk-seat], default: "yes: a disabled manual Front Desk relay seat so `ask` can file questions from the phone"}
+creates:
+  - {what: "views/project/CONSOLE.yaml", from: CONSOLE.yaml, when: absent, note: "sections only for folders that exist; an unknown or empty section is a note on Home, not a failure"}
+  - {what: "releases/{version}/RELEASE.yaml", from: RELEASE.yaml, when: "a version is named and the file is absent", note: "status planned; evidence paths relative to the project; readiness is computed from files on disk"}
+  - {what: "releases/{version}/evidence/", from: empty, when: "a release is written"}
+  - {what: "agents/front-desk-{project}.yaml", from: front-desk.agent.yaml, when: absent, note: "enabled: false, trigger manual, risk T0; attribution only, it runs nothing; `ask` needs only this registration, never enabled"}
+tells: ["nothing to register: the console discovers CONSOLE.yaml, releases/ and the relay seat by path", "report the Home route http://127.0.0.1:8765/p/{project}, the cards command, and the doctor line for each file"]
+never: [enable-the-relay-seat, create-a-board-or-lead, publish-to-spaces, invent-evidence-files, rewrite-an-existing-CONSOLE.yaml, load-launchd]

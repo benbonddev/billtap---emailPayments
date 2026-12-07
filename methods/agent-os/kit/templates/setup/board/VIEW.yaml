@@ -1,0 +1,26 @@
+schema: aos-board-view-v1
+view_id: {project}-{area}-{board}
+scope:
+  project: {project}
+  area: {area}
+  board: {board}
+profile:
+  name: {profile}
+  snapshot_age_warning_hours: 24
+rank_source:
+  kind: aos2-queue
+  path: {queue_path}
+destination: {desktop_alias}
+mobile_destination: {mobile_alias}
+refresh_button: true
+# Bind refresh_chat only after verifying this board owner's actual Codex chat:
+# refresh_chat:
+#   thread_id: <verified-thread-UUID>
+#   host_id: <verified-Codex-host-ID>
+#   label: <actual-chat-title>
+# Until bound, the header offers Copy refresh request; cards remain usable.
+publisher:
+  host: {publisher_host}
+items: []
+references: []
+# Remove mobile_destination for explicit desktop-only use; omit destinations and refresh_button for local-only use.

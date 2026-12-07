@@ -1,0 +1,4 @@
+interface:
+  display_name: "OS Backlog Autonomous"
+  short_description: "Run a certified backlog-intake lane through Agent OS"
+  default_prompt: "Use $os-backlog-autonomous for the explicitly selected Agent OS backlog lane."

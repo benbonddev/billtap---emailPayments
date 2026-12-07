@@ -1,0 +1,22 @@
+# Machine-local onboarding metadata. Instructions, not an access-control boundary.
+schema: aos-dot-host-v1
+profile: "{profile}"
+profile_digest: "{sha256_of_exact_profile_bytes}"
+hostname: "{observed_hostname}"
+checkout_root: "{absolute_local_agent_os_checkout}"
+backend:
+  transport: "{local_or_ssh}"
+  root: "{absolute_canonical_agent_os_root}"
+  ssh_host: null # for SSH, replace with an existing verified alias; no credentials
+verification:
+  state: prepared
+  backend: unverified # set checked only after checking the selected backend's mappings
+  checked_at: null
+  dot_connection: unverified
+  operational_read: not-run
+  task_reference: null
+  result_reference: null
+  note: "Files prepared; cloud Dot creation, computer connection and real read remain unverified."
+# Set from the actual Dot destination/conversation, never guessed IDs.
+# Each objective retains its own actual observer task reference.
+coordination_return: null # {destination, conversation, data_class}

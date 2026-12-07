@@ -1,0 +1,46 @@
+# MODULE-BINDING.yaml: binds the deep feature core (design-plan-next-deep, and
+# design-module-evolution for its slice preset) to one project. Put it at the project's root, at
+# context/MODULE-BINDING.yaml in a module workspace, or name its path in the request. Paths only,
+# never copies of the project's rules. Keys and their use: _shared/feature-deep/binding.md. {unit}
+# is the design's id; {stage} is optional. A key with nothing behind it yet is written
+# "not yet: <what produces it>"; one that will never apply, "none: <reason>". Never invent a file
+# to fill a key.
+
+schema: design-module-evolution-binding-v1
+project: ""                      # the project's name
+module_root: ""                  # the module's source root, relative to the repository
+unit: slice                      # what one design is called: slice, feature, architecture, change
+
+paths:
+  design: ""                     # e.g. design/{unit}.md
+  work: ""                       # e.g. design/work/{unit}/
+  reviews: ""                    # e.g. design/reviews/
+  decisions: ""                  # the decision log the main rules in
+  state: ""                      # the design-state summary of decisions in force
+  status: ""                     # what is specified, built and available, per unit
+  need: ""                       # where a unit's need is written (its row, ticket, owed lines)
+  progress: ""                   # the progress record
+  owner_questions: ""            # where decision cards for the owner go
+
+context:
+  page: ""                       # the module context page (_shared/feature-deep/templates/MODULE-CONTEXT.md)
+  checks: ""                     # the file every reviewer applies: the project's CLAUDE.md or AGENTS.md
+  vision: []                     # where intent and goals are written, with sections
+  authority: ""                  # where the order of authority among documents is written
+  architecture: ""               # the frozen architecture package, e.g. context/architecture/
+  contracts: ""                  # the contracts as built, e.g. context/CONTRACTS.md
+
+availability:
+  registry: ""                   # the code that decides what a caller can reach, if any
+
+roles:                           # absent: the core's _shared/feature-deep/roles/<runtime>-roles.yaml
+  claude: ""
+  chatgpt: ""
+
+mandate:
+  source: ""                     # where the owner's standing delegation to the main is written
+  owner_cases: []                # the usual cases that go to the owner; examples, not a full list
+
+limits: {}                       # only to tighten the core's limits, e.g. { review_cycles: 3 }
+commits: main                    # main, or none for a read-only run
+withheld_always: []              # files no blind worker opens, e.g. a status table that states each unit's goal

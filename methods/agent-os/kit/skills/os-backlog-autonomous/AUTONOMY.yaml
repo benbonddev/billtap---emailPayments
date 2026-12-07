@@ -1,0 +1,153 @@
+schema: aos-autonomy-manifest-v1
+
+wrapper:
+  id: os-backlog-autonomous
+  version: 0.1.0
+  lifecycle: candidate
+
+base:
+  skill_id: os-backlog
+  contract_id: aos-backlog-intake-v1
+  release_binding: project-lane
+  invocation:
+    mode: intake
+    arguments:
+      - project_path
+      - manifest_path
+
+workflow:
+  template: semantic-propose-actuate-v1
+  item_isolation: per-ticket
+  semantic_attempts: 1
+  automatic_retry: never
+  fallback_work: forbidden
+
+admission:
+  selector: project-backlog-inbox-direct-markdown-v1
+  exclude:
+    - README.md
+  freeze_manifest: true
+  require_input_digests: true
+  max_items: 10
+  empty_outcome: completed-no-work
+  human_attention_backpressure:
+    needs_you_limit: 20
+    action_when_reached: park-before-semantic-invocation
+
+scope:
+  project_required: true
+  multi_project_run: forbidden
+  child_roots:
+    read:
+      - admitted-project-artifacts-via-read-broker
+      - application-repository-via-read-broker
+    write:
+      - reserved-proposal-staging-only
+  actuator_roots:
+    write:
+      - project-backlog
+  supervisor_roots:
+    write:
+      - lane-run-control-and-evidence
+      - project-briefings
+  application_repository: read-only
+
+permissions:
+  capability_profile: backlog-intake-s1
+  network: deny
+  external_messages: deny
+  application_source_read: allow
+  application_source_write: deny
+  git_stage: deny
+  git_commit: deny
+  git_push: deny
+  git_merge: deny
+  release: deny
+  destructive_delete: deny
+  credential_access: deny
+  shell: deny
+  browser: deny
+  unrestricted_filesystem: deny
+  arbitrary_mcp: deny
+
+child_environment:
+  mode: allowlist
+  inherit_parent_environment: false
+  allowed_variables:
+    - PATH
+    - TMPDIR
+    - AOS_EXECUTION_ID
+    - AOS_PROPOSAL_PATH
+  fixed_values:
+    PATH: adapter-certified-minimal-runtime-path
+    TMPDIR: execution-private-temporary-directory
+  provider_credentials_visible_to_tools: false
+  read_broker: confined-project-and-application-roots-v1
+  write_broker: reserved-proposal-only-v1
+
+validation:
+  before:
+    - validate-project-v1
+    - validate-backlog-v1
+    - validate-admission-manifest-v1
+    - validate-release-binding-v1
+  proposal:
+    - validate-backlog-proposal-schema-v1
+    - validate-proposal-against-frozen-manifest-v1
+    - validate-human-pins-v1
+    - validate-destination-collisions-v1
+    - validate-declared-effects-v1
+  after_actuation:
+    - validate-file-fence-v1
+    - validate-ticket-byte-preservation-v1
+    - validate-ticket-single-location-v1
+    - validate-board-row-coverage-v1
+    - validate-backlog-v1
+    - validate-no-source-write-v1
+
+effect_contract:
+  proposal_schema: aos-backlog-proposal-v1
+  proposal_path_source: execution-request
+  proposal_writer: semantic-child
+  actuator: os-backlog-actuator-v1
+  actuator_writer_plane: trusted
+  result_schema: aos-execution-result-v1
+  result_path_source: execution-request
+  result_writer: runtime-adapter
+  publication: sibling-temp-then-atomic-rename
+  stdout_authority: deny
+  stderr_authority: deny
+
+supervision:
+  concurrency: 1
+  wall_clock_limit: 30m
+  turn_limit: 40
+  automatic_retry: never
+  token_budget:
+    mode: observed-unless-adapter-certified
+  cost_budget:
+    mode: observed-unless-adapter-certified
+  heartbeat_interval: 30s
+  supervisor_loss_timeout: 120s
+  halt_poll_interval: 15s
+
+terminalization:
+  local_receipt: required
+  local_ledger: required
+  project_briefing: required
+  global_record: supervisor-only
+  concise_report: required
+  exact_recovery_command: required-when-not-clean
+
+circuit_breaker:
+  consecutive_abnormal_windows: 3
+  inhibit_file: lane-runs/INHIBIT.json
+  mutate_lane_policy: forbidden
+  clear_inhibition: ben-only
+  create_needs_you: true
+
+briefing:
+  renderer: backlog-intake-briefing-v1
+  decision_cap: 3
+  include_no_work: true
+  include_changed_paths: links-only

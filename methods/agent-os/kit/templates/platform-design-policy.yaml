@@ -1,0 +1,72 @@
+# Copy to projects/PROJECT/policy/PLATFORM-DESIGN.yaml and adapt to actual employer rules.
+# This template authorizes no sources. Labels do not classify content automatically.
+schema: platform-policy-v1
+allowed_classifications: []        # set the actual classes this project permits
+allowed_runtimes: []               # explicitly grant a runtime after authorization
+proxy: none                         # none: direct HTTPS reads only | environment: use the execution host's HTTPS_PROXY (a workplace that requires one)
+max_age_hours:
+  observed: 24
+  configuration: 168
+  human: 168
+  vendor: 720
+  policy: 720
+  pack: null
+  precedent: null
+sources: {}
+
+# Live research: source scopes are configured once, and the researcher chooses its
+# own reads within them. Registered project repositories and declared packs are
+# discoverable by default, usable only after classification/runtime grants. Use [] to disable
+# repository reads. Match classification to what the selected provider may receive.
+# An existing DATA-RUNTIME-POLICY.yaml is an additional ceiling: its active, sealed
+# approved_runtimes must permit the runtime and classification too.
+research:
+  classification: unclassified  # set the actual permitted classification for this project's packs/repositories
+  # repositories: [REGISTERED-REPOSITORY-ID]  # omitted: all project-registered repositories
+  github: {}
+  documentation: {}
+  # github:
+  #   pilot:
+  #     host: github.example.com
+  #     scope: repos/ORG/PILOT  # any REST GET within this scope; no endpoint prelisting
+  #     classification: internal
+  # documentation:
+  #   github:
+  #     url_prefix: https://docs.github.com/
+  #     classification: public
+
+# Replace sources: {} with individually authorized exact reads, for example:
+# sources:
+#   pilot-rules:
+#     adapter: github-api
+#     class: cli-read
+#     kind: observed
+#     host: github.example.com
+#     endpoint: repos/ORG/PILOT/rulesets?includes_parents=true
+#     scope: ORG/PILOT
+#     description: Pilot repository rules, including inherited rules
+#     classification: public  # replace with a permitted, accurate classification
+#   vendor-capability:
+#     adapter: https
+#     class: vendor-doc
+#     kind: vendor
+#     url: https://docs.example.com/exact-version/capability
+#     scope: product/edition/version
+#     classification: public
+#   pinned-config:
+#     adapter: git-file
+#     class: repo-read
+#     kind: configuration
+#     repository: REGISTERED-REPOSITORY-ID
+#     revision: REPLACE_WITH_FULL_COMMIT_SHA
+#     path: path/to/config.yaml
+#     scope: ORG/PILOT
+#     classification: public
+#   tenant-export:
+#     adapter: file
+#     class: export
+#     kind: observed
+#     path: exports/sanitized-tenant-settings.txt
+#     observed_at: unknown  # use the original observation time, never import time
+#     scope: tenant/environment
+#     classification: public

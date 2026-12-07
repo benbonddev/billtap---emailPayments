@@ -1,0 +1,85 @@
+schema: aos-design-skill-contract-v1
+contract_id: design-fix-plan
+contract_version: 0.6.0   # deep-team variant; contract_id shared with the other fix cores (see ../design-fix-plan-next-deep/maintenance/DEEP-NOTES.md, Check before first use)
+capability: design
+phases:
+  - id: orient
+    executor: main
+    artifacts: ["00_ORIENT.md", "SOURCE.md"]
+  - id: problem-questions
+    executor: dispatch
+    tier: evidence
+    artifacts: ["questions/"]
+  - id: problem-research
+    executor: dispatch
+    tier: evidence
+    artifacts: ["research/"]
+  - id: diagnose
+    executor: dispatch
+    tier: judge
+    artifacts: ["DIAGNOSIS.md", "CHANGE.md", "PREMISES.json"]
+  - id: impact-questions
+    executor: dispatch
+    tier: evidence
+    artifacts: ["questions/"]
+  - id: impact-research
+    executor: dispatch
+    tier: evidence
+    artifacts: ["research/"]
+  - id: premise-check
+    executor: dispatch
+    tier: evidence
+    artifacts: ["research/VERIFICATION.md"]
+  - id: settle
+    executor: dispatch
+    tier: judge
+    artifacts: ["DIAGNOSIS.md", "APPROACH.md"]
+  - id: gate
+    executor: dispatch
+    tier: judge
+    artifacts: ["05_GATE.md"]
+  - id: plan
+    executor: dispatch
+    tier: judge
+    artifacts: ["DESIGN.md"]
+  - id: cycles
+    executor: dispatch
+    tier: judge
+    artifacts: ["07_CYCLES/", "REGISTER.md"]
+  - id: freeze
+    executor: main
+    artifacts: ["APPROVAL.yaml"]
+  - id: render
+    executor: mechanical
+    artifacts: ["08_HANDOFF.md"]
+artifact_mapping:
+  "workspace_root": "design/workspace/"
+resume:
+  class: never-auto-retry
+  entry: first-incomplete-phase
+inputs: ["findings", "review-session", "scoped-change", "single-bug", "case"]
+request_shape: aos-request-v1
+auxiliary_write_roots:
+  - path: "projects/<project>/backlog/inbox/"
+    write_mode:
+      supervised: direct
+      unattended: typed-proposal-items
+interaction_modes: ["interactive", "autonomous-park", "autonomous-to-end"]
+rungs: ["express", "light", "standard", "heavy"]
+rung_admission:
+  express: "a purely add-a-test ask; nothing else — skips the pipeline entirely"
+  light: "single obvious territory, low blast radius; same pipeline, smaller mission sets"
+  standard: "default"
+  heavy: "shared contracts / persistence / security / money / ordering / prod-adjacent, or case profile high+"
+tier_binding: per-installation
+enforcement: standard
+# Informational (the binding text is SKILL.md, _shared/fix-design-contract.md and _shared/fix-deep-orchestration.md):
+#   tier labels: the schema allows only evidence and judge, so the mission writer is labelled "evidence" here;
+#   its model pin (Opus, question design) lives in _shared/tier-binding.claude.md, not in this label.
+#   the main session coordinates only; every dispatch phase, the designer included, is a fresh worker under its own skill:
+#   plan1-turn-into-questions-fix (problem, change) · plan2-research-questions-fix · plan3-design-fix
+#   (diagnose, settle, plan, fold; tier "judge" stands for design work here) · verify-premises-fix ·
+#   vet2-gate · vet4-redteam · fix-plan-review-red | plan-review-ultimate · investigate ·
+#   project-architect (triage), dispatched on its triggers rather than as a phase: its tier, architecture,
+#   is not one the schema allows (orchestration, Scope triage).
+#   Standalone only: no playbook mounts this core yet, so there is no STAGE-CONTRACT.json.

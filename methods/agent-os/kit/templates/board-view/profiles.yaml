@@ -1,0 +1,8 @@
+schema: aos-board-profiles-v1
+profiles:
+  generic:
+    snapshot_age_warning_hours: 24
+    completion_unit: declared-deliverable
+  bug-fixes:
+    snapshot_age_warning_hours: 24
+    completion_unit: verified-patch

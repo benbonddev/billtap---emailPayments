@@ -1,0 +1,424 @@
+--- design-fix-plan-next/SKILL.md
++++ design-fix-plan-next-fa/SKILL.md
+@@ -1,11 +1,11 @@
+ ---
+-name: design-fix-plan-next
+-description: The findings-shaped design core (transitional identity of design-fix-plan) — turns review-session findings (1 to many, across one or many modules), a confirmed bug, or a scoped change into a review-cleared, slice-structured remediation plan plus a residue-free implementation handoff. Session-shaped in, territory-shaped through; partition → ground → confirm → synthesize → gate → plan → verify on the four-move spine, with the traceability matrix, chip routing for out-of-scope findings, the shared terrain store, and effect-driven review gears (the transmission). Use when findings or defects need a vetted fix plan before any code is written. Do NOT use for feature/idea/proposal work (design-plan core generates questions and missions instead), to review a plan (plan-review-ultimate), or to implement anything. Never writes production code, never commits, never stages
++name: design-fix-plan-next-fa
++description: The findings-shaped design core, fa variant (experimental sibling of design-fix-plan-next, selected explicitly) — turns review-session findings (1 to many, across one or many modules), a confirmed bug, or a scoped change into a review-cleared, slice-structured remediation plan plus an implementation handoff that carries every reported issue, the problem each slice fixes and how its fix is proven. Same spine, matrix, chip routing, terrain store and review gears as design-fix-plan-next; fa starts investigation from the behavior the repair must guarantee, examines every amendment as a change to the repair, and has its closing reviewers read the handoff as the developer will get it. Use when "design fix plan fa" or the fa variant is named and findings or defects need a vetted fix plan before any code is written. Do NOT use for feature/idea/proposal work (design-plan core), to review a plan (plan-review-ultimate), or to implement anything. Never writes production code, never commits, never stages
+ user-invocable: true
+ kind: core
+ ---
+ 
+-# design-fix-plan — the fix core
++# design-fix-plan (fa) — the fix core
+ 
+ ## Conducted-stage mode (binding override)
+ 
+@@ -108,6 +108,12 @@
+ - `DESIGN.md` is the candidate, not its history: no case id, round token, finding count,
+   or review narration in it; that record belongs in `CHANGELOG.md` and the workspace.
+ - The trusted runtime, not this worker, promotes outputs and renders the handoff.
++- fa adds no output, no `WORKSPACE.yaml` key and no register or bare-list content to this
++  mode. The amendment footprint (4b, question 6) is authored work here: write it in
++  `CHANGELOG.md` beside the round's line, never in the register row, the bare list or
++  `DESIGN.md`.
++- The playbook chooses the artifact its reviewers read; the self-sufficiency lint (4a) is
++  what makes `DESIGN.md`'s rendered sections enough whichever artifact that is.
+ 
+ You are the **main designer**: partition calls, verdicts, synthesis, the plan, and all
+ adjudication are yours inline — evidence agents inform, judges independently check,
+@@ -143,12 +149,24 @@
+ seam-closure tables (`_shared/seam-closure-tables.md`) are how the floor becomes
+ checkable.
+ 
++**Investigation starts from the behavior the repair must guarantee** — read from the
++assignment and its governing contracts, never from a finding's suspected cause or
++proposed remedy, nor from a candidate patch. It establishes where and why that behavior
++fails today. Then, for the candidate repair, it examines three things: what the repair
++relies on, what depends on what it changes, and what it newly makes possible. Those
++three are examined again whenever the repair changes: an amendment after review is a
++change to the repair, and it gets the questions the original repair got.
++
+ ## Orientation (move 1a)
+ 
+ 1. **Input**: a findings batch (the common case: a review session over 1–40 touched
+    files), a single confirmed bug, or a scoped change; pasted, file, or case-mounted
+    (`PICKUP.md → TICKET.md → SOURCE_TICKET.md → WORKSPACE.yaml`). Feature-shaped input
+    routes to the design-plan core (case-mounted: validated bind/supersede transition).
++   Keep the assignment as received: every intake finding verbatim under its id, and
++   every attributable ruling (excerpt · who · when · where); nothing downstream is copied
++   from a summary. A plan review returned against this core's own frozen handoff is a
++   further input with its own path: *Re-entry from an external plan review*, below.
+ 2. **Workspace**: caller mount wins → case workspace → standalone
+    `<agent-os-root>/projects/<project>/workspaces/designs/<slug>_fix/` (resolve Agent OS
+    per the standard ladder; unresolvable → one question, stop writing). Never fall back
+@@ -157,6 +175,9 @@
+    single obvious territory, low blast · standard — default · heavy — shared contracts /
+    persistence / security / money / ordering / prod-adjacent. Case profile wins when
+    mounted; escalate freely, never de-escalate.
++   A mechanism trigger (1d) that reaches a shared contract, persistence, ordering or
++   competing operations is this rung's heavy condition met by the repair instead of by
++   the intake: escalate then.
+ 4. **Mode**: interactive / autonomous-park (default) / autonomous-to-end — same
+    semantics as the feature core. State header in `00_ORIENT.md` (authority standalone;
+    projection when `WORKSPACE.yaml` is mounted). The header also records
+@@ -181,6 +202,17 @@
+    repair, not necessarily changing it. **Route unknowns, never park them**: technical →
+    read the code; product → consultant first; only genuine either-way calls reach the
+    human (batched).
++6. **Required behavior first**: before partition, write in `00_ORIENT.md` a first
++   statement of the item under repair and the behavior it must guarantee, established
++   the way the tripwire says — from the complete assignment and the governing contracts.
++   Findings are then testimony about where that behavior fails. Confirm completes the
++   statement's authority, and it is revised with the problem model, never left as first
++   written. Behavior the assignment owes *on the paths where the reported behavior
++   fails*, that no finding names, enters as a `designer-discovered` problem under the
++   same scope checks. Behavior on a path outside the invariant's causal boundary (1d,
++   failure class) is outside the item: relationship `unrelated` on that boundary
++   evidence, chipped. A broader principle that also governs unrelated behavior never
++   enlarges the item.
+ 
+ ## MOVE 1 — GROUND (partition → ground → confirm)
+ 
+@@ -230,14 +262,57 @@
+ finding includes everywhere its fix lands. Where the plausible fix changes a shared or
+ persisted seam, the confirm dispatch's answer contract carries the seam-closure
+ columns, so the census is *built* here, not reconstructed at preflight. Scoped-change input:
+-verify premises instead (verified / unverified / wrong). Before leaving Confirm, ask:
+-what does each plausible fix's correctness depend on that nobody has read? Read it
++verify premises instead (verified / unverified / wrong). Before leaving Confirm, ask of
++each plausible fix: what does it rely on that nobody has read · what depends on what it
++changes · what would it newly make possible? Read it
+ now, or record it as an open uncertainty in the problem model — never carry it
+ silently into synthesis. If no actionable, in-scope problems remain and no material
+ symptom or uncertainty is unresolved → STOP and report the evidenced no-change outcome
+ (the fix core's sufficiency gate); a refuted explanation never closes an unexplained
+ symptom. Output `03_INVESTIGATION.md`.
+ 
++*Confirm also establishes, for every confirmed issue* (all of it lands in
++`03_INVESTIGATION.md`; the observed-failure and failure-class items always run, and for
++the rest depth follows the repair — a local fix that moves no shared surface and adds
++no state answers the affected-cases and trigger items in a line citing the read that
++shows it):
++
++- **The failure actually observed.** The explanation predicts the wrong value, order or
++  state seen under the observed conditions, not merely that something could go wrong
++  there. Trace backward from the bad output to its producer and authority and forward
++  from the plausible owner to the final consumers, and reconcile the two. A correction
++  that hides the symptom at a later stage while an earlier stage still emits the wrong
++  intermediate has masked the defect, unless that intermediate lies outside the required
++  behavior. When two defects are each necessary for the symptom, fixing one leaves the
++  other latent: establish whether it still defeats the required behavior.
++- **The failure class, not the reported syntax.** Search for other instances of the
++  evidenced mechanism inside this invariant's causal boundary — another writer, bypass,
++  representation, lifecycle phase or fallback — by what the code does, not by the
++  reported identifiers: a reverse claimant under a different field name is the same
++  failure; an unrelated selector with the same shape is not. When a plausible fix
++  introduces or redefines the test for a fact, every other site that decides that fact
++  is in its territory: switched to the canonical test, or shown equivalent for every
++  input its contract accepts. This is how related defects enter the repair; it is never
++  a license for a module-wide cleanup (scope tripwire).
++- **Affected cases.** The existing cases on a violating path, or whose output a
++  plausible fix would alter: each with its required behavior and authority and its path
++  to the final consumer, grouped by required behavior, never by equal output value.
++  (Cases the repair would *introduce* belong to an approach, not to Confirm: 2b.)
++- **Mechanism triggers** (`references/triggers.md`; read a section when its trigger
++  appears — here for a plausible fix, at synthesis for the chosen mechanism, at a fold
++  for its footprint): shared or persisted boundary · identity, equality, selector or
++  progression · validation, admission or certification · competing operations or partial
++  failure · fallible dependency, durable evidence, recovery or a gate. A trigger fires on
++  what the repair touches, whatever rung the intake earned. Each fired trigger leaves
++  rows in the census, the cases or the problem model, or the evidence that nothing is
++  owed.
++- **Reproduction needs a grant.** Running code is never self-issued. When a human or the
++  mount grants it and names the commands, reproduce each confirmed failure on a
++  disposable copy outside the working tree, without touching Git state, and cite the
++  command and revision; a failed
++  reproduction, an empty search or a missing test refutes nothing. Without a grant
++  every claim about runtime behavior is a read, and says so.
++
+ ## MOVE 2 — GATE (synthesize → gate)
+ 
+ **2a Synthesize** (main, always — this is YOUR seeing): **consolidate findings that
+@@ -286,7 +361,8 @@
+ **2b Gate** (judge dispatch: `vet2-gate`, blind, self-grounds, five-verdict routing):
+ Record in `05_APPROACH.md` the approach sketch per design problem, confirmed-issue summary and **a
+ one-line blast summary per approach** (surfaces it moves · consumer count from the
+-confirm census · the absorb / migrate-all-consumers / redesign choice it implies) + the
++confirm census · the absorb / migrate-all-consumers / redesign choice it implies · the
++cases it would introduce, each with the requirement that governs it) + the
+ status of each load-bearing premise and every material unresolved obligation the judge
+ needs to assess the candidate. Dispatch `vet2-gate` on that artifact per the minimal handoff and save its returned
+ review as `05_GATE.md`; no ground docs, synthesis narrative, prior verdicts or coaching. The gate judges the approach WITH its
+@@ -312,10 +388,13 @@
+ migration, rollout or attestation section earns its place by an evidenced obligation —
+ a real population, a compatibility contract — never by the intake's vocabulary, and
+ never appears without one; deleted on sight otherwise) ·
+-Decisions (register's public face — the current verified problem statements, governing
+-constraints, premise statuses and material unresolved obligations live here, so a fresh
+-judge sees the candidate's truth without its history) · Contracts (seams exact; the no-assumed-contracts
+-rule: uncited existing shapes are unwritable) · **Introduced cases** — for the chosen
++Decisions (register's public face — governing constraints, the decision behind each
++mechanism with the alternative it displaced, and premise statuses, so a fresh judge sees
++the candidate's truth without its history; verified problem statements live with the
++slice that fixes them and open obligations in Basis, because the renderer links this
++section and does not copy it) · Contracts (seams exact; the no-assumed-contracts
++rule: uncited existing shapes are unwritable) · **Cases** — the affected cases from
++Confirm take the row shape below, and so do the introduced ones: for the chosen
+ mechanism, what the correction newly makes possible, impossible or differently
+ observable (a new refusal reason, exclusion, default, intermediate state, fallback
+ result, or a newly reachable combination of existing states) and which governing
+@@ -364,6 +443,41 @@
+ parse contract**: the renderer matches the canonical H2 names (parenthetical decoration
+ allowed); a novel heading is a render refusal, never a silent drop.
+ 
++**The rendered sections carry the issue, the purpose and the proof.** These are labeled
++blocks under the canonical H2s, never new H2s; a reviewer or developer holding only what
++the renderer copies must lack nothing (4a, self-sufficiency lint).
++
++- **Assignment** (first block under **Contracts**; `length earned` in any accretion
++  audit): the repository · every *intake* finding verbatim under its id, each followed
++  by its matrix row's values copied as they stand (Truth · Relationship · Problem(s) ·
++  Slices · Closure) — this block is the matrix's rendered projection for intake
++  findings, never a paraphrase of it · every attributable ruling (excerpt · who · when ·
++  where) · the item's required behavior with its authority as currently established.
++  Never a cycle raise, a review verdict or any other history.
++- **Basis** (under **Contracts**): only what the implementer must verify or must not
++  mistake for fact — every `assumed` row with its flip cost, every guarantee the repair
++  introduces (`proposed — new`) with its owner, every material open obligation with its
++  next check. Verified facts stay cited where they are used.
++- **To the implementer** (first block under **Slices**, in this wording):
++
++  > These slices are a proposed route, not a leash. Each slice states the problem it
++  > fixes, and that problem is the slice's purpose. A slice is done when its Acceptance
++  > observation holds at the final consumer, not when its steps are complete. A defect
++  > that following this plan would produce is a plan defect to report, never a defence.
++  > How far you may depart from the route is the developer leg of
++  > `_shared/altitude-contract.md`, which this handoff does not change.
++
++- **Every slice carries these fields, labeled, in this order** (the one statement of the
++  slice shape; the slice law above still governs their content):
++
++  | Field | Carries |
++  |---|---|
++  | **Problem** | the verified problem and finding ids · what goes wrong and under which conditions · what should happen and on whose authority · why this mechanism explains the observed failure. Stated once; a second owning slice cites it. |
++  | **Change** | intent and constraints at altitude · the seams touched, by reference to **Contracts** · what must change. |
++  | **Preserve** | each consumer and behavior that must stay true, by census reference, with the absorb / migrate / redesign choice. |
++  | **Acceptance** | the ship criterion: per case, trigger → the observation at the final consumer → the command · the reproduction recipe where one was observed · one line on why this check fails under a wrong or partial repair. |
++  | **Stop conditions** | the discoveries that send this slice back to design. |
++
+ **The boundary law — judge every fix at its consumers, never at the change site.** A
+ fix that is technically correct where it is written is WRONG if it breaks what depends
+ on the changed surface (a reusable workflow "fixed correctly" while five calling repos
+@@ -388,19 +502,36 @@
+ justified enabler) and, separately, **readiness** (an owed row still `open` blocks;
+ `addressed` is the conclusion the ownership lint checks, never a reason to skip a row)
+ · depth
+-computed, edges interrogated · ship criteria provable (name the command) ·
+-resolution-ladder lint · no-assumed-contracts lint · scope-law scan · introduced-case
+-lint (every material introduced case has its row with an owning slice and an
+-acceptance observation; a closed-set change lists every member) · transfer lint (every
+-reused-mechanism claim records its conditions) · projection lint
++computed, edges interrogated · ship criteria provable and discriminating (name the command; then ask whether the
++problem could still be present, or a preserved behavior broken, while that observation
++stays true — a check that passes under a wrong or partial repair is replaced or
++complemented, and a test double standing in for a producer emits the producer's real
++states) ·
++resolution-ladder lint · no-assumed-contracts lint · scope-law scan · case
++lint (every affected case and every material introduced case has its row with an
++owning slice and an acceptance observation; a closed-set change lists every member) ·
++trigger check (every fired mechanism trigger left its rows or its nothing-owed
++evidence) · transfer lint (every
++reused-mechanism claim records its conditions) · self-sufficiency lint — the
++projection lint, widened: delete every section the renderer does not copy; from what
++remains and the repository alone a reviewer can establish what was reported, what is
++owed, which problem each slice fixes and how its fix is proven, and a developer can
++build the right thing and know when to stop; the Assignment's row values are the
++matrix's, verbatim, and its required behavior is the problem model's current one
+ (every constraint, preservation obligation, prerequisite or stop condition the
+ implementer must honor appears in a rendered section — Contracts, Slices, Required
+ Downstream Updates, Risk Checkpoints; nothing execution-critical lives only in
+ Decisions or another design-only section, which the renderer links and does not copy)
+ · smallest-change
+ check ("considered <minimal> vs <chosen>; chose larger because —") · premise rows
+-re-verified still true · premortem (three ways wrong, likelihood × impact, then CHECK
+-each). **Heavy rung adds the readiness gate** (seam tables §3): interleaving matrix
++re-verified still true · the **challenge**, before this and every later review
++dispatch, on the whole candidate: implemented exactly as written, could a reported failure remain,
++another owed case stay wrong, or required behavior break — and which observation would
++expose it? One risk-directed pass at the strongest realistic counterexample the
++mechanism warrants (another writer, an input distinction, a failure sequence, a
++consumer), never a count; a source trace or an observation settles a concern, a
++plausibility story does not, and a concern that survives is an open uncertainty in the
++problem model, never a note. **Heavy rung adds the readiness gate** (seam tables §3): interleaving matrix
+ both directions for every competing pair · crash/restart modeled · codec/version/
+ reload for persisted shapes · every infrastructure component has a real population
+ and consumer · no test compensating for a missing contract — only then does the first
+@@ -420,9 +551,18 @@
+   `plan-review-ultimate`**: the materiality-gated closer that hands the designer a path
+   forward and accepts Good-as-is; the right temperament to decide a plan is DONE, the
+   wrong one to open with.
+-- Fresh leaf per cycle (mounted-leaf); request = the selected skill + the current
+-  `DESIGN.md` + the allocated cycle output, nothing else. The design carries the
+-  requirements, decisions and attributable rulings; prior cycles, preflight, workspace
++- **Those `plan-review-ultimate` cycles read what the developer will get.** Render the
++  current candidate to a review copy at `07_CYCLES/C<n>.handoff.md` and send that copy
++  as the cycle's artifact; leave no `08_HANDOFF.md` behind for a candidate that is not
++  frozen. The opening red-team keeps `DESIGN.md`, as its mounting expects. Where the
++  renderer cannot run or will not render an unfrozen candidate, the artifact stays
++  `DESIGN.md` — never a hand-made copy — and the self-sufficiency lint carries the weight. The state header records the closing
++  confirmation's artifact as `review_target: handoff | design (<reason>)` and the
++  terminal package reports it; a design-only review is never described as a review of
++  the handoff.
++- Fresh leaf per cycle (mounted-leaf); request = the selected skill + the cycle's
++  artifact + the allocated cycle output, nothing else. The artifact carries the
++  assignment, the requirements and the attributable rulings in its rendered sections; prior cycles, preflight, workspace
+   internals and dispositions stay with you. The judge writes `07_CYCLES/C<n>.md`.
+ - Judges return **routable verdicts** (severity + verdict-class + named area). A finding
+   with no area goes back to the reviewer, never into a fold.
+@@ -456,6 +596,16 @@
+    amendment.
+ 5. Why is the next candidate ready — what establishes the affected invariant across its
+    relevant cases? Answering every returned bullet is not readiness.
++6. What does my amendment itself change? Before a fold lands, write its **footprint** in
++   `CHANGELOG.md` beside the round's line (never in `DESIGN.md`): the seams it moves or
++   adds · what it newly makes possible · what it relies on that nobody has read · which
++   consumers, cases, proofs and closed dispositions read what it changes. Check each
++   entry against the census, the cases and the premises. An entry those rows already
++   establish is re-verified and the fold stays bounded: narrow is correct. An entry they
++   do not establish is itself the G4 effect (a boundary or dependency insufficiently
++   established) or a G3 proposition, whatever the finding looked like: it gets what the
++   original repair got at Confirm before any reviewer sees it. A footprint you cannot
++   state means the amendment is not yet understood.
+ Route the established effect through the gears; the gears execute the answer.
+ 
+ *The gears, selected by established effect, never by label or count* (the contract's
+@@ -544,11 +694,14 @@
+ - **Escape log — written, not narrated**: each accepted cycle finding's disposition line
+   carries one word for the front move that should have caught it (`partition` · `ground`
+   · `investigation` · `synthesis` · `gate` · `none` for a fact that did not exist at
+-  GROUND). It decides nothing by itself: a recurring word prompts the question, it does
++  GROUND) and, where identifiable, the discovery method that missed it, in a phrase.
++  It decides nothing by itself: a recurring word prompts the question, it does
+   not answer it — several findings can share a stage without sharing a cause, and one
+   wrong assumption can surface under several stages. The diagnosis that counts names the
+   **method** that keeps missing ("our census started from the reported files instead of
+   the changed relationship, so each amendment missed another writer"), never the stage.
++- **The challenge re-runs on the whole candidate before every review dispatch** (4a),
++  not on the touched sections alone.
+ - **A clean confirmation cycle closes the loop.**
+ 
+ **The brake** (never the selector):
+@@ -585,7 +738,10 @@
+ 
+ **4c Verdict + freeze**: `APPROVAL.yaml` (aos-approval-record-v1, review-cleared,
+ digest-bound; flat contractual core `schema` · `design_path` · `design_digest` ·
+-`state` as top-level keys). Bind review to the source state actually inspected: record
++`state` as top-level keys). Where the closing confirmation read a rendered copy, render
++the candidate again to a new file beside that copy before this record is written: if its
++content differs from that copy, the renderer's own stamps aside, the confirmation is
++stale and a fresh one reads the new render first. Bind review to the source state actually inspected: record
+ the reviewed head plus a content digest of every dirty path the review saw, in
+ `APPROVAL.yaml` as extension fields. Before freeze, enumerate every change since that
+ state — modifications, additions, and relevant untracked files. Re-verify changed cited
+@@ -597,12 +753,34 @@
+ repository has since invalidated. WORKSPACE.yaml state fields current at freeze — including
+ cycle debt and lineage basis. Terminal package: the speakable line · assumption register with flip
+ costs · **`Surprises → routed`** (pack / terrain / escape log / chips, or `None
+-observed — <reason>`). Review-cleared ≠ approved; the human's recorded acceptance
++observed — <reason>`) · the closing confirmation's artifact (`review_target`) · every
++escape with its word and method. Review-cleared ≠ approved; the human's recorded acceptance
+ approves. Case-mounted: emit `review-ready`; the formal round owns the rest.
+ 
+ **4d Render**: `python3 tools/render_handoff.py <workspace>` → residue-free
+ `08_HANDOFF.md` (claim labels intact; matrix stays in DESIGN.md — the handoff links it).
+ 
++## Re-entry from an external plan review (standalone)
++
++A reviewer outside this run returns raises against a frozen handoff of this core. That
++is neither a new findings batch nor a new run:
++
++- Reopen the same workspace and lineage. The counters continue (`substantive_cycle_debt`,
++  `substantive_cycles_total`); the external review is one substantive review returned.
++  An exhausted policy parks `NOT READY — needs decision` naming the raises, exactly as
++  it would mid-run.
++- Every raise gets its own row and its three covenant answers. It is a claim about the
++  behavior the plan *proposes*, judged against the plan and repository evidence — never
++  re-confirmed against today's code as if it were an intake finding. A closure without a
++  correction uses the investigator handoff's plan-review form.
++- Before the first fold lands, withdraw the frozen `08_HANDOFF.md` and record in
++  `CHANGELOG.md` that the earlier approval is superseded; the next freeze replaces
++  `APPROVAL.yaml`.
++- Then 4b as for any cycle: established effect, footprint, one consolidated fold,
++  focused preflight with the challenge, a fresh closing confirmation on the re-rendered
++  review copy, freeze, render.
++- These raises are review history. They never enter the Assignment block.
++
+ ## Degraded modes (declared, never silent)
+ 
+ Without dispatch, authorized evidence gathering and design reasoning may continue
+@@ -642,43 +820,25 @@
+ - **Rules terminate; artifacts breed findings** — add no side artifact the moves don't
+   already require.
+ - **Never commit.**
++- **"The reviewer named the gap, so fix the gap"** → the amendment is a repair: its
++  footprint first (4b, question 6), then the challenge on the whole candidate. A fold
++  sized to the finding's wording is how a clean plan becomes an eight-cycle one.
++- **"I followed the plan"** → the plan carries each slice's problem and a discriminating
++  Acceptance observation so that this is never a complete answer; a slice without them
++  fails the self-sufficiency lint before any reviewer sees it.
+ 
+ ---
+-version: 0.4.0 (transitional identity; promotes to `design-fix-plan` on Ben's recorded
+-approval after certification re-run (fixtures/traps.md) + invoke-both regression) ·
+-model-stamp: fable · last_verified: 2026-10-09 (structural; certification owed) · changelog: 0.4.0 (2026-10-08, proposal
+-`wip_os_designs/design-fix-plan-next-0.4.0-proposal.md` round 1): gears selected by
+-established effect, labels orient (transmission v1.3.0) · three-axis disposition —
+-truth, relationship, closure (covenant v1.2.0) · G3 an obligation never subsumed, and
+-the gate on closing without a correction via the investigator handoff · G5 re-cut test,
+-retain/replace/reopen sweep, obligation transfer · repetition and accretion are
+-diagnoses · cumulative `substantive_cycles_total` · introduced-case and reused-mechanism
+-rows in Move 3 with preflight lints · origin is provenance only · method rerun ·
+-local premise-sweep restatement replaced by a reference · 4b and the conducted section
+-restructured as per-gear and per-rule bullets (2026-10-09) · earlier: transmission mounted in 4b
+-(verdict-selected gears; G3 = Confirm re-mounted mid-cycle; G4 = partition→ground→
+-confirm scoped; count demoted to brake; non-resettable debt; tripwires + accretion
+-check) · 0.2.1 raises this mounting's substantive-cycle and material-fold ceilings
+-from three to ten without changing design-plan-next · premise rows in synthesis + invalidation sweep · seam-closure census built
+-at confirm, closed at preflight + heavy readiness gate · dormant-enabler rule ·
+-intentional-by-design verdict · finding-disposition covenant bound · routable
+-verdicts required · 0.2.2 (2026-09-09, after the reciprocal-only-bill-debt-links run):
+-failed dispatch retried once before inline fallback · census starts from the seam
+-identifiers tree-wide, a class without sites is an open cell · coverage line required
+-on every ground doc, inline included · escape word written per accepted cycle finding ·
+-closing cycle defined by the prior verdict · 0.2.3 (2026-09-10): one
+-red-team per lineage (opening, and again after a G5 re-cut), plan-review-ultimate
+-for every other cycle on every rung; heavy-rung two-lens rule and the closing
+-definition removed · 0.3.0 (2026-09-11, adaptive investigation + team contribution):
+-control rule replaces the opening — evidence selects work, current problem model in
+-04_SYNTHESIS · discriminating explanation replaces mandatory 5-whys · findings
+-consolidate or split (many-to-many matrix with Problem(s)) · open symptoms and the
+-evidenced no-change exit · scope tripwire distinguishes dependencies from new
+-objectives · gate truth floor (today's facts verified, introduced guarantees stay
+-`proposed`, acceptance never waives a floor) · projection lint at preflight · G3 exits
+-by evidence impact + `inconclusive` · G4 reopens evidenced dependents by citation and
+-seam search · opportunities as G1 with disposition · assessment triggers replace
+-count-selected G5 · escape word prompts, never answers · freshness check at freeze ·
+-0.3.1 (2026-09-11, review-3 amendments): freeze binds to the inspected source state and
+-searches uncited changes · Inconclusive at intake and a survivable park · G3 brief
+-names the repair under assessment (transmission v1.2.1) · pending-evidence disposition · 0.3.2 (2026-09-11): recorded rulings reach the judge with provenance
++version: 0.5.0-fa (experimental sibling of `design-fix-plan-next` 0.4.0; replaces nothing
++until the paired evaluation in `maintenance/FA-NOTES.md` has run) · model-stamp: fable ·
++last_verified: 2026-11-24 (structural only; no behavioral run, renderer and playbook
++unseen) · changelog: 0.5.0-fa (2026-11-24): investigation ordered from required behavior
++(orientation item 6) · Confirm adds the observed-failure test, failure-class and
++sibling-decider search, affected cases and mechanism triggers by repair, not rung ·
++reproduction only under a named grant · introduced cases judged at the gate ·
++Assignment, Basis, implementer note and one slice shape in rendered sections · problem
++statements move from Decisions to their slices · preflight's premortem replaced by the
++challenge, ship criteria must discriminate, projection lint widened to self-sufficiency ·
++closing cycles read a rendered review copy, compared again before the approval record ·
++finding question 6, the amendment footprint · re-entry from an external plan review ·
++everything else, including conducted-stage mode, the gears, the brake and freeze,
++carried from 0.4.0, whose footer holds the earlier history.

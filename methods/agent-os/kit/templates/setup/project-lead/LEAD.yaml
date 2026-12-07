@@ -1,0 +1,15 @@
+schema: aos2-project-lead-v1
+lead: project-lead-{project}
+role: project-lead
+project: {project}
+areas: [{areas}]                         # every area of the project unless Ben narrowed it
+may_apply_board_changes: true            # Ben, 2026-09-18: establish, retire (archive, never delete), reorder, hold, exclude
+area_config: AREA.yaml                   # the project-level config when the project has no areas; omit when every area has its own
+knowledge: [knowledge]                   # project-relative starting points, never limits
+backlogs: [backlog]                      # the whole backlog: inbox, queues, needs-you, cross-cutting
+records: project-lead                    # project-relative, like every path here
+unowned_requests: project-lead/requests
+digest: {channel: {digest_channel}}      # one durable project digest; a notification only when something needs Ben
+estate_docs: []                           # optional: documents beside the projects (paths from the Agent OS root), granted one path at a time
+investigator: null                       # a worker id (e.g. claude-triager): when set, a firing looks into each blocked case of this scope once, and resumes it when a resume rule allows
+cadence: null

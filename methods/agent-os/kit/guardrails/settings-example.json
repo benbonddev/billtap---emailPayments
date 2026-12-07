@@ -1,0 +1,52 @@
+{
+  "_comment": "Unattended/autonomous deny profile. Merge selectively into Claude Code settings; these broad Git mutation denies are defense-in-depth and intentionally prevent ordinary interactive grants in sessions using this profile. Autonomous capability manifests remain the fail-closed authority. Use a separate supervised interactive profile for direct grants. Adjust paths to your machine.",
+  "permissions": {
+    "deny": [
+      "Bash(git add*)",
+      "Bash(git *add*)",
+      "Bash(git commit*)",
+      "Bash(git *commit*)",
+      "Bash(git push*)",
+      "Bash(git *push*)",
+      "Bash(git merge*)",
+      "Bash(git *merge*)",
+      "Bash(gh pr create*)",
+      "Bash(gh *pr *create*)",
+      "Bash(gh pr merge*)",
+      "Bash(gh *pr *merge*)",
+      "Bash(gh pr ready*)",
+      "Bash(gh *pr *ready*)",
+      "Bash(gh pr edit*)",
+      "Bash(gh *pr *edit*)",
+      "Bash(gh pr close*)",
+      "Bash(gh *pr *close*)",
+      "Bash(gh pr reopen*)",
+      "Bash(gh *pr *reopen*)",
+      "Bash(gh pr review*)",
+      "Bash(gh *pr *review*)",
+      "Bash(gh pr comment*)",
+      "Bash(gh *pr *comment*)",
+      "Bash(git tag*)",
+      "Bash(git *tag*)",
+      "Bash(terraform apply*)",
+      "Bash(terraform destroy*)",
+      "Bash(tofu apply*)",
+      "Bash(kubectl delete*)",
+      "Bash(kubectl apply*--force*)",
+      "Bash(gcloud * delete*)",
+      "Bash(az * delete*)",
+      "Bash(rm -rf /*)",
+      "Read(**/.env*)",
+      "Read(**/*.pem)",
+      "Read(**/*.key)",
+      "Read(**/id_rsa*)",
+      "Read(**/.kube/config)",
+      "Read(**/*.tfstate*)"
+    ]
+  },
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
+  }
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "BillTap Project Lead"
+  short_description: "Manage BillTap boards, cases, and handoffs"
+  default_prompt: "Use $billtap-project-lead to ground the BillTap Agent OS project and manage the requested project, board, case, or cross-computer handoff."

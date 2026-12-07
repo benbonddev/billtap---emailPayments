@@ -1,0 +1,4 @@
+interface:
+  display_name: "Investigate Findings"
+  short_description: "Validate review findings with evidence"
+  default_prompt: "Use $investigate to validate these code review findings against the code and report which claims hold up."

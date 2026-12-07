@@ -1,0 +1,19 @@
+schema: aos2-delivery-lead-v1
+lead: delivery-lead-{scope_id}
+role: delivery-lead
+project: {project}
+scope: {scope_path}                      # a board, an area, or the project
+area_config: {area_yaml_path}
+agents:                                  # which agent does which kind of work HERE; the lead never picks outside this map
+{agents_by_kind}                         #   e.g.  design: aos-fix-designer-claude-only / fix: aos-fixer-claude-only / implement: <agent>
+runs_work: "{runs_work}"                   # no: manages the board, hands Ben the ticket and a prompt (default) | on-request: also runs what Ben tells it to | yes: also runs what its own plan calls for
+consult_on_blocker: {consult_on_blocker} # default true; with runs_work on-request/yes and a focused architect mapping, research an assigned case before escalation
+investigator: null                       # a worker id (or the area's technical lead's worker): with it, a firing looks into each blocked case once before it is left for Ben
+default_agreement: {default_agreement}
+technical_lead: {technical_lead_or_null}
+reports_to: {reports_to}                 # the project lead, or ben
+records: {scope_path}/delivery-lead
+# The day's budget is on the agent file (`budgets.day`), where the scheduler reads it; every seating of this lead shares it.
+delegation: []                           # empty: no autonomous delegated changes; ordinary reports and Ben-requested actions use existing writers
+estate_docs: []                           # optional: documents beside the projects (paths from the Agent OS root), granted one path at a time
+cadence: null

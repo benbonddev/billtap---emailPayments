@@ -1,0 +1,12 @@
+schema: aos-console-project-v1
+title: {title}
+summary: {summary}
+lead: null                      # a project lead id when one answers for the whole project; null leaves Home read-only
+overview: true                  # Home opens with Right now: decisions, moving, reconciliation, next action; false to start with the sections
+sections:
+# Keep only the sections whose folders exist. Order is display order.
+- {id: releases, kind: releases, title: Releases, path: releases}
+- {id: readiness, kind: readiness, title: Release readiness, path: releases}
+- {id: boards, kind: boards, title: Boards}
+- {id: inbox, kind: records, title: "Fix queue · inbox", path: backlog/inbox}
+- {id: runs, kind: runs, title: Engine runs}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "OS Launchd"
+  short_description: "Manage Agent OS LaunchAgents safely"
+  default_prompt: "Use $os-launchd to inspect, install, pause, resume, verify, reconcile, or remove an Agent OS launchd schedule."

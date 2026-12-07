@@ -1,0 +1,97 @@
+# kit/templates/module-workspace/TEMPLATE.yaml
+# What `tools/module_workspace/cli.py setup` creates in a module workspace, from which file.
+# The layout and record formats are in kit/skills/_shared/module-workspace-contract.md.
+#
+# Placeholders are `{key}`. In a `yaml` file a value is written as a YAML value: a string
+# quoted, a list inline, or, where the placeholder fills its whole line, one list entry per
+# line. In a `text` file a string is written as is and a list as Markdown bullets. Setup fills
+# every placeholder or stops; nothing is left unfilled.
+schema: module-workspace-template-v1
+
+placeholders:
+  module_name: The module's name, such as financialSimulation
+  repository: The workspace repository, owner/name
+  purpose: fix | feature | review, as answered at setup
+  source_path: Where the module source and tests live in the workspace
+  mandate: The owner's default mandate, in the owner's words
+  set_on: The setup date, YYYY-MM-DD
+  first_item: The first item's ID
+  first_runbook: The runbook for the first item
+  supplied: What the owner supplied, and its provenance
+  validation: The module's key validation commands
+  handback: How work returns to the app; null until chosen
+  domain_rules: Rules never broken that come from the supplied documents
+  agent_os_repo: The agent-os repository, owner/name
+  agent_os_commit: The pinned agent-os commit
+  deployment_facts: "The owner's deployment facts at setup, each `- DF-NN (date) ...` line, or one saying none is recorded"
+  source: "The source's state: received, with the commit that brought it in and the date, or pending"
+  pending: Inputs still to come (source, bugs), each taken by intake when it arrives
+  agent_os_mode: vendored (a copy in the workspace, the default) | checkout (a separate clone)
+  agent_os_path: Where the vendored copy is; null for a checkout
+  agent_os_manifest: The SHA-256 of the vendored copy's MANIFEST.txt; null for a checkout
+  requires: Tools the workspace needs on the host
+  set_up_by: The setup skill and the agent-os commit it ran from
+  queue: The first queue entries
+  request: The owner's request for the first item, in the owner's words
+  specs: The design documents a feature item is built from
+  docs: The overview documents a review item starts from
+
+files:
+  - {from: base/README.md, to: README.md, format: text}
+  - {from: base/AGENTS.md, to: AGENTS.md, format: text}
+  - {from: base/WORKSPACE.yaml, to: WORKSPACE.yaml, format: yaml}
+  - {from: base/agent-os.lock.yaml, to: agent-os.lock.yaml, format: yaml}
+  - {from: base/CONTROL.yaml, to: CONTROL.yaml, format: yaml}
+  - {from: base/AUTHORITY.md, to: AUTHORITY.md, format: text}
+  - {from: base/QUEUE.yaml, to: QUEUE.yaml, format: yaml}
+  - {from: base/context/MODULE.md, to: context/MODULE.md, format: text}
+  - {from: base/gitignore, to: .gitignore, format: text}
+  - {from: base/roles/claude.yaml, to: roles/claude.yaml, format: yaml, runtime: claude}
+  - {from: base/roles/chatgpt.yaml, to: roles/chatgpt.yaml, format: yaml, runtime: chatgpt}
+
+# The vendored copy: agent-os at the pinned commit, unchanged and in its own layout, so a session
+# needs nothing outside the workspace. Setup makes it and `upgrade` replaces it. It holds the whole
+# kit, and the tools and data the kit's module methods run; tests/test_module_workspace.py checks
+# that every tool path those methods name is listed here.
+vendor:
+  path: methods/agent-os
+  include:
+    - kit
+    - tools/module_workspace
+    - tools/render_handoff.py
+    - tools/check_design_clearance.py
+    - tools/validate_missions.py
+    - autonomy/schemas/design-approval-record.schema.json
+    - requirements-autonomy.lock
+  # Earlier versions kept beside a skill, which no method reads: left out, so no agent mistakes
+  # one for the skill.
+  exclude:
+    - "* copy.md"
+    - "*_v_original.md"
+    - "*.legacy-*.md"
+
+# Generated, never written from a template: CLAUDE.md (from AGENTS.md), AGENTS.md's "Where skills
+# come from" (from the lock), the generated sections of context/MODULE.md (from WORKSPACE.yaml),
+# views/BOARD.md, views/FACTS.md and decisions/IN-FORCE.md. `render` writes them.
+#
+# Not written by setup: feature/MODULE-BINDING.yaml, which module-coordinator-feature copies to
+# context/MODULE-BINDING.yaml when a phased feature starts.
+
+# The first items, by purpose. Each becomes a queued item file, items/<id>.md: a header the
+# helper writes from the contract's format, then the body.
+seeds:
+  fix:
+    runbook: module-coordinator-fix
+    type: bug
+    id: BUG-{n:03d}          # one per report, numbered in the order given
+    body: the report, verbatim; a report that already has an item header is kept whole
+  feature:
+    runbook: module-coordinator-feature
+    type: feature
+    id: FEAT-001
+    body_from: seeds/feature.md
+  review:
+    runbook: module-coordinator-review
+    type: review
+    id: RV-001
+    body_from: seeds/review.md

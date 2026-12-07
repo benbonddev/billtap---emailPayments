@@ -1,0 +1,30 @@
+schema: aos-board-view-v1
+view_id: project-area-board
+scope:
+  project: example
+  area: example
+  board: example
+profile:
+  name: generic
+  snapshot_age_warning_hours: 24
+rank_source:
+  kind: aos2-queue
+  path: backlog/example/queue
+destination: example-board
+refresh_button: true
+# Set only with the owning lead's verified Codex chat (never a generated session ID):
+# refresh_chat:
+#   thread_id: <verified-thread-UUID>
+#   host_id: <verified-Codex-host-ID>
+#   label: <actual-chat-title>
+# Optional native mobile presentation of the same records:
+# mobile_destination: example-mobile
+publisher:
+  host: designated-host
+items:
+- work_id: example-work
+  ticket: backlog/example/queue/example-work.md
+  checkpoint: work/example-work.md
+  current_case: null
+  membership: owned
+references: []

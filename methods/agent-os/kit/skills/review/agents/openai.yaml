@@ -1,0 +1,4 @@
+interface:
+  display_name: "review"
+  short_description: "Bug-first reviews with finding provenance"
+  default_prompt: "Use $review to review this change for merge-blocking bugs and missing tests, and classify every finding by provenance."

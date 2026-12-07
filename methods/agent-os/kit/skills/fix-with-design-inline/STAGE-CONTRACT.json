@@ -1,0 +1,37 @@
+{
+  "schema": "aos2-skill-contract-v1",
+  "skill_id": "fix-with-design-inline",
+  "carries": [
+    "design-fix-plan-next",
+    "implement-slices-fable"
+  ],
+  "presets": {
+    "default": {
+      "reads": [
+        "context-manifest",
+        "project-map",
+        "workspace"
+      ],
+      "writes": [
+        "reserved-outputs",
+        "workspace"
+      ],
+      "completion": "patch",
+      "required_outputs": [
+        "design/DESIGN.md",
+        "design/CHANGELOG.md",
+        "implementation/WORK-REPORT.md",
+        "implementation/CHANGE-SET.md",
+        "implementation/DEVIATIONS.md",
+        "reviews/plan/dispositions-current.md"
+      ]
+    }
+  },
+  "tools": {
+    "shell": "workspace",
+    "tests": "workspace",
+    "web": "forbidden",
+    "consult": "bounded"
+  },
+  "nested_dispatch": "forbidden"
+}

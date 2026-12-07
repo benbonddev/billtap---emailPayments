@@ -1,0 +1,7 @@
+{
+  "schema": "aos-provisioning-ref-v1",
+  "provision_id": "{{PROVISION_ID}}",
+  "request": {"path": "{{REQUEST_PATH}}", "digest": "{{REQUEST_DIGEST}}"},
+  "receipt": {"path": "{{RECEIPT_PATH}}", "digest": "{{RECEIPT_DIGEST}}"},
+  "record_digest": "{{RECORD_DIGEST}}"
+}

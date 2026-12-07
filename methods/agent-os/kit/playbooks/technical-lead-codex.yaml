@@ -1,0 +1,67 @@
+# technical-lead-codex: the Codex seating of `technical-lead` (same stages, worker codex-lead; keep the two in step).
+# technical-lead: one invocation of a Technical Lead. The request that woke it is the ticket. This is the full pass: every stage runs, in order, and a stage with nothing to do says so in one line.
+# A single question ("answer this", "where do things stand") does not need this playbook: it is the lead skill in Ben's session, or one consult.
+# Answer or investigate what was asked, review the backlog in scope, and recommend the next set of work to the board's owner.
+# Seats: one worker on the generic `lead` skill; the runtime is the worker file's. Effort is on the stage's own `effort:` line.
+# The engine serves a lead its scope's files and a rendered STATE.md, parks its proposals as one decision (`propose`), and applies
+# what Ben approves under closed rules (`apply`): annotate, move, new-ticket, route-request. Provisioning and driving are the driver's.
+schema: aos-playbook-v1
+playbook:
+  id: technical-lead-codex
+  version: 0.1.0     # process test: low effort; raise the stage's `effort:` line for real work
+  owner: Ben
+  lifecycle: draft
+  work_kinds: [lead-pass]
+defaults:
+  automatic_retry: never
+  on_stage_failure: park-facing-downhill
+  night_eligible: false
+  single_writer: case
+  budgets: {wall_clock: 2h, turns: 600}   # pathology guards, not work limits
+stages:
+  - id: investigate
+    kind: engine-dispatch
+    worker: codex-lead
+    preset: investigate
+    effort: low                          # adjust here: low | medium | high | xhigh | max
+    entry: {status: requested}
+    inputs: [PICKUP.md, TICKET.md, SOURCE_TICKET.md, STATE.md, answers/ANSWERS.md]   # the ticket is the request; answers are Ben's
+    outputs: [lead/FINDINGS.md, lead/checkpoints/]
+    exit: {status: investigate-done}
+    budgets: {wall_clock: 2h, turns: 600}
+  - id: review-backlog
+    kind: engine-dispatch
+    worker: codex-lead
+    preset: review-backlog
+    effort: low                          # adjust here: low | medium | high | xhigh | max
+    entry: {status: investigate-done}
+    inputs: [PICKUP.md, TICKET.md, SOURCE_TICKET.md, STATE.md, answers/ANSWERS.md, lead/FINDINGS.md]   # the ticket is the request; answers are Ben's
+    outputs: [lead/BACKLOG-REVIEW.yaml, lead/checkpoints/]
+    exit: {status: review-backlog-done}
+    budgets: {wall_clock: 2h, turns: 600}
+  - id: recommend
+    kind: engine-dispatch
+    worker: codex-lead
+    preset: recommend
+    effort: low                          # adjust here: low | medium | high | xhigh | max
+    entry: {status: review-backlog-done}
+    inputs: [PICKUP.md, TICKET.md, SOURCE_TICKET.md, STATE.md, answers/ANSWERS.md, lead/FINDINGS.md, lead/BACKLOG-REVIEW.yaml]   # the ticket is the request; answers are Ben's
+    outputs: [lead/RECOMMENDATION.yaml, lead/REPORT.md, lead/ACTIONS.yaml, lead/tickets/, lead/checkpoints/]   # ACTIONS.yaml: what the lead proposes to change; always written, `actions: []` means nothing to apply
+    exit: {status: recommend-done}
+    budgets: {wall_clock: 2h, turns: 600}
+  - id: propose
+    kind: trusted-transition             # the pass parks as ONE decision listing every proposed row; Ben approves all, all but some, or none
+    action: propose-lead-actions
+    entry: {status: planned}
+    exit: {status: proposed}
+  - id: apply
+    kind: trusted-transition             # approved rows are applied under closed rules and journaled in lead/APPLY.ndjson; anything else is refused by name
+    action: apply-lead-actions
+    entry: {status: proposed}
+    exit: {status: applied}
+  - id: close
+    kind: trusted-transition             # later: mail and digest delivery; `deliver-pass` and `apply-board-proposals` slot in before this when the engine has them
+    action: complete
+    entry: {status: ready-to-close}
+    exit: {status: closed}
+    terminal: true

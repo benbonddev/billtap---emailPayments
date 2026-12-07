@@ -1,0 +1,48 @@
+# kit/templates/setup/case/DEFINITION.yaml (draft)
+schema: aos2-setup-definition-v1
+thing: case
+delegates_to: "aos case provision"          # the engine's verb owns creation
+needs:
+  - key: source
+    required: true
+    discover: [jira-key-or-url, ticket-path, pasted-text, failing-tests-named]
+    ask: "What is this case for? A Jira ticket, an existing backlog ticket, or describe it."
+  - key: project
+    required: true
+    discover: [current-project, source-paths-against-repositories]
+    ask: "Which project?"
+  - key: area
+    required: when-project-has-areas
+    discover: [source-paths-against-area_ownership]
+    ask: "Which area? {options}; the paths look like {best}."
+  - key: board
+    required: when-area-has-several-boards
+    discover: [words-in-request, each-board's-covers, the-source-ticket's-board]
+    ask: "Which board? {boards-with-outcomes}; this reads like {best}."
+  - key: repository
+    required: when-project-has-several
+    discover: [ticket-front-matter, source-paths]
+    ask: "Which repository does this land in? {options}"
+  - key: agreement
+    required: true
+    discover: [words-in-request, board-default, area-permitted-agreements]
+    default: board-default
+    ask: "How far may it go on its own? {permitted}"
+  - key: hazard_tier
+    required: true
+    discover: [ticket-front-matter, technical-lead-review]
+    ask: "T0 to T3? {reasoned-suggestion}"
+  - key: agent
+    required: false
+    discover: [suggested_agent, area-agents-for-agreement]
+    default: first-agent-for-agreement
+  - key: approved_design
+    required: when-agreement-is-implement-approved-design
+    discover: [path-in-request, a-completed-designer-case's-design/DESIGN.md, the-design-ben-named]
+    ask: "Which approved design? Give its path or the designer case. It must be one you approved."
+creates:
+  - {what: ticket, when: agreement-is-implement-approved-design, from: TICKET.approved-design.md, where: "the scope's queue", note: "the design is pasted verbatim with its digest; setup refuses a design Ben has not said he approved"}
+  - {what: ticket, when: source-is-not-a-ticket, from: TICKET.md, where: "{project}/backlog/inbox or the area's queue"}
+  - {what: case, via: "aos case provision {agent} --ticket {ticket}"}
+tells: ["the responsible lead of the item's scope, by a request: the board's lead, else the area's, else the project lead", "no config file changes"]
+never: [start-the-work-unless-asked, write-a-manifest, fetch-jira-over-the-network]

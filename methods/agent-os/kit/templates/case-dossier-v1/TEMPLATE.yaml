@@ -1,0 +1,47 @@
+schema: aos-case-dossier-template-v1
+template_id: case-dossier-v1
+description: Full reference vocabulary for one Agent OS delivery case.
+materialization_rule: Create only artifacts required by the current transition.
+initial:
+  always:
+    - CASE.yaml
+    - SOURCE_TICKET.md
+    - TICKET.md
+    - PICKUP.md
+    - intake/PROVISIONING_REF.json
+    - design/DESIGN.md
+    - design/CHANGELOG.md
+    - design/workspace/WORKSPACE.yaml
+  standard_plus:
+    - intake/READINESS.md
+lazy:
+  first_human_milestone:
+    - SUMMARY.md
+  crew_session:
+    - sessions.yaml
+  source_change:
+    - intake/source-updates/<timestamp>-source-update.md
+  ui_evidence:
+    - assets/ui/<artifact>
+  separate_plan:
+    - plans/PLAN.md
+    - plans/CHANGELOG.md
+  review:
+    - requests/<request-id>.md
+    - reviews/<kind>/<sequence>.md
+    - reviews/rounds/RND-<sequence>.yaml
+    - findings/<finding-id>.md
+  human_gate:
+    - decisions/APPROVAL.json
+  implementation:
+    - implementation/<artifact>
+    - evidence/<artifact>
+  retention:
+    - archive/<artifact>
+rules:
+  - SOURCE_TICKET.md preserves admitted source bytes exactly.
+  - sessions.yaml is the crew registry; spawn/despawn helpers write it, never provisioning.
+  - DESIGN.md evolves in place; do not create design-version files.
+  - CASE.yaml is routine case authority; WORKSPACE.yaml owns design workflow resume state.
+  - Review round state belongs only to reviews/rounds/RND-*.yaml.
+  - Empty role directories are never created in a live dossier.

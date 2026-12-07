@@ -1,0 +1,133 @@
+# fix-design-with-review-claude-only: design a fix, plan review, fold, confirmation until the review clears, or passes it with amendments the designer folds in and finalizes. No implementation.
+# What it leaves: design/DESIGN.md (fix-plan shape), review-cleared or finalized by the designer after a review that passed it with amendments, with its review and dispositions, for Ben to approve.
+# Seats: Every seat on Claude, for a host where Codex is not allowed. Independence comes from a fresh session per stage, not from a second runtime.
+# The design loop is the fix-with-design-* playbooks' own, cut before implement: the designer adjudicates the findings itself, so there is no triage stage.
+# Every path to close passes the closure-investigation stage: an independent investigator examines each finding the designer
+# closed without a correction before the design is review-cleared (design-fix-plan-next 0.4.0, D8; Ben, 2026-10-09).
+# The three fix-design-with-review-* playbooks are the same stages and routes; only the seats differ. Change a route in all three
+# (tests/aos/test_designer_playbooks_in_step.py holds them to it).
+# Effort is per seat, on the stage's own `effort:` line. Models live in the worker files under agents/workers/,
+# except the two plan-review seats, which declare engine, model and effort inline.
+schema: aos-playbook-v1
+playbook:
+  id: fix-design-with-review-claude-only
+  version: 0.1.0     # high effort on every seat, to see real work (Ben, 2026-09-26)
+  owner: Ben
+  lifecycle: draft
+  work_kinds: [scoped-change]
+  agreement: design-through-review     # how far work under this flow goes on its own; a ticket agreed as something else is not this flow's to take
+defaults:
+  automatic_retry: never
+  on_stage_failure: park-facing-downhill
+  night_eligible: false
+  single_writer: case
+  budgets: {wall_clock: 3h, turns: 1000}   # ceiling: the largest stage, the design run; pathology guards, not work limits
+stages:
+  - id: design
+    kind: engine-dispatch
+    worker: claude-fix-designer
+    effort: high                            # adjust here: low | medium | high | xhigh | max
+    entry: {case_status: approved-for-design}
+    inputs: [PICKUP.md, TICKET.md, SOURCE_TICKET.md, design/workspace/WORKSPACE.yaml, answers/ANSWERS.md]   # the answers file: a design that parked on a question reads Ben's answer when it runs again
+    outputs: [design/DESIGN.md, design/CHANGELOG.md, design/workspace/, reviews/plan/dispositions-current.md, reviews/plan/closures-current.md]   # the register opens at design: intake findings closed without a correction are the closure investigation's first rows
+    exit: {status: design-drafted}
+    budgets: {wall_clock: 3h, turns: 1000}
+  - id: checkpoint
+    kind: trusted-transition
+    action: freeze-candidate-digest
+    entry: {status: design-drafted}
+    exit: {status: candidate-frozen}
+  - id: opening-panel
+    kind: engine-dispatch
+    subprotocol: review-round-v1
+    entry: {status: candidate-frozen}
+    inputs: [design/DESIGN.md@candidate-digest]
+    opening_kinds:
+      - kind: plan-review
+        engine: claude-code
+        skill: plan-review-ultimate
+        preset: opening
+        model: {claude-code: opus, codex-cli: gpt-5.6-sol}
+        effort: high                        # adjust here: low | medium | high | xhigh | max
+        blindness: standard
+        outputs: [reviews/plan/RND-<id>/plan-review.md]
+        budgets: {wall_clock: 2h, turns: 600}
+    budgets: {wall_clock: 2h, turns: 600}   # the stage holds what its one reviewer may use, not the flow's default
+    exit: {predicate: opening_panel_complete}
+    on_outcome:
+      good-as-is: closure-investigation  # nothing to fold; the closures the designer recorded at intake are still examined before close
+  - id: fold
+    kind: engine-dispatch
+    worker: claude-fix-designer
+    effort: high                            # adjust here: low | medium | high | xhigh | max
+    preset: fold                         # explicit preset wins over the worker's default; the designer adjudicates the findings itself (Ben, 2026-09-16)
+    entry: {predicate: opening_panel_complete}
+    inputs: [PICKUP.md, TICKET.md, SOURCE_TICKET.md, design/workspace/**/*, design/DESIGN.md, reviews/plan/RND-<id>/*, reviews/plan/confirmation-current.md, reviews/plan/dispositions-current.md, reviews/plan/closure-investigation-current.md, answers/ANSWERS.md]   # round 1: the opening review; later rounds: the last confirmation's findings; a closure investigation's report when one sent the case back
+    outputs: [design/DESIGN.md, design/CHANGELOG.md, design/workspace/, reviews/plan/dispositions-current.md, reviews/plan/closures-current.md]
+    exit: {status: design-folded}
+    on_outcome:
+      amended: confirmation              # DESIGN.md changed: a fresh confirmation of the folded design
+      unchanged: closure-investigation   # only the register changed (closures re-adjudicated, raises reconciled): straight back to the gate, no review of unchanged bytes
+    budgets: {wall_clock: 3h, turns: 1000}
+  - id: confirmation
+    kind: engine-dispatch
+    engine: claude-code
+    skill: plan-review-ultimate
+    preset: confirmation
+    model: {claude-code: opus, codex-cli: gpt-5.6-sol}
+    effort: high                            # adjust here: low | medium | high | xhigh | max
+    entry: {status: design-folded}
+    inputs: [design/DESIGN.md@folded-digest]
+    outputs: [reviews/plan/confirmation-current.md]   # the current confirmation; history stays under attempts/
+    exit: {round_outcome: any}
+    round_outcomes:
+      review-cleared: closure-investigation   # "Good as is" only; the gate on closing without a correction guards every path to close
+      clear-with-review-required: final-fold   # "Good with targeted amendments": the designer folds them and decides (Ben, 2026-09-24)
+      successor-round-required: fold     # its own findings are the next round's review; no fresh opening review (Ben, 2026-09-16)
+      needs-decision: park
+      parked: park
+    revise_loops_max: 15               # your cap: at most fifteen rounds of fold and confirmation, and fifteen final folds (Ben, 2026-09-24)
+    budgets: {wall_clock: 2h, turns: 600}
+  - id: final-fold
+    kind: engine-dispatch
+    worker: claude-fix-designer          # the designer's seat, as in design and fold: an agent's seats and models reach it
+    preset: final-fold                   # the fold that ends in a verdict, done or send-back; the stage's preset decides what it returns
+    effort: high                            # adjust here: low | medium | high | xhigh | max
+    entry: {round_outcome: clear-with-review-required}
+    inputs: [PICKUP.md, TICKET.md, SOURCE_TICKET.md, design/workspace/**/*, design/DESIGN.md, reviews/plan/RND-<id>/*, reviews/plan/confirmation-current.md, reviews/plan/dispositions-current.md, reviews/plan/closure-investigation-current.md, answers/ANSWERS.md]
+    outputs: [design/DESIGN.md, design/CHANGELOG.md, design/workspace/, reviews/plan/dispositions-current.md, reviews/plan/closures-current.md]
+    message: >-
+      The reviewer passed this design with amendments. Adjudicate every finding as the skill
+      requires, and fold in the validated, in-scope amendments. Then return one verdict. done: you
+      resolved the findings within the reviewed approach, with no material issue left open and no
+      substantial new correctness logic; the folded design is final and needs no further review. A
+      new premise label, an extra test, clearer wording, or a correction that applies the
+      reviewer's own remedy does not by itself need another cycle. send-back: a finding was High,
+      or the fold adds substantial logic or changes a load-bearing assumption the reviewer has not
+      assessed, such as a core rule rewritten beyond the reviewer's remedy. Say which you chose,
+      and why, in one line in the verdict's summary.
+    exit: {status: design-folded}
+    on_outcome:
+      done: closure-investigation        # the folded design stands once its closures are examined; Ben approves it before anything is implemented
+      send-back: confirmation            # a fresh confirmation of the folded design
+    budgets: {wall_clock: 3h, turns: 1000}
+  - id: closure-investigation
+    kind: engine-dispatch              # the transmission's G3 gate on closing without a correction (design-fix-plan-next 0.4.0, D8, Ben 2026-10-09)
+    worker: claude-closure-investigator
+    effort: high                         # adjust here: low | medium | high | xhigh | max
+    entry: {status: closures-pending}       # descriptive, as every entry is: the routes above decide
+    inputs: [PICKUP.md, TICKET.md, SOURCE_TICKET.md, design/DESIGN.md, reviews/plan/closures-current.md, reviews/plan/RND-<id>/*, reviews/plan/confirmation-current.md, answers/ANSWERS.md, answers/BEN-ANSWERS.md]   # the fold's bare list (identities and verbatim findings, no answers); the reviews for reconciliation only; the assignment, not the design, says what is owed
+    outputs: [reviews/plan/closure-investigation-current.md]
+    exit: {verdict: any}
+    on_outcome:
+      none-to-examine: close           # every closure without a correction was already examined, or there is none
+      clear: close                     # every examined closure holds; the designer's record stands
+      contested: fold                  # the fold compares the report with its record and decides; a second adverse result on the same finding, or a needs-human closure, ends the fold blocked for Ben
+    revise_loops_max: 15               # the same cap as confirmation: how often fold may be entered again, whatever sent the case back
+    budgets: {wall_clock: 2h, turns: 600}
+  - id: close
+    kind: trusted-transition             # your design-approval gate returns here when slice 7 lands; until then a complete case is a review-cleared fix design waiting for you
+    action: complete
+    entry: {round_outcome: review-cleared}
+    exit: {status: closed}
+    terminal: true

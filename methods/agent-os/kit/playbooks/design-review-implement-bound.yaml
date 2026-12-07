@@ -1,0 +1,172 @@
+schema: aos-playbook-v1
+playbook:
+  id: design-review-implement-bound
+  version: 0.10.0    # 0.10.0: R3 S0 binds the full design workspace + read surface
+  owner: Ben
+  lifecycle: piloted
+  work_kinds: [feature-design, scoped-change]
+preconditions:
+  # Provisioning parks non-light cases at intake-readiness (case_provision.py).
+  # At R1 Ben drives the Slice-1 manual readiness transition to approved-for-design
+  # BEFORE cursor binding; the playbook never starts on an unready dossier.
+  - intake-readiness-complete
+defaults:
+  automatic_retry: never
+  on_stage_failure: park-facing-downhill
+  night_eligible: false
+  single_writer: case
+  budgets: {wall_clock: 90m, turns: 120}   # ceiling — stages/kinds may narrow, never widen
+review_profile: standard-plus-cold          # registered stricter profile; dossier floor stays 'standard'
+stages:
+  - id: design
+    kind: engine-dispatch
+    engine: primary            # requires claude stage-adapter certificate (§15.4)
+    skill: design-plan-next
+    model: {claude-code: opus, codex-cli: gpt-5.6-terra}
+    effort: max
+    entry: {case_status: approved-for-design}
+    inputs: [PICKUP.md, TICKET.md, SOURCE_TICKET.md, design/workspace/WORKSPACE.yaml, intake/READINESS.md]
+    outputs: [design/DESIGN.md, design/CHANGELOG.md, design/workspace/]
+    exit: {status: design-drafted}
+    budgets: {wall_clock: 90m, turns: 120}
+    night_eligible: true
+  - id: checkpoint
+    kind: trusted-transition
+    action: freeze-candidate-digest
+    entry: {status: design-drafted}
+    exit: {status: candidate-frozen}
+  - id: opening-panel
+    kind: engine-dispatch          # composite: expands per §10.3 into one dispatch per kind
+    subprotocol: review-round-v1   # the subprotocol allocates immutable RND-<id> paths
+    entry: {status: candidate-frozen}
+    inputs: [design/DESIGN.md@candidate-digest]   # whole dossier surface; R3 S0 separately binds brokered read-only application source
+    opening_kinds:
+      - kind: plan-review
+        engine: counterpart
+        skill: plan-review-ultimate
+        preset: opening
+        model: {claude-code: opus, codex-cli: gpt-5.6-terra}
+        effort: max
+        blindness: standard
+        outputs: [reviews/plan/RND-<id>/plan-review.md]
+        budgets: {wall_clock: 45m, turns: 60}
+      - kind: cold-review
+        engine: primary
+        skill: plan-review-unified
+        preset: opening
+        model: {claude-code: opus, codex-cli: gpt-5.6-terra}
+        effort: high
+        blindness: cold
+        outputs: [reviews/plan/RND-<id>/cold-review.md]
+        budgets: {wall_clock: 45m, turns: 60}
+    exit: {predicate: opening_panel_complete}
+    night_eligible: true
+  - id: triage
+    kind: engine-dispatch
+    engine: primary
+    skill: feedback-triage         # fresh context; never the designer
+    model: {claude-code: sonnet, codex-cli: gpt-5.6-terra}
+    effort: medium
+    entry: {predicate: opening_panel_complete}
+    inputs: [reviews/plan/RND-<id>/*]
+    outputs: [reviews/plan/RND-<id>/DISPOSITIONS.md]
+    exit: {status: triage-complete}
+    budgets: {wall_clock: 30m, turns: 40}
+    night_eligible: true
+  - id: fold
+    kind: engine-dispatch
+    engine: primary
+    skill: design-plan-next
+    preset: fold
+    model: {claude-code: opus, codex-cli: gpt-5.6-terra}
+    effort: high
+    entry: {status: triage-complete}
+    inputs: [PICKUP.md, TICKET.md, SOURCE_TICKET.md, design/workspace/**/*, design/DESIGN.md, reviews/plan/RND-<id>/DISPOSITIONS.md]
+    outputs: [design/DESIGN.md, design/CHANGELOG.md, design/workspace/]
+    exit: {status: design-folded}
+    budgets: {wall_clock: 60m, turns: 80}
+    night_eligible: true
+  - id: confirmation
+    kind: engine-dispatch
+    engine: counterpart
+    skill: plan-review-ultimate
+    preset: confirmation
+    model: {claude-code: opus, codex-cli: gpt-5.6-terra}
+    effort: max
+    entry: {status: design-folded}
+    inputs: [design/DESIGN.md@folded-digest]
+    outputs: [reviews/plan/RND-<id>/CONFIRMATION.md]
+    exit: {round_outcome: any}     # routing below is the subprotocol's, not a verdict selector
+    round_outcomes:                # closed set — the review-round subprotocol routes (§10.6)
+      review-cleared: counsel      # required_for below skips standard/light as counsel-not-material
+      successor-round-required: checkpoint   # new immutable RND allocated
+      needs-decision: ben-approves-design    # parked decision package
+      parked: park
+    revise_loops_max: 3            # bounds rounds (panel→triage→fold→confirmation)
+    budgets: {wall_clock: 45m, turns: 60}
+    night_eligible: true
+  - id: counsel
+    kind: engine-dispatch          # composite: expands per counsel-v1 (bounded two-exchange)
+    subprotocol: counsel-v1
+    engine: counterpart              # the confirming reviewer's engine carries counsel
+    skill: plan-review-ultimate
+    preset: counsel
+    model: {claude-code: opus, codex-cli: gpt-5.6-terra}
+    effort: max
+    required_for: [high, critical] # standard-plus-cold: typed counsel-not-material suffices
+    entry: {round_outcome: review-cleared}
+    inputs: [design/DESIGN.md@confirmed-digest]
+    outputs: [reviews/plan/RND-<id>/COUNSEL.md]
+    exit: {predicate: counsel_complete}
+    budgets: {wall_clock: 30m, turns: 40}
+  - id: ben-approves-design
+    kind: human-gate
+    decision_type: design-approval
+    entry: {predicate: counsel_complete}
+    candidate: design/DESIGN.md    # the frozen design the resolution binds; drift = designed no-op
+    writes: case-approval-artifact # case-scoped, per dossier protocol
+    on_resolution:                 # every closed D11 value mapped
+      acted-on: continue
+      dismissed-as-noise: park
+      superseded: park
+      obsolete: park
+  - id: handoff
+    kind: engine-dispatch
+    engine: primary
+    skill: render-handoff
+    model: {claude-code: haiku, codex-cli: gpt-5.6-terra}
+    effort: low
+    entry: {case_status: design-approved}
+    inputs: [design/DESIGN.md@approved-digest, case-approval-artifact]
+    outputs: [implementation/08_HANDOFF.md]
+    exit: {status: handoff-rendered}
+    budgets: {wall_clock: 20m, turns: 30}
+    night_eligible: true
+  - id: implement
+    kind: manual-handoff           # S3 not authorized; flips only under a future S3 design
+    entry: {status: handoff-rendered}
+    prompt_from: implementation/08_HANDOFF.md
+    outputs: [implementation/WORK-REPORT.md, implementation/CHANGES.json]   # trusted manual adoption captures the comparison
+    exit: {status: implementation-observed-complete}
+  - id: exit-review
+    kind: engine-dispatch
+    engine: counterpart
+    skill: exit-gate
+    model: {claude-code: opus, codex-cli: gpt-5.6-terra}
+    effort: max
+    entry: {status: implementation-observed-complete}
+    inputs: [implementation/CHANGES.json]
+    outputs: [reviews/exit/exit-review-current.md]
+    exit: {verdict: pass}
+    budgets: {wall_clock: 45m, turns: 60}
+  - id: ben-merges
+    kind: human-gate
+    decision_type: merge
+    entry: {verdict: pass}
+    candidate: implementation/CHANGES.json  # the exact adopted comparison the review examined
+    on_resolution:                 # every closed D11 value mapped
+      acted-on: complete
+      dismissed-as-noise: park
+      superseded: park
+      obsolete: park
+    terminal: true

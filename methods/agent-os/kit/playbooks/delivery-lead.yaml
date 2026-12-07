@@ -1,0 +1,56 @@
+# delivery-lead: one invocation of a Delivery Lead. The request that woke it is the ticket. This is the full pass: every stage runs, in order, and a stage with nothing to do says so in one line.
+# A single question ("answer this", "where do things stand") does not need this playbook: it is the lead skill in Ben's session, or one consult.
+# Examine what is parked and unblock what a finding allows, then plan the run: what is provisioned and driven, in what order, under which authority, and what is ready for Ben.
+# Seats: one worker on the generic `lead` skill; the runtime is the worker file's. Effort is on the stage's own `effort:` line.
+# The engine serves a lead its scope's files and a rendered STATE.md, parks its proposals as one decision (`propose`), and applies
+# what Ben approves under closed rules (`apply`): annotate, move, new-ticket, route-request. Provisioning and driving are the driver's.
+schema: aos-playbook-v1
+playbook:
+  id: delivery-lead
+  version: 0.1.0     # high effort, to see real work (Ben, 2026-09-26)
+  owner: Ben
+  lifecycle: draft
+  work_kinds: [lead-pass]
+defaults:
+  automatic_retry: never
+  on_stage_failure: park-facing-downhill
+  night_eligible: false
+  single_writer: case
+  budgets: {wall_clock: 2h, turns: 600}   # pathology guards, not work limits
+stages:
+  - id: unblock
+    kind: engine-dispatch
+    worker: claude-lead
+    preset: unblock
+    effort: high                            # adjust here: low | medium | high | xhigh | max
+    entry: {status: requested}
+    inputs: [PICKUP.md, TICKET.md, SOURCE_TICKET.md, STATE.md, answers/ANSWERS.md]   # the ticket is the request; answers are Ben's
+    outputs: [lead/UNBLOCK.yaml, lead/checkpoints/]
+    exit: {status: unblock-done}
+    budgets: {wall_clock: 2h, turns: 600}
+  - id: plan
+    kind: engine-dispatch
+    worker: claude-lead
+    preset: plan
+    effort: high                            # adjust here: low | medium | high | xhigh | max
+    entry: {status: unblock-done}
+    inputs: [PICKUP.md, TICKET.md, SOURCE_TICKET.md, STATE.md, answers/ANSWERS.md, lead/UNBLOCK.yaml]   # the ticket is the request; answers are Ben's
+    outputs: [lead/PLAN.yaml, lead/REPORT.md, lead/ACTIONS.yaml, lead/tickets/, lead/checkpoints/]   # ACTIONS.yaml: what the lead proposes to change; always written, `actions: []` means nothing to apply
+    exit: {status: plan-done}
+    budgets: {wall_clock: 2h, turns: 600}
+  - id: propose
+    kind: trusted-transition             # the pass parks as ONE decision listing every proposed row; Ben approves all, all but some, or none
+    action: propose-lead-actions
+    entry: {status: planned}
+    exit: {status: proposed}
+  - id: apply
+    kind: trusted-transition             # approved rows are applied under closed rules and journaled in lead/APPLY.ndjson; anything else is refused by name
+    action: apply-lead-actions
+    entry: {status: proposed}
+    exit: {status: applied}
+  - id: close
+    kind: trusted-transition             # later: mail and digest delivery; `deliver-pass` and `apply-run-plan` slot in before this when the engine has them
+    action: complete
+    entry: {status: ready-to-close}
+    exit: {status: closed}
+    terminal: true
