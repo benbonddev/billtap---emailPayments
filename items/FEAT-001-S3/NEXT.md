@@ -15,7 +15,8 @@ Finish the source-change reconciliation, then scope-triage the proposed C3 amend
 
 ## In flight
 
-- Source-change research dispatches 93–95 returned; reports and follow-ups saved verbatim. Group 3 asks for externally retained historical Decision evidence; its one automatic follow-up is dispatch 96, `fix-C18/dispatch/96-plan2-source-change-1f-g3/out/` (gpt-6.2-sol high).
+- Architect triage 4, dispatch 97: `fix-C18/dispatch/97-architect-triage-4/out/` (gpt-6.2-sol xhigh under the preserved role pin). It receives the proposed C3 amendment, C8 and affected/outstanding chips with all research and current authority.
+- Source-change dispatches 93–96 returned and are saved verbatim. The automatic follow-up is complete; externally retained historical Decisions remain unknown because no deployment archive or device snapshot was supplied. No further automatic follow-up is due.
 - E1 dispatches 89–91 returned and are saved verbatim; consolidated fold in progress, with C7 rows open pending the amended design.
 - Historical dispatch 87 stays consumed; no prior worker is considered live.
 

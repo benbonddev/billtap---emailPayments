@@ -1,0 +1,3 @@
+# Follow-up
+
+**G · Already-issued state.** If authorized deployment or test-device retention records become available, identify the producing build for externally retained claim Decisions with version-1 inputs. Inspect the focal and other event arrays for repeated kinds within one interpretation and repeated event indexes. Where a producer input trace and its retained output share an observation ID, trace whether all original events are represented after construction. Identify which retained inputs reached `decodeDecisionInputs` or `replay` from runtime call evidence and record the resulting return or error. Cite the source of each observed payload and its producer revision.

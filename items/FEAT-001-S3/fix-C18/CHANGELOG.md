@@ -244,3 +244,5 @@
 - 2026-12-07T17:09:29Z: source-change group 2 returned complete and is saved verbatim, no follow-up requested. Groups 1/3 remain in flight. This checkpoint preserves the material e1 fold-in-progress and proposed C3 amendment; it clears no gate and leaves both C7 rows open.
 
 - 2026-12-07T17:15:36Z: source-change groups 1 and 3 returned complete and are saved verbatim. Group 3 has one deployment-evidence follow-up; dispatch 96 is prepared with that mission unchanged. The source comparison establishes producible historical replay differences, not an externally retained population. Scope/source reconciliation follows the return; no gate cleared.
+
+- 2026-12-07T17:21:00Z: source-change follow-up 96 returned partial only for unavailable external deployment evidence and is saved verbatim. No further automatic follow-up runs. Triage 4 is prepared with the proposed amendment, current-source effects, all outstanding chips and current authority; all prior counters and closures remain recorded.

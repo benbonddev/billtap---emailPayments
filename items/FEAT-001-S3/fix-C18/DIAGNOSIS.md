@@ -1168,3 +1168,11 @@ old impact reports cover it. A current premise check will re-establish the contr
 Current route: scope triage on amended C3 and X7, plus the source-basis reconciliation when reports return; then
 impact round c6 and current premise checks. The two C7 rows stay open until the grounded amended design owns their
 mechanisms and discriminating acceptance. Prior approval remains superseded.
+
+### Source reconciliation and scope request (before triage 4)
+
+Source-change groups 1–3 establish the whole changed path footprint from f91b06b to 7fede55: allocation/lineage winners and marks, canonical input and state order, money/metadata selection, proposal/card identity, and replay acceptance/selection. Their source assertions are distinguished from test assertions; no comparison worker claimed a runtime pass. The saved 793-test recovery baseline is a separate current-source observation.
+
+The historical no-stored-context inference is withdrawn. REPORT-source-change-1-g3 and REPORT-source-change-1f-g3 show producible version-1 contexts that today's decoder accepts while replay refuses or reconstructs differently, including otherwise valid correction evidence. Earlier version-1 layouts can also fail the present shallow decoder. Neither report establishes an external retained population; AUTHORITY explicitly leaves that unknown and permits independent module work without host migration. Triage 4 receives the reports and authority for C8/X17 rather than a designer-selected exposure answer.
+
+Changed paths bear on the prior source bases for X2–X20 (except X12, already absorbed in C3), and on R-C1-7/X21. Their old triage prose remains history; the new rows will establish current dispositions. Existing untriaged X8/X9 and X21–X28 are included at this fold so the upgraded triage process assigns their scope before the last impact round. This is not a decision to absorb them. R-C1-7's non-ledger closure is due on the amended design/current source unless a new scope disposition supplies the basis. C7's two material rows remain open. No completed implementation gate or counter is reset.
