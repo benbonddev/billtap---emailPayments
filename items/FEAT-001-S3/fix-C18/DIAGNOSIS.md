@@ -161,8 +161,10 @@ Placement and necessity (one line each; the change set is `CHANGE.md`):
   rule from 03:161, not from the code): payment of $100 on Oct 26, $0.00 statement of Oct 28, return dated Nov 2;
   either reading order → the cycle owes $100.
 
-No entry protects already-issued or historical state: no store or deployment exists (`SOURCE.md` deployment facts;
-p1-g6 M21; nothing outside `src/engine` calls the engine).
+No migration of already-issued state is part of the candidate. Deployment facts remain unknown: `SOURCE.md` quotes
+AUTHORITY.md saying none were supplied. A missing in-repository application writer does not establish that no
+external user or stored decision exists. Historical source claims below are bounded to the inspected source; the
+source-change reconciliation and scope triage must establish any exclusion needed before the new freeze.
 
 ## 8. Found along the way (for triage, not yet owed)
 
@@ -308,8 +310,10 @@ the repair; chipped when real), **open** (with its next check).
 - Store list order is key text order, creation order is not recoverable (c1f-gG M2): C2 and C3 never read creation
   order; overlay "latest" by id is not write order, so C3 relies on overlays agreeing (P05): **companion**, S6's
   `put_overlay` write (obligation already recorded).
-- Stored contexts written before C3 are not canonical; none exists (SOURCE deployment facts; c1-gG G-M02; c2-g4 M12
-  framing 4): **holds**. `contentDigest` over `changes` (specified, unbuilt) gets a deterministic list: **holds**.
+- Stored contexts written before C3 need not be canonical. Earlier reports found no in-repository application
+  writer (c1-gG G-M02; c2-g4 M12 framing 4); they did not establish an empty external population. Any compatibility
+  exclusion is open to the current source-change reconciliation and triage. `contentDigest` over `changes` remains
+  specified and unbuilt; deterministic proposals do not establish a historical migration policy.
 - `decodeDecisionInputs` checks shape shallowly (c1-gG G-M01): **outside**, contexts are written by `decide`.
 
 **C4 (number before undone payment).**
@@ -578,11 +582,10 @@ and g5 are inside their reports). Dispositions as in section 13.
   `owner.attemptId` and `context.state` hold `@N:M`. T-X6 (filed) carries the rename, with the acceptance "a tie the
   engine breaks by id resolves in replay as it did when decided": **holds** under T-X6. No test has ten or more
   proposals in one call (M12 sizes): a case introduced.
-- **Stored contexts** (M13): no `Decision` writer exists in `src` or its history, so no stored context predates C3
-  (deployed data unresolved; no writer could have made one). Contexts shaped by earlier commits make today's `replay`
-  throw; nothing stores them: **holds** for C3's "a stored context in canonical order changes nothing" (S6 writes
-  contexts after C3). `version: 1` unchanged across shapes, and `replay` not calling `decodeDecisionInputs`: **outside**,
-  X17's rules-version concern covers replay against today's rules; not chipped further.
+- **Stored contexts** (M13): no in-repository application `Decision` writer was found. This is not proof that
+  no externally held context predates C3: the generic store accepts caller-formed records and deployment facts were
+  not supplied. Historical contexts and unchanged `version: 1` are included in the current source-change research;
+  X17 records the application rules-version obligation. No external-empty-population premise supports this fold.
 - **`applyChanges`** keeps the extra properties of its argument, and tests rely on it (M11): **holds**; the design keeps
   that when it returns the state canonical.
 - **Retention**: a stored context holds references to the caller's objects (M11 B1): S6 encodes the proposal at
@@ -1105,3 +1108,63 @@ Each contradicts a claim the plan made, so the theory is under test before any r
 Both are facts about every reader or every recorded array, which my own reads do not settle. Research round e1
 (`GAPS.md` G1 to G3), on the source as built through Slice 2 (application root recreated at 7fede55). Verdict
 `needs-research`.
+
+
+## 28. E1 fold in progress: complete class inventories and proposed C3 amendment
+
+Evidence: `research/REPORT-e1-gA.md` M01/M02 (all production engine amount selectors and their final built
+consumers), `REPORT-e1-gB.md` M03 (written per-kind meanings, missing cases and silences), and `REPORT-e1-gC.md`
+M04/M05 (29 typed array paths in claim replay context, enclosing outputs, verdict, and all built consumers).
+All three returned complete and their FOLLOWUP files contain no missions. Their conclusions are source deductions,
+not new runtime reproductions. The recovered implementation baseline passes 793 tests but the mixed-meaning cases
+asserted equality without independent semantic expected values, which is why those green tests do not close C7-1.
+
+### Contradictions, before the rulings
+
+- C7-1: the prior plan labels scheduled/credit fallback readers as holds although their values feed actual attempt
+  creation, rescheduling, allocation, currentness and matching. E1 A traces a missing-scheduled due/balance input to
+  a 50000-cent scheduled attempt and, if the cycle owes 50000, a Pending hold. A strict meaning is a rule, while the
+  alphabetical first member is an ordering artifact. E1 B expressly limits the statement-extraction due fallback;
+  it does not authorize an arbitrary due/balance on an already-formed scheduled claim. Receipt display-only fallback
+  is a distinct written exception, and identifier-only correction/credit routes remain valid without a number.
+- C7-2: the earlier key list is not a complete representation census. E1 C identifies the additional redaction
+  `paymentsToCheck` list as well as calendar, domains, lineage, counted-payment references and evidence links. Every
+  preserved array remains observable in generic codec/store equality. On repeated parent keys an inherited list can
+  also change the full-element tie comparator and an eventual fact, so the earlier "no decision affected" bound is
+  only true for the distinct-key examples it exercised. Evidence link append order is built behavior; it is not a
+  license to permute history while claiming the recorded input is unchanged.
+- E1 A identifies an unnormalized exported `resolveOwner` path: the same fallback pair can change the returned
+  existing-attempt versus owner result by supply order. The old S6-only boundary was specified, not built. The new
+  amendment puts normalization at this exported entry; it does not absorb X13's separate several-cycle outcome rule.
+
+### Candidate choices and footprint, awaiting scope triage
+
+`CHANGE.md` C3 now states the proposed mechanism at the shared selectors and entry boundaries. Required kinds use
+only their semantic meaning. Receipts retain the documented card-only fallback. Corrections retain the candidate's
+paid/scheduled priorities and use a single remaining usable amount only when neither is present; several alternative
+amounts without those meanings take the existing no-amount route, with identifier matching intact. This last rule
+and the still-ticketed repeated-meaning shape X7 are sent to triage before being treated as owed. The five nested
+membership-list families are sorted before their parents; evidence link sequence is preserved and explicitly outside
+unordered-input permutation. No new schema, exception, store write or migration is proposed.
+
+The existing direction remains a shared normalization boundary plus explicit selectors, with the same owners and
+four repair slices. The footprint reaches matching, financial facts/writes, cards, metadata, recorded contexts,
+parent tie comparisons and the direct owner entry. It takes impact research on the amended C3 rather than assuming
+old impact reports cover it. A current premise check will re-establish the contracts this amendment depends on.
+
+### Coverage and obligations retained
+
+- Slice 1 and its acceptance remain carried; no allocation/state repair is discarded.
+- Slice 2 retains C18-3a through C18-3m and C18-8a through C18-8c, with the permutation population made explicit and
+  semantic no-required-meaning cases added. C18-3c (paid ahead of balance on a correction) and C18-3l (due-only
+  receipt asks, not paid, due displayed) are preserved by the proposed selection split.
+- Slices 3/4 and their review-derived conditions remain owed. C5's identifier route is unchanged when an amount is
+  absent; the correction amount selector feeds its amount route only.
+- X27 remains first on the S3 close list and requires upgraded queue triage before any S3 completion claim. A ticket
+  label does not establish that known required behavior is protected.
+- No closed row has yet been carried to the new source by assumption. Source-change research 93–95 compares every
+  changed path. R-C1-7 will need a check on the new design digest; affected ledger exclusions return to triage.
+
+Current route: scope triage on amended C3 and X7, plus the source-basis reconciliation when reports return; then
+impact round c6 and current premise checks. The two C7 rows stay open until the grounded amended design owns their
+mechanisms and discriminating acceptance. Prior approval remains superseded.

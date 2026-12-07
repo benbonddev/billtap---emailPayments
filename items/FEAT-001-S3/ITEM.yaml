@@ -27,6 +27,6 @@ gates:
     cleared_commit: null
     record: null
 unfinished:
-  - {path: fix-C18/DESIGN.md, lacks: "C7 external-review re-entry remains open; e1 research, amendment and a new review/freeze are owed"}
-  - {path: fix-C18/GAPS-source-change-1.md, lacks: "missions saved; source-change research 93–95 pending before carrying historical closures/premises to current source"}
+  - {path: fix-C18/DESIGN.md, lacks: "C7 re-entry open; e1 complete, amendment/triage/impact and new review/freeze owed"}
+  - {path: fix-C18/GAPS-source-change-1.md, lacks: "missions saved; group 94 returned; 93/95 pending before carrying historical closures/premises to current source"}
 exceptions: []

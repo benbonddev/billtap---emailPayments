@@ -228,3 +228,17 @@
 - 2026-12-07T16:58:55Z: e1 group C returned complete and is saved verbatim. All three groups returned, and every FOLLOWUP says none: e1 is complete. The consolidated C7 fold has not begun; the source-change mission writer is running on input commit `906bb58942f5296d6134e41953cf73111ed80636`. All counters retain their consumed values.
 
 - 2026-12-07T17:00:50Z: source-change mission writer 92 returned six neutral missions in three groups, saved verbatim. Dispatches 93–95 compare cycle balances/allocation placement, ownership/cards, and decision identity/replay/tests at the two pinned revisions. This research supports the source-basis reconciliation; it does not reset prior reviews, findings, premises or scope decisions.
+
+- E1 consolidated fold, in progress: C7's amount and recording claims are contradicted across the independently
+  enumerated classes. C3 proposes purpose-specific financial selection, receipt-only display fallback, complete
+  membership-list normalization with evidence sequence retained, and normalization at exported resolveOwner.
+  Footprint: matching/currentness, financial writes, card/provenance values, recorded context and parent tie keys;
+  no new record shape or refusal. Scope triage and new impact evidence are required before clearance. Corrected
+  unsupported empty-deployment assertions in the current diagnosis; original evidence/reviews remain verbatim.
+- Convergence assessment (two new escape lines name impact research): these are further members of known selection
+  and recording classes, not a new direction. Earlier example-based acceptance did not compare a complete consumer
+  census with an independently derived type/record census. E1 supplies both; missing-meaning semantic outcomes and
+  raw recorded-input equality now constrain the amendment. C3 gains exact seam rules, not a parallel protective
+  layer. Continue the same lineage with one consolidated amendment and impact round c6; no counter resets.
+
+- 2026-12-07T17:09:29Z: source-change group 2 returned complete and is saved verbatim, no follow-up requested. Groups 1/3 remain in flight. This checkpoint preserves the material e1 fold-in-progress and proposed C3 amendment; it clears no gate and leaves both C7 rows open.

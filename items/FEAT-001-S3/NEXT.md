@@ -11,14 +11,14 @@ upgrade preserves the implementation, gates, findings, budgets and fix lineage.
 
 ## Next action
 
-Fold the complete **e1** reports (`fix-C18/research/REPORT-e1-gA.md`, `-gB.md`, `-gC.md`) into C7. All three groups returned complete and requested no follow-up. Source-change research dispatches 93–95 are prepared from the saved missions on the changed-path list for `f91b06b` → `7fede55`; its independent research must support carrying any historical closures/premises to the current source. The amended design's required impact, review/freeze, fix Slice 2 amendment and re-review, fix Slices 3/4, outer review cycle 19 and verification remain owed.
+Finish the source-change reconciliation, then scope-triage the proposed C3 amendment and X7 before impact round c6. The complete e1 reports are saved and their fold is in progress in `fix-C18/DIAGNOSIS.md` section 28. `CHANGE.md` records the proposed semantic/display amount split and complete input-array normalization boundary. The design is not cleared. Amended design, required impact/premise/review/freeze, fix Slice 2 amendment and re-review, fix Slices 3/4, outer review cycle 19 and verification remain owed.
 
 ## In flight
 
 - Source-change research dispatch 93: `fix-C18/dispatch/93-plan2-source-change-1-g1/out/`; gpt-6.2-sol high.
-- Source-change research dispatch 94: `fix-C18/dispatch/94-plan2-source-change-1-g2/out/`; gpt-6.2-sol high.
+- Source-change research dispatch 94 returned: `fix-C18/research/REPORT-source-change-1-g2.md` and its FOLLOWUP saved verbatim; no follow-up missions.
 - Source-change research dispatch 95: `fix-C18/dispatch/95-plan2-source-change-1-g3/out/`; gpt-6.2-sol high.
-- E1 dispatches 89–91 have returned and are saved verbatim; their consolidated design fold is pending.
+- E1 dispatches 89–91 returned and are saved verbatim; consolidated fold in progress, with C7 rows open pending the amended design.
 - Historical dispatch 87 stays consumed; no prior worker is considered live.
 
 ## Existing closing obligations

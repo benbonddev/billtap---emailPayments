@@ -410,9 +410,13 @@ Each raise's text is verbatim in its `RAISE-C1-<k>.md`; the code facts each rest
   "unchanged in rule, over canonical order"; the impact list marked the readers that fall back as "holds".
 - Relationship: owed (principle 3 and C3's own aim, "readers that choose say what they prefer"; principle 7; 02 "Field
   meaning"). The fallback across meanings itself predates the fix; the alphabetical preference is the plan's.
-- Closure: open; research round e1 (`GAPS.md` G1, G2) first: every reader that falls back, what it does with the
-  amount, and what the texts say.
+- Closure: open. E1 A/B enumerate the amount selectors, consumers and written contracts; DIAGNOSIS section 28
+  records their contradiction of the candidate before ruling. C3's proposed semantic/display split awaits scope
+  triage, impact and amended acceptance; Slice 2 remains its owner.
 - Closure state: open.
+- Why it escaped: earliest stage impact research; evidence about positional amount consumers was present but not
+  integrated into the holds dispositions. Method change: one complete selector/meaning/consumer table and semantic
+  expected values for missing-meaning as well as named-meaning cases, independent of permutation equality.
 
 ## R-C7-2
 - Identity: C7-2 (test gap with its residual risk) · source: the build's Slice 2 blind review, adjudicated "the design
@@ -424,6 +428,11 @@ Each raise's text is verbatim in its `RAISE-C1-<k>.md`; the code facts each rest
   these arrays, while Seam closure says the recorded context's arrays are canonical and the Conventions and C18-3a
   permute every supplied array.
 - Relationship: owed (principle 3; the plan's own seam closure; the no-spurious-revision argument in Residual Risks).
-- Closure: open; research round e1 (`GAPS.md` G3) first: every array a recorded decision carries, its order and its
-  readers, digests and comparisons.
+- Closure: open. E1 C enumerates the 29 context-array paths and the enclosing/verdict arrays, with raw-byte and
+  semantic readers. C3's proposed complete membership-list normalization and explicit ordered-sequence boundary
+  await triage, impact and amended acceptance; Slice 2 remains its owner.
 - Closure state: open.
+- Why it escaped: earliest stage impact research; the raw calendar-list fact was present but not integrated, and the
+  designed key list was promoted to full recording coverage. Method change: derive the permutation population from
+  the recorded type/producer census, account for nested arrays and parent tie serialization, and assert raw context
+  equality separately from replay facts.
