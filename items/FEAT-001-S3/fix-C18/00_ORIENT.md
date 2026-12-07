@@ -16,12 +16,12 @@
   their `out/` report files; the coordinator transcribed them (D-010). A replacement session checks its own tooling
   and records actual models/independence from the preserved `roles/<runtime>.yaml` bindings.
 - workspace: `items/FEAT-001-S3/fix-C18/` (the caller's mount); current e1 roots per `CONTEXT.md`, historical roots in `SOURCE.md`
-- dispatches: plan1 11 · plan2 65 · verify 3 · investigate 6 · gate 1 · red-team 1 · closer 5 · architect 3 · total 95
+- dispatches: plan1 11 · plan2 66 · verify 3 · investigate 6 · gate 1 · red-team 1 · closer 5 · architect 3 · total 96
 
 - stage: re-entry 1 (2026-12-06): the frozen pair superseded after two items of the build's Slice 2 review were
   adjudicated "the design is wrong" (section 27). The prior session recorded e1 dispatch 87, but its brief and
   outputs are absent from the saved checkpoint; no live worker or completed e1 result is recoverable.
-- next: fold the complete e1 reports into C7; source-change missions/research reconcile historical closure/premise evidence before review and freeze. Source-change group 2 returned; groups 1/3 are running. The proposed C3 amendment awaits scope triage and impact.
+- next: fold the complete e1 reports into C7; source-change missions/research reconcile historical closure/premise evidence before review and freeze. All three source-change groups returned; one automatic deployment-evidence follow-up (96) is prepared. The proposed C3 amendment awaits scope triage and impact.
 - ready: no (re-entry 1 open)
 - transcribed under D-010 so far: every p1/p1f report but p1f-g2; triages 1 and 2; c1 groups A, C, D, E, F (B extracted
   by script); c1f groups A-D, G; c2 groups 1-4; c3 groups 1, 5, 6 (2 from the runtime's saved copy); c4 groups 1, 3, 4, 5 (2 wrote its own files); c5 groups 1, 3, 4, 5, 7 (6 wrote its own files; 2 from the runtime's saved copy); v1 groups 1-5, 7 (6 wrote its own files)
@@ -35,4 +35,4 @@
 - judge-independence: separate-model; architect-independence: separate-model, existing pin retained under STANDING.md.
 - tooling: Python 3, yaml and jsonschema imports passed; fresh subagent dispatch available. Mission writer 88 wrote all three returned files successfully; no transcription fallback used.
 - recovered returns: none for e1 in the complete newly cloned item tree; dispatch 87 stays consumed.
-- e1: mission-writing dispatch 88 returned and saved; all three e1 research groups returned and are saved; no follow-up missions requested. Source-change missions 92 saved; researcher dispatch 94 returned; 93/95 running to reconcile f91b06b → 7fede55. Existing review cycles 7/18, returns 7/36, impact rounds c1-c5/6, re-gates 0/2 remain unchanged.
+- e1: mission-writing dispatch 88 returned and saved; all three e1 research groups returned and are saved; no follow-up missions requested. Source-change missions 92 saved; researcher dispatches 93–95 returned to reconcile f91b06b → 7fede55; follow-up 96 checks the recorded deployment evidence. Existing review cycles 7/18, returns 7/36, impact rounds c1-c5/6, re-gates 0/2 remain unchanged.

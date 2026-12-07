@@ -15,9 +15,7 @@ Finish the source-change reconciliation, then scope-triage the proposed C3 amend
 
 ## In flight
 
-- Source-change research dispatch 93: `fix-C18/dispatch/93-plan2-source-change-1-g1/out/`; gpt-6.2-sol high.
-- Source-change research dispatch 94 returned: `fix-C18/research/REPORT-source-change-1-g2.md` and its FOLLOWUP saved verbatim; no follow-up missions.
-- Source-change research dispatch 95: `fix-C18/dispatch/95-plan2-source-change-1-g3/out/`; gpt-6.2-sol high.
+- Source-change research dispatches 93–95 returned; reports and follow-ups saved verbatim. Group 3 asks for externally retained historical Decision evidence; its one automatic follow-up is dispatch 96, `fix-C18/dispatch/96-plan2-source-change-1f-g3/out/` (gpt-6.2-sol high).
 - E1 dispatches 89–91 returned and are saved verbatim; consolidated fold in progress, with C7 rows open pending the amended design.
 - Historical dispatch 87 stays consumed; no prior worker is considered live.
 
