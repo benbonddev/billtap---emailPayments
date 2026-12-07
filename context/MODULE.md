@@ -55,8 +55,7 @@ be the occupied `src/services/email-payments/` path.
 
 The final host adapter, reminder integration, device behavior and live Gmail/DNS
 qualification are future obligations listed in [SCOPE.md](SCOPE.md). Contract fakes prove
-module behavior only. Deployment facts were not supplied; their absence is not evidence
-of no existing BillTap users or saved states.
+module behavior only. The owner confirmed that this new repository has saved no payment-decision records outside tests (DF-01, 2026-12-07). That fact makes no assertion about the earlier BillTap implementation, its users or saved states.
 
 ## Foundation and remaining work
 
