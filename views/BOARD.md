@@ -20,7 +20,7 @@ Nothing.
 | Item | Type | Title | State | Gates passed | Next action | Branch |
 | --- | --- | --- | --- | --- | --- | --- |
 | FEAT-001 | feature | Email Payment Detection foundation stage from design v2.13 (slices: 2 of 9 complete) | parked | 1 of 2 | The parent is **parked, waiting for its slices**. Build the first slice in the queue whose dependencies | item/FEAT-001 |
-| FEAT-001-S3 | slice of FEAT-001 | FEAT-001 slice S3: Engine I: ownership, outcomes and money | active | 1 of 3 | Resume the existing deep run at **research round e1**, using `fix-C18/GAPS.md` and | item/FEAT-001-S3 |
+| FEAT-001-S3 | slice of FEAT-001 | FEAT-001 slice S3: Engine I: ownership, outcomes and money | active | 1 of 3 | Continue the existing deep run at research round **e1**. Missions from dispatch 88 are saved in | item/FEAT-001-S3 |
 
 ## Queue
 
