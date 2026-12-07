@@ -20,6 +20,19 @@ Read `STANDING.md` for the preserved model bindings and this workspace's method 
 The module page, `context/MODULE.md`, distinguishes the foundation stage, remaining module
 work, and host integration. An implementation or an open review is never a completed gate.
 
+## Runtime for startup
+
+The generated command example under "Where skills come from" uses `<claude|chatgpt>` as
+a placeholder, not literal shell syntax. Replace that entire placeholder with `chatgpt`
+or `claude`. From a checkout of `main`, this complete command is ready to run:
+
+```bash
+python3 methods/agent-os/tools/module_workspace/cli.py inspect --workspace . --runtime chatgpt
+```
+
+Use `--runtime claude` in that runtime. From an item checkout, first locate the `main`
+worktree as the generated section explains and pass its path as `--workspace`.
+
 ## Start here
 
 This section is the kit's: an upgrade replaces it.
