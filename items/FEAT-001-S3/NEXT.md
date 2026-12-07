@@ -15,7 +15,9 @@ Resume the existing deep run at **research round e1**, using `fix-C18/GAPS.md` a
 [RECOVERY-2026-12-07.md](RECOVERY-2026-12-07.md). The current research source is
 `7fede5571de0c24d696acc5c96f7fd839d2dc526`; `fix-C18/CONTEXT.md` gives portable roots and
 keeps `f91b06b` as historical evidence. Follow the pinned feature coordinator and deep
-method with the current runtime's preserved roles. Check for saved returns, then prepare
+method with the current runtime's preserved roles. Resolve the detached source root and
+record its absolute path/revision in both `SOURCE.md` and `CONTEXT.md` before dispatch.
+Check for saved returns, then prepare
 and commit a fresh mission-writing dispatch at the next unused sequence number (88 at
 this checkpoint); dispatch 87 stays consumed and is not represented as completed work.
 

@@ -29,7 +29,11 @@ Read them with `git show <revision>:<path>` or materialize fixed read-only copie
 the repository for the dispatch. `APPROVAL.superseded-1.yaml` retains their historical
 names and SHA-256 values. Historical `/home/claude/` paths in `SOURCE.md` and old reviews
 describe the original environment; they are not prerequisites on a replacement host.
-Do not rewrite those historical records or substitute the older source for `e1`.
+Preserve that historical evidence verbatim; `SOURCE.md` now distinguishes its historical
+root list from its active application-root binding. Before the replacement session
+dispatches, record the resolved absolute current root and revision in both files and
+commit the inputs. The closer audits the active root in `SOURCE.md`; it must not use the
+older source for `e1`.
 
 The active design workspace is `items/FEAT-001-S3/fix-C18/` on the current S3 item branch.
 The previous approval/handoff is superseded; `../RECOVERY-2026-12-07.md` records which

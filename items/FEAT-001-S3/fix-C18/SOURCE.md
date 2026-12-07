@@ -239,7 +239,7 @@ From `AUTHORITY.md`, "Deployment facts", as of the workspace's setup (2026-12-04
 > deployment state; record necessary external facts and future integration checks while advancing independent module
 > work.
 
-## Application roots
+## Historical application roots (initial review and first freeze)
 
 - `/home/claude/billtap---emailpayments-src/src` at `f91b06b` (the module's source, as reviewed)
 - `/home/claude/billtap---emailpayments-src/context` at `f91b06b`, read-only (the module's specs in `specs/`, its
@@ -247,3 +247,25 @@ From `AUTHORITY.md`, "Deployment facts", as of the workspace's setup (2026-12-04
 - `/home/claude/billtap---emailpayments-design`, read-only (added by the designer, 2026-12-06, after round p1 found the
   governing design texts out of reach): fixed copies from `f91b06b` of the frozen FEAT-001 design (`08_HANDOFF.md`,
   `04_DECISIONS.md`) and slice S3's design notes
+
+## Application roots (active e1 recovery, 2026-12-07)
+
+This operational binding supersedes the historical machine paths above for re-entry 1;
+the owner's wording, findings, rulings and historical root list are retained verbatim.
+The current application Git root is a detached, clean checkout at
+`7fede5571de0c24d696acc5c96f7fd839d2dc526`. Its permitted research subdirectories are
+`src/` and `context/`. `CONTEXT.md` gives the portable creation command and the separate
+historical parent-design inputs at `f91b06b`.
+
+Before the first replacement-session dispatch, create or verify the detached root,
+resolve its absolute path on that host, and record that path and revision in this active
+section and in `CONTEXT.md`. Commit those binding inputs with the new dispatch. Until
+that host binding is recorded, this is a recovery instruction, not a dispatch-ready
+absolute mount. No `/home/claude/` path above is an active prerequisite.
+
+Every later closer performs the pinned orchestration's source-state audit against this
+active application Git root: HEAD must be `7fede55` unless a later source change is
+explicitly recorded and researched, and its clean/dirty state and any changed-file
+hashes are recorded as the method requires. The older `f91b06b` source remains historical
+review evidence and is not substituted for e1. Historical design documents are read-only
+reference inputs with their saved hashes, not a second current application source.
