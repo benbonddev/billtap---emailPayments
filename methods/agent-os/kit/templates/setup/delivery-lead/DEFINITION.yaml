@@ -1,0 +1,22 @@
+# kit/templates/setup/delivery-lead/DEFINITION.yaml (draft)
+schema: aos2-setup-definition-v1
+thing: delivery-lead
+needs:
+  - {key: scope, required: true, discover: [board-named, area-named, project-named], ask: "Delivery lead of which board or area? {boards}"}
+  - {key: agents_by_kind, required: false, discover: [words-in-request, AREA.yaml-capabilities, another-lead-of-the-project], default: "{} for handoff-only; discover worker routes for requested execution, ask only when that action needs a missing route"}
+  - {key: runs_work, required: false, discover: [words-in-request], default: "no: it manages the board and hands Ben the ticket and a prompt; Ben turns it up per scope (on-request, yes) as the area matures or the environment needs"}
+  - {key: seating, required: false, discover: [words-in-request, the-only-runtime-on-this-machine], default: "claude: playbook delivery-lead; codex: playbook delivery-lead-codex"}
+  - {key: default_agreement, required: false, discover: [board-default, area-default], default: area-default}
+  - {key: day_budget, required: false, discover: [project-default], default: project-default}
+  - {key: delegation, required: false, default: "none: every plan parks for Ben", note: "rules are added later, one at a time"}
+  - {key: technical_lead, required: false, discover: [AREA.yaml-leads], default: none, note: "when found, map agents.architect to its focused consultation seating; do not use the full backlog pass for a single question"}
+  - {key: consult_on_blocker, required: false, default: true, note: "only for an assigned case, with runs_work on-request/yes and agents.architect pointing to the technical lead focused consultation seating"}
+  - {key: reports_to, required: false, discover: [project-lead], default: ben}
+creates:
+  - {what: "{scope}/delivery-lead/LEAD.yaml", from: LEAD.yaml}
+  - {what: "{scope}/delivery-lead/DECISIONS.md", from: DECISIONS.md, note: "engine-written application history; conversational decisions use LOG.md, never require this record populated"}
+  - {what: "{scope}/delivery-lead/requests/", from: empty}
+  - {what: "agents/delivery-lead-{scope-id}.yaml", from: agent.yaml, note: "enabled: false; budgets.day from day_budget; delegated_decisions: []"}
+  - {what: "{scope}/<lead folder>/LOG.md, OPEN.md, STANDING.md, REVIEWS.md", from: "../project-lead/", when: "sustained board stewardship or first useful content", note: "LOG/OPEN/STANDING support continuity; REVIEWS is optional; missing notes never block status or progress"}
+tells: ["the responsible scope's config: the area's AREA.yaml, or the project-level one; a board lead is also written into its board.yaml", "the scope's technical lead and the project lead, when they exist, by a request"]
+never: [grant-itself-delegation, raise-a-budget, enable-an-agent, install-a-schedule]

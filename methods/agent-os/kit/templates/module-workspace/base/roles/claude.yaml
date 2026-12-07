@@ -1,0 +1,72 @@
+# roles/claude.yaml: which model and effort run each role on the Claude runtime.
+# Runbooks and briefs name roles only, never models. Only the owner changes this file.
+# Starting values: financialSimulation's process/roles/claude-roles.yaml (2026-12-02) where
+# it names the role, and agent-os _shared/tier-binding.claude.md for the rest.
+runtime: claude
+
+# The coordinator is the session's own model; it records it in history at session start.
+coordinator: session
+
+dispatch:
+  pin_model: true        # every dispatch names its model; none inherits the coordinator's
+  fresh_context: true    # a new subagent each time: its brief and declared inputs only
+
+effort_floor: high
+
+# A substitution keeps the role's capability tier and independence, not just its effort,
+# and is recorded with the dispatch.
+substitution: same capability tier and independence, at the same or a higher effort
+
+# A judge never runs on the designer's model where the binding allows another (deep's rule).
+# With deep and with design-plan-next the designer is the coordinator session, and the judges
+# (gate, red-team, closer, design-reviewer) run on opus: a coordinator on fable gives
+# separate-model; a coordinator on opus gives same-model, which every judge's result records.
+# In the deep feature core (design-plan-next-deep) the designer is the dispatched `designer`
+# role, on fable, so its reviewers on opus are always separate.
+judge_independence:
+  bug-fix: separate-model when the coordinator runs on fable, otherwise same-model
+  feature: separate-model when the coordinator runs on fable, otherwise same-model
+  feature-deep: separate-model (design-reviewer and red-team-reviewer on opus, the designer on fable)
+  review: not applicable (no designer)
+
+# Each architect runs at the architect's tier, on a model other than the role whose work it
+# weighs where one is offered (agent-os _shared/scope-triage.md, Independence); otherwise
+# the same model, recorded here. A lower-tier substitute never counts as the consult.
+architect_independence:
+  bug-fix: architect against the coordinator session; separate-model either way (pin the architect to fable when the coordinator runs on opus; same-model is never recorded here, since Claude offers both)
+  feature: module-architect (opus) against designer (fable); separate-model
+  build: build-architect (fable) against developer (opus); separate-model
+  review: architect (opus) against investigator (sonnet); separate-model
+
+roles:
+  # deep (bug-fix); the designer is the coordinator session
+  mission-writer:       {model: opus,   effort: high}
+  researcher:           {model: sonnet, effort: high}
+  premise-verifier:     {model: opus,   effort: high}
+  closure-investigator: {model: sonnet, effort: high}
+  gate:                 {model: opus,   effort: high}
+  red-team:             {model: opus,   effort: high}
+  closer:               {model: opus,   effort: high}    # fix-plan-review-red
+  adjudicator:          {model: opus,   effort: high}
+  architect:            {model: opus,   effort: xhigh}   # deep's scope triage, the queue and fact passes; never the designer's model where another is offered: fable when the coordinator runs on opus
+  # feature: design-plan-next runs in the coordinator session and uses researcher, gate,
+  # red-team and design-reviewer. The deep feature core (design-plan-next-deep, and
+  # design-module-evolution for its slice preset) also uses mission-writer, researcher,
+  # premise-verifier, designer, module-architect, design-reviewer and red-team-reviewer
+  designer:             {model: fable,  effort: high}    # the deep feature core's dispatched designer
+  module-architect:     {model: opus,   effort: xhigh}   # against designer (fable)
+  design-reviewer:      {model: opus,   effort: high}    # plan-review-ultimate
+  red-team-reviewer:    {model: opus,   effort: xhigh}   # runs vet4-redteam in the deep feature core's architecture preset
+  # build, both profiles: developer is the build session's own model, since that session
+  # runs the implement skill as its main agent (a subagent's only in the fallback); the
+  # skill's reviews use the skill's own reviewer models, and code-reviewer serves only
+  # reviews the runbook dispatches itself
+  scenario-writer:      {model: sonnet, effort: high}
+  scenario-reviewer:    {model: opus,   effort: high}
+  developer:            {model: opus,   effort: high}   # runs implement-slices-fable as its session model, by the owner's choice (2026-12-04); the skill's Opus reviewers then share its model, so a build records judge independence as same-model
+  build-architect:      {model: fable,  effort: xhigh}   # the build's architect consultant (other-layer, unreachable); against developer (opus)
+  code-reviewer:        {model: opus,   effort: high}
+  terminal-reviewer:    {model: opus,   effort: xhigh}
+  # review
+  group-reviewer:       {model: opus,   effort: high}
+  investigator:         {model: sonnet, effort: high}

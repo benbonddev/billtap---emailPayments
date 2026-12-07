@@ -1,0 +1,60 @@
+schema: aos-playbook-v1
+playbook:
+  id: spaces-acceptance-notes
+  version: 0.1.0
+  owner: Ben
+  lifecycle: draft
+  work_kinds:
+  - scoped-change
+defaults:
+  automatic_retry: never
+  on_stage_failure: park-facing-downhill
+  night_eligible: false
+  single_writer: case
+  budgets:
+    wall_clock: 30m
+    turns: 200
+stages:
+- id: design
+  kind: engine-dispatch
+  worker: spaces-acceptance-notes
+  preset: draft
+  effort: low
+  entry:
+    status: requested
+  inputs:
+  - SOURCE_TICKET.md
+  - EXECUTION-SCOPE.md
+  outputs:
+  - acceptance/FIRST.md
+  exit:
+    status: complete
+  budgets:
+    wall_clock: 10m
+    turns: 80
+- id: fold
+  kind: engine-dispatch
+  worker: spaces-acceptance-notes
+  preset: finish
+  effort: low
+  entry:
+    status: requested
+  inputs:
+  - SOURCE_TICKET.md
+  - EXECUTION-SCOPE.md
+  - acceptance/FIRST.md
+  outputs:
+  - acceptance/FINAL.md
+  exit:
+    status: complete
+  budgets:
+    wall_clock: 10m
+    turns: 80
+- id: close
+  kind: trusted-transition
+  action: complete
+  entry:
+    status: ready
+  exit:
+    status: closed
+  terminal: true

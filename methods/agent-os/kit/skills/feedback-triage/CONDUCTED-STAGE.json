@@ -1,0 +1,9 @@
+{
+  "schema": "aos-conducted-skill-contract-v1",
+  "skill_id": "feedback-triage",
+  "contract_version": "1.0.0",
+  "modes": [
+    {"preset": "default", "dossier_reads": "exact-context-manifest", "skill_dependency_reads": "exact-release-closure", "application_source_reads": "required-exact-manifest", "writes": "all-reserved-outputs-only", "completion": "artifact-complete"}
+  ],
+  "runtime": {"nested_dispatch": "forbidden", "shell": "forbidden", "direct_dossier_write": "forbidden", "access_trace": "required"}
+}

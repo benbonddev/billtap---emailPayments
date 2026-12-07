@@ -1,0 +1,50 @@
+# WORKSPACE.yaml: where everything is, so nothing else hardcodes a path.
+# Written by setup; changed by the coordinator or the owner.
+schema: module-workspace-v1
+module: {module_name}
+repository: {repository}
+purpose_at_setup: {purpose}
+source_path: {source_path}
+# The source: received (with the commit that brought it in and when) or pending (still to come;
+# `intake --source` records it once it is committed at source_path).
+source: {source}
+# Inputs still to come: source, bugs. `intake` takes each when it arrives.
+pending: {pending}
+
+# The module's key checks. The coordinator re-runs them before any review, and verification
+# applies them to the exact candidate entering main.
+validation:
+  {validation}
+
+# How work returns to the app: a patch against a named app base, replacement of a defined
+# module subtree, or a package version. Null until chosen; owed before the first final merge.
+handback: {handback}
+
+git:
+  main: main
+  item_branch_prefix: item/
+  merge: no-ff
+  force_push: never
+
+checkpoint:
+  max_file_bytes: 1000000
+  # The module's own files allowed past the limit, or with long encoded runs, each with the
+  # claim it supports. An item's files are excepted in its ITEM.yaml instead.
+  # - {path: src/mod/fixtures/year.json, claim: "the reference year the specs work through"}
+  exceptions: []
+
+set_up_by: {set_up_by}
+
+# Repositories this module reads: each with module, repository, revision and contract document,
+# its use and its permission. use: contract for a dependency the module builds against;
+# reference for a repository read for its contracts and current behavior but not depended on,
+# such as the host application. An entry without use reads as contract. Research and design
+# dispatches register each at its revision as a read-only root. A dependency is reassessed at
+# the next relevant gate.
+# - {module: host-app, repository: me/app, revision: abc123, contract: docs/API.md,
+#    use: reference, permission: "inspect only; changes out of scope"}
+depends_on: []
+
+# Sources no worker reads, whatever its brief says: for example a prior implementation the
+# owner has ruled off-limits. Every dispatch carries this list.
+forbidden: []

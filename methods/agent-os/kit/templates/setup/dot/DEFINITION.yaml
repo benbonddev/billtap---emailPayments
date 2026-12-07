@@ -1,0 +1,19 @@
+schema: aos2-setup-definition-v1
+thing: dot
+needs:
+  - {key: profile, required: true, discover: [user-request, agents/dots], ask: "Which Dot profile should this computer use?"}
+  - {key: projects, required: true, discover: [user-request, current-project, existing-leads], ask: "Which projects should this Dot lead?"}
+  - {key: backend, required: true, discover: [explicit-user-selection, existing-host-binding], ask: "Which computer and Agent OS root hold the authoritative records?"}
+  - {key: runtime, required: false, discover: [user-request, runtimes-on-this-machine], default: "codex when a cloud Dot is wanted; claude when the desk is a Claude Code Remote Control session on this computer (no Codex)"}
+  - {key: default_project, required: false, default: first-selected-project}
+  - {key: updates, required: false, default: current-conversation-meaningful-changes-only}
+creates:
+  - {what: "agents/dots/{profile}.yaml", from: PROFILE.yaml}
+  - {what: ".local/dots/{profile}/HOST.yaml", from: HOST.yaml, when: "runtime is codex: nothing reads it on the Claude path"}
+  - {what: ".local/dots/{profile}/BOOTSTRAP.md", from: BOOTSTRAP.md, when: "runtime is codex: the cloud half; a Claude desk has none"}
+  - {what: ".local/dots/{profile}/CLOUD.md", from: CLOUD.md, when: "runtime is codex"}
+  - {what: ".local/dots/{profile}/LOCAL.md", from: LOCAL.md, when: "runtime is codex"}
+  - {what: "a Front Desk connection row and project policy grant", from: empty, when: "runtime is claude", note: "proposed first; applied to communications/front-desk/config.yaml and projects/{project}/policy/DATA-RUNTIME-POLICY.yaml on Ben's say-so, in whatever shape he wants, with the policy digest recomputed; never widened unasked"}
+  - {what: "the desk bound to the profile: ./os front-desk-claude prepare --profile {profile}", from: empty, when: "runtime is claude; grants and the desk's own setup come first", note: "install and start stay Ben's commands"}
+tells: [] # documentation/packet only; no business request or notification is filed
+never: [create-cloud-dot, copy-credentials-or-session, infer-live-backend-from-clone, enable-agent, widen-project-authority-unasked, schedule, mutate-business-state]

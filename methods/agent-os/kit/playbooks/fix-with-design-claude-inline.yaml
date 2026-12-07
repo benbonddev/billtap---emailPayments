@@ -1,0 +1,65 @@
+# fix-with-design-claude-inline: PROOF OF CONCEPT (2026-09-17). One Claude session designs and implements
+# (the fix-with-design-inline conductor over design-fix-plan-next and implement-slices-fable) and asks the
+# engine for Codex's reviews through the consult door instead of ending between stages. It does not replace
+# the three fix-with-design-* playbooks; it sits beside them, to see whether the inline shape is reliable now.
+# What the engine still does outside the session: the authoritative proof, the blind code review of the sealed patch, the close. No conformance audit on a bug fix (Ben, 2026-09-29).
+# Effort is per seat: the fixer's on the stage's `effort:` line, each consultant's on its consult line.
+schema: aos-playbook-v1
+playbook:
+  id: fix-with-design-claude-inline
+  version: 0.1.0     # process test: low effort on every seat
+  owner: Ben
+  lifecycle: draft
+  work_kinds: [scoped-change]
+  agreement: deliver-uncommitted-fix     # how far work under this flow goes on its own; a ticket agreed as something else is not this flow's to take
+defaults:
+  automatic_retry: never
+  on_stage_failure: park-facing-downhill
+  night_eligible: false
+  single_writer: case
+  budgets: {wall_clock: 8h, turns: 3000}
+stages:
+  - id: fix
+    kind: engine-dispatch
+    worker: claude-inline-fixer
+    effort: low                          # adjust here: low | medium | high | xhigh | max
+    entry: {case_status: approved-for-design}
+    inputs: [PICKUP.md, TICKET.md, SOURCE_TICKET.md, design/workspace/WORKSPACE.yaml, answers/ANSWERS.md]
+    outputs: [design/DESIGN.md, design/CHANGELOG.md, design/workspace/, reviews/plan/dispositions-current.md, implementation/WORK-REPORT.md, implementation/CHANGE-SET.md, implementation/DEVIATIONS.md]
+    consults:                            # the door: the fixer asks, the engine launches; ceilings are yours
+      plan-review:
+        worker: codex-fix-plan-reviewer
+        effort: low                      # adjust here: low | medium | high | xhigh | max
+        max: 10
+        clears: {file: design/DESIGN.md, verdict: Good as is}   # held by the engine: the final design, cleared before any edit
+      code-review: {worker: codex-exit-reviewer, effort: low, max: 5, verdicts: [clean, findings]}
+      prove: {max: 12}                   # the engine's own proof on the worktree as it stands; no model
+    exit: {status: fixed}
+    budgets: {wall_clock: 8h, turns: 3000}
+  - id: prove
+    kind: trusted-transition             # the authoritative proof, on the sealed patch, outside the session
+    action: prove
+    entry: {status: fixed}
+    outputs: [proof/PROOF.md]
+    exit: {verdict: any}
+    on_outcome:
+      pass: exit-review
+      fail: park                         # PoC: no remediation stage yet; a failed proof is yours to look at
+  - id: exit-review
+    kind: engine-dispatch                # the one review the session cannot skip: blind, outside the session, on the sealed patch.
+    worker: codex-exit-reviewer          # The code-review consult above is the fixer's own help and proves nothing by itself.
+    effort: low                          # adjust here: low | medium | high | xhigh | max
+    entry: {verdict: pass}
+    inputs: [implementation/PATCH-FILES.md, implementation/PATCH.diff]   # the file list and the sealed diff itself
+    outputs: [reviews/exit/exit-review-current.md]
+    exit: {verdict: any}
+    on_outcome:
+      clean: close                        # no finding above P3; P3s stay in the record
+      findings: park                     # PoC: no remediation stage yet
+    budgets: {wall_clock: 2h, turns: 600}
+  - id: close
+    kind: trusted-transition
+    action: complete
+    entry: {verdict: clean}
+    exit: {status: closed}
+    terminal: true

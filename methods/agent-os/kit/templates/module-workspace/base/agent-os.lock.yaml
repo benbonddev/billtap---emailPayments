@@ -1,0 +1,47 @@
+# agent-os.lock.yaml: the agent-os commit this workspace runs on, and the methods each
+# profile uses. It changes only as a deliberate step, between items. Each item records the
+# commit it started on in its ITEM.yaml.
+schema: module-agent-os-lock-v1
+agent_os:
+  repo: {agent_os_repo}
+  commit: {agent_os_commit}
+  mode: {agent_os_mode}   # vendored: a copy in this repository; checkout: a separate clone
+  path: {agent_os_path}   # the copy: agent-os at `commit`, unchanged; null for a checkout
+  manifest_sha256: {agent_os_manifest}   # the SHA-256 of the copy's MANIFEST.txt
+
+runbooks:
+  bug: module-coordinator-fix
+  feature: module-coordinator-feature
+  slice: module-coordinator-feature
+  review: module-coordinator-review
+
+profiles:
+  bug-fix:
+    design_options:
+      - design-fix-plan-next-deep        # default
+      - design-fix-plan-next-deep-team
+    handoff_review: fix-plan-review-red  # deep's closer
+    architect: project-architect         # deep 0.6.0's scope triage (preset triage)
+  feature:
+    options:
+      - design: design-plan-next
+      - design: design-plan-next-deep          # the phased mode: architecture, slice plan, foundation, slices
+        design_review: plan-review-ultimate
+        red_team: vet4-redteam
+        architect: project-architect
+        slice_entry: design-module-evolution   # the same core's slice preset
+  review:
+    review: review                       # when the module has no context/REVIEW.md
+    investigate: investigate
+    architect: project-architect         # the queue pass (preset queue, _shared/scope-triage.md)
+
+# How bug-fix and feature items are built once their design clears (module-build).
+build:
+  implement:                             # by runtime
+    chatgpt: implement-slices-astra
+    claude: implement-slices-fable
+  code_review: review                    # reviews the runbook dispatches itself, when the module has no context/REVIEW.md
+  architect: project-architect           # the build's consultant, the queue pass for new bug files, the fact pass, a stage's terminal triage
+
+requires:
+  {requires}

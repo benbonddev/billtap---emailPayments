@@ -1,0 +1,24 @@
+schema: aos-binder-v1
+name: billtap-designer
+description: The design cores dressed as a BillTap principal — design-language law, RN estate, money-rendering registers.
+user-invocable: true
+kind: binder
+core: auto
+packs:
+  - "BillTap repo docs/DESIGN_LANGUAGE.md (root via repos.yaml)"
+  - "BillTap repo CLAUDE.md (root via repos.yaml)"
+  - packs/node-typescript-api/PACK.md
+surfaces:
+  - corpus: "BillTap repo src/ (registered root via repos.yaml)"
+  - terrain: projects/billtap/workspaces/terrain/
+coverage_extra:
+  - "design-language ratchet: no raw hex, no invented sizes; @/theme/foundation only; UI slices name their register"
+  - "money surfaces follow the serif/money laws"
+  - "VCS state of the target path (recent + uncommitted changes)"
+consultants:
+  - billtap-architect
+weight: standard
+standing_orders:
+  - "Design language is law; Classic/POC variants are frozen legacy — never copy their patterns"
+  - "Data-progressive law: unknown != zero, unknown != no; absence semantics are seams"
+  - "Consult-before-ask: case trail -> pack/docs -> billtap-architect -> human (only unresolved owner choices, batched)"

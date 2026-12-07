@@ -1,0 +1,18 @@
+{
+  "_comment": "Session-scoped paranoid modes (Anthropic /careful + /freeze patterns). Night-shift registers 'careful' at ignition; 'freeze' locks edits to the case workspace. Merge into hook config per your Claude Code version's syntax; verify field names against current docs.",
+  "careful_mode_deny": [
+    "Bash(rm -rf*)", "Bash(*DROP TABLE*)", "Bash(git push*--force*)",
+    "Bash(kubectl delete*)", "Bash(terraform destroy*)", "Bash(gcloud * delete*)",
+    "Bash(az * delete*)", "Bash(*--hard*reset*)"
+  ],
+  "freeze_mode": {
+    "allow_writes_under": "<case workspace path>",
+    "deny": ["Edit(*)", "Write(*)"],
+    "_note": "freeze = the mechanical fix for the 10,000-file class: writes outside the case bounds are refused, not regretted"
+  },
+  "invocation_log_hook": {
+    "event": "PreToolUse:Skill",
+    "action": "append {ts, skill, session} >> ~/.claude/skill-invocations.log",
+    "_note": "feeds the os-steward scoreboard: dead triggers and unused skills become visible"
+  }
+}

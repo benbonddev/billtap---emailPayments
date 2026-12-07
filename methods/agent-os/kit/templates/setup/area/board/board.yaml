@@ -1,0 +1,11 @@
+schema: aos2-board-v1
+id: {board}
+project_id: {project}
+area_id: {area}
+name: {Board}
+status: active
+outcome: "{board_outcome}"
+covers: {covers}                        # what belongs on this board: words, ticket clusters or source paths; how setup and leads tell boards apart
+default_agreement: {default_agreement}  # else the area's, else the project's
+lead: {board_lead_or_null}              # else the area's lead, else the project lead
+queue: backlog/{area}/queue             # storage may be shared by the area's boards; every queue row names its board

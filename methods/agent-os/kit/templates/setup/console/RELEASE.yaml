@@ -1,0 +1,15 @@
+schema: aos-console-release-v1
+version: '{version}'
+name: '{name}'
+status: planned                 # planned | in-progress | released
+target: '{target}'              # YYYY-MM-DD
+owner: {owner}
+checklist:
+# Readiness is the count of items whose every evidence file exists on disk. Evidence paths are
+# relative to the project folder. An empty list means not ready yet, never a failure.
+- id: regression
+  title: Regression suite green
+  evidence: []
+- id: signoff
+  title: Release notes signed off
+  evidence: []

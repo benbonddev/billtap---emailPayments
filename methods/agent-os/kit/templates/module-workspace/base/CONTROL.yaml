@@ -1,0 +1,6 @@
+# CONTROL.yaml: who holds the module, the active item, and every open item and its branch.
+# On main only. Written by the coordinator.
+schema: module-control-v1
+held_by: null
+active_item: null
+open_items: []

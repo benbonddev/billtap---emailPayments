@@ -1,0 +1,18 @@
+{
+  "schema": "aos2-skill-contract-v1",
+  "skill_id": "design-conformance",
+  "presets": {
+    "locked": {
+      "reads": ["context-manifest", "project-map", "workspace"],
+      "writes": ["reserved-outputs"],
+      "completion": "verdict"
+    },
+    "upgrade": {
+      "reads": ["context-manifest", "project-map", "workspace"],
+      "writes": ["reserved-outputs"],
+      "completion": "verdict"
+    }
+  },
+  "tools": {"shell": "forbidden", "tests": "forbidden", "web": "forbidden", "consult": "forbidden"},
+  "nested_dispatch": "forbidden"
+}

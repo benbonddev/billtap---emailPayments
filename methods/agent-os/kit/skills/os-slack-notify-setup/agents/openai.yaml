@@ -1,0 +1,4 @@
+interface:
+  display_name: "Agent OS Slack Setup"
+  short_description: "Configure safe Agent OS Slack gate alerts"
+  default_prompt: "Use $os-slack-notify-setup to configure one-way Slack gate notifications for this Agent OS installation."

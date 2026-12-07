@@ -1,0 +1,47 @@
+# Example binding: billtap-financialSimulation (benbonddev/billtap-financialSimulation).
+# Valid against that repository once its process/module-architect branch (PR #1) is merged: the
+# roles files, CLAUDE.md, process/ARCHITECT_CONTEXT.md and the status table arrive with it. To use
+# it, copy this file to that repository's root as MODULE-BINDING.yaml.
+
+schema: design-module-evolution-binding-v1
+project: billtap-financialSimulation
+module_root: src/services/financialSimulation/
+unit: slice
+
+paths:
+  design: slices/{stage}/{unit}.md
+  work: design/work/{unit}/
+  reviews: design/reviews/
+  decisions: DEVIATIONS.md
+  state: design/DESIGN_STATE.md
+  status: design/SLICES.md               # section "Where each slice stands"
+  need: design/SLICES.md                 # the slice's row and every "Owed from" line naming it; register rows in design/requirements/
+  progress: PROGRESS.md
+  owner_questions: PROGRESS.md           # "Questions for the owner"
+
+context:
+  page: process/ARCHITECT_CONTEXT.md
+  checks: CLAUDE.md                      # "Reviewing a slice design"
+  vision:
+    - START_HERE.md
+    - docs/FINANCIAL_SIMULATION.design.md   # section 1 "Vision", section 2 "Goals", section 2.1
+  authority: CLAUDE.md                   # "The order of authority"
+
+availability:
+  registry: src/services/financialSimulation/src/register/built.ts
+
+roles:
+  claude: process/roles/claude-roles.yaml     # records judge-independence: same-model, a local exception
+  chatgpt: process/roles/chatgpt-roles.yaml
+
+mandate:
+  source: RESUME.md                      # item 1, and the table "The run" in PROGRESS.md
+  owner_cases:
+    - a change to financialMath's port contract
+    - a new claim a result makes to the household beyond what the API authorizes, or what a goal means
+    - two credible readings that move money differently with no settled banking practice between them
+
+limits: {}
+commits: main
+withheld_always:
+  - design/SLICES.md                     # it states each slice's goal

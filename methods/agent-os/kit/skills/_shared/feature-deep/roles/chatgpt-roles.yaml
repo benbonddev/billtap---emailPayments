@@ -1,0 +1,39 @@
+# The deep feature core: default roles file for the ChatGPT (Codex) runtime.
+# The core names roles only; this file pins each role's model and reasoning effort. A project's
+# module binding may name its own roles file, which then wins (_shared/feature-deep/binding.md).
+# Evidence, review and architect pins follow _shared/astra-runtime.md: Sol/high for grounding and
+# evidence, Sol/xhigh for design reviews, Astra/xhigh for project-architect consultation. The
+# mission writer and designer pins are this core's choice: astra-runtime runs those jobs in the
+# Astra main session, so the closest dispatched match is Astra.
+
+runtime: chatgpt
+
+# The main is the session's own model (Astra); it is not set here. The main records it, this
+# file's path and the agent-os commit in the project's progress record at session start.
+main: session
+
+dispatch:
+  pin_model: true        # collaboration.spawn_agent with model and reasoning_effort set
+  fresh_context: true    # fork_turns: "none" and a self-contained message
+  record: BUDGET.md      # in the unit's work folder: one line per dispatch
+
+effort_floor: high
+
+# The Sol evidence and review profile is not a substitute for the architect's profile; a
+# lower-tier architect run is disclosed as provisional (astra-runtime.md).
+substitution: same capability tier and independence, at the same or a higher effort, recorded in BUDGET.md
+
+judge_independence: different-model   # reviewer on Sol, designer on Astra
+# astra-runtime gives the architect's profile to Astra, and this file gives the designer Astra too.
+# Sol's profile is below the architect's tier and no substitute for it, so the two share Astra and
+# record same-model (_shared/scope-triage.md, Independence).
+architect_independence: same-model
+
+roles:
+  mission-writer:   { model: gpt-6-astra, effort: high }
+  researcher:       { model: gpt-6.2-sol, effort: high }
+  premise-verifier: { model: gpt-6.2-sol, effort: high }
+  designer:         { model: gpt-6-astra, effort: high }
+  module-architect: { model: gpt-6-astra, effort: xhigh }
+  design-reviewer:  { model: gpt-6.2-sol, effort: xhigh }   # runs plan-review-ultimate
+  red-team-reviewer: { model: gpt-6.2-sol, effort: xhigh }  # runs vet4-redteam; the architecture preset only

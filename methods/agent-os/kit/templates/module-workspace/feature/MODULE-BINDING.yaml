@@ -1,0 +1,66 @@
+# context/MODULE-BINDING.yaml: binds the deep feature core to this module workspace.
+# Copied here by module-coordinator-feature when a phased feature starts, and filled in phase by
+# phase. Keys and their use: agent-os kit/skills/_shared/feature-deep/binding.md. {stage} is the
+# item the run designs (FEAT-NNN, or FEAT-NNN-S<k>); {unit} is the run's unit: architecture,
+# foundation or slice, and architecture-a<n> for the n-th amendment. A key with nothing
+# behind it yet is "not yet: <what produces it>"; one that will never apply, "none: <reason>".
+# `inspect` checks every input path written here exists.
+
+schema: design-module-evolution-binding-v1
+project: ""                      # the module's name, as WORKSPACE.yaml has it
+module_root: "not yet: the foundation build"   # the source path, once it exists
+unit: architecture
+
+paths:
+  design: items/{stage}/design/{unit}/DESIGN.md
+  work: items/{stage}/design/{unit}/work/
+  reviews: items/{stage}/design/{unit}/reviews/
+  decisions: decisions/DECISIONS.md
+  state: context/DESIGN-STATE.md             # written from the first architecture ruling on; the run creates it
+  status: "not yet: the slice plan"          # context/STATUS.md
+  need: items/{stage}/design/{unit}/NEED.md  # written by the coordinator before each run: the run's need, verbatim
+  progress: items/{stage}/design/{unit}/PROGRESS.md
+  owner_questions: items/{stage}/NEXT.md     # under "## Decision cards"
+
+context:
+  page: context/MODULE.md                    # written at setup; the feature's start adds the architect's sections; phase 2 adds the groups and slices
+  checks: AGENTS.md
+  vision: "not yet: the architecture freeze"  # the request carries it until then; then context/architecture/VISION.md, or the specs
+  authority: AGENTS.md                       # "The order of authority"
+  architecture: "not yet: the architecture freeze"   # context/architecture/
+  contracts: "not yet: the first slice to land"      # context/CONTRACTS.md
+
+availability:
+  registry: "not yet: the foundation build"  # or none: <reason>, for a module with no registry
+
+roles:
+  claude: roles/claude.yaml
+  chatgpt: roles/chatgpt.yaml
+
+mandate:
+  source: AUTHORITY.md
+  owner_cases:
+    - product meaning, scope or policy the specs leave open
+    - a fact only the owner holds
+    - a change to an external boundary
+
+limits: {}
+commits: main
+# Paths or globs no blind worker opens. The source worktree is a checkout of the workspace, so
+# every record that states a unit's goal, or holds an authoring conclusion, is listed here. Other
+# units' design files (items/*/design/*/DESIGN.md) stay open: a planned contract often lives only there.
+withheld_always:
+  - context/SLICES.md                        # each slice's goal
+  - context/STATUS.md
+  - items/*.md                               # queued requests
+  - items/*/REQUEST.md
+  - items/*/BUG.md
+  - items/*/ITEM.yaml
+  - items/*/NEXT.md
+  - items/*/HANDBACK.md
+  - items/*/design/*/NEED.md
+  - items/*/design/*/PROGRESS.md
+  - items/*/design/*/work/                   # every run's records: advice, missions, dispositions, reports
+  - items/*/design/*/reviews/
+  - items/*/design/slice-plan/
+  - views/

@@ -1,0 +1,28 @@
+schema: aos2-area-v1
+area: {area}
+project: {project}
+summary: "{summary}"                     # Ben's or a lead's; setup never writes it after creation
+
+knowledge:                               # where to start; never a limit
+{knowledge_entries}
+
+source:
+  repositories:
+{repository_entries}
+
+boards:                                  # each board: its outcome, what it covers, its lead and default agreement (else the area's)
+{board_entries}
+backlogs: [backlog/inbox, backlog/{area}, backlog/needs-you]
+
+leads: []                                # each os-setup-*-lead adds its own entry
+
+capabilities:                            # refreshed by setup from what resolves on this machine
+  proving: {proving}
+  review: {blind_exit_review: yes, conformance_audit: yes}
+  consults: {consults}
+  tools: {shell: no, web: by-environment}
+  default_agreement: {default_agreement}   # a default, not a limit: what a ticket here is taken in as when it names none (a board's own default wins). null = the flow's. The only limit is `agreements:` in PROJECT.yaml
+
+conventions: []                          # Ben's or a lead's: the few things every newcomer gets wrong once
+
+updated: {by: {setup_skill}, at: {date}}

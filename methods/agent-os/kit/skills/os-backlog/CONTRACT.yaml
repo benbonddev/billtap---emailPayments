@@ -1,0 +1,35 @@
+schema: aos-skill-autonomy-contract-v1
+skill_id: os-backlog
+contract_id: aos-backlog-intake-v1
+version: 0.1.0
+
+required_capabilities:
+  - admitted-project-read
+  - application-source-read
+  - reserved-proposal-write
+  - project-backlog-actuate
+  - reserved-result-write
+  - process-supervise
+  - run-control-write
+  - execution-evidence-write
+  - project-briefing-write
+
+prohibited_capabilities:
+  - arbitrary-mcp
+  - browser
+  - credential-access
+  - destructive-delete
+  - external-messages
+  - git-publish
+  - network-tools
+  - shell
+  - source-write
+  - unrestricted-filesystem
+
+semantic_outcomes:
+  - completed
+  - completed-no-work
+  - parked
+  - failed
+
+item_isolation: per-ticket

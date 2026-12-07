@@ -1,0 +1,138 @@
+schema: aos-autonomy-manifest-v1
+
+wrapper:
+  id: os-autonomy-steward-autonomous
+  version: 0.1.0
+  lifecycle: candidate
+
+base:
+  skill_id: os-autonomy-steward
+  contract_id: aos-autonomy-daily-briefing-v1
+  release_binding: project-lane
+  invocation:
+    mode: daily-briefing
+    arguments:
+      - fact_packet_path
+
+workflow:
+  template: read-aggregate-brief-v1
+  item_isolation: single-packet
+  semantic_attempts: 1
+  automatic_retry: never
+  fallback_work: forbidden
+
+admission:
+  selector: autonomy-daily-fact-packet-v1
+  freeze_manifest: true
+  require_input_digests: true
+  max_items: 1
+  empty_outcome: completed-no-work
+
+scope:
+  project_required: false
+  multi_project_run: forbidden
+  child_roots:
+    read:
+      - enabled-autonomy-lanes-via-read-broker
+      - autonomy-global-log-via-read-broker
+      - autonomy-daily-fact-packet-via-read-broker
+      - cited-local-run-evidence-via-read-broker
+    write:
+      - reserved-proposal-staging-only
+  actuator_roots:
+    write:
+      - autonomy-daily-briefing
+      - autonomy-needs-you
+  supervisor_roots:
+    write:
+      - global-steward-run-control-and-evidence
+  application_repository: deny
+
+permissions:
+  capability_profile: autonomy-steward-s0-read-mostly
+  network: deny
+  external_messages: deny
+  application_source_read: deny
+  application_source_write: deny
+  git_stage: deny
+  git_commit: deny
+  git_push: deny
+  git_merge: deny
+  release: deny
+  destructive_delete: deny
+  credential_access: deny
+  shell: deny
+  browser: deny
+  unrestricted_filesystem: deny
+  arbitrary_mcp: deny
+  operate_other_lane: deny
+  mutate_receipts: deny
+  schedule_change: deny
+  halt_clear: deny
+
+child_environment:
+  mode: allowlist
+  inherit_parent_environment: false
+  allowed_variables:
+    - PATH
+    - TMPDIR
+    - AOS_EXECUTION_ID
+    - AOS_PROPOSAL_PATH
+  fixed_values:
+    PATH: adapter-certified-minimal-runtime-path
+    TMPDIR: execution-private-temporary-directory
+  provider_credentials_visible_to_tools: false
+  read_broker: autonomy-evidence-read-broker-v1
+  write_broker: reserved-proposal-only-v1
+
+validation:
+  before:
+    - validate-daily-fact-packet-v1
+  proposal:
+    - validate-autonomy-briefing-proposal-v1
+    - validate-proposal-against-daily-facts-v1
+  after_actuation:
+    - validate-briefing-coverage-v1
+    - validate-decision-cap-v1
+    - validate-evidence-links-v1
+    - validate-steward-write-fence-v1
+
+effect_contract:
+  proposal_schema: aos-autonomy-briefing-proposal-v1
+  proposal_path_source: execution-request
+  proposal_writer: semantic-child
+  actuator: autonomy-briefing-renderer-v1
+  actuator_writer_plane: trusted
+  result_schema: aos-execution-result-v1
+  result_path_source: execution-request
+  result_writer: runtime-adapter
+  publication: sibling-temp-then-atomic-rename
+  stdout_authority: deny
+  stderr_authority: deny
+
+supervision:
+  concurrency: 1
+  wall_clock_limit: 15m
+  turn_limit: 20
+  automatic_retry: never
+  token_budget:
+    mode: observed-unless-adapter-certified
+  cost_budget:
+    mode: observed-unless-adapter-certified
+  heartbeat_interval: 30s
+  supervisor_loss_timeout: 120s
+  halt_poll_interval: 15s
+
+terminalization:
+  local_receipt: required
+  local_ledger: required
+  project_briefing: required
+  global_record: supervisor-only
+  concise_report: required
+  exact_recovery_command: required-when-not-clean
+
+briefing:
+  renderer: autonomy-daily-briefing-v1
+  decision_cap: 3
+  include_no_work: true
+  include_changed_paths: links-only

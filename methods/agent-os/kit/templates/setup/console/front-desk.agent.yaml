@@ -1,0 +1,21 @@
+# The Front Desk as a relay for {project} questions filed from the phone (console cards). Registration only: it
+# names the relaying seat so a lead request is attributed; it runs nothing. `ask` needs only this registration; it stays disabled.
+schema: aos2-agent-v1
+agent: front-desk-{project}
+owner: Ben
+project: {project}
+enabled: false
+trigger:
+  kind: manual
+playbook: delivery-lead
+scope:
+  selector: {kind: tickets-in-directory, path: {lead_requests_path}}
+  max_items: 1
+risk_ceiling: T0
+delegated_decisions: []
+workspace: {kind: dossier-only}
+tools: []
+permissions: stage-design-v1
+budgets: {wall_clock: 1h, turns: 200, pending_decisions: 1, day: {wall_clock: 1h, turns: 200}}
+output: decision-package
+recovery: {retry: never-auto, abnormal_runs_to_inhibit: 3}

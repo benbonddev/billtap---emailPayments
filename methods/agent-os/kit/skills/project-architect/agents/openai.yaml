@@ -1,0 +1,4 @@
+interface:
+  display_name: "Project Architect"
+  short_description: "Guide architecture using product intent and code"
+  default_prompt: "Use $project-architect to guide this architectural decision using the project's product and engineering visions, existing decisions, and current code."
