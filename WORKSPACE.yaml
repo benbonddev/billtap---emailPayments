@@ -9,11 +9,14 @@ source_path: "src"
 # The module's key checks. The coordinator re-runs them before any review, and verification
 # applies them to the exact candidate entering main.
 validation:
-  []
+  - npm ci
+  - npm run typecheck
+  - npm test
+  - npm run check
 
 # How work returns to the app: a patch against a named app base, replacement of a defined
 # module subtree, or a package version. Null until chosen; owed before the first final merge.
-handback: null
+handback: "subtree: the whole src/ tree copied as-is to a BillTap folder the owner chooses in Phase 2 (never src/services/email-payments/), with a manifest listing every file and its SHA-256 in a runtime section and a test-only section (src/testing/), the source commit, and the compiler and Jest settings verified under (DD-04; the manifest is built by FEAT-001-S9)"
 
 git:
   main: main
@@ -30,7 +33,7 @@ checkpoint:
 
 set_up_by: "os-setup-module at agent-os 7956a2931a08"
 
-# Modules this one relies on: module, repository, revision, contract document.
+# Read-only references: repository, pinned revision, contract, use and permission.
 # A dependency is reassessed at the next relevant gate.
 depends_on:
   - module: BillTap
@@ -38,4 +41,13 @@ depends_on:
     branch: claud_system
     revision: e7a512b0aaf8094ba3b731859a12f80146a06fd5
     contract: context/HOST-REFERENCE.md
+    use: reference
+    permission: "Read contracts and current behavior only, subject to forbidden below; no BillTap modifications. Host integration is the owner's later Phase 2 (AUTHORITY.md; D-001; D-003)."
     usage: read-only host reference; host modifications deferred to the owner's Phase 2
+
+# D-003, preserved verbatim in decisions/DECISIONS.md. These occupied paths may be named,
+# but no worker reads, inspects, reuses or copies their implementation or tests.
+forbidden:
+  - "benbonddev/BillTap: src/services/email-payments/** (D-003; no inspection, reuse or copying)"
+  - "benbonddev/BillTap: __tests__/services/email-payments/** (D-003; no inspection, reuse or copying)"
+  - "benbonddev/BillTap: __tests__/services/email-payment-detection/** (D-003; no inspection, reuse or copying)"

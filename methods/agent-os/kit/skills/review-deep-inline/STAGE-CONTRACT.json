@@ -1,0 +1,24 @@
+{
+  "schema": "aos2-skill-contract-v1",
+  "skill_id": "review-deep-inline",
+  "presets": {
+    "exit": {
+      "reads": [
+        "context-manifest",
+        "project-map",
+        "workspace"
+      ],
+      "writes": [
+        "reserved-outputs"
+      ],
+      "completion": "verdict"
+    }
+  },
+  "tools": {
+    "shell": "workspace",
+    "tests": "workspace",
+    "web": "forbidden",
+    "consult": "forbidden"
+  },
+  "nested_dispatch": "forbidden"
+}

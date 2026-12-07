@@ -1,0 +1,24 @@
+schema: aos2-setup-definition-v1
+thing: board
+needs:
+  - {key: project, required: true, discover: [user-request, current-project, existing-area], ask: "Which project is this board for?"}
+  - {key: area, required: true, discover: [user-request, module, existing-area], ask: "Which area should own it?"}
+  - {key: board, required: true, discover: [effort-in-request, matching-board], ask: "What effort should this board track?"}
+  - {key: outcome, required: false, discover: [user-request, matching-board], default: "summarize the requested effort without inventing acceptance criteria"}
+  - {key: lead, required: false, discover: [board-owner, suitable-area-lead], default: "delivery-lead-{project}-{area}-{board}"}
+  - {key: runs_work, required: false, discover: [user-request, existing-lead], default: 'no'}
+  - {key: presentations, required: false, discover: [user-request, existing-bindings, pages-connector-present], default: [desktop, mobile], note: "console (local-only, Claude Code console) when named or when no Pages connector exists; then no Pages or bindings are created"}
+  - {key: audience, required: false, discover: [user-request, actual-sharing], default: owner-only}
+creates:
+  - {what: "areas/{area}/AREA.yaml", from: AREA.yaml, when: absent}
+  - {what: "areas/{area}/boards/{board}/board.yaml", from: ../area/board/board.yaml}
+  - {what: "areas/{area}/boards/{board}/VIEW.yaml", from: VIEW.yaml}
+  - {what: "areas/{area}/boards/{board}/README.md", from: README.md}
+  - {what: "areas/{area}/boards/{board}/START.md", from: START.md}
+  - {what: "backlog/{area}/queue.yaml", from: queue.yaml, when: absent}
+  - {what: "backlog/{area}/queue/", from: empty}
+  - {what: "board lead configuration and manual seating", delegates_to: os-setup-delivery-lead}
+  - {what: "desktop and mobile Pages plus exact local bindings", via: connected-pages-tools, when: "presentations names desktop or mobile; never when it is console (local-only: no Pages, no bindings)"}
+  - {what: "refresh control and verified owning-lead chat binding, or explicit connection-pending fallback", via: verified-codex-chat-contact, when: "Spaces desktop presentation; creating a new chat requires Ben's explicit request"}
+tells: ["merge board, backlog and lead into the owning AREA.yaml", "return board and Page links with a portable lead startup prompt that resolves the backend on its receiving host"]
+never: [enable-agents, schedule-work, launch-workers, reset-existing-records, create-duplicate-boards, register-native-queue-in-legacy-backlog]

@@ -1,0 +1,80 @@
+schema: aos-design-skill-contract-v1
+contract_id: design-plan
+contract_version: 0.2.0   # module-evolution variant: the deep feature core, slice preset; experimental; contract_id shared with the feature cores (the schema allows design-plan or design-fix-plan only; see maintenance/NOTES.md)
+capability: design
+phases:
+  - id: orient
+    executor: main
+    artifacts: ["BUDGET.md", "EVIDENCE.md"]
+  - id: need-missions
+    executor: dispatch
+    tier: evidence
+    artifacts: ["MISSIONS-r1.md", "QUESTIONS.md"]
+  - id: need-research
+    executor: dispatch
+    tier: evidence
+    artifacts: ["REPORT-r1.md"]
+  - id: draft
+    executor: dispatch
+    tier: judge
+    artifacts: ["DESIGN", "PREMISES.md", "CHANGE.md"]
+  - id: premise-check
+    executor: dispatch
+    tier: evidence
+    artifacts: ["VERIFICATION-r1.md"]
+  - id: change-missions
+    executor: dispatch
+    tier: evidence
+    artifacts: ["CHANGE-MISSIONS-r1.md"]
+  - id: change-research
+    executor: dispatch
+    tier: evidence
+    artifacts: ["CHANGE-REPORT-r1.md"]
+  - id: advice
+    executor: dispatch
+    tier: evidence   # label only: the architect's model comes from the roles file (project-architect's profile, xhigh), never the evidence tier's default
+    artifacts: ["ADVICE-r1.md"]
+  - id: ruling
+    executor: main
+    artifacts: ["DECISION-LOG", "DESIGN-STATE"]
+  - id: revise
+    executor: dispatch
+    tier: judge
+    artifacts: ["DESIGN", "DISPOSITIONS.md"]
+  - id: readiness
+    executor: main
+    artifacts: ["EVIDENCE.md"]
+  - id: cycles
+    executor: dispatch
+    tier: judge
+    artifacts: ["REVIEWS/"]
+  - id: approve
+    executor: main
+    artifacts: ["BUDGET.md"]
+artifact_mapping:
+  "workspace_root": "binding: paths.work (_shared/feature-deep/binding.md)"
+  "DESIGN": "binding: paths.design"
+  "DECISION-LOG": "binding: paths.decisions"
+  "DESIGN-STATE": "binding: paths.state"
+  "REVIEWS/": "binding: paths.reviews"
+resume:
+  class: never-auto-retry
+  entry: first-incomplete-phase
+inputs: ["slice", "ticket", "idea", "proposal", "scoped-change", "design-in-flight"]
+request_shape: aos-request-v1
+interaction_modes: ["autonomous-park", "autonomous-to-end"]
+rungs: ["standard", "heavy"]
+rung_admission:
+  standard: "default: one slice or feature into a module with a recorded design state"
+  heavy: "touches shared contracts, persistence, money, ordering or a public door; or the binding marks the module heavy"
+tier_binding: per-installation
+enforcement: standard
+# Informational (the binding text is SKILL.md and its references):
+#   the schema's tier labels are evidence and judge only. "evidence" labels roles that inform and never decide
+#   (mission writer, researcher, premise verifier, module architect); "judge" labels the dispatched designer
+#   (as in design-fix-plan-next-deep-team) and the design reviewer. Model pins come from the roles file for the
+#   runtime (_shared/feature-deep/roles/<runtime>-roles.yaml, or the project's own named in its module binding), never from these labels.
+#   Helpers are fresh dispatches under their own skills: plan1-turn-into-questions-feature (need) ·
+#   plan1-turn-into-questions-fix (change, gap) · project-architect (the architect's method) · plan-review-ultimate.
+#   No human in the design loop: the main rules under the project's mandate; owner cards only for the mandate's cases.
+#   Standalone only: no playbook mounts this core yet, so there is no STAGE-CONTRACT.json.

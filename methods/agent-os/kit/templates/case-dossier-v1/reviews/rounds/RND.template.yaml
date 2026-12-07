@@ -1,0 +1,5 @@
+schema: aos-review-round-v1
+round_id: "{{ROUND_ID}}"
+case_id: "{{CASE_ID}}"
+status: open
+note: The trusted review allocator supplies the immutable candidate and request set.

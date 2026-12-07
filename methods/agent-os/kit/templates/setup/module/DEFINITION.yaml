@@ -1,0 +1,45 @@
+# kit/templates/setup/module/DEFINITION.yaml (draft)
+# os-setup-module follows _shared/setup-pattern.md with this file, with one stated exception:
+# it commits and pushes the workspace's two setup commits, because a module workspace exists
+# to be saved to GitHub. It commits nothing else and pushes nowhere else.
+schema: aos2-setup-definition-v1
+thing: module
+needs:
+  - {key: purpose, required: true, discover: [words-in-request], ask: "What is this workspace for: fix, feature or review work?"}
+  - key: inputs
+    required: true
+    discover: [attachments, paths-in-request, repositories-in-request]
+    ask:
+      feature: "Attach or point to the design documents (specs, high-level design), and the module source if it already exists."
+      review: "Point to the module source, any overview documents, and the review contract to use if you have one. Say if the source comes later."
+      fix: "Point to the module source, and attach the bug reports or findings, or a review's board. Say if either comes later."
+  - key: deployment_facts
+    required: false
+    discover: [words-in-request]
+    ask: "Is any of this module in use outside the repositories yet: real users, saved states, issued files, compatibility promises? 'Nothing yet' is an answer."
+    default: "asked with the mandate; none recorded only if the owner gives no answer"
+  - key: mandate
+    required: true
+    discover: [words-in-request]
+    ask: "The default mandate will be: \"Carry each item through to landing; stop only for decision cards.\" Accept it, or say it your way."
+  - {key: repository, required: true, discover: [words-in-request], ask: "Which repository is the workspace? It must be new, empty, or hold only what you uploaded for it."}
+  - {key: module_name, required: false, discover: [inputs, repository-name], default: "the repository's name"}
+  - {key: source_path, required: false, discover: [inputs], default: "where the supplied source sits, kept as received"}
+  - {key: validation, required: false, discover: [package-scripts, makefile, docs-in-inputs], default: "[]: reported as a gap"}
+  - {key: handback, required: false, discover: [docs-in-inputs, words-in-request], default: "null: reported as a gap, owed before the first final merge"}
+  - {key: requires, required: false, discover: [package-engines, toolchain-files], default: "[python3, git]"}
+  - {key: domain_rules, required: false, discover: [docs-in-inputs], default: "none found: the section says so"}
+  - {key: runtimes, required: false, default: [claude, chatgpt]}
+  - {key: agent_os_commit, required: false, discover: [agent-os-checkout-head], default: "the tip of agent-os main, in a fresh read-only checkout"}
+creates:
+  - {what: "commit 1 on main", via: "the supplied material exactly as received, alone, checked with checkpoint-check --supplied, with its provenance and anything left out in the message"}
+  - {what: "a read-only agent-os checkout beside the workspace, to copy from", when: "none is at $AGENT_OS_ROOT"}
+  - {what: "methods/agent-os/: agent-os at the pinned commit, copied unchanged with its manifest", via: "cli.py setup, unless the owner asks for a separate checkout (--agent-os-mode checkout)"}
+  - {what: "README.md, AGENTS.md, WORKSPACE.yaml, agent-os.lock.yaml, CONTROL.yaml, AUTHORITY.md, QUEUE.yaml, .gitignore, roles/", from: "kit/templates/module-workspace", via: "tools/module_workspace/cli.py setup"}
+  - {what: "context/", via: "the supplied documents, placed in commit 1; nothing invented"}
+  - {what: "the first items", via: "cli.py setup, from the inputs for the purpose"}
+  - {what: "context/MODULE.md, the module page", via: "cli.py setup from the template; its fill sections written from the supplied documents; its generated sections by cli.py render"}
+  - {what: "CLAUDE.md, AGENTS.md's \"Where skills come from\", views/BOARD.md", via: "cli.py render"}
+  - {what: "commit 2 on main, pushed", via: "cli.py checkpoint-check, then commit and push"}
+tells: ["the owner: the readiness report and the one runbook to run", "agent-os: a repos.yaml row and a board link from projects/billtap, offered as an agent-os change"]
+never: [force-push, adopt-a-non-empty-repository, change-agent-os-skills, invent-a-validation-command, invent-a-handback, start-a-runbook-without-a-go]

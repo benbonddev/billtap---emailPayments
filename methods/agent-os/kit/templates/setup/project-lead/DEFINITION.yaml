@@ -1,0 +1,21 @@
+# kit/templates/setup/project-lead/DEFINITION.yaml (draft)
+schema: aos2-setup-definition-v1
+thing: project-lead
+needs:
+  - {key: project, required: true, discover: [current-project], ask: "Project lead of which project?"}
+  - {key: areas, required: false, discover: [project-areas, AREA.yaml-files], default: "every area of the project; none when the project has no areas, in which case the project lead is also the responsible lead of every case and ticket"}
+  - {key: may_apply_board_changes, required: false, default: "yes (Ben, 2026-09-18)"}
+  - {key: digest_channel, required: true, discover: [project-default-channel], ask: "Where should the daily digest go? {configured-channels}"}
+  - {key: cadence, required: false, default: none}
+  - {key: day_budget, required: false, discover: [project-default], default: "{wall_clock: 6h, turns: 1500}"}
+creates:
+  - {what: "projects/{project}/project-lead/LEAD.yaml", from: LEAD.yaml}
+  - {what: "projects/{project}/project-lead/DECISIONS.md", from: DECISIONS.md}
+  - {what: "projects/{project}/project-lead/LOG.md", from: LOG.md, note: "append-only checkpoints; written through `aos lead log` and by the engine at each completed stage"}
+  - {what: "projects/{project}/project-lead/OPEN.md", from: OPEN.md, note: "pointers with continuation notes; reconciled against current records on every start"}
+  - {what: "projects/{project}/project-lead/STANDING.md", from: STANDING.md, note: "Ben's standing instructions with date, scope and source; grants nothing"}
+  - {what: "projects/{project}/project-lead/REVIEWS.md", from: REVIEWS.md, note: "an index of evidence that links to Ben's recorded decisions; never the approval itself"}
+  - {what: "projects/{project}/project-lead/requests/", from: empty, note: "also the home of requests with no obvious owner"}
+  - {what: "agents/project-lead-{project}.yaml", from: agent.yaml, note: "enabled: false"}
+tells: ["the config of every scope it is responsible for: each area's AREA.yaml, or the project-level AREA.yaml when the project has no areas", "each lead already set up in those scopes, by a request; none when the project lead is the only lead"]
+never: [edit-an-agent-file, enable-or-budget-anything, touch-a-case]

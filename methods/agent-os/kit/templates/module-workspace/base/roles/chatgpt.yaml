@@ -1,0 +1,72 @@
+# roles/chatgpt.yaml: which model and reasoning effort run each role on the ChatGPT (Codex)
+# runtime. Runbooks and briefs name roles only, never models. Only the owner changes this
+# file. Starting values: financialSimulation's process/roles/chatgpt-roles.yaml (2026-12-02)
+# where it names the role, with every Astra role on Astra 6.2 (gpt-6.2-astra, as
+# financialMath-fixes runs it; owner, 2026-12-03); the review roles as the owner runs module
+# reviews today (Sol 6.2 xhigh reviews, Astra 6.2 high investigates).
+runtime: chatgpt
+
+# The coordinator is the session's own model; it records it in history at session start.
+coordinator: session
+
+dispatch:
+  pin_model: true        # spawn with model and reasoning_effort set
+  fresh_context: true    # no forked turns; a self-contained message
+
+effort_floor: high
+
+# A substitution keeps the role's capability tier and independence, not just its effort,
+# and is recorded with the dispatch.
+substitution: same capability tier and independence, at the same or a higher effort
+
+# deep has no GPT binding in agent-os yet; a workspace running deep here relies on these.
+# The designer (the coordinator session with deep and with design-plan-next) runs on Astra
+# and every judge on Sol.
+judge_independence:
+  bug-fix: separate-model
+  feature: separate-model
+  feature-deep: separate-model (design-reviewer and red-team-reviewer on Sol, the designer on Astra)
+  review: not applicable (no designer)
+
+# Each architect runs at the architect's tier, on a model other than the role whose work it
+# weighs where one is offered (agent-os _shared/scope-triage.md, Independence). Here the
+# architect's tier is Astra (_shared/astra-runtime.md) and Sol's profile is no substitute, so
+# every architect shares Astra with its counterpart and records same-model.
+architect_independence:
+  bug-fix: same-model (architect and the coordinator session on Astra)
+  feature: same-model (module-architect and designer on Astra)
+  build: same-model (build-architect and developer on Astra)
+  review: same-model (architect and investigator on Astra)
+
+roles:
+  # deep (bug-fix); the designer is the coordinator session
+  mission-writer:       {model: gpt-6.2-astra, effort: high}
+  researcher:           {model: gpt-6.2-sol, effort: high}
+  premise-verifier:     {model: gpt-6.2-sol, effort: high}
+  closure-investigator: {model: gpt-6.2-sol, effort: high}
+  gate:                 {model: gpt-6.2-sol, effort: xhigh}
+  red-team:             {model: gpt-6.2-sol, effort: xhigh}
+  closer:               {model: gpt-6.2-sol, effort: xhigh}    # fix-plan-review-red
+  adjudicator:          {model: gpt-6.2-sol, effort: xhigh}
+  architect:            {model: gpt-6.2-astra, effort: xhigh}   # deep's scope triage, the queue and fact passes; Astra, the architect's tier, recorded same-model
+  # feature: design-plan-next runs in the coordinator session and uses researcher, gate,
+  # red-team and design-reviewer. The deep feature core (design-plan-next-deep, and
+  # design-module-evolution for its slice preset) also uses mission-writer, researcher,
+  # premise-verifier, designer, module-architect, design-reviewer and red-team-reviewer
+  designer:             {model: gpt-6.2-astra, effort: high}
+  module-architect:     {model: gpt-6.2-astra, effort: xhigh}
+  design-reviewer:      {model: gpt-6.2-sol, effort: xhigh}    # plan-review-ultimate
+  red-team-reviewer:    {model: gpt-6.2-sol, effort: xhigh}   # runs vet4-redteam in the deep feature core's architecture preset
+  # build, both profiles: developer is the build session's own model, since that session
+  # runs the implement skill as its main agent (a subagent's only in the fallback); the
+  # skill's reviews use the skill's own reviewer models, and code-reviewer serves only
+  # reviews the runbook dispatches itself
+  scenario-writer:      {model: gpt-6.2-sol, effort: high}
+  scenario-reviewer:    {model: gpt-6.2-sol, effort: xhigh}
+  developer:            {model: gpt-6.2-astra, effort: high}
+  build-architect:      {model: gpt-6.2-astra, effort: xhigh}   # the build's architect consultant; recorded same-model
+  code-reviewer:        {model: gpt-6.2-sol, effort: xhigh}
+  terminal-reviewer:    {model: gpt-6.2-sol, effort: xhigh}
+  # review: as the owner runs module reviews (Sol 6.2 xhigh reviews, Astra 6.2 high investigates)
+  group-reviewer:       {model: gpt-6.2-sol, effort: xhigh}
+  investigator:         {model: gpt-6.2-astra, effort: high}

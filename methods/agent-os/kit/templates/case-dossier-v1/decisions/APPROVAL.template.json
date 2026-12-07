@@ -1,0 +1,8 @@
+{
+  "schema": "aos-human-approval-v1",
+  "case_id": "{{CASE_ID}}",
+  "decision": "approve|changes-requested|park|stop",
+  "candidate_digest": "sha256:<candidate-body-digest>",
+  "decision_owner": "<human-owner>",
+  "recorded_at": "<RFC3339 timestamp>"
+}

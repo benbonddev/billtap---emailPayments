@@ -55,6 +55,183 @@ does not change. FEAT-002 also needs a module binding (`MODULE-BINDING.yaml` and
 page) before its first slice design runs; that is FEAT-002's own setup work, not part of this
 ruling.
 
+### D-003: The module is an independent implementation; the prior BillTap code is neither inspected nor copied
+
+Reach: module · Item: FEAT-001, FEAT-002 · Decider: owner · Disposition: adopt
+Authority: the owner's instruction in the coordinator session of 2026-12-05, verbatim: "also inspection of  prior implementation  and copying of it is out of scope, you are doing your own implementation , not copying someone else work, which may not be even correct"
+
+BillTap contains earlier, unwired code in the same problem space: `src/services/email-payments/`
+with its tests under `__tests__/services/email-payments/`, and orphaned tests under
+`__tests__/services/email-payment-detection/`. No agent working on this module reads, inspects,
+reuses or copies any of it, in design, research, review or build. The module is designed from the
+v2.13 specs and built as this repository's own implementation.
+
+What the module may still rely on is the bare fact that these paths exist and are occupied in
+BillTap at the pinned commit, so the design must not assume `src/services/email-payments/` is free
+when it chooses the module's handback location. What becomes of that code in BillTap is the
+owner's Phase 2.
+
+Applied at once in FEAT-001: the four research missions that inspected it (M-8, M-9, M-10, M-15)
+were stopped before writing any report and withdrawn; no finding from them exists. The mission
+drafter's notes, which described that code from a light browse, are not used. Any other research
+report that happens to mention that code is folded without those parts. BillTap's shared tooling
+(compiler, Jest, lint, type-check scripts) remains a permitted toolchain reference, except files
+that belong to that code (`tsconfig.email-payments.json`, `scripts/check-email-payments-boundaries.js`
+and the npm scripts that run it), which are not used.
+
+### D-004: The owner raises every review-cycle ceiling by eight
+
+Reach: module · Item: FEAT-001 · Decider: owner · Disposition: adopt
+Authority: the owner's answer in the coordinator session of 2026-12-05 to the FEAT-001 decision card DC-1 (the design had used all ten review cycles of its lineage with two verified High findings open), verbatim: "I raise all review cycles by 8 more"
+
+Every review-cycle ceiling that applies to this module's work is eight cycles higher than the method's
+default. For `design-plan-next`: ten cycles per lineage becomes eighteen, and the fifteen-cycle total
+across lineages becomes twenty-three. FEAT-001's design continues on lineage L1 (10 of 18 used, 12 of 23
+in total), so no re-cut is needed to go on. The ruling raises the brake only: every cycle still runs
+as the method requires (blind reviewer, disposition, fold, closing confirmation), the fuel gauge still
+freezes a design that stops changing, and exhaustion at the new ceiling still parks for the owner. The
+coordinator reads "all review cycles" as also covering any capped review loop in later stages of this
+module (for example the build's per-slice review rounds), each raised by eight; an owner ruling can
+narrow that.
+
+### D-005: The FEAT-001 design's departures from the v2.13 specs
+
+Reach: module · Item: FEAT-001 · Decider: coordinator, under the owner's mandate · Disposition: adopt
+Authority: `AUTHORITY.md` (resolve gaps by design and record justified decisions; deviations allowed for the better, not shortcuts), and the owner's words in the coordinator session of 2026-12-05: "deviations are allowed for the better, not shortcuts"
+
+The frozen FEAT-001 design (`items/FEAT-001/design/DESIGN.md` revision 17) departs from the v2.13 specs
+where the specs' assumptions about BillTap, or their own seams, would give wrong answers. Each departure
+is a design decision with its rationale in `items/FEAT-001/design/04_DECISIONS.md`; every change to 07's
+types is listed in one table in DESIGN.md C7. In short:
+
+- **The host contract is re-derived from BillTap's code** (DD-38): BillTap settles an occurrence on any
+  dated payment not classed partial and has no adjustment field, so 07's `remainingCents` formula,
+  `adjustmentCents` and `pendingPayment` are replaced; the combined view keeps 07's arithmetic when an
+  expected amount exists and otherwise follows BillTap's law under one settle-premise table (DD-45).
+- **"Yes, I paid" is recorded through a one-transaction adapter procedure** with BillTap's
+  `reconciliation` source (DD-39), within BillTap's ceiling and with an explicit settlement intent
+  (DD-35); a refusal becomes a fresh "Couldn't save this payment" card (DD-43); when BillTap already
+  shows the cycle settled, the user's payment is kept on the email side as `manual` (DD-46), departing
+  from 04's "manual marks stay in synced history".
+- **Monitoring reads by store sequence** with a store identity (DD-41, DD-48), not by device time.
+- **BillTap's uncertainty is honored** (DD-42): an unreadable bill gets no money decision and a note; an
+  occurrence BillTap has a question about follows 03's own degraded-trust rule.
+
+Every new or changed host field remains `proposed — new` and is a Phase 2 host obligation (DESIGN.md
+"Required Downstream Updates"); nothing here changes BillTap, which stays a read-only reference.
+
+### D-006: FEAT-001-S1's build choices and its one departure from DD-03's command text
+
+Reach: module · Item: FEAT-001-S1 · Decider: coordinator, under the owner's mandate · Disposition: adopt
+Authority: `AUTHORITY.md` (resolve gaps by design and record justified decisions; deviations allowed for the better, not shortcuts)
+
+Slice S1 settled what the frozen design left open, and changed one detail of it; each passes the Upgrade
+Test (goals intact, strictly better, fits the code, fully built) and none weakens an acceptance condition.
+The full list, with what later slices must honor, is in `items/FEAT-001-S1/build/S1-REPORT.md` and
+`context/CONTRACTS.md`. In short:
+
+- **`npm run typecheck` runs two projects** (departure from DD-03's literal `tsc --noEmit -p tsconfig.json`):
+  `tsconfig.json` now checks production `src/` with no ambient types, and `tsconfig.test.json` checks the
+  test kit and every test with Jest and Node types. The single project could not type-check the Node
+  built-ins and `better-sqlite3` the Conventions give `src/testing/` (review cycle 3), and the split also
+  stops production code from using a Node API even by type. The command name and its claim are unchanged.
+- **Dev dependencies DD-02's toolchain needs to run:** `@babel/core`, `@types/jest`, `@types/node`,
+  `@types/better-sqlite3`, all pinned; Babel presets pinned to 7, which babel-jest 29 requires. Still no
+  runtime dependency of any kind.
+- **Instants are written in one canonical form** (`YYYY-MM-DDTHH:MM:SS.sssZ`), so module-written instants
+  compare lexically as the Conventions assume.
+- **`addBankingDays(d, n)` equals `endOfNthBankingDayAfter(d, n)`** for whole n ≥ 1 (the scenario reading
+  of S-07); the calendar `version` digests the sorted, de-duplicated closure lists; a date both added and
+  removed is refused.
+- **The Clock implementation** (`src/core/systemClock.ts`) is the module's own and is importable only by the
+  public entry point; every component takes time as the injected `Clock`.
+- **The guard's scope** (R1 to R7) as `context/CONTRACTS.md` records it, including the type-checker
+  resolution of R6 and R7 and the deterministic-only `crypto` allow-list.
+
+### D-007: FEAT-001-S2's store choices and its additions to the C2 record shapes
+
+Reach: module · Item: FEAT-001-S2 · Decider: coordinator, under the owner's mandate · Disposition: adopt
+Authority: `AUTHORITY.md` (resolve gaps by design and record justified decisions; deviations allowed for the better, not shortcuts)
+
+Slice S2 settled what C2, C3 and C3a leave open (`items/FEAT-001-S2/build/S2-DESIGN-NOTES.md`, choices 1 to 16,
+two amended after the scenario review) and hardened the store through six review cycles. The rules later
+slices build on, and their obligations, are in `context/CONTRACTS.md`. In short:
+
+- **Additions to C2's shapes** (C3 requires every bill-scoped record to name its bill): `Decision.billId` and
+  `Decision.occurrence`, both nullable; `offers.usualRange` takes the same three values as
+  `offers.assumeAutopay`; `StoreMeta.cycleFloors` keeps a removed cycle's last revisions so a cycle created
+  again under its key starts above them; `DecisionInputs` is plain JSON until S3 defines its fields.
+- **One store kernel**: the C3 transaction rule is written once (`src/store/kernel.ts`) over a small storage
+  backend; S7's SQLite store is a backend of it, not a second implementation.
+- **Strictness beyond the handoff's letter, each found necessary in review**: store-managed revisions are never
+  lowered; a cycle cannot be removed while records name it; the finalizer may only stamp cards written in the
+  commit, mark open cards stale and set plan fields; unawaited writer calls fail the transaction; instants and
+  maps have one stored encoding.
+- **C3a readings**: a decision changes money, a hold or a closure when its result is `applied`, `held` or
+  `resolved_by_user`; any sender field (not only the binding's revision) guards open cycles; only stripping
+  evidence is bookkeeping; an `Overlay` raises its bill only until S6 links overlays to occurrences.
+- **Process departure, recorded**: the store suite and codec tests were written by a delegated Opus worker from
+  the settled scenarios (figures from the scenarios only), not by the build session itself as the implement
+  skill prescribes; the implementation and every disposition are the build session's.
+
+### D-010: The coordinator saves deep's worker reports verbatim from their returned text
+
+Reach: module · Item: FEAT-001-S3 · Decider: owner · Disposition: adopt
+Authority: the owner's answer in the coordinator session of 2026-12-06 to the FEAT-001-S3 decision card DC-3 (the runtime refuses report files from subagents, so deep's workers could not write their `out/` files), choosing the option "I save them (Recommended)"
+
+When a deep worker cannot write its `out/` files, the coordinator writes each one verbatim from the worker's returned
+text, to the place deep's orchestration gives it, and records in the run's `00_ORIENT.md` and `CHANGELOG.md` that the
+file was transcribed. Nothing is summarized or edited in transit. Deep's flow, roles and dispatches are otherwise
+unchanged; the cost is the coordinator's context, so the run takes planned handoffs as its context requires. D-009
+stays reserved for S3's closing ruling, as D-008 recorded.
+
 ## Item rulings for items still open or queued
 
-None.
+### D-008: The owner allows FEAT-001-S3 up to seventeen more code-review cycles
+
+Reach: item · Item: FEAT-001-S3 · Decider: owner · Disposition: adopt
+Authority: the owner's answer in the coordinator session of 2026-12-05 to the FEAT-001-S3 decision card DC-2 (the slice's code review had used the ten cycles D-004 allows without a passing cycle), verbatim: "Allowing up to  17 more cycles"
+
+FEAT-001-S3's `code-review-S3` loop may run up to seventeen cycles beyond the ten D-004 allowed: twenty-seven in all.
+The gate is unchanged: it passes when a cycle finds nothing above P3, and that cycle's P3s are recorded as residuals
+with obligations in `context/CONTRACTS.md`. Every cycle still runs as before (a blind reviewer, dispositions, a fold
+with regression tests), and a defect class that recurs is re-grounded, not re-patched. Exhaustion at the new ceiling
+parks the slice for the owner again. Other slices keep D-004's ceilings. S3's closing ruling, drafted as "D-008" in
+`items/FEAT-001-S3/build/S3-CLOSE-DRAFT.md`, takes the next free number when it is written.
+
+### D-013: A same-date statement leaves the stored figure in force only when it is the same figure (amends D-012's same-date clause)
+
+Reach: item · Item: FEAT-001-S3 · Decider: coordinator, under the owner's mandate (AUTHORITY.md: deviations for the better are recorded as rulings with their reason; specs govern behavior ahead of a ruling) · Disposition: adopt
+Authority: principle 7 (asking beats being wrong; a false "paid" can cost a late fee); spec 03 "Balance as of the statement" ("processing the same statement again changes nothing"); the architect's approach triage of the cycle 18 fix (`items/FEAT-001-S3/fix-C18/SCOPE.md`, Triage 3, C9's row and Direction (2)), which showed that D-012's same-date clause, read as written, keeps a $0.00 "nothing due" closure of date D in force against a verified statement of D that states an amount due, so the cycle reads settled where today it reads open
+
+The same figure read again (a statement of the stored figure's date and amount) changes nothing. A statement of the
+stored figure's date that states an amount due, where the stored figure is a $0.00 "nothing due" closure, is treated as
+a statement lifting that closure (D-012): its amount becomes the cycle's balance as of its date. Other conflicts between
+two figures of one date stay as the engine decides them today; one tie rule for every place a figure is stored is the
+fix's ticket T-X15, which waits on the owner's answer to this rule. This remains a proposed rule, listed for the owner
+at S3's close.
+
+### D-014: A dated $0.00 statement closes a cycle only when the cycle owes nothing as of its date (proposed rule)
+
+Reach: item · Item: FEAT-001-S3 · Decider: coordinator, under the owner's mandate (AUTHORITY.md: deviations for the better are recorded as rulings with their reason; specs govern behavior ahead of a ruling) · Disposition: adopt
+Authority: spec 03 "Balance as of the statement" (03:161, a payment that took effect on or before the statement and failed after it adds back); 03:21 ("Arrival order never decides what happened to the money"); principle 7; D-012 (a newer statement's figure is the balance as of its date, and a payment that failed after it adds back); NOTES A30 (1); the architect's approach triage of the cycle 18 fix (`items/FEAT-001-S3/fix-C18/SCOPE.md`, Triage 3, C10's row), which observed at f91b06b that a $0.00 statement read after a later-dated return closes the cycle as settled while the other reading order owes the payment, and asked for this ruling
+
+A verified statement with a statement date and an explicit $0.00 amount closes its cycle as "nothing due" (and the
+earlier cycles a $0.00 past due would close, as "settled per statement") only when the cycle owes nothing as of that
+date: read as a $0.00 balance of that date would read it, its remaining amount is zero. Otherwise the statement records
+$0.00 as the cycle's balance as of its date and closes nothing, so a payment that took effect on or before the date and
+failed after it is owed whichever order the statement and the failure are read in. A flagged payment alone does not
+stop a closure. 03's Statement row closes on an explicit $0.00 without that condition; in the statement-first order the
+cycle already ends owing the payment today, so the rule makes the other order agree with it. This is a proposed rule,
+listed for the owner at S3's close.
+
+### D-015: The cycle 18 fix may take up to two more impact rounds
+
+Reach: item · Item: FEAT-001-S3 · Decider: coordinator, under the owner's mandate (AUTHORITY.md: process and coordination choices are the coordinator's to decide and record; the owner's standing instruction that the coordinator makes and records budget and process choices itself, without asking) · Disposition: adopt
+Authority: the deep flow's resource policy (`_shared/fix-deep-orchestration.md`, *Resource policy and stops*: a count only stops work and never chooses a route; a ceiling is raised only after the open work is triaged); the approach triage of the cycle 18 fix (`items/FEAT-001-S3/fix-C18/SCOPE.md`, Triage 3), run after the impact-round counter reached 4 of 4, which triaged every change entry and chip and returned six entries to revise before the gate, one of them (C1) explicitly to take impact research
+
+The cycle 18 fix (`items/FEAT-001-S3/fix-C18/`) raises its impact rounds per candidate from 4 to 6. Triage 3 stands
+as the triage of the open work the policy requires before a ceiling is raised. The other counters are unchanged
+(re-gates 2; dispatches 150, 51 used). The two rounds are a ceiling, not a plan: the revised entries take one round, and
+the second is held for what that round's settle finds. If both are spent with a mechanism still changing, the run
+stops as the policy says and the stop goes to the owner.

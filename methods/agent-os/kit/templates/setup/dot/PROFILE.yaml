@@ -1,0 +1,15 @@
+# Fill these fields; repeat projects entries for explicitly selected projects.
+# This document is interpreted by the setup/role skills, not an engine schema.
+# Select the user's work project (for example billtap), independently of the Agent OS checkout.
+schema: aos-dot-profile-v1
+profile: "{profile}"
+name: "{display_name}"
+owner: Ben
+default_project: "{default_project}"
+projects:
+  - project: "{project}"
+    lead: "{existing_canonical_lead_id}"
+    lead_config: "{project_relative_lead_config}"
+updates:
+  destination: current-dot-conversation
+  notify: meaningful-change-or-decision

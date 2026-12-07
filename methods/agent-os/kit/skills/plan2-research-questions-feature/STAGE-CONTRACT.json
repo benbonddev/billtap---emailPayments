@@ -1,0 +1,29 @@
+{
+  "schema": "aos2-skill-contract-v1",
+  "skill_id": "plan2-research-questions-feature",
+  "context_scope": "declared-only",
+  "presets": {
+    "default": {
+      "reads": [
+        "context-manifest",
+        "application-source"
+      ],
+      "writes": [
+        "reserved-outputs"
+      ],
+      "completion": "verdict",
+      "required_outputs": [
+        "research/REPORT.md",
+        "research/LEDGER.md",
+        "research/FOLLOWUP.md"
+      ]
+    }
+  },
+  "tools": {
+    "shell": "forbidden",
+    "tests": "forbidden",
+    "web": "forbidden",
+    "consult": "forbidden"
+  },
+  "nested_dispatch": "forbidden"
+}

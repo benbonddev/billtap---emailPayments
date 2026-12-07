@@ -1,0 +1,97 @@
+# design-with-review-claude: design, plan review, triage, fold, confirmation until the review clears. No implementation.
+# What it leaves: a review-cleared design/DESIGN.md with its reviews and dispositions, for Ben to approve.
+# Seats: Claude designs and folds (design-plan-next) and triages (feedback-triage, a smaller model in a fresh session); Codex reviews the plan and confirms (plan-review-ultimate).
+# The three design-with-review-* playbooks are the same stages and routes; only the seats differ. Change a route in all three
+# (tests/aos/test_designer_playbooks_in_step.py holds them to it).
+# Effort is per seat, on the stage's own `effort:` line. Models live in the worker files under agents/workers/,
+# except the two plan-review seats, which declare engine, model and effort inline.
+schema: aos-playbook-v1
+playbook:
+  id: design-with-review-claude
+  version: 0.1.0     # process test: low effort on every seat; raise a seat's `effort:` line for real work
+  owner: Ben
+  lifecycle: draft
+  work_kinds: [feature-design, scoped-change]
+  agreement: design-through-review     # how far work under this flow goes on its own; a ticket agreed as something else is not this flow's to take
+defaults:
+  automatic_retry: never
+  on_stage_failure: park-facing-downhill
+  night_eligible: false
+  single_writer: case
+  budgets: {wall_clock: 3h, turns: 1000}   # ceiling: the largest stage, the design run; pathology guards, not work limits
+stages:
+  - id: design
+    kind: engine-dispatch
+    worker: claude-designer
+    effort: low                          # adjust here: low | medium | high | xhigh | max   (design-review-implement runs this seat at max)
+    entry: {case_status: approved-for-design}
+    inputs: [PICKUP.md, TICKET.md, SOURCE_TICKET.md, design/workspace/WORKSPACE.yaml, intake/READINESS.md, answers/ANSWERS.md]   # the answers file: a design that parked on a question reads Ben's answer when it runs again
+    outputs: [design/DESIGN.md, design/CHANGELOG.md, design/workspace/]
+    exit: {status: design-drafted}
+    budgets: {wall_clock: 3h, turns: 1000}
+  - id: checkpoint
+    kind: trusted-transition
+    action: freeze-candidate-digest
+    entry: {status: design-drafted}
+    exit: {status: candidate-frozen}
+  - id: opening-panel
+    kind: engine-dispatch
+    subprotocol: review-round-v1
+    entry: {status: candidate-frozen}
+    inputs: [design/DESIGN.md@candidate-digest]
+    opening_kinds:
+      - kind: plan-review
+        engine: codex-cli                # the other tool reviews the plan
+        skill: plan-review-ultimate
+        preset: opening
+        model: {claude-code: opus, codex-cli: gpt-5.6-sol}
+        effort: low                      # adjust here: low | medium | high | xhigh | max   (design-review-implement runs this seat at max)
+        blindness: standard
+        outputs: [reviews/plan/RND-<id>/plan-review.md]
+        budgets: {wall_clock: 2h, turns: 600}
+    exit: {predicate: opening_panel_complete}
+    on_outcome:
+      good-as-is: close                  # nothing to fold: the design stands as reviewed. Works while the panel has one kind; a second kind (a cold review) sends every round through triage
+  - id: triage
+    kind: engine-dispatch
+    worker: claude-triager            # feedback-triage: fresh context, never the designer
+    effort: medium                       # adjust here: low | medium | high | xhigh | max
+    entry: {predicate: opening_panel_complete}
+    inputs: [reviews/plan/RND-<id>/*, reviews/plan/confirmation-current.md]   # round 1: the opening review; later rounds: the last confirmation's findings
+    outputs: [reviews/plan/RND-<id>/DISPOSITIONS.md]
+    exit: {status: triage-complete}
+    budgets: {wall_clock: 1h, turns: 300}
+  - id: fold
+    kind: engine-dispatch
+    worker: claude-designer
+    preset: fold                         # explicit preset wins over the worker's default: design-plan-next resumes from its frozen workspace
+    effort: low                          # adjust here: low | medium | high | xhigh | max   (design-review-implement runs this seat at high)
+    entry: {status: triage-complete}
+    inputs: [PICKUP.md, TICKET.md, SOURCE_TICKET.md, design/workspace/**/*, design/DESIGN.md, reviews/plan/RND-<id>/DISPOSITIONS.md, answers/ANSWERS.md]
+    outputs: [design/DESIGN.md, design/CHANGELOG.md, design/workspace/]
+    exit: {status: design-folded}
+    budgets: {wall_clock: 3h, turns: 1000}
+  - id: confirmation
+    kind: engine-dispatch
+    engine: codex-cli
+    skill: plan-review-ultimate
+    preset: confirmation
+    model: {claude-code: opus, codex-cli: gpt-5.6-sol}
+    effort: low                          # adjust here: low | medium | high | xhigh | max   (design-review-implement runs this seat at max)
+    entry: {status: design-folded}
+    inputs: [design/DESIGN.md@folded-digest]
+    outputs: [reviews/plan/confirmation-current.md]   # the current confirmation; history stays under attempts/
+    exit: {round_outcome: any}
+    round_outcomes:
+      review-cleared: close
+      successor-round-required: triage   # its own findings are the next round's feedback: triaged, folded, confirmed again; no fresh opening review
+      needs-decision: park
+      parked: park
+    revise_loops_max: 15                 # at most fifteen rounds of triage, fold and confirmation (Ben, 2026-09-24)
+    budgets: {wall_clock: 2h, turns: 600}
+  - id: close
+    kind: trusted-transition             # your design-approval gate returns here when slice 7 lands; until then a complete case is a review-cleared design waiting for you
+    action: complete
+    entry: {round_outcome: review-cleared}
+    exit: {status: closed}
+    terminal: true

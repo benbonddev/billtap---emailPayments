@@ -5,4 +5,11 @@
 schema: module-queue-v1
 items:
   - {id: FEAT-001, reason: "The supplied design: the foundation stage (D-001).", depends_on: []}
+  - {id: FEAT-001-S3, reason: "FEAT-001 slice S3: engine I.", depends_on: [FEAT-001-S2]}
+  - {id: FEAT-001-S4, reason: "FEAT-001 slice S4: engine II, time.", depends_on: [FEAT-001-S3]}
+  - {id: FEAT-001-S5, reason: "FEAT-001 slice S5: host port, fake host and host suite.", depends_on: [FEAT-001-S2]}
+  - {id: FEAT-001-S6, reason: "FEAT-001 slice S6: application layer and exercises 20, 21, 22.", depends_on: [FEAT-001-S4, FEAT-001-S5]}
+  - {id: FEAT-001-S7, reason: "FEAT-001 slice S7: the SQLite store.", depends_on: [FEAT-001-S6]}
+  - {id: FEAT-001-S8, reason: "FEAT-001 slice S8: fake mailbox and FEAT-002 contracts.", depends_on: [FEAT-001-S2]}
+  - {id: FEAT-001-S9, reason: "FEAT-001 slice S9: context, host obligations and handback.", depends_on: [FEAT-001-S6, FEAT-001-S7, FEAT-001-S8]}
   - {id: FEAT-002, reason: "The rest of the module, designed slice by slice on FEAT-001's foundation (D-001).", depends_on: [FEAT-001]}

@@ -1,0 +1,159 @@
+# fix-with-design: design, one independent plan review, fold, implement and test, prove, independent code review, repair, close.
+# Replaces fix-with-design-claude, -claude-only and -codex (wip_os_designs/engine-reset/drafts-2026-09-29-fix-flow/PROPOSAL.md,
+# step 1: Part A except A6, and B2). The old three stay until no case runs on them.
+# Seats: the workers named here are the Claude-only seats. An agent puts its own worker in a seat with `seats:` on its agent
+# file (tools/aos/agents.py:410), so one flow serves every runtime and a fix to it reaches everyone.
+# Effort: a stage's `effort:` line wins over the worker's (tools/aos/playbooks.py:666), so these lines set it for every agent.
+# A6 (with Part D): the implementer tests as it goes; proving runs once on the successful path, after a clean code review.
+schema: aos-playbook-v1
+playbook:
+  id: fix-with-design
+  version: 1.0.0     # one shared flow; no conformance, no redesign, one plan review (Ben, 2026-09-29)
+  owner: Ben
+  lifecycle: draft
+  work_kinds: [scoped-change]
+  agreement: deliver-uncommitted-fix     # how far work under this flow goes on its own; a ticket agreed as something else is not this flow's to take
+defaults:
+  automatic_retry: never
+  on_stage_failure: park-facing-downhill
+  night_eligible: false
+  single_writer: case
+  budgets: {wall_clock: 8h, turns: 3000}   # ceiling: the largest stage, the implement run; pathology guards, not work limits
+stages:
+  - id: design
+    kind: engine-dispatch
+    worker: claude-fix-designer
+    effort: high                            # adjust here: low | medium | high | xhigh | max
+    entry: {case_status: approved-for-design}
+    inputs: [PICKUP.md, TICKET.md, SOURCE_TICKET.md, design/workspace/WORKSPACE.yaml, answers/ANSWERS.md, answers/BEN-ANSWERS.md]   # the answers file: a design that parked on a question reads Ben's answer when it runs again
+    outputs: [design/DESIGN.md, design/CHANGELOG.md, design/workspace/, reviews/plan/dispositions-current.md, reviews/plan/closures-current.md]   # the register opens at design: intake findings closed without a correction are the closure investigation's first rows
+    message: >-
+      State the goals and the approach, and settle what Ben must not be surprised by. Leave the
+      means to the implementer, who works with the code in front of it. When a choice is a real
+      product decision the evidence cannot settle, end blocked with needs: decision and one
+      question.
+    exit: {status: design-drafted}
+    budgets: {wall_clock: 3h, turns: 1000}
+  - id: checkpoint
+    kind: trusted-transition
+    action: freeze-candidate-digest         # binds the plan review to the bytes it read
+    entry: {status: design-drafted}
+    exit: {status: candidate-frozen}
+  - id: opening-panel
+    kind: engine-dispatch
+    subprotocol: review-round-v1
+    entry: {status: candidate-frozen}
+    inputs: [design/DESIGN.md@candidate-digest]
+    opening_kinds:
+      - kind: plan-review
+        worker: claude-fix-plan-reviewer    # the one independent plan review
+        effort: high                        # adjust here: low | medium | high | xhigh | max
+        blindness: standard
+        outputs: [reviews/plan/RND-<id>/plan-review.md]
+        budgets: {wall_clock: 2h, turns: 600}
+    budgets: {wall_clock: 2h, turns: 600}   # the stage holds what its one reviewer may use, not the flow's default
+    exit: {predicate: opening_panel_complete}
+    on_outcome:
+      good-as-is: closure-investigation  # nothing to fold; the closures recorded at intake are still examined. Any other verdict falls through to fold
+  - id: fold
+    kind: engine-dispatch
+    worker: claude-fix-designer
+    effort: high                            # adjust here: low | medium | high | xhigh | max
+    preset: fold                         # the designer adjudicates the review's findings itself (Ben, 2026-09-16)
+    entry: {predicate: opening_panel_complete}
+    inputs: [PICKUP.md, TICKET.md, SOURCE_TICKET.md, design/workspace/**/*, design/DESIGN.md, reviews/plan/RND-<id>/*, reviews/plan/dispositions-current.md, reviews/plan/closure-investigation-current.md, answers/ANSWERS.md, answers/BEN-ANSWERS.md]
+    outputs: [design/DESIGN.md, design/CHANGELOG.md, design/workspace/, reviews/plan/dispositions-current.md, reviews/plan/closures-current.md]
+    message: >-
+      Adjudicate every finding of the plan review, and fold in the ones that hold. The folded
+      design goes to implementation without another plan review; the implementer may still
+      correct it with evidence. State goals and approach, and leave the means open. When a
+      choice is a real product decision the evidence cannot settle, end blocked with needs:
+      decision and one question.
+    exit: {status: design-folded}
+    on_outcome:
+      amended: closure-investigation     # the folded design's closures are examined before anything is implemented; this flow has no confirmation (Ben, 2026-09-29)
+      unchanged: closure-investigation   # only the register changed: straight back to the gate
+    budgets: {wall_clock: 3h, turns: 1000}
+  - id: closure-investigation
+    kind: engine-dispatch              # the transmission's G3 gate on closing without a correction (design-fix-plan-next 0.4.0, D8, Ben 2026-10-09)
+    worker: claude-closure-investigator
+    # effort: the worker's default (medium) governs this seat; on a bug fix the list is usually empty and the one examination that matters needs more than low (Ben, 2026-10-09)
+    entry: {status: closures-pending}       # descriptive, as every entry is: the routes above decide
+    inputs: [PICKUP.md, TICKET.md, SOURCE_TICKET.md, design/DESIGN.md, reviews/plan/closures-current.md, reviews/plan/RND-<id>/*, answers/ANSWERS.md, answers/BEN-ANSWERS.md]   # the fold's bare list (identities and verbatim findings, no answers); the reviews for reconciliation only; the assignment, not the design, says what is owed
+    outputs: [reviews/plan/closure-investigation-current.md]
+    exit: {verdict: any}
+    on_outcome:
+      none-to-examine: implement       # every closure without a correction was already examined, or there is none
+      clear: implement                 # every examined closure holds; the designer's record stands
+      contested: fold                  # the fold compares the report with its record and decides; a second adverse result on the same finding, or a needs-human closure, ends the fold blocked for Ben
+    revise_loops_max: 3                # bounds contested returns: fold may be entered until it has completed three times (on the clean path, three returns); the fold blocks for Ben well before that
+    budgets: {wall_clock: 2h, turns: 600}
+  - id: implement
+    kind: engine-dispatch
+    worker: claude-implementer
+    effort: high                            # adjust here: low | medium | high | xhigh | max
+    entry: {status: design-ready}
+    inputs: [PICKUP.md, TICKET.md, SOURCE_TICKET.md, design/DESIGN.md, design/CHANGELOG.md, answers/ANSWERS.md, answers/BEN-ANSWERS.md, implementation/PATCH-FILES.md]   # PATCH-FILES is there on a retry: what earlier work left in the worktree
+    outputs: [implementation/WORK-REPORT.md, implementation/CHANGE-SET.md, implementation/DEVIATIONS.md]
+    consults:                               # the door: the implementer asks for an independent review mid-work; the engine launches it
+      code-review: {worker: claude-exit-reviewer, effort: high, max: 5, verdicts: [clean, findings]}
+    message: >-
+      The design is a plan, not a contract. Ben's requirements (the ticket, his plain Answer: entries and verified relayed
+      requirement amendments in answers/BEN-ANSWERS.md) bind you. A technical decision an agent wrote into the design, including one it
+      marked locked, may be changed when the evidence shows it is wrong: record the change and
+      the evidence in implementation/DEVIATIONS.md. Test as you go with the shell. Use the
+      code-review door for the independent reviews your skill calls for. Record in the work
+      report, under "Not performed", any step of your skill this runtime could not perform.
+    exit: {status: implemented}
+    budgets: {wall_clock: 8h, turns: 3000}
+  - id: exit-review
+    kind: engine-dispatch
+    worker: claude-exit-reviewer
+    effort: high                            # adjust here: low | medium | high | xhigh | max
+    entry: {status: implemented}
+    inputs: [SOURCE_TICKET.md, answers/BEN-ANSWERS.md, implementation/PATCH-FILES.md, implementation/PATCH.diff]   # direct answers and verified attributed requirement amendments; no design, report, generic lead advice or earlier review
+    outputs: [reviews/exit/exit-review-current.md]
+    exit: {verdict: any}
+    on_outcome:
+      clean: prove                       # no finding above P3; P3s stay in the record
+      findings: remediate                # back to the implementer's own seat, not to a new design (Ben, 2026-09-29)
+    revise_loops_max: 5                  # one shared allowance of five repairs, whatever sent them: the engine counts remediate's completions (case.py:2123)
+    budgets: {wall_clock: 2h, turns: 600}
+  - id: prove
+    kind: trusted-transition             # the engine runs the registry entry's proving commands on the sealed patch (tools/aos/prove.py): the final, independent check
+    action: prove
+    entry: {verdict: clean}
+    outputs: [proof/PROOF.md]
+    exit: {verdict: any}
+    on_outcome:
+      pass: close                        # proven once, on the successful path (A6)
+      fail: remediate                    # a repaired patch is reviewed again, then proven again
+    revise_loops_max: 5                  # the same shared allowance
+  - id: remediate
+    kind: engine-dispatch
+    worker: claude-implementer
+    effort: high                            # adjust here: low | medium | high | xhigh | max
+    preset: remediate
+    entry: {verdict: fail-or-findings}
+    inputs: [SOURCE_TICKET.md, design/DESIGN.md, reviews/exit/exit-review-current.md, proof/PROOF.md, implementation/PATCH-FILES.md, implementation/WORK-REPORT.md, implementation/DEVIATIONS.md, answers/ANSWERS.md, answers/BEN-ANSWERS.md]   # entered_from says whether the proof or the code review sent the case here
+    outputs: [implementation/WORK-REPORT.md, implementation/CHANGE-SET.md, implementation/DEVIATIONS.md]
+    consults:
+      code-review: {worker: claude-exit-reviewer, effort: high, max: 5, verdicts: [clean, findings]}
+    message: >-
+      The findings that sent the case here (the code review or the proof, as entered_from says)
+      are your brief; the worktree holds the patch they are about. Fix the cause, not only the
+      instance: when a finding traces to a technical rule in the design, including one marked
+      locked, change the rule and record it with the evidence in implementation/DEVIATIONS.md.
+      Test as you go with the shell. Ben's requirements (the ticket, his plain Answer: entries and verified relayed
+      requirement amendments in answers/BEN-ANSWERS.md) bind you; a finding that needs a product decision ends blocked with needs:
+      decision and one question.
+    exit: {status: remediated}
+    on_outcome:
+      complete: exit-review              # a repaired patch is reviewed again, then proven
+    budgets: {wall_clock: 4h, turns: 2000}
+  - id: close
+    kind: trusted-transition
+    action: complete
+    entry: {verdict: pass}
+    exit: {status: closed}
+    terminal: true

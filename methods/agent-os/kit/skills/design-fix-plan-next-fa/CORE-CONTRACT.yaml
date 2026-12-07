@@ -1,0 +1,81 @@
+schema: aos-design-skill-contract-v1
+contract_id: design-fix-plan
+contract_version: 0.5.1-fa   # fa variant; contract_id deliberately unchanged (same capability contract) — confirm against the kit registry
+capability: design
+phases:
+  - id: orient
+    executor: main
+    artifacts: ["00_ORIENT.md"]
+  - id: partition
+    executor: main
+    artifacts: ["01_PARTITION.md"]
+  - id: ground
+    executor: dispatch
+    tier: evidence
+    artifacts: ["02_GROUND.<territory>.md"]   # one file per territory, as the skill persists it; was "02_GROUND/" (fixed 2026-10-09)
+  - id: confirm
+    executor: dispatch
+    tier: evidence
+    artifacts: ["03_INVESTIGATION.md"]
+  - id: synthesize
+    executor: main
+    artifacts: ["04_SYNTHESIS.md"]
+  - id: gate
+    executor: dispatch
+    tier: judge
+    artifacts: ["05_GATE.md"]
+  - id: plan
+    executor: main
+    artifacts: ["DESIGN.md"]
+  - id: preflight
+    executor: main
+    artifacts: ["06_PREFLIGHT.md"]
+  - id: cycles
+    executor: dispatch
+    tier: judge
+    artifacts: ["07_CYCLES/"]   # fa: review copies C<n>.handoff.md live in this directory; no new artifact
+  - id: freeze
+    executor: main
+    artifacts: ["APPROVAL.yaml"]
+  - id: render
+    executor: mechanical
+    artifacts: ["08_HANDOFF.md"]
+artifact_mapping:
+  "workspace_root": "design/workspace/"
+resume:
+  class: never-auto-retry
+  entry: first-incomplete-phase
+  # 0.3.0: the designer re-enters at the problem model's open uncertainties (04_SYNTHESIS.md, Orientation §4);
+  # phases remain the artifact ledger. `entry` is unchanged pending schema validation.
+inputs: ["findings", "review-session", "scoped-change", "single-bug", "case"]
+request_shape: aos-request-v1  # evidence missions; reviews use _shared/reviewer-handoff.md (skill, target, result)
+auxiliary_write_roots:
+  - path: "projects/<project>/workspaces/terrain/"
+    write_mode:
+      supervised: direct-atomic-cas
+      unattended: staged-for-trusted-merge
+  - path: "projects/<project>/backlog/inbox/"
+    write_mode:
+      supervised: direct
+      unattended: typed-proposal-items
+interaction_modes: ["interactive", "autonomous-park", "autonomous-to-end"]
+rungs: ["express", "light", "standard", "heavy"]
+rung_admission:
+  express: "a purely add-a-test ask; nothing else — skips the pipeline entirely"
+  light: "single obvious territory, low blast radius"
+  standard: "default"
+  heavy: "shared contracts / persistence / security / money / ordering / prod-adjacent, or case profile high+"
+tier_binding: per-installation
+enforcement: standard   # standard | strict — strict = seam census mandatory whenever any seam changes, tripwires tightened; tier_binding decides who binds strict
+# Review loop (informational — the binding text is _shared/transmission-contract.md):
+#   selector: established effect on the problem model — reviewer labels orient (gears G1-G5 are Move-4 routing, not phases; G3 re-mounts confirm and gates closure without a correction, never subsumed; G4 re-enters partition/ground/confirm scoped to a territory; G5 requires the re-cut test)
+#   ceiling: 18 substantive cycles per lineage (fa mounting; shared contract says 10); 10 material folds trigger a recorded progress assessment whose answer selects the gear (nothing may raise the ceiling during a run)
+#   state owner: WORKSPACE.yaml (substantive_cycle_debt + lineage_basis: non-resettable except by a recorded G5 re-cut; substantive_cycles_total: never reset, bounds the run across lineages — default 36, agent-maintained, not runtime-enforced)
+# Shared contracts mounted: altitude-contract · transmission-contract · finding-disposition-covenant ·
+#   seam-closure-tables · review-contract · research-contract. Certification fixtures: fixtures/traps.md
+# fa (informational — the binding text is SKILL.md; phases, artifacts, inputs, rungs and write roots are 0.4.0's, unchanged):
+#   orient also records a first statement of the item's required behavior in 00_ORIENT.md (no WORKSPACE.yaml key added)
+#   confirm adds the observed-failure test, the outcome inventory (03_INVESTIGATION.md), failure-class search, affected cases and mechanism triggers (references/triggers.md); no new dispatch
+#   synthesis adds a necessity line per moved surface; the gate's blast summary carries it and the inventory's operations and holders
+#   standalone cycles: vet4-redteam opens on DESIGN.md; fix-plan-review-red closes defect repairs and plan-review-ultimate closes pure scoped changes, both on the pre-clearance review copy
+#   a plan review returned against a frozen handoff re-enters the same lineage (SKILL.md, Re-entry) — not added to `inputs` pending schema validation

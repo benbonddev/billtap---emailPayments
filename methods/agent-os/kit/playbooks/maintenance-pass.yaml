@@ -1,0 +1,43 @@
+# maintenance-pass: look for what can be archived or re-indexed, propose it, and apply only what Ben approves.
+# Invoked by a Project Lead (the project's tree) or the OS Steward (the environment), through a request in the maintainer's folder.
+# The maintainer is set up like a lead: a folder with a LEAD.yaml that lists what it may read (`backlogs:` doubles as the list of
+# trees to look through: workspaces, briefings, knowledge, areas). Nothing is ever deleted: `archive` moves into archive/<date>/.
+schema: aos-playbook-v1
+playbook:
+  id: maintenance-pass
+  version: 0.1.0
+  owner: Ben
+  lifecycle: draft
+  work_kinds: [maintenance]
+defaults:
+  automatic_retry: never
+  on_stage_failure: park-facing-downhill
+  night_eligible: false
+  single_writer: case
+  budgets: {wall_clock: 2h, turns: 600}
+stages:
+  - id: survey
+    kind: engine-dispatch
+    worker: claude-maintainer
+    effort: medium                       # adjust here: low | medium | high | xhigh | max
+    entry: {status: requested}
+    inputs: [PICKUP.md, TICKET.md, SOURCE_TICKET.md, STATE.md, answers/ANSWERS.md]
+    outputs: [lead/REPORT.md, lead/ACTIONS.yaml, lead/tickets/]
+    exit: {status: surveyed}
+    budgets: {wall_clock: 2h, turns: 600}
+  - id: propose
+    kind: trusted-transition             # one decision listing every proposed row; Ben approves all, all but some, or none
+    action: propose-lead-actions
+    entry: {status: surveyed}
+    exit: {status: proposed}
+  - id: apply
+    kind: trusted-transition             # archive, retire-board and new-ticket under the closed rules; journaled in lead/APPLY.ndjson
+    action: apply-lead-actions
+    entry: {status: proposed}
+    exit: {status: applied}
+  - id: close
+    kind: trusted-transition
+    action: complete
+    entry: {status: applied}
+    exit: {status: closed}
+    terminal: true

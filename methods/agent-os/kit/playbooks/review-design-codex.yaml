@@ -1,0 +1,41 @@
+# review-design-codex: one more independent review of a design that already exists. Codex reviews; nothing is designed, folded or implemented.
+# What "Review" on a lead's menu runs, including after an earlier `Good as is`. It ends at a review for Ben to read; the design is not changed,
+# and no verdict here is his approval. Pick the seating that did NOT write the design: a second opinion from the same model is worth less.
+# THE DESIGN IS THE TICKET. The lead's `review-design` action files the design, byte for byte, as the ticket's body with its digest in the
+# front matter; the engine serves those bytes verbatim as `SOURCE_TICKET.md`, so the reviewer reads exactly the version Ben was shown.
+# Keep review-design-claude and review-design-codex in step: they differ only in the worker.
+schema: aos-playbook-v1
+playbook:
+  id: review-design-codex
+  version: 0.1.0     # process test: low effort; raise the stage's `effort:` line for real work
+  owner: Ben
+  lifecycle: draft
+  work_kinds: [scoped-change]
+  agreement: design-through-review     # a review changes nothing and authorizes nothing
+defaults:
+  automatic_retry: never
+  on_stage_failure: park-facing-downhill
+  night_eligible: false
+  single_writer: case
+  budgets: {wall_clock: 2h, turns: 600}   # pathology guards, not work limits
+stages:
+  - id: review
+    kind: engine-dispatch
+    worker: codex-fix-plan-reviewer
+    effort: low                          # adjust here: low | medium | high | xhigh | max
+    entry: {status: requested}
+    inputs: [SOURCE_TICKET.md]           # blind to the design's own workspace and to every earlier review: the design, and the code it is about
+    outputs: [reviews/plan/independent-review.md]
+    exit: {verdict: any}
+    on_outcome:                          # every verdict ends the flow: the review is the deliverable, and what to do about it is Ben's
+      good-as-is: close
+      good-with-targeted-amendments: close
+      needs-focused-rethink: close
+      needs-material-revision-before-implementation: close
+    budgets: {wall_clock: 2h, turns: 600}
+  - id: close
+    kind: trusted-transition
+    action: complete
+    entry: {verdict: any}
+    exit: {status: closed}
+    terminal: true

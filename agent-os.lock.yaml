@@ -1,11 +1,13 @@
 # agent-os.lock.yaml: the agent-os commit this workspace runs on, and the methods each
-# profile uses. It changes only as a deliberate step, between items. Each item records the
-# commit it started on in its ITEM.yaml.
+# profile uses. An open item moves only through upgrade --move-open, at a saved checkpoint,
+# with its previous commit and reason preserved in ITEM.yaml.
 schema: module-agent-os-lock-v1
 agent_os:
   repo: "benbonddev/agent-os"
-  commit: "7956a2931a082567eda67bb1bea927310bc1b834"
-  mode: checkout          # checkout | vendored (a fallback, with a reason)
+  commit: 22071a56b62fb8c48743b47790c2671233ac71be
+  mode: "vendored"          # pinned local methods; copied unchanged by upgrade
+  path: "methods/agent-os"
+  manifest_sha256: "8d9406f2f109685d1c290111e61f5a8bf83dfcfbc0fbcf55b4ac854195645a56"
 
 runbooks:
   bug: module-coordinator-fix
@@ -26,9 +28,15 @@ profiles:
       - design: design-module-evolution   # per-slice method; FEAT-002 (owner, D-002, 2026-12-05)
         review: plan-review-ultimate
         architect: project-architect
+      - design: design-plan-next-deep          # the phased mode: architecture, slice plan, foundation, slices
+        design_review: plan-review-ultimate
+        red_team: vet4-redteam
+        architect: project-architect
+        slice_entry: design-module-evolution   # the same core's slice preset
   review:
     review: review                       # when the module has no context/REVIEW.md
     investigate: investigate
+    architect: project-architect
 
 # How bug-fix and feature items are built once their design clears (module-build).
 build:
@@ -36,6 +44,7 @@ build:
     chatgpt: implement-slices-astra
     claude: implement-slices-fable
   code_review: review                    # reviews the runbook dispatches itself, when the module has no context/REVIEW.md
+  architect: project-architect  # the build's consultant, the queue and fact passes
 
 requires:
   - "python3"

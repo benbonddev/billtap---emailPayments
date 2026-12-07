@@ -1,0 +1,19 @@
+# kit/templates/setup/area/DEFINITION.yaml (draft)
+schema: aos2-setup-definition-v1
+thing: area
+needs:
+  - {key: project, required: true, discover: [current-project, repository-of-named-paths], ask: "Which project?"}
+  - {key: name, required: true, discover: [words-in-request, module-folder-name], ask: "What is the area called?"}
+  - {key: paths, required: true, discover: [paths-in-request, module-folder], ask: "Which source paths does it own? {candidates}"}
+  - {key: knowledge, required: false, discover: [readme-under-paths, docs-folder, handbook-index, matching-pack], default: none-and-report-the-gap}
+  - {key: boards, required: false, discover: [workstreams-named-in-request], default: one-board-named-for-the-area}
+  - {key: default_agreement, required: false, discover: [words-in-request, project-default], default: "null: a ticket that names no agreement takes its flow's"}
+creates:
+  - {what: "areas/{name}/README.md", from: README.md, note: "remit, in Ben's words"}
+  - {what: "areas/{name}/CONTEXT.md", from: CONTEXT.skeleton.md, note: "lists discovered documents with a blank 'what it is for'; setup never writes knowledge"}
+  - {what: "areas/{name}/AREA.yaml", from: AREA.yaml}
+  - {what: "areas/{name}/boards/{board}/", from: board/}
+  - {what: "backlog/{name}/", from: backlog-area/}
+  - {what: "backlog/backlog.yaml: area_ownership.{name}", via: append-entry}
+tells: ["the project lead, by a request, when one exists", "the project's index"]
+never: [write-knowledge-content, move-existing-tickets, create-a-lead, create-an-agent]

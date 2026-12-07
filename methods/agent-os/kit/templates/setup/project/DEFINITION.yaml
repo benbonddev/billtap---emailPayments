@@ -1,0 +1,17 @@
+# kit/templates/setup/project/DEFINITION.yaml (draft)
+schema: aos2-setup-definition-v1
+thing: project
+needs:
+  - {key: name, required: true, discover: [words-in-request], ask: "What is the project called?"}
+  - {key: repositories, required: true, discover: [registered-repositories-matching-name, paths-in-request], ask: "Which repository or repositories? {registered}; or give a path to register."}
+  - {key: knowledge, required: false, discover: [matching-pack, docs-in-repositories], default: none-and-report-the-gap}
+  - {key: has_areas, required: false, discover: [words-in-request], default: "no: the project is one scope with a project-level AREA.yaml"}
+  - {key: permitted_agreements, required: false, default: "no limit: PROJECT.yaml states no `agreements:` (Ben, 2026-09-18). Written only when Ben asks for a limit"}
+  - {key: data_policy, required: false, default: "deny every egress, as the project template does"}
+creates:
+  - {what: "projects/{name}/", from: "projects/_templates/bare", note: "the existing bare project template; setup adds nothing to it"}
+  - {what: "projects/{name}/AREA.yaml", from: AREA.yaml, when: no-areas}
+  - {what: "projects/{name}/policy/DATA-RUNTIME-POLICY.yaml", from: policy-denied.yaml}
+  - {what: ".local/repositories.yaml entries", via: "ask Ben to confirm each path; never guess a checkout"}
+tells: ["the project index", "the OS Steward, by a request, when a repository was registered"]
+never: [grant-an-egress, enable-anything, clone-a-repository]

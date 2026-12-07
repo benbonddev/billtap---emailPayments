@@ -26,6 +26,15 @@ judge_independence:
   bug-fix: separate-model
   feature: separate-model
   review: not applicable (no designer)
+  feature-deep: design-reviewer (gpt-6.2-sol) separate-model, red-team-reviewer (gpt-6.2-sol) separate-model against designer (gpt-6.2-astra)
+
+# Independence from the preserved model pins. STANDING.md records the owner-authorized
+# migration departure from the new template's architect tier recommendation.
+architect_independence:
+  bug-fix: architect (gpt-6.2-sol) against the coordinator session on Astra; separate-model; preserve the existing pin under STANDING.md and record actual models per dispatch
+  feature: module-architect (gpt-6.2-astra) against designer (gpt-6.2-astra); same-model
+  build: build-architect (gpt-6.2-astra) against developer (gpt-6.2-astra); same-model
+  review: architect (gpt-6.2-sol) against investigator (gpt-6.2-astra); separate-model
 
 roles:
   # deep (bug-fix); the designer is the coordinator session
@@ -55,3 +64,5 @@ roles:
   # review: as the owner runs module reviews (Sol 6.2 xhigh reviews, Astra 6.2 high investigates)
   group-reviewer:       {model: gpt-6.2-sol, effort: xhigh}
   investigator:         {model: gpt-6.2-astra, effort: high}
+  red-team-reviewer:    {model: gpt-6.2-sol, effort: xhigh}   # runs vet4-redteam in the deep feature core's architecture preset
+  build-architect:      {model: gpt-6.2-astra, effort: xhigh}   # the build's architect consultant; recorded same-model

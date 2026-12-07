@@ -1,0 +1,10 @@
+{
+  "schema": "aos-conducted-skill-contract-v1",
+  "skill_id": "design-plan-next",
+  "contract_version": "1.0.0",
+  "modes": [
+    {"preset": "default", "dossier_reads": "exact-context-manifest", "skill_dependency_reads": "exact-release-closure", "application_source_reads": "required-exact-manifest", "writes": "all-reserved-outputs-only", "completion": "artifact-complete", "required_output_members": ["design/workspace/00_ORIENT.md", "design/workspace/01_QUESTIONS.md", "design/workspace/02_MISSIONS.md", "design/workspace/03_RESEARCH.md", "design/workspace/04_DECISIONS.md", "design/workspace/05_GATE.md", "design/workspace/06_PREFLIGHT.md", "design/workspace/07_CYCLES/OPENING.md", "design/workspace/APPROVAL.yaml", "design/workspace/WORKSPACE.yaml"]},
+    {"preset": "fold", "dossier_reads": "exact-context-manifest", "skill_dependency_reads": "exact-release-closure", "application_source_reads": "required-exact-manifest", "writes": "all-reserved-outputs-only", "completion": "artifact-complete", "required_output_members": ["design/workspace/04_DECISIONS.md", "design/workspace/07_CYCLES/FOLD.md", "design/workspace/WORKSPACE.yaml"]}
+  ],
+  "runtime": {"nested_dispatch": "forbidden", "shell": "forbidden", "direct_dossier_write": "forbidden", "access_trace": "required"}
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "OS Autonomy Steward Autonomous"
+  short_description: "Run the certified daily autonomy briefing lane"
+  default_prompt: "Use $os-autonomy-steward-autonomous for the configured global steward lane."

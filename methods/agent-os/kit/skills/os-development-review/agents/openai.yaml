@@ -1,0 +1,4 @@
+interface:
+  display_name: "Agent OS Development Review"
+  short_description: "Review Agent OS defects, complexity, and direction"
+  default_prompt: "Use $os-development-review to assess this Agent OS plan or implementation for concrete defects and unnecessary rigidity. Preserve essential guarantees, recommend the smallest safe corrections, and identify the next usable checkpoint."

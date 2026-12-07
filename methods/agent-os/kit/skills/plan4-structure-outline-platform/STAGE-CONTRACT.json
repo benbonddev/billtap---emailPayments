@@ -1,0 +1,27 @@
+{
+  "schema": "aos2-skill-contract-v1",
+  "skill_id": "plan4-structure-outline-platform",
+  "context_scope": "declared-only",
+  "presets": {
+    "default": {
+      "reads": [
+        "context-manifest"
+      ],
+      "writes": [
+        "reserved-outputs"
+      ],
+      "completion": "verdict",
+      "required_outputs": [
+        "design/PLAN.md",
+        "design/OUTLINE-ISSUES.md"
+      ]
+    }
+  },
+  "tools": {
+    "shell": "forbidden",
+    "tests": "forbidden",
+    "web": "forbidden",
+    "consult": "forbidden"
+  },
+  "nested_dispatch": "forbidden"
+}

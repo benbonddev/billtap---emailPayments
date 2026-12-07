@@ -1,0 +1,30 @@
+{
+  "schema": "aos2-skill-contract-v1",
+  "skill_id": "closure-investigation",
+  "carries": [
+    "investigate"
+  ],
+  "presets": {
+    "closure": {
+      "reads": [
+        "context-manifest",
+        "project-map",
+        "application-source"
+      ],
+      "writes": [
+        "reserved-outputs"
+      ],
+      "completion": "verdict",
+      "required_outputs": [
+        "reviews/plan/closure-investigation-current.md"
+      ]
+    }
+  },
+  "tools": {
+    "shell": "forbidden",
+    "tests": "forbidden",
+    "web": "forbidden",
+    "consult": "forbidden"
+  },
+  "nested_dispatch": "forbidden"
+}
