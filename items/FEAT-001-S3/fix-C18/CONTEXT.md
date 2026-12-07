@@ -47,3 +47,13 @@ In a disposable copy outside these roots (for example under `/tmp`), `npm ci`,
 read-only roots and their Git state untouched. Carry every `WORKSPACE.yaml` forbidden
 source into the dispatch; the permitted BillTap reference is not needed for this
 workspace recovery operation.
+
+## Resolved roots for the replacement session (2026-12-07T16:45:46Z)
+
+- Active application Git root: `/workspace/scratch/628c0886f810/emailpayments-resume-src` at `7fede5571de0c24d696acc5c96f7fd839d2dc526`; detached and clean.
+- Read-only source root: `/workspace/scratch/628c0886f810/emailpayments-resume-src/src`.
+- Read-only governing context: `/workspace/scratch/628c0886f810/emailpayments-resume-src/context`.
+- Historical parent-design root: `/workspace/scratch/628c0886f810/emailpayments-resume-design`; only the three fixed files below, from `f91b06bc17197723cd85dcfa5470a7666c38262e`.
+- `08_HANDOFF.md`: SHA-256 `8d879455896dc7c65c4d17e1f9339bfd7473627a3122a8552c21d2d954c168e1`.
+- `04_DECISIONS.md`: SHA-256 `00d86b5124b80f10e8ece5f1efac2cd35e37dc72c214f4200e774fb6b41e98df`.
+- `S3-DESIGN-NOTES.md`: SHA-256 `818c7d54a9f043d1ce7e57f312ca27316fd459a8e419f8de5aa8e777ae6fa4f5`.

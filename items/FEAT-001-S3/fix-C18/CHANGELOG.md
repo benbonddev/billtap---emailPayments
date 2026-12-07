@@ -216,3 +216,5 @@
   7 of 18. Raises `RAISE-C7-1.md`, `RAISE-C7-2.md`; register rows R-C7-1, R-C7-2. Application root recreated at
   7fede55 (`git worktree add --detach ../billtap---emailpayments-src 7fede55`). Diagnosis section 27: verdict
   `needs-research`; `GAPS.md` round e1 (G1 to G3); problem questions dispatched (`dispatch/87-plan1-e1`).
+
+- 2026-12-07T16:45:46Z: replacement ChatGPT session resumed under upgraded methods. Verified the fresh remote checkpoint, recreated clean current source `7fede55` and the three historical design inputs from `f91b06b`, and found no saved e1 returns. Dispatch 87 remains consumed; mission-writing dispatch 88 prepared using the unchanged G1-G3 questions. No design change or clearance; the two C7 raises remain open.

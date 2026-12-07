@@ -11,29 +11,19 @@ upgrade preserves the implementation, gates, findings, budgets and fix lineage.
 
 ## Next action
 
-Resume the existing deep run at **research round e1**, using `fix-C18/GAPS.md` and
-[RECOVERY-2026-12-07.md](RECOVERY-2026-12-07.md). The current research source is
-`7fede5571de0c24d696acc5c96f7fd839d2dc526`; `fix-C18/CONTEXT.md` gives portable roots and
-keeps `f91b06b` as historical evidence. Follow the pinned feature coordinator and deep
-method with the current runtime's preserved roles. Resolve the detached source root and
-record its absolute path/revision in both `SOURCE.md` and `CONTEXT.md` before dispatch.
-Check for saved returns, then prepare
-and commit a fresh mission-writing dispatch at the next unused sequence number (88 at
-this checkpoint); dispatch 87 stays consumed and is not represented as completed work.
-
-After e1 is returned and folded, amend the design, satisfy the method's required review
-and freeze gates, amend/re-review fix Slice 2, then build fix Slices 3 and 4. The
-superseded handoff must not be sent to an implementer. Code-review cycle 19 follows the
-completed repair; verification, the closing draft under D-009 and the final S3 merge
-remain future steps. S4-S9 and FEAT-001's terminal review follow their recorded queue.
+Continue the existing deep run at research round **e1**. The replacement session has restored
+clean source `7fede5571de0c24d696acc5c96f7fd839d2dc526` and recorded the actual roots in
+`fix-C18/SOURCE.md` and `CONTEXT.md`. Mission-writing dispatch 88 is prepared from the saved
+`GAPS.md`; save its returned missions and dispatch their blind research groups. After research
+and its required follow-ups, fold C7, satisfy review/freeze gates, amend/re-review fix Slice 2,
+then build fix Slices 3 and 4. Outer code review cycle 19 and verification follow.
 
 ## In flight
 
-No live worker is carried over from the offline session. Dispatch `87-plan1-e1` was
-recorded, but its package and e1 results are absent from the audited Git checkpoint
-`d0bbdd8`; the saved questions are in `fix-C18/GAPS.md`. The recovery inventory lists the
-checked paths, preserved consumption and open findings. No e1 research has been newly
-dispatched by the workspace upgrade.
+- Prepared: `fix-C18/dispatch/88-plan1-e1`, mission writer, `gpt-6.2-astra` high; outputs
+  `out/MISSIONS.md`, `out/QUESTIONS.md`, `out/RESULT.md`. Fresh context, procedural isolation.
+- Historical dispatch 87 has no saved package or return in the freshly cloned checkpoint.
+  It stays consumed; no prior worker is considered live.
 
 ## Existing closing obligations
 
