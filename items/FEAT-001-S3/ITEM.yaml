@@ -6,9 +6,11 @@ state: active
 parent: FEAT-001
 branch: item/FEAT-001-S3
 started_on:
-  agent_os_commit: 7956a2931a082567eda67bb1bea927310bc1b834
+  agent_os_commit: 22071a56b62fb8c48743b47790c2671233ac71be
   method: design-plan-next
   source_commit: 946a94950fbf889033f00a6d5c8c15a8987152e2
+  moved_from:
+    - "7956a2931a082567eda67bb1bea927310bc1b834 until 2026-12-07: Owner-approved workspace recovery upgrade before S3 resumes in a replacement session: bundle pinned methods, restore startup and checkpoint guidance, preserve existing design methods and consumed budgets (2026-12-07)."
 groups: []
 found_by: owner
 gates:
