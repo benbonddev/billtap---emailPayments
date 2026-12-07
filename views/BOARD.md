@@ -20,7 +20,7 @@ Nothing.
 | Item | Type | Title | State | Gates passed | Next action | Branch |
 | --- | --- | --- | --- | --- | --- | --- |
 | FEAT-001 | feature | Email Payment Detection foundation stage from design v2.13 (slices: 2 of 9 complete) | parked | 1 of 2 | The parent is **parked, waiting for its slices**. Build the first slice in the queue whose dependencies | item/FEAT-001 |
-| FEAT-001-S3 | slice of FEAT-001 | FEAT-001 slice S3: Engine I: ownership, outcomes and money | active | 1 of 3 | Fold the complete **e1** reports (`fix-C18/research/REPORT-e1-gA.md`, `-gB.md`, `-gC.md`) into C7. All three groups returned complete and requested no follow-up. Source-change mission dispatch 92 is running on the changed-path list for `f91b06b` → `7fede55`; its independent research must support carrying any historical closures/premises to the current source. The amended design's required impact, review/freeze, fix Slice 2 amendment and re-review, fix Slices 3/4, outer review cycle 19 and verification remain owed. | item/FEAT-001-S3 |
+| FEAT-001-S3 | slice of FEAT-001 | FEAT-001 slice S3: Engine I: ownership, outcomes and money | active | 1 of 3 | Finish the source-change reconciliation, then scope-triage the proposed C3 amendment and X7 before impact round c6. The complete e1 reports are saved and their fold is in progress in `fix-C18/DIAGNOSIS.md` section 28. `CHANGE.md` records the proposed semantic/display amount split and complete input-array normalization boundary. The design is not cleared. Amended design, required impact/premise/review/freeze, fix Slice 2 amendment and re-review, fix Slices 3/4, outer review cycle 19 and verification remain owed. | item/FEAT-001-S3 |
 
 ## Queue
 
