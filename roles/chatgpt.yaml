@@ -24,45 +24,45 @@ substitution: same capability tier and independence, at the same or a higher eff
 # and every judge on Sol.
 judge_independence:
   bug-fix: separate-model
-  feature: separate-model
+  feature: separate-model for the gate and red-team (Sol 6.1); same-model for design-reviewer (Astra 6)
   review: not applicable (no designer)
-  feature-deep: design-reviewer (gpt-6.2-sol) separate-model, red-team-reviewer (gpt-6.2-sol) separate-model against designer (gpt-6.2-astra)
+  feature-deep: design-reviewer (gpt-6-astra) same-model, red-team-reviewer (gpt-6.1-sol) separate-model against designer (gpt-6.2-astra)
 
 # Independence from the preserved model pins. STANDING.md records the owner-authorized
 # migration departure from the new template's architect tier recommendation.
 architect_independence:
-  bug-fix: architect (gpt-6.2-sol) against the coordinator session on Astra; separate-model; preserve the existing pin under STANDING.md and record actual models per dispatch
+  bug-fix: architect (gpt-6.1-sol) against the coordinator session on Astra; separate-model; preserve the existing pin under STANDING.md and record actual models per dispatch
   feature: module-architect (gpt-6.2-astra) against designer (gpt-6.2-astra); same-model
   build: build-architect (gpt-6.2-astra) against developer (gpt-6.2-astra); same-model
-  review: architect (gpt-6.2-sol) against investigator (gpt-6.2-astra); separate-model
+  review: architect (gpt-6.1-sol) against investigator (gpt-6.2-astra); separate-model
 
 roles:
   # deep (bug-fix); the designer is the coordinator session
   mission-writer:       {model: gpt-6.2-astra, effort: high}
-  researcher:           {model: gpt-6.2-sol, effort: high}
-  premise-verifier:     {model: gpt-6.2-sol, effort: high}
-  closure-investigator: {model: gpt-6.2-sol, effort: high}
-  gate:                 {model: gpt-6.2-sol, effort: xhigh}
-  red-team:             {model: gpt-6.2-sol, effort: xhigh}
-  closer:               {model: gpt-6.2-sol, effort: xhigh}    # fix-plan-review-red
-  adjudicator:          {model: gpt-6.2-sol, effort: xhigh}
-  architect:            {model: gpt-6.2-sol, effort: xhigh}   # deep's scope triage; Sol, since the designer (the coordinator) runs on Astra
+  researcher:           {model: gpt-6.1-sol, effort: high}
+  premise-verifier:     {model: gpt-6.1-sol, effort: high}
+  closure-investigator: {model: gpt-6.1-sol, effort: high}
+  gate:                 {model: gpt-6.1-sol, effort: xhigh}
+  red-team:             {model: gpt-6.1-sol, effort: xhigh}
+  closer:               {model: gpt-6.1-sol, effort: xhigh}    # fix-plan-review-red
+  adjudicator:          {model: gpt-6.1-sol, effort: xhigh}
+  architect:            {model: gpt-6.1-sol, effort: xhigh}   # deep's scope triage; Sol, since the designer (the coordinator) runs on Astra
   # feature: design-plan-next runs in the coordinator session and uses researcher, gate,
   # red-team and design-reviewer; designer and module-architect serve a per-slice method
-  designer:             {model: gpt-6.2-astra, effort: high}
+  designer:             {model: gpt-6.2-astra, effort: xhigh}
   module-architect:     {model: gpt-6.2-astra, effort: xhigh}
-  design-reviewer:      {model: gpt-6.2-sol, effort: xhigh}    # plan-review-ultimate
+  design-reviewer:      {model: gpt-6-astra, effort: xhigh}   # plan-review-ultimate; Astra 6 shares the designer's model (owner, 2026-12-09)
   # build, both profiles: developer is the build session's own model, since that session
   # runs the implement skill as its main agent (a subagent's only in the fallback); the
   # skill's reviews use the skill's own reviewer models, and code-reviewer serves only
   # reviews the runbook dispatches itself
-  scenario-writer:      {model: gpt-6.2-sol, effort: high}
-  scenario-reviewer:    {model: gpt-6.2-sol, effort: xhigh}
-  developer:            {model: gpt-6.2-astra, effort: high}
-  code-reviewer:        {model: gpt-6.2-sol, effort: xhigh}
-  terminal-reviewer:    {model: gpt-6.2-sol, effort: xhigh}
+  scenario-writer:      {model: gpt-6.1-sol, effort: high}
+  scenario-reviewer:    {model: gpt-6.2-astra, effort: high}   # against scenario-writer (Sol 6.1)
+  developer:            {model: gpt-6.2-astra, effort: xhigh}
+  code-reviewer:        {model: gpt-6.1-sol, effort: xhigh}
+  terminal-reviewer:    {model: gpt-6.2-astra, effort: high}   # shares the developer's model (owner, 2026-12-09)
   # review: as the owner runs module reviews (Sol 6.2 xhigh reviews, Astra 6.2 high investigates)
-  group-reviewer:       {model: gpt-6.2-sol, effort: xhigh}
+  group-reviewer:       {model: gpt-6.2-astra, effort: xhigh}
   investigator:         {model: gpt-6.2-astra, effort: high}
-  red-team-reviewer:    {model: gpt-6.2-sol, effort: xhigh}   # runs vet4-redteam in the deep feature core's architecture preset
+  red-team-reviewer:    {model: gpt-6.1-sol, effort: xhigh}   # runs vet4-redteam in the deep feature core's architecture preset
   build-architect:      {model: gpt-6.2-astra, effort: xhigh}   # the build's architect consultant; recorded same-model
