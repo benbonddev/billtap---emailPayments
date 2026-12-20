@@ -10,24 +10,24 @@ Read `RECOVERY-2026-12-20.md` and `fix-C18/BUDGET.md` before continuing.
 
 ## Next action
 
-Complete the owner's authorized seventh targeted impact round on C3/C4/C5/C6/C10/C11.
-Recovery-r1, Triage 10 and V6 are folded; no owner card remains. Follow the mission
-writer's groups, save each return verbatim before fold, then apply the scoped gate and
-fresh closer/freeze before the existing fix-slice build resumes. Source remains
+Apply the independent C11/P31 scope result, then research any changed capture
+mechanism before the scoped gate and fresh closer/freeze. The authorized seventh
+impact round and its automatic follow-up pass are complete and folded. No owner
+card remains. Save every new return verbatim before folding. Source remains
 7fede5571de0c24d696acc5c96f7fd839d2dc526. No application source or tests changed yet.
 
 ## In flight
 
-All seven c7 initial groups returned and are saved verbatim: A/D/E/F complete within
-the registered source; B/C/G partial for the explicit questions in their reports.
-A has conditional external follow-ups despite its complete source verdict. The one
-automatic pass uses each nonempty follow-up file unchanged. A/B/C follow-ups are saved; G (139) remains in flight. All four automatic
-follow-ups are dispatched. P31 verifier 141 checks the context projection against
-its complete reader class. Next dispatch 142.
-G's four synthetic probes ran against existing source; no candidate implementation
-was tested. Impact 7/10; deep dispatches 141/154; outer S3 review 18/31; fix-slice
-review ceiling 14. Consolidated fold, scoped gate and fresh closer/freeze remain.
-NOT READY. No owner question is pending.
+Architect 142 (Triage 11) is weighing C11's record projection on new V7/P31 evidence.
+All seven initial c7 reports, four automatic follow-ups and V7 are saved and folded
+in DIAGNOSIS §§32–33. Related-event filtering is closed; record filtering depends on
+identity/coherence conditions not established by the accepted-input contracts.
+No capture revision or new input refusal is presumed. No owner question is pending.
+
+Impact 7/10; deep dispatches 142/154; next 143; outer S3 review 18/31; fix-slice ceiling
+14. Apply the scope result, research any changed mechanism, then scoped gate and fresh
+closer/freeze. Scenario amendments and the existing fix-slice build follow clearance.
+No candidate implementation has been tested. NOT READY.
 
 ## Existing closing obligations
 

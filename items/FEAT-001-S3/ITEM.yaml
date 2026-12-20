@@ -32,7 +32,7 @@ gates:
   record: null
 unfinished:
 - path: fix-C18/DESIGN.md
-  lacks: c7 impact, scoped gate and fresh closer/freeze before build; current scope/premises folded.
+  lacks: C11/P31 scope resolution, any resulting impact, scoped gate and fresh closer/freeze before build.
 - path: fix-C18/questions/MISSIONS-c7.md
-  lacks: All c7 initial and c7f A/B/C returns saved; c7f G and P31 verifier 141 in flight, consolidated fold owed.
+  lacks: All c7/follow-up and V7 evidence folded; Triage 11 dispatch 142 on C11/P31 in flight.
 exceptions: []

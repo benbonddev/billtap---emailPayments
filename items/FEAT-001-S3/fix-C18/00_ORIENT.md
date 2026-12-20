@@ -14,10 +14,10 @@
   their `out/` report files; the coordinator transcribed them (D-010). A replacement session checks its own tooling
   and records actual models/independence from the preserved `roles/<runtime>.yaml` bindings.
 - workspace: `items/FEAT-001-S3/fix-C18/` (the caller's mount); current e1 roots per `CONTEXT.md`, historical roots in `SOURCE.md`
-- dispatches: plan1 16 · plan2 95 · verify 7 · investigate 6 · gate 1 · red-team 1 · closer 5 · architect 10 · total 141 (prior consumption recovered from the session record; original later outputs unavailable).
+- dispatches: plan1 16 · plan2 95 · verify 7 · investigate 6 · gate 1 · red-team 1 · closer 5 · architect 11 · total 142 (prior consumption recovered from the session record; original later outputs unavailable).
 
-- stage: recovery-r1, Triage 10 and V6 folded at 7fede55; historical loss remains explicit. Current scope folded; new P31 projection premise open; new guarantees not cleared.
-- next: all initial c7 returns saved. Automatic c7f A/B/C saved; G (139) in flight. P31 verifier 141 in flight; next dispatch 142; impact 7/10. Consolidated fold then scoped gate and fresh closer/freeze.
+- stage: recovery-r1, Triage 10, V6, all c7/follow-up evidence and V7 folded in DIAGNOSIS §§29–33. Record projection remains open under P31.
+- next: architect 142, Triage 11 on C11/V7, in flight. Apply scope result, then any required impact before scoped gate and fresh closer/freeze. Next dispatch 143; impact 7/10; total 142/154.
 - ready: no (re-entry 1 open)
 - transcribed under D-010 so far: every p1/p1f report but p1f-g2; triages 1 and 2; c1 groups A, C, D, E, F (B extracted
   by script); c1f groups A-D, G; c2 groups 1-4; c3 groups 1, 5, 6 (2 from the runtime's saved copy); c4 groups 1, 3, 4, 5 (2 wrote its own files); c5 groups 1, 3, 4, 5, 7 (6 wrote its own files; 2 from the runtime's saved copy); v1 groups 1-5, 7 (6 wrote its own files)

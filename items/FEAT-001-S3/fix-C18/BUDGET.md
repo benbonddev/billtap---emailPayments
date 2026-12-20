@@ -7,15 +7,15 @@ Earlier extensions D-004, D-008 and D-015 remain history. No consumed counter re
 | Counter | Used / current state | Previous effective limit | Current limit |
 | --- | ---: | ---: | ---: |
 | Problem research rounds per question set | Preserve each published set's history; later set records unavailable | 3 | 7 |
-| Impact rounds per candidate | 7 (c7 started) | 6 | 10 |
+| Impact rounds per candidate | 7 (c7 and its follow-ups folded) | 6 | 10 |
 | Scoped re-gates after the first gate | 0 | 2 | 6 |
 | Deep review cycles per lineage | 7 | 18 | 22 |
 | Review returns across lineages | 7 | 36 | 40 |
-| Dispatches across roles and re-entries | 141 | 150 | 154 |
+| Dispatches across roles and re-entries | 142 | 150 | 154 |
 | Outer S3 code review cycles | 18 | 27 | 31 |
 
 Current role totals: plan1 16; plan2 95; verify 7; investigate 6; gate 1;
-red-team 1; closer 5; architect 10. Sum: 141. Next new dispatch: 142.
+red-team 1; closer 5; architect 11. Sum: 142. Next new dispatch: 143.
 
 The last published orientation only counted 100 dispatches and impact c1-c5. The
 later session's conversation record reports completed consumption through dispatch
@@ -109,3 +109,8 @@ still applies; stop when clear, never use the ceiling as a quota.
 - 141: premise verifier, P31 reader/projection class, gpt-6.1-sol high; VERIFICATION-7. Runs alongside final c7 follow-ups; no extra impact round.
 
 - 140/C returned partial for label attribution only; source predicate/card/decision trace retained verbatim. No runtime execution. c7f G and P31 remain in flight.
+
+- 139/G returned complete with no follow-up. Four instrumented witness tests and four focal tests against restored unmodified source passed; raw return saved before fold. Reach is decide-emitted contexts from synthetic accepted inputs, not deployed or blank-install histories.
+- 141/V7 returned incomplete with P31 partial: finite lookup/event projection map answered; external identity/coherence guarantees unresolved. Saved verbatim before fold; no execution. New evidence must be applied before gate.
+
+- 142: architect triage 11, C11 on new V7/P31 evidence, gpt-6.1-sol xhigh. c7 folded; no capture revision or gate clearance presumed.

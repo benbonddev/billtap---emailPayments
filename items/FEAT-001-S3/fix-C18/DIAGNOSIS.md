@@ -1394,3 +1394,94 @@ not an extra impact round, and does not re-run the existing replay counterexampl
 
 All c7 initial reports and c7f A/B are saved. c7f G/C remain in flight. The final
 consolidated evidence/consumer/pair fold will incorporate P31 and their returns.
+
+## 33. Consolidated c7 and automatic-follow-up fold
+
+All seven initial groups and four nonempty automatic follow-ups have returned and
+are saved verbatim. A/D/E/F initial source verdicts are complete; B/C limits are
+named-reference/unbuilt-producer boundaries, G's live-history limits were answered by
+c7f G. The follow-up pass is complete; its own A/B/C conditional external requests do
+not trigger another automatic round. V7/P31 is applied below. Original missing reports
+100–121 remain unavailable; no new report is represented as their recovered copy.
+
+### Every mission, finding and follow-up
+
+Evidence references below are `research/IMPACT-c7-g<group>.md` and
+`IMPACT-c7f-g<group>.md` at 7fede55, with exact mission/section names.
+
+| Evidence | Disposition and consequence |
+|---|---|
+| A M01 fields/keys/ties/rank | Mechanism, C3 Slice 2: normalize membership children before parent-key ties and raw context capture, preserve duplicate/absent shapes and evidence sequences. Holds: unchanged numeric/text primary keys, lazy canonical tie comparisons and rank values. Dependency leaf is placement only; no caution-precedence change. C18-3r/s/t discriminate the omitted nested paths. |
+| A M02 entry phases and put_overlay read | Mechanism, C3: direct resolveOwner normalizes event/email/state; applyChanges normalizes before positional reads and after ordered writes. Output sorting alone cannot repair scalar inheritance already selected from raw overlays. Add explicit same-payment correction-overlay input-permutation/control to 3r; do not introduce new overlay policy. |
+| A M02 all Change arms, aliases and pairs | Holds/preserved: all changes retain supplied sequence, optionality and copy-on-change. Evidence append is add-once, confirmation first-wins, closure/clear and settled/statement differ by order, create-before-attach and move-before-write differ by order. They are now paired in Contracts and pinned by 3s/statement/lineage cases. No deep-output isolation or idempotent create guarantee. set_hold remains no-op here; future hold application is not protection today. |
+| A M03 reader/export/store inventory | Companion: engine/context/order consumers stay in Slice 2. Holds: standalone codecs keep array order, store effects can observe byte reorder; no blanket no-revision claim. Boundary: lower-level exported readers retain their supplied-state contract; only named deciding entry points gain normalization. Outside: production state/digest/card/effect bridge, absent and owed at S6. |
+| c7f A F01/F02 | Boundary: finite local field/validator/identity/store behavior answered, actual producer unbuilt. No assumed preprocessing, uniqueness, contentDigest preimage or provisional-ID replacement. Prospective obligations B3/T-X6/T-X17 remain. Global-key projection question becomes P31, not a claim that unknown upstream code protects it. |
+| c7f A F03 | Outside observation: no deployed store registered. DF-01 (2026-12-07) independently answers this new repository's retained-payment-decision population; no data or absence claim about earlier BillTap is inferred. No second owner question. |
+| B M04 structural/semantic/provenance domains | Holds: usable means USD with defined safe-integer cents at schema boundary, including zero and negative; no positivity/cardinality/source-field coupling is invented. Mechanism C3 chooses by purpose. Repeated preferred meanings keep the existing deterministic tie under T-X7; deterministic does not mean semantically adjudicated. |
+| B M05 all purpose selectors and independent identifiers | Mechanism/companion: every scheduled/credit amount reader, receipt financial source/write, correction/report comparison and card/provenance reader uses the contract's proper selector. Preserve statement priority, existing received paid matching, explicit past_due operand and independent confirmation/schedule routes. No borrowed display amount creates/reschedules/allocates/holds money. Cases 3b–3e/3l/3n–3q. |
+| B M06 retained money, phases, stores | Holds/preserved: allocation/corrected overlay amounts, pairing, variable settlement, currentness, pending exclusions and ordered local state transitions are distinct operands. No change to combined arithmetic or store writes; tests observe final proposals/combined results. Missing past_due's existing `0 > after` can be true for negative retained payments: preserve the existing path, do not assert it is universally false or add positivity refusal. |
+| c7f B F-B1 X7 label | Boundary of blind attribution: X7 is this repair ledger's identifier, not a code symbol or enforcement rule. SCOPE 4 and CHIPS T-X7 supply its designer-side authority; B independently enumerates the full accepted amount/provenance shape. The design depends on that behavior, not on finding the ticket label in source. No repeat research or candidate exposure is required. |
+| c7f B F-B2 extractor | Outside built source: the qualified due→scheduled fallback contract is specified, but no extractor emits it here. FEAT-002/S6 must implement the scheduled-meaning/provenance operand. C3 does not claim current parser correctness and must not preserve an unconstrained engine due fallback as though it were that producer. |
+| C M07 predicates/number/report matrix | Holds/preserved: all T0–T5 lifecycle, numeric, ±5-day/watch, exact-number/conflict and placement tests remain except the named group collection. Report numbers equal bypass amount/date at their branch; unequal defined numbers block fallback; one/both absent permit existing amount/date tests. A report has no attempt ID. |
+| C M08 full exits, anchors and observers | Mechanism C4/C7: determine tier membership before anchor; retain all identities, including unplaceable non-anchor members; retained host-absent keys can anchor. Sole live scheduled placement unchanged. Group Ask adds no money writes; null candidate still changes higher ownership count exactly as current. All Ask variants/global guards/card candidates are retained; picker offered keys stay distinct from payment union. |
+| C M09 every date / report combinations | Mechanism C5: all fitting attempt/report dates, including absent endedOn and unplaceable members, determine before/after. C18-5a–5g preserve T3b number route with T3 amount peers, no invented report identity or double-counted payment. Holds: kept_as_evidence emits no attach/change/effect/card. X28 cross-tier priority remains outside. |
+| C M10 lifecycle/retry/exception boundary | Holds/preserved: accepted/scheduled/ended/withdrawn, reverse/suspend/move and number learning change the next as-of group. applyChanges alone does not implement application retry identity. Sole scheduled confirmation on a host-absent key can hit the existing missing-CycleState throw when variable-settlement needs a setter; the new group Ask paths add no such setter. Preserve that explicit primitive boundary; do not silently require current-host presence for every retained anchor or add a new refusal. |
+| C M10 permutation wording vs A M01/M02 | Contradiction bounded: C's broad reordered-array wording is not evidence for universal nested invariance; A independently enumerates current nested counterexamples and positional overlay overwrite. Use C only for its enumerated relation/lifecycle families. C3 covers the actual unordered-input class; operation/evidence sequences stay fixed. |
+| c7f C F-C-01 C18-5f label | Boundary of blind attribution: the case is in DESIGN Contracts, not implemented in 7fede55 (Slice 3 unbuilt). Parent maps its explicit C1/C2, Oct8/10/14, amount and failed-attempt literals to C/c7f C's complete predicate partition. All equality/conflict/missing-number routes and consumers are independently answered. The case's expected revised outcome is design judgment, not a fact a blind researcher should infer from withheld design. No further label lookup. |
+| D M11/M12 accepted groups and anchor | Mechanism C6/C7: complete accepted exact-number group first, else amount/watch group; first last-held anchor with all member IDs. Accepted source, revision, pairing and current-host presence are not new filters. Preserve conflicting-number amount behavior, exact number outside watch, host fallback and T-X8/T-X18 boundaries. Cases 6a–6i/7c. |
+| D M12 higher-level cardinality and effects | Holds/preserved: multiple payment members within one candidate can Ask; multiple nonnull binding interpretations (even one bill/home-only competitor) still neutralize credit matchesPayment and Ignore. No new two_bills credit picker. Credit Ask/Ignore remain no-change/no-effect; action transport unbuilt. Add this discriminating 6i control, not an unsolicited behavior repair. |
+| D M13 lifecycle and interruption | Holds/ordered: a new accepted payment, number learning, reschedule, allocation move/end or host disappearance changes a later credit's group. Both orders now show distinct valid as-of results rather than a blank reverse direction. Credit itself leaves state unchanged; S6 must handle stale card answers and persistence. |
+| E M14 formula/input population | Holds: ordinary W, statement override, next due/key including canceled, monthly/nonmonthly rounding, 14/35 inclusive bounds, corrected host date/amount, latest-counted and missing-context behavior enumerated. Mechanism C10a supplies only the correction-specific union endpoint; no stored deadline or host field. |
+| E M15 every route and consumer | Companion C10a Slice 4: exact current failed/returned payment-date went-out/host routes use the helper and one rival pool. Holds: identifier priority, earlier-revision prefilter, same-email hypothetical, cancelled, never-out, report/credit/receipt/schedule watches, paired count-once, authority/probation/finality and card projection. Cases 10r/s and existing correction regressions. |
+| E M16 D-014 and prefixes | Mechanism confirmed: statement can shorten ordinary W; after a return latest counted may change again. Proposed range ensures the owed dated pair, not universal host-history invariance. Wider matching alone does not restore lost zero evidence; C10b is independently required. Both dated orders and the Oct23 retention-only control remain; no unbuilt reevaluation actor assumed. |
+| F M17 gates/evidence versus closure | Mechanism C10b: separately retain qualified dated zero for payment-settled eligible earlier cycles, without expanding closure/card/hold authority. Holds: exact existing statement qualification and own-candidate certainty/agreement, earlier canceled/redaction/closure/freshness/date conditions; statement_balance stays excluded from the new path. Statement facts have no standalone probation gate; do not invent one for statements from the correction gate. |
+| F M18 writers/consumers | Companion C9/C10: assertion, closure, clear, apply_statement and unclose flow through existing reducer/combined arithmetic. Existing simultaneous closure/assertion precedence means new retention cannot hide under an old closure. Every affected figure/window/settlement/card/hold consumer is in Contracts. Generic store changes remain absent. |
+| F M19 both orders/retries | Mechanism C10b plus original hypothetical-zero closure test. Distinguish host, email and paired transfer; unequal host/payment amounts detect evidence loss. No-return writes evidence only; exact retry no new figure; equal conflict stays T-X15. C9 own expected/minimum/date remains even when balance is unchanged (9h). Positive-covered admission is still T-X29. |
+| G M20 execution, caches, primary | Mechanism C11: preserve actual first-main selection state, all cached candidate/view/primary distinctions, both normal and leftover paths; V6 copy-on-change supports retaining value during synchronous call. Never capture provisional starting state or assume a primary always executes first. |
+| G M21 exact shapes/version/codec | Companion C11: v2 producer/reader/decoder move together, 14 keys and nullable selectionState; exact shallow envelope and facts domains only. Generic Decision JSON remains generic; {} fixtures remain. Historical v1 layouts and decoder differences are evidence, not a retained population; T-X17 future version dispatch remains unbuilt. |
+| G M22/M23 identity, serialization and projection | Mechanism C11 exact key+nullable-kind with original resolver inputs, no first-kind/coarse owner/placeholder fallback. Compare internal identities plus public triple and raw/codec bytes. Holds: full focal interpretations and related-event closure; P31 independently challenges record bill filtering, which remains open below. All selectionState arrays get C3 census/sequence handling. |
+| c7f G G-F1 | Observed live decide output: a scheduled amount change switches fresh selected binding A→B while public credit triple stays equal. C11 keeps original identity without changing forward scheduling; 11e explicitly uses this case. This is not deployed issuance evidence. |
+| c7f G G-F2 | Observed live-output delayed primary returned, primary statement and past_due enter placeholder fallback; returned and past_due change public rule, statement hides empty occurrence behind equal triple. 11b/c/d/e now include all three normal/tail routes and compare owner/occurrence/refs as well as rule/facts. The two precedence rules are preserved; changing forward order to avoid these histories is not the replay repair. |
+
+### P31 compared with B4 and C11
+
+V7 independently enumerates all record joins, including global attempt Map versus
+first-ID reads, all-allocation attempt joins, global occurrence/cycle keys, overlay
+payment IDs, pending occurrence keys and hypothetical state updates. Related
+otherEvents is closed by construction; complete current-event interpretations and
+same-bill records survive. This answers that finite part of the premise.
+
+The returned conditional invariant requires identity and association coherence across
+records/host bills and reserved provisional IDs. Those are not all enforced by the
+public typed or decoded input boundary. A faithful store snapshot excludes equal
+attempt keys, but it does not establish host key/payment identity or both allocation
+endpoints; existing scope prose cannot be promoted into runtime validation. DF-01
+cannot excuse a current accepted-input producer path. Source-derived interference
+examples are not executed failures or observed deployment records.
+
+**Contradiction with the previous basis:** deterministic full-state selection does not
+imply invariant selection after bill filtering. Withdraw B4's unqualified
+“not load-bearing” statement for replay. C11 remains open at its record projection,
+without weakening R5 or inventing a caller uniqueness guard. SCOPE request C11 is
+sent on this new V7 evidence; the architect weighs whether the owed current repair
+needs a different capture boundary or a supported existing contract settles it.
+No scope disposition or additional host implementation is preselected.
+
+### Inventory comparison, pair completion and route
+
+Every c7 outcome writer/holder maps to Contracts' updated outcome table and both-order
+matrix. New details not explicit in the prior inventory are A's pre-write overlay
+selection and noncommuting optional-field operations, D's interpretation-count
+neutralization, C's missing-cycle setter boundary, and G's delayed primaries. The
+related-event omission proof is gained; record omission remains open. No durable
+publisher/resource holder exists inside the synchronous engine; the missing S6 commit,
+card hydration/action, digest/ID mapper and effect publication are obligations, not
+fences. There is no justification to spend additional research on labels or ask the
+owner to guess a producer contract.
+
+The footprint is a bounded proof/inventory completion for C3/C4–C7/C10 and new live
+C11 acceptance witnesses. No mechanism is changed by those additions. P31 changes a
+load-bearing dependency judgment and is triaged before choosing a new capture surface;
+if that surface changes it takes impact research. Existing four-slice ownership and
+all original cases survive. Route: apply SCOPE C11, then follow that result; the scoped
+gate/fresh closer/freeze still precede implementation. NOT READY.

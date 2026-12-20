@@ -1,11 +1,11 @@
-verdict: needs-impact
+verdict: needs-gate
 
-Recovery-r1, Triage 10 and V6 are folded in DIAGNOSIS §§30–31. All initial c7
-reports and c7f A/B/C are saved; c7f G remains in flight. No owner decision is pending.
+All c7 initial/automatic-follow-up and V7 evidence is folded in DIAGNOSIS §§32–33.
+Every mission has a disposition; inventories and competing pairs are reconciled.
 
-PREMISES: P31. Independent verifier 141 checks existing reader/projection boundaries
-before B4/C11 can support clearance. The unanswered projection question is explicit
-in DIAGNOSIS §32; it does not by itself establish a failure or a new scope obligation.
-After these returns, consolidate every impact disposition, inventory and competing
-pair, then route the evidence before the scoped gate and fresh closer/freeze.
-No implementation clearance yet.
+SCOPE: C11 ← VERIFICATION-7 P31, new evidence on record projection closure.
+The old B4 non-load-bearing assertion cannot justify dropping globally read records.
+Related-otherEvents is source-derivably closed; record identity/coherence is not an
+established input guarantee. No mechanism/scope outcome is preselected.
+No owner question. After triage, route any mechanism change through impact, then
+scoped gate and fresh closer/freeze. Current candidate remains NOT READY.

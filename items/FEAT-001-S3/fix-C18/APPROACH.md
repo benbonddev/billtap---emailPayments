@@ -1,6 +1,6 @@
 # APPROACH: FEAT-001-S3 cycle-18 repair, re-entry amendment
 
-verdict: needs-impact
+verdict: needs-gate
 
 ## Source and authority
 
@@ -153,6 +153,51 @@ selected identities. Test both statement/return orders with discriminating amoun
 boundary dates, ambiguous pools and every extended-path negative condition. Tests are
 not yet run for the amendment. A failed discriminating pilot returns to design.
 
-Current state: NOT READY. c7 impact, the scoped gate, fresh closer and freeze precede
-implementation. Scope and current-code premise reconciliation are complete; the
+Current state: NOT READY. All c7 research and the automatic follow-up pass are saved
+and folded. V7/P31 leaves the record projection's external identity/coherence conditions
+unverified; C11 goes to scope triage on that evidence before the scoped gate. The
 implementation pilot is not run. Source/tests remain unchanged by this candidate.
+
+## Blast summary after c7
+
+Surfaces moved: deciding-entry and nested canonicalization, purpose-specific amount
+selection, complete receipt/credit groups and card coverage, correction-specific
+watch endpoint, qualified zero-evidence retention, and v2 replay capture/reconstruction.
+Generic record schemas, store transactions and combined arithmetic are unchanged.
+
+| Outcome / operations | Consumers and disposition | Owning proof |
+|---|---|---|
+| Canonical input and ordered state changes: normalize, resolveOwner, decide, applyChanges, displace | Changed C3 entry paths; lower-level raw-state readers retain their contracts. Ordered evidence/Change/proposal sequences are preserved, not permuted. Store codecs remain observers with their existing byte/revision semantics (c7 A M01–03). | Slice 2 3a–3t, including parent ties, direct overlay positional read, pure inputs and noncommuting ordered operations. |
+| Per-claim money and provenance: select, match, allocate, reschedule, hold, display | Changed financial/display readers C3; existing identifiers/statement priority preserved (c7 B M04–06). Real extractor, digest and ID mapping excluded from built claims, owed at FEAT-002/S6. | Slice 2 3b–3e/3l/3n–3q, semantic assertions independently of permutation equality. |
+| Receipt/credit group, anchor and card identity: lifecycle/number/allocation/host changes | Changed C4–C7; all member IDs/dates retained before representative choice. Higher binding cardinality, old cross-tier/pairing policy, no-write Ask and global trust guards preserved (c7 C/D). | Slice 3 4a–4g/5a–5g/6a–6i/7a–7f; cross-binding credit Ignore control and every anchor/no-anchor route. |
+| Per-cycle balance/settlement and correction pool: statements, zero assertions, returns, payments, overlays, lineage | Changed C9/C10 evidence and endpoint; ordinary watch users fenced from new helper, existing arithmetic and authority conditions preserved (c7 E/F). Positive covered-balance and earlier-revision past_due admission are T-X29/T-X30. | Slice 4 9a–9h/10a–10g/10o–10s; both orders, unequal money, host/email/paired forms, exact endpoints and negative eligibility. |
+| Recorded event selection/evaluation and replay | Changed C11 normal/tail producer, v2 decoder and exact replay; code-produced counterexamples show cached identity, primary and placeholder differences (c7 G/c7f G). Generic JSON unchanged; historical migration excluded only under DF-01/SCOPE10. | Slice 2 11a–11f, public triple plus actual owner/occurrence/refs, raw/codec values and all 47 typed arrays. Record projection open P31. |
+| Current allocation-state/lineage and malformed-evidence guards | Carried C1/C2/C8, current-source implemented; later slices preserve marks, last holder, ended rows and distinct diagnostics. | Closed Slice 1 1a–1e/2a–2e plus Slice 2 8a–8c; no reset or redundant new mechanism. |
+| Persistence, retry identity, UI/actions, effects and deployed holders | No engine commit or async publication; generic store supplied-digest comparisons exist, actual proposal mapping does not (c7f A). S6 must supply transaction, ID/version dispatch, card recovery/stamps and effect delivery. These are excluded from current built guarantees and retained as prospective obligations. | S6 implementation/verification still owed; pure engine tests cannot clear it. |
+
+Competing pairs are fully stated in DESIGN Contracts and derive from the independent
+c7 inventories: dated statement/return and retry (equal required final balance),
+statement/past_due (date precedence with ticketed admission/equal-date limits),
+lineage/return (last-held marks travel), receipt/withdrawal/failure and credit/new payment
+(distinct as-of group, future stale-answer guard), initial event resolution/later normal
+or tail unit (saved original selection), and the intentionally noncommuting Change
+pairs (attach/attach, create/attach, closure/clear, settled amount/statement, move/write,
+overlay status/correction and optional omissions). Every row states both directions.
+A pure call has no durable interruption point. External crash after commit, during
+publication or before acknowledgement remains S6's unbuilt guarded-commit/recovery
+protocol; no hypothetical atomicity is cited as existing protection.
+
+### P31 and premise status
+
+P01–P30 retain the decision comparisons in DIAGNOSIS §§29–31; proposed C3/C10/C11
+behavior is not passed off as an existing premise. V7 establishes the finite global-
+key reader map and related-otherEvents closure. It does **not** establish that dropping
+foreign-bill records preserves every record lookup: host occurrence/payment identities,
+allocation/attempt associations and provisional IDs would need stronger contracts than
+the public arrays currently enforce. Same-bill duplicates are retained; source-derived
+foreign-bill interference is not evidence of deployed malformed data.
+
+Thus the former B4 “not load-bearing” statement cannot support the C11 projection.
+That dependency is open, with scope triage on C11/V7 as its next check. R5 is retained;
+no new uniqueness refusal, full-state capture, projection algorithm or host change is
+assumed approved. A changed capture surface must receive its own impact before gate.

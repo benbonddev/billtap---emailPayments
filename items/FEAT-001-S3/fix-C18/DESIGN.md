@@ -2,7 +2,7 @@
 
 ## Overview
 
-Candidate amendment for re-entry 1. Recovery-r1, effective scope triages 4/10 and all current-source P01–P30 answers are folded (DIAGNOSIS §§29–31). The seventh targeted impact round, scoped re-gate and fresh closer remain pending. The superseded approval is not implementation authority.
+Candidate amendment for re-entry 1. Recovery-r1, effective scope triages 4/10 and current-source P01–P30 answers are folded. The c7 reconciliation is in progress; P31 checks replay projection closure before any gate. The scoped re-gate and fresh closer remain pending. The superseded approval is not implementation authority.
 
 Six findings of a blind review of the pure decision engine (`src/engine`, commit `f91b06b`) are folded at their root,
 with the defect classes they belong to:
@@ -172,9 +172,10 @@ triage. Triage 10 also assigns the retained-zero cutoff X32 to this same obligat
     a clock that moves backwards can flip it." · Truth: confirmed, expanded (five live/held definitions; a reversed and
     suspended allocation listed as needing placing) · Relationship: owed (R6, R2); the device-clock part other-layer
     (S6) · Problem: P-6 · Slices: 1 · Closure: owed, by C18-2a to C18-2e.
-- **Rulings** (excerpt · who · when · where; full text in `SOURCE.md`, "Rulings"). Every ruling below is in
-  `decisions/DECISIONS.md` on `main` at the commit given; the item branch's own copy of `decisions/` predates them (it
-  ends at D-007) and is not the record (`git show main:decisions/DECISIONS.md`).
+- **Rulings** (excerpt · who · when · where; full text in `SOURCE.md`, "Rulings"). The original ruling commits are named below; the synchronized shared record is
+  `decisions/DECISIONS.md` on `main` at 1c78edc. The current item branch carries that
+  shared history. OWNER-2026-12-20.md additionally governs the active branch limits
+  and checkpoint publication; no consumed counter resets.
   - D-008 · owner · 2026-12-05 · `main` (3b1a6cb): up to twenty-seven review cycles; "The gate is unchanged: it
     passes when a cycle finds nothing above P3".
   - D-010 · owner · 2026-12-06 · `main` (8311e0b): the coordinator saves deep's worker reports verbatim.
@@ -238,7 +239,10 @@ What the implementer must verify, or must not mistake for fact.
   answers for a repeated event index.
 - **B4. Open, with its next check:** whether the host can list one payment id under two occurrences, or repeat an
   occurrence key or bill id, in one read (next check: BillTap's host contract at `e7a512b`, not reachable here). The
-  engine asks in the first case and picks deterministically in the others; not load-bearing.
+  engine asks in the first case and picks deterministically in the others. P31 now
+  checks whether bill-filtered replay retains everything those global-key readers
+  observe. Determinism alone does not establish projection equivalence; that part
+  is open and cannot support clearance until answered.
 - **B5. Reachable, not load-bearing:** two proposals of one call end two allocations of one attempt at one instant
   when two notices of one email reschedule one payment (`research/REPORT-v1-g7.md` M18, run S1b, observed: a live
   allocation remains, so no tie is read). Derived, not run: when the second notice lands in two open windows, no
@@ -445,8 +449,8 @@ them at this revision.
 | C18-3o Missing credit meaning | A credit carrying paid 10000 and balance 50000 without credit: no amount match to either-sized attempt or manual entry and no refund card on amount alone. A valid confirmation-number match still asks about the named accepted payment, with no substitute amount displayed. A credit-meaning control keeps the existing correct match. |
 | C18-3p Correction fallback cardinality | A correction without paid/scheduled uses one usable USD amount, including explicit zero, independent of its label; zero usable amounts and two usable alternatives give no amount tie. Unusable currency/absent cents are excluded from that count. An exact confirmation or schedule ID still follows its existing route when the amount is absent. Paid plus balance keeps C18-3c; paid plus scheduled keeps paid preference. A mixed due/balance correction must not end a payment merely matching whichever sorts first. |
 | C18-3q Display cannot become payment evidence | Received claims with due alone and with due/balance: paid false, match `no_basis`, generic financial source, no Auto/payment/allocation/hold from that displayed value. The card displays the first canonical usable amount and its recorded locator/template metadata describes that displayed amount. Single and ambiguous owners use the same display rule. Paid present selects paid for display, provenance and financial facts as in C18-3b. |
-| C18-3r Complete unordered nested inputs | Exercise all membership lists in the census with at least two distinct entries, reverse/rotate each independently and together. Whole proposals including `inputs.context`, raw serialized recorded contexts, and replay outcome/rule/facts agree. Include equal-parent-key contrasts for signingDomains, replaces, paymentsToCheck and countedEmailPayments so normalizing only after the parent tie fails; assert the relevant trust, uncertainty, flags or pairing result too. Include displacement and `applyChanges` returned state. |
-| C18-3s Evidence history and optional structure | An attempt with evidence prefix `[obs-z, obs-a]` keeps that prefix exactly; attaching/rescheduling/ending with a new observation appends it once, and attaching an existing ID changes no sequence. Existing overlay evidence sequence is retained in state and context. Optional replaces, openRedacted and reportedFailures stay absent when absent, empty when present empty; membership normalization preserves duplicates. Ordered changes/proposals/actions keep their existing sequence. |
+| C18-3r Complete unordered nested inputs | Exercise all membership lists in the census with at least two distinct entries, reverse/rotate each independently and together. Whole proposals including `inputs.context`, raw serialized recorded contexts, and replay outcome/rule/facts agree. Include equal-parent-key contrasts for signingDomains, replaces, paymentsToCheck and countedEmailPayments so normalizing only after the parent tie fails; assert the relevant trust, uncertainty, flags or pairing result too. Include displacement and `applyChanges` returned state. Direct put_overlay starts with same-payment overlays holding distinct correction scalars, then input arrays are reversed: both orders inherit the scalar from canonical overlay order, proving normalization precedes its positional read. |
+| C18-3s Evidence history and optional structure | An attempt with evidence prefix `[obs-z, obs-a]` keeps that prefix exactly; attaching/rescheduling/ending with a new observation appends it once, and attaching an existing ID changes no sequence. Existing overlay evidence sequence is retained in state and context. Optional replaces, openRedacted and reportedFailures stay absent when absent, empty when present empty; membership normalization preserves duplicates. Ordered changes/proposals/actions keep their existing sequence. Pin noncommuting attachment/creation and closure/clear controls from the interleaving matrix; optional reschedule notice retains its old value while an undated closure deletes closedAsOf. |
 | C18-3t Public ownership and purity | Deep-freeze and independently permute `resolveOwner`'s event, optional email events and state collections with evidence sequences fixed. Compare its complete result and the promised ordering behavior to the same canonical inputs used by decide; do not claim the separate X13 output-shape defect is repaired. Normalize twice with identical result; all input bytes remain unchanged, including replay contexts and nested arrays. |
 
 **R3 · several possible payments (03 "Possible match"; NOTES A23 (1)) · owner Slice 3**
@@ -533,69 +537,95 @@ Figures worked from 03:161 and MN-62 (`SCOPE.md`, Triage 2, "Newer figure held a
 
 ### Seam closure
 
-| Seam | Writer(s) | Readers | Serializer / sanitizer | Version / migration | Cache / hydration | Terminal rules | Delete / reset surfaces | Fingerprint / equality | Concurrency peers |
+All source facts below are at 7fede55. Compact evidence keys refer to complete current
+reports: A = `research/IMPACT-c7-gA.md`, B = `IMPACT-c7-gB.md`, C = `IMPACT-c7-gC.md`,
+D = `IMPACT-c7-gD.md`, E = `IMPACT-c7-gE.md`, F = `IMPACT-c7-gF.md`, G =
+`IMPACT-c7-gG.md`; their line numbers are report lines carrying executable anchors.
+V6 = `research/VERIFICATION-6.md`. A new guarantee is labelled proposed; an unbuilt
+application is never a current fence. The P31 projection cell is explicitly open.
+
+| Seam | Writers | Readers | Serializer / sanitizer | Version / migration | Cache / hydration | Terminal rules | Delete / reset | Fingerprint / equality | Concurrency peers |
 |---|---|---|---|---|---|---|---|---|---|
-| `DecisionInputs.context` (prospective S6 `Decision.inputs`) | `contextOf` in both decide loops; proposed v2 exact key plus selection/evaluation projections (C11); C3 membership normalization/evidence preservation | `replay`, `decodeDecisionInputs`; engine barrel types (G4 M10; V6 P30) | Generic record `json` remains unchanged; canonical engine projections and raw context/codec equality proved by Slice 2 | Proposed v2 producer and reader move together; v1 decoder returns null/direct replay refuses unsupported version. Historical remediation excluded only under Triage 10 C8/DF-01; S6 prospective dispatch remains owed | Built per-event Unit cache retains candidate views; proposed cache also retains first-main selection state (V6 P29). Replay rebuilds exact key/kind from its captured projection | Unsupported/absent/nonunique reconstruction fails before evaluation; no stored-answer fallback (proposed C11) | No application context reset/hydration path is built (G4 M10); generic record deletion unchanged | Canonical serialization determines snapshot elision; input values/sequence preserved. contentDigest producer and permanent ID handling remain S6 obligations (G4 M10) | Pure call has no shared writer; prospective S6 guardedCommit remains unbuilt |
-| `CardSpec` (`types.ts:225-241`) | card builders `decide.ts:604-625, 664-692, 760-825`; `displace.ts:85` | tests only; S6 unbuilt (`IMPACT-c4-g5.md` M14) | none in `src` | stored `Card` lacks `options`, `attempts`, `payments` (`records.ts:153-158`): S6 obligation (B3) | none | none | none | the stored card's `cycleRevisions` stamps (`records.ts:155`), set only by a finalizer (`kernel.ts:317-331`): S6 | `guardedCommit` |
-| `CycleState.balanceAssertion` / `closedBy` written by a statement | `statementChanges` (`decide.ts:867-931`) via `set_balance_assertion`, `set_closure`, `clear_closure` (`state.ts:152-169`); also `unclose` (`decide.ts:635-645`), `pastDueChanges` (`:933-946`) | `combineFacts` (`combine.ts:138-180`), `balanceAsOf`/`balanceRestsOn`/`olderThanBalance` (`decide.ts:365-395`), `isClosed` (`:413`), `unclose` | `CycleState` schema (`records.ts:184-202`) | no shape change | none | `closedBy` values `nothing_due`, `settled_per_statement`, `skipped`; `skipped` has no writer (`IMPACT-c5-g7.md` M33) | `clear_closure` (`state.ts:164`) | `cycleRevision` raised by the store on a cycle write (`effects.ts:124`, `kernel.ts:493`) | `guardedCommit` |
-| `Allocation.occurrence` via `reallocate` of marked allocations | `displace` lineage branch (`displace.ts:59-71`); applied `state.ts:134-136` | `cycleFacts` (`combine.ts:293-328`), `occurrenceOfAttempt` (`relate.ts:94-98`), kernel indexes (`effects.ts:112-118`) | `Allocation` schema (`records.ts:123-126`) | no shape change | none | the marks are kept (`state.ts:134-136`) | none | the store raises both occurrences on a change (`effects.ts:115-118`; `IMPACT-c5-g1.md` M03 repro E) | the commit guard needs the target's `CycleState` in the same commit (`kernel.ts:493-500`) |
-| `malformedEvidence` result (built export) | `decide.ts:128–169` (V5 P10) | `decide`, `replay`; future S6 seam | No stored shape | Existing C8 guard retained; historical remediation excluded only as Triage 10 states | None | Distinct repeated-event and repeated-kind diagnostics; S6 response owed | No persisted guard state | Tests C18-8a–8c | Pure call |
-| `EngineState` order (`applyChanges` input/output) | Output canonicalization built at 7fede55; input-before-positional-read and nested normalization proposed C3 (V6 P29/P30) | Engine readers and C11 selection/evaluation projections | No new record codec; generic JSON remains separate | No EngineState shape change | C11 retains immutable-by-update values within one call; no deep-freeze claim | Existing missing-cycle throw/no-op ID semantics preserved | Existing update cases, enumerated V6 P29 | Child membership normalized before parent ties; evidence order retained | Pure call; all changes retain operation order |
+| DecisionInputs/context | Both decide loops and contextOf, G:9,55; proposed C11 v2 producer | replay/decoder/barrel, G:134,164; proposed internal replayProposal | Generic JSON unchanged, G:55,176; proposed C3 canonical projections | Proposed v2 producer/reader switch; v1 decoder null/direct refusal; historical-only exclusion SCOPE 10 C8/DF-01 | Actual per-event cache G:9; proposed captured selectionState, P29/V6. P31 projection closure open | Proposed exact key/nullable-kind uniqueness before ordinary evaluation; G:140 current fallback removed | No built application reset/hydrator, G:164; generic delete API remains, A:175 | Proposed canonical byte equality for snapshot elision; supplied store digest only, c7f A:69–105 | Synchronous pure calls G:9; future S6 guarded commit/version routing unbuilt, c7f A:112–129 |
+| Canonical input/state and direct entry normalization | canonicalInput/State/Context/Displace, applyChanges return, A:27,71–123; proposed input and child membership normalization | All engine entry/readers, A:155; lower-level exported readers keep supplied-state API | Proposed nested-before-parent canonical text; generic codecs retain ordered arrays, A:27,175 | No record schema/version change, A:7; context envelope moves only with C11 | Copy-on-change, aliases retained A:102–151/V6 P29; no deep-detachment promise | Existing field/absence semantics A:102; no new duplicate rejection or identity policy | Existing ordered Change handlers A:102–123; no new reset | Primary keys, lazy tie text, duplicates retained A:27; proposed reason/list sorting, evidence sequence fixed | Ordered Change list A:125; unchanged KIND_RANK leaf dependency A:27; no async phase |
+| Financial/display amount selectors | Proposed C3 claimAmount/displayAmount; built selectors enumerated B:77 | Ownership, facts, auto writes, holds, cards/provenance B:77–148 | Claim/schema/JSON unchanged B:9; missing/zero/source fields preserved | No record shape change B:9; future qualified extractor meaning/provenance obligation c7f B:43–76 | Selection per phase versus retained allocation/overlay B:160–209 | Proposed missing semantic value disables amount route, not independent IDs; no new positivity/cardinality refusal B:103,128 | No selector storage; existing attempt/cycle/overlay writers B:174 | Semantic comparisons B:77; canonical equal-meaning tie preserved under T-X7, B:47 | Meaning chosen before matching/write; operation order retained B:162; all money histories below |
+| Receipt/credit CandidateResolution | resolveReceived/Credit, C:37, D:66; proposed full winning group before anchor | facts/rules, public owner, cards, context C:139; D:94–120 | Returned typed object, no separate codec, C:139; generic Decision writer unbuilt D:106 | Shape unchanged; proposed membership/anchor content only, C:139/D:76 | Cached resolution and later refinement G:9,25; proposed C11 reproduction | Existing receipt stages C:88; proposed C5 all dates; credit home/host fallback D:76, no new cross-binding Ask | No persisted resolver state, C:218/D:126; later lifecycle changes enumerated C:123/D:132 | Existing date/ID ordering; proposed full IDs/occurrences C18-4g/5g/6e–6i | Receipt/correction/schedule/credit/displace histories C:222/D:148; future act unbuilt D:106 |
+| CardSpec and proposal candidates | Existing builders C:139/D:106; proposed C7 payment union or picker offered keys | Engine return/replay observation; application declarations only C:139–168/D:106 | No built CardSpec persistence mapper, C:168; generic Card lacks member lists, c7f A:69 | Shape unchanged; S6 persistence/recovery obligation B3, proposed—new integration | No built actionable-card hydration, C:168/D:106; proposed S6 retains member lists | Existing actions/variants C:139–168; C7 changes coverage, not action authority | No built engine card delete/reset; app boundary C:168 | Proposed S6 stamps every listed cycle/host fingerprint B3; stored finalizer exists, not mapper | Pure proposal today; proposed S6 stale-answer/guardedCommit fences remain unbuilt |
+| CycleState assertion/closure/statement metadata | statementChanges, unclose, pastDueChanges, applyChanges, generic store: F:65–81; proposed C9/C10 writes | Combined balance, isOpen/window, matching, holds, displacement, replay F:82–96 | Existing CycleState schema/codec F:65; no new field | No schema migration; proposed dated-zero evidence uses existing assertion F:30,65 | Local copied state; no built application hydration/commit bridge F:100/c7f A:112 | Closure dominates assertion F:30; proposed hypothetical-zero and evidence-only paths separate | clear_closure, move fields, generic delete F:65/A:102; existing user/redaction boundaries retained | Existing cycle/store revisions F:65; proposed equality/freshness C9/C10, equal conflicts T-X15 | Statement/correction/retry/lineage pairs F:106–152; future S6 atomic persistence unbuilt |
+| Correction matching endpoint | Proposed internal helper beside ordinary watch helpers; E:26 current formulas | Proposed only current-binding failed/returned payment-date amount routes; E:60,77 | CivilDate return only; no persisted deadline E:163 | No host field/record/version change, E:163 | Recompute from supplied prefix E:118–161; do not promise arbitrary host-history invariance | Existing missing-context fallback; proposed inclusive union endpoint, same rival pool E:26,60 | No helper storage to delete, E:163; input transitions E:108–161 | Existing IDs/pairs and corrected amount/date E:44,60 | Statement affects ordinary W; payment/end/host changes affect prefixes E:118–161; C18-10r/s |
+| Allocation occurrence/marks, carried C1/C2 | displace/reallocate/reverse/suspend/move, A:102/B:174; built Slice 1 | lastHeld, cycleFacts, owner/watch, C:72,123/D:27 | Existing record codec, A:7/B:174 | No shape change; marks retained by existing reallocate A:102 | Source snapshot unchanged by copied updates V6 P29; S6 hydration unbuilt | Shared allocation-state/last-held rule; C:72/D:27 | Generic delete, move/re-key and mark writes A:102/c7f A:112 | Existing store old/new occurrence raises, V4 P19; no new revision rule | Lineage/return/reschedule pairs C:242/D:148; target cycle state owed at S6 B3 |
+| malformedEvidence result, carried C8 | decide checker, G:55/140; built at source | decide and replay, G:134; prospective S6 response | No stored guard state; schema-vs-engine distinction G:55 | Existing fresh guard retained; historical-only exclusion SCOPE 10 C8 | No cache/hydration for guard, G:9/55 | Repeated kind per interpretation versus repeated event index, G:140; distinct diagnostics | No deletion/reset surface for stateless guard, G:55 | Canonical diagnostic order; C18-8a–8c | Runs before decide work; source fence G:9; same kind in other events/interpretations allowed |
 
 ### Interleaving
 
-The built engine is synchronous and pure: nothing commits or publishes inside it
-(G2 M06, G4 M09, V6 P29). A stop during the call leaves no durable engine change.
-DD-08 assigns one email's atomic guardedCommit to S6; that integration is unbuilt.
-The crash/restart columns below are the required S6 protocol, conditional on that
-future atomic commit and replay/version boundary. Before commit, rerun from the same
-inputs; after commit/before acknowledgement, recover the committed result without
-applying it twice. Pure-engine tests do not prove that future protocol.
+The operation inventory is A M02/M03, B M06, C M10, D M13, E M16, F M19 and G
+M20–M23. The rows include the pairs added by c7. Within one call the engine is
+synchronous, pure, and has no durable commit, publication or acknowledgement
+(A:102–151; G:9). An exception or stop before return publishes no partial proposal.
+Returned values and an explicitly applied prefix are observable, so both orders are
+still modelled; operation sequences are never treated as interchangeable sets.
 
-| Op A | Op B | A → B | B → A | Crash after A | Restart / recovery |
+For every row, an external stop after any prefix, after persistence but before effect
+publication, during publication, or before acknowledgement is **outside the built
+engine**. DD-08/S6 must supply one guarded transaction, recover committed results and
+avoid reapplying them; that integration remains unbuilt. Before such a commit retry
+from original inputs; after it recover its outcome. These are prospective obligations,
+not results proved by pure-engine tests. Existing generic store identity behavior is
+c7f A F02; it does not prove the missing producer's digest or transaction mapping.
+
+| Op A | Op B | A → B | B → A | Stop after A | Restart / proof owner |
 |---|---|---|---|---|---|
-| Qualified $0.00 statement S0 (date D) | Matching return R of a payment paid on/before D and returned after D | Old eligible-open path may close then R unclose; payment-settled earlier path retains zero without closure then R adds back | R first; C10 reads hypothetical zero and preserves owed add-back without a dominating closure | Required S6: the applicable closure or evidence-only assertion is committed; R not yet read | Required S6: R reads that evidence, matches through C10a, and adds back once; no built persistence claim |
-| S0, R, then S0 read again | — | C9 (c): same date and amount, changes nothing: still owes | — | after R | the re-read changes nothing |
-| statement S (D, X) | return R of a payment paid on or before D, dated after D | X as of D (C9 when a figure stands); R adds back | R first; X as of D; the add-back | either commit stands | dates decide; same figure |
-| statement S | past due P, older or newer | the newer figure stands | the older is stale (`olderThanBalance`) | either | date order |
-| stored $0.00 closure of D | statement of D stating $50 due | C9 (d): lifts; $50 as of D | — (the closure is the earlier record) | after the closure | the statement lifts it on restart |
-| statement of D stating $50 due | $0.00 statement of D | the $0.00 closes (as built) | Q-L: the closure lifts to $50 | either | **differs**: T-X15 (residual) |
-| dated $0.00 statement S0 | return dated only by its sent time, after D | statement first: the return reconciles (asks) | return first: S0 records $0.00 as of D; owes, no question | either | **differs**: T-X16 (residual) |
-| lineage move M | return R on the replaced key | C1: M carries every allocation and the assertion; R adds back on the successor | R first on the old key; M carries the reversed allocation: the same | after M | R resolves to the successor (the allocation's occurrence) |
-| receipt | Undo (S6's `act`) | recorded, then withdrawn | withdrawn first; a receipt about it asks and records nothing (C4) | either | as committed |
-| receipt | several failures | C5: every fitting failure, whatever the order | same | either | same |
-| credit | a second matching payment | C6: asks naming the payments present | — | either | — |
-| stored `nothing_due` closure of D0; a payment paid after D0 | its return, dated after D; a $0.00 statement of D (D0 < paid ≤ D) | return first: decided covered against the D0 closure; the statement lifts it (C10) and records $0.00 as of D: owes the payment | statement first: closes as of D (nothing owed then); the return reopens: owes the payment | either | same figure (C18-10g) |
-| units of one email | — | Existing provisional scheduling, first-main per-event cache, normal then leftovers (V6 P29); C3 canonical inputs and C8 invalid-key guards retained | — | No internal durable stop; future S6 one-email commit | Required rerun from identical inputs; identity/value reconstruction is C11 |
-| Generic statement updates binding | Later same-event receipt replay | Selection snapshot retains false statementSeen; evaluation snapshot contains true; forward and replay both use the original false candidate with current cycle state | Starting true is a distinct history and stays no_basis; it is not collapsed into the false-view history | No intermediate engine persistence; final context carries both values | C11 reconstructs exact key/kind from first-main snapshot, then refines on pre-unit state (11a) |
-| Earlier event changes owner candidates | First main resolution and later leftover | Capture after the earlier event, not provisional state; all units share that event's actual selection snapshot | Different preceding history records its own first-main state; no arbitrary arrival-order equivalence is promised | No durable internal cache | Normal/leftover capture share the same contract; 11b/11c distinguish wrong snapshot time |
-| Winning receipt/credit group membership | Anchor choice and card projection | Preserve every matching ID/date before first placeable anchor; absent-host retained key remains usable | Permuting the same supplied membership gives the same complete group, representative and card cycles | Pure function; no publish step | Full projection preserved in the returned proposal; S6 card transport remains owed |
+| Qualified dated zero statement S | Later-dated matching return R | Old-open path may close then R reopens; new payment-settled path retains zero then R adds back | R first, S retains zero without a dominating closure when add-back is owed | Pure A return only; externally applied prefix carries its dated figure | Same required final balance, Slice 4 C18-10a/b/o/p; S6 durable protocol above |
+| S then R prefix | Exact S retry | C9 same-date/same-figure keeps the reopened amount | Repeating S before R then applying R yields that amount | Prefix records its current figure | Slice 4 C18-9e/10q; do not re-close on retry |
+| Newer statement figure X@D | Return of pre-D payment after D | Assertion X, then add-back | Return first, assertion X plus dated add-back | Either supplied prefix stands | Slice 4 C18-9a–9d; same final amount |
+| Statement S | Past due P with different dates | Newer eligible figure wins | Same date precedence independent of read order where admission holds | Prefix can have different temporary figure | C9 preserve; positive-covered admission remains T-X29, equal conflicts T-X15 |
+| Zero closure of D | Positive statement of D | D-013 lifts to positive balance | Built reverse may close zero | Either prefix observable | Preserve explicit T-X15 difference; no false universal arrival-order claim |
+| Dated zero statement | Return dated only by sent time | Return reconciles | Statement after return retains zero plus add-back without that question | Either prefix observable | T-X16 outside; preserve C18-10f difference |
+| Older zero closure D0 and post-D0 payment | Return after D and later zero statement D | Return then statement lifts older closure and exposes add-back | Statement then return reopens under later date | Prefix can be closed | Slice 4 C18-10g; final figure agrees |
+| Lineage move | Return/correction on moved payment | Last-held key and all marks/figure travel; return reads successor | Return marks/figure then move preserves them | Moved or ended supplied prefix | Built Slice 1 C18-1a–1c; target-field conflicts T-X2 separate |
+| Receipt | Withdrawal/Undo | Existing receipt result then later withdrawal | Withdrawn input makes receipt ask rather than recreate | Withdrawal writer is future S6, not engine proof | Preserve C4 stages/C18-4a–4g; S6 action obligations remain |
+| Receipt | Failure/report evidence | Receipt evaluated before new evidence may record or ask; later failure applies its own rule | Later receipt reads all fitting dates and asks or keeps evidence by C5 | Different valid as-of prefix | C18-5a–5g; do not promise equal intermediate decisions; same-email rank retained |
+| Credit | Another accepted payment / number learning / allocation move | Credit names qualifying group present then; later operation changes future read | Later credit names new group/key if it qualifies, or host/home fallback | Credit itself writes nothing | Slice 3 C18-6a–6i; stale action prevention is S6, unbuilt |
+| Credit within one binding | Another candidate binding/home result | Multiple payments in one candidate ask with full IDs | A second nonnull binding interpretation makes several-owner credit ignore, irrespective of interpretation supply order | Returned proposal only | Preserve D:94–120; C18-6i cross-binding control, no new two_bills credit policy |
+| First-main event selection | Same-event state updates / leftovers | Cache then-current selection; later evaluation reads accumulated state | A different preceding history captures its own selection, not provisional initial state | No durable cache | Proposed C11, C18-11a–11f; new live c7f G cases added on fold |
+| Membership normalization | Parent ties / positional read | Normalize children before tie/read, yields canonical result | Raw-read then normalization may already have overwritten a scalar | No internal persistence | Slice 2 C18-3r/t plus direct overlay control; A:125 |
+| Evidence append a | Evidence append b / number learning | Sequence a,b; first supplied confirmation wins | Sequence b,a; other first confirmation wins | Returned prefix retains its sequence/value | Slice 2 C18-3s preserves order and append-once; no evidence sorting |
+| create_attempt | attach local ref | Creation then attachment takes effect | Attachment before absent creation is no-op; later creation has its initial evidence | Returned prefix only | Existing Change semantics A:125; C18-3s ordered-operation control |
+| set_closure | clear_closure | Open at return | Closed at return | Returned prefix only | Existing ordered operations A:125; C18-3s, no change sorting |
+| set_settled_amount | apply_statement expected | Statement removes settled override | Later settled override takes precedence | Returned prefix only | A:125; Slice 4 C9 metadata/figure cases preserve ordered writes |
+| move X to Y | write expected on X | Old fields move, new X value stays X | New X value moves to Y | Returned prefix only | A:125; existing movement semantics, T-X2 target merge separate |
+| Same-status put_overlay | Other status/correction overlay | Ordered scalar inheritance and status replacement | Reverse can select a different intentional operation value | Returned prefix only | A:102/125, C18-3r/s; input permutation canonicalized, change sequence retained |
+| Optional field omitted | Field supplied in later write | reschedule omission retains; closure omission deletes as documented | Reverse obeys the last operation's distinct omission semantics | Returned prefix only | A:125; preserve in C18-3s; no generic omit-means-delete rule |
+| Displacement/reschedule/correction | Next receipt/credit/statement | Next unit reads changed lifecycle, last-held key and counted rows | Earlier decision observes its earlier state; later change retains recorded context | Local prefix only | C:222–270, D:132–171, E:137–161; existing histories and new group/replay cases |
 
-### Consumer dispositions
+### Consumer dispositions and outcome inventory
 
-Every shared surface a slice moves, with its consumers (enumerated by the impact research, rounds c1 to c5; the
-records are in `DIAGNOSIS.md` sections 13 to 17):
+This reconciles the original inventories (DIAGNOSIS §§13–17) with the full current
+c7 source inventories. No outside application is treated as a current protector.
+Each line is also an outcome-identity entry; operation sets come from the named
+independent reports. P31 is the one open reader/projection comparison.
 
-- `occurrenceOfAttempt` (C2): callers `relate.ts:102` (`watchEnds`), `owner.ts:406, 429, 450, 567, 586, 645, 671, 680,
-  712`, `decide.ts:844`: **mechanism** (they now read the last-held allocation's occurrence).
-- `cycleFacts` rows and `needsPlacing` (C2): `combineFacts`, `combinedOf` callers (`isOpen`, `windowOpens`,
-  `matchAmount`, `isClosed`, `correctionFacts`, `pastDueFacts`), `holdsPayment`, `liveEntries`/`entryEnded`,
-  `heldPayment`, `acceptedOn`, `emailHeldByBilltap`, the exported `cycleFacts`/`combineCycle`: **holds** (the rows'
-  meaning is unchanged; only which allocation holds an ended row, per R6).
-- `displace` (C1, C2, C3): tests only (no production caller): **holds**; the S-62, S-63, S-64 tests pass unchanged.
-- The places test (`owner.ts:395`): **holds** (the same set under C2's states).
-- The reversal loops (`decide.ts:324-326, 840-842`): **holds** (a payment that fails is reversed, suspended or not).
-- Entry points and `applyChanges` (C3): `decide`, `replay`, `displace` and direct `resolveOwner`: **mechanism**, using the same normalizers including OwnerInput.email. The exported lower-level readers (`assignReceipt`, `cycleFacts`/`combineCycle`, `watchEnds`, `windowOpens`, `matchAmount`, `holdMoney`) remain readers of their supplied state; inside the decision path that state is normalized. Their raw row-order behavior is not silently promoted to an additional canonicalizing API guarantee. Source comparison enumerates that boundary; future S6 obligations are not claimed as a built adapter.
-- Test helpers that spread `applyChanges`' result back into a `DecideInput` (`reviewCycle16.test.ts:27`,
-  `reviewCycle17.test.ts:27`): **holds** (`applyChanges` keeps extra properties).
-- Amount consumers: **mechanism** for every fallback in `namesScheduled`, `resolveScheduled`, `scheduledFacts`, `scheduledChanges`, `resolveCredit`, `receivedFacts.source`, and automatic receipt writes; correction matching and reported-failure comparisons use the financial selector. **Mechanism** for cards and locator/template provenance through display selection. **Holds** for existing explicit paid/past_due readers and statement target priority. The consumer census is REPORT-e1-gA M01/M02 and REPORT-e1-gB M03; each consumer keeps its kind/date/trust/identifier conditions except the named amount substitution.
-- `withSigner` → `DecisionProposal.ownerLocator`, `templateDigest`: **mechanism**; no reader outside the engine.
-- `unitsOf`, `compareUnits`, `primaryClaim`: **mechanism**.
-- `resolveReceived`, `resolveCredit` results → facts, rules (`rules.ts`), cards: **mechanism**.
-- Card builders and `candidates`: **mechanism**; their consumer is S6 (B3).
-- `statementChanges` emissions → `applyChanges` → `combineFacts`: **mechanism**; `unclose`, `pastDueFacts`,
-  `correctionFacts.dateKnown` (`decide.ts:433-436`): **holds** (they read the assertion and closure dates as before).
-- Store, records, codec: **preserved observers**. Shapes stay unchanged, but arrays are serialized and compared. Nested membership order now converges inside engine state/context; evidence sequences remain observable. Generic stored records and standalone Claim/Observation codecs are not globally rewritten. Raw context and round-trip checks prove this boundary; no unbuilt application writer is assumed.
+| Outcome / identity | Operations and current consumers | Disposition / owning observation |
+|---|---|---|
+| Owner/unit and recorded input for one event | Binding/host selection, canonicalization, all resolvers, units/refinement, applyChanges, context/replay (A M03, G M20–23) | Changed C3/C11, Slice 2 3a–3t/11a–11f; ordered cached-unit histories. Projection closure open P31. Lower-level raw-state exports keep their current API. |
+| Monetary operand/display/provenance for one claim | Every selector plus received/scheduled/credit/correction facts, matching, auto/schedule writes, card builders/withSigner (B M04–06) | Changed C3, Slice 2 3b–3e/3l/3n–3q. Preserve independent identifiers, statement priorities, zero and source metadata. Equal meanings T-X7, actual extractor FEAT-002/S6. |
+| Receipt relationship/group for one interpretation | create/reschedule/attach/status/reverse/suspend/move, host/pending/report inputs, T0–T5, facts/rules/card builders (C M07–10) | Changed C4/C5/C7, Slice 3 4a–4g/5a–5g/7a–7f; every group member/date retained. Existing no-owner/global guards, sole scheduled placement and kept-evidence empty effects preserved. |
+| Credit group for one interpretation | Accepted lifecycle, numbers, amounts, watch/last-held changes and host/home alternatives (D M11–13) | Changed C6/C7, Slice 3 6a–6i/7c; exact group first, all IDs before anchor. Cross-binding neutralization, paired-host separation and no writes preserved. |
+| Remaining/settlement/balance date for one occurrence | Attempts/allocations, overlays/host payments, apply_statement, assertions/closures, unclose/pastDue, lineage, hold/end_hold (B M06, E M16, F M17–19) | Changed C9/C10, Slice 4 9a–9h/10a–10g/10o–10s; existing arithmetic consumed with new eligible evidence. Positive covered figure and earlier-revision past_due remain T-X29/T-X30. |
+| Correction payment pool and date eligibility | Exact IDs, corrected host amount/date, ordinary watch, statement/settlement/counting/host changes (E M14–16) | Changed C10a only, Slice 4 10b/o/p/r/s; one pool, pairing and authority preserved. Ordinary credit/report/receipt/schedule/older-revision/cancel watches fenced from new helper. |
+| Allocation location and ended row for one transfer | Lineage/re-key, reversal, suspension, scheduled move, paired/withdrawn representation (A M02, C M10, D M13) | Carried built C1/C2, Slice 1 1a–1e/2a–2e; later slices preserve them. Target fields/pending lineage and scheduled-suspension visibility stay T-X2/T-X11. |
+| Card target set for one question | Single/multiple receipt, correction, credit, several-owner and placement builders (C M08, D M12) | Changed C7, Slice 3 7a–7f plus group cases. Picker keys equal offered keys. Action transport, persisted member recovery and stale-answer handling are owed at S6, currently excluded from built behavior. |
+| Serialized record / supplied identity / revision | Generic schema/codec/store transaction/effects and ID allocation (c7f A F02/F03) | Preserved interface and sequence semantics, no store edits. Engine raw-context/codec checks Slice 2 prove only that boundary. External contentDigest, renaming, restore and commit mapping remain unbuilt S6 obligations. |
+| Invalid event identity | malformedEvidence then decide/replay (G M21–22) | Existing C8 fenced before work, Slice 2 8a–8c preserved. Context format check C11 changes v2 envelope only, not a new recursive record validator. |
+
+Impact-only discoveries now accounted for include applyChanges' pre-normalization
+scalar overwrite, operation-specific omission, current credit candidate-count behavior,
+retained absent-host keys, ordinary report number bypass, every state-family alias and
+cached-primary distinction. Their individual dispositions are recorded in DIAGNOSIS's
+c7 fold. External bindings/host producers, extractor outputs, card actions, effect
+publication, installed data populations and production digest identity are outside the
+available source evidence. DF-01 resolves only the recorded new-repository retention
+fact; no empty population is inferred from these source absences.
 
 ### Re-entry contracts: C10 matching and evidence retention; C11 replay
 
@@ -644,7 +674,10 @@ anchors even when absent from the current host read (recovery-r1 G3 M08).
    reinterpret an unplaceable exact-number group as an email amount group. The host
    tier's present filters are unchanged (including its ended-entry issue T-X18), and
    host IDs are not merged into a placed email group (T-X8). An absent host occurrence
-   does not invalidate an existing allocation key.
+   does not invalidate an existing allocation key. Higher-level candidate counting
+   is unchanged: two nonnull binding interpretations (even for one bill, including a
+   home-only result) remain several-owner credit ignore, not a new credit picker.
+   Credit Ask and Ignore keep empty Change/Effect arrays (c7 D M12).
 
 These changes add no claim of identifier uniqueness or of deployed no-allocation
 records. G3 enumerates an allocation-complete invariant for decide/displace producers,
@@ -659,7 +692,8 @@ of the receipt; missing endedOn is not “before”. C18-6e covers first-unplace
 placeable credit members, C18-6f all-unplaceable exact-number with tempting different-
 number email amount match, C18-6g same/different retained absent-host keys, C18-6h
 exact-number precedence and unchanged host terminal fallback, C18-6i group permutation
-plus complete named IDs/occurrences and replay. Each states whether setup is an
+plus complete named IDs/occurrences and replay, with a separate two-binding/home-only
+control preserving several-owner ignore. Each states whether setup is an
 implemented-producer history or a supported constructed input. None treats permutation
 equality as proof of the required selected membership.
 
@@ -728,7 +762,10 @@ new evidence path. No missing-date or minimum-only substitute creates zero evide
   monitoring effect. Its no-return result remains settled with zero remaining; its
   recorded balance basis becomes the dated balance, intentionally.
 - **Preservation:** older/newer retained evidence, canceled/redacted/user-skipped and
-  already statement-closed earlier cycles keep their existing treatment. Undated and
+  already statement-closed earlier cycles keep their existing treatment. The new path
+  uses the current statement qualification as enumerated in c7 F M17; it does not add
+  a separate probation rule absent from statement facts, or a new earlier-cycle
+  certainty field distinct from the existing own-candidate certainty/agreement gate. Undated and
   statement_balance-target statements do not gain evidence or settlement on the new
   path. The normal old-open card path still runs where it did before. Retention does
   not change the statement's own-cycle amount/window or create a payment.
@@ -814,9 +851,9 @@ semantically different answers; no expected result comes from running the engine
 | C18-10s scope and lifecycle; Slice 4 | Earlier binding revision, cancelled, scheduled/never-out and non-payment date meanings keep ordinary behavior. Untrusted/probationary cases never apply added automatic corrections; conflicting number excludes. A later already-ended notice remains evidence-only when it still matches. Counted-date floor applies with/without settlement and does not double-count pairs. Both replay and current decide see the same retained matching inputs. |
 | C18-11a cached view; Slice 2 | Use recovery-r1 G4 M11's valid generic statement then locator receipt for a variable bill: initial statementSeen=false, range whole-bill, lastPaid=10000. Original later receipt is Auto/in_range_on; JSON/record-round-trip replay must reproduce its outcome/rule/facts and original selection, retaining false selection view and true evaluation view. A qualifying statement-backed amount is the negative control. |
 | C18-11b first actual main resolution; Slice 2 | G4 M09's earlier event changes the next event from provisional A+B owner to single A. Capture the post-earlier-event actual selection, not initial state. Exact key is 1:scheduled; replay owns A. |
-| C18-11c leftovers; Slice 2 | G4 M09's gained B credit unit executes after its schedule. It carries the same first-main selection snapshot plus later evaluation state, keeps 1:credit and correct B identity, and replays. A normal and leftover path must exercise the same capture helper. |
-| C18-11d identity population; Slice 2 | Ordinary claim, none/several owner, nonnull-claim :owner, same kind across events and interpretations, duplicate binding/revision values and primary/nonprimary correction units. Exact original key/selection and facts survive; repeated kind within one interpretation still refuses under C8. |
-| C18-11e pairing and replay observations; Slice 2 | Explicit/inferred pairs and DD-34 exclusions retain actual attempted/host identities. Two candidates returning the same public triple must not make an identity substitution invisible; compare replayProposal subject/owner/occurrence/selected refs and candidate/card identities. Do not compare only the triple. |
+| C18-11c leftovers; Slice 2 | G4 M09's gained B credit unit executes after its schedule. It carries the same first-main selection snapshot plus later evaluation state, keeps 1:credit and correct B identity, and replays. A normal and leftover path must exercise the same capture helper. Include c7f G's delayed primary returned and statement: provisional several-owner precedence schedules another claim first, then the primary runs in the tail. Reconstructed occurrence/attempt identity must remain the recorded one. |
+| C18-11d identity population; Slice 2 | Ordinary claim, none/several owner, nonnull-claim :owner, same kind across events and interpretations, duplicate binding/revision values and primary/nonprimary correction units. Exact original key/selection and facts survive; repeated kind within one interpretation still refuses under C8. c7f G's statement/reopen/past_due history must retain its live alert/R6.open.alert and earlier occurrence, rather than becoming no-owner. |
+| C18-11e pairing and replay observations; Slice 2 | Explicit/inferred pairs and DD-34 exclusions retain actual attempted/host identities. Two candidates returning the same public triple must not make an identity substitution invisible; compare replayProposal subject/owner/occurrence/selected refs and candidate/card identities. Do not compare only the triple. Use c7f G-F1's supported batch where old replay silently switches A/rev2 to B/rev2, plus G-F2's primary statement whose old replay keeps the triple with an empty occurrence. |
 | C18-11f snapshot/format/canonicalization; Slice 2 | Equal canonical projections elide selectionState to null; unequal values retain it. No caller/snapshot mutation. Permute every added selectionState array with evidence sequences fixed, include parent ties and optional absence, compare raw inputs and generic record codec round trip. v1/direct unsupported version and missing/wrong v2 envelope fields fail as specified; generic Decision `{}` fixtures still encode/decode. |
 
 New snapshot arrays duplicate the 18 EngineState array paths in the existing 29-path
@@ -1066,14 +1103,15 @@ Each reads a changed surface; the evidence shows nothing it relies on changes.
 - C2 relies on S6 giving each committed decision an instant later than every stored one (B3); until S6 exists, the
   tie by meaning covers the case one decision produces.
 - D-012 as amended by D-013, D-014, C3's unstated choices and the event-index order kept as built are proposed rules
-  awaiting the owner (B2).
-- The host's repeated keys in one read (B4) and an equal-instant tie across two proposals of one call (B5, reachable
-  through two reschedules of one payment in one email) are not load-bearing.
+  to list at S3's close (B2); they do not create another implementation permission gate.
+- The host's repeated keys in one read (B4) are under P31 projection verification;
+  they are not silently treated as safe for replay. The equal-instant tie across two
+  proposals (B5, two reschedules of one payment in one email) keeps its stated boundary.
 - C18-1b's fixture encodes one reading of what a host lists on a successor (H-03, unstated).
 
 ## Decisions
 
-The current recovery fold is DIAGNOSIS §29; older sections and gate records remain history, not current approval. The approach, premises and dispositions are in `APPROACH.md` and `DIAGNOSIS.md`; the
+Current recovery/scope folds are DIAGNOSIS §§29–31; §32 records the new P31 check and the c7 fold follows it. Older gate records are history, not current approval. The approach, premises and dispositions are in `APPROACH.md` and `DIAGNOSIS.md`; the
 gate's verdict is `05_GATE.md`; the scope triages are `SCOPE.md`; the rulings are on `main` in
 `decisions/DECISIONS.md` (D-008 to D-015). The red-team's review is `07_CYCLES/C1.redteam.md`, its raises
 `RAISE-C1-1` to `-12`, researched in round v1 (`research/REPORT-v1-g1.md` to `-g7.md`) and folded at fold C1

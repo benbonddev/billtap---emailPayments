@@ -1,0 +1,32 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+  console.log
+    identity {"live":"R4.earlier_sender","direct":{"outcome":"ignore","ruleId":"R4.earlier_sender","facts":{"trigger":"claim","trust":"verified_accepted","mail":"inbox","bound":true,"revision":"earlier","owner":"one","uncertain":false,"agrees":true,"role":"credit","matchesPayment":false}},"decoded":true}
+
+      at Object.log (src/engine/__tests__/dispatch139public.test.ts:18:10)
+
+  console.log
+    pastdue {"live":"R6.open.alert","direct":{"outcome":"ignore","ruleId":"R6.no_owner","facts":{"trigger":"claim","trust":"verified_accepted","mail":"inbox","bound":true,"revision":"current","owner":"none","uncertain":false,"agrees":true,"role":"past_due","probation":false,"cycle":"open","contradicts":false,"dateKnown":true,"paymentsHeld":false}},"decoded":true}
+
+      at Object.log (src/engine/__tests__/dispatch139public.test.ts:18:10)
+
+  console.log
+    statement {"live":"R7.statement","direct":{"outcome":"statement","ruleId":"R7.statement","facts":{"trigger":"claim","trust":"verified_accepted","mail":"inbox","bound":true,"revision":"current","owner":"one","uncertain":false,"agrees":true,"role":"statement","templateBinding":false,"stampFresh":true,"amount":"qualifying"}},"decoded":true}
+
+      at Object.log (src/engine/__tests__/dispatch139public.test.ts:18:10)
+
+  console.log
+    primary {"live":"R6.already_ended","direct":{"outcome":"alert","ruleId":"R6.open.alert","facts":{"trigger":"claim","trust":"verified_accepted","mail":"inbox","bound":true,"revision":"current","owner":"one","uncertain":false,"agrees":true,"role":"returned","probation":false,"link":"none","cycle":"open","coverage":"uncovered","target":"accepted","dateKnown":true,"ended":false}},"decoded":true}
+
+      at Object.log (src/engine/__tests__/dispatch139public.test.ts:18:10)
+
+PASS src/engine/__tests__/dispatch139public.test.ts (5.059 s)
+  ✓ unmodified source identity (48 ms)
+  ✓ unmodified source pastdue (14 ms)
+  ✓ unmodified source statement (22 ms)
+  ✓ unmodified source primary (11 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       4 passed, 4 total
+Snapshots:   0 total
+Time:        5.257 s
+Ran all test suites matching /src\/engine\/__tests__\/dispatch139public.test.ts/i.
