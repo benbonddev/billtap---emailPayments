@@ -11,11 +11,11 @@ Earlier extensions D-004, D-008 and D-015 remain history. No consumed counter re
 | Scoped re-gates after the first gate | 0 | 2 | 6 |
 | Deep review cycles per lineage | 7 | 18 | 22 |
 | Review returns across lineages | 7 | 36 | 40 |
-| Dispatches across roles and re-entries | 136 | 150 | 154 |
+| Dispatches across roles and re-entries | 140 | 150 | 154 |
 | Outer S3 code review cycles | 18 | 27 | 31 |
 
-Current role totals: plan1 16; plan2 91; verify 6; investigate 6; gate 1;
-red-team 1; closer 5; architect 10. Sum: 136. Next new dispatch: 137.
+Current role totals: plan1 16; plan2 95; verify 6; investigate 6; gate 1;
+red-team 1; closer 5; architect 10. Sum: 140. Next new dispatch: 141.
 
 The last published orientation only counted 100 dispatches and impact c1-c5. The
 later session's conversation record reports completed consumption through dispatch
@@ -93,3 +93,15 @@ still applies; stop when clear, never use the ceiling as a quota.
 - 136: plan2 c7 D, gpt-6.1-sol high. All seven initial groups now dispatched; A/C/D in flight, B/E/F/G returned.
 
 - 133/A returned complete within the source boundary, with three conditional external-producer/deployment follow-up missions; report/FOLLOWUP/RESULT saved verbatim before fold. No runtime execution. C/D remain in flight. The follow-up file, not the complete label, determines the automatic pass.
+
+- 135/C returned partial solely for C18-5f reference attribution; source predicates/consumers/histories answered, no runtime execution. Report/FOLLOWUP/RESULT saved verbatim before fold. D is the only initial group still in flight.
+
+- 136/D returned complete, FOLLOWUP None; saved verbatim before fold. All seven initial c7 groups returned.
+- The automatic follow-up pass has nonempty A/B/C/G files. D/E/F request none.
+- 137: plan2 c7f A, gpt-6.1-sol high.
+- 138: plan2 c7f B, gpt-6.1-sol high. G/C remain uncharged pending slots; no extra impact round is opened.
+
+- 139: plan2 c7f G, gpt-6.1-sol high. A/B/G in flight; C remains uncharged pending a slot.
+
+- 137/A and 138/B returned partial: permitted local boundaries answered; external producer and named-reference questions remain outside registered evidence. Reports/FOLLOWUP/RESULT saved verbatim before fold; no runtime execution.
+- 140: plan2 c7f C, gpt-6.1-sol high. G/C in flight; A/B returned. All four automatic follow-ups dispatched, within c7.

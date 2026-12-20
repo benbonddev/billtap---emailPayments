@@ -18,13 +18,15 @@ fresh closer/freeze before the existing fix-slice build resumes. Source remains
 
 ## In flight
 
-C7 A/E/F (133/131/132) returned complete; G (130) and B (134) returned partial. All are
-saved verbatim. G's four synthetic probes ran on existing source in a disposable
-copy; no candidate implementation was tested. C/D (135/136) are in flight.
-All seven initial groups are dispatched. Next dispatch 137 is the automatic follow-up
-pass after all initial returns. Triage 10 and V6 are folded. Impact 7/10; deep
-dispatches 136/154; outer S3 review 18/31; per-fix-slice review ceiling 14.
-Consolidated fold, scoped gate and fresh closer/freeze remain. NOT READY.
+All seven c7 initial groups returned and are saved verbatim: A/D/E/F complete within
+the registered source; B/C/G partial for the explicit questions in their reports.
+A has conditional external follow-ups despite its complete source verdict. The one
+automatic pass uses each nonempty follow-up file unchanged. A/B follow-ups are saved; G/C (139/140) are in flight. All four automatic
+follow-ups are dispatched; next dispatch 141.
+G's four synthetic probes ran against existing source; no candidate implementation
+was tested. Impact 7/10; deep dispatches 140/154; outer S3 review 18/31; fix-slice
+review ceiling 14. Consolidated fold, scoped gate and fresh closer/freeze remain.
+NOT READY. No owner question is pending.
 
 ## Existing closing obligations
 

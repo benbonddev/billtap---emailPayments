@@ -34,5 +34,5 @@ unfinished:
 - path: fix-C18/DESIGN.md
   lacks: c7 impact, scoped gate and fresh closer/freeze before build; current scope/premises folded.
 - path: fix-C18/questions/MISSIONS-c7.md
-  lacks: C7 follow-up pass and consolidated fold; A/B/E/F/G saved, C/D in flight.
+  lacks: All c7 initial and c7f A/B returns saved; c7f G/C in flight, consolidated fold owed.
 exceptions: []
