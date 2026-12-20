@@ -262,3 +262,5 @@ The published checkpoint survives; later original research/design reports do not
 - 2026-12-20: complete recovery-r1 fold records each mission's effect and competing pairs. Replaced stale APPROACH/CHANGE with current proposed mechanisms; retained original slice/case obligations. Started fresh scope triage 10 (127) and independent P29/P30 check (128), preserving consumed original limits/counters. c7 remains next after their fold.
 
 - 2026-12-20: saved VERIFICATION-6 and dispatch 128 RESULT verbatim before fold. P29/P30 answered; the verifier raises NQ1 about cached-binding versus captured-state replay equivalence. No design or gate conclusion yet.
+
+- 2026-12-20: saved architect 127 SCOPE verbatim as Triage 10 and its RESULT before fold. Eight fix-now rows, historical-only C8 exclusion, X17 prospective other-layer obligation, and two independent tickets; no owner card. No gate cleared.

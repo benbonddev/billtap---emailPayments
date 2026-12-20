@@ -32,9 +32,9 @@ gates:
   record: null
 unfinished:
 - path: fix-C18/DESIGN.md
-  lacks: Scope triage 10 in flight; VERIFICATION-6 saved and not yet folded; c7 impact, scoped gate and fresh closer/freeze remain before build.
+  lacks: Triage 10 and VERIFICATION-6 saved before fold; c7 impact, scoped gate and fresh closer/freeze remain before build.
 - path: fix-C18/dispatch/127-architect-triage-10/DISPATCH.md
-  lacks: Fresh scope return; original unavailable triages are not clearance.
+  lacks: Triage 10 returned and saved; apply all rows before c7.
 - path: fix-C18/dispatch/128-verify-6/DISPATCH.md
   lacks: VERIFICATION-6 returned; P29/P30 answers and unasked NQ1 await fold.
 exceptions: []
