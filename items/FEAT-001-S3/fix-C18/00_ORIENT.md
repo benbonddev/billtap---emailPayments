@@ -14,10 +14,10 @@
   their `out/` report files; the coordinator transcribed them (D-010). A replacement session checks its own tooling
   and records actual models/independence from the preserved `roles/<runtime>.yaml` bindings.
 - workspace: `items/FEAT-001-S3/fix-C18/` (the caller's mount); current e1 roots per `CONTEXT.md`, historical roots in `SOURCE.md`
-- dispatches: plan1 14 · plan2 80 · verify 5 · investigate 6 · gate 1 · red-team 1 · closer 5 · architect 9 · total 121 (consumption recovered from the session record; original later outputs unavailable).
+- dispatches: plan1 15 · plan2 83 · verify 5 · investigate 6 · gate 1 · red-team 1 · closer 5 · architect 9 · total 125 (prior consumption recovered from the session record; original later outputs unavailable).
 
 - stage: recovery after workspace reset, 2026-12-20; published checkpoint restored and later consumption retained. Original outputs 100-121 are unavailable. c6 completed historically; X32/C10 remains open.
-- next: reconstruct the candidate as a proposal, re-establish missing evidence, design the bounded X32 amendment, then c7 impact, scoped gate and fresh closer. Next dispatch 122. Owner answers recorded in ../OWNER-2026-12-20.md.
+- next: reconstruct the candidate as a proposal, re-establish missing evidence, design the bounded X32 amendment, then c7 impact, scoped gate and fresh closer. Mission writer 122 returned; researchers 123/124/125 are in flight; group 3 awaits a slot. Next new dispatch 126. Owner answers recorded in ../OWNER-2026-12-20.md.
 - ready: no (re-entry 1 open)
 - transcribed under D-010 so far: every p1/p1f report but p1f-g2; triages 1 and 2; c1 groups A, C, D, E, F (B extracted
   by script); c1f groups A-D, G; c2 groups 1-4; c3 groups 1, 5, 6 (2 from the runtime's saved copy); c4 groups 1, 3, 4, 5 (2 wrote its own files); c5 groups 1, 3, 4, 5, 7 (6 wrote its own files; 2 from the runtime's saved copy); v1 groups 1-5, 7 (6 wrote its own files)
