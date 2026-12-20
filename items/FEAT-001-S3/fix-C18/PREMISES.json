@@ -111,6 +111,14 @@
     {
       "id": "P28",
       "question": "Which implemented boundaries supply or enforce engine record instants, clock ordering, reported-failure eligibility, provisional-ID replacement, card target persistence and staleness stamps, and host-read identity/date constraints? Where a requirement is documented without a built path, what is its owning contract and its first implemented consumer?"
+    },
+    {
+      "id": "P29",
+      "question": "Which values does the first main-loop event resolution cache retain, which later operations can change or replace those values in current engine state, and which normal/leftover/direct internal call paths read or capture each state? Does each implemented state update preserve the previously passed state and nested values it changes, and what source invariant bounds that claim?"
+    },
+    {
+      "id": "P30",
+      "question": "Enumerate every typed array path in EngineState and DecisionContext, including optional nested membership and evidence sequences. Which producers, canonicalizers, codecs, equality checks and exports observe them, and which required state containers and context identity fields do current readers validate or read? Distinguish accepted generic JSON from typed engine producer output."
     }
   ]
 }

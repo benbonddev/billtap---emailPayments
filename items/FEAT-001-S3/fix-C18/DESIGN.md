@@ -321,10 +321,7 @@ Exact shapes; every existing one cited where it is defined.
 
   The plan's order: each stage changes named steps, and every test keeps the conditions above unless a change names
   one. Each stage is reached only when the earlier ones collect nothing:
-  1. *Number* (T1, then T0's number route): a live attempt the number names resolves as T1 does; else every ended
-     attempt the number names is collected alone, with no amount tie and no reported failure read beside it (C5; T1
-     reads nothing else today, X28); else an undone attempt the number names resolves as T0 does. An amount tie to an
-     attempt is never read when the number names an attempt.
+  1. *Number*: the complete live group first; a sole live match keeps T1, several ask. Otherwise the complete ended/withdrawn number group: any withdrawn member asks for the group, else C5. No amount tie or reported failure joins it (X28). Re-entry contracts state membership/placement and all-unplaceable handling precisely.
   2. *Amount, payments that went out or will* (T2 with T0's amount route): live attempts passing T2's test and undone
      attempts passing T0's amount test. One live attempt alone resolves as T2 does; a set holding an undone payment, or
      several attempts, resolves `other_accepted` naming every collected attempt (C4). When this set holds an undone
@@ -339,9 +336,9 @@ Exact shapes; every existing one cited where it is defined.
 
   Pairs and their result:
   - A live number match with anything: the live payment (A23 (1)).
-  - An ended number match with an amount-tied live, undone or failed payment: the ended ones alone (C18-4e).
+  - An ended number group with only amount-tied live/undone/failed members: the number group alone (C18-4e). An exactly numbered withdrawn member joins the number group, not an amount tier (C18-4g).
   - An ended number match with a reported failure tied by number: the ended ones alone, as today (X28).
-  - An undone-only number match with an amount-tied live payment: the undone payment, as today (C18-4c).
+  - An undone-only number group with an amount-tied live payment: the number group, preserving C18-4c.
   - Live and undone amount ties: both (C18-4b).
   - An undone tie and a failed tie: both, `other_accepted` (C18-4f).
   - A live tie and a failed tie: the live payment (a live payment hides an ended one, as today).
@@ -599,6 +596,64 @@ These are proposed amendments grounded by recovery-r1 G1/G2/G4 and subject to th
 new scope pass, c7 impact, scoped gate and closer. They extend the existing four slices;
 no old acceptance is silently deleted. All example values are synthetic test values.
 They replace the narrower C10 and replay descriptions below where expressly stated.
+
+#### C4/C5/C6. Group membership before placement (Slice 3)
+
+The existing receipt stage predicates remain exactly those transcribed in Seams. Group
+membership is computed before placement; neither “absent from host occurrences” nor
+“unallocated” silently removes a matching member. Retained last-held keys are valid
+anchors even when absent from the current host read (recovery-r1 G3 M08).
+
+1. Receipt exact number: collect live matches first. A sole live member retains its
+   existing known relation and scheduled-placement behavior. Several live matches ask
+   `other_accepted`, naming every matching member. If no live match exists, collect
+   **both ended and withdrawn** exact-number members. Any withdrawn member makes the
+   whole group `other_accepted`; an all-ended group uses C5's date rule. No amount-only
+   member or reported failure joins this number tier. The tier's existence prevents a
+   lower email tier from replacing its members.
+2. Receipt amount: keep the existing T2 live and T0 withdrawn predicates. A sole live
+   match retains its relation/placement behavior. A group with a withdrawn or multiple
+   members asks naming all; when it holds withdrawn and no live members, add every T3
+   ended match as already required by C18-4f. C5's separate failures tier still collects
+   all T3/T3b matches, including T3b's number route and absence/conflict/date conditions.
+3. Receipt group anchor: first member in existing (effectiveDate,id) order whose
+   last-held occurrence, else established receipt home fallback, is available. A group
+   Ask/failed relation uses this anchor without pretending it is the only payment.
+   Preserve all group attempt IDs and all C5 dates, including unplaceable non-anchor
+   members. With no anchor, return the tier's existing null/no-owner result; never
+   continue into a lower matching tier as though this group did not exist. The sole
+   live scheduled special placement path remains as specified above.
+4. C5 date rule: `failed_on_or_before` only if receipt date is on/before **every**
+   collected failure date. A missing attempt endedOn prevents that result. Reported
+   failures contribute dates, not invented attempt/payment identities. Their standalone
+   owner placement remains assignReceipt then home. Original C18-5f conditions stay.
+5. Credit: among accepted attempts, collect the whole exact-confirmation group if
+   nonempty, otherwise the whole existing amount/watch group. Select the first member
+   with a last-held allocation key; do not discard unplaceable group members from the
+   IDs when any anchor exists. One member uses existing_attempt; multiple use ordinary
+   binding owner at that anchor, all IDs, and `matchesPayment=true`. If the chosen email
+   group has **no** anchor, proceed to the existing host-entry/home terminal path; never
+   reinterpret an unplaceable exact-number group as an email amount group. The host
+   tier's present filters are unchanged (including its ended-entry issue T-X18), and
+   host IDs are not merged into a placed email group (T-X8). An absent host occurrence
+   does not invalidate an existing allocation key.
+
+These changes add no claim of identifier uniqueness or of deployed no-allocation
+records. G3 enumerates an allocation-complete invariant for decide/displace producers,
+but exported applyChanges and typed engine inputs admit separate creation; group
+placement is part of this resolver's accepted input contract. Multi-payment membership
+must survive C7's card/occurrence projection and C11 replay.
+
+New acceptance: C18-4g covers several live exact-number members and ended+withdrawn
+number members, preserving sole named-live precedence over unrelated withdrawn amount.
+C18-5g uses first unplaceable/later placeable failure members and dates on both sides
+of the receipt; missing endedOn is not “before”. C18-6e covers first-unplaceable/later-
+placeable credit members, C18-6f all-unplaceable exact-number with tempting different-
+number email amount match, C18-6g same/different retained absent-host keys, C18-6h
+exact-number precedence and unchanged host terminal fallback, C18-6i group permutation
+plus complete named IDs/occurrences and replay. Each states whether setup is an
+implemented-producer history or a supported constructed input. None treats permutation
+equality as proof of the required selected membership.
 
 #### C10a. Correction-only stable matching endpoint (Slice 4)
 
@@ -874,24 +929,7 @@ is not asserted by passing pure-engine tests.
   moved, so a cycle it does not list is never checked.
 
 **Change.**
-- C4: a number naming a live payment is tested before the undone-payment test; an undone payment tied by amount and
-  date joins the possible matches; a set holding it or several attempts asks naming all, with owner of kind `owner` on
-  the last-held occurrence of the first in (`effectiveDate`, `id`) order (the home cycle when it has no allocation).
-  The possible matches are email payments: a user's entry is consulted only when no attempt fits, as today (X8). The
-  whole order, number first (live, then ended, then undone), is Seams, "A receipt's resolution order".
-- C5: steps 1, 3 and 3b collect every fitting failure (ended attempts sharing the number, alone when the number names
-  any; otherwise failed or cancelled attempts tied by amount and date, and reported failures tied as step 3b ties them
-  today, by confirmation number or, when the two do not both carry one, by amount and date; Seams, "A receipt's
-  resolution order"); the relation is
-  `failed_on_or_before` only when the receipt is dated on or before every collected failure's date. The owner,
-  occurrence and names follow the collected attempts alone: one attempt resolves as today (`existing_attempt`, its
-  last-held occurrence); several give owner of kind `owner` on the first's last-held occurrence in (`effectiveDate`,
-  `id`) order, naming all (`attemptIds`); none (reported failures only) resolves as today, on the receipt's cycle,
-  naming no attempt. A reported failure has no id a card can name, so it contributes its date only, and the same
-  failure seen as an attempt and as this email's own claim counts once.
-- C6: a credit collects every matching accepted payment that has an occurrence; a number naming accepted payments
-  names them alone, and amount ties apply when it names none; several resolve with owner kind `owner` on the cycle of
-  the first in (`effectiveDate`, `id`) order, naming all; `matchesPayment` also holds for several.
+- C4/C5/C6 follow the complete group-before-placement contract in Re-entry contracts, retaining every named original predicate and adding its discriminating C18-4g/5g/6e–6i cases. The original C18-4a–4f, 5a–5f and 6a–6d remain required. Group selection, first placeable anchor, complete IDs/dates and terminal fallbacks are separate steps.
 - C7: a card's `occurrences` is the sorted, de-duplicated union of the unit's occurrence, the last-held occurrence of
   each attempt it names (Slice 1) and every host occurrence listing each user payment it names, except on a picker,
   whose `occurrences` are its options' keys (Seams, "Cards"); every `paymentIds` and

@@ -11,11 +11,11 @@ Earlier extensions D-004, D-008 and D-015 remain history. No consumed counter re
 | Scoped re-gates after the first gate | 0 | 2 | 6 |
 | Deep review cycles per lineage | 7 | 18 | 22 |
 | Review returns across lineages | 7 | 36 | 40 |
-| Dispatches across roles and re-entries | 126 | 150 | 154 |
+| Dispatches across roles and re-entries | 128 | 150 | 154 |
 | Outer S3 code review cycles | 18 | 27 | 31 |
 
-Current role totals: plan1 15; plan2 84; verify 5; investigate 6; gate 1;
-red-team 1; closer 5; architect 9. Sum: 126. Next new dispatch: 127.
+Current role totals: plan1 15; plan2 84; verify 6; investigate 6; gate 1;
+red-team 1; closer 5; architect 10. Sum: 128. Next new dispatch: 129.
 
 The last published orientation only counted 100 dispatches and impact c1-c5. The
 later session's conversation record reports completed consumption through dispatch
@@ -45,3 +45,6 @@ coverage or gate clearance and are not counted as a replacement for a method rol
 - 123 returned complete; REPORT/FOLLOWUP saved verbatim. No runtime reproduction claimed.
 
 - Recovery-r1 groups 1–4 all returned complete; every FOLLOWUP is empty. Reports are source-derived, not new runtime test results.
+
+- 127: architect, fresh triage 10, gpt-6.1-sol xhigh.
+- 128: verifier, P29/P30, gpt-6.1-sol high; VERIFICATION-6.

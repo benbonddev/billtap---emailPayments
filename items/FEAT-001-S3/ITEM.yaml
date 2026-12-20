@@ -32,9 +32,9 @@ gates:
   record: null
 unfinished:
 - path: fix-C18/DESIGN.md
-  lacks: Candidate recovery and C10/X32 amendment; missing later evidence must be re-established before c7/scoped
-    gate/fresh closer/freeze.
-- path: RECOVERY-2026-12-20.md
-  lacks: Original unpublished dispatch outputs 100-121 unavailable; recovery proposals cannot serve as original
-    independent reports.
+  lacks: Scope triage 10 and P29/P30 in flight; c7 impact, scoped gate and fresh closer/freeze remain before build.
+- path: fix-C18/dispatch/127-architect-triage-10/DISPATCH.md
+  lacks: Fresh scope return; original unavailable triages are not clearance.
+- path: fix-C18/dispatch/128-verify-6/DISPATCH.md
+  lacks: Independent P29/P30 return and fold.
 exceptions: []

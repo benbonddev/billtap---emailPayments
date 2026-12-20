@@ -258,3 +258,5 @@ The published checkpoint survives; later original research/design reports do not
 - 2026-12-20: saved correction and replay researchers 124/125 verbatim, both complete with no follow-up. No runtime execution claimed. Candidate DESIGN scope wording now applies Triage 4 and DF-01; the new mechanism fold remains pending.
 
 - 2026-12-20: researcher 126 returned complete; all recovery-r1 outputs saved verbatim, with no requested follow-up. Proposed C10 separates correction matching from earlier-cycle evidence retention, and proposed C11 preserves actual main-loop selection state separately from per-unit evaluation state. These are unapproved candidate mechanisms pending scope/impact/gates.
+
+- 2026-12-20: complete recovery-r1 fold records each mission's effect and competing pairs. Replaced stale APPROACH/CHANGE with current proposed mechanisms; retained original slice/case obligations. Started fresh scope triage 10 (127) and independent P29/P30 check (128), preserving consumed original limits/counters. c7 remains next after their fold.

@@ -1264,3 +1264,42 @@ Current route: receive and preserve all four new research groups, take their sin
 follow-up round if requested, then fold the candidate and triage the newly grounded
 scope choices. The seventh impact round remains authorized and unused. Existing gates
 remain superseded/pending; this evidence fold clears none.
+
+## 30. Recovery-r1 fold: independent current evidence restored
+
+All four groups returned complete, and every FOLLOWUP is empty. Reports and results
+were saved verbatim before this fold. No new test execution is claimed. Their finite
+source inventories and explicit derived histories replace missing evidence where they
+cover it; the unavailable reports 100–121 remain unavailable and consumed.
+
+| Evidence | Comparison and disposition |
+| --- | --- |
+| G1 M01 writer/reader inventory | Holds: one combined arithmetic, existing changes/record/store boundaries. Companion: C9/C10 statement writers. Outside: target-field lineage merge conflicts T-X2, actual reminders/application S6/host unbuilt. |
+| G1 M02 own/earlier partition | Mechanism: X32 needs evidence retention separate from isOpen/closure. New path excludes existing closures, cancellation/redaction and missing/older/equal-conflicting evidence, while preserving old-open cardinality/card gates. Current own-cycle skipped closure behavior remains T-X15. |
+| G1 M03 paired histories | Mechanism: both arrival orders must materialize the same dated-zero/add-back. Paired email/host counted once. A lineage move transfers, not re-evaluates, this distinction. Companion cases now discriminate unequal host/payment amounts and assert basis/retained evidence. |
+| G1 M03 positive covered figure | Outside proposal: a positive past-due balance can be ignored when covered, so later correction sees a different basis than correction-first. New X29 scope request, not silently absorbed in zero-only C10. |
+| G2 M04 routes | Holds: current IDs bypass numeric watch, earlier revisions keep ordinary prefilter, linked host halves excluded, rivals reconcile. Companion: C7's nested/top-level/card projection. Outside: several bill ownership collapse T-X4 and later UI/act transport. |
+| G2 M05 dates | Mechanism: ordinary W depends on next statement window. C10's bounded correction endpoint changes only the named explicit-date current routes; its 14/35 inclusivity, missing-next fallback and corrected host date are explicit. It does not claim arbitrary host/schedule-history invariance. |
+| G2 M06 lifecycle | Holds: actual first-main resolution, then cached candidate plus per-unit refinement; no async persistence in decide. C10 preserves finality conditional on matching. C11 must save actual selection state, not the provisional schedule. |
+| G3 M07 tiers | Mechanism: collect full named live or ended/withdrawn group before placement; C5 all matching dates, C6 exact group before amount. Holds: every existing date/conflict/report route; outside X8/X18/X28 cross-tier/pair/conflict issues. |
+| G3 M08 producer and anchors | Corrected inference: missing host occurrence does not mean unplaceable; retained allocation keys anchor. No-allocation cases are typed/exported-primitive inputs, not demonstrated complete decide/displace histories. New group cases preserve that provenance and go to scope before being owed. |
+| G4 M09 snapshots | Mechanism: cache units+first-main state; normal and leftover share capture. State arrays/changed records are replaced, not mutated by built writes; new P29 checks the load-bearing retained snapshot contract independently. |
+| G4 M10 durable census | Companion: v2 context exact key and selection state, canonicalization, decoder and all current readers. Generic store JSON unchanged; new P30 checks the finite state-array population. No built digest/ID mapper/version dispatcher is invented. |
+| G4 M11 current replay divergence | Contradiction of prior replay closure: valid generic statement/receipt retains false cached view but records true state and replays Auto as Ask. C11 reconstructs original inputs and exact unit, not stored facts or a coarse fallback. Identity-sensitive tests complement triple comparison. Deployment absence has no bearing on this producer defect. |
+
+The new C10 direction is proposed for scope/gate under D-014; the old lost D-016 is
+not reinstated as owner authority. The C11 version/refusal boundary and new group
+placement refinements likewise go to scope. The old approach's “no stored context”
+and “ties only malformed” assumptions are withdrawn. The new direction is written in
+APPROACH and DESIGN; the exact changes for c7 are in CHANGE, without this rationale.
+
+Added competing pairs: statement retention↔correction matching/add-back on host/email/
+paired states; statement/evaluation binding update↔cached unit replay; matching group
+membership↔anchor selection↔card occurrence projection; earlier-event mutation↔first
+actual selection↔leftover evaluation. DESIGN's re-entry cases own both orders or
+snapshot points and the terminal engine observations. Positive covered balances (X29)
+and older-revision past-due ownership (X30, new source observation) are scope questions,
+not permission to expand the mechanism.
+
+Route: new scope triage 10 (original triages 5–9 unavailable, consumption retained), then
+c7 impact and the new premise check. The new mechanism has not passed any gate.

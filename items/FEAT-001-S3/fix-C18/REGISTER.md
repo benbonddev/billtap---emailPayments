@@ -438,3 +438,12 @@ Each raise's text is verbatim in its `RAISE-C1-<k>.md`; the code facts each rest
   designed key list was promoted to full recording coverage. Method change: derive the permutation population from
   the recorded type/producer census, account for nested arrays and parent tie serialization, and assert raw context
   equality separately from replay facts.
+
+## Recovery observations, 2026-12-20
+
+The exact fresh text is retained in RAISE-X29/X30/X31/X32-recovery.md; none is attributed to an unavailable original report.
+
+- X31: G4 M11's valid current cached-view/replay divergence. Truth: confirmed by source derivation; relationship: R5; closure: proposed C11/Slice 2, pending scope/impact/gate. Closure state: owed only if scope adopts. Escape: original context captured evaluation state without the candidate snapshot; new proof checks both snapshots and identity.
+- X32: G1 M03's payment-settled earlier cycle retains no zero cutoff. Truth: confirmed by source derivation; relationship: D-014/X27; closure: proposed C10 evidence-only path/Slice 4, pending scope/impact/gate. Escape: closure eligibility was reused as retention eligibility; new paired test uses unequal host/payment values and an ordinary-watch control.
+- X29: G1 M03 positive-covered balance omission. Truth: source-derived; relationship/closure: scope request, outside current zero-only proposal.
+- X30: coordinator's bounded earlier-revision past-due source observation. Truth: individual route reads; complete-class/reach not claimed. Relationship/closure: scope request with exact anchors, no proposed C10 path change.
