@@ -1,0 +1,9 @@
+# Follow-up missions
+
+- **G-F1 · H/I, live-history reachability.** At application revision `7fede5571de0c24d696acc5c96f7fd839d2dc526`, enumerate or construct supported `decide` histories in which one event has multiple units and, between its first actual resolution and a later unit, fresh `resolveEvent` against that later evaluation state gives a different single bindingId/revision while retaining the later claim kind. Record each candidate's complete focal interpretation, binding and host membership, original/view revisions, eventKey, and unitOwner. Distinguish source-conditional branches from reachable histories; if no witness is found, document the search boundary rather than asserting impossibility. This would settle whether the conditional branch in `src/engine/replay.ts:51` is reached with an already-selected fresh single of another identity in a supported live history.
+
+- **G-F2 · A/H, placeholder role outcomes.** For the fallback constructed in `src/engine/replay.ts:55`, establish which primary, statement and past_due claim cases can originate in live output and which exist only as constructed inputs. Trace the empty-string occurrence through refine/facts/build to successful return or exact error for each reachable case, observing the internally reconstructed subject/owner as well as public Replayed values. Preserve the direct-input versus decoded-input distinction.
+
+The literal executable checks formerly required as G-F3 were completed after the administrative read-scope clarification. REPORT.md's execution addendum, PROBES.test.ts and PROBE-OUTPUT.txt retain the measured cases. They do not settle the broader live-history reachability in G-F1/G-F2.
+
+Deployment population is not a code-research follow-up: no store was mounted, so historical/current shapes are classified only as code-producible or fixtures, never as observed issued data.

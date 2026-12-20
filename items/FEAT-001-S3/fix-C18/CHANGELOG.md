@@ -270,3 +270,5 @@ The published checkpoint survives; later original research/design reports do not
 - 2026-12-20: c7 mission writer 129 returned complete with 23 missions/seven independent groups, saved verbatim. Started groups G/E/F as 130–132; A–D await slots. This is research on the new mechanics, not an implementation or gate result.
 
 - 2026-12-20 c7 input clarification: E/F found the D-014 label absent from registered historical roots; registered the existing shared ruling's normative excerpt at its published revision, without findings or candidate text. G requested test configuration to use the existing disposable command grant; allowed the pinned tracked build manifests/config/scripts. This changes administrative input availability, not the candidate or consumed dispatches.
+
+- 2026-12-20: c7 E/F returned complete, saved verbatim with no follow-up missions. Started A/B as 133/134 while G continues; C/D still await slots. No design fold or runtime result is inferred from these returns.

@@ -18,11 +18,13 @@ fresh closer/freeze before the existing fix-slice build resumes. Source remains
 
 ## In flight
 
-C7 mission writer 129 returned complete: 23 missions/seven groups, saved verbatim.
-Researchers 130/G (replay), 131/E (correction dates) and 132/F (earlier zero evidence)
-are dispatched first; A/B/C/D remain queued for free slots and are not yet charged.
-Next dispatch 133. Triage 10 and V6 are folded. Impact 7/10; deep dispatches 132/154;
-outer S3 review 18/31; existing per-fix-slice review ceiling 14. S3 is NOT READY.
+C7 E/F (131/132) returned complete with no follow-up missions; G (130) returned
+partial with G-F1/G-F2. All returns are saved verbatim. G's four synthetic Jest probes
+ran in a disposable source copy; no candidate implementation was tested.
+A/B/C (133/134/135) are in flight. D remains queued for a free slot, not yet charged.
+Next dispatch 136. Triage 10 and V6 are folded. Impact 7/10; deep dispatches 135/154;
+outer S3 review 18/31; existing per-fix-slice review ceiling 14. Finish all seven c7
+groups and their automatic follow-up pass before the consolidated fold. NOT READY.
 
 ## Existing closing obligations
 
