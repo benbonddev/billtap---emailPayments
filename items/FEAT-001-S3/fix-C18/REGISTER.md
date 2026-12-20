@@ -240,6 +240,8 @@ Each raise's text is verbatim in its `RAISE-C1-<k>.md`; the code facts each rest
   reading H-03 leaves unstated, X21's). Consistent with the closure.
 - Closure state: supportive on digest cc93c498 (the frozen digest).
 
+- Current source reconciliation (2026-12-20): Triage 4 gives the effective ticket disposition with X21/T-X2, preserving DD-34 and the host-following-successor condition. Closure state: supportive by scope ledger; basis `examined: SCOPE 4 @ application=7fede5571de0c24d696acc5c96f7fd839d2dc526`. Earlier investigator digests remain history, not an additional due check. New scope-bearing evidence returns to triage.
+
 ## R-C1-8
 - Identity: C1-8 (unverified assumption) · source: red-team C1 · `RAISE-C1-8.md`
 - Text: "B5 ... I found no reachable path either."

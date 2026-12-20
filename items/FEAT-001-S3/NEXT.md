@@ -20,10 +20,11 @@ review/verification obligations. Source: 7fede5571de0c24d696acc5c96f7fd839d2dc52
 ## In flight
 
 Mission writer 122 returned; its original missions/questions and RESULT are saved.
-Researcher 123 (statement evidence) returned complete; its REPORT/FOLLOWUP and RESULT
-are saved before the fold. Researchers 124 (correction matching), 125 (replay) and 126
-(receipt/credit placement) are in flight under `fix-C18/dispatch/`.
-Historical dispatches through 121 remain consumed; next new dispatch is 127.
+Researchers 123 (statement evidence), 124 (correction matching) and 125 (replay)
+returned complete; their REPORT/FOLLOWUP and RESULT files are saved before folding.
+Researcher 126 (receipt/credit placement) returned complete. All four reports and
+RESULTs are saved; all follow-ups are empty. Candidate folding and scope preparation
+are underway. Historical dispatches through 121 remain consumed; next dispatch is 127.
 Impact c6 is consumed; c7 is authorized, with cap 10. Outer S3 review remains 18/31.
 No current design approval exists. `fix-C18/CANDIDATE-RECOVERY.md` preserves the lost
 session's proposal with explicit provenance and evidence gaps.

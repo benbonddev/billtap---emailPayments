@@ -2,7 +2,7 @@
 
 ## Overview
 
-Candidate amendment for re-entry 1; scope triage, current-source premise checks, impact research and fresh review remain pending. The superseded approval is not implementation authority.
+Candidate amendment for re-entry 1. Published scope triage 4 and all current-source P01–P28 checks are folded (DIAGNOSIS §29). Recovery-r1 evidence, the c7 impact round, scoped re-gate and fresh closer remain pending. The superseded approval is not implementation authority.
 
 Six findings of a blind review of the pure decision engine (`src/engine`, commit `f91b06b`) are folded at their root,
 with the defect classes they belong to:
@@ -24,17 +24,16 @@ Two statement rules join the repair by ruling, because the same false "settled" 
 amount stands as the cycle's balance as of its date (D-011, D-012, D-013), and a dated $0.00 statement closes a cycle
 only when nothing is owed as of its date (D-014).
 
-Every change is inside `src/engine`. The combined view's arithmetic, the `Change` vocabulary, the records and the
-store are unchanged. What the unbuilt application layer (slice S6) owes is recorded as obligations; what lies outside
+Every change is inside `src/engine`. The combined view's arithmetic, the `Change` vocabulary and generic record/store shapes are unchanged. C11 changes the engine-owned DecisionInputs envelope to version 2. What the unbuilt application layer (slice S6) owes is recorded as obligations; what lies outside
 this repair is ticketed.
 
 ## Scope
 
-In scope: the ten change entries C1 to C10 of the approach, in four slices.
+In scope: C1–C10 and the proposed C11 replay amendment, in the existing four slices. C11/new C10 scope awaits the current triage; no build clearance is implied.
 
 - Slice 1: C2 (one allocation-state rule, one last-held rule) and C1 (the lineage move carries every allocation).
 - Slice 2: C3 (one canonical order; readers that choose say what they prefer; one rule for a claim's amount) and C8
-  (an input that repeats a claim kind or an event index is refused).
+  (an input that repeats a claim kind or an event index is refused), plus C11 exact replay selection/context.
 - Slice 3: C4, C5, C6 (receipts and credits that could belong to several payments name them all) and C7 (cards list
   every cycle they name).
 - Slice 4: C9 and C10 (the statement rules under D-012, D-013, D-014).
@@ -53,38 +52,32 @@ chip, with its ticket. None is done here, and none may be done here under this d
 - T-X6: ids across S6's rename (stored contexts keep the ids their decision read; a tie broken by id resolves in replay
   as it did when decided): ticket, an S6 obligation.
 - T-X7: a payment claim with two amounts of its meaning (refuse, or read as no amount): ticket, the seam's design.
-- X8: an email payment and a user's entry that both fit a receipt or a credit: chipped by the designer for S6's link
-  design (DD-27); not triaged.
-- X9: a plain second statement on a cycle with no earlier balance figure: chipped by the designer for a product
-  decision; not triaged.
+- T-X8: separate host/email payments fitting a receipt or credit, versus one paired transfer: ticket, S6 linking under DD-27 (Triage 4).
+- T-X9: a plain second statement with no earlier balance figure: ticket under D-012's explicit boundary (Triage 4).
 - T-X10: a notice, failure or credit about a payment the user undid: ticket (due with S6's Undo).
 - T-X11: a displaced key that returns or is moved back, two successors of one key, and DD-09 (6) (a suspension ending
   by a lineage that appears later): ticket.
-- T-X13: several open cycles of one bill (S6's re-decision after the pick; `resolveOwner` against `decide`): ticket.
+- T-X13: the several-open-cycle output/re-decision contract: ticket. Direct `resolveOwner` input normalization is C3, not excluded by this ticket (Triage 4).
 - T-X14: what "owed" shows under a statement balance: ticket.
 - T-X15: one tie rule for figures of one date (a past due against an assertion; two statements of one date; a $0.00
   statement after an amount due of the same date); a user's `skipped` closure against a $0.00 statement; a past due
   decided twice: ticket, waiting on the owner's answer to D-013.
 - T-X16: an undated $0.00 statement read after a return, and a return dated only by its sent time read before a dated
   $0.00 statement: ticket, with FEAT-002's parser contract.
-- T-X17: rules version and replay across versions: ticket, S6's decision write.
+- X17: prospective rules/calendar/format dispatch, with T-X17 for S6's decision write. It is unbuilt; DF-01 answers historical external retention only, not current producer correctness.
 - T-X18: what ties a credit to a payment (a conflicting number; failed or paired entries): ticket.
 - T-X19: a statement's expected amount and kept minimum against the S3 notes: ticket.
 - T-X20: one reader for a user entry's failure date: ticket.
 - The device-clock part of F6 (X5): addressed at another layer, S6's injected instants (Contracts, Basis, B3).
-- Chipped by the designer from research v1, not triaged (`CHIPS.md`, "Filed from research v1"): X22, displacement
-  suspends a scheduled payment's live allocation too, which then shows neither as scheduled nor as needing placing
-  (with T-X11); X23, a split payment's picker states only the displaced part's amount (with T-X11); X24, an overlay
-  write raises its bill's revision only, where HANDOFF's C3a row names its user payment's occurrence (the store, S2,
-  and S6's stamps); X25, spec 02:239's one payment claim per email against the active scenarios SEQ-35 and SEQ-40
-  (the text owner); X26, a failure with no date under a balance assertion is neither counted nor added back (with
-  T-X16). Research v1 also re-observed T-X13's "only the event's first claim is decided" for several open cycles.
-- Chipped by the designer from research p2, not triaged: X27, a statement read before a return can end the return's
-  watch period, so the return is not tied to its payment and the earlier cycle stays settled (a false "paid" in one
-  reading order; the window rule, not a mechanism this fix changes).
-- Chipped by the designer from closer C5's review, not triaged: X28, a reported failure the receipt's number names
-  ranks below the receipt's live and undone ties and is not read beside an ended attempt the number names (today's
-  rank, kept and stated in Seams; the receipt adds no payment either way).
+- X22 and X23: scheduled suspension visibility and split-payment picker amount: ticket with T-X11 (Triage 4).
+- X24: overlay writes must propagate to affected occurrence revisions at S6; other-layer and unbuilt (Triage 4).
+- X25: parser one-payment-per-email versus the named multi-event scenarios: ticket to FEAT-002's parser contract (Triage 4).
+- X26: undated failure under a dated assertion: ticket with T-X16 (Triage 4).
+- T-X28: priority of a reported failure against live/withdrawn/numbered attempts: ticket; preserve its existing tier while C5 collects every member within the tier (Triage 4).
+
+X27 is **in scope**, C10/Slice 4, under D-014 and Triage 4. A statement-first correction
+that misses its payment or loses the dated zero evidence cannot be left for closing
+triage. New evidence and any additional scope calls are recorded before the c7 round.
 
 ## Conventions
 
@@ -100,7 +93,7 @@ chip, with its ticket. None is done here, and none may be done here under this d
 - Code comments cite the rule's authority as the codebase already does (spec section, NOTES item, ruling id).
 - Numbers compare as numbers (kind rank, event index, revision); ids, keys, dates and kinds compare as text, as the
   engine's own sorts do today.
-- Every case in Contracts, "Cases", was built against the unchanged engine at `f91b06b` (research round p2,
+- The original cases in Contracts, "Cases", were built against the unchanged engine at `f91b06b` (research round p2,
   `research/REPORT-p2-g1.md` to `-g5.md`). A case the unchanged engine already satisfies is marked Negative or Guard;
   every other case fails on it, and where the difference is not obvious the row says what the unchanged engine gives.
 - The unordered-input guarantee covers the enumerated keyed collections and nested membership lists below. Attempt and overlay `evidenceIds` are recorded sequences and remain fixed when testing unordered permutations. Different evidence sequences are different recorded input; they are preserved, not sorted or erased. Changes, actions, effects and proposal order keep their operation/presentation meaning.
@@ -252,7 +245,7 @@ What the implementer must verify, or must not mistake for fact.
   id, as text), not necessarily the one ended last. That payment is still scheduled and counted on no cycle, so no
   figure changes; the cycle named reaches only a later decision's recorded occurrence and card cycle about it, as in
   F6's probe. Ids across S6's rename are T-X6's.
-- **B6. Source and exposure boundary:** the pinned roots contain no application implementation wiring engine proposals into stored Decisions, and no application reader invoking replay; the generic store can persist caller-supplied Decision JSON. This establishes no fact about externally retained records. Source comparison shows historical version-1 contexts can decode but replay differently or throw, and earlier layouts sharing that version can fail the present decoder (`REPORT-source-change-1-g3.md`, `REPORT-source-change-1f-g3.md`). AUTHORITY says deployment facts are unknown and host migration is outside this module work. C8/X17 scope is being triaged on that evidence; the candidate makes no cross-version replay clearance claim. `displace` has no in-repository production caller, `mergedAt` has no built engine writer, and `set_hold` is an S4/S6 obligation rather than an effective S3 write. These are source boundaries, not claims of existing protection.
+- **B6. Source and exposure boundary:** the pinned module has no implemented proposal-to-store application or replay application consumer. Its engine and generic store can still produce/retain supported decision inputs; absence of application wiring never excuses a current producer defect. DF-01 (2026-12-07), the owner's recorded answer, establishes that this new repository has saved no payment-decision records outside repository tests. That fact covers neither earlier BillTap nor its users/data. Historical v1 layouts can decode but replay differently, throw or fail the present shallow decoder (REPORT-source-change-1-g3 and -1f-g3); no historical migration is assigned on an empty external population. Prospective format/version handling is S6's responsibility and is not built. Current unit-selection replay is under recovery-r1 G4 and is separately triaged. `displace` has no in-repository production caller, `mergedAt` has no built engine writer, and `set_hold` is an S4/S6 obligation rather than an effective S3 write. These are bounded source observations, not claims of existing protection.
 - **B7. Existing pilot and amendment proof:** the original Slice 2 canonicalization is built. The recovered `7fede55` source passed typecheck, all 793 tests in 35 suites, and the repository check (`../build/RECOVERY-BASELINE.md`); this does not clear C7. The amendment preserves every previously specified assertion except the explicitly replaced no-meaning fallback expectations, which previously asserted equality alone. New semantic cases below specify those outcomes. Any other changed required result returns to design. Canonicalization-only changes are checked separately from the amount changes, so an amount correction cannot hide an ordering regression.
 
 ### Seams
@@ -279,7 +272,7 @@ Exact shapes; every existing one cited where it is defined.
   - Keep primary keys: attempts/allocations/overlays by `id`; cycles by `occurrence`; pending by `operationId`; bindings by (`bindingId`, `revision`); bills by `billId`; occurrences by (`dueDate`, `key`); payments by (`paidOn`, `paymentId`); reported failures by (claim `effectiveDate`, claim `kind`, `observationId`); signers by (`domain`, `selector`); events by `eventIndex`; interpretations by (binding ID, revision); claims by (rank, date, kind); amounts by meaning; identifiers by (meaning, value).
   - Normalize nested membership lists before serializing or sorting a containing object: calendar `closuresAdded`/`closuresRemoved`, binding `signingDomains`, occurrence `replaces`, cycle `openRedacted.paymentsToCheck`, and pending `countedEmailPayments`, all in text order. Keep duplicates and original values; preserve absent optional structures. `canonicalDisplaceInput` uses the same cycle and host normalization. Normalize verdict `reasonCodes` as text membership; standalone Observation persistence is unchanged.
   - Attempt and overlay `evidenceIds` retain their recorded sequence exactly. `applyChanges` still appends a new attempt evidence ID only when absent; existing IDs are neither removed nor reordered. Parent tie serialization includes this retained sequence, so changing it changes the recorded input rather than exercising the unordered-input guarantee.
-  - `decide`, `replay` (including rebuilt events) and `displace` normalize before reading; `applyChanges` applies its ordered change list and normalizes the resulting state. The exported `resolveOwner(OwnerInput)` normalizes its event, optional `email` event list, and state with these same primitives before resolution. Its supplied `BankingCalendar` and scalar arguments are retained; no new malformed-evidence refusal is added at that entry. The separately ticketed several-cycle output-shape discrepancy remains for triage.
+  - `decide`, `replay` (including rebuilt events) and `displace` normalize before reading; `applyChanges` first normalizes its input state before positional reads, applies its ordered change list, and normalizes the resulting state. The unchanged `KIND_RANK` table moves to a leaf module shared by owner/canonical/decide if needed to avoid an import cycle; no priority changes. The exported `resolveOwner(OwnerInput)` normalizes its event, optional `email` event list, and state with these same primitives before resolution. Its supplied `BankingCalendar` and scalar arguments are retained; no new malformed-evidence refusal is added at that entry. The separately ticketed several-cycle output-shape discrepancy remains for triage.
   - An engine-produced `DecisionContext` captures the normalized arrays and the original evidence sequences. The finite typed census is the 29 paths below; generic JSON extensions accepted by the record codec are not reinterpreted by the normalizer.
 - **Unit order (C3)**: `unitsOf` sorts claims by (kind rank, `effectiveDate`, `kind`) (`decide.ts:75-89`);
   `compareUnits` (`decide.ts:91-97`, used at `:107, 119, 127`) compares (kind rank, `eventIndex`, `effectiveDate`,
@@ -600,6 +593,177 @@ records are in `DIAGNOSIS.md` sections 13 to 17):
   `correctionFacts.dateKnown` (`decide.ts:433-436`): **holds** (they read the assertion and closure dates as before).
 - Store, records, codec: **preserved observers**. Shapes stay unchanged, but arrays are serialized and compared. Nested membership order now converges inside engine state/context; evidence sequences remain observable. Generic stored records and standalone Claim/Observation codecs are not globally rewritten. Raw context and round-trip checks prove this boundary; no unbuilt application writer is assumed.
 
+### Re-entry contracts: C10 matching and evidence retention; C11 replay
+
+These are proposed amendments grounded by recovery-r1 G1/G2/G4 and subject to the
+new scope pass, c7 impact, scoped gate and closer. They extend the existing four slices;
+no old acceptance is silently deleted. All example values are synthetic test values.
+They replace the narrower C10 and replay descriptions below where expressly stated.
+
+#### C10a. Correction-only stable matching endpoint (Slice 4)
+
+The ordinary `windowOpens`, `watchEnds` and `watchEndsFor` semantics remain unchanged.
+Introduce an internal correction endpoint beside them. For a payment mark `m`, bill
+and last-held/host occurrence `K`, compute ordinary end `W` exactly as today. Find the
+immediate next supplied occurrence in the existing due-date/key ordering (including a
+canceled occurrence if supplied, as the present ordering does). If bill, K or next is
+absent, return W, preserving its 35-day fallback. Otherwise compute:
+
+- lead = 21 calendar days for monthly; otherwise round(0.7 * cycleDays);
+- provisional opening = next.dueDate minus lead;
+- if K's combined result has counted payments, raise that opening to the day after
+  its latest counted paid date when later; **do not require K to be settled**;
+- provisional end = min(m + 35 days, max(m + 14 days, provisional opening));
+- correction end = max(W, provisional end).
+
+Use this endpoint only for **current binding revision**, kind failed/returned,
+`dateMeaning: payment`, in the went-out email-attempt and corrected host-entry
+amount/date routes of `resolveCorrection`. A mark must still be on/before the claim's
+explicit date; both ends are inclusive. Accepted attempts and ended non-scheduled-source
+attempts are the existing went-out class. Do not extend scheduled/never-out matching,
+cancellation, same-email hypothetical receipts, credit or reported-failure watches.
+Earlier revisions retain their ordinary prefilter and ordinary amount watch. Exact
+identifiers retain their existing precedence and conditions; no new identifier bound.
+
+Ordinary and extra-window matches are collected in the same existing candidate pool.
+One match cannot win before another is considered; multiple actual payments reconcile,
+and linked host/email halves keep existing count-once deduplication. Trust, probation,
+conflicting-number, correction finality, stale/balance-date and no-owner rules are
+unchanged. No host field, stored deadline, persisted window snapshot or global window
+policy is added. A later statement can still lengthen ordinary W; this bounded repair
+does not promise invariance under arbitrary schedule/host/payment changes.
+
+This technical proposal fills D-014's earlier-cycle matching gap. It is not an owner-
+selected algorithm or a recovered D-016 ruling. Its choice and alternatives are recorded
+by the current designer after scope triage and brought forward at S3 acceptance.
+
+#### C10b. Dated-zero retention without new settlement authority (Slice 4)
+
+Keep the existing own-cycle C9/C10 qualification and hypothetical-zero arithmetic. For
+an earlier cycle, first determine the existing old-open eligibility separately from
+eligibility to retain evidence. The statement must pass the existing verified/current
+owner admission; the zero past-due amount must pass **every** existing template,
+locator, matching digest, fresh stamp, agreement and certainty condition; K must differ
+from the statement's own occurrence and have due date strictly before the statement
+date. A dated statement and a target other than statement_balance are required for the
+new evidence path. No missing-date or minimum-only substitute creates zero evidence.
+
+- **Existing open path:** retain the C10 hypothetical-state test before a closure.
+  Set zero assertion at the statement date on a throwaway state with no closure and
+  compute remaining using the existing combined arithmetic. If remaining is zero,
+  close/end-hold under the existing eligibility; otherwise retain zero assertion and
+  emit no closure/end-hold. Preserve C9's own-cycle statement metadata and replacement
+  logic. Existing earlier-open card conditions remain on this path alone.
+- **New evidence-only path:** an earlier occurrence otherwise skipped because its
+  combined result is payment-settled can retain zero assertion at this date. Require
+  host not canceled, no closedBy, no closedRedacted or openRedacted, settled=true and
+  at least one counted payment. This path admits no existing statement/user closure.
+  Require the dated evidence to be newer than `balanceRestsOn` when that is present;
+  an equal retained zero is an idempotent no-op, while equal-date conflicting figures
+  remain T-X15's boundary. It emits only `set_balance_assertion(0,date)` for K—no
+  closure, clear_closure, end_hold, earlier-open card, payment/settlement action or
+  monitoring effect. Its no-return result remains settled with zero remaining; its
+  recorded balance basis becomes the dated balance, intentionally.
+- **Preservation:** older/newer retained evidence, canceled/redacted/user-skipped and
+  already statement-closed earlier cycles keep their existing treatment. Undated and
+  statement_balance-target statements do not gain evidence or settlement on the new
+  path. The normal old-open card path still runs where it did before. Retention does
+  not change the statement's own-cycle amount/window or create a payment.
+
+The distinction is required by X32: closure permission was used as the evidence-
+retention gate. A prior payment can settle a cycle before the statement arrives, but
+its later return must still read the qualified dated zero plus the return. Keeping
+zero evidence must not expand permission to settle an earlier closed/user-owned state.
+Current-producer positive-covered figures are a separate issue (X29); the proposal
+changes no `pastDueChanges` admission rule.
+
+#### C11. Original unit and selection snapshot, DecisionInputs version 2 (Slice 2)
+
+Keep original forward decision scheduling and refinement. At the **first actual main-
+loop resolution** of each reached event, cache `{ units, selectionState }`, where
+selectionState is the then-current state used by `resolveEvent`. The provisional
+whole-email resolution is only an ordering schedule and never supplies this snapshot.
+The state transformer produces new values; hold the selection-state value without
+mutating it. Normal and leftover paths pass both that cached state and the current
+pre-unit evaluation state to `decideUnit`/context capture. Direct internal callers may
+default selection state to their evaluation state when they perform no earlier cache.
+
+The context projection derives candidate bill IDs from focal interpretation binding IDs
+in **both** states, then all binding IDs of those candidate bills in both states. Use
+that one union for both state projections and the related-other-event filter. Retain
+all focal interpretations and one shared related `otherEvents` collection. Keep the
+current record families and optional reportedFailures/absence. Canonicalize each full
+projection under C3, including nested membership and preserved evidence sequences.
+Store `selectionState: null` only when stable canonical serialization of the two
+projected values is equal; otherwise store the full projected selection state.
+
+`DecisionInputs.version` becomes literal 2. Its three outer keys remain version,
+facts, context. Context has these **14** required keys:
+`eventIndex`, `eventKey`, `kind`, `interpretations`, `claimKind`, `observation`,
+`otherEvents`, `copyOf`, `freshness`, `calendar`, `homeZone`, `now`, `state`,
+`selectionState`. `unitOwner` is removed. `eventKey` is the original cached unit's
+exact key, including `:owner`; claimKind is the original nullable claim kind, including
+nonnull kinds on single-bill/multiple-cycle owner units. The state is still the
+particular unit's pre-evaluation state; selectionState is required but nullable.
+No field contains a previously selected answer in lieu of reproducible inputs.
+
+Replay rebuilds environment/events exactly as before, resolves the event against
+`selectionState ?? state`, and constructs its units with the ordinary unitsOf. Select
+exactly one unit matching **eventKey and nullable claimKind**. Absence or nonuniqueness
+throws the existing cannot-reconstruct class of error. Evaluate that original unit
+against the retained pre-unit state using normal refinement and the stored verdict.
+Remove first-kind selection, coarse owner matching and the placeholder-owner fallback.
+Do not select a result using stored facts or the outer recorded owner. This restores
+cached candidate view, revision, primary claim and original resolution before the
+normal per-claim refinement; secondary claims still see evaluation-state payment facts.
+
+Public `replay` still returns `{outcome, ruleId, facts}`. An internal-file exported
+`replayProposal` returns the reconstructed proposal for direct identity assertions;
+it is not exported from the engine barrel. Tests compare subject, binding/payment/
+occurrence selection and relevant candidate/card identities in addition to the public
+triple. No new promise of identical setAside reason wording, every reasonParams value,
+or complete transport metadata is implied by that internal test seam.
+
+`decodeDecisionInputs` accepts v2 only, exact outer/context keys, kind=claim, string
+eventKey, valid nullable claim kind, numeric eventIndex, array interpretations/otherEvents,
+and the existing required state-array containers in state and nonnull selectionState
+(including optional reportedFailures when present), plus current `checkFacts` domains.
+It remains a shallow engine-envelope decoder, not a new recursive record validator;
+object-valued states cannot be null or arrays. It does not infer correctness from facts.
+Version 1 returns null; direct replay explicitly rejects a non-v2 version before reading
+its context. The generic Decision JSON/store shape and their `{}` fixtures remain
+unchanged. Prospective S6 dispatch of format/rules/calendar versions and permanent ID
+handling stays recorded and unbuilt. DF-01 justifies no historical-data migration; it
+is not the reason to fix the current producer.
+
+#### Re-entry proof obligations and counterexamples
+
+The following add to, and do not replace, the original C18 cases. Numbers distinguish
+semantically different answers; no expected result comes from running the engine.
+
+| Case / owner | Required observation and derivation |
+| --- | --- |
+| C18-10b strengthened; Slice 4 | Monthly earlier K due Oct15; host owed 15000 with 10000 paid Oct10, intent settled; later L due Nov15; qualified statement Oct20 has own due 8000 and past_due 0; return Oct25 explicitly dated payment, no identifier. Both arrival orders must end K at 10000 remaining, unsettled, balance 0@Oct20, original transfer ended. Zero as-of includes the Oct10 payment; its later 10000 return adds back 10000, not host owed 15000. L keeps 8000/date Oct20. |
+| C18-10o ordinary-watch control; Slice 4 | Same unequal-amount case with return Oct23 (inside both ordinary watches). Both orders still require 10000 and dated balance, isolating evidence retention from the added matching range. |
+| C18-10p payment representations; Slice 4 | Repeat the dated-zero/return pair for accepted email and linked/inferred host-email forms, with supported initial states/producer provenance stated. One transfer contributes one add-back; assert retained zero/basis as well as amount when equal original/payment figures would conceal loss. |
+| C18-10q eligibility controls; Slice 4 | No-return payment-settled retains zero without closure, card, monitoring or hold changes. Before/on/after cutoff, newer figure, equal conflict, user Skip, canceled, open/closed-redacted, statement-closed, stale/digest/locator/agreement/uncertainty and missing-date controls exercise every new-path condition. statement_balance target preserves its existing card-only/open eligibility and gains no settled-cycle write. |
+| C18-10r endpoint and rival pool; Slice 4 | Pin ordinary W, provisional endpoint and union with literal dates: mark Oct10, next due Nov15 gives provisional Oct25; next statement Oct20 gives ordinary Oct24; Oct25 matches, Oct26 does not unless ordinary W is later. Include mark start, day before, inclusive 14/35 limits, cap+1, monthly/nonmonthly rounding, missing key/bill/next and supplied canceled next. Add two distinct fitting payments across ordinary/extra ranges: reconcile names both; explicit identifier still selects its named live payment. |
+| C18-10s scope and lifecycle; Slice 4 | Earlier binding revision, cancelled, scheduled/never-out and non-payment date meanings keep ordinary behavior. Untrusted/probationary cases never apply added automatic corrections; conflicting number excludes. A later already-ended notice remains evidence-only when it still matches. Counted-date floor applies with/without settlement and does not double-count pairs. Both replay and current decide see the same retained matching inputs. |
+| C18-11a cached view; Slice 2 | Use recovery-r1 G4 M11's valid generic statement then locator receipt for a variable bill: initial statementSeen=false, range whole-bill, lastPaid=10000. Original later receipt is Auto/in_range_on; JSON/record-round-trip replay must reproduce its outcome/rule/facts and original selection, retaining false selection view and true evaluation view. A qualifying statement-backed amount is the negative control. |
+| C18-11b first actual main resolution; Slice 2 | G4 M09's earlier event changes the next event from provisional A+B owner to single A. Capture the post-earlier-event actual selection, not initial state. Exact key is 1:scheduled; replay owns A. |
+| C18-11c leftovers; Slice 2 | G4 M09's gained B credit unit executes after its schedule. It carries the same first-main selection snapshot plus later evaluation state, keeps 1:credit and correct B identity, and replays. A normal and leftover path must exercise the same capture helper. |
+| C18-11d identity population; Slice 2 | Ordinary claim, none/several owner, nonnull-claim :owner, same kind across events and interpretations, duplicate binding/revision values and primary/nonprimary correction units. Exact original key/selection and facts survive; repeated kind within one interpretation still refuses under C8. |
+| C18-11e pairing and replay observations; Slice 2 | Explicit/inferred pairs and DD-34 exclusions retain actual attempted/host identities. Two candidates returning the same public triple must not make an identity substitution invisible; compare replayProposal subject/owner/occurrence/selected refs and candidate/card identities. Do not compare only the triple. |
+| C18-11f snapshot/format/canonicalization; Slice 2 | Equal canonical projections elide selectionState to null; unequal values retain it. No caller/snapshot mutation. Permute every added selectionState array with evidence sequences fixed, include parent ties and optional absence, compare raw inputs and generic record codec round trip. v1/direct unsupported version and missing/wrong v2 envelope fields fail as specified; generic Decision `{}` fixtures still encode/decode. |
+
+New snapshot arrays duplicate the 18 EngineState array paths in the existing 29-path
+context census (47 total when selectionState is present). This is a **proposed census**,
+not recovered independent coverage; c7 and P29/P30 must enumerate the actual type/
+producer/reader consequences before a gate. The implementation pilot must build and
+run the discriminating histories above; if one proposed mechanism fails its stated
+result, return to design rather than weakening the expected value. S6/UI availability
+is not asserted by passing pure-engine tests.
+
 ## Slices
 
 > These slices are a proposed route, not a leash. Each slice states the problem it
@@ -667,9 +831,10 @@ records are in `DIAGNOSIS.md` sections 13 to 17):
 
 **Change.**
 - Canonical order (Contracts, Seams, "Canonical order", "Unit order"): `decide`, `replay` (its rebuilt events
-  included), `displace`, and direct `resolveOwner` normalize their declared inputs before reading; `applyChanges` returns normalized state with evidence history retained.
+  included), `displace`, and direct `resolveOwner` normalize their declared inputs before reading; `applyChanges` normalizes its input before positional reads and returns normalized state with evidence history retained.
 - Amount readers (Seams, "Amount readers"): separate financial `claimAmount` from receipt-only `displayAmount`; every listed financial consumer uses its semantic amount, and display/provenance never feeds a financial fallback.
 - `malformedEvidence` (Seams), called first by `decide` and `replay`.
+- C11 in Re-entry contracts: cache selectionState at first main resolution, capture/project both states, emit/decode v2, reconstruct the exact unit before ordinary refinement. All C18-11a–11f belong to this slice.
 
 **Preserve.**
 - The 793-test current-source baseline and every named prior acceptance remain valid, except the previously equality-only missing-meaning cases now gain the semantic assertions C18-3n to C18-3q. The old order pilot covered its historical fixture population; complete new nested-array cases are independently required.
@@ -770,6 +935,7 @@ records are in `DIAGNOSIS.md` sections 13 to 17):
   a statement's closure is a $0.00 balance as of its date.
 
 **Change.**
+- C10a/C10b in Re-entry contracts are additional required mechanisms subject to scope: correction-only endpoint and evidence retention independent of closure permission. C18-10b is strengthened and C18-10o–10s are added.
 - C9 in `statementChanges`: (a) when the statement writes `expected` with a statement date and the stored assertion is
   dated earlier, it also emits `set_balance_assertion` (its amount, its date); (b) when it emits `clear_closure` of a
   `nothing_due` closure and has a statement date, it also emits that assertion; (c) a statement of the date and amount
@@ -862,7 +1028,7 @@ Each reads a changed surface; the evidence shows nothing it relies on changes.
 
 ## Decisions
 
-The approach, its premises and every disposition are in `APPROACH.md` and `DIAGNOSIS.md` (sections 10 to 19); the
+The current recovery fold is DIAGNOSIS §29; older sections and gate records remain history, not current approval. The approach, premises and dispositions are in `APPROACH.md` and `DIAGNOSIS.md`; the
 gate's verdict is `05_GATE.md`; the scope triages are `SCOPE.md`; the rulings are on `main` in
 `decisions/DECISIONS.md` (D-008 to D-015). The red-team's review is `07_CYCLES/C1.redteam.md`, its raises
 `RAISE-C1-1` to `-12`, researched in round v1 (`research/REPORT-v1-g1.md` to `-g7.md`) and folded at fold C1

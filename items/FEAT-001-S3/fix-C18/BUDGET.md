@@ -43,3 +43,5 @@ coverage or gate clearance and are not counted as a replacement for a method rol
 - 125: plan2 recovery-r1 group 4, gpt-6.1-sol high.
 - 126: plan2 recovery-r1 group 3, gpt-6.1-sol high.
 - 123 returned complete; REPORT/FOLLOWUP saved verbatim. No runtime reproduction claimed.
+
+- Recovery-r1 groups 1–4 all returned complete; every FOLLOWUP is empty. Reports are source-derived, not new runtime test results.

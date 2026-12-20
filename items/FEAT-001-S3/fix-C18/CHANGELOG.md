@@ -254,3 +254,7 @@
 The published checkpoint survives; later original research/design reports do not. Preserve consumed work through dispatch 121/c6, but do not treat reconstructed proposals as independent evidence. The owner authorized c7, increased every applicable ceiling by four, and authorized sanitized S3 checkpoints. DF-01 is already answered. Technical amendment and gate clearance remain owed.
 
 - 2026-12-20 recovery fold: applied published Triage 4 and compared every P01–P28 current-source answer with its dependent choice (DIAGNOSIS §29). X27 is fix-now, R-C1-7 has SCOPE 4 basis, and DF-01 answers retention without clearing valid-producer replay. Saved researcher 123 verbatim before folding; group 3 dispatched as 126. No gate cleared.
+
+- 2026-12-20: saved correction and replay researchers 124/125 verbatim, both complete with no follow-up. No runtime execution claimed. Candidate DESIGN scope wording now applies Triage 4 and DF-01; the new mechanism fold remains pending.
+
+- 2026-12-20: researcher 126 returned complete; all recovery-r1 outputs saved verbatim, with no requested follow-up. Proposed C10 separates correction matching from earlier-cycle evidence retention, and proposed C11 preserves actual main-loop selection state separately from per-unit evaluation state. These are unapproved candidate mechanisms pending scope/impact/gates.
