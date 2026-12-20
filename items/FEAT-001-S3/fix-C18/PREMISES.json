@@ -119,6 +119,10 @@
     {
       "id": "P30",
       "question": "Enumerate every typed array path in EngineState and DecisionContext, including optional nested membership and evidence sequences. Which producers, canonicalizers, codecs, equality checks and exports observe them, and which required state containers and context identity fields do current readers validate or read? Distinguish accepted generic JSON from typed engine producer output."
+    },
+    {
+      "id": "P31",
+      "question": "At the pinned revision, which state records and event interpretations can each ownership, per-unit facts/rule and proposal/card reader observe, and how does contextOf select the corresponding records for replay? Compare evaluation from a full EngineState with evaluation from the candidate-bill projection, including records sharing lookup identities across bills, equal IDs, retained keys absent from the host read, and related otherEvents. Which declared or executable constraints make any omitted records irrelevant, and where do the permitted input contracts leave that unresolved? Give a finite reader/lookup-key/projection map and distinguish source-derived behavior, reproduced examples and external producer guarantees."
     }
   ]
 }

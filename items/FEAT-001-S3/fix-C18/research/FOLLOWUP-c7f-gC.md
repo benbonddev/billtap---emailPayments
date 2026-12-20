@@ -1,0 +1,3 @@
+# Follow-up
+
+- **F-C-01 · B/A · named case attribution (trail cold).** Register the source/fixture that names `C18-5f`, or provide its literal receipt/report `DecideInput`, including the host, binding, verdict, events, reported failures and other state it reads. At application revision `7fede5571de0c24d696acc5c96f7fd839d2dc526`, map its literal identities and amount/date/confirmation-number values to the report predicate and final returned CardSpec/DecisionProposal. Literal, filename/registration, and semantic searches of the permitted source plus fixed design references did not identify the name. No additional implementation research is requested until that attribution input exists.

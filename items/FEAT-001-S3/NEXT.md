@@ -21,10 +21,11 @@ fresh closer/freeze before the existing fix-slice build resumes. Source remains
 All seven c7 initial groups returned and are saved verbatim: A/D/E/F complete within
 the registered source; B/C/G partial for the explicit questions in their reports.
 A has conditional external follow-ups despite its complete source verdict. The one
-automatic pass uses each nonempty follow-up file unchanged. A/B follow-ups are saved; G/C (139/140) are in flight. All four automatic
-follow-ups are dispatched; next dispatch 141.
+automatic pass uses each nonempty follow-up file unchanged. A/B/C follow-ups are saved; G (139) remains in flight. All four automatic
+follow-ups are dispatched. P31 verifier 141 checks the context projection against
+its complete reader class. Next dispatch 142.
 G's four synthetic probes ran against existing source; no candidate implementation
-was tested. Impact 7/10; deep dispatches 140/154; outer S3 review 18/31; fix-slice
+was tested. Impact 7/10; deep dispatches 141/154; outer S3 review 18/31; fix-slice
 review ceiling 14. Consolidated fold, scoped gate and fresh closer/freeze remain.
 NOT READY. No owner question is pending.
 

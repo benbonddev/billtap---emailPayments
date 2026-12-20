@@ -1,9 +1,11 @@
 verdict: needs-impact
 
-All recovery-r1 evidence, Triage 10 and V6 are folded in DIAGNOSIS §§30–31.
-No owner decision or unanswered existing-code premise remains for this candidate.
-The new guarantees remain proposed, with implementation pilots and mandatory gates.
+Recovery-r1, Triage 10 and V6 are folded in DIAGNOSIS §§30–31. All initial c7
+reports and c7f A/B/C are saved; c7f G remains in flight. No owner decision is pending.
 
-IMPACT: C3 C4 C5 C6 C10 C11, c7, dispatch 129 mission writer.
-After c7 returns: dispose of every item, reconcile the two inventories and competing
-pairs, then the scoped gate and fresh closer/freeze. No build authority yet.
+PREMISES: P31. Independent verifier 141 checks existing reader/projection boundaries
+before B4/C11 can support clearance. The unanswered projection question is explicit
+in DIAGNOSIS §32; it does not by itself establish a failure or a new scope obligation.
+After these returns, consolidate every impact disposition, inventory and competing
+pair, then route the evidence before the scoped gate and fresh closer/freeze.
+No implementation clearance yet.

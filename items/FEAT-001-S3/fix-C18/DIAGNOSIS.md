@@ -1376,3 +1376,21 @@ C8/C9 and all original cases remain. No new mechanism was introduced by this fol
 reconciles the current draft's seams/acceptance/status with its already written change
 set. After impact, reconcile every consumer/outcome/pair, then scoped gate and fresh
 closer/freeze. S3 remains NOT READY.
+
+## 32. Open projection premise during c7 reconciliation
+
+The prior B4/P15 disposition said duplicate host occurrence keys were not load-bearing
+because canonical ordering makes the engine's first pick deterministic. That does
+not by itself establish replay equivalence after a projection removes records.
+VERIFICATION-4 P15 and c7f A F01 establish first-global-key lookup at
+`src/engine/combine.ts:274–285`; c7 G M23 establishes candidate-bill filtering at
+`src/engine/decide.ts:1026–1063`. A direct read confirmed those individual facts.
+They challenge the unqualified combination of B4 with C11's preserved filtering;
+no failure is claimed from a constructed example yet, and external uniqueness is
+not inferred. P31 independently checks the finite reader/projection class before
+this existing-code premise can support a gate. The C11 capture mechanism remains
+proposed and unchanged pending that answer. This is an additional premise check,
+not an extra impact round, and does not re-run the existing replay counterexamples.
+
+All c7 initial reports and c7f A/B are saved. c7f G/C remain in flight. The final
+consolidated evidence/consumer/pair fold will incorporate P31 and their returns.
