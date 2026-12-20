@@ -11,11 +11,11 @@ Earlier extensions D-004, D-008 and D-015 remain history. No consumed counter re
 | Scoped re-gates after the first gate | 0 | 2 | 6 |
 | Deep review cycles per lineage | 7 | 18 | 22 |
 | Review returns across lineages | 7 | 36 | 40 |
-| Dispatches across roles and re-entries | 135 | 150 | 154 |
+| Dispatches across roles and re-entries | 136 | 150 | 154 |
 | Outer S3 code review cycles | 18 | 27 | 31 |
 
-Current role totals: plan1 16; plan2 90; verify 6; investigate 6; gate 1;
-red-team 1; closer 5; architect 10. Sum: 135. Next new dispatch: 136.
+Current role totals: plan1 16; plan2 91; verify 6; investigate 6; gate 1;
+red-team 1; closer 5; architect 10. Sum: 136. Next new dispatch: 137.
 
 The last published orientation only counted 100 dispatches and impact c1-c5. The
 later session's conversation record reports completed consumption through dispatch
@@ -88,3 +88,8 @@ still applies; stop when clear, never use the ceiling as a quota.
 
 - 130/G returned partial; report, follow-ups, RESULT and four executed synthetic probe sources/output saved verbatim before fold. G-F1/G-F2 remain for the one c7 follow-up pass.
 - 135: plan2 c7 C, gpt-6.1-sol high. A/B/C in flight; D remains uncharged pending a slot.
+
+- 134/B returned partial (named X7 authority and unbuilt extractor production), with report/follow-ups/RESULT saved verbatim. No runtime execution.
+- 136: plan2 c7 D, gpt-6.1-sol high. All seven initial groups now dispatched; A/C/D in flight, B/E/F/G returned.
+
+- 133/A returned complete within the source boundary, with three conditional external-producer/deployment follow-up missions; report/FOLLOWUP/RESULT saved verbatim before fold. No runtime execution. C/D remain in flight. The follow-up file, not the complete label, determines the automatic pass.
