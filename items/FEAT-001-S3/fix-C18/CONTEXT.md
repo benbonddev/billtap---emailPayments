@@ -57,3 +57,13 @@ workspace recovery operation.
 - `08_HANDOFF.md`: SHA-256 `8d879455896dc7c65c4d17e1f9339bfd7473627a3122a8552c21d2d954c168e1`.
 - `04_DECISIONS.md`: SHA-256 `00d86b5124b80f10e8ece5f1efac2cd35e37dc72c214f4200e774fb6b41e98df`.
 - `S3-DESIGN-NOTES.md`: SHA-256 `818c7d54a9f043d1ce7e57f312ca27316fd459a8e419f8de5aa8e777ae6fa4f5`.
+
+## c7 supporting reference and command configuration
+
+DISPATCH-CONTEXT.md now registers the fixed D-014 normative excerpt from shared
+commit 1c78edc078e0271f0ef00a6180d8a7e13853f4bf, with its path/hash and reconstruction
+source. That ruling already appears in SOURCE; the older application/reference roots
+did not contain its literal identifier. This supplies governing context, not new source
+behavior. The same dispatch context names the pinned build configuration permitted
+for the already authorized disposable-copy test commands. These are administrative
+read-scope clarifications, not a change of application revision or research mechanism.

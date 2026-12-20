@@ -21,3 +21,22 @@
 ## Command grant and writes
 
 Research may run `npm ci`, `npx jest <file>` and `npm run typecheck` only in a disposable copy outside these roots to reproduce behavior. Leave every registered source root and its Git state untouched. The mission writer does no investigation. Write only this dispatch's `out/` files; never stage, commit or push. Isolation is procedural.
+
+## Administrative read-scope clarification, 2026-12-20
+
+The literal D-014 identifier is absent from the historical application revision and
+three original fixed design exports. Where a mission names that governing ruling,
+its normative text is registered as an additional fixed read-only reference:
+`/workspace/scratch/628c0886f810/emailpayments-resume-design/D-014-governing-excerpt.md`,
+from decisions/DECISIONS.md D-014 at shared commit 1c78edc078e0271f0ef00a6180d8a7e13853f4bf.
+SHA-256: 61c1b071f033fd213b3e8662e3557a1607c6575f50f7c6c0234ff5f5f51959b9. It supplies authority text only; it is not
+a candidate repair, diagnosis, research conclusion or expected test result. Code
+behavior must still be established independently at the pinned application source.
+
+To exercise the existing disposable-copy command grant, reading/copying the following
+tracked build configuration at 7fede55 is permitted in addition to src/context:
+package.json, package-lock.json, jest.config.js, babel.config.js, tsconfig.json,
+tsconfig.test.json and scripts/. Copy these with src/context into a disposable
+directory outside the registered roots for the already-granted npm ci, npx jest and
+npm run typecheck commands. This does not grant reading items/, other workspaces or
+withheld candidate/research records. Source roots remain read-only.
