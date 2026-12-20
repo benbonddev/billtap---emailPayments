@@ -252,3 +252,5 @@
 ## 2026-12-20: Recovery and owner extension
 
 The published checkpoint survives; later original research/design reports do not. Preserve consumed work through dispatch 121/c6, but do not treat reconstructed proposals as independent evidence. The owner authorized c7, increased every applicable ceiling by four, and authorized sanitized S3 checkpoints. DF-01 is already answered. Technical amendment and gate clearance remain owed.
+
+- 2026-12-20 recovery fold: applied published Triage 4 and compared every P01–P28 current-source answer with its dependent choice (DIAGNOSIS §29). X27 is fix-now, R-C1-7 has SCOPE 4 basis, and DF-01 answers retention without clearing valid-producer replay. Saved researcher 123 verbatim before folding; group 3 dispatched as 126. No gate cleared.

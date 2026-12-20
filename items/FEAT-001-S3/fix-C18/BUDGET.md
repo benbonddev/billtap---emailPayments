@@ -4,18 +4,18 @@ Current authority: `../OWNER-2026-12-20.md`. The owner increased all applicable
 resource/review limits by four and authorized the seventh targeted impact round.
 Earlier extensions D-004, D-008 and D-015 remain history. No consumed counter resets.
 
-| Counter | Used at recovery | Previous effective limit | Current limit |
+| Counter | Used / current state | Previous effective limit | Current limit |
 | --- | ---: | ---: | ---: |
 | Problem research rounds per question set | Preserve each published set's history; later set records unavailable | 3 | 7 |
 | Impact rounds per candidate | 6 | 6 | 10 |
 | Scoped re-gates after the first gate | 0 | 2 | 6 |
 | Deep review cycles per lineage | 7 | 18 | 22 |
 | Review returns across lineages | 7 | 36 | 40 |
-| Dispatches across roles and re-entries | 125 | 150 | 154 |
+| Dispatches across roles and re-entries | 126 | 150 | 154 |
 | Outer S3 code review cycles | 18 | 27 | 31 |
 
-Current role totals: plan1 15; plan2 83; verify 5; investigate 6; gate 1;
-red-team 1; closer 5; architect 9. Sum: 125. Next new dispatch: 126.
+Current role totals: plan1 15; plan2 84; verify 5; investigate 6; gate 1;
+red-team 1; closer 5; architect 9. Sum: 126. Next new dispatch: 127.
 
 The last published orientation only counted 100 dispatches and impact c1-c5. The
 later session's conversation record reports completed consumption through dispatch
@@ -41,4 +41,5 @@ coverage or gate clearance and are not counted as a replacement for a method rol
 - 123: plan2 recovery-r1 group 1, gpt-6.1-sol high.
 - 124: plan2 recovery-r1 group 2, gpt-6.1-sol high.
 - 125: plan2 recovery-r1 group 4, gpt-6.1-sol high.
-- Group 3 awaits a concurrency slot; it has not been dispatched or charged.
+- 126: plan2 recovery-r1 group 3, gpt-6.1-sol high.
+- 123 returned complete; REPORT/FOLLOWUP saved verbatim. No runtime reproduction claimed.

@@ -1180,3 +1180,87 @@ Changed paths bear on the prior source bases for X2–X20 (except X12, already a
 ### Current-source premise sweep requested
 
 P01–P23 are rechecked at 7fede55 because the old checks used f91b06b and the independently researched source changes reach their existing-contract basis. The questions remain verbatim; old answers remain historical. P24 grounds the semantic/display selection boundary and every amount consumer (C3). P25 grounds the complete nested-array/evidence-history and serialization boundary (C3). P26 grounds direct exported ownership normalization (C3; X13's separate output-shape concern stays for triage). P27 grounds the current/historical replay and digest boundaries (B6 and C8/X17), without depending on an external empty population. P28 grounds all future-layer input and persistence obligations relied on by B3; a documented obligation is not claimed as an existing protector. These facts are checked independently alongside scope triage, before the final impact/review. Proposed new behaviors are acceptance obligations, not claimed existing contracts.
+
+## 29. Recovery fold: published triage 4 and current-source premises
+
+Date: 2026-12-20. This fold uses the saved, independently returned `SCOPE.md` Triage 4
+and `research/VERIFICATION-4.md` / `VERIFICATION-5.md`, at 7fede55. It does not recover
+or certify the unavailable original dispatches 100–121. Section 28 is the historical
+pre-triage position, superseded by this section where it describes next work or scope.
+
+### Scope rows applied
+
+C3 is fix-now: semantic financial selection, receipt-only display fallback, complete
+nested membership normalization, direct ownership normalization and normalization
+before `applyChanges`' positional reads belong to Slice 2. The existing S6 overlay
+invariant remains prospective: the generic store admits conflicting corrected values,
+so canonical ID order is not a claim to select the latest correction. X7 remains a
+separate FEAT-002/S6 input-meaning ticket; this repair does not invent uniqueness.
+
+X27 is fix-now in C10/Slice 4 under D-014. Matching the correction and retaining the
+balance evidence are separate required mechanisms. Calling X27 a close-only ticket
+was wrong. The exact amendment is being grounded by new recovery-r1 research before
+c7. C8's current malformed-input guard remains authorized; the external-retention
+question is answered by DF-01 (2026-12-07), copied verbatim in SOURCE.md. That answer
+covers the new module's external records only. It does not excuse any current valid
+producer defect or establish a fact about the older BillTap implementation.
+
+Triage 4 assigns X2–X26 and X28 as its rows state. Effective non-goals are their current
+tickets or prospective named layers, not the older design's “not triaged” wording.
+X24's overlay-to-occurrence revision propagation is owed at S6 and is not built.
+R-C1-7/X21 share T-X2, with the host-following-successor condition and DD-34 exclusion
+preserved. Its effective closure basis is `examined: SCOPE 4` at 7fede55; it needs no
+new digest-only investigator loop. New evidence bearing on that scope call would go
+to triage. No earlier register row or historical report is deleted.
+
+### Every premise compared with its dependent choice
+
+All P01–P28 are answered for the registered source/contract boundary by the two saved
+reports; “answered” is not a claim that their proposed replacements are already built.
+The following is the comparison, with each report's same-numbered section as evidence.
+
+| Premise | Decision and disposition |
+| --- | --- |
+| P01 (V4) | C1 is built at 7fede55: every allocation of a moved key follows, including ended marks. Preserve the no-successor path and all Slice 1 cases. |
+| P02 (V4) | C2's last-held ended row carries dated add-back; withdrawn attempts and scheduled-ended rows are distinct. C9/C10 retain combined arithmetic and use its existing date semantics. |
+| P03 (V4) | The shared reversed/merged/suspended/live rule and last-held ranking are built. Keep canonical instant and ID tie obligations; do not reimplement competing local tests. |
+| P04 (V4) | Outer canonical keys do not normalize inherited membership arrays. C3 normalizes children before parent ties; changes and evidence histories keep sequence. |
+| P05 (V4) | Reducer overlay preservation is conditional on the starting state. Normalize direct input before its positional read; keep S6's corrected-value invariant explicit rather than interpreting ID order as recency. |
+| P06 (V5) | Withdrawn currently precedes live number matches. C4 changes the tier order, and recovery-r1 G3 checks membership independently from placeability. |
+| P07 (V5) | First failed attempt/report sets relation today. C5 must consider every matching date, preserve number and amount route conditions, and treat a missing endedOn as insufficient for all-on-or-before. |
+| P08 (V5) | Credit currently picks the first match and can skip later placeable attempts. C6's group/placement repair needs the new G3 trace; it cannot assume allocated membership or number uniqueness. |
+| P09 (V5) | Candidate, owner and card projections differ. C7 keeps the union for action-reaching non-picker cards and exactly offered keys for picker cards; no output field is assumed to stand in for another. |
+| P10 (V5) | The built repeated-key guard fixes invalid same-kind input within one interpretation. Same kinds in distinct interpretations/events remain valid and need exact replay identity; C11 is a separate proposal under new research. |
+| P11 (V4) | Historical equality tests can prove two equally wrong outputs. Preserve them while adding independent semantic expectations, not snapshots derived from implementation. |
+| P12 (V4) | Main-loop resolution is cached at first encounter and later evaluations read accumulated state. C11 must retain actual cached selection context, not provisional ordering context; new G4 grounds the complete route. |
+| P13 (V5) | Assertions, closures, apply_statement and lineage have distinct writers. C9/C10 change statement writes; arithmetic and move precedence remain, with successor-field conflicts left to T-X2. |
+| P14 (V5) | Meaning priorities, equal-meaning ties, signers and overlay selection are different choices. C3 changes financial/display policy only as specified, keeps explicit claim rank and signer rules, and never treats total order as semantic uniqueness. |
+| P15 (V4) | Typed direct engine inputs can repeat IDs and binding revisions even though store slots are keyed. Withdraw “serialization runs only on malformed state”; equal-parent-key cases are supported test inputs, and full child normalization is required. |
+| P16 (V4) | Provisional IDs are text and can sort @10 before @2. Keep deterministic text comparisons and separate T-X6's future permanent-ID mapping from this engine's present replay context. |
+| P17 (V4) | Store codecs enforce canonical instants, raw engine inputs do not, and wall time is not monotonic. B3 remains a future S6 input/commit obligation, not an already effective protector. |
+| P18 (V5) | Cards can name attempt refs/payment IDs/options; a ReportedFailure has no attempt identity. C5 uses its date without inventing a payment ref. |
+| P19 (V4) | Attempt/allocations affect revisions through existing store effects. Overlay-to-occurrence stamps require S6's integration, X24; the generic bill raise is not sufficient protection. |
+| P20 (V5) | The displacement picker uses attempt revision and offered host fingerprints. Preserve its offered-key list and the separate later-lineage/return-of-key ticket. |
+| P21 (V4) | An ended email payment affects host settlement differently in unreconciled and reconciled paths. C10 proofs distinguish host, email and paired forms and preserve count-once semantics. |
+| P22 (V5) | Existing own-cycle zero can overwrite skipped closure; earlier-cycle processing requires open state. C10 must preserve user boundaries where it adds behavior, and the prior skipped/same-date question remains T-X15. New G1 checks the evidence-only expansion. |
+| P23 (V5) | Provisional traversal, cached per-event units and leftovers do not form one final global sort. Keep existing scheduling; C11 records the actual resolution/evaluation states and exact event key. |
+| P24 (V5) | All amount domains and consumers are enumerated. Strict semantic financial selectors and receipt-only display/provenance fallback remain C3; zero is usable, absent amount disables amount matching only, and independent identifier routes survive. |
+| P25 (V4) | All 29 current context-array paths have explicit membership/sequence handling. Any new selectionState needs a fresh census and serialization/codec observation; the lost “47” claim is not evidence. |
+| P26 (V5) | Public resolveOwner lacks entry normalization. Add the shared normalization there, retain its scalar/calendar contract, and leave its separate several-cycle output discrepancy to T-X13. |
+| P27 (V5) | Version-1 structural acceptance is weaker than replay identity or semantic compatibility. DF-01 resolves external retention only. New G4 grounds current producer defects; C11's format/refusal proposal goes to scope triage and impact. |
+| P28 (V4) | Application orchestration, permanent-ID replacement, stamps and several producer guards are unbuilt. Their ownership stays in B3/closing obligations; none is cited as present protection. |
+
+### Questions outside the premise set
+
+P05/P15's direct input normalization is now explicit C3 work. Receipt/credit group
+placement, statement/correction lifecycle and exact replay identity are the neutral
+recovery-r1 missions. Lineage target conflicts, pending exclusions, repeated host
+identities, displacement-picker refresh, same-date figure conflicts and permanent-ID
+mapping retain their Triage 4 boundaries. The unbuilt digest producer remains unbuilt;
+hashing a substitute object is not acceptance evidence. No complete-class claim is
+made from the designer's own source reads.
+
+Current route: receive and preserve all four new research groups, take their single
+follow-up round if requested, then fold the candidate and triage the newly grounded
+scope choices. The seventh impact round remains authorized and unused. Existing gates
+remain superseded/pending; this evidence fold clears none.
