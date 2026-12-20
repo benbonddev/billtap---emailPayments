@@ -43,4 +43,12 @@ None.
 
 ## Deployment facts
 
-No deployment facts were supplied. This workspace started from design documents without module implementation. This makes no assertion about existing BillTap users or data. Do not create a host migration or presume a host deployment state; record necessary external facts and future integration checks while advancing independent module work.
+This workspace started from design documents without module implementation. At setup no deployment facts were supplied. The following later owner answer applies only to this new repository. BillTap modification and host migration remain outside the module work.
+
+- DF-01 (2026-12-07): The new emailPayments repository has not saved payment-decision records outside repository tests. This fact does not cover the earlier BillTap implementation, its users or data.
+
+Owner attribution: in the recovery chat, the owner answered **“No”** to the question below (recorded 2026-12-07T17:51:39Z).
+
+> Has code from this new emailPayments repository ever saved payment-decision records outside repository tests—for example on a device, in an exported store, or in another app—or has it only been used for development and tests? This concerns the new repository, not the earlier BillTap implementation. The bundled deep-fix scope-triage method requires this fact because older saved decisions may replay differently; I’ll continue the other repair work while you answer.
+
+> No

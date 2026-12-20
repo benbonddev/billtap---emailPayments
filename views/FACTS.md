@@ -6,8 +6,12 @@ changed since, until the fact pass reassesses it (`_shared/scope-triage.md`).
 
 ## Facts
 
-None recorded.
+| Fact | Date | Says |
+| --- | --- | --- |
+| DF-01 | 2026-12-07 | The new emailPayments repository has not saved payment-decision records outside repository tests. This fact does not cover the earlier BillTap implementation, its users or data. |
 
 ## Citations
 
-None.
+| Fact | Cited as of | Where | Status |
+| --- | --- | --- | --- |
+| DF-01 | 2026-12-07 | context/MODULE.md:58 | current |

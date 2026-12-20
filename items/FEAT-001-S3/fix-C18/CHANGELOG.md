@@ -248,3 +248,7 @@
 - 2026-12-07T17:21:00Z: source-change follow-up 96 returned partial only for unavailable external deployment evidence and is saved verbatim. No further automatic follow-up runs. Triage 4 is prepared with the proposed amendment, current-source effects, all outstanding chips and current authority; all prior counters and closures remain recorded.
 
 - 2026-12-07T17:22:38Z: current-source contract sweep prepared as premise-verifier dispatches 98/99, fourteen neutral questions each. Existing P01–P23 retain their ids and wording; new P24–P28 cover the e1/source-comparison seams. Runs alongside triage 4; impact budget remains c1–c5 of 6.
+
+## 2026-12-20: Recovery and owner extension
+
+The published checkpoint survives; later original research/design reports do not. Preserve consumed work through dispatch 121/c6, but do not treat reconstructed proposals as independent evidence. The owner authorized c7, increased every applicable ceiling by four, and authorized sanitized S3 checkpoints. DF-01 is already answered. Technical amendment and gate clearance remain owed.

@@ -3,9 +3,7 @@
 - variant: deep
 - mode: autonomous-park
 - rung: heavy (money, ordering and persisted decisions: the engine decides what is owed and what a decision record holds)
-- resource policy: the deep defaults (problem research rounds per question set 3; impact rounds per candidate 4;
-  re-gates 2; review cycles per lineage 18; review returns in total 36; dispatches in total 150), with impact rounds
-  per candidate raised to 6 by D-015
+- resource policy: owner 2026-12-20 raises every applicable limit by 4; current values and provenance in BUDGET.md: problem rounds per question set 7; impact rounds 10; re-gates 6; review cycles 22; review returns 40; dispatches 154.
 - isolation: procedural
 - historical models (roles/claude.yaml, previous session): designer = Opus, `claude-opus-5-5`; mission writer opus high; researcher
   sonnet high; premise verifier opus high; closure investigator sonnet high; gate, red-team, closer opus high;
@@ -16,12 +14,10 @@
   their `out/` report files; the coordinator transcribed them (D-010). A replacement session checks its own tooling
   and records actual models/independence from the preserved `roles/<runtime>.yaml` bindings.
 - workspace: `items/FEAT-001-S3/fix-C18/` (the caller's mount); current e1 roots per `CONTEXT.md`, historical roots in `SOURCE.md`
-- dispatches: plan1 12 · plan2 66 · verify 5 · investigate 6 · gate 1 · red-team 1 · closer 5 · architect 4 · total 100
+- dispatches: plan1 14 · plan2 80 · verify 5 · investigate 6 · gate 1 · red-team 1 · closer 5 · architect 9 · total 121 (consumption recovered from the session record; original later outputs unavailable).
 
-- stage: re-entry 1 (2026-12-06): the frozen pair superseded after two items of the build's Slice 2 review were
-  adjudicated "the design is wrong" (section 27). The prior session recorded e1 dispatch 87, but its brief and
-  outputs are absent from the saved checkpoint; no live worker or completed e1 result is recoverable.
-- next: triage 4 and current-source premise checks 98/99 returned and are saved verbatim. Fold their directions and all 28 answered premises into the current design. Triage 4 makes X27 owed under D-014; problem mission-writing dispatch 100 is prepared for its watch/matching class. C3 remains an uncleared amendment. C8's external retained-decision fact is pending an asynchronous owner answer; independent repair work continues. Impact c6 is reserved until the combined mechanism is stable.
+- stage: recovery after workspace reset, 2026-12-20; published checkpoint restored and later consumption retained. Original outputs 100-121 are unavailable. c6 completed historically; X32/C10 remains open.
+- next: reconstruct the candidate as a proposal, re-establish missing evidence, design the bounded X32 amendment, then c7 impact, scoped gate and fresh closer. Next dispatch 122. Owner answers recorded in ../OWNER-2026-12-20.md.
 - ready: no (re-entry 1 open)
 - transcribed under D-010 so far: every p1/p1f report but p1f-g2; triages 1 and 2; c1 groups A, C, D, E, F (B extracted
   by script); c1f groups A-D, G; c2 groups 1-4; c3 groups 1, 5, 6 (2 from the runtime's saved copy); c4 groups 1, 3, 4, 5 (2 wrote its own files); c5 groups 1, 3, 4, 5, 7 (6 wrote its own files; 2 from the runtime's saved copy); v1 groups 1-5, 7 (6 wrote its own files)
@@ -36,3 +32,14 @@
 - tooling: Python 3, yaml and jsonschema imports passed; fresh subagent dispatch available. Mission writer 88 wrote all three returned files successfully; no transcription fallback used.
 - recovered returns: none for e1 in the complete newly cloned item tree; dispatch 87 stays consumed.
 - e1: mission-writing dispatch 88 returned and saved; all three e1 research groups returned and are saved; no follow-up missions requested. Source-change missions 92 saved; researcher dispatches 93–95 returned to reconcile f91b06b → 7fede55; follow-up 96 returned partial for unavailable external deployment evidence; the unknown remains explicit. Existing review cycles 7/18, returns 7/36, impact rounds c1-c5/6, re-gates 0/2 remain unchanged.
+
+## Current runtime, recovery session 2026-12-20
+
+Coordinator/designer: GPT-6 Astra Pro (session model). Method remains deep.
+The owner's 2026-12-09 roles/chatgpt.yaml pins are merged from main: mission writer
+and developer gpt-6.2-astra; researcher/premise verifier gpt-6.1-sol high;
+gate/red-team/closer/adjudicator/architect gpt-6.1-sol xhigh. Record actual dispatch
+models. Fresh subagent dispatch is available. Isolation remains procedural.
+
+The earlier 2026-12-07 section is historical. BUDGET.md and ../RECOVERY-2026-12-20.md
+supersede its current-status claims. No missing report is a clearance artifact.

@@ -2,24 +2,26 @@
 
 ## Where work stopped
 
-The previous model went offline (owner clarification). S3's saved checkpoint is fix-C18
-external-review re-entry 1: **needs research, not ready to implement**. Fix Slice 1 is
-built and closed; Slice 2 is built but its two adjudicated design defects require an
-amendment and fresh review. The previous approval and handoff are superseded. Outer S3
-code review remains 18 of 27 cycles used, with verification still pending. The workspace
-upgrade preserves the implementation, gates, findings, budgets and fix lineage.
+The workspace reset lost unpublished research/design records after the published
+checkpoint. Module implementation and repository tests remain on the S3 branch. Fix Slice 1 is built
+and closed; Fix Slice 2 is built but requires its adjudicated amendment and fresh review.
+The earlier approval and handoff remain superseded. S3 is **NOT READY**.
+Read `RECOVERY-2026-12-20.md` and `fix-C18/BUDGET.md` before continuing.
 
 ## Next action
 
-Triage 4 and current-source premise checks 98/99 have returned and are saved verbatim. Fold their decisions and answered premises into the design. X27 is now owed under D-014: research the watch/matching class with `GAPS-X27.md` and problem mission writer 100, then settle the combined C3/C10 amendment before spending the final impact round c6. C3 covers purpose-specific financial amounts, separate receipt display/provenance and complete unordered input normalization. No current design approval exists. Fix Slice 2 amendment/re-review, fix Slices 3/4, outer review cycle 19 and verification remain owed.
+Recover the candidate from available evidence, explicitly marking conversation-derived
+proposal material. Design the bounded C10/X32 dated-zero-evidence amendment, then take
+the owner's authorized seventh targeted impact round. Re-establish missing technical
+coverage with new numbered dispatches; do not invent original worker returns. Continue
+to the required scoped gate and fresh closer, then the existing fix-slice build and S3
+review/verification obligations. Source: 7fede5571de0c24d696acc5c96f7fd839d2dc526.
 
 ## In flight
 
-- Problem mission writer 100 is prepared in `fix-C18/dispatch/100-plan1-x27/` (gpt-6.2-astra high), on current source 7fede55.
-- Dispatches 97–99 returned; `SCOPE.md` Triage 4 and `research/VERIFICATION-4.md` / `VERIFICATION-5.md` preserve them verbatim. All 28 premise questions were answered; additional questions require an explicit fold.
-- C8's historical retained Decision population remains unknown. `fix-C18/DISCUSSION.md` holds the architect's decision card. The owner has been asked asynchronously; continue independent repairs.
-- Source-change dispatches 93–96 and e1 dispatches 89–91 are saved. No further automatic retained-history follow-up is due.
-- Historical dispatch 87 stays consumed; no prior worker is considered live.
+None. All previous workers ended. Historical dispatches through 121 remain consumed;
+next new dispatch is 122. Impact c6 is consumed; c7 is authorized, with cap 10.
+No current design approval exists. Outer S3 review remains 18 used, now capped at 31.
 
 ## Existing closing obligations
 
@@ -57,7 +59,16 @@ Triage 4 and current-source premise checks 98/99 have returned and are saved ver
 
 ## Decision cards
 
-C8 historical retention is awaiting the owner's factual answer; see `fix-C18/DISCUSSION.md`. DC-2 was answered by D-008
-(the S3 outer-review ceiling is 27); DC-3 was answered by D-010 (verbatim coordinator
-transcription when workers cannot save returns). Those rulings and all existing owner
-choices remain intact. D-009 is still the eventual S3 closing ruling.
+### DC-4: Additional impact/resource allowance
+
+The previous session stopped after c6 with the C10/X32 mechanism still open.
+Answered: 2026-12-20: “1. Yes: take the seventh targeted impact round, i increase all  limits by 4.”
+Applied in `OWNER-2026-12-20.md` and `fix-C18/BUDGET.md`. No budget counter resets.
+
+### DC-5: Publication of S3 checkpoints
+
+Answered: 2026-12-20: “2. Yes: publish the saved repair records and S3's normal checkpoints to item/FEAT-001-S3, provided they contain no real emails, payment data, secrets or code copied from BillTap. Leave out anything that does and tell me what it was.”
+Applied in `OWNER-2026-12-20.md`; content checks and exclusions are recorded with each publication.
+
+C8 retention is answered by DF-01 (2026-12-07), now merged from main. Earlier DC-2
+(D-008) and DC-3 (D-010) remain answered. D-009 remains the eventual S3 closing ruling.

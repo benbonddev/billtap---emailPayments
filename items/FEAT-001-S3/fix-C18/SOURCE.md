@@ -285,3 +285,20 @@ reference inputs with their saved hashes, not a second current application sourc
 Owner, current coordinator session, verbatim:
 
 > Last work in progress was bug fixing I think , we need to resume that . Also this was about upgrading process based on enhancements to it
+
+## Owner resource and publication direction, 2026-12-20
+
+The owner, in the recovery conversation, verbatim:
+
+> 1. Yes: take the seventh targeted impact round, i increase all  limits by 4.
+> 2. Yes: publish the saved repair records and S3's normal checkpoints to item/FEAT-001-S3, provided they contain no real emails, payment data, secrets or code copied from BillTap. Leave out anything that does and tell me what it was.
+
+## Deployment fact, published 2026-12-07
+
+AUTHORITY.md, DF-01 (2026-12-07), owner-attributed record, verbatim:
+
+> The new emailPayments repository has not saved payment-decision records outside repository tests. This fact does not cover the earlier BillTap implementation, its users or data.
+
+The owner's earlier clarification in this conversation, verbatim:
+
+> 1 why are you asking me? You don’t have to designs ? Designs I think lay out good direction, gaps are filled in during development or repair design phase. 2 why are you asking me to publish ? There is no guidance on how module fix process should happen ?

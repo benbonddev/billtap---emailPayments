@@ -1,7 +1,7 @@
 schema: module-item-v1
 id: FEAT-001-S3
 type: slice
-title: "FEAT-001 slice S3: Engine I: ownership, outcomes and money"
+title: 'FEAT-001 slice S3: Engine I: ownership, outcomes and money'
 state: active
 parent: FEAT-001
 branch: item/FEAT-001-S3
@@ -10,24 +10,31 @@ started_on:
   method: design-plan-next
   source_commit: 946a94950fbf889033f00a6d5c8c15a8987152e2
   moved_from:
-    - "7956a2931a082567eda67bb1bea927310bc1b834 until 2026-12-07: Owner-approved workspace recovery upgrade before S3 resumes in a replacement session: bundle pinned methods, restore startup and checkpoint guidance, preserve existing design methods and consumed budgets (2026-12-07)."
+  - '7956a2931a082567eda67bb1bea927310bc1b834 until 2026-12-07: Owner-approved workspace recovery upgrade before
+    S3 resumes in a replacement session: bundle pinned methods, restore startup and checkpoint guidance, preserve
+    existing design methods and consumed budgets (2026-12-07).'
 groups: []
 found_by: owner
 gates:
-  - gate: scenarios
-    result: passed
-    cleared_commit: 684c21c
-    record: items/FEAT-001-S3/scenarios/REVIEW-A.md and REVIEW-B.md (blind working in REVIEW-BLIND-A.md and REVIEW-BLIND-B.md; written in two groups, S-01..S-39 and S-40..S-68; first passed at 473bfc3, re-passed after Dispute 1 in REVIEW-A.md)
-  - gate: code-review-S3
-    result: pending
-    cleared_commit: null
-    record: "items/FEAT-001-S3/build/S3-REVIEW.md: eighteen cycles run, none passing; the owner allowed up to seventeen more (D-008, ceiling 27); cycle 18's findings designed with deep in items/FEAT-001-S3/fix-C18/ (review-cleared 2026-12-06 at design digest cc93c498, superseded the same day by re-entry 1 after the build's Slice 2 review; design gate pending the new freeze)"
-  - gate: verification
-    result: pending
-    cleared_commit: null
-    record: null
+- gate: scenarios
+  result: passed
+  cleared_commit: 684c21c
+  record: items/FEAT-001-S3/scenarios/REVIEW-A.md and REVIEW-B.md (blind working in REVIEW-BLIND-A.md and REVIEW-BLIND-B.md;
+    written in two groups, S-01..S-39 and S-40..S-68; first passed at 473bfc3, re-passed after Dispute 1 in REVIEW-A.md)
+- gate: code-review-S3
+  result: pending
+  cleared_commit: null
+  record: 'items/FEAT-001-S3/build/S3-REVIEW.md: 18 cycles used, none passing; ceiling now 31 under OWNER-2026-12-20.md.
+    Existing fix-C18 approval remains superseded; amendment, independent evidence, new freeze and build are owed.'
+- gate: verification
+  result: pending
+  cleared_commit: null
+  record: null
 unfinished:
-  - {path: fix-C18/DESIGN.md, lacks: "C7 re-entry open; triage/premise returns saved, X27 research then combined C3/C10 amendment/impact and new review/freeze owed"}
-  - {path: fix-C18/GAPS-X27.md, lacks: "problem mission dispatch 100 prepared; D-014 statement/return watch and matching class"}
-  - {path: fix-C18/DISCUSSION.md, lacks: "C8 retained historical Decision population unknown; asynchronous owner fact pending, independent work continues"}
+- path: fix-C18/DESIGN.md
+  lacks: Candidate recovery and C10/X32 amendment; missing later evidence must be re-established before c7/scoped
+    gate/fresh closer/freeze.
+- path: RECOVERY-2026-12-20.md
+  lacks: Original unpublished dispatch outputs 100-121 unavailable; recovery proposals cannot serve as original
+    independent reports.
 exceptions: []

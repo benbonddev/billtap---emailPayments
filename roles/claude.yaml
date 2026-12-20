@@ -49,7 +49,7 @@ roles:
   architect:            {model: opus,   effort: xhigh}   # deep's scope triage; never the designer's model where another is offered: fable when the coordinator runs on opus
   # feature: design-plan-next runs in the coordinator session and uses researcher, gate,
   # red-team and design-reviewer; designer and module-architect serve a per-slice method
-  designer:             {model: opus,   effort: high}
+  designer:             {model: opus,   effort: xhigh}
   module-architect:     {model: opus,   effort: xhigh}
   design-reviewer:      {model: opus,   effort: high}    # plan-review-ultimate
   # build, both profiles: developer is the build session's own model, since that session
