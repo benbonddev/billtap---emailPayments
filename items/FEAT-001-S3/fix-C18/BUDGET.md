@@ -48,3 +48,5 @@ coverage or gate clearance and are not counted as a replacement for a method rol
 
 - 127: architect, fresh triage 10, gpt-6.1-sol xhigh.
 - 128: verifier, P29/P30, gpt-6.1-sol high; VERIFICATION-6.
+
+- 128 returned incomplete: P29/P30 answered, NQ1 unasked; saved verbatim before fold. No new dispatch or counter change.

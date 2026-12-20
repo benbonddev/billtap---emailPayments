@@ -21,7 +21,8 @@ review/verification obligations. Source: 7fede5571de0c24d696acc5c96f7fd839d2dc52
 
 Recovery-r1 researchers 123–126 returned complete; reports/FOLLOWUP/RESULT saved
 verbatim, with no follow-up requested. Candidate fold is in DIAGNOSIS §30 and DESIGN's
-Re-entry contracts. Architect 127 (triage 10) and verifier 128 (P29/P30) are in flight.
+Re-entry contracts. Architect 127 (triage 10) is in flight. Verifier 128 returned: P29/P30 answered;
+one unasked replay-equivalence question is recorded in VERIFICATION-6. Its fold is pending.
 Next dispatch is 129; impact c6 remains consumed, c7 authorized but not yet started.
 Total deep dispatches 128/154; outer S3 review 18/31. No current design approval.
 
