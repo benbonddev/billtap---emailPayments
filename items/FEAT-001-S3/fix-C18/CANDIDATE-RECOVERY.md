@@ -8,7 +8,9 @@ the existing research folder. New research begins with dispatch 122, question se
 
 The existing four-slice repair and every published acceptance/preservation obligation
 remain. Fix Slice 1 is built; Fix Slice 2 needs amendment/re-review; Slices 3/4 are owed.
-`DESIGN.md` is still the older published candidate until these proposals are folded.
+This is now a historical recovery note. The fresh evidence and Triage 10/V6 fold are
+in DIAGNOSIS §§30–31 and the current candidate is DESIGN/CHANGE/APPROACH. This note
+remains proposal provenance; it never becomes a recovered report or clearance artifact.
 
 ## C3: amounts and unordered membership
 

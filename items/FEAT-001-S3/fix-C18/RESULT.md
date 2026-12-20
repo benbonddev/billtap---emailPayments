@@ -1,6 +1,9 @@
 verdict: needs-impact
 
-Recovery-r1 and the published premise/scope evidence are folded. C10 matching/evidence retention, C11 selection context, and group placement are proposed in DESIGN/CHANGE/APPROACH. Scope and new premise requests run before this verdict's c7 route. Original approval stays superseded.
+All recovery-r1 evidence, Triage 10 and V6 are folded in DIAGNOSIS §§30–31.
+No owner decision or unanswered existing-code premise remains for this candidate.
+The new guarantees remain proposed, with implementation pilots and mandatory gates.
 
-SCOPE: C4 C5 C6 C8 X17 C10 X27 X32 C11 X31 X29 X30
-PREMISES: P29 P30
+IMPACT: C3 C4 C5 C6 C10 C11, c7, dispatch 129 mission writer.
+After c7 returns: dispose of every item, reconcile the two inventories and competing
+pairs, then the scoped gate and fresh closer/freeze. No build authority yet.

@@ -412,10 +412,8 @@ Each raise's text is verbatim in its `RAISE-C1-<k>.md`; the code facts each rest
   "unchanged in rule, over canonical order"; the impact list marked the readers that fall back as "holds".
 - Relationship: owed (principle 3 and C3's own aim, "readers that choose say what they prefer"; principle 7; 02 "Field
   meaning"). The fallback across meanings itself predates the fix; the alphabetical preference is the plan's.
-- Closure: open. E1 A/B enumerate the amount selectors, consumers and written contracts; DIAGNOSIS section 28
-  records their contradiction of the candidate before ruling. C3's proposed semantic/display split awaits scope
-  triage, impact and amended acceptance; Slice 2 remains its owner.
-- Closure state: open.
+- Closure: addressed in the candidate by C3's purpose-specific financial selection and receipt-only display/provenance split, Slice 2; C18-3a–3t independently assert semantic results and raw context equality. Triage 4 scope and current-source evidence are applied; c7 impact/gate/closer and implementation proof remain owed.
+- Closure state: owed (Slice 2; addressed means designed, not built or cleared).
 - Why it escaped: earliest stage impact research; evidence about positional amount consumers was present but not
   integrated into the holds dispositions. Method change: one complete selector/meaning/consumer table and semantic
   expected values for missing-meaning as well as named-meaning cases, independent of permutation equality.
@@ -430,10 +428,8 @@ Each raise's text is verbatim in its `RAISE-C1-<k>.md`; the code facts each rest
   these arrays, while Seam closure says the recorded context's arrays are canonical and the Conventions and C18-3a
   permute every supplied array.
 - Relationship: owed (principle 3; the plan's own seam closure; the no-spurious-revision argument in Residual Risks).
-- Closure: open. E1 C enumerates the 29 context-array paths and the enclosing/verdict arrays, with raw-byte and
-  semantic readers. C3's proposed complete membership-list normalization and explicit ordered-sequence boundary
-  await triage, impact and amended acceptance; Slice 2 remains its owner.
-- Closure state: open.
+- Closure: addressed in the candidate by C3's complete membership normalization before parent ties and preserved evidence sequences, Slice 2. E1 C and V6 P30 independently enumerate the 29 current context paths; C11 adds 18 selectionState paths. C18-3a–3t and C18-11f assert raw/codec context equality independently of correct semantic results. c7 impact/gate/closer and build proof remain owed.
+- Closure state: owed (Slice 2; not built or cleared).
 - Why it escaped: earliest stage impact research; the raw calendar-list fact was present but not integrated, and the
   designed key list was promoted to full recording coverage. Method change: derive the permutation population from
   the recorded type/producer census, account for nested arrays and parent tie serialization, and assert raw context
@@ -441,9 +437,128 @@ Each raise's text is verbatim in its `RAISE-C1-<k>.md`; the code facts each rest
 
 ## Recovery observations, 2026-12-20
 
-The exact fresh text is retained in RAISE-X29/X30/X31/X32-recovery.md; none is attributed to an unavailable original report.
+Fresh raise text follows verbatim; it is not attributed to unavailable original
+reports. Triage 10 supplies the effective scope dispositions.
 
-- X31: G4 M11's valid current cached-view/replay divergence. Truth: confirmed by source derivation; relationship: R5; closure: proposed C11/Slice 2, pending scope/impact/gate. Closure state: owed only if scope adopts. Escape: original context captured evaluation state without the candidate snapshot; new proof checks both snapshots and identity.
-- X32: G1 M03's payment-settled earlier cycle retains no zero cutoff. Truth: confirmed by source derivation; relationship: D-014/X27; closure: proposed C10 evidence-only path/Slice 4, pending scope/impact/gate. Escape: closure eligibility was reused as retention eligibility; new paired test uses unequal host/payment values and an ordinary-watch control.
-- X29: G1 M03 positive-covered balance omission. Truth: source-derived; relationship/closure: scope request, outside current zero-only proposal.
-- X30: coordinator's bounded earlier-revision past-due source observation. Truth: individual route reads; complete-class/reach not claimed. Relationship/closure: scope request with exact anchors, no proposed C10 path change.
+## R-X31-recovery
+
+### Text, verbatim
+
+# X31: new recovery research excerpt
+
+Source: researcher 125, REPORT-recovery-r1-g4.md; exact section below. This is fresh evidence, not an original lost report.
+
+### A valid current producer whose cached binding view differs from replay
+
+**Derived, complete source trace; not executed.** Use one active current binding B revision 1, `autoLevel:'auto'`, `statementSeen:false`, `rangeIsWholeBill:true`, no template/directory binding, no demotion/probation. Its host bill has `amount.kind:'varies'`, lastPaid 10,000 cents, one open occurrence O due October 15 with owed/remaining 10,000, complete/certain host capture, and no payments. Start with no expected/settled/balance assertion or closure on O, no attempts/allocations/overlays/pending/reported failures. Verdict is verified/accepted, observation inbox, no copy/set-aside. The only event is index 0, interpretation B/1, with:
+
+- `statement`: effectiveDate October 1, dateMeaning statement, amount 10,000 `due` from **generic** extraction, plainTextAgrees true.
+- `received`: effectiveDate October 3, dateMeaning payment, 10,000 `paid` from **locator**, plainTextAgrees true, no identifiers/numbers.
+
+These are one claim of each kind and one payment amount in the receipt, so admission permits them; statement generic amounts are an explicit fact variant, and generic extraction is a Claim amount source (`src/engine/decide.ts:128`; `src/records/records.ts:100`; `src/engine/decide.ts:353`). The binding and host fields are declared production input shapes (`src/engine/types.ts:14`; `src/ports/host.ts:34`).
+
+| Step / identity | State and selection read | Output / visibility / retained context |
+| --- | --- | --- |
+| Provisional and first main slot | Event primary is statement; one candidate B/1, occurrence O. Candidate captures `view.statementSeen=false`. | Cached units `[0:statement,0:received]`, both carrying that candidate (`src/engine/owner.ts:111`, `src/engine/owner.ts:182`; `src/engine/decide.ts:174`, `src/engine/decide.ts:184`). |
+| Proposal 0, `0:statement` | Primary uses cached resolution. Facts amount generic, verified owner one. | `statement/R7.statement`. Generic is not qualifying, so `sets=false`: no expected amount/settlement is installed. It still emits `apply_statement` with October 1 and `update_binding statementSeen:true` (`src/engine/rules.ts:148`; `src/engine/decide.ts:929`, `src/engine/decide.ts:955`, `src/engine/decide.ts:962`). |
+| Between units | `applyChanges` changes O's statementDate and replaces the binding object in state with statementSeen true. Candidate object in cached unit remains the old false view. | Latest `state.bindings` differs from `given.owner.res.cand.view` (`src/engine/state.ts:143`, `src/engine/state.ts:220`; `src/engine/decide.ts:178`, `src/engine/decide.ts:550`). |
+| Proposal 1, `0:received` | Secondary refinement uses cached Candidate B/1 with false statementSeen plus current state. Receipt resolves new to O; no known payment exists. Cycle has no expected/settled/balance assertion. Variable matching therefore passes the cached false `statementSeen`, uses lastPaid range and rangeIsWholeBill true, producing `match:'in_range_on'`. | Facts: verified_accepted/inbox/current/bound/owner one/certain/agrees; received relation new/source label/paid true/history true/demoted false/match in_range_on. Rule `R9.auto`, outcome auto, result applied; creates accepted attempt+allocation, sets variable settled amount, payment row and silent confirmed effect (`src/engine/decide.ts:558`, `src/engine/owner.ts:519`, `src/engine/decide.ts:313`; `src/engine/relate.ts:203`, `src/engine/relate.ts:227`; `src/engine/rules.ts:191`; `src/engine/decide.ts:761`, `src/engine/decide.ts:806`). |
+| Receipt context/serialization | Capture is before receipt changes. It records claimKind received, unitOwner B/1 and full interpretations, **state binding true**, cycle statementDate October 1 and no expected/settled/balance assertion, no attempts yet. It does not record the cached false candidate view. | `inputs.facts.match` is in_range_on. JSON transport preserves these values; `checkFacts` accepts that domain and `decodeDecisionInputs` accepts the shape (`src/engine/decide.ts:588`, `src/engine/decide.ts:1039`, `src/engine/decide.ts:1055`; `src/records/schema.ts:174`; `src/engine/facts.ts:124`; `src/engine/replay.ts:71`). |
+| Replay of the serialized receipt context | Resolves event's primary statement from context state; fresh Candidate B/1 has statementSeen true. Chooses received unit; the recorded-owner fallback is not entered because the fresh unit is already single. Secondary receipt refinement uses fresh true view. With no statement-backed amount and variable kind, matchAmount now stops at statementSeen and gives no_basis. | `ask/R9.ask`, with reconstructed facts.match no_basis. Original auto/R9.auto differs. Replay returns the new tuple without comparing stored facts.match or original proposal outputs (`src/engine/replay.ts:46`, `src/engine/replay.ts:51`, `src/engine/replay.ts:63`; `src/engine/relate.ts:213`, `src/engine/relate.ts:220`; `src/engine/rules.ts:199`). |
+
+This trace does not require malformed, already-issued or old-version input. Both kind identity and binding/occurrence identity survive; the unreproduced input distinction is **which binding-view value the cached candidate read**. A disconfirming case was checked: if the first statement has a qualifying amount, it installs expected state, and matchAmount takes its statement-backed branch before testing statementSeen; that case does not establish this divergence. Fixed/unset bills likewise use the remaining branch (`src/engine/decide.ts:950`; `src/engine/relate.ts:213`).
+
+Two source histories can have the same receipt **context** here: start statementSeen false and let the generic statement set it, or start statementSeen true and process the same generic statement. Both retain the true current binding and same per-unit state; the false-view history can have in_range_on while the true-view history has no_basis. Their complete DecisionInputs are still distinguishable by recorded facts.match. Thus I do **not** claim byte-identical full inputs; replay simply ignores the distinguishing recorded fact and reconstructs from the context (`src/engine/decide.ts:962`, `src/engine/decide.ts:1039`; `src/engine/replay.ts:63`).
+
+### Current disposition
+
+- Truth: confirmed, source-derived valid current-producer divergence (G4 M11; Triage 10 checked the branches).
+- Relationship: owed, R5 and the original reconstruction contract, with current producer independent of DF-01.
+- Closure: addressed by proposed C11, Slice 2, C18-11a–11f including generic/qualifying statement controls, actual selection versus evaluation values, and exact identities. Impact/gate/closer and executed proof still owed.
+- Closure state: owed.
+- Why it escaped: earliest stage impact research; a coarse recorded-owner identity was treated as complete reconstruction input and the cached candidate value was omitted. Method change: independently enumerate cache/producer/decoder readers, preserve both snapshot points, and assert identity plus values.
+
+## R-X32-recovery
+
+### Text, verbatim
+
+# X32: new recovery research excerpt
+
+Source: researcher 123, REPORT-recovery-r1-g1.md; exact section below. This is fresh evidence, not an original lost report.
+
+### Paired history 3: zero past due and an earlier cycle
+
+Let an eligible template statement at T own a later cycle L and carry zero past_due about earlier K (due<T), normal/minimum target. If K's accepted payment already settles it, the statement loop skips K, so no zero closure/cutoff is retained there (`src/engine/decide.ts:978`). A later tied return E>T reopens by host/expected arithmetic instead of zero-balance coverage (`src/engine/decide.ts:489`). If that return is processed first, K becomes open; then the same statement closes K settled_per_statement/asOf T and masks the known after-T failure via closed precedence (`src/engine/decide.ts:988`, `src/engine/combine.ts:140`). These histories are reachable from an Auto receipt plus a later-cycle statement; no preconstructed invalid allocation is needed (`src/engine/decide.ts:806`, `src/engine/owner.ts:182`).
+
+If K begins open with a partial accepted payment, statement-first writes settled_per_statement; later correction D<=T<E unclose writes zero balance and adds that partial amount back; reverse order writes failure then closes K. Before/on-T corrections converge on zero when statement closes, while first outcomes can differ by whether K was initially closed. Already statement-closed, skipped, closed-redacted and canceled earlier states do not refresh their cutoff for a newer statement because the loop excludes them; an open-redacted/flagged earlier state can be closed if target/provenance/date conditions pass, after which closed precedence returns settled regardless flags (`src/engine/decide.ts:978`, `src/engine/relate.ts:68`, `src/engine/combine.ts:140`). Statement-balance target sends earlier_open cards instead of either zero closure, so these closure histories are excluded for that branch (`src/engine/decide.ts:981`).
+
+An older zero-past-due statement cannot close an open K whose retained R is newer; equal-date is accepted, newer is accepted only when K remains open. Tests demonstrate older zero versus newer positive past due in both orders (`src/engine/__tests__/reviewCycle13.test.ts:48`). A newer positive past-due claim with no post-T payments that cover its figure reopens a previously zero-closed K and stores its explicit balance, without failing any payment (`src/engine/decide.ts:524`, `src/engine/decide.ts:995`). That is a separate supported correction producer from a return.
+
+### Current disposition
+
+- Truth: confirmed, source-derived payment-settled earlier cycle drops zero evidence (G1 M03; Triage 10).
+- Relationship: owed, D-014/X27, both orders must preserve the applicable zero cutoff and add-back.
+- Closure: addressed by proposed C10b/Slice 4, C18-10b/10o–10s; unequal host/payment values, an ordinary-watch control, three payment representations and all new-path negatives. c7/gate/closer and execution remain owed.
+- Closure state: owed.
+- Why it escaped: earliest stage settle; a closure-eligibility condition was reused as an evidence-retention condition, and equal values concealed the missing cutoff. Method change: distinguish matching, retention and closure with separate controls and independently derived amounts.
+
+## R-X29-recovery
+
+### Text, verbatim
+
+# X29: new recovery research excerpt
+
+Source: researcher 123, REPORT-recovery-r1-g1.md; exact section below. This is fresh evidence, not an original lost report.
+
+### Paired history 4: positive balance and correction order
+
+A positive past_due B@T writes a balance only if selected outcome is reopen or alert; a closed cycle not contradicted by that amount ignores it and retains no balance (`src/engine/decide.ts:524`, `src/engine/decide.ts:995`). Thus a source-derived pair of orders must distinguish **retained assertion** from merely received statement:
+
+| State/order | Result and branch |
+|---|---|
+| Both orders actually retain the same B@T | For unchanged payment amount/date/link/holder, final nonclosed money is the formula matrix above, independent of whether endedOn or balance was written first. Correction-first may emit reopen/alert while statement-first emits correct/reopen based on intermediate coverage (`src/engine/combine.ts:150`, `src/engine/decide.ts:479`). |
+| Payment D>T fully covers B, statement first | PastDue contradicts=false, ignores and retains no B. Correction then removes that payment; fallback expected/host owed can govern (`src/engine/decide.ts:524`, `src/engine/rules.ts:146`). |
+| Same correction first, then statement | No counted payment remains after T, contradicts B>0. K is open and alert stores B@T; final remaining B plus any applicable pre-T add-back (`src/engine/rules.ts:140`, `src/engine/decide.ts:1001`). |
+| Repeated B@T already retained with later counted payments | If not contradicted now, no new assertion write, existing B remains and arithmetic still subtracts later payments. Exact repeat can therefore be a money no-op without a special repeat detector (`src/engine/decide.ts:524`, `src/engine/combine.ts:159`). |
+| Different B at same T | Comparison is amount > counted after T, no same-date conflict test. If it alerts/reopens it overwrites stored amount; if ignored, old amount stands (`src/engine/decide.ts:524`, `src/engine/state.ts:153`). |
+| Older B | No contradiction/write against newer R (`src/engine/decide.ts:516`). Newer B is still subject to contradiction gate, not unconditional replacement (`src/engine/decide.ts:524`). |
+
+The spec's worked $20 balance, $10 later payment, $50 return example requires retaining that dated balance (`context/specs/BillTap-Email-Payment-Detection/07-BillTap-App-Integration.md:383`). Existing tests pin a $20 assertion after two earlier $50 payments (`src/engine/__tests__/decideStatements.test.ts:227`), statement before/after paid-date contradiction (`:196`, `:210`), and duplicate-ended-allocation single add-back (`src/engine/__tests__/reviewCycle15.test.ts:69`). These do not establish unconditional retention for ignored/noncontradicted statements.
+
+### Current disposition
+
+- Truth: confirmed source-derived positive-covered evidence loss; no execution claim (G1 M03; Triage 10).
+- Relationship: unrelated to this repair's bounded dated-zero/own-statement changes; independent positive past_due admission writer, boundary Triage 10 X29.
+- Closure: inapplicable to this candidate; T-X29 filed in CHIPS and Non-goals, separate engine/S6 work, P2 unless a higher-severity history is established.
+- Closure state: supportive by scope ledger.
+- Basis: examined: SCOPE 10 @ application=7fede5571de0c24d696acc5c96f7fd839d2dc526. New evidence returns to scope, not a digest-only check.
+
+## R-X30-recovery
+
+### Text, verbatim
+
+# X30: older-revision past-due scope observation
+
+Source: current coordinator source read, 2026-12-20, application 7fede55; this is a new source observation, not a recovered independent report or reproduced test.
+
+At src/engine/owner.ts:167–187, past_due resolves through resolveStatement without the earlier-revision payment/watch filter used by resolveCorrection at :618–689. At rules.ts:66–68, earlier_sender excludes only roles that are not correction roles; past_due is a correction role. At decide.ts:503–528, the selected past-due cycle's retained balance/counts determine contradiction, with no matching attempt's binding-revision/watch envelope. The written earlier-sender restriction is spec 03's earlier-sender paragraph, also compared in REPORT-recovery-r1-g2.md M05. What scope and owning contract apply to an earlier-revision past-due claim that addresses a later cycle? No repair is proposed in C10 for this path.
+
+### Current disposition
+
+- Truth: confirmed by individual source reads and independent architect check of the specified earlier-sender restriction and current paths; no full history or runtime claim.
+- Relationship: unrelated to C10's current-binding failed/returned route; independent past_due authority defect, boundary Triage 10 X30.
+- Closure: inapplicable to this candidate; T-X30 filed in CHIPS and Non-goals with the existing 03:133 authority, P2 pending any higher-severity evidence. No owner question is needed to restate that contract.
+- Closure state: supportive by scope ledger.
+- Basis: examined: SCOPE 10 @ application=7fede5571de0c24d696acc5c96f7fd839d2dc526.
+
+## Historical remediation and future issuance scope reconciliation
+
+Triage 10 C8 excludes only P2 historical external nonunique-context remediation:
+exposure: none held (DF-01, 2026-12-07); current malformed-key guards prevent that
+old producer shape. Truth: historical shapes are source-demonstrated; relationship:
+unrelated to current repair on that population/producer boundary; closure:
+inapplicable; supportive, examined: SCOPE 10 @ application=7fede5571de0c24d696acc5c96f7fd839d2dc526.
+R-F5 remains owed/preserved as the built C8 fresh guard and C11 valid reconstruction.
+X17 is other-layer, still owed and unbuilt at S6; no supportive closure is claimed
+for a protection not yet implemented. Its owning obligations are retained in NEXT
+and DESIGN B3/Non-goals for the S3 contract handoff.

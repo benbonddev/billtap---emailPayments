@@ -1303,3 +1303,76 @@ not permission to expand the mechanism.
 
 Route: new scope triage 10 (original triages 5–9 unavailable, consumption retained), then
 c7 impact and the new premise check. The new mechanism has not passed any gate.
+
+## 31. Triage 10 and verification 6 folded; c7 entry
+
+Both returns were saved verbatim and published before this fold. This is a current
+2026-12-20 application of their evidence at 7fede55, not recovery of the lost triages.
+Triage 10 did not read V6, which returned concurrently; comparison below finds no new
+source fact that contradicts or widens a triaged row.
+
+### Every effective new scope row
+
+| ID | Applied disposition and owning obligation |
+| --- | --- |
+| C4 | fix-now, Slice 3: complete the winning receipt group before placement, preserve sole scheduled placement and every existing tier condition. C18-4g adds several named live/ended+withdrawn and anchor controls. |
+| C5 | fix-now, Slice 3: every fitting failure date contributes, including an unplaceable member; undefined endedOn cannot establish all-on-or-before. C18-5g plus the original 5a–5f, preserving X28's tier boundary. |
+| C6 | fix-now, Slice 3: exact credit group before amount group; first allocation anchor, full IDs, absent-host key allowed, whole-group unplaceable terminal fallback retained. C18-6e–6i plus 6a–6d. |
+| C8 | historical remediation only is unreachable: DF-01 (2026-12-07) gives no externally retained population, and the built fresh guards no longer issue the historical nonunique shape. P2 remains the severity; no migration is added. Fresh guards stay required. |
+| X17 | other-layer, still owed at S6's actual writer/replay boundary: format/rules/calendar dispatch, ID/value preservation, and unavailable-version handling. C11 does not pretend this is built. |
+| C10 | fix-now, Slice 4: existing zero closure guard plus correction-only matching and separate qualified earlier-zero retention. The formula is the designer's technical choice and must clear impact/gate/pilot. |
+| X27 | fix-now with C10: the return must select the earlier payment in both statement orders. One rival pool, inclusive endpoints and the named lifecycle/authority negatives are required. |
+| X32 | fix-now with C10: retain zero@T for the payment-settled eligible earlier cycle; unequal host/payment figures distinguish loss. C18-10b and ordinary-watch 10o, representations 10p and eligibility 10q. |
+| C11 | fix-now, Slice 2: exact original unit and selection inputs plus pre-unit evaluation state. Producer and decoder switch together to v2; no v1 producer remains while its reader refuses v1. |
+| X31 | fix-now with C11: generic-statement/receipt cached false view versus current true view is a supported current-producer divergence. C18-11a and qualifying-amount control; no historical migration premise excuses it. |
+| X29 | ticket, T-X29 copied into CHIPS/Non-goals: independent positive past_due admission/retention path. P2 source-derived balance/order defect; any later concrete P1 is not excused by this routing. |
+| X30 | ticket, T-X30 copied into CHIPS/Non-goals: independent earlier-revision past_due authority restriction already required by 03:133. No new owner policy or C10 expansion. |
+
+Direction adopted: membership before representative; dated evidence before closure
+permission; original selection inputs before replay. These address the already-owed
+outcomes in the existing four slices. Adopt all twelve dispositions. No Direction
+recommendation was rejected, no owner card remains, and no missing historical ruling
+is promoted into authority. C10's endpoint and C11's full selection projection are
+technical choices under the mandate for the reasons/alternatives in APPROACH.
+
+### P29 and P30 compared with their decisions
+
+- **P29 → C11 snapshot capture:** V6 enumerates first-main cache fields and normal,
+  leftover, refinement, context and replay paths. Its derived copy-on-change invariant
+  covers every implemented Change handler, including nested evidence and cycle values.
+  This supports holding the selection-state value during the synchronous call. It does
+  not support deep freezing, arbitrary later caller mutation, proxies or future handlers.
+  C11 relies only on the bounded invariant and proves nonmutation in its pilot. The
+  cached candidate's binding value can differ from the latest state, so replacing
+  selectionState by a fresh resolution on evaluation state remains disallowed.
+- **P30 → C3/C11 normalization and envelope:** V6 independently enumerates 18 state
+  paths and 29 v1 context paths, distinguishing six preserved nested membership/evidence
+  paths plus two calendar paths from the current permutation visitor. C3 sorts the four
+  state membership paths and both calendar lists, retains both evidence sequences, and
+  also normalizes verdict reasonCodes at its input boundary. C11 adds the same 18
+  state paths under selectionState: 47 typed context paths when it is nonnull. This is
+  a proposed type consequence supported by the independent base census; c7 still owes
+  the changed producer/reader/consumer consequences. Generic JSON extras do not widen
+  the typed permutation promise. The decoder remains explicitly shallow, with named
+  envelope improvements only; a cast is not recursive validation.
+
+**V6 NQ1:** the universal proposition that current replay is equivalent for every
+supported cached-view history is already disproved by the independent source-derived
+G4 M11 trace, saved in RAISE-X31-recovery.md, and checked firsthand by Triage 10 X31.
+A qualifying statement amount is its disconfirming control, not proof of the universal.
+No further current-source question is needed to decide whether C11 is owed. P29 supplies
+the finite update/cache invariant; C11's new equivalence guarantee is proposed, with
+c7 consequence research and C18-11a–11f implementation proof, not an existing premise.
+Do not describe V6 itself as a replay pass, or the static trace as an executed test.
+
+S10-P1 maps to checked P13/P22/P24 and recovery G1/G2; S10-P2 to P12/P23/P27/P29
+and G4; S10-P3 is the already recorded DF-01, not another question for the owner.
+All P01–P30 now have current-source answers and dependent-choice comparisons. No
+unanswered existing-code premise is being used to clear the design. New guarantees
+remain proposed and await the scheduled research/gates.
+
+Route: needs-impact on C3/C4/C5/C6/C10/C11, seventh targeted round. Carried C1/C2/C7/
+C8/C9 and all original cases remain. No new mechanism was introduced by this fold; it
+reconciles the current draft's seams/acceptance/status with its already written change
+set. After impact, reconcile every consumer/outcome/pair, then scoped gate and fresh
+closer/freeze. S3 remains NOT READY.

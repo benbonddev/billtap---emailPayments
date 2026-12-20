@@ -10,26 +10,23 @@ Read `RECOVERY-2026-12-20.md` and `fix-C18/BUDGET.md` before continuing.
 
 ## Next action
 
-Recover the candidate from available evidence, explicitly marking conversation-derived
-proposal material. Design the bounded C10/X32 dated-zero-evidence amendment, then take
-the owner's authorized seventh targeted impact round. Re-establish missing technical
-coverage with new numbered dispatches; do not invent original worker returns. Continue
-to the required scoped gate and fresh closer, then the existing fix-slice build and S3
-review/verification obligations. Source: 7fede5571de0c24d696acc5c96f7fd839d2dc526.
+Complete the owner's authorized seventh targeted impact round on C3/C4/C5/C6/C10/C11.
+Recovery-r1, Triage 10 and V6 are folded; no owner card remains. Follow the mission
+writer's groups, save each return verbatim before fold, then apply the scoped gate and
+fresh closer/freeze before the existing fix-slice build resumes. Source remains
+7fede5571de0c24d696acc5c96f7fd839d2dc526. No application source or tests changed yet.
 
 ## In flight
 
-Recovery-r1 researchers 123–126 returned complete; reports/FOLLOWUP/RESULT saved
-verbatim, with no follow-up requested. Candidate fold is in DIAGNOSIS §30 and DESIGN's
-Re-entry contracts. Architect 127 (triage 10) and verifier 128 returned and are saved verbatim before fold.
-Triage 10 has no owner card; VERIFICATION-6 answers P29/P30 and records one unasked
-replay-equivalence question. Apply both returns before c7.
-Next dispatch is 129; impact c6 remains consumed, c7 authorized but not yet started.
-Total deep dispatches 128/154; outer S3 review 18/31. No current design approval.
+Dispatch 129, c7 mission writer, prepared with committed CHANGE.md and dispatch
+context; gpt-6.2-astra high, fresh context. New researcher dispatches start at 130.
+Triage 10 and V6 are applied in DIAGNOSIS §31. Impact 7/10; total deep dispatches
+129/154; outer S3 review 18/31. Existing fix-slice review ceilings are 14, with
+S1 and S2 each retaining one used review. S3 is NOT READY.
 
 ## Existing closing obligations
 
-- X27 is owed in this fix under D-014 (Triage 4): both reading orders of a qualified zero past-due statement and later return must preserve the earlier cycle's correct balance. Its watch/matching mechanism awaits research; it is no longer a closing-only residual.
+- X27 is owed in this fix under D-014 (Triage 4): both reading orders of a qualified zero past-due statement and later return must preserve the earlier cycle's correct balance. The proposed correction endpoint and separate retained-zero mechanism are now in C10 and enter c7; it is no longer a closing-only residual.
 - Obligations for S3's close, gathered so far:
   - S6 injects record instants that are canonical (`now.device`, `displace`'s `now`, `observation.sentAt` as stored,
     a future `mergedAt`), and each decision a store commits carries a `now.device` later than every `reversedAt`,
@@ -58,8 +55,8 @@ Total deep dispatches 128/154; outer S3 review 18/31. No current design approval
     lets a replaced key holding only non-live allocations reach `move_cycle_state`, whose `closedRedacted: false`
     overwrites a successor's `true`. T-X2's acceptance includes both cases (two keys replaced by one; a successor
     already holding state) and their dependence on key order. Cautious direction; no writer of `true` is built yet.
-  - Chips X21 to X26 from research v1 and X28 from closer C5 (`fix-C18/CHIPS.md`) go to the close's ticket list with
-    their owners.
+  - Chips X21 to X26 from research v1, X28 from closer C5, and new T-X29/T-X30 under Triage 10 (`fix-C18/CHIPS.md`) go through the queue pass at the merge that files their bug items. No ticket disposition excuses a later confirmed higher-severity obligation.
+  - Triage 10 X17: S6 must issue and dispatch actual format/rules/calendar versions, preserve decision IDs/values, prove same-version writer/codec replay and unavailable-version handling before issuance. These and C6's malformed-evidence/event-index diagnostics remain unbuilt S6 obligations.
 
 ## Decision cards
 

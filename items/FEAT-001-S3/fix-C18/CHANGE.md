@@ -14,7 +14,7 @@ only offered keys; C8 refuses repeated event indexes and repeated claim kind wit
 interpretation; C9 replaces older statement balance figures and applies D-013 same-
 figure rules. Their unchanged obligations remain in their original owning slices.
 
-## C3. Normalize input membership before positional reads; select amounts by purpose
+## C3. Normalize input membership before positional reads; select amounts by purpose (new this round)
 
 - Where: engine canonical primitives, resolveOwner entry, applyChanges entry/return;
   shared amount selectors and their financial/display/provenance operands.
@@ -41,7 +41,7 @@ figure rules. Their unchanged obligations remain in their original owning slices
 - Must remain: purity, original evidence sequence and optionality, operation order,
   unchanged ranking/statement priority/identifier conditions, and no extra refusal.
 
-## C4. Receipt membership before placement and live-number precedence
+## C4. Receipt membership before placement and live-number precedence (new this round)
 
 - Where: resolveReceived number, live/withdrawn amount and group anchor branches.
 - Before: withdrawn first; first named live or ended; grouped amount matches anchor only
@@ -57,7 +57,7 @@ figure rules. Their unchanged obligations remain in their original owning slices
 - Must remain: exact-number precedence over unrelated amount matches, all date/conflict
   conditions, sole scheduled placement, C7 occurrence coverage, no invented uniqueness.
 
-## C5. Receipt relation from every fitting failure date
+## C5. Receipt relation from every fitting failure date (new this round)
 
 - Where: ended number group and ended/reported-failure tier, relation and anchor logic.
 - Before: first fitting failed attempt or report determines relation.
@@ -69,7 +69,7 @@ figure rules. Their unchanged obligations remain in their original owning slices
 - Must remain: C18-5f's report number route and conflict/date conditions, current cross-
   tier priority, same-email inputs, no automatic payment write for kept-as-evidence.
 
-## C6. Credit group precedence and first placeable anchor
+## C6. Credit group precedence and first placeable anchor (new this round)
 
 - Where: resolveCredit email candidates, anchor and matchesPayment fact.
 - Before: first accepted number-or-amount fit, then host/home when it lacks allocation;
@@ -83,7 +83,7 @@ figure rules. Their unchanged obligations remain in their original owning slices
 - Must remain: accepted lifecycle filter, watch/identifier conditions, existing host
   predicates/fallback and cross-tier separation; no new host/email pairing rule.
 
-## C10. Separate correction matching, zero evidence retention and closure permission
+## C10. Separate correction matching, zero evidence retention and closure permission (new this round)
 
 - Where: internal relate correction endpoint, resolveCorrection went-out/host amount
   routes, statementChanges earlier-cycle loop.
@@ -109,7 +109,7 @@ figure rules. Their unchanged obligations remain in their original owning slices
   trust/probation, identity/multiplicity/finality controls, 35-day cap, ordinary windows,
   no new deadline or host field, no settlement permission from evidence retention.
 
-## C11. Version-2 exact unit reconstruction from selection and evaluation states
+## C11. Version-2 exact unit reconstruction from selection and evaluation states (new this round)
 
 - Where: decide's first-main-resolution cache, normal/leftover decideUnit/contextOf,
   DecisionContext/DecisionInputs types, canonicalContext, replay/decoder.

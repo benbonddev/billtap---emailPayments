@@ -7,15 +7,15 @@ Earlier extensions D-004, D-008 and D-015 remain history. No consumed counter re
 | Counter | Used / current state | Previous effective limit | Current limit |
 | --- | ---: | ---: | ---: |
 | Problem research rounds per question set | Preserve each published set's history; later set records unavailable | 3 | 7 |
-| Impact rounds per candidate | 6 | 6 | 10 |
+| Impact rounds per candidate | 7 (c7 started) | 6 | 10 |
 | Scoped re-gates after the first gate | 0 | 2 | 6 |
 | Deep review cycles per lineage | 7 | 18 | 22 |
 | Review returns across lineages | 7 | 36 | 40 |
-| Dispatches across roles and re-entries | 128 | 150 | 154 |
+| Dispatches across roles and re-entries | 129 | 150 | 154 |
 | Outer S3 code review cycles | 18 | 27 | 31 |
 
-Current role totals: plan1 15; plan2 84; verify 6; investigate 6; gate 1;
-red-team 1; closer 5; architect 10. Sum: 128. Next new dispatch: 129.
+Current role totals: plan1 16; plan2 84; verify 6; investigate 6; gate 1;
+red-team 1; closer 5; architect 10. Sum: 129. Next new dispatch: 130.
 
 The last published orientation only counted 100 dispatches and impact c1-c5. The
 later session's conversation record reports completed consumption through dispatch
@@ -25,8 +25,8 @@ work receives new dispatch numbers and is charged normally.
 
 All other applicable resource/review ceilings increase by four from their effective
 values when their loop resumes, retaining earlier owner extensions and used counts.
-The per-slice build method and existing build record must be reconciled before dispatch;
-changing runtime never resets an existing review loop. This directive does not change
+The existing per-fix-slice build loop is reconciled below; changing runtime never
+resets an existing review loop. This directive does not change
 monetary thresholds, file-size rules, acceptance criteria, or the process's requirement
 to fold evidence before ordering further work.
 
@@ -50,3 +50,27 @@ coverage or gate clearance and are not counted as a replacement for a method rol
 - 128: verifier, P29/P30, gpt-6.1-sol high; VERIFICATION-6.
 
 - 128 returned incomplete: P29/P30 answered, NQ1 unasked; saved verbatim before fold. No new dispatch or counter change.
+
+## Existing fix-slice review ceiling, reconciled 2026-12-20
+
+The recorded Fable heavy fix loop carries an effective ceiling of **10 → 14**:
+heavy/new/keystone allowance 2 (`implement-slices-fable`, Phase 2d), plus D-004's 8,
+plus the owner's current 4. The heavy classification was already in 00_ORIENT at
+Slice 1's 37088fa commit. The earlier slice reports did not explicitly state a numeric
+ceiling; this is the coordinator's derived reconciliation, not a recovered ledger.
+Use the contemporaneous heavy run classification, keep the existing loop, and do not
+rebase it onto Astra's newer 8-review default. Astra reuses caller accounting and
+honors lower caller ceilings; migration does not create a 20-review allowance.
+
+- C18-S1: 1/14 used (37088fa, C18-S1-REVIEW.md); closed, no gratuitous new review.
+- C18-S2: 1/14 used (d9f8ca0, C18-S2-REVIEW.md); amendment's next review is 2.
+- C18-S3/S4: 0 recorded/14 each, original slice identity retained.
+- Adjudications are separate; D-008's +17 applies only to outer S3, still 18/31.
+
+An administrative read-only reconciliation checked those records and their authority;
+it is not a technical dispatch or gate. Required build review method/confirmation
+still applies; stop when clear, never use the ceiling as a quota.
+
+- 127 returned triaged and is folded as Triage 10. No owner card.
+- 128 is folded in DIAGNOSIS §31; NQ1 is already answered by G4's independent counterexample and Triage 10's source check. No redundant premise dispatch.
+- 129: plan1 change preset, c7, gpt-6.2-astra high. All new C3/C4/C5/C6/C10/C11 entries; no consumed counter reset.

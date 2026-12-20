@@ -75,15 +75,16 @@ returns terminal null. Retained absent-host allocation keys are still anchors.
 
 C7 carries the complete payment occurrence union, except picker occurrences equal offered
 keys. No new host/email identity merge, card transport or application action is built.
-These group/placement refinements go to scope triage because later original triages
-were lost; no historical verdict is being invented.
+Triage 10 assigns these group/placement refinements fix-now. Their current evidence
+is retained; no unavailable historical verdict is being invented.
 
 ### C8: existing input refusal and version boundary
 
 Keep the built duplicate-kind-within-interpretation and duplicate-event-index guards,
 with their distinct diagnostics. Same kind across events/interpretations remains valid.
-DF-01 settles external retention; Triage 4's owner-pending history is re-triaged on this
-new fact. S6's diagnostic response and prospective replay-version routing remain owed.
+Triage 10 excludes historical external-record remediation on DF-01 (2026-12-07),
+without excluding this guard or valid current-producer replay. S6's diagnostic response
+and prospective format/rules/calendar version routing remain unbuilt and owed.
 
 ### C9/C10: dates, matching and retained evidence
 
@@ -130,7 +131,7 @@ Keep public replay's outcome/rule/facts triple. An internal replayProposal permi
 identity-sensitive regression assertions without changing the barrel API. Decode v2's
 exact envelope/required containers and current facts domains; unsupported version fails
 before use, and v1 decoder returns null. Generic Decision JSON remains unchanged. This
-format/refusal component is sent to scope triage. Alternatives: returning stored facts
+format/refusal component is fix-now under Triage 10; producer and reader switch together. Alternatives: returning stored facts
 is not reconstruction; storing a chosen owner still loses cached view/primary resolution;
 changing forward evaluation to reselect every unit changes forward behavior outside the
 replay repair. Full selection inputs reuse the existing resolver and state boundary.
@@ -140,9 +141,10 @@ replay repair. Full selection inputs reuse the existing resolver and state bound
 The earlier approach gate predates the C7 re-entry and C10/C11 mechanisms. A scoped gate
 is required for C3 semantic entry completion, group-before-placement refinements, the
 correction-only endpoint/evidence-retention split and exact replay selection context.
-No old gate is claimed to clear these. New scope rows must be folded first, c7 must
-answer every changed-mechanism consequence, and P29/P30 must be checked. Existing
-premises P01–P28 are mapped in DIAGNOSIS §29, not reset.
+No old gate is claimed to clear these. Triage 10 and V6 P29/P30 are folded in
+DIAGNOSIS §31. Its NQ1 is already answered against current equivalence by G4 M11
+and the architect's direct check; new replay correctness remains a proposed guarantee.
+c7 must answer every changed-mechanism consequence. P01–P28 remain mapped in §29.
 
 Proof follows the existing four repair slices. Slice 2 owns C3/C8/C11; Slice 3 C4–C7;
 Slice 4 C9/C10. Retain every original acceptance, adding the explicit re-entry cases in
@@ -151,5 +153,6 @@ selected identities. Test both statement/return orders with discriminating amoun
 boundary dates, ambiguous pools and every extended-path negative condition. Tests are
 not yet run for the amendment. A failed discriminating pilot returns to design.
 
-Current state: NOT READY. Scope, c7 impact, new premises, scoped gate, fresh closer and
-freeze precede implementation. Source/tests remain unchanged by this candidate.
+Current state: NOT READY. c7 impact, the scoped gate, fresh closer and freeze precede
+implementation. Scope and current-code premise reconciliation are complete; the
+implementation pilot is not run. Source/tests remain unchanged by this candidate.

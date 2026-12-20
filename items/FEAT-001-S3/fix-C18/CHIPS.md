@@ -334,6 +334,9 @@ assertion, g6 M15 gap 3).
 ## Filed from research p2 (the acceptance-case audit); chipped by the designer, not triaged
 
 ## X27. A statement read before a return can end the return's watch period, leaving an earlier cycle settled by a returned payment
+
+Current effective disposition: **fix-now**, C10/Slice 4, Triage 4 reaffirmed by Triage 10. The original chip text below is historical; its former outside-scope placement no longer applies.
+
 - Observed: C18-10b's input in the other reading order (`research/REPORT-p2-g5.md`, C18-10b "Extra order"): a template
   statement for Nov dated Oct 20, read before the return, stores Nov's `statementDate` Oct 20; that opens Nov's window
   on Oct 20 (`relate.ts:74-91`), so the Oct 10 payment's watch period ends Oct 24 (`relate.ts:106-116`) and its return
@@ -364,3 +367,15 @@ assertion, g6 M15 gap 3).
   failure), so it is not a false "paid" made by the receipt; found by closer C5's review.
 - Acceptance: a stated rank for a number-tied reported failure against the number match of ended attempts and the
   amount ties to live and undone ones, with cases in both reading orders.
+
+## X29. Triage 10 ticket draft
+
+**T-X29 — Retain a positive dated balance that is currently covered.** Owning work: separate S3 engine statement/past-due repair, then S6 ingress/replay preservation. Problem: qualified B@T is ignored without retaining its evidence when payments after T cover B; a later tied correction can leave a different final amount than correction-first. Reproduce with B different from fallback host/expected, paid mark after T and known later return, both email and host forms. Determine and record retention separately from current outcome/effects, reconcile 03:53,160 with :161 and 07:378,383, preserve trust/date/staleness and no automatic payment failure, and test both orders, no-return/no-new-alert, repeats, newer and equal-date conflicts. Severity: P2 for the demonstrated wrong balance/order dependence; investigate any false-settled instance at its actual higher severity. List under Non-goals and send the ticket through the module queue pass; this triage does not authorize indefinite deferral of a later confirmed P1.
+
+Scope basis: Triage 10 at 7fede55; not implementation or queue clearance. The module queue pass applies at the merge that files the bug items.
+
+## X30. Triage 10 ticket draft
+
+**T-X30 — Constrain earlier-revision past-due claims to their existing payment authority.** Owning work: S3 owner/facts/rules with S6 binding-revision read contract. Problem: an earlier sender's verified dated past-due claim can affect a later/unrelated cycle without a payment recorded under that revision or an applicable watch. Preserve 03:133 without treating account-level past-due as proof any payment failed. Define the revision/payment association and readable recoverable outcome, then pin old-revision/no-owned-payment, wrong revision, expired watch, current-revision control, and an actually owned earlier payment; cover standalone and statement/past-due companion events, different cycle, ambiguity, trust/probation and replay. Severity: P2 for the demonstrated authority/ownership violation; increase if a concrete higher-severity money history is established. File and queue separately from this repair; carry the restriction into S6's contract. No new refusal response is selected by this ticket.
+
+Scope basis: Triage 10 at 7fede55; not implementation or queue clearance. The module queue pass applies at the merge that files the bug items.
