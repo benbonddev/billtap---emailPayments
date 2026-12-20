@@ -11,11 +11,11 @@ Earlier extensions D-004, D-008 and D-015 remain history. No consumed counter re
 | Scoped re-gates after the first gate | 0 | 2 | 6 |
 | Deep review cycles per lineage | 7 | 18 | 22 |
 | Review returns across lineages | 7 | 36 | 40 |
-| Dispatches across roles and re-entries | 129 | 150 | 154 |
+| Dispatches across roles and re-entries | 132 | 150 | 154 |
 | Outer S3 code review cycles | 18 | 27 | 31 |
 
-Current role totals: plan1 16; plan2 84; verify 6; investigate 6; gate 1;
-red-team 1; closer 5; architect 10. Sum: 129. Next new dispatch: 130.
+Current role totals: plan1 16; plan2 87; verify 6; investigate 6; gate 1;
+red-team 1; closer 5; architect 10. Sum: 132. Next new dispatch: 133.
 
 The last published orientation only counted 100 dispatches and impact c1-c5. The
 later session's conversation record reports completed consumption through dispatch
@@ -74,3 +74,9 @@ still applies; stop when clear, never use the ceiling as a quota.
 - 127 returned triaged and is folded as Triage 10. No owner card.
 - 128 is folded in DIAGNOSIS §31; NQ1 is already answered by G4's independent counterexample and Triage 10's source check. No redundant premise dispatch.
 - 129: plan1 change preset, c7, gpt-6.2-astra high. All new C3/C4/C5/C6/C10/C11 entries; no consumed counter reset.
+
+- 129 returned complete: 23 missions in seven groups A–G, saved verbatim. No repository investigation.
+- 130: plan2 c7 group G, gpt-6.1-sol high.
+- 131: plan2 c7 group E, gpt-6.1-sol high.
+- 132: plan2 c7 group F, gpt-6.1-sol high.
+- Groups A–D remain to dispatch as slots free; not yet charged.

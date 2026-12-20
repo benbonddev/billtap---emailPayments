@@ -33,6 +33,6 @@ gates:
 unfinished:
 - path: fix-C18/DESIGN.md
   lacks: c7 impact, scoped gate and fresh closer/freeze before build; current scope/premises folded.
-- path: fix-C18/dispatch/129-plan1-c7/DISPATCH.md
-  lacks: c7 missions and subsequent research/fold.
+- path: fix-C18/questions/MISSIONS-c7.md
+  lacks: Seven impact group reports and fold; G/E/F dispatched, A/B/C/D pending slots.
 exceptions: []

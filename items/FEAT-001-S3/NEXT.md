@@ -18,11 +18,11 @@ fresh closer/freeze before the existing fix-slice build resumes. Source remains
 
 ## In flight
 
-Dispatch 129, c7 mission writer, prepared with committed CHANGE.md and dispatch
-context; gpt-6.2-astra high, fresh context. New researcher dispatches start at 130.
-Triage 10 and V6 are applied in DIAGNOSIS §31. Impact 7/10; total deep dispatches
-129/154; outer S3 review 18/31. Existing fix-slice review ceilings are 14, with
-S1 and S2 each retaining one used review. S3 is NOT READY.
+C7 mission writer 129 returned complete: 23 missions/seven groups, saved verbatim.
+Researchers 130/G (replay), 131/E (correction dates) and 132/F (earlier zero evidence)
+are dispatched first; A/B/C/D remain queued for free slots and are not yet charged.
+Next dispatch 133. Triage 10 and V6 are folded. Impact 7/10; deep dispatches 132/154;
+outer S3 review 18/31; existing per-fix-slice review ceiling 14. S3 is NOT READY.
 
 ## Existing closing obligations
 
