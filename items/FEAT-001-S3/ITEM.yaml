@@ -35,9 +35,13 @@ gates:
   cleared_commit: 1e2e58c5121b3f3ef80e67114d3b14fa1adac86a
   record: build/C18-S2-REVIEW-2.md and build/C18-S2-DISPOSITION-2.md.
 - gate: code-review-C18-S3
+  result: passed
+  cleared_commit: baa5d7c9a2d40520cb320217923307745d285579
+  record: build/C18-S3-REVIEW-3.md and build/C18-S3-DISPOSITION-3.md, C11 re-entry.
+- gate: code-review-C18-S4
   result: pending
   cleared_commit: null
-  record: C10-1 reopens split coverage. Review 1 at b8f1d77 and its disposition remain history. Next 2/14.
+  record: C18-S4-REPORT.md with C11 addendum. Prepare independent review 1/14.
 - gate: code-review-S3
   result: pending
   cleared_commit: null
@@ -48,8 +52,6 @@ gates:
   cleared_commit: null
   record: null
 unfinished:
-- path: build/C18-S3-REVIEW-3.md
-  lacks: "Developer disposition and clearance, or evidence for the next correction."
 - path: build/
-  lacks: "Remaining repair and integrated review, outer review and verification."
+  lacks: "Repair 4 proof and review, integrated and outer reviews and verification."
 exceptions: []

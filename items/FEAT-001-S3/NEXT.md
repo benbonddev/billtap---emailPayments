@@ -2,15 +2,15 @@
 
 ## Where work stopped
 
-C18 S3 review 3 received at baa5d7c9.
+Repair 3 cleared on baa5d7c9.
 
 ## Next action
 
-Disposition the return before any affected edits or clearance. Keep the candidate at the recorded commit for comparison.
+Re-ground repair 4 against the shared source, confirm the ledger, scenarios and report before independent review 1.
 
 ## In flight
 
-Developer triage under the existing implementation assignment. Source unchanged by this checkpoint.
+Same developer, repair 4 revalidation only. Preserve the tested source.
 
 C18 design C11 is review-cleared at 0d39ef2 under the standing mandate. Use fix-C18/APPROVAL.yaml and 08_HANDOFF.md. Read OWNER-2026-12-20.md and fix-C18/BUDGET.md. Deep consumption 166/166 if reopened. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 

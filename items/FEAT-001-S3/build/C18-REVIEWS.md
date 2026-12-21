@@ -48,3 +48,7 @@ Coordinator ruling under the original assignment in 08_HANDOFF.md lines 132–13
 Repair 3 review 3/14 assigned to this candidate. The P2 and prior disposition remain in round 2. Only the blind, three-file code handoff goes to the fresh reviewer. No clearance until disposition and a candidate comparison.
 
 - S3 review 3 returned on baa5d7c9a2d40520cb320217923307745d285579. See C18-S3-REVIEW-3.md. Developer disposition and gate decision pending.
+
+Repair 3 review 3/14 cleared on baa5d7c9a2d40520cb320217923307745d285579. C18-S3-REVIEW-3.md and C18-S3-DISPOSITION-3.md. Verified no candidate changes. All original and C11 controls retained. The duplicate choice in review 2 has a separate regression. Repair 4 verification and review remain pending.
+
+The original reviewer collected the already-running Jest process after returning the review. It exited 0. All 421 tests in 3 suites passed, with no snapshots. The coordinator rechecked the complete validation manifest against the live repository and compared source and tests against the exact reviewed commit. The fresh integrated run on the isolated archive of baa5d7c remains separate from that focused result.
