@@ -2,15 +2,15 @@
 
 ## Where work stopped
 
-C11 S-14 focused regression passed.
+S-78 trusted failure variants challenged before production edits.
 
 ## Next action
 
-Amend the non-picker question coverage and exercise C18-7g–7l. Reprove the full build before reviews.
+Compare the independent ruling and new blind derivation. Do not change an outcome or expected assertion without disposition.
 
 ## In flight
 
-Same pinned developer, repair 3 only. No separate repair 4 review until the shared implementation is stable.
+Fresh adjudicator on C11 and fresh scenario writer on G-T, K and L-prefix only. Developer retains unmodified code. Fixture-only guards in progress.
 
 C18 design C11 is review-cleared at 0d39ef2 under the standing mandate. Use fix-C18/APPROVAL.yaml and 08_HANDOFF.md. Read OWNER-2026-12-20.md and fix-C18/BUDGET.md. Deep consumption 166/166 if reopened. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 
