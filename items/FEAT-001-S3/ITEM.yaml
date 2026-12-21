@@ -31,8 +31,8 @@ gates:
   cleared_commit: null
   record: null
 unfinished:
+- path: fix-C18/SCOPE.md
+  lacks: 'Apply Triage 11 to C11 before any new gate.'
 - path: fix-C18/DESIGN.md
-  lacks: C11/P31 scope resolution, any resulting impact, scoped gate and fresh closer/freeze before build.
-- path: fix-C18/questions/MISSIONS-c7.md
-  lacks: All c7/follow-up and V7 evidence folded; Triage 11 dispatch 143 on C11/P31 in flight after interrupted 142.
+  lacks: 'Complete the replay amendment, impact, scoped gate, closer and freeze.'
 exceptions: []

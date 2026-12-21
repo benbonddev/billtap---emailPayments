@@ -2,32 +2,19 @@
 
 ## Where work stopped
 
-The workspace reset lost unpublished research/design records after the published
-checkpoint. Module implementation and repository tests remain on the S3 branch. Fix Slice 1 is built
-and closed; Fix Slice 2 is built but requires its adjudicated amendment and fresh review.
-The earlier approval and handoff remain superseded. S3 is **NOT READY**.
-Read `RECOVERY-2026-12-20.md` and `fix-C18/BUDGET.md` before continuing.
+Triage 11 returned on the C11 replay question. All c7 reports and V7 were folded before this review.
+
+Fix Slice 1 is closed. Fix Slice 2 needs amendment and fresh review. Slices 3 and 4 remain unbuilt. The superseded approval cannot clear implementation. Read OWNER-2026-12-20.md and fix-C18/BUDGET.md.
 
 ## Next action
 
-Apply the independent C11/P31 scope result, then research any changed capture
-mechanism before the scoped gate and fresh closer/freeze. The authorized seventh
-impact round and its automatic follow-up pass are complete and folded. No owner
-card remains. Save every new return verbatim before folding. Source remains
-7fede5571de0c24d696acc5c96f7fd839d2dc526. No application source or tests changed yet.
+Apply Triage 11 to the pending C11 amendment. Send changes to impact research before the scoped gate, closer and freeze.
 
 ## In flight
 
-Architect 143 (Triage 11, fresh after 142 returned no files) is weighing C11's record projection on new V7/P31 evidence.
-All seven initial c7 reports, four automatic follow-ups and V7 are saved and folded
-in DIAGNOSIS §§32–33. Related-event filtering is closed; record filtering depends on
-identity/coherence conditions not established by the accepted-input contracts.
-No capture revision or new input refusal is presumed. No owner question is pending.
+Dispatch 143 returned and is preserved verbatim. Its fold is pending. No application changes.
 
-Impact 7/10; deep dispatches 143/154; next 144; outer S3 review 18/31; fix-slice ceiling
-14. Apply the scope result, research any changed mechanism, then scoped gate and fresh
-closer/freeze. Scenario amendments and the existing fix-slice build follow clearance.
-No candidate implementation has been tested. NOT READY.
+Deep dispatches 143/154. S3 review 18/31. Source 7fede5571de0c24d696acc5c96f7fd839d2dc526. No candidate implementation tested. NOT READY.
 
 ## Existing closing obligations
 

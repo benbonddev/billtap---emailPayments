@@ -121,3 +121,7 @@ still applies; stop when clear, never use the ceiling as a quota.
   0989391. The restored packet matches all 88 committed REPORT, IMPACT and VERIFICATION
   inputs and the five governing design and scope files byte for byte. Source is 7fede55.
   Only this new return may settle the interrupted question.
+
+- 143 returned triaged on 0989391. Complete return in SCOPE.md under Triage 11, with RESULT in the dispatch folder. No review cycle or gate consumed.
+
+Coordinator record for 143: dispatched via spawn_agent with model gpt-6.1-sol, reasoning_effort xhigh, fork_turns none, role architect, on the unchanged input packet. The child reported no independent runtime identifier. No substitution requested. The earlier 142 charge remains.

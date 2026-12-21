@@ -980,3 +980,111 @@ Historical fixed exports (not a second current application checkout; supplied f9
 - /workspace/scratch/628c0886f810/emailpayments-resume-design/04_DECISIONS.md: 00d86b5124b80f10e8ece5f1efac2cd35e37dc72c214f4200e774fb6b41e98df
 - /workspace/scratch/628c0886f810/emailpayments-resume-design/S3-DESIGN-NOTES.md: 818c7d54a9f043d1ce7e57f312ca27316fd459a8e419f8de5aa8e777ae6fa4f5
 
+## Triage 11
+
+## Direction
+
+C11 stays in this repair. The smallest coherent outcome is faithful reconstruction of the original unit from the selection inputs it actually used and the pre-unit state against which it was evaluated. VERIFICATION-7 changes the confidence in the proposed **record projection**, not that obligation: equal canonical order does not show that deleting records is harmless.
+
+Recommend retaining the complete normalized **already supplied EngineState** at those two capture points for this repair, with equal-state elision still possible. This is counsel to the designer, not a prescribed representation. It removes the dependency on unverified foreign-bill non-interference without fetching a broader store, changing forward ownership, or inventing an input refusal. A smaller capture is also possible, but its dependency closure must be demonstrated against P31's actual lookup families. The related-other-event filter has a separate, source-derived closure argument; P31 does not invalidate it. Optimization of retained state is not a reason to weaken current replay.
+
+The rule applies to both normal and leftover units and to every owner class already covered by C11. It does not absorb a redesign of global record identities, host joins, store assembly, or prospective S6 version dispatch. The existing historical-data exclusion remains confined to its dated population.
+
+```yaml
+status: complete
+consult_mode: delegated
+model: runtime-identifier-not-exposed
+requested_model: gpt-6.1-sol
+requested_effort: xhigh
+tree:
+  - repository: /workspace/scratch/628c0886f810/emailpayments-resume-src
+    head: "7fede5571de0c24d696acc5c96f7fd839d2dc526"
+    uncommitted_paths_read: []
+  - repository: /workspace/scratch/23f000ce3682/ep-src
+    head: "7fede5571de0c24d696acc5c96f7fd839d2dc526"
+    uncommitted_paths_read: []
+  - repository: /workspace/scratch/23f000ce3682/ep
+    head: "c93c0d9413be4f5a9c555b9eb369696a4b923ee6"
+    uncommitted_paths_read: []
+  - repository: /workspace/scratch/628c0886f810/emailpayments-resume
+    head: "098939188a6fa92eda5e2031bc2f79a1a39269ff"
+    uncommitted_paths_read: []
+```
+
+The model pin above is dispatch-declared (`DISPATCH.md`, current `in/project/roles/chatgpt.yaml`). The child runtime does not independently expose its model identifier; no claim of independently verified model substitution or independence is made here. The coordinator must retain its actual spawn metadata with this return. The two source copies have the same HEAD and matching load-bearing bytes; the registered root is used for citations below. The methods root advanced from the initially observed `0989391` to `c93c0d9` during this consult, while the loaded method bytes remained unchanged. The separate worker-policy root remained at `0989391`.
+
+| Item | Disposition | Reason and evidence | Follow-up | decided-by |
+|---|---|---|---|---|
+| C11 | fix-now | F5/R5's replay obligation is established by the owner's root-cause repair assignment (`in/SOURCE.md:7–18`) and the governing historical-replay promise (`context/specs/BillTap-Email-Payment-Detection/04-Data-privacy-and-compliance.md:204–208`; historical `08_HANDOFF.md:216–225`). It remains wrong if the producer loses inputs needed to reproduce its unit, facts or selected identities. Triage 10 already placed this in Slice 2 (`in/SCOPE.md:932–933`); new P31 supplies evidence about a limitation of that row's projection counsel. The proposed union of candidate bills in `in/CHANGE.md:116–121` / `in/DESIGN.md:791–799` preserves records by their own billId, whereas actual readers join allocations by attemptId, host/cycles by occurrence, attempts by id, overlays by paymentId and pending rows by occurrence (`src/engine/allocation.ts:59–60`; `combine.ts:274–285,297–305,333–342,381–383`). P31 enumerates the lookup families and gives conditional equivalence, but does not establish the stronger producer invariants needed to delete foreign-bill matches (`in/VERIFICATION-7.md:27–46,54–87`). This is a verified sufficiency gap for the proposed proof, **not** an observed deployed malformed population or a newly executed projection mismatch. Neither DF-01 nor the absence of application wiring excuses the supported current-producer cache defects independently established in recovery G4 and the c7f G live-output probes. | Keep C11 in Slice 2 and revise its capture contract to avoid relying on the unresolved projection premise, or supply the exact existing invariant and closure proof for every omitted lookup family. Counsel: retain the already supplied normalized state at both points; the designer owns the representation and its cost. Preserve first actual main resolution, exact eventKey/nullable claimKind, normal/tail paths, ordinary refinement/evaluation, canonical optionality/evidence sequence, v2 writer/reader agreement and the generic Decision JSON boundary. Demonstrate replay after JSON/record transport against the **original full-input decision**, observing public outcome/rule/facts and actual binding/payment/occurrence/candidate selection. Include discriminating retained/omitted-bill key interactions and non-interference controls, historical host-absent keys, distinct identity domains, and sequential/hypothetical readers from P31. For any retained filtering, show why those interactions cannot change selection, facts or the promised identity observations; same-population permutations alone do not show this. A changed capture surface takes the existing impact/gate route. Do not add a new uniqueness/coherence refusal or claim future S6 validation as built protection. | architect-recommendation |
+
+### Why this does not need an owner card
+
+The governing behavior already asks for reconstruction; the proposed two-state capture and its projection are technical means to deliver it. The owner's standing mandate expressly leaves ordinary gaps to design within module scope (`in/project/AUTHORITY.md:5–31`, recorded 2026-12-04/05). Retaining values already passed to the engine neither changes the matching rule nor asks the host to adopt a new identifier policy. It needs no external deployment fact. The remaining uncertainty about a real adapter's uniqueness/coherence guarantees therefore need not block this repair **if the design stops depending on those guarantees**. P31 remains partial as a claim that the present bill-only projection is universally equivalent; this report does not relabel it answered.
+
+The alternative of introducing a new accepted-input validator/refusal would require its own authority and behavior design under the finding-disposition covenant. It is not necessary for the recommended scope. A future contract can specify a narrower valid input population and permit smaller snapshots once established; this return does not manufacture that contract.
+
+### Strongest counterevidence and limits
+
+- **Verified store boundary:** one faithful store-table read cannot contain two simultaneously stored attempts with the same id: `records.ts:253–272` defines the keys and `store/memory.ts:11,18–21,32–47` stores one slot per kind/key. Do not treat every public-array interference example as a normal persisted state. This still does not establish unique external host payment/occurrence identities, allocation-to-attempt bill coherence, or closure of the per-unit projection. `in/project/context/CONTRACTS.md:153–155` requires a record's bill to agree with its cycle; it does not discharge all joins in P31. The source's generated-ID format is further evidence for its own minting path, not a validator for every externally supplied array.
+- **Verified retention:** all same-bill duplicates and historical keys survive the current bill filter. A retained allocation key absent from the host read can remain meaningful to last-holder/correction paths (`allocation.ts:59–60`; `state.ts:34–46`). Thus neither blanket deduplication nor filtering to present host keys is a substitute for the closure proof.
+- **Verified related-event argument:** `owner.ts:96–100` includes another interpretation only when some binding view links its bindingId to the selected candidate bill. The proposed union includes every focal binding view's bill, then all binding IDs of those bills in both states. P31's argument at `in/VERIFICATION-7.md:48–52` therefore covers that filter without assuming one view per binding. Record filtering uses different predicates and cannot borrow this conclusion.
+- **Reach distinction:** recovery G4's generic-statement/receipt divergence is source-derived (`in/REPORT-recovery-r1-g4.md:139–159`). c7f G reports executed ordinary-decide witnesses for a single-owner identity switch and delayed primary/statement/past_due failures (`in/IMPACT-c7f-gG.md:9–18,40–119`). This consult checked the load-bearing source paths and ran no application tests. P31's cross-bill interference remains derived, with external producer prevalence unresolved. No external BillTap implementation or store was inspected.
+- **Cost and minimum data:** complete supplied state may make each decision context larger, especially when an email has several candidate bills/events. That is the concrete tradeoff for avoiding a new dependency-closure algorithm in this repair. It is finite invocation data, not a proposal to read the whole store, retain message bodies, or broaden acquisition. Measure the amended capture's bytes and work on representative multi-candidate batches during impact; any later reduction must preserve the same reconstruction contract. No new resource ceiling is selected here.
+
+### Decision record for the caller
+
+Keep original-unit reconstruction and all input distinctions needed by its actual readers in C11/Slice 2; recommend non-lossy capture of the already supplied selection and evaluation states as the current technical direction · R5's existing replay promise remains unsatisfied by an unproved deletion of observable records; P31 supplies a finite reader map and conditional proof, not the missing upstream invariant · reject relying on deterministic order, generic store validity, DF-01 or a planned S6 guard as evidence that this bill-only projection is sufficient; no new input refusal or host identity policy is selected · decided-by: architect-recommendation · premises: [P10, P23, P27, P29, P31; S11-P1].
+
+**S11-P1 — verified source / supported inference:** the implementation's record joins are not uniformly bill-qualified, while contextOf deletes records by their own billId. The currently registered engine/host declarations and validators do not establish all non-interference conditions enumerated in P31. Preserving the complete already supplied state removes the *record-omission* dependency; it is not itself proof that the rest of the proposed C11 implementation is correct (`combine.ts:274–385`; `allocation.ts:59–60`; `types.ts:52–100`; `replay.ts:71–85`).
+
+The caller should append this whole return as Triage 11, amend the owning C11 section of DESIGN.md, CHANGE.md and APPROACH.md, and update the P31 dependency comparison in the existing premise/register records. Revise the existing B4/replay-projection and seam-census statements together so they no longer cite unproved record non-interference. At S3 close, context/CONTRACTS.md should record the actual capture boundary that shipped and retain S6's separate prospective version/identity obligations. No new ticket, parallel product canon or owner ruling is created by this return.
+
+### Evidence provenance
+
+All `in/` citations are this dispatch's copied inputs: **working-tree, uncommitted**, outside a Git worktree at `/workspace/scratch/23f000ce3682/packet143/in`; their bytes are not claimed to exist at either application HEAD or to have shipped. Historical exports are the three registered fixed copies from `f91b06bc17197723cd85dcfa5470a7666c38262e`, not a second current application checkout. Their supplied SHA-256 values matched. Source citations are at the pinned current application HEAD unless expressly historical.
+
+Input packet inventory, research-report sections and their replay/identity evidence were inspected across the supplied research history; detailed checking was scoped to the one requested C11 item and P31. This was not a fresh audit of every historical money-path result. All packet files were included in the byte-stability check. No withheld diagnosis, changelog, register answers, other dispatch, application writes, test execution, staging or commits were used.
+
+The following load-bearing bytes were hashed and rechecked before return. HEADs and the read evidence sets above were rechecked; no load-bearing digest changed. `[]` reports the clean read evidence set, not the cleanliness of the entire workspace.
+
+| Copied input path (relative to in/) | SHA-256 |
+|---|---|
+| SOURCE.md | 33489110736a7c60b8bea9b5fbe18f55b89634c5584d545f1920c475fe3dfab6 |
+| TRIAGE.md | 15766ed459b91625dd0c578d968ef150b077b170df3b97231f91bdae912e49c7 |
+| CONTEXT.md | e67893e93d266ffede5b368db18a3bcaa8a2966f4a193062f4e8df5368e5090c |
+| CHANGE.md | 79ead5b3bf5880cb3276a9a50432156cda6f93cd60839314a828ccdcb1d6efc9 |
+| DESIGN.md | ce8dfa228a0d61006478e8b0d09779eee52d2bd152bacccd5682ac3dcbb6c252 |
+| APPROACH.md | 58c489a10b82ef6ba37b15839ffd59fa9e94131f96f603b0ca50bde6920dcbda |
+| SCOPE.md | ce8d10c77c224cff6510e1e75d0ed5314c18c03cf97b0982a13452e6cdadfc2c |
+| VERIFICATION-7.md | 2ab9c71e6b87bcfc798699d2fb76bb81d26191d788657daa5bee0362bc45c1da |
+| VERIFICATION-6.md | e3a2c81bddafa279c96eb11e449633bb11ee5e1a0c6abbfec9da8948b3b80cbb |
+| VERIFICATION-4.md | 3513647c5270a4f1068ea390d2cbc7b68f68326a85549825521d3e9d50a6190e |
+| REPORT-recovery-r1-g4.md | 77c710f0dbf50fd12a2229c95317b0c3da3400fc1f91f8eb8562f7cdb1fee321 |
+| IMPACT-c7-gG.md | f672f225d8e2ee90ad9a0baf19800cf626aa06ae968aff65708fc137cc4d5b82 |
+| IMPACT-c7f-gG.md | a6ec9ba70cba9b5db514b4895510c4cfd15447976ca847ad39ccafbc25682e09 |
+| IMPACT-c7f-gA.md | ef281bc5739549a93bed3b304da7e619391090c659cf2217dc2865bd9756b39d |
+| project/AUTHORITY.md | 66d0d8b1b0d0bfd41607fabf846e78c21e2bff019a574147aff3791de9688d57 |
+| project/context/CONTRACTS.md | d01ca7c5d6b46c0e5625c34ab08c7126fd587b804184bc4f86b67d0c29dec01d |
+| project/context/MODULE.md | 66767d7fdda07f25d6a0beeda973906b072aea03f8d5f80065df16700da7d73d |
+| project/roles/chatgpt.yaml | e118ddc6302f857b37f3feb05b31077dd483e4288218f4069fd64e5dcca16bb6 |
+
+| Clean application path (relative to registered source root) | SHA-256 |
+|---|---|
+| src/engine/decide.ts | f4604a007e025344cf60c6c46eb009532d6be67e038666e2696fab38275677bb |
+| src/engine/replay.ts | 3f07a94f1de1e871d1800983bcb5eae3033247907aa745107a5b35440a2602f5 |
+| src/engine/combine.ts | 83f0f173189c750b757603045ab1efb1d4472de95e9d90e630ab056f29b51a25 |
+| src/engine/types.ts | 6f885d3cb0ffbd43f4345926f97afccd1e294693ed761be79bdecfe4afa4491c |
+| src/engine/owner.ts | 6e69a2e84ed3f56c0df0d78d4cae0dc51168fa65765243586ad3097191be9eec |
+| src/engine/allocation.ts | 2a5c5bf1edcd35b1b9caf683d3244749845c5f0c7796543d03fa4fc993e6550c |
+| src/engine/canonical.ts | acee1764b19e190b31b4cd727c9cfc742a3c171a360680c1694a49764f25d62f |
+| src/engine/state.ts | eb05cf9a66740acdd85ea973dbbdbc5f62533e8812f93c10eae9f30769c3eaef |
+| src/records/records.ts | a465532f1cca4c6a40760960eb8c3f5b21bc7569dff9ba246842e058d063b7ab |
+| src/store/memory.ts | f0e000c62c70faa555ddb8f86c6f25c7fdec9aefe22f3a149f18b1b851841e55 |
+| src/ports/host.ts | dc2b4bc669ee323156f1f77cf951a571c2020ae36088f2986ee4e0478dd655d9 |
+| context/specs/BillTap-Email-Payment-Detection/04-Data-privacy-and-compliance.md | 7d12b50b4750e28bafb76c444fa43d7df11b8194a2893ed4fd00a63a5cc94ec8 |
+
+| Fixed historical export | SHA-256 |
+|---|---|
+| 08_HANDOFF.md | 8d879455896dc7c65c4d17e1f9339bfd7473627a3122a8552c21d2d954c168e1 |
+| 04_DECISIONS.md | 00d86b5124b80f10e8ece5f1efac2cd35e37dc72c214f4200e774fb6b41e98df |
+| S3-DESIGN-NOTES.md | 818c7d54a9f043d1ce7e57f312ca27316fd459a8e419f8de5aa8e777ae6fa4f5 |
