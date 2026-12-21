@@ -41,7 +41,7 @@ gates:
   record: null
 unfinished:
 - path: scenarios/
-  lacks: "Finish comparisons and review every correction."
+  lacks: "Review all comparisons and capture the governing corrections."
 - path: build/
-  lacks: "Amend Slice 2, run fresh reviews, complete 3 and 4 and verify."
+  lacks: "Amend Slice 2 and run remaining review, build and verification steps."
 exceptions: []
