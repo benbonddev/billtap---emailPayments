@@ -2,15 +2,15 @@
 
 ## Where work stopped
 
-C9-1 folded G2. The C10 review copy names the precise assertion in S-14 that C10b changes.
+C10 review received on 0b81445.
 
 ## Next action
 
-Capture independent C10 verdict verbatim, then fold and check the freeze.
+Fold the fresh review and check its basis before any further action.
 
 ## In flight
 
-C10 closer 151 reserved. Candidate source and the old test remain untouched.
+No worker in flight. No change to production or historical S-14.
 
 C18 re-entry 2 is open. Do not implement a superseded handoff. Read OWNER-2026-12-20.md, fix-C18/00_ORIENT.md, BUDGET.md and the latest gate records. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 

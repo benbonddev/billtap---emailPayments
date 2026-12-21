@@ -300,3 +300,5 @@ This is another preservation detail in an enumerated audience. c7 F M17–19 enu
 Footprint: same C10b dates, eligibility, producer, consumers, records, replay and effects. Same P-8, same X32 scope and ownership. No new present-day reliance, research class, approach, trigger, premise verification, scope decision or closure without correction. The old amount, identity, closure, negative payment, hold, card and effect checks transfer. Only the no-write assertion for August is displaced. No production edit authorized by this correction.
 
 C9-1 folded G2. C18-10t separates earlier September settlement from S-12 A own-zero closure and names the August assertion superseded by C10b. The original synthetic fixture stays fixed. All other Slice 4 checks and the whole-plan checks in §36 carry through. A fresh closer on the amended handoff is required.
+
+C10 received, good with targeted amendments. D-010 verbatim transcription in 07_CYCLES/C10.closer.md. No approval. C10-1 concerns card coverage for a split payment.

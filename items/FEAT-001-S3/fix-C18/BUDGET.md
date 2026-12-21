@@ -149,3 +149,5 @@ Coordinator record for 143: dispatched via spawn_agent with model gpt-6.1-sol, r
 C9 external is the ninth review return. Re-entry 2 uses the same lineage. The adjudication is a build-role dispatch and counts once as a returned external review, not as a deep-role dispatch. 150/154 deep dispatches, 9/22 cycles, 9/40 returns, impact 8/10, re-gates 1/6, outer S3 18/31. Repair 3 cleared 1/14 and repair 4 has not entered code review.
 
 151: fresh C10 closer gpt-6.1-sol xhigh. Review 10/22, return 10/40 reserved without refund. sha256:0eba76b94ed23e9c6c1b6e931639b35c61afd81b76094cdbdef259d55380eea8. Basis in dispatch/151-closer-c10/REVIEW.yaml.
+
+151: C10 returned good with targeted amendments at 0b814459ab0509c47960f7b465b292234c5071a3. D-010 verbatim transcription in 07_CYCLES/C10.closer.md. Basis and review copy hash unchanged. 10 returns consumed.

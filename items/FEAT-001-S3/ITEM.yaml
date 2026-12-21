@@ -48,7 +48,7 @@ gates:
   record: null
 unfinished:
 - path: fix-C18/
-  lacks: "Independent C10 review and freeze."
+  lacks: "C10 disposition and new freeze."
 - path: scenarios/
   lacks: "Independently derive and review S-14-C18."
 - path: build/
