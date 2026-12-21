@@ -2,15 +2,15 @@
 
 ## Where work stopped
 
-The S-71 primary date discrepancy returned to both scenario roles. Their independent supplements are preserved. Implementation and proof of C18 Slice 2 are in progress.
+C18-2 implementation is being verified. Both independent S-71 primary supplements agree on the preserved scheduling and are accepted.
 
 ## Next action
 
-Reconcile the S-71 supplements, then finish the candidate proof and checkpoint the amended code before review.
+Complete C18-2 verification and save the full candidate before fresh review number 2.
 
 ## In flight
 
-C18 Slice 2 in progress on the 401a74d code base. Check build/EXECUTION-MAP.md and git status, recover only tested work. Initial production and test edits are not part of this scenario checkpoint. No amended slice review yet.
+Developer C18-2 and coordinator validation. The 298a3e9 scenario correction changes no implementation contract. Check EXECUTION-MAP, CONTRACT-LEDGER and the working set before resuming. No code checkpoint in this commit.
 
 C18 design C8 is review-cleared at cd1d046 under the standing mandate. Use fix-C18/APPROVAL.yaml and 08_HANDOFF.md. Read OWNER-2026-12-20.md and fix-C18/BUDGET.md. Deep consumption 150/154 if reopened. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 

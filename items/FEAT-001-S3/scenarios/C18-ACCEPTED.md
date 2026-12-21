@@ -69,3 +69,24 @@ frozen contract. They leave no financial decision pending for the selected
 cases. T-X15 and wider T-X16, producer identity assumptions, card transport and
 native capacity remain at the boundaries already recorded. Passing this gate
 does not prove the code. Keep S-01 through S-68 and the original C18 cases.
+
+## Amendment to S-71 I, primary only
+
+The supplemental writer and reviewer records at 298a3e9 supersede both earlier
+worked answers for this exact synthetic input. The unchanged S-71.inputs.md is
+the complete stimulus. The original statement, identity and pastdue witnesses
+and the single-interpretation date ordering case are unchanged.
+
+The initial several-owner slot uses failed precedence. The B statement closes
+the candidate for the new B schedule. At the actual event resolution both A
+claims are retained. The main slot therefore processes the failure first, and
+the original primary return runs in the tail under C18-11c. The resulting order
+is 0:statement, 1:failed, 2:failed, 1:returned. This is distinct from C18-3f,
+where both kinds already had their own slots.
+
+AA ends on Oct 3, ALA reverses once, and the claim dated Oct 2 adds evidence
+to an already-ended payment under A15/A22. Keep that claim's original identity
+A/1, AA and the October occurrence. Do not change the end date or reverse a second
+time. A owes 10000 cents and B owes 5000 from the dated zero plus BB's later
+failure. The contract preserves scheduling. This corrects the synthetic answer
+and requires no forward scheduling change.

@@ -28,7 +28,7 @@ gates:
   record: fix-C18/APPROVAL.yaml, 07_CYCLES/C8.closer.md and 08_HANDOFF.md. Conditional authority under the standing mandate.
 - gate: scenarios-C18
   result: passed
-  cleared_commit: 76ea52b883ce9511019a8b69f2922330e680498d
+  cleared_commit: 298a3e93181e9170d39e2f6e4c1adf4986e5b5c7
   record: S-69 through S-77, independent blind work and comparisons for C18-2, C18-3 and C18-4 under scenarios/.
 - gate: code-review-S3
   result: pending
@@ -40,8 +40,8 @@ gates:
   cleared_commit: null
   record: null
 unfinished:
-- path: scenarios/
-  lacks: "Apply the supplemental date disposition."
 - path: build/C18-S2-AMENDMENT.md
-  lacks: "Finish proof and fresh review 2/14, then Slices 3 and 4."
+  lacks: "Complete proof, checkpoint and review Slice 2."
+- path: build/
+  lacks: "Build and review 3 and 4, then integrated and outer reviews and verification."
 exceptions: []
