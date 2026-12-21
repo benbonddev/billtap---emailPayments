@@ -52,3 +52,9 @@ Repair 3 review 3/14 assigned to this candidate. The P2 and prior disposition re
 Repair 3 review 3/14 cleared on baa5d7c9a2d40520cb320217923307745d285579. C18-S3-REVIEW-3.md and C18-S3-DISPOSITION-3.md. Verified no candidate changes. All original and C11 controls retained. The duplicate choice in review 2 has a separate regression. Repair 4 verification and review remain pending.
 
 The original reviewer collected the already-running Jest process after returning the review. It exited 0. All 421 tests in 3 suites passed, with no snapshots. The coordinator rechecked the complete validation manifest against the live repository and compared source and tests against the exact reviewed commit. The fresh integrated run on the isolated archive of baa5d7c remains separate from that focused result.
+
+## Repair 4 review 1/14
+
+Full review assigned for the first time on the commit containing this record. The validation attached to baa5d7c9a2d40520cb320217923307745d285579 covers this exact candidate. The current source, test, script and configuration hashes still match both manifests (2d5a453b5c6aa815e467676e75b570ca57a367ed54fc3dd2296890d36dba34b5). All repair 4 statement and return suites, S-42, the C18 cases, review cycles 13 and 16, and the independently updated four-write S-14 are included. See C18-S3-VALIDATION.md for environment and commands. Only the three-file handoff goes to the independent reviewer. No clearance until disposition.
+
+The ITEM index now also points at the inherited repair 1 review (37088fa). Its disposition at eee4930 added tests with no implementation change. C18-S1-ADJ-1.md records the separate T-X2 obligation. This index entry does not consume or claim a new review.

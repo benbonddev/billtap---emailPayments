@@ -30,6 +30,10 @@ gates:
   result: passed
   cleared_commit: 42b30d698d886588c67920fd89471ed3b6259ae4
   record: C18-ACCEPTED.md, independent writer and blind working for both supplements and the S-78-T recheck. REVIEW-C18-S-78-T.md governs challenged cases, REVIEW-C18-S-78.md otherwise. Preserve REVIEW-C18-S-14-C18.md and earlier accepted controls.
+- gate: code-review-C18-S1
+  result: passed
+  cleared_commit: 37088fa30704eef4f2546c80395f5820624e630d
+  record: Historical slice clearance in build/C18-S1-REVIEW.md and C18-S1-REPORT.md. See C18-S1-ADJ-1.md for T-X2.
 - gate: code-review-C18-S2
   result: passed
   cleared_commit: 1e2e58c5121b3f3ef80e67114d3b14fa1adac86a
@@ -41,7 +45,7 @@ gates:
 - gate: code-review-C18-S4
   result: pending
   cleared_commit: null
-  record: C18-S4-REPORT.md with C11 addendum. Prepare independent review 1/14.
+  record: build/C18-S4-REPORT.md with C11 addendum. Independent review 1/14 assigned.
 - gate: code-review-S3
   result: pending
   cleared_commit: null
@@ -53,5 +57,5 @@ gates:
   record: null
 unfinished:
 - path: build/
-  lacks: "Repair 4 proof and review, integrated and outer reviews and verification."
+  lacks: "Repair 4 review, integrated and outer reviews and verification."
 exceptions: []

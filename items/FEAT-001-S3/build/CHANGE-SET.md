@@ -71,3 +71,7 @@ The developer's added C18-S3-CHALLENGE-2.md was already checkpointed at 4c2bd85 
 | items/FEAT-001-S3/build/C18-S3-REPORT.md, EXECUTION-MAP.md, CONTRACT-LEDGER.md, implementation/WORK-REPORT.md, DEVIATIONS.md and CHANGE-SET.md | Record review 2's bounded correction, counter, preservation evidence and focused proof. |
 
 The reviewed f4aef30 source is byte-identical to that at 13e12f9 before the correction. The F1 probe, independent disposition and coordinator ruling remain at their earlier checkpoints. Fresh before/after manifests and the exact patch are retained under .work/c18-r3-f1.
+
+### Repair 4 first review preparation at 2b5c9f4
+
+No source, test or scenario changed on re-entry. The original implementation touched decide.ts, owner.ts, relate.ts and reviewCycle18.test.ts. C11 subsequently reconciled decideStatements.test.ts. The intervening repair 3 edits to decide.ts and reviewCycle18.test.ts have separate attribution. Exact original, S-14-only, intervening shared-path and combined patches, manifest checks and current probe outputs are under .work/c18-r4-reentry. This preparation updates C18-S4-REPORT.md, EXECUTION-MAP.md, CONTRACT-LEDGER.md, implementation/WORK-REPORT.md and this change record.

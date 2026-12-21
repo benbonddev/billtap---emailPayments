@@ -60,3 +60,13 @@ The coordinator owns ordinary package-wide validation, independent kit reviews, 
 C18-S3-DISPOSITION-2.md reproduced both allocation-derived paths. The ruled C7 correction now projects a repeated actual attempt identity once on a question, in original first-encounter order. The entered amounts still come from every accepted allocation and the counted money is unchanged. The follow-up in C18-S3-REPORT.md records test evidence, candidate limits and preservation of previous work.
 
 The developer did not perform package-wide validation, kit reviews, return or gate recording, Git checkpoint or authenticated publication. The coordinator owns those steps. Pure-engine proof does not exercise S6 token issuance, stale answers or action execution.
+
+## Repair 4 first independent review
+
+Keep a statement’s governing figure as of its date and preserve an earlier payment’s correction window and dated zero evidence.
+
+src/engine/decide.ts — Apply dated statement balances and qualify zero evidence and closure per occurrence.
+
+src/engine/owner.ts — Match payment-dated failed and returned claims against the eligible correction window.
+
+src/engine/relate.ts — Calculate the bounded correction endpoint from the ordinary opening, provisional opening and counted-payment dates.

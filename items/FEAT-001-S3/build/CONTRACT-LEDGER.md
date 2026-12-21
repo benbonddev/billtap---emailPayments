@@ -53,3 +53,7 @@ Placement, options, candidates, actions, finance and explicit payment/attempt me
 ### C7 email payment choice identities following review 2
 
 The shared card producer iterates the distinct actual attempt IDs in their received order before converting them to references. A repeated allocation row names its underlying transfer once. Distinct transfers remain separate even with matching dates and amounts. A host payment with the same textual ID remains in its separate payments field. An absent list stays absent, and an existing empty list stays empty. This sequence also supplies the original C7a/b coverage calculation. Selection and evaluation records, financial allocation parts, C1 moves, C2 ranks, actual cycle-picker options and the creating proposal's local payment_row retain their contracts.
+
+### Repair 4 after the C11 payment-question changes
+
+The C9, C10, C10a, C10b and C18-10t contracts above apply to 2b5c9f4. The question projection changes in decide.ts retain transfer identity and affected keys for an ambiguous correction. They grant no authority to extend a watch, choose a rival, write a statement balance or close a cycle. X27’s statement-first and return-first histories on the Oct 23 and Oct 25 boundaries retain the same Oct 20 zero and end at 10000 remaining. The comparison, counted-payment controls and S-14’s distinct per-cycle records remain verified on the same source.

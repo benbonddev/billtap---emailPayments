@@ -2,15 +2,15 @@
 
 ## Where work stopped
 
-Repair 3 cleared on baa5d7c9.
+Repair 4 revalidation complete on the shared implementation.
 
 ## Next action
 
-Re-ground repair 4 against the shared source, confirm the ledger, scenarios and report before independent review 1.
+Capture the repair 4 return verbatim and disposition it against the reviewed source.
 
 ## In flight
 
-Same developer, repair 4 revalidation only. Preserve the tested source.
+Fresh gpt-6.1-sol high. Repair 4 review 1/14.
 
 C18 design C11 is review-cleared at 0d39ef2 under the standing mandate. Use fix-C18/APPROVAL.yaml and 08_HANDOFF.md. Read OWNER-2026-12-20.md and fix-C18/BUDGET.md. Deep consumption 166/166 if reopened. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 

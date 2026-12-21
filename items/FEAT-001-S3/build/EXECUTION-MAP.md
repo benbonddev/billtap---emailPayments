@@ -4,8 +4,8 @@
 | --- | --- | --- |
 | 1 | Closed on its existing review | The last-held allocation and lineage move are inputs to the remaining repairs. Keep the original acceptance in reviewCycle18.test.ts. |
 | 2 | Closed on review 2 at 1e2e58c | C18-3a–t, 8a–c and 11a–i. Scenarios S-69–71 and the corrected S-71 I primary. C18-S2-AMENDMENT.md, C18-S2-VALIDATION.md and C18-S2-DISPOSITION-2.md record the implementation, full validation and review disposition. |
-| 3 | Earlier review 1 cleared b8f1d77. C11 candidate implemented, independent review 2 pending. | S-72–74 remain in place. S-78/S-78-T exercise split and paired coverage, cross-bill repeated IDs, both prefix controls and C11 v2 reconstruction. See the reopened repair 3 report and proposal census. |
-| 4 | C11 reconciles S-14. Full repair review pending. | S-75–77 and the S-76 supplement cover C18-9a–h, 10a–g and 10o–s. S-14 now checks C18-10t through the proposal, applied records and combined view. |
+| 3 | Closed on review 3 at baa5d7c after the C11 coverage and F1 choice corrections. | S-72–74 remain in place. S-78/S-78-T exercise split and paired coverage, cross-bill repeated IDs, both prefix controls and C11 v2 reconstruction. See the reopened repair 3 report and proposal census. |
+| 4 | S-14 reconciled and validation verified on 2b5c9f4. Ready for review 1 of 14. | S-75–77 and the S-76 supplement cover C18-9a–h, 10a–g and 10o–s. S-14 now checks C18-10t through the proposal, applied records and combined view. |
 
 The original run baseline is f91b06b. Repair Slice 2 entered the amendment gate at 401a74d with production identical to 7fede55. Current scenario supplement 7e06dd9 changes only item and scenario records. Immutable Git revisions establish the working sets including absence of new files. Local original, amendment, pre-R4 and corrected copies and proof runs are in .work/c18-amend.
 
@@ -40,3 +40,7 @@ Reopened repair 3 developer proof is recorded in C18-S3-REPORT.md. Coordinator v
 ## Repair 3 review 2 follow-up at 13e12f9
 
 The coordinator accepted F1/P2 after the independent investigation and C18-S3-DISPOSITION-2.md. The successor in the DD-09 two-predecessor case carries both parts of a single transfer. Both the closed-cycle unmatched failure and differing receipt listed the email transfer twice. The correction is confined to question reference construction. C18-S3-REPORT.md records the discriminating cases and projection census. Next independent repair 3 review is 3 of 14 on the checkpointed candidate. Repair 4 full review and the outer S3 gate remain open.
+
+## Repair 4 first review entry at 2b5c9f4
+
+Repair 3 closed in round 3 on baa5d7c. Repair 4's three production paths, C11 S-14 reconciliation, S-75–77 and X27 were re-grounded on the identical current source. The ten historical direct probes and the S-14 probe matched the saved outputs. The 1128-test coordinator validation matches this tree. C18-S4-REPORT.md records scope, exact shared patches, C9/C10a/C10b and all preservation checks. Repair 4 is ready for review 1 of 14. Outer S3 remains at 18 of 31.
