@@ -324,3 +324,7 @@ C7a newly relies on the correspondence between question references, their state 
 Verification 8 returned P32 answered. The flagged long slash-separated field inventory is a schema description. The report contains module source references and synthetic test descriptions only. Fold with complete c9 evidence.
 
 M04–05 received, supporting the prefix, lifecycle and revision inventory. The worked example is a repository test. c9 groups 1 and 3 have no follow-up missions. Dispatch M03-F1 verbatim on the permitted roots, with no expansion into the excluded host.
+
+The M03-F1-F1 observation requires an application implementation outside the current module source. Carry this to S6. No new automatic round or unresolved in-engine dependency.
+
+2026-12-21. C10-1 consolidated fold after c9 and verification 8. The non-picker occurrence set expands to unreversed allocation keys per named attempt as well as all earlier contributions. The footprint recorded before c9 is unchanged. M03-F1 establishes a limit of the current source. A future answer consumer is no premise of this repair. The existing S6 obligations are retained without a host build. P32 answered. Triage 12 keeps all obligations. No closure without correction and no contract sweep triggered. R4/P-4 remains in repair 3. Carry 7a–7f and the group controls intact. Add 7g–7j and repeat the census before repair 3 review 2. Preserve S-14-C18 for repair 4. Re-gate the changed allocation projection before rendering a new review.

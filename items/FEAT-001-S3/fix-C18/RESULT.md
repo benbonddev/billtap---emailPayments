@@ -1,3 +1,3 @@
-verdict: needs-impact
+verdict: needs-gate
 
-All three c9 groups received. M03-F1, the single automatic follow-up, is pending.
+C7a changes the projection rule for a single named attempt with multiple allocations. No approval.

@@ -7,15 +7,15 @@ Earlier extensions D-004, D-008 and D-015 remain history. No consumed counter re
 | Counter | Used / current state | Previous effective limit | Current limit |
 | --- | ---: | ---: | ---: |
 | Problem research rounds per question set | Preserve each published set's history; later set records unavailable | 3 | 7 |
-| Impact rounds per candidate | 9 (c9, C7a) | 6 | 10 |
-| Scoped re-gates after the first gate | 1 | 2 | 6 |
+| Impact rounds per candidate | 9 (c9 folded, C7a) | 6 | 10 |
+| Scoped re-gates after the first gate | 2 | 2 | 6 |
 | Deep review cycles per lineage | 10 | 18 | 22 |
 | Review returns across lineages | 10 | 36 | 40 |
-| Dispatches across roles and re-entries | 158 | 154 | 166 |
+| Dispatches across roles and re-entries | 159 | 154 | 166 |
 | Outer S3 code review cycles | 18 | 27 | 31 |
 
-Current role totals: plan1 18; plan2 103; verify 8; investigate 6; gate 2;
-red-team 1; closer 7; architect 13. Sum: 158. Next new dispatch: 159.
+Current role totals: plan1 18; plan2 103; verify 8; investigate 6; gate 3;
+red-team 1; closer 7; architect 13. Sum: 159. Next new dispatch: 160.
 
 The last published orientation only counted 100 dispatches and impact c1-c5. The
 later session's conversation record reports completed consumption through dispatch
@@ -179,3 +179,7 @@ C9 external is the ninth review return. Re-entry 2 uses the same lineage. The ad
 156 received, verdict: complete. See research/IMPACT-c9-g3.md and its follow-up. No credit returned.
 
 158: c9f group 2, gpt-6.1-sol high. Automatic single follow-up round within c9, no new impact round.
+
+158 received, verdict: partial. See research/IMPACT-c9f-g2.md and its follow-up. No credit returned.
+
+159: fresh independent gpt-6.1-sol xhigh, scoped re-gate 2/6. C7a. Earlier gate retained as 05_GATE-2.md.

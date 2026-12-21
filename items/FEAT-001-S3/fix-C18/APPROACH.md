@@ -73,8 +73,17 @@ usable allocation anchor. With no credit anchor, keep the existing host/home ter
 fallback without opening a different email amount tier. All-unplaceable receipt group
 returns terminal null. Retained absent-host allocation keys are still anchors.
 
-C7 carries the complete payment occurrence union, except picker occurrences equal offered
-keys. No new host/email identity merge, card transport or application action is built.
+C7/C7a uses the evaluation state's complete payment occurrence union for non-picker
+questions. Retain the unit key, C2 last-held key per named attempt and all named
+host-entry keys. Include each distinct key of the named attempt's allocations with
+no reversedAt, including suspended and merged records. Keep last-held coverage
+independent of that filter and do not require host presence. Use actual named
+attempt identities at this point in the prefix. A choice among payments remains a
+question. Actual cycle pickers still list only the keys they offer. Keep the anchor,
+option/candidate lists, amounts and actions independent. Using just the last holder
+misses other allocations reversed by a correction. Using only live rows misses
+suspended/merged ones. Using all history adds keys a reversal has already removed.
+The pure projection has no new writer or permission. No new host/email identity merge, card transport or application action is built.
 Triage 10 assigns these group/placement refinements fix-now. Their current evidence
 is retained; no unavailable historical verdict is being invented.
 
@@ -142,10 +151,13 @@ replay repair. Full selection inputs reuse the existing resolver and state bound
 
 ## Gate delta and proof
 
-The earlier approach gate predates the C7 re-entry and C10/C11 mechanisms. A scoped gate
-is required for C3 semantic entry completion, group-before-placement refinements, the
-correction-only endpoint/evidence-retention split and exact replay selection context.
-No old gate is claimed to clear these. Triage 10 and V6 P29/P30 are folded in
+The new scoped architecture question is C7a, how a non-picker question covers
+a split attempt independently of ownership and placement. Triage 12 keeps this in
+F4/R4. The C9-1 exception for synthetic S-14 changes one preservation assertion
+because C10b retains dated evidence even without a closure. That mechanism stands.
+Prior gate 2 considered C3 semantic entry completion, group-before-placement,
+the correction-only endpoint/evidence-retention split and replay selection context.
+That review predates C7a. Triage 10 and V6 P29/P30 are folded in
 DIAGNOSIS §31. Its NQ1 is already answered against current equivalence by G4 M11
 and the architect's direct check; new replay correctness remains a proposed guarantee.
 Both c7 and the c8 capture amendment are folded (§§33–35). P01–P28 remain mapped in §29.
@@ -154,15 +166,14 @@ Proof follows the existing four repair slices. Slice 2 owns C3/C8/C11; Slice 3 C
 Slice 4 C9/C10. Retain every original acceptance, adding the explicit re-entry cases in
 DESIGN.md. Compare raw contexts/codec bytes as well as public replay values and actual
 selected identities. Test both statement/return orders with discriminating amounts,
-boundary dates, ambiguous pools and every extended-path negative condition. Tests are
-not yet run for the amendment. A failed discriminating pilot returns to design.
+boundary dates, ambiguous pools and every extended-path negative condition. The new coverage proof has not run. A failed discriminating pilot returns to design.
 
 Current state: NOT READY. Triage 11 keeps C11 in scope. The four c8 reports
 cover both loops and actual/simulated writers, serialization and event membership,
 exact unit identity and all current transport readers. They support preserving
-the complete per-invocation state. No candidate implementation has been tested.
+the complete per-invocation state. The engine checkpoint 2c14f48 has a known S-14 preservation conflict and predates C7a.
 
-## Blast summary after c7 and c8
+## Impact after c7, c8 and c9
 
 Surfaces moved: deciding-entry and nested canonicalization, purpose-specific amount
 selection, complete receipt/credit groups and card coverage, correction-specific
@@ -173,7 +184,7 @@ Generic record schemas, store transactions and combined arithmetic are unchanged
 |---|---|---|
 | Canonical input and ordered state changes: normalize, resolveOwner, decide, applyChanges, displace | Changed C3 entry paths; lower-level raw-state readers retain their contracts. Ordered evidence/Change/proposal sequences are preserved, not permuted. Store codecs remain observers with their existing byte/revision semantics (c7 A M01–03). | Slice 2 3a–3t, including parent ties, direct overlay positional read, pure inputs and noncommuting ordered operations. |
 | Per-claim money and provenance: select, match, allocate, reschedule, hold, display | Changed financial/display readers C3; existing identifiers/statement priority preserved (c7 B M04–06). Real extractor, digest and ID mapping excluded from built claims, owed at FEAT-002/S6. | Slice 2 3b–3e/3l/3n–3q, semantic assertions independently of permutation equality. |
-| Receipt/credit group, anchor and card identity: lifecycle/number/allocation/host changes | Changed C4–C7; all member IDs/dates retained before representative choice. Higher binding cardinality, old cross-tier/pairing policy, no-write Ask and global trust guards preserved (c7 C/D). | Slice 3 4a–4g/5a–5g/6a–6i/7a–7f; cross-binding credit Ignore control and every anchor/no-anchor route. |
+| Receipt/credit group, anchor and card identity: lifecycle/number/allocation/host changes | Changed C4–C7; all member IDs/dates retained before representative choice. Higher binding cardinality, old cross-tier/pairing policy, no-write Ask and global trust guards preserved (c7 C/D). | Slice 3 4a–4g/5a–5g/6a–6i/7a–7j; cross-binding credit Ignore control and every anchor/no-anchor route. |
 | Per-cycle balance/settlement and correction pool: statements, zero assertions, returns, payments, overlays, lineage | Changed C9/C10 evidence and endpoint; ordinary watch users fenced from new helper, existing arithmetic and authority conditions preserved (c7 E/F). Positive covered-balance and earlier-revision past_due admission are T-X29/T-X30. | Slice 4 9a–9h/10a–10g/10o–10s; both orders, unequal money, host/email/paired forms, exact endpoints and negative eligibility. |
 | Recorded event selection/evaluation and replay | Changed C11 normal/tail producer, v2 decoder and exact replay; code-produced counterexamples show cached identity, primary and placeholder differences (c7 G/c7f G). Generic JSON unchanged; historical migration excluded only under DF-01/SCOPE10. | Slice 2 11a–11i, public triple plus actual owner/occurrence/refs, raw/codec values, global-key competitors, capture cost and all 47 typed arrays. |
 | Current allocation-state/lineage and malformed-evidence guards | Carried C1/C2/C8, current-source implemented; later slices preserve marks, last holder, ended rows and distinct diagnostics. | Closed Slice 1 1a–1e/2a–2e plus Slice 2 8a–8c; no reset or redundant new mechanism. |
@@ -211,3 +222,18 @@ contexts for some inputs, with up to two state snapshots per unit. Slice 2 measu
 size and work on synthetic multi-bill, multi-unit inputs and checks that event
 filtering and equal-state elision still operate. No extra acquisition or storage
 outside the existing decision context is authorized. See V7 and Triage 11.
+
+### C7a proof and limits
+
+P32 and c9 M01–M05 trace the pre-unit state, attemptId joins, optional marks,
+actual correction changes and generic store revision effects at 7fede55. The direct
+engine contract permits supplied splits. No deployed split population is assumed.
+Compare Review, Reconcile, matching receipt/refund questions, actual single-payment
+correction, and controls for picker and row. Vary supply order, ID rankings, duplicate
+and missing-host keys, secondary-only reversal, merged and suspended marks, ended
+fallback, in-call references and codec replay. Additional keys can increase question
+width and the number of later stamps. Do not change action authority, options or
+financial allocation. S6 must map IDs, keep the complete target set, stamp every
+listed cycle and available host fingerprint and prove stale-answer behavior. Neither
+the pure proposals nor a generic record commit establish that unbuilt application
+path.

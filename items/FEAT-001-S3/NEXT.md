@@ -2,15 +2,15 @@
 
 ## Where work stopped
 
-c9 groups 1–3 and verification 8 saved.
+C7a impact and P32 folded. C10-1 amendment prepared.
 
 ## Next action
 
-Save the independent M03-F1 follow-up and fold c9 against P32 and the prior controls.
+Record independent architecture review, resolve any issues, then render for the mandatory fresh closing review.
 
 ## In flight
 
-158 on the application consumer boundary only. No source edits.
+Scoped gate 159. No implementation work.
 
 C18 re-entry 2 is open. Do not implement a superseded handoff. Read OWNER-2026-12-20.md, fix-C18/00_ORIENT.md, BUDGET.md and the latest gate records. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 

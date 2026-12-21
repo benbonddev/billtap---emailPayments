@@ -587,3 +587,7 @@ Verbatim raise: RAISE-C9-1.md, identical to 07_CYCLES/C9.external.md. Re-entry 2
 - Relationship: owed P-4/F4, R4, previous C7 fix-now scope. Separate from residual picker amounts, refund answer authority and S6 stamp issuance.
 - Closure state: owed. G4 C7a, repair 3 must reopen for the affected work and be proved and reviewed again, retaining its prior counter. Original 7a–7f and group, identity, replay and no-write controls survive.
 - Escape: plan · the evidence was there but not integrated · cross every question's projected occurrences with each named attempt's allocation write set, independently of anchor and option assertions.
+
+### C10-1 disposition after Triage 12
+
+Confirmed, owed R4. Triage 12 C7/C7a/F4/C10-1 and c9 G1–G3 with V8 distinguish a whole-attempt correction from placement of one payment. M03-F1 leaves application execution out of the observed claim. C18-7g–7j plus 7a–7f replace the narrow proof in Slice 3. The correction covers the question's occurrence list only. S6 authority, persistence and answer guards remain separate. The prior S-74 concrete assertions transfer, plus a new independently derived split supplement S-78. Closure state: owed by repair 3. C9-1 remains owed by repair 4.
