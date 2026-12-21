@@ -1,0 +1,57 @@
+# S-14-C18 comparison and corrected oracle
+
+**Decision.** The C18-10t acceptance row requires exactly four changes. The writer and blind reviewer agree on all three final remaining amounts, spending, settlement, owner and the absence of payments and effects. Both overstate the September writes, and the blind calculation also adds an October dated balance. Those errors affect the proposed mutations and resulting record fields even though they leave the balances in this example unchanged. The following oracle supersedes those parts of both calculations.
+
+## Correct proposal
+
+For `acct-1`, `obs-1` / `msg-1`, there is one subject `0:statement`. Outcome `statement`, result `applied`, rule 27 `R7.statement`, trust `verified_accepted`, owner `{kind: owner, binding: {bnd-A1, 1}, occurrence: bill-A@2026-10-15, early: false}`, bill `bill-A`, accepted signer `acmepower.example`, template digest `D1`. The signer's selector `s1` is verdict evidence. The proposal's accepted signer is the lower-case domain.
+
+| Target | Required mutation | Persisted result when applied |
+| --- | --- | --- |
+| bill-A@2026-08-07 | `set_balance_assertion`, 0 cents, statement date 2026-10-01 | Create August's email-side cycle state to carry dated zero. Its balance rests on October 1. No closure, hold action, own statement metadata or payment action. |
+| bill-A@2026-09-07 | `set_closure`, reason `settled_per_statement`, as of 2026-10-01 | September carries the dated closure. Its separate dated balance and balance-assertion basis remain absent. Hold absent before and after. |
+| bill-A@2026-10-15 | `apply_statement`, statement date 2026-10-01, expected 10000 cents on basis `statement` | October owns the statement and its window opens October 1. Its due date is October 15. No minimum due, separate dated balance, or closure. |
+| bnd-A1 | `update_binding`, `statementSeen=true` | The owner binding now records that it has seen a verified statement. |
+
+This is an exact multiset with one of each change. The row order is a convenient presentation. Claim order is trivial here. Evaluate September with no closure before granting its closure. No temporary test state is an outgoing change. The preserved ordering obligations do not supply a new cross-key array-index contract. Cards `[]`, monitoring effects `[]`. No other changes, new payment, allocation, settled amount, or email payment date.
+
+## Differences and their disposition
+
+| Point | Writer | Blind | Governing resolution |
+| --- | --- | --- | --- |
+| August, relative to historical S-14 | Adds one dated zero only | Same | Both correct. B7 replaces only the historical August no-write assertion. C18-10t requires the extra write even though August already settled and lacks any prior CycleState. |
+| September zero | Persists an assertion as well as a closure | Same | Both incorrect. D-014/C10b evaluate a zero on a throwaway unclosed state. Remaining is zero, so the existing open path closes. The alternative that persists a zero without closing applies when the throwaway remainder is positive. C18-10t and the original closure-only result fix the successful branch here. Strike the September balance assertion, any persisted zero and any corresponding balance basis. Keep the closure as of October 1. |
+| September hold | Treats an explicit end as optional | Includes an explicit end | Both must exclude it for this input. There is no hold to end and C18-10t fixes a four-change multiset. A fifth no-op fails the proposal assertion even if the applied records match. The general instruction to end an existing hold does not grant a second September change here. |
+| October amount | Correctly uses expected 10000, with a separate dated balance absent | Also persists a separate dated 10000 | Writer governs, with the expected amount's basis explicitly `statement`. Spec 03 Statement row, spec 07 combined steps 4–5, original S-14, B7 and C18-10t distinguish a current due figure from a dated past-due balance. No prior assertion or closure needs replacement here. Strike the blind October assertion and its supposed dated-balance field. |
+| Count, ordering and grounds for uncertainty | Five changes, or six with explicit hold end, after removing the temporary calculation from its list | Seven changes | Exactly four. B7 preserves the three historical changes and C18-10t adds August alone. The original blind packet's summary lacks that exact count. Independent serialization order and store-assigned revisions remain unpinned, but change count, contents, September hold behavior and the October balance basis are fully settled. |
+| Detail omitted from one or both summaries | Spells out trust, unscheduled balances and fallback windows | Gives selector, counts, delta and raw host rows | Complementary details. Preserve historical owner `early:false`, the proposal's domain-only accepted signer and the explicit expected basis. August, September, October not-yet-scheduled cents are 0, 0, 10000 because scheduled amounts are absent. September's no-statement opening is August 17. October's D−21 reference is September 24, superseded by the October 1 own statement. An exact August fallback depending on July's paid mark is unspecified and immaterial. |
+
+## Fixture fidelity
+
+| Input stand-in | Shape and behavior checked |
+| --- | --- |
+| Shared account, bill and host | FIXTURES-A supplies an active Gmail account, New York civil dates, fixed monthly 10000-cent bill, no debt, no card target, and host default flags. Original S-14 supplies the authoritative occurrence list and August 5 last-paid date. The shared October 7 occurrence, September 4 last-paid date and November example do not enter the call. The explicit host includes August even though it is older than 35 days; there is no extra age or stored-state gate on the supplied occurrences. |
+| Host payment and outside bill pay | `p-aug` is the settled host payment on August 5 and counts once. It has no email attempt, allocation or overlay. September has no recorded payment, paid date or reconciliation. The bank bill pay is narrative. This matches spec 05 CYC-29 and MN-01 and preserves the separation of host and email records in spec 07. |
+| Stored CycleStates and empty collections | Only September and October have initial email cycle records, keyed to their actual due dates. Both start without statement metadata, closure, hold or balance. August has no record. Shared initial revisions, false redaction and empty optional state match FIXTURES-A. No attempt, allocation, pending, overlay, copy, or calendar override affects eligibility or arithmetic. |
+| Observation, identity and qualification | The ordinary inbox message is verified at the current active binding's allowed signing domain. `sentAt` 13:00 UTC and observation/anchored/device time 15:00 UTC all fall on October 1 locally. One interpretation at revision 1, one event and one agreeing statement claim give one certain owner. Fresh template stamp 7 and `t-acme/D1` support the two distinct qualified locators. The absent binding-level amount label is a deliberate override. Neither a fresh separate earlier-cycle certainty gate nor an independent probation gate is specified. |
+| Money, dates and eligibility | Exact cents, one statement date, zero past due and positive due. The two earlier due dates are strictly less than October 1. The own occurrence is the first due on or after it. Zero is never a payment or minimum. August is fully payment-settled, uncanceled and free of closure/redaction. September is open and has no competing retained figure. This exercises both branches with no invented event or external input. |
+| Request excerpts, shape and limits | The standalone request and C10b match the assigned evidence and closure rules. They give behavior and partial change notation; the supplemental acceptance row and B7 resolve the missing mutation-count and persistence details. A hand fixture can verify proposal facts, applied records and arithmetic. It does not independently verify a host adapter, canonical byte order, generated revision numbers or shipped implementation. |
+
+## Hand check after the four changes
+
+| Occurrence | Calculation of combined remaining, cents | Counted spending | Settlement |
+| --- | --- | ---: | --- |
+| August 7 | Before: 10000 owed − 10000 counted = 0. After: dated 0 + 0 post-date return addback − 0 later counted payments = 0. August 5 precedes October 1. | 10000 | Settled, on the dated-balance basis, without any closure. |
+| September 7 | Before: 10000 owed − 0 counted = 10000. Throwaway unclosed result: max(0, 0 + 0 − 0) = 0. Persist the closure only; a closed occurrence owes 0. | 0 | Settled per statement. |
+| October 15 | max(0, expected 10000 − 0 counted) = 10000. This uses the expected-amount branch. | 0 | Open. |
+
+All three due dates, host owed amounts, host settlement snapshots, August payment and the bill's August 5 last-paid fact stay as supplied. Combined remaining falls from 20000 to 10000, spending stays 10000, counted-payment count stays one and the count of combined-settled occurrences increases from one to two. The stored verdict, claim, inputs and signer support replay of the same outcome/rule. One owner, field meanings, trust direction and allocation conservation hold.
+
+## Supplementary controls
+
+1. Assert the exact four-change multiset, per-key payloads and date, plus applied field presence/absence. Counting mutations alone misses a substitution; comparing totals alone missed both erroneous persisted balances and the extra hold action. Preserve the existing owner, signer, digest, rule, cards/effects and October window assertions.
+2. Keep this literal no-return scenario intact. In a **separate synthetic continuation**, if August 5's entire 10000 payment has a confirmed effective return strictly after October 1, the retained dated zero now gives `max(0, 0 + 10000 − 0) = 10000` remaining, 0 counted spending and open settlement. A confirmed return on or before October 1 gives no addback. The original no-return 0/10000 settled row cannot establish these date boundaries on its own.
+3. Separately exercise the earlier-open positive hypothetical remainder. For an eligible earlier open cycle with a 10000 eligible post-date return addback and no later counted payment, the test gives `0 + 10000 − 0 = 10000`. It must retain the zero without closure or hold end. If coverage of ending an actual hold is needed, supply a hold in a distinct successful-close case. The baseline with an absent hold cannot demonstrate that behavior.
+4. Preserve independent gates and replay boundaries. An equal retained zero is idempotent; older evidence cannot displace newer; other equal-date conflicts keep the existing T-X15 treatment subject to D-013's specified exception. Missing date, unqualified locator/digest/stamp, disagreement, uncertain own candidate, minimum-only evidence, statement-balance target, cancellation, redaction or existing user/statement closure cannot create August-style authority. The earlier-open card exception retains its original scope. These are controls outside the original S-14 inputs.
+
+Authority used for the corrected result: the assigned handoff's C18-10t row, C10b and B7 S-14 preservation requirement; original S-14 inputs/working and FIXTURES-A; spec 03 Statement, Old open cycles and Balance as of the statement; spec 05 CYC-29/MN-01; spec 07 combined steps 2–8; D-005, D-013 and D-014. No remaining semantic ambiguity affects this case.
