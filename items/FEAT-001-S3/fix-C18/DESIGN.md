@@ -2,7 +2,7 @@
 
 ## Overview
 
-Candidate amendment for re-entry 1. Recovery-r1, effective scope triages 4/10/11, c7 and current-source P01–P31 comparisons are folded. C11 no longer depends on deleting foreign records safely. Its capture delta has completed c8 impact research. The scoped re-gate and fresh closer remain pending. The superseded approval is not implementation authority.
+Candidate amendment for re-entry 1. Recovery-r1, effective scope triages 4/10/11, c7 and current-source P01–P31 comparisons are folded. C11 no longer depends on deleting foreign records safely. Its capture delta has completed c8 impact research. A fresh review of this candidate remains pending. The superseded approval is not implementation authority.
 
 Six findings of a blind review of the pure decision engine (`src/engine`, commit `f91b06b`) are folded at their root,
 with the defect classes they belong to:
@@ -112,7 +112,7 @@ triage. Triage 10 also assigns the retained-zero cutoff X32 to this same obligat
 
 ### Assignment
 
-- **Repository:** `/workspace/scratch/628c0886f810/emailpayments-resume-src` at `7fede5571de0c24d696acc5c96f7fd839d2dc526`, detached and clean (the engine under `src/engine`). This source contains fix Slices 1 and 2; the amendment and remaining slices land on `item/FEAT-001-S3` in `/workspace/scratch/628c0886f810/emailpayments-resume`. Earlier evidence and unqualified historical line anchors refer to `f91b06bc17197723cd85dcfa5470a7666c38262e`; the separate historical root is `/workspace/scratch/628c0886f810/emailpayments-resume-before-fix`. Current-source evidence is named explicitly below. Implementation must re-ground against the active source and carry every existing case; no old implementation is reset.
+- **Repository:** `/workspace/scratch/628c0886f810/emailpayments-resume-src` at `7fede5571de0c24d696acc5c96f7fd839d2dc526`, detached and clean (the engine under `src/engine`). This source contains fix Slices 1 and 2; the amendment and remaining slices land on `item/FEAT-001-S3` in `/workspace/scratch/23f000ce3682/ep`. Earlier evidence and unqualified historical line anchors refer to `f91b06bc17197723cd85dcfa5470a7666c38262e`; the separate historical root is `/workspace/scratch/628c0886f810/emailpayments-resume-before-fix`. Current-source evidence is named explicitly below. Implementation must re-ground against the active source and carry every existing case; no old implementation is reset.
 - **The owner's request, in its words** (coordinator session of 2026-12-06):
   > Run code-review cycle 16 of 27 (ruling D-008) with the same minimal blind reviewer handoff. Fold each finding at
   > its root with a regression test asserting the spec's requirement; re-ground a recurring defect class rather than
@@ -141,14 +141,14 @@ triage. Triage 10 also assigns the retained-zero cutoff X32 to this same obligat
     One order silently drops what is probably a retry payment. Replay does not catch this because the context stores
     the same order." · Truth: confirmed, expanded to the class (other events, equal-rank claims, allocations,
     overlays, amounts, the card amount, the accepted signer) · Relationship: owed (R2, R3) · Problems: P-2, P-3 ·
-    Slices: 2, 3 · Closure: owed, by C18-3a to C18-3m and C18-5a to C18-5f.
+    Slices: 2, 3 · Closure: owed, by C18-3a to C18-3t and C18-5a to C18-5g.
   - **F3. [P2] A payment the user undid takes priority over a live payment the receipt names by confirmation number.**
     "The user undid a $100 payment of Nov 1 that had no confirmation number. There is also a live $100 payment of Nov 4
     with confirmation C123. A verified receipt naming C123 then asks about the undone payment (`another_payment_email`
     card, attempt `att-w`). It should attach as evidence to `att-l`. The user is asked about the wrong payment. This
     breaks the cycle-9 rule that an identifier naming a live payment and an ended one names the live one
     (`owner.ts:436`)." · Truth: confirmed, expanded (with no number, an undone and a live payment tied by amount name
-    only the undone one) · Relationship: owed (R3) · Problem: P-3 · Slices: 3 · Closure: owed, by C18-4a to C18-4f.
+    only the undone one) · Relationship: owed (R3) · Problem: P-3 · Slices: 3 · Closure: owed, by C18-4a to C18-4g.
   - **F4. [P2] A failure that could belong to payments on two cycles gets a card that names only the first cycle.** "A
     failure that fits an email payment on the Oct cycle and the user's entry on the Nov cycle reconciles (R6.several)
     with a `which_payment_failed` card. That card lists `occurrences: [Oct]` only and has no `options`, even though it
@@ -162,7 +162,7 @@ triage. Triage 10 also assigns the retained-zero cutoff X32 to this same obligat
     Recorded rules are R9.auto and R9.ask, but the second one replays as `R9.same_payment`. This breaks the replay
     promise, and the duplicate key could make the store overwrite one decision with the other." · Truth: confirmed
     (every kind), with a second shape (two events sharing an index drop one) · Relationship: owed (R5), for input the
-    seam is required to refuse · Problem: P-5 · Slices: 2 · Closure: owed, by C18-8a to C18-8c.
+    seam is required to refuse · Problem: P-5 · Slices: 2 · Closure: owed, by C18-8a to C18-8c and C18-11a to C18-11i.
   - **F6. [P3] Two different rules for which allocation is an attempt's "latest".** "For an ended attempt with two
     reversed allocations (Oct reversed first, Nov reversed later), swapping the array order changes the decision's
     recorded `occurrence` from Nov to Oct. Meanwhile the combined view keeps the failed row on Nov in both orders. In
@@ -558,7 +558,7 @@ application is never a current fence. V7 = research/VERIFICATION-7.md, finite lo
 ### Interleaving
 
 The operation inventory is A M02/M03, B M06, C M10, D M13, E M16, F M19 and G
-M20–M23. The rows include the pairs added by c7. Within one call the engine is
+M20–M23. The rows include c7 and the generic observers traced by c8. Within one call the engine is
 synchronous, pure, and has no durable commit, publication or acknowledgement
 (A:102–151; G:9). An exception or stop before return publishes no partial proposal.
 Returned values and an explicitly applied prefix are observable, so both orders are
@@ -596,6 +596,9 @@ c7f A F02; it does not prove the missing producer's digest or transaction mappin
 | Same-status put_overlay | Other status/correction overlay | Ordered scalar inheritance and status replacement | Reverse can select a different intentional operation value | Returned prefix only | A:102/125, C18-3r/s; input permutation canonicalized, change sequence retained |
 | Optional field omitted | Field supplied in later write | reschedule omission retains; closure omission deletes as documented | Reverse obeys the last operation's distinct omission semantics | Returned prefix only | A:125; preserve in C18-3s; no generic omit-means-delete rule |
 | Displacement/reschedule/correction | Next receipt/credit/statement | Next unit reads changed lifecycle, last-held key and counted rows | Earlier decision observes its earlier state; later change retains recorded context | Local prefix only | C:222–270, D:132–171, E:137–161; existing histories and new group/replay cases |
+| Generic Decision put | Working get/list/index of the same key | Reads the replacement | Reads the original or absence | The working map can be discarded before commit | Reopen on original durable input. No proposal mapping assumed. IMPACT-c8-g4:105–113 |
+| Working put A | Working put B on that key | Last accepted B wins | Last accepted A wins | An accepted prefix can be read within the transaction only | Existing field and text comparisons against original apply to final value. Memory commit swaps the map. IMPACT-c8-g4:105–113 |
+| Generic memory commit | Read | Reads the committed map | Reads the old map | No claim of native crash durability | Re-read committed generic JSON before any engine decode. Application recovery stays with S6. IMPACT-c8-g4:105–113 |
 
 ### Consumer dispositions and outcome inventory
 
@@ -628,8 +631,8 @@ fact; no empty population is inferred from these source absences.
 
 ### Re-entry contracts: C10 matching and evidence retention; C11 replay
 
-These are proposed amendments grounded by recovery-r1 G1–G4 and V6. Triage 10
-establishes their scope; c7 impact, the scoped gate and closer remain. They extend
+These amendments use recovery-r1 G1–G4, V6–V7 and c7–c8. Triages 10 and 11
+establish their scope. They extend
 the existing four slices without deleting any original acceptance. All example values
 are synthetic. These are the current C4/C5/C6/C10/C11 contracts; the seam census and
 slice acceptance lists above and below apply the same amended obligations.
@@ -1032,7 +1035,7 @@ is not asserted by passing pure-engine tests.
   a statement's closure is a $0.00 balance as of its date.
 
 **Change.**
-- C10a/C10b in Re-entry contracts are required under Triage 10 and still await impact/gates: correction-only endpoint and evidence retention independent of closure permission. C18-10b is strengthened and C18-10o–10s are added.
+- C10a/C10b in Re-entry contracts are required under Triage 10 for correction-only endpoint and evidence retention independent of closure permission. C18-10b is strengthened and C18-10o–10s are added.
 - C9 in `statementChanges`: (a) when the statement writes `expected` with a statement date and the stored assertion is
   dated earlier, it also emits `set_balance_assertion` (its amount, its date); (b) when it emits `clear_closure` of a
   `nothing_due` closure and has a statement date, it also emits that assertion; (c) a statement of the date and amount
@@ -1089,6 +1092,7 @@ Each reads a changed surface; the evidence shows nothing it relies on changes.
 - `correctionFacts.dateKnown` (`decide.ts:433-436`): reads the newer statement's date, the date the balance rests on.
 - `watchEnds` (`relate.ts:101-116`): reads `occurrenceOfAttempt`, now the last-held allocation's occurrence
   (`IMPACT-c5-g5.md` M25).
+- Working-set reads, index parsing, field comparisons and commit of generic Decision JSON consume values or text, with no branch on the engine version or state membership (IMPACT-c8-g4:72–114). More bytes can cost more work. C18-11i measures capture and serialization. Native adapter limits are unknown.
 - Store revision rules (`effects.ts:74-160`) stay unchanged. The repaired unordered engine inputs converge to equal contexts/state, with evidence sequences fixed. Standalone record-array changes still have their existing byte/revision effects; no blanket promise that a reordered record never raises a revision is made (REPORT-e1-gC).
 - The readers of engine state in one decide call, now handed canonical (id-text) order instead of append order by
   `applyChanges`: every reader whose result depends on a collection's order is enumerated (`research/REPORT-v1-g2.md`
@@ -1126,7 +1130,7 @@ Each reads a changed surface; the evidence shows nothing it relies on changes.
 
 ## Decisions
 
-Current recovery/scope folds are DIAGNOSIS §§29–31; §§32–34 record P31, c7 and the Triage 11 fold. Older gate records are history, not current approval. The approach, premises and dispositions are in `APPROACH.md` and `DIAGNOSIS.md`; the
+Current recovery/scope folds are DIAGNOSIS §§29–31; §§32–35 record P31, c7, Triage 11 and c8. Older gate records are history, not current approval. The approach, premises and dispositions are in `APPROACH.md` and `DIAGNOSIS.md`; the
 gate's verdict is `05_GATE.md`; the scope triages are `SCOPE.md`; the rulings are on `main` in
 `decisions/DECISIONS.md` (D-008 to D-015). The red-team's review is `07_CYCLES/C1.redteam.md`, its raises
 `RAISE-C1-1` to `-12`, researched in round v1 (`research/REPORT-v1-g1.md` to `-g7.md`) and folded at fold C1
@@ -1137,10 +1141,13 @@ gate's verdict is `05_GATE.md`; the scope triages are `SCOPE.md`; the rulings ar
 | Finding | Origin | Truth | Relationship | Problem(s) | Slices | Closure |
 |---|---|---|---|---|---|---|
 | F1 | blind review cycle 18 | confirmed, expanded | owed (R1) | P-1 | 1 | owed: C18-1a to C18-1e |
-| F2 | blind review cycle 18 | confirmed, expanded to the class | owed (R2, R3) | P-2, P-3 | 2, 3 | owed: C18-3a to C18-3m, C18-5a to C18-5f |
-| F3 | blind review cycle 18 | confirmed, expanded | owed (R3) | P-3 | 3 | owed: C18-4a to C18-4f |
-| F4 | blind review cycle 18 | confirmed, expanded | owed (R4) | P-4 | 3 | owed: C18-7a to C18-7f (C18-6a to C18-6d for the credit's names) |
-| F5 | blind review cycle 18 | confirmed, with a second shape | owed (R5) | P-5 | 2 | owed: C18-8a to C18-8c |
+| F2 | blind review cycle 18 | confirmed, expanded to the class | owed (R2, R3) | P-2, P-3 | 2, 3 | owed: C18-3a to C18-3t, C18-5a to C18-5g |
+| F3 | blind review cycle 18 | confirmed, expanded | owed (R3) | P-3 | 3 | owed: C18-4a to C18-4g |
+| F4 | blind review cycle 18 | confirmed, expanded | owed (R4) | P-4 | 3 | owed: C18-7a to C18-7f (C18-6a to C18-6i for the credit's names) |
+| F5 | blind review cycle 18 | confirmed, with a second shape | owed (R5) | P-5 | 2 | owed: C18-8a to C18-8c and C18-11a to C18-11i |
 | F6 | blind review cycle 18 | confirmed, expanded | owed (R6, R2); clock part other-layer (S6) | P-6 | 1 | owed: C18-2a to C18-2e |
 | X1 (D-011) | scope triage 1, by ruling | confirmed | owed (R7) | P-7 | 4 | owed: C18-9a to C18-9h |
-| Q-A (settle 1) | impact research | observed | owed (R8, D-014) | P-8 | 4 | owed: C18-10a to C18-10g |
+| Q-A (settle 1) | impact research | observed | owed (R8, D-014) | P-8 | 4 | owed: C18-10a to C18-10g and C18-10o to C18-10s |
+| C7-1, C7-2 | independent external review | confirmed | owed (R2, R3) | P-2 | 2 | purpose-specific amounts and full membership order, C18-3a–3t and 11f |
+| X31 | recovery-r1 G4 | confirmed | owed (R5) | P-5 | 2 | exact cached-unit replay, C18-11a–11i |
+| X27, X32 | Triage 4, recovery-r1 G1/G2 | confirmed | owed (R8) | P-8 | 4 | match endpoint and retention, C18-10b/10o–10s |

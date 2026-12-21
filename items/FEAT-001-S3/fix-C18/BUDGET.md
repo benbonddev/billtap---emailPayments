@@ -9,13 +9,13 @@ Earlier extensions D-004, D-008 and D-015 remain history. No consumed counter re
 | Problem research rounds per question set | Preserve each published set's history; later set records unavailable | 3 | 7 |
 | Impact rounds per candidate | 8 (c8 folded, no follow-up missions) | 6 | 10 |
 | Scoped re-gates after the first gate | 1 | 2 | 6 |
-| Deep review cycles per lineage | 7 | 18 | 22 |
-| Review returns across lineages | 7 | 36 | 40 |
-| Dispatches across roles and re-entries | 149 | 150 | 154 |
+| Deep review cycles per lineage | 8 | 18 | 22 |
+| Review returns across lineages | 8 | 36 | 40 |
+| Dispatches across roles and re-entries | 150 | 150 | 154 |
 | Outer S3 code review cycles | 18 | 27 | 31 |
 
 Current role totals: plan1 17; plan2 99; verify 7; investigate 6; gate 2;
-red-team 1; closer 5; architect 12. Sum: 149. Next new dispatch: 150.
+red-team 1; closer 6; architect 12. Sum: 150. Next new dispatch: 151.
 
 The last published orientation only counted 100 dispatches and impact c1-c5. The
 later session's conversation record reports completed consumption through dispatch
@@ -139,3 +139,5 @@ Coordinator record for 143: dispatched via spawn_agent with model gpt-6.1-sol, r
 - All four c8 groups complete. The automatic pass had zero missions. 149: first scoped re-gate, gpt-6.1-sol xhigh. Prior verdict archived intact as 05_GATE-1.md.
 
 - 149 returned fits-as-is on 1640f4d. D-010 parent-side verbatim capture. Its own date is UTC, and its gate_round 1 is preserved verbatim. This is the lineage’s second gate and first scoped re-gate. The ledger’s final row is owed implementation proof.
+
+- 150: C8 fresh closer, gpt-6.1-sol xhigh. Review 8/22, reserving return 8/40 with no refund. sha256:3846af334270726113fab6d0ff2883b359a278d411258105719a764ca2dab556. Receipt and source basis in dispatch/150-closer-c8/REVIEW.yaml.

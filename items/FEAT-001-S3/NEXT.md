@@ -2,19 +2,19 @@
 
 ## Where work stopped
 
-The scoped approach gate returned fits-as-is. The full verdict is saved.
+The amended plan is ready for independent design review C8.
 
 Fix Slice 1 is closed. Fix Slice 2 needs amendment and fresh review. Slices 3 and 4 remain unbuilt. The superseded approval cannot clear implementation. Read OWNER-2026-12-20.md and fix-C18/BUDGET.md.
 
 ## Next action
 
-Reconcile the gate and recheck all four slices. Render the amended handoff for a fresh independent closer.
+Save the complete return verbatim. Check digest and route the review before any freeze.
 
 ## In flight
 
-No worker in flight. Gate 149 cleared architectural fit only.
+Dispatch 150, closer C8, gpt-6.1-sol xhigh. Copy SHA-256 0420ff31367332bd1c0757aed7123e227c78df4af6eb5e0ebfaa7539864b5969. See dispatch/150-closer-c8/REVIEW.yaml. Check any returned file before re-dispatch.
 
-Deep dispatches 149/154. S3 review 18/31. Source 7fede5571de0c24d696acc5c96f7fd839d2dc526. No candidate implementation tested. NOT READY.
+Deep dispatches 150/154. S3 review 18/31. Source 7fede5571de0c24d696acc5c96f7fd839d2dc526. No candidate implementation tested. NOT READY.
 
 ## Existing closing obligations
 

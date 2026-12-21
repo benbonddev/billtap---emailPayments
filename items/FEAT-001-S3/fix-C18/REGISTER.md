@@ -412,7 +412,7 @@ Each raise's text is verbatim in its `RAISE-C1-<k>.md`; the code facts each rest
   "unchanged in rule, over canonical order"; the impact list marked the readers that fall back as "holds".
 - Relationship: owed (principle 3 and C3's own aim, "readers that choose say what they prefer"; principle 7; 02 "Field
   meaning"). The fallback across meanings itself predates the fix; the alphabetical preference is the plan's.
-- Closure: addressed in the candidate by C3's purpose-specific financial selection and receipt-only display/provenance split, Slice 2; C18-3a–3t independently assert semantic results and raw context equality. Triage 4 scope and current-source evidence are applied; c7 impact/gate/closer and implementation proof remain owed.
+- Closure: addressed in the candidate by C3's purpose-specific financial selection and receipt-only display/provenance split, Slice 2; C18-3a–3t independently assert semantic results and raw context equality. Triage 4 scope and current-source evidence are applied; Impact and architectural fit checked. A closer and implementation proof remain owed.
 - Closure state: owed (Slice 2; addressed means designed, not built or cleared).
 - Why it escaped: earliest stage impact research; evidence about positional amount consumers was present but not
   integrated into the holds dispositions. Method change: one complete selector/meaning/consumer table and semantic
@@ -428,7 +428,7 @@ Each raise's text is verbatim in its `RAISE-C1-<k>.md`; the code facts each rest
   these arrays, while Seam closure says the recorded context's arrays are canonical and the Conventions and C18-3a
   permute every supplied array.
 - Relationship: owed (principle 3; the plan's own seam closure; the no-spurious-revision argument in Residual Risks).
-- Closure: addressed in the candidate by C3's complete membership normalization before parent ties and preserved evidence sequences, Slice 2. E1 C and V6 P30 independently enumerate the 29 current context paths; C11 adds 18 selectionState paths. C18-3a–3t and C18-11f assert raw/codec context equality independently of correct semantic results. c7 impact/gate/closer and build proof remain owed.
+- Closure: addressed in the candidate by C3's complete membership normalization before parent ties and preserved evidence sequences, Slice 2. E1 C and V6 P30 independently enumerate the 29 current context paths; C11 adds 18 selectionState paths. C18-3a–3t and C18-11f assert raw/codec context equality independently of correct semantic results. Impact and architectural fit checked. A closer and build proof remain owed.
 - Closure state: owed (Slice 2; not built or cleared).
 - Why it escaped: earliest stage impact research; the raw calendar-list fact was present but not integrated, and the
   designed key list was promoted to full recording coverage. Method change: derive the permutation population from
@@ -474,7 +474,7 @@ Two source histories can have the same receipt **context** here: start statement
 
 - Truth: confirmed, source-derived valid current-producer divergence (G4 M11; Triage 10 checked the branches).
 - Relationship: owed, R5 and the original reconstruction contract, with current producer independent of DF-01.
-- Closure: Triage 11 keeps C11 fix-now. P31 remains partial on producer coherence. Slice 2 retains the complete supplied EngineState at both points instead of depending on that guarantee. C18-11a–11i cover generic/qualifying statement controls, actual selection and evaluation, exact identities, global-key and absent-key cases and transport. Impact c8 is folded in §35. Scoped gate, closer and executed proof remain owed.
+- Closure: Triage 11 keeps C11 fix-now. P31 remains partial on producer coherence. Slice 2 retains the complete supplied EngineState at both points instead of depending on that guarantee. C18-11a–11i cover generic/qualifying statement controls, actual selection and evaluation, exact identities, global-key and absent-key cases and transport. Impact c8 is folded in §35. Scoped gate cleared. A closer and executed proof remain owed.
 - Closure state: owed.
 - Why it escaped: earliest stage impact research; a coarse recorded-owner identity was treated as complete reconstruction input and the cached candidate value was omitted. Method change: independently enumerate cache/producer/decoder readers, preserve both snapshot points, and assert identity plus values.
 
@@ -498,7 +498,7 @@ An older zero-past-due statement cannot close an open K whose retained R is newe
 
 - Truth: confirmed, source-derived payment-settled earlier cycle drops zero evidence (G1 M03; Triage 10).
 - Relationship: owed, D-014/X27, both orders must preserve the applicable zero cutoff and add-back.
-- Closure: addressed by proposed C10b/Slice 4, C18-10b/10o–10s; unequal host/payment values, an ordinary-watch control, three payment representations and all new-path negatives. c7/gate/closer and execution remain owed.
+- Closure: addressed by proposed C10b/Slice 4, C18-10b/10o–10s; unequal host/payment values, an ordinary-watch control, three payment representations and all new-path negatives. Impact and architectural fit checked. A closer and execution remain owed.
 - Closure state: owed.
 - Why it escaped: earliest stage settle; a closure-eligibility condition was reused as an evidence-retention condition, and equal values concealed the missing cutoff. Method change: distinguish matching, retention and closure with separate controls and independently derived amounts.
 

@@ -282,3 +282,7 @@ The published checkpoint survives; later original research/design reports do not
 - 2026-12-20. Triage 11 keeps C11 in Slice 2. P31 no longer supports any deletion of input state by bill. Its independent related-event argument survives. Transferred all replay proofs and added foreign-key controls, representative size/work checks and an acquisition boundary. Route to c8 on the changed C11 entry only.
 
 - 2026-12-20. C8 impact fold. Six missions support the C11 population change. Clarified canonical comparison, byte and work accounting and the existing transaction observers. No change to the governing mechanism, new scope, escape line or new premise. No implementation or review clearance. Re-gate on the changes from the original approach.
+
+- Footprint before the scoped gate fold. The returned fit judgment changes no behavior, scope, premise or data population. Correct the implementation worktree, remove obsolete research status, align case references and carry the existing c8 M06 generic observers and operation pairs from §35 into the review copy. Their role remains observation of generic JSON. No new mechanism or reader was added.
+
+- Gate 149 folded. Architectural fit cleared, plan and heavy-rung checks in §36. The candidate differs from the last reviewed handoff, and a fresh closer is due. No new accepted raise, contract sweep or convergence trigger.

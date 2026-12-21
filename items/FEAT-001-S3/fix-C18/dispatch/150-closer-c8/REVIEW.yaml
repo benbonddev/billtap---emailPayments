@@ -1,0 +1,17 @@
+dispatch: 150
+role: closer
+model: gpt-6.1-sol
+effort: xhigh
+fork_turns: none
+isolation: procedural
+source_state:
+  application_root: /workspace/scratch/628c0886f810/emailpayments-resume-src
+  head: 7fede5571de0c24d696acc5c96f7fd839d2dc526
+  paths: {}
+  design_copies:
+    08_HANDOFF.md: 8d879455896dc7c65c4d17e1f9339bfd7473627a3122a8552c21d2d954c168e1
+    04_DECISIONS.md: 00d86b5124b80f10e8ece5f1efac2cd35e37dc72c214f4200e774fb6b41e98df
+    S3-DESIGN-NOTES.md: 818c7d54a9f043d1ce7e57f312ca27316fd459a8e419f8de5aa8e777ae6fa4f5
+review_copy: 07_CYCLES/C8.handoff.md
+review_copy_sha256: 0420ff31367332bd1c0757aed7123e227c78df4af6eb5e0ebfaa7539864b5969
+design_digest: sha256:3846af334270726113fab6d0ff2883b359a278d411258105719a764ca2dab556

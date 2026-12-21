@@ -1581,3 +1581,45 @@ The separate event predicate is supported. P01–P30 keep their comparisons.
 No new contract premise, scope decision, changed reader population beyond C11,
 or product choice was found. The approach differs from gate 1 as recorded in
 APPROACH.md. Route the folded amendment to the scoped gate.
+
+## 36. Scoped architecture gate and plan checks
+
+Dispatch 149 on 1640f4d returned (a) fits-as-is. The first 25 entries address
+the source and authority used in the amended approach. Entry 26 is unverified.
+Reconstruction and cost are claims to test in Slice 2, never existing guarantees.
+Neither the gate nor the seven earlier cycles authorize the amended build.
+
+- Ownership and scope. C1/C2 stay with the closed first slice, including mark
+  history. Slice 2 owns C3, C8, C11 and both C7 external raises. Slice 3 owns
+  C4–C7 through final identities, cards and no-write branches. Slice 4 owns
+  C9/C10 including X27/X32. The assignment, re-entry cases and individual
+  acceptance lists retain the previous cases and transfer the replay population
+  proofs to 11a–i. Tickets, DF-01's narrow historical exclusion and S6's actual
+  responsibilities remain in Non-goals and Basis. C1-7/X21 stays SCOPE 4,
+  X29/X30 and historical C8 stay SCOPE 10, all on 7fede55. No new evidence on
+  those exclusions. Current C8 guards and X31 remain owed. No due closure check.
+- Inventory. Checked the seam census, consumer table and both orders of competing
+  operations against §§29–35. The latest generic map, index, effects and text
+  observers and their order are explicit in Contracts and Verified Safe. No
+  application transition is implemented. Prefix, failure and restart obligations
+  stop at pure return and the existing generic boundary. Generic JSON, engine
+  decoding, version refusal and reload tests stay distinct. No unassigned
+  holder, admission path, operation or future-only dependency is treated as built.
+- Proof. The semantic amount controls distinguish a stable wrong result, the
+  complete group cases separate membership from placement, and the unequal
+  amounts and inside-window control separate retention from extended matching.
+  Probe acceptance includes positive and negative final consumers, exact
+  reconstruction after codecs and refusals before evaluation, ordered state
+  transitions, deep-frozen inputs and repeat delivery. Implementation pilots
+  must return to design on a contradiction. P01–P30 retain §§29–31, P31's
+  unresolved producer guarantee is unnecessary for the full-state mechanism.
+- Prefix challenge. A same-kind unit can retain the same public triple while
+  swapping the payment after an earlier write. Neither sorting nor recording
+  the winning binding is enough. The first-main cache and subsequent pre-unit
+  evaluation retain the distinct input populations before exact key matching.
+  C18-11b–h inspect identities after the real transport round trip. All three
+  engine format paths change together in Slice 2. Later slices preserve the
+  contract by reusing the same resolvers on both paths. The full proposal
+  must pass on each prefix. No new surface outside CHANGE.md.
+
+A new closer must judge the rendered candidate independently.

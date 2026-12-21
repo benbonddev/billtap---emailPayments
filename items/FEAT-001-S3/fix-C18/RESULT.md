@@ -1,4 +1,4 @@
-verdict: needs-gate
+verdict: amended
 
-C8 impact folded in DIAGNOSIS §35. Scoped review of APPROACH.md against the
-original direction is due. The amended design remains unapproved.
+The scoped architecture gate cleared the changed direction. Whole-plan checks
+are in DIAGNOSIS §36. A fresh closer is required on the rendered amendment.
