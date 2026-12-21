@@ -2,15 +2,15 @@
 
 ## Where work stopped
 
-C10 required a targeted correction to split-payment question coverage. Prior repair 3 review kept as history.
+C10-1 c9 impact round has three groups. The first two use the last two normal deep dispatches.
 
 ## Next action
 
-Collect c9 impact missions for C7a then run independent groups. A fresh closer is still required.
+Save both returns. Run the independent stop triage before requesting any further allowance. No further research under the present allowance.
 
 ## In flight
 
-Dispatch 152, mission writer. 152/154 deep dispatches. No S-14 or production edits authorized yet.
+153 question construction and identity, 154 observers and choices. Group 3 is still unsent. No source change.
 
 C18 re-entry 2 is open. Do not implement a superseded handoff. Read OWNER-2026-12-20.md, fix-C18/00_ORIENT.md, BUDGET.md and the latest gate records. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 

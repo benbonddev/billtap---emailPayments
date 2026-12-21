@@ -1,3 +1,3 @@
 verdict: needs-impact
 
-C10-1, C7a. Map actual allocation write sets to question coverage. No approval.
+C7a, c9 groups 1 and 2 assigned. Group 3 and the subsequent fold pending. No approval.
