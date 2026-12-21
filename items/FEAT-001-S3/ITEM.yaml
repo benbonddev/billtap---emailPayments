@@ -48,8 +48,8 @@ gates:
   cleared_commit: null
   record: null
 unfinished:
-- path: scenarios/REVIEW-C18-4-SUPPLEMENT.md
-  lacks: "Comparison and coordinator disposition."
+- path: scenarios/C18-ACCEPTED.md
+  lacks: "Coordinator fold of the S-76 supplemental comparison."
 - path: build/
-  lacks: "Repair 4 proof and review, integrated and outer reviews, verification."
+  lacks: "Repair 4, independent review, integration and verification."
 exceptions: []

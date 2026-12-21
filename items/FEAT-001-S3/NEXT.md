@@ -2,15 +2,15 @@
 
 ## Where work stopped
 
-Both independent S-76 sets saved before comparison.
+S-76 supplemental comparison returned against c52d48e.
 
 ## Next action
 
-Compare the two derivations against the specific statement date and old-open rules.
+Fold the controlling statement and old-open rulings and record the supplementary scenario clearance.
 
 ## In flight
 
-The comparing reviewer is assigned. Unaffected repair 4 implementation continues.
+Repair 4 work in progress outside this record. The scenario comparison is saved before folding.
 
 C18 design C8 is review-cleared at cd1d046 under the standing mandate. Use fix-C18/APPROVAL.yaml and 08_HANDOFF.md. Read OWNER-2026-12-20.md and fix-C18/BUDGET.md. Deep consumption 150/154 if reopened. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 

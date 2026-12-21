@@ -116,3 +116,5 @@ The older scenario drafts, original comparison, paired supplemental working, sep
 ## Repair 4 stimulus review opened
 
 The two S-76 inputs under review are open-redacted and no-explicit-date. Distinguish the earlier open path from new payment-settled evidence, and the date of the statement from the date of a correction. All other decisions stand. A fresh writer and independent reviewer handle the new working.
+
+The writer added a separate T-sent-older-basis input to the supplement after 540ae65. Both independent calculations cover it. No other input changed. The independent sets were saved together before comparison.
