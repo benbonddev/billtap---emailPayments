@@ -221,3 +221,5 @@ C11 folded unchanged and frozen at re-entry 2. 166/166 dispatches, 11/22 cycles,
 C12 external, re-entry 3. The build adjudication is also the external return. Charge it once, as cycle 12/22 and return 12/40. No deep dispatch for the build roles. No new impact round. 10/10 impact and 166/166 deep dispatches before the permitted stop assessment.
 
 167: sole stop assessment, fresh gpt-6.1-sol xhigh. Triage 13 on every change and outstanding coverage, with new gate, C7b, C12 and review evidence. Stop exception only. No dispatch 168 or new impact round without additional authority.
+
+167: Triage 13 returned triaged. All 37 rows are fix-now, including preserving earlier valid results. The two-return P1 is owed within C10a and repair 4. STOP-13.md preserves the assessment. 167 charged against the 166 ceiling under its single stop exception. Impact 10/10. DC-7 pending. No assignment 168 authorized.

@@ -1,1 +1,1 @@
-NOT READY. C12-1 reopens the approved C10a design. The review and current build are preserved. Only stop triage 13 is allowed at the current limits.
+NOT READY. Re-entry 3, C12-1. P1 confirmed in two delivery orders. DC-7 pending for the exhausted design and impact limits. See STOP-13.md for the full assessment and ../NEXT.md for the resume action.

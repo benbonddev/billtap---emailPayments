@@ -356,3 +356,5 @@ C11 independent review of 0d39ef2 folded unchanged. No material raise or additio
 ## Re-entry 3, external C12 after the C11 freeze
 
 Withdraw 08_HANDOFF.md and APPROVAL.yaml unchanged as 08_HANDOFF.superseded-3.md and APPROVAL.superseded-3.yaml. C18-S4-ADJ-2.md is preserved verbatim as C12.external.md and RAISE-C12-1.md. The trigger is C18 repair 4 review 1 F1, the two-return case. The proposed C10a produces a different amount with only delivery order changed. No fold or new implementation authority. A fresh closer and freeze are required before dependent work resumes.
+
+Triage 13, dispatch 167, saved in full under STOP-13.md and SCOPE.md. C12-1 remains open. The only allowed stop assessment is consumed. No changes to the design or implementation and no further assignments.

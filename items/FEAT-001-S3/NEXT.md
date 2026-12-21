@@ -2,23 +2,23 @@
 
 ## Where work stopped
 
-C12-1 confirmed. Re-entry 3. A synthetic two-return sequence leaves 20000 or 10000 cents outstanding depending on delivery order.
+NOT READY. C12-1 P1, re-entry 3. Three of four C18 repairs have cleared individually. The first review of repair 4 found a confirmed delivery-order defect in C10a.
 
 ## Next action
 
-Keep the tested candidate. Collect the sole stop assessment and record the resource decision. No implementation from the superseded handoff.
+DC-7 below needs owner direction. Verify this branch and the saved decision record before resumption. After a grant, record the answer and counters in Git first. Continue in the same design lineage on the same item branch with problem questions on RAISE-C12-1.md and a fresh independent closer after the fold. Resume the build only after fresh clearance and the independent scenario comparison. Read fix-C18/STOP-13.md and build/C18-S4-DISPOSITION-1.md. Do not implement from the superseded approval.
 
 ## In flight
 
-Dispatch 167, architect stop triage 13. All build roles returned.
+None. The one permitted assessment, 167, returned. Impact 10/10. The source remains identical to baa5d7c. No host or main change.
 
 C18 re-entry 3 is open. Do not implement a superseded handoff. Read OWNER-2026-12-20.md, OWNER-2026-12-21.md, fix-C18/00_ORIENT.md, BUDGET.md and the latest gate records. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 
 ## Existing closing obligations
 
-- C18 repair 3 split coverage is reopened in S3. The separate S6 answer check in build/C18-S3-DISPOSITION-1.md remains due, including off-allocation paired entries and old question tokens. With one accepted payment split across O and N, issue and reload the refund question, change only N, and execute each answer. Verify write scope, revision guards, re-decision, money and reminders for exact-number and watch-based matching. Never allow an answer to mutate an unguarded cycle.
+- C18 repair 3 cleared on baa5d7c after its third review. Recheck any obligations affected by the C10a correction. The separate S6 answer check in build/C18-S3-DISPOSITION-1.md remains due, including off-allocation paired entries and old question tokens. With one accepted payment split across O and N, issue and reload the refund question, change only N, and execute each answer. Verify write scope, revision guards, re-decision, money and reminders for exact-number and watch-based matching. Never allow an answer to mutate an unguarded cycle.
 
-- X27 is owed in this fix under D-014 (Triage 4): both reading orders of a qualified zero past-due statement and later return must preserve the earlier cycle's correct balance. The proposed correction endpoint and separate retained-zero mechanism are now in C10 and enter c7; it is no longer a closing-only residual.
+- X27 is owed in this fix under D-014 (Triage 4): both reading orders of a qualified zero past-due statement and later return must preserve the earlier cycle's correct balance. Preserve the dated zero evidence and the single-return correction while amending C10a for C12-1. See the independent X27 and S-14 evidence in build/C18-S4-REPORT.md.
 - Obligations for S3's close, gathered so far:
   - S6 injects record instants that are canonical (`now.device`, `displace`'s `now`, `observation.sentAt` as stored,
     a future `mergedAt`), and each decision a store commits carries a `now.device` later than every `reversedAt`,
@@ -51,6 +51,16 @@ C18 re-entry 3 is open. Do not implement a superseded handoff. Read OWNER-2026-1
   - Triage 10 X17: S6 must issue and dispatch actual format/rules/calendar versions, preserve decision IDs/values, prove same-version writer/codec replay and unavailable-version handling before issuance. These and C6's malformed-evidence/event-index diagnostics remain unbuilt S6 obligations.
 
 ## Decision cards
+
+### DC-7: Allow a bounded design correction for the two-return P1
+
+The design reached the agreed 166 assignments and all 10 impact rounds. Assignment 167 is the single required stop assessment and counts toward the total. No further design assignment is authorized. The existing rule can leave $100 owing on a synthetic $200 cycle after both payments were returned. See fix-C18/STOP-13.md for the assessment.
+
+- **Recommended.** Raise the total design assignment ceiling from 166 to 191, including 167 already used, and impact rounds from 10 to 14. Up to 24 new assignments and four impact rounds allow targeted research on both payment sources, impact and premise checks, any required approach review and a fresh independent closer. Stop as soon as the work clears. This is a ceiling, not an estimate of mandatory usage.
+- **Smaller extension.** Raise total assignments to 179 and impact rounds to 12. This permits 12 new assignments and two impact rounds with a higher chance of another stop before clearance.
+- **Keep the current limits.** Leave repair 4 and S3 parked on the item branch. Keep the three individually cleared repairs and the reproduction as a narrower engineering handoff. It cannot clear S3 or authorize a release with this P1 open.
+
+No other counter would change. No reset, change in product requirements, access to real data, edits to BillTap or merge to main is requested. The matching rule is a technical design responsibility.
 
 ### DC-6: Design work allowance for the split-payment correction
 

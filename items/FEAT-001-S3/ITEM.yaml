@@ -56,9 +56,9 @@ gates:
   record: null
 unfinished:
 - path: fix-C18/
-  lacks: "C12-1, triage, design and independent clearance."
+  lacks: "DC-7, C12-1, the design correction, its independent review and freeze."
 - path: scenarios/
-  lacks: "Independent C10a cases after design."
+  lacks: "Additional two-return and boundary controls with independent expected results."
 - path: build/
-  lacks: "Repair 4 proof and review 2, integrated review, S3 review 19 and final verification."
+  lacks: "Repair 4 correction and review 2/14, affected comparisons, integrated review, outer cycle 19 and final verification."
 exceptions: []

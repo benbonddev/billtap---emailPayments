@@ -1,0 +1,773 @@
+{
+  "started_utc": "2026-12-21T14:18:04.475794+00:00",
+  "repositories": [
+    {
+      "repository": "/workspace/scratch/23f000ce3682/ep",
+      "head": "6fe8505a44339f4cc0e367954c45eb6d6599fe7c",
+      "status_porcelain_v1_z": "?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/05_GATE-3.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/05_GATE.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/APPROACH.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/C18-S4-DISPOSITION-1.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/C18-S4-INV-1.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/C18-S4-REVIEW-1.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/C18-return-order.cjs\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/C2.closer.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/CHANGE.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/CONTEXT.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/DESIGN.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c1-gA.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c1-gB.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c1-gC.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c1-gD.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c1-gE.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c1-gF.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c1-gG.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c10-g1.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c10-g2.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c10f-g2.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c1f-gA.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c1f-gB.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c1f-gC.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c1f-gD.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c1f-gE.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c1f-gG.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c2-g1.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c2-g2.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c2-g3.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c2-g4.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c3-g1.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c3-g2.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c3-g3.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c3-g4.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c3-g5.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c3-g6.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c4-g1.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c4-g2.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c4-g3.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c4-g4.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c4-g5.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c5-g1.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c5-g2.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c5-g3.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c5-g4.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c5-g5.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c5-g6.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c5-g7.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c7-gA.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c7-gB.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c7-gC.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c7-gD.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c7-gE.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c7-gF.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c7-gG.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c7f-gA.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c7f-gB.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c7f-gC.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c7f-gG.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c8-g1.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c8-g2.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c8-g3.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c8-g4.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c9-g1.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c9-g2.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c9-g3.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c9f-g2.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/RAISE-C1-1.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/RAISE-C1-12.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/RAISE-C1-2.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/RAISE-C1-3.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/RAISE-C1-4.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/RAISE-C1-9.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/RAISE-C10-1.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/RAISE-C12-1.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/RAISE-C3-1.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/RAISE-C4-1.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/RAISE-C4-2.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/RAISE-C5-1.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/RAISE-C7-1.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/RAISE-C7-2.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/RAISE-C9-1.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/RAISE-X31-recovery.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/RAISE-X32-recovery.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-e1-gA.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-e1-gB.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-e1-gC.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-p1-g1.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-p1-g2.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-p1-g3.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-p1-g4.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-p1-g5.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-p1-g6.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-p1f-g1.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-p1f-g2.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-p1f-g3.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-p1f-g4.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-p1f-g5.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-p1f-g6.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-p2-g1.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-p2-g2.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-p2-g3.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-p2-g4.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-p2-g5.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-recovery-r1-g1.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-recovery-r1-g2.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-recovery-r1-g3.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-recovery-r1-g4.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-source-change-1-g1.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-source-change-1-g2.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-source-change-1-g3.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-source-change-1f-g3.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-v1-g1.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-v1-g2.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-v1-g3.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-v1-g4.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-v1-g5.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-v1-g6.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-v1-g7.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/SCOPE.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/SOURCE.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/TRIAGE.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/VERIFICATION-1.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/VERIFICATION-2.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/VERIFICATION-3.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/VERIFICATION-4.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/VERIFICATION-5.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/VERIFICATION-6.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/VERIFICATION-7.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/VERIFICATION-8.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/VERIFICATION-9.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/project/AUTHORITY.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/project/STANDING.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/project/WORKSPACE.yaml\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/project/context/CONTRACTS.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/project/context/HOST-REFERENCE.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/project/context/MODULE.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/project/context/SCOPE.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/project/decisions/DECISIONS.md\u0000?? items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/project/roles/chatgpt.yaml\u0000"
+    },
+    {
+      "repository": "/workspace/scratch/628c0886f810/emailpayments-resume-src",
+      "head": "7fede5571de0c24d696acc5c96f7fd839d2dc526",
+      "status_porcelain_v1_z": ""
+    }
+  ],
+  "files": [
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c10-g2.md",
+      "sha256": "59dedecd5853fd675d4dd92031ffec7236dfabe3dca8fb9b44d1bb5aaef3ca1c"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c1-gE.md",
+      "sha256": "9bed76ffd72ca069fcfa9da34ede0053977973615928b5df5c32a081be46d16e"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/RAISE-C9-1.md",
+      "sha256": "b581ec2aafabc1909e8f048901395d74d734292f19ca7785a1dfd40bc8cdab96"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-p1f-g4.md",
+      "sha256": "316d0aec7335978b309a45ed30e89d84a775a858e6d3816d7e9b66aed3cd2746"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c7-gG.md",
+      "sha256": "f672f225d8e2ee90ad9a0baf19800cf626aa06ae968aff65708fc137cc4d5b82"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/SOURCE.md",
+      "sha256": "5eb304058a9596cd0028f98fd6ab608dfc6d129570cba7349520570ad3034b46"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-p2-g2.md",
+      "sha256": "9b3192ffcf8d53ec4c80048cae88487c7b34dec4a1f2c2d0af034dcf17d313b9"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/C2.closer.md",
+      "sha256": "41d0ccaa127ecf6d282b7a6e9d9d145803806cb90c05e1a4fe2b5d1ad30aa2dd"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c2-g2.md",
+      "sha256": "48f24b3f43edd57ccf46574bb30268cf12dbb3681ca2bd4292defbca32cb8662"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/RAISE-C7-1.md",
+      "sha256": "9bd2c66307a9b945e032b0b1af87e250cb80d20c35b1f9b5338d519c462b71f4"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c3-g4.md",
+      "sha256": "21c02808515dc1da4898c9f9d3e352e6920479a2521af846fbd2f139ac7633ac"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-v1-g5.md",
+      "sha256": "81b841724d690c9e76ec65248628a4ba1f688d2b8165718d36a822e922bd7cbe"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-p1-g1.md",
+      "sha256": "519c70d1f28543995c6cdf1662748e0d52220608c58a7150353989d546c615f1"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/C18-S4-DISPOSITION-1.md",
+      "sha256": "c2fe0f9f416c4067ffb3fdbebad9ce98baee873911ab3fefaa4e359da1c678b7"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/TRIAGE.md",
+      "sha256": "ebec4a174154fd757617a22822f886f6b3fbccf258a8bde275b566b0b07171c1"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-p1f-g3.md",
+      "sha256": "590aa6d706140938c662112e1bf07fe90ee56eb3f3cb12d77f4c2dee94ba7fce"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c4-g3.md",
+      "sha256": "05bfef40bee758960d5a717122e8b138bedde2e0afb4db31707d3b08a334552f"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c1f-gC.md",
+      "sha256": "eed0f5cdc7cd30fb55fa5350b979384ef245f0844f43c051c6919e47f7977b3d"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c1f-gB.md",
+      "sha256": "128bbdceb709fd1f672391815f5151b3d0107596a306a774aa98e24d2c782e29"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-source-change-1-g1.md",
+      "sha256": "25365b6f3b58ed0df52c249cdd7382c3aa425b8a5019f7b3744a57cd47213a11"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c5-g1.md",
+      "sha256": "120eaf2591dd2078d127c44e579239b753c01593d430afce9c2f768605f39bcf"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/C18-S4-INV-1.md",
+      "sha256": "09ebb10be45b7b8d52aa922ea936b79c58627fe31d365a066128059424d43485"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/VERIFICATION-9.md",
+      "sha256": "5f0ed3038065f7b3f59afeeab8115ac417bbbf15a189f3cb6866d15cb4a7979c"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/RAISE-C4-2.md",
+      "sha256": "ac97a790153fecb83f64e5415ffd29e3a89669d1004c4e0b2a65334fcbc58bbd"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c4-g5.md",
+      "sha256": "62916da105738e2879b28bcb3690ad5e3b2af345c6536af3b3ec03eb194d7d87"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c7f-gA.md",
+      "sha256": "ef281bc5739549a93bed3b304da7e619391090c659cf2217dc2865bd9756b39d"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/RAISE-C3-1.md",
+      "sha256": "15ab563694a9b34a06087ff2340b09157defde385b062d2badd007e3272830cb"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-e1-gC.md",
+      "sha256": "9fdcd923b309241de443a209a81fe4a5db22619d4a683b8895b389ef0b79e191"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c5-g3.md",
+      "sha256": "77ab98d500fb79a2879e2514f07d721e427f1cb64dde64730ddc13abe276bb74"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c7-gB.md",
+      "sha256": "f6acc798f3ab5ccdf64b4e4bac50d1a6faced416aa22e1fc1cb0f611c8bb5659"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/05_GATE-3.md",
+      "sha256": "3668062f489f1628b62a81b2811df8a34e63df8bce33be0939c702803591aa57"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-e1-gB.md",
+      "sha256": "a2249d3bb26685a2f22fff2de8650888b7f433aae59aa2190288b088cb64aa08"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-p2-g4.md",
+      "sha256": "cfc8f8fe5da2c7a3568fd27da1bf26d0295cd938183c322c0e1f2cb8841aed28"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c10f-g2.md",
+      "sha256": "9ea33caaef17972d0826ef94f8e595b593a69f2502f5831831f2b6b4a2b0c76a"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/RAISE-C1-9.md",
+      "sha256": "c97d09af52822c24316a439d6c02fd4354cbcee5b55cde859b5bdbf42fb1c551"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c1f-gD.md",
+      "sha256": "c682e2cd7131048b8a08c228b1f022a3fdbadf3bea1711d5758706be57ad87a1"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c1f-gE.md",
+      "sha256": "4ba9185476520ac2c54c2aae3b7596a62b14ab5f59d8b04eb8f985e6388d9c77"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c8-g1.md",
+      "sha256": "8c96ded20feb288bfa69075334010acd4297e851fc079c73b21e828c80eb4b18"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c4-g2.md",
+      "sha256": "bfb2d9afd98a9eaafbc0bd0a483496ac51ada99862ea5f5d3a540c11d87dabfd"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/RAISE-C4-1.md",
+      "sha256": "30d555534677be8a6408a32a9138fb5a327ecaaeb8a3a17e777deef389830462"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c5-g2.md",
+      "sha256": "38bedfad915d3d84b57ce7006d26ec02f05c335f3221011c82296119356f711c"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c5-g4.md",
+      "sha256": "ee34c23d2324940a76e0e4d8f1073fd181299d99a8b1b2c9ab330375895873c6"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c8-g4.md",
+      "sha256": "f7fe166a9de00c4f85e043bcaad9a01bce1d82f071fba8958c19a3a06213aea2"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-e1-gA.md",
+      "sha256": "baf69d0afb25508040af4db151e13608f0e6bb20c5c8851f51e1ccdb0026d432"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c9f-g2.md",
+      "sha256": "c19991093aeaebf6adeca0ab280c033cc4b113d9fa54c2a4c158940e82b8cfb2"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c5-g5.md",
+      "sha256": "530d80cb2c51d4f8b4f75069029d1fde3c5027fffa7730aba0798d9695764840"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c1-gB.md",
+      "sha256": "b2062995f87e099269e453bae75ab9bedac8cb41f3339797c851eec71ecf6db7"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-p1f-g5.md",
+      "sha256": "e7578c402a7209ab570d50df7f5110835dfacba5b316ea57c8e31b3fa995e998"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/RAISE-C7-2.md",
+      "sha256": "7d2673d1e70a681a8940d0d6c068304743d18e2b64ab13a32de840c5ba59d6b2"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c1-gC.md",
+      "sha256": "e415cd2af09d59cd149b12881c707eec0660c03b46b5573d35a1162431d3963b"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/SCOPE.md",
+      "sha256": "f4cb3946d51505c961b0effdb68ff308e5976f282ed95b3fb1aa70a878754b2c"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c4-g1.md",
+      "sha256": "705d16da799fe8f2f30588d7a4fee5f0d81bb3e84a670e6110747fa380f2acb7"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c8-g2.md",
+      "sha256": "0fd082c14fc2fac186ae9514cb19922e097ef3256f7043c2ced620ab12fad91b"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/CHANGE.md",
+      "sha256": "99bfce5b8b2daa60e2ce9877cc5668b7b4492070d5c6a4b200cbe3b332325da1"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/RAISE-C1-1.md",
+      "sha256": "d9220825e88a7e5b7f9cc1303bad73d316673858245f4a60c1afdf98a655d096"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-p1-g2.md",
+      "sha256": "5f81c78dfdcf8fb8b4177bf93685ba1b3936f05ff204af3526d00d1a065bed7d"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-p1f-g6.md",
+      "sha256": "6e2da73ae39292a87b541acf52c911e1ea1aa90f55ac05665b464491ead19390"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/RAISE-C1-4.md",
+      "sha256": "64756b1b2d7d7306016bb5f811dae3e1093659771436ba42490987049b1d44fc"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/VERIFICATION-3.md",
+      "sha256": "4a0e53cccc0f67fc09be925066ba91954fecae485de65edc1f635988609d6d88"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c3-g6.md",
+      "sha256": "b9a077c05c704cbb9009599d255e784e517e4f9993e60e2430e5f38a607c7cbc"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c9-g3.md",
+      "sha256": "9ef382ef7ee9312a6bab5f89f1cb3226e0cf99c34f2db030d1b5eed6e7504536"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/VERIFICATION-1.md",
+      "sha256": "ca9a58d3cc8d8382357d14e3ff98ad444145057a89957592842233de6f32a656"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c3-g1.md",
+      "sha256": "696e32807c294e110c782b196da1139e73542aea58a7b2597a5cbdbaaf1ace8f"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/VERIFICATION-7.md",
+      "sha256": "2ab9c71e6b87bcfc798699d2fb76bb81d26191d788657daa5bee0362bc45c1da"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c7-gA.md",
+      "sha256": "26163d9196b6555df001320933d7749a35995514d2da2f8c81f6c24f9369a652"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c1f-gG.md",
+      "sha256": "164607a9ccb96bb358b1b65df1b2a28aef54f5e9556287f1a1405281e0669b44"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c10-g1.md",
+      "sha256": "0b409055417d17481a501d3c96d0b877a35680d93e619b0cda0d7c7f9ce6185a"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c1-gG.md",
+      "sha256": "d8a501c943b7a4661611844a4a955fca79502a34d1bbdee3bcab6c95f891941d"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/05_GATE.md",
+      "sha256": "007e848eef030866ddf31be72bb5b51c3d68b10dd77f2935735f5fe02c6ee14a"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c9-g1.md",
+      "sha256": "4682369a5d30c4339b8beb31bef32afb669cb1b4e3ceac36bd1602896a068444"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/APPROACH.md",
+      "sha256": "6c2935105506946c7f533323d29dd3f5f57c3e7509196749aef2567918467c8c"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c1-gF.md",
+      "sha256": "e633f92a8493b2ba9d92c0be6db5d156b53316a0c16570a4feee8ab9b335b01e"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-p1-g6.md",
+      "sha256": "6b568c52c2d8a06d6ef9f27f1c1c7dea926bf63b9971a938c9cd15323a278ebe"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c2-g3.md",
+      "sha256": "15f603922f221679cde02f9d6dd574954a79a71ffc7deb0634324eed2de9a44c"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/VERIFICATION-5.md",
+      "sha256": "b2a2d942d3addadbfbfec5662844ffa8e26cb2a1ec4bac33ad79341a75be085a"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c3-g3.md",
+      "sha256": "172b716c3e0af53e8e3ae7967a3538ad57096db82602bc123b769672082ef0d4"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/RAISE-X31-recovery.md",
+      "sha256": "55209a39fd9d667f22fbe34f6d60653068d65c5e6e71d4bfeb131e50e06e3e05"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-recovery-r1-g4.md",
+      "sha256": "77c710f0dbf50fd12a2229c95317b0c3da3400fc1f91f8eb8562f7cdb1fee321"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-recovery-r1-g3.md",
+      "sha256": "2710d3cf1f4c4fdc409b11ef760b27650319137b5a19657e5536e3d6639024f4"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c4-g4.md",
+      "sha256": "a3793d36444a6a3a2406cca23356bfe1a84e1eabf2bc5503ecc0b2a1d3f48564"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/VERIFICATION-6.md",
+      "sha256": "e3a2c81bddafa279c96eb11e449633bb11ee5e1a0c6abbfec9da8948b3b80cbb"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-p1f-g1.md",
+      "sha256": "61761da78c19026d442ad0d58927afaa40e53670b89f8102f1411f72939d700c"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/C18-S4-REVIEW-1.md",
+      "sha256": "6e5990807d03394012ffcb576e1c69e7a218efaa53a0c32068bd1fe6d4d149d8"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-v1-g2.md",
+      "sha256": "b525c7766cc4ccfadf79a41cf1fd3cc8f8a6ebcd395b367d4084a62ecdab62d5"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/VERIFICATION-8.md",
+      "sha256": "0a1c08062e7f360fd2024b5af7c774be693ac974284543b9b4e38a09aa71b7e4"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/RAISE-C12-1.md",
+      "sha256": "e5d98335aee3517c34a3861fb7aa5a8468278541fd43ee7c4c6c2612b0529048"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/RAISE-C1-2.md",
+      "sha256": "8627a4888a8aa579da49087af7036fb9c0f4f34e4a354f4a325d6156c252c7a4"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c7f-gG.md",
+      "sha256": "a6ec9ba70cba9b5db514b4895510c4cfd15447976ca847ad39ccafbc25682e09"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/C18-return-order.cjs",
+      "sha256": "4d36ddfbc8ea5d3bad3ca7854509f8553cb85fccb8939ab95c7129aa74d8e8d3"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c5-g7.md",
+      "sha256": "fbad33c880e016b37421970e4c55cf0a9f33f3849e9da3bf2b3ac7ea5e45352f"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-p2-g1.md",
+      "sha256": "90f6e8f32d9034a7d4eee96d85c353e22e52f9e7b2026868be9d47c44b0fbead"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-source-change-1-g3.md",
+      "sha256": "0c8cb453cce3a7068478bf0a5517a333abc777926cb88e2692102a7651f2e384"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-source-change-1-g2.md",
+      "sha256": "1b977115c74dbbffeb52ec536bc1db7d3648d80aca427f9044d2ef959352d83c"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-recovery-r1-g1.md",
+      "sha256": "61566e92ae486c8b3f2c8c99e2dd7a722d397db8ae112ce382e736f5836edea2"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c8-g3.md",
+      "sha256": "28f3e9856c602e2e341cd469e4006f22634646803806a1262e50c27c7c9bc6e9"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c9-g2.md",
+      "sha256": "cf0c33ac9208c95be8a9cf2b55ea65a2e7427f3f5d537b258060caa7d9cc4f78"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/RAISE-C10-1.md",
+      "sha256": "f994844eb926bf17eef196226869c91f35a20820a859254fede8dbdeedb9c598"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-v1-g6.md",
+      "sha256": "77eda5afc3b63cac95ca4c7aaa0c7cbbd453bf76d96d0aae64e2358abc0cdf3f"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-source-change-1f-g3.md",
+      "sha256": "4a129c591e41d5ae79edd53d33f4d696a0f15cd6177e688b3a3d0fdc54f627b9"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c7-gC.md",
+      "sha256": "2804a9fd24ba1a2f31cf72edb76a8cbd6d0f3ef0d1d412320e0b70959d827f36"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c7-gD.md",
+      "sha256": "8f77035fd7936ebeab4929c41e30ed1152926f234e3702dfc439f834e80833f7"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c2-g1.md",
+      "sha256": "d5288d0b624ef59025a005e4a0fa52646a3c617ae31aade993f5ffa264726897"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c1-gD.md",
+      "sha256": "eabac61f9c4f67fc01e14516cf06a47805a1efe2c5b5ea0e5d31bf7b6a01cf92"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/VERIFICATION-4.md",
+      "sha256": "3513647c5270a4f1068ea390d2cbc7b68f68326a85549825521d3e9d50a6190e"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c2-g4.md",
+      "sha256": "00447580df05d5a70c80115a1f068e704df8d501880eda7ab8ba2aebd74779f7"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/RAISE-X32-recovery.md",
+      "sha256": "93b71ce377648c63fbd37043351c87aba94a91f49b041d6f27532066bc410ae2"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/VERIFICATION-2.md",
+      "sha256": "3695b17681a09124cdeb336c7ae08376365d32dbb0a7ecdc7cf12dc77fdb3af6"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/DESIGN.md",
+      "sha256": "d658235f7cdb4001717cffe3093d19e4938798be1926fac9ddc817267becb0e4"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c3-g5.md",
+      "sha256": "0abaceb1b0eb7e168872ff59b87f460214e0f02a240c9c6ebc62134daf93d41b"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-recovery-r1-g2.md",
+      "sha256": "76790a9eddcc275e3066e6491b48ad1ac5ab1e7e40e0c5b8967078496e480a6a"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-p2-g3.md",
+      "sha256": "bcc1beeed13feaab6dbc0f35664a1b4bbc24a3858eadd59fff9a840565d99380"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-v1-g4.md",
+      "sha256": "d4c1aa695ec1c56d69fbd1ec658c77df2b1cdec369603770b9588364fe3f6d8c"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-p2-g5.md",
+      "sha256": "aa3446cf9b28aa3b2c6fb8054be432edb2d9e6e0c4ac03467c3a4e1df3a801bb"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c3-g2.md",
+      "sha256": "e143579056906b69a26d38d12a849c1bfdbcdabb4d8ffa82503950f624dab714"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c1-gA.md",
+      "sha256": "148f6f63c3fca8668567d2be21e11d9598f91d076af8c2ebc67cd10b6bee727d"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c5-g6.md",
+      "sha256": "22b71c6c363727d6c5543ba9a6f9064f667a95e7fd9310caa61e0926527d82b3"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/RAISE-C5-1.md",
+      "sha256": "04332ddae09ae05fd6984d75597805909979f2aeda2d89909628620f63a90260"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c1f-gA.md",
+      "sha256": "554a9c5c294a8a0fbcf4ba882478d575113d17a0540f1a73375efc960d61f844"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-v1-g1.md",
+      "sha256": "56321da1637696fa0cb0cdbe2b8aabe3298562da7c7c56b1626d2086a006bd9b"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-v1-g3.md",
+      "sha256": "a8bb4e60bc220c7ae31d3fe68d86d7fd495f4b0aca7af8a0531b7baa8b79cac9"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/RAISE-C1-3.md",
+      "sha256": "f74c38ca837a8aa0e5552b0f5be27a0d7b53196dc314dc4bcd56f1719cdc4885"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-p1-g3.md",
+      "sha256": "19d226dcce0d043ea444f96114bc62ca8a8a609c56e1d25305c545b6c5702d07"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-p1-g4.md",
+      "sha256": "d0aba617a8694cafd9f0dd0cb5726e3b1522e45cd6ad10c251a3aba59b8381a1"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c7f-gC.md",
+      "sha256": "c347aa62985f8df4447805f51d7350cd94cf6aaa9c9b339dcb13ee8d8c90a234"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/RAISE-C1-12.md",
+      "sha256": "7206e9ee64a3b2c53749d0850fdc2e9a7655839b374833e584d9d88766e8caf6"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c7f-gB.md",
+      "sha256": "f4c24f2aae1b913df81179bd74021fde60126607609bffb732b177d625bc036d"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c7-gF.md",
+      "sha256": "46fd884e0e13cc6ca3847a1aa024a1c762d784a90e82c18f1a58cbd5573cfe62"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/CONTEXT.md",
+      "sha256": "cbbf5290630906a6df6327dad930c42a81199ed945f12c2625c48189f2ffbce1"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-v1-g7.md",
+      "sha256": "ea93f514e6de8ce650a0a336cc3e0429ea0e983aa88eab04a8fcbcd3f07bde80"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-p1f-g2.md",
+      "sha256": "8ffac1d38ea68aa4e9724971bf10deab4a78f9840e272778c64e4af4a468f711"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/REPORT-p1-g5.md",
+      "sha256": "afb853cc1a6ce61d38416d88d75fe51f95184426d815d9d447b996703beaaa68"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/IMPACT-c7-gE.md",
+      "sha256": "fa8522248cb6e9370f1cf2753b5fda87e2b15c89c7b296f26c002348b903c522"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/project/STANDING.md",
+      "sha256": "e334f2273b1bb03837ebdbbfba1110656c33c106fb992e683ed2848f245bb105"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/project/AUTHORITY.md",
+      "sha256": "66d0d8b1b0d0bfd41607fabf846e78c21e2bff019a574147aff3791de9688d57"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/project/WORKSPACE.yaml",
+      "sha256": "af0c21912f78492fa52b2efc5d73df5f1444f35beb0a2d3130675cfa7ed96599"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/project/decisions/DECISIONS.md",
+      "sha256": "5b076c50eeda1e7bef82dd16151eaba4bb03a5075031a2ad94b42d320fac3f49"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/project/roles/chatgpt.yaml",
+      "sha256": "e118ddc6302f857b37f3feb05b31077dd483e4288218f4069fd64e5dcca16bb6"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/project/context/MODULE.md",
+      "sha256": "66767d7fdda07f25d6a0beeda973906b072aea03f8d5f80065df16700da7d73d"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/project/context/SCOPE.md",
+      "sha256": "28526ec250f47cf18f744a3c366905828581a7d0ae6eb6308c676ced05d996f2"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/project/context/HOST-REFERENCE.md",
+      "sha256": "afb84db29c046ea7f1a1f10f3cd47bcb70319876e51bafed731f3a36b9801830"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/items/FEAT-001-S3/fix-C18/dispatch/167-architect-stop-13/in/project/context/CONTRACTS.md",
+      "sha256": "d01ca7c5d6b46c0e5625c34ab08c7126fd587b804184bc4f86b67d0c29dec01d"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/AGENTS.md",
+      "sha256": "5fa33fcf4624608ac49832db83ad96c8367b659899d428d710ec0a0b9754148e"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/methods/agent-os/kit/skills/project-architect/SKILL.md",
+      "sha256": "069c60a0a097c33a1a43b898f84276b941bfc0da128e2f7509bd21f4af92734e"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/methods/agent-os/kit/skills/_shared/fix-design-contract.md",
+      "sha256": "ab7e11f4e82d2e57d66588992bdccb01882ac073767a6d363b264c731954a79b"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/methods/agent-os/kit/skills/_shared/scope-triage.md",
+      "sha256": "0dac3f5b50905d13da11a04e24a8a253e9551d31c2dbf031e2b8a0eeec69dbc8"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/methods/agent-os/kit/skills/_shared/fix-deep-orchestration.md",
+      "sha256": "1c7598d44be20fea66158b5168caf2eb2760b19910e650a653fed254a68289a6"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/methods/agent-os/kit/skills/_shared/finding-disposition-covenant.md",
+      "sha256": "728d0c27d2cc09deef5d07ce39f8f1e2f4508f3d77ef1f537b984b43ff8a3129"
+    },
+    {
+      "path": "/workspace/scratch/23f000ce3682/ep/methods/agent-os/kit/templates/decision-card.md",
+      "sha256": "70ca48e3504e3252f2e4a5d1f235d9496e1c8e2384abcca267be8f551c2d84d1"
+    },
+    {
+      "path": "/workspace/scratch/628c0886f810/emailpayments-resume-src/src/engine/facts.ts",
+      "sha256": "7acbf801cfaed4cd9cd08dfaabf2609d0dca3429b3decb3a5e5abc321cd4849d"
+    },
+    {
+      "path": "/workspace/scratch/628c0886f810/emailpayments-resume-src/src/engine/replay.ts",
+      "sha256": "3f07a94f1de1e871d1800983bcb5eae3033247907aa745107a5b35440a2602f5"
+    },
+    {
+      "path": "/workspace/scratch/628c0886f810/emailpayments-resume-src/src/engine/canonical.ts",
+      "sha256": "acee1764b19e190b31b4cd727c9cfc742a3c171a360680c1694a49764f25d62f"
+    },
+    {
+      "path": "/workspace/scratch/628c0886f810/emailpayments-resume-src/src/engine/decide.ts",
+      "sha256": "f4604a007e025344cf60c6c46eb009532d6be67e038666e2696fab38275677bb"
+    },
+    {
+      "path": "/workspace/scratch/628c0886f810/emailpayments-resume-src/src/engine/index.ts",
+      "sha256": "a5d5cd410e99536972aab3e78c493476c5ca7729b82c4cc8532d6d79b258da66"
+    },
+    {
+      "path": "/workspace/scratch/628c0886f810/emailpayments-resume-src/src/engine/rules.ts",
+      "sha256": "c836a4acd793a410fa805aefdaa8104b7f6f71008e38a99b52fb54c8932d64cf"
+    },
+    {
+      "path": "/workspace/scratch/628c0886f810/emailpayments-resume-src/src/engine/owner.ts",
+      "sha256": "6e69a2e84ed3f56c0df0d78d4cae0dc51168fa65765243586ad3097191be9eec"
+    },
+    {
+      "path": "/workspace/scratch/628c0886f810/emailpayments-resume-src/src/engine/state.ts",
+      "sha256": "eb05cf9a66740acdd85ea973dbbdbc5f62533e8812f93c10eae9f30769c3eaef"
+    },
+    {
+      "path": "/workspace/scratch/628c0886f810/emailpayments-resume-src/src/engine/relate.ts",
+      "sha256": "46b00fbb4b7e61cbb42b7343ec3f8368be2b20c66425f1406331e6adf3dc923e"
+    },
+    {
+      "path": "/workspace/scratch/628c0886f810/emailpayments-resume-src/src/engine/combine.ts",
+      "sha256": "83f0f173189c750b757603045ab1efb1d4472de95e9d90e630ab056f29b51a25"
+    },
+    {
+      "path": "/workspace/scratch/628c0886f810/emailpayments-resume-src/src/engine/types.ts",
+      "sha256": "6f885d3cb0ffbd43f4345926f97afccd1e294693ed761be79bdecfe4afa4491c"
+    },
+    {
+      "path": "/workspace/scratch/628c0886f810/emailpayments-resume-src/src/engine/allocation.ts",
+      "sha256": "2a5c5bf1edcd35b1b9caf683d3244749845c5f0c7796543d03fa4fc993e6550c"
+    },
+    {
+      "path": "/workspace/scratch/628c0886f810/emailpayments-resume-src/src/engine/displace.ts",
+      "sha256": "e44476f3ba760066f81026339a6b02dbab3b1a8263ed487a992b801100058742"
+    },
+    {
+      "path": "/workspace/scratch/628c0886f810/emailpayments-resume-src/src/records/records.ts",
+      "sha256": "a465532f1cca4c6a40760960eb8c3f5b21bc7569dff9ba246842e058d063b7ab"
+    },
+    {
+      "path": "/workspace/scratch/628c0886f810/emailpayments-resume-src/src/store/effects.ts",
+      "sha256": "b5eafc7e4cdf2e9fc9e661e2079f94561f61d62284a0a97adedb74e6760a59c7"
+    },
+    {
+      "path": "/workspace/scratch/628c0886f810/emailpayments-resume-src/src/ports/host.ts",
+      "sha256": "dc2b4bc669ee323156f1f77cf951a571c2020ae36088f2986ee4e0478dd655d9"
+    },
+    {
+      "path": "/workspace/scratch/628c0886f810/emailpayments-resume-src/src/app/types.ts",
+      "sha256": "de65e334a75b8845e44c20e679d71986d572398b35ee6c514b37bac379d51e22"
+    },
+    {
+      "path": "/workspace/scratch/628c0886f810/emailpayments-resume-src/context/specs/BillTap-Email-Payment-Detection/00-Overview.md",
+      "sha256": "3cce6dcb0e1dfd332c90aebf3564180dcc1a9fcab9c741c3f2a944c680d010b6"
+    },
+    {
+      "path": "/workspace/scratch/628c0886f810/emailpayments-resume-src/context/specs/BillTap-Email-Payment-Detection/03-Decisions-and-scheduling.md",
+      "sha256": "c6c22a8b771e727d2bb1b89a089b28f5140b85a86efb43486e02720f16850462"
+    },
+    {
+      "path": "/workspace/scratch/628c0886f810/emailpayments-resume-design/08_HANDOFF.md",
+      "sha256": "8d879455896dc7c65c4d17e1f9339bfd7473627a3122a8552c21d2d954c168e1"
+    },
+    {
+      "path": "/workspace/scratch/628c0886f810/emailpayments-resume-design/04_DECISIONS.md",
+      "sha256": "00d86b5124b80f10e8ece5f1efac2cd35e37dc72c214f4200e774fb6b41e98df"
+    },
+    {
+      "path": "/workspace/scratch/628c0886f810/emailpayments-resume-design/S3-DESIGN-NOTES.md",
+      "sha256": "818c7d54a9f043d1ce7e57f312ca27316fd459a8e419f8de5aa8e777ae6fa4f5"
+    },
+    {
+      "path": "/workspace/scratch/628c0886f810/emailpayments-resume-design/D-014-governing-excerpt.md",
+      "sha256": "61c1b071f033fd213b3e8662e3557a1607c6575f50f7c6c0234ff5f5f51959b9"
+    },
+    {
+      "path": "/workspace/scratch/628c0886f810/emailpayments-resume-src/src/engine/__tests__/decideStatements.test.ts",
+      "sha256": "17fe7ba3b29c93ee8035008ca2bff77004f655a1a2554c7e8c2efa0260f09f92",
+      "capture": "at first focused read, pinned clean source"
+    }
+  ],
+  "commit_blob_evidence": [
+    {
+      "repository": "/workspace/scratch/23f000ce3682/ep",
+      "revision": "5dd687807ab76071fce23888c1a244bf75f80a22",
+      "path": "src/engine/relate.ts",
+      "sha256": "34f417edf6fe3e6a1352766464be372790334a2608ece74a5696069930637d96"
+    },
+    {
+      "repository": "/workspace/scratch/23f000ce3682/ep",
+      "revision": "5dd687807ab76071fce23888c1a244bf75f80a22",
+      "path": "src/engine/owner.ts",
+      "sha256": "2f4d344b624b26a8fdc891094e7f6f1e635909b5c19d217d1e82286a47bef5e9"
+    },
+    {
+      "repository": "/workspace/scratch/23f000ce3682/ep",
+      "revision": "5dd687807ab76071fce23888c1a244bf75f80a22",
+      "path": "src/engine/combine.ts",
+      "sha256": "83f0f173189c750b757603045ab1efb1d4472de95e9d90e630ab056f29b51a25"
+    },
+    {
+      "repository": "/workspace/scratch/23f000ce3682/ep",
+      "revision": "5dd687807ab76071fce23888c1a244bf75f80a22",
+      "path": "src/engine/decide.ts",
+      "sha256": "b01d99f6db196f6292f4bed6e95b596c8c4ac1222fdc45419c2721bb4ab18ce6"
+    },
+    {
+      "repository": "/workspace/scratch/23f000ce3682/ep",
+      "revision": "5dd687807ab76071fce23888c1a244bf75f80a22",
+      "path": "src/engine/state.ts",
+      "sha256": "95f2949c12abe5fdab23c925e5828ad65b03c1ff00203aeaf37ba6d6f470b50f"
+    },
+    {
+      "repository": "/workspace/scratch/23f000ce3682/ep",
+      "revision": "5dd687807ab76071fce23888c1a244bf75f80a22",
+      "path": "context/specs/BillTap-Email-Payment-Detection/03-Decisions-and-scheduling.md",
+      "sha256": "c6c22a8b771e727d2bb1b89a089b28f5140b85a86efb43486e02720f16850462"
+    }
+  ],
+  "scope": "Authorized dispatch inputs and registered read-only evidence; no application execution.",
+  "finished_utc": "2026-12-21T14:24:20.937982+00:00",
+  "stability": {
+    "head_checks": [
+      {
+        "repository": "/workspace/scratch/23f000ce3682/ep",
+        "initial_head": "6fe8505a44339f4cc0e367954c45eb6d6599fe7c",
+        "final_head": "6fe8505a44339f4cc0e367954c45eb6d6599fe7c",
+        "unchanged": true
+      },
+      {
+        "repository": "/workspace/scratch/628c0886f810/emailpayments-resume-src",
+        "initial_head": "7fede5571de0c24d696acc5c96f7fd839d2dc526",
+        "final_head": "7fede5571de0c24d696acc5c96f7fd839d2dc526",
+        "unchanged": true
+      }
+    ],
+    "changed_load_bearing_paths": [],
+    "all_file_digests_unchanged": true,
+    "files_checked": 172,
+    "candidate_blobs_checked": 6
+  },
+  "output_checks": {
+    "triage_ids": 37,
+    "one_row_per_requested_id": true,
+    "table_columns_valid": true,
+    "source_execution": false,
+    "writes_only_dispatch_out": true
+  }
+}
