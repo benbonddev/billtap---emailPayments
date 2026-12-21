@@ -48,9 +48,9 @@ gates:
   record: null
 unfinished:
 - path: fix-C18/
-  lacks: "Save both returns. Stop triage. c9 group 3 remains unstarted, then fold, review and freeze."
+  lacks: "Group 1 evidence, stop triage, then resource decision before group 3 or follow-up."
 - path: scenarios/
   lacks: "Independent corrections including S-14."
 - path: build/
-  lacks: "Repair 3 coverage, repair 4, reviews, verification."
+  lacks: "Repair 3 coverage, repair 4, reviews and verification."
 exceptions: []

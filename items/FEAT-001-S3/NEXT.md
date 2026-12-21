@@ -2,15 +2,15 @@
 
 ## Where work stopped
 
-C10-1 c9 impact round has three groups. The first two use the last two normal deep dispatches.
+c9 group 2 preserved. Local output consumers traced. S6 application execution unavailable in the module.
 
 ## Next action
 
-Save both returns. Run the independent stop triage before requesting any further allowance. No further research under the present allowance.
+Save group 1, then the stop triage. See build/C18-FOLLOW-UP.md for the close ledger and current holds.
 
 ## In flight
 
-153 question construction and identity, 154 observers and choices. Group 3 is still unsent. No source change.
+153 question construction and identity. 154 completed. No additional research within the allowance.
 
 C18 re-entry 2 is open. Do not implement a superseded handoff. Read OWNER-2026-12-20.md, fix-C18/00_ORIENT.md, BUDGET.md and the latest gate records. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 

@@ -159,3 +159,5 @@ C9 external is the ninth review return. Re-entry 2 uses the same lineage. The ad
 153: fresh gpt-6.1-sol high, c9 group 1.
 
 154: fresh gpt-6.1-sol high, c9 group 2.
+
+154 returned, verdict: partial. Original c9 group 2 impact report and follow-up preserved. No budget reset.
