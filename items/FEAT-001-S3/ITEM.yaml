@@ -27,9 +27,9 @@ gates:
   authorized_by: AUTHORITY.md
   record: fix-C18/APPROVAL.yaml, independent C11 closer and identical freeze copy. Supersedes C8.
 - gate: scenarios-C18
-  result: pending
-  cleared_commit: null
-  record: S-78 trusted corrections challenged in build/C18-S3-CHALLENGE-2.md. Other comparisons and S-14-C18 retained.
+  result: passed
+  cleared_commit: 42b30d698d886588c67920fd89471ed3b6259ae4
+  record: C18-ACCEPTED.md, independent writer and blind working for both supplements and the S-78-T recheck. REVIEW-C18-S-78-T.md governs challenged cases, REVIEW-C18-S-78.md otherwise. Preserve REVIEW-C18-S-14-C18.md and earlier accepted controls.
 - gate: code-review-C18-S2
   result: passed
   cleared_commit: 1e2e58c5121b3f3ef80e67114d3b14fa1adac86a
@@ -48,8 +48,6 @@ gates:
   cleared_commit: null
   record: null
 unfinished:
-- path: scenarios/
-  lacks: "S-78 trusted correction comparison and disposition."
 - path: build/
-  lacks: "Repair 3 update, repair 4 proof, integrated review, outer review and verification."
+  lacks: "Repair 3 implementation, evidence, both pending reviews and integrated/outer verification."
 exceptions: []

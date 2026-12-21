@@ -2,15 +2,15 @@
 
 ## Where work stopped
 
-S-78-T blind calculation recorded at 8c32301e. The separate writer’s answers are saved with this checkpoint for comparison.
+C11 independent scenario recheck complete.
 
 ## Next action
 
-Read the differences and settle every issue on the governing record.
+Implement and verify C7a/b with the corrected S-78-T obligations. Publish the implementation and proof before review.
 
 ## In flight
 
-Reviewer for S-78-T may now compare the writer and document all differences. Challenge 2 is open. No implementation edit until the independent disposition.
+Developer continuing the existing repair 3 assignment. No review assigned yet.
 
 C18 design C11 is review-cleared at 0d39ef2 under the standing mandate. Use fix-C18/APPROVAL.yaml and 08_HANDOFF.md. Read OWNER-2026-12-20.md and fix-C18/BUDGET.md. Deep consumption 166/166 if reopened. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 
