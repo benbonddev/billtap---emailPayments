@@ -2,15 +2,15 @@
 
 ## Where work stopped
 
-Repair 4 grounding identified two disputed S-76 qualification assumptions. Prior repairs remain cleared.
+Both independent S-76 sets saved before comparison.
 
 ## Next action
 
-Save both independent workings on the additional cases, compare them and settle the governing cases before final proof.
+Compare the two derivations against the specific statement date and old-open rules.
 
 ## In flight
 
-Fresh scenario writer and blind reviewer for S-76. Other repair 4 work continues outside this checkpoint.
+The comparing reviewer is assigned. Unaffected repair 4 implementation continues.
 
 C18 design C8 is review-cleared at cd1d046 under the standing mandate. Use fix-C18/APPROVAL.yaml and 08_HANDOFF.md. Read OWNER-2026-12-20.md and fix-C18/BUDGET.md. Deep consumption 150/154 if reopened. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 

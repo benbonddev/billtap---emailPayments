@@ -140,6 +140,7 @@ Additional independent controls:
 | Case | Exact reference and substitutions |
 | --- | --- |
 | T-sent-newer-basis | E-paid + T-sent, with stored K balanceAsOf `{3000,Oct21}`, h100 paidOn Oct22, bill lastPaid `{10000,Oct22}`; sent/observed/now Oct23 at original times, so claim effective date is Oct23/dateMeaning sent. |
+| T-sent-older-basis | E-paid + T-sent, with stored K balanceAsOf `{3000,Oct21}`, h100 paidOn Oct22, bill lastPaid `{10000,Oct22}`; sent/effective date remains Oct20/dateMeaning sent, observed/now Oct23T15:00Z. |
 | T-due-existing-basis | E-open + T-due-only, with stored K balanceAsOf `{3000,Oct19}`. |
 | T-sent-card-open | E-card-open + T-sent. |
 | T-due-card-open | E-card-open + T-due-only. |

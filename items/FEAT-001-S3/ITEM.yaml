@@ -48,8 +48,8 @@ gates:
   cleared_commit: null
   record: null
 unfinished:
-- path: scenarios/
-  lacks: "Independent S-76 calculations and comparing review."
+- path: scenarios/REVIEW-C18-4-SUPPLEMENT.md
+  lacks: "Comparison and coordinator disposition."
 - path: build/
-  lacks: "Finish and review repair 4, integrated repair review, outer S3 and verification."
+  lacks: "Repair 4 proof and review, integrated and outer reviews, verification."
 exceptions: []
