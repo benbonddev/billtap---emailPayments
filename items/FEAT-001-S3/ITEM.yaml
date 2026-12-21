@@ -48,7 +48,7 @@ gates:
   record: null
 unfinished:
 - path: fix-C18/
-  lacks: "C7b evidence, fold, architecture gate, independent review and freeze."
+  lacks: "C7b architecture gate, independent review and freeze."
 - path: scenarios/
   lacks: "Split-payment questions and S-14 corrections."
 - path: build/

@@ -73,7 +73,7 @@ usable allocation anchor. With no credit anchor, keep the existing host/home ter
 fallback without opening a different email amount tier. All-unplaceable receipt group
 returns terminal null. Retained absent-host allocation keys are still anchors.
 
-C7/C7a uses the evaluation state's complete payment occurrence union for non-picker
+C7/C7a/C7b uses the evaluation state's complete payment occurrence union for non-picker
 questions. Retain the unit key, C2 last-held key per named attempt and all named
 host-entry keys. Include each distinct key of the named attempt's allocations with
 no reversedAt, including suspended and merged records. Keep last-held coverage
@@ -151,8 +151,10 @@ replay repair. Full selection inputs reuse the existing resolver and state bound
 
 ## Gate delta and proof
 
-The new scoped architecture question is C7a, how a non-picker question covers
-a split attempt independently of ownership and placement. Triage 12 keeps this in
+The scoped question is how a non-picker question covers the complete payment
+target set independently of placement. Gate 3 returned incomplete on C7a. It
+identified a host entry outside every allocation and required an explicit pairing
+rule and discriminating proof. C7b below adds this target to C7a. Triage 12 keeps this in
 F4/R4. The C9-1 exception for synthetic S-14 changes one preservation assertion
 because C10b retains dated evidence even without a closure. That mechanism stands.
 Prior gate 2 considered C3 semantic entry completion, group-before-placement,
@@ -184,7 +186,7 @@ Generic record schemas, store transactions and combined arithmetic are unchanged
 |---|---|---|
 | Canonical input and ordered state changes: normalize, resolveOwner, decide, applyChanges, displace | Changed C3 entry paths; lower-level raw-state readers retain their contracts. Ordered evidence/Change/proposal sequences are preserved, not permuted. Store codecs remain observers with their existing byte/revision semantics (c7 A M01–03). | Slice 2 3a–3t, including parent ties, direct overlay positional read, pure inputs and noncommuting ordered operations. |
 | Per-claim money and provenance: select, match, allocate, reschedule, hold, display | Changed financial/display readers C3; existing identifiers/statement priority preserved (c7 B M04–06). Real extractor, digest and ID mapping excluded from built claims, owed at FEAT-002/S6. | Slice 2 3b–3e/3l/3n–3q, semantic assertions independently of permutation equality. |
-| Receipt/credit group, anchor and card identity: lifecycle/number/allocation/host changes | Changed C4–C7; all member IDs/dates retained before representative choice. Higher binding cardinality, old cross-tier/pairing policy, no-write Ask and global trust guards preserved (c7 C/D). | Slice 3 4a–4g/5a–5g/6a–6i/7a–7j; cross-binding credit Ignore control and every anchor/no-anchor route. |
+| Receipt/credit group, anchor and card identity: lifecycle/number/allocation/host changes | Changed C4–C7; all member IDs/dates retained before representative choice. Higher binding cardinality, old cross-tier/pairing policy, no-write Ask and global trust guards preserved (c7 C/D). | Slice 3 4a–4g/5a–5g/6a–6i/7a–7l; cross-binding credit Ignore control and every anchor/no-anchor route. |
 | Per-cycle balance/settlement and correction pool: statements, zero assertions, returns, payments, overlays, lineage | Changed C9/C10 evidence and endpoint; ordinary watch users fenced from new helper, existing arithmetic and authority conditions preserved (c7 E/F). Positive covered-balance and earlier-revision past_due admission are T-X29/T-X30. | Slice 4 9a–9h/10a–10g/10o–10s; both orders, unequal money, host/email/paired forms, exact endpoints and negative eligibility. |
 | Recorded event selection/evaluation and replay | Changed C11 normal/tail producer, v2 decoder and exact replay; code-produced counterexamples show cached identity, primary and placeholder differences (c7 G/c7f G). Generic JSON unchanged; historical migration excluded only under DF-01/SCOPE10. | Slice 2 11a–11i, public triple plus actual owner/occurrence/refs, raw/codec values, global-key competitors, capture cost and all 47 typed arrays. |
 | Current allocation-state/lineage and malformed-evidence guards | Carried C1/C2/C8, current-source implemented; later slices preserve marks, last holder, ended rows and distinct diagnostics. | Closed Slice 1 1a–1e/2a–2e plus Slice 2 8a–8c; no reset or redundant new mechanism. |
@@ -237,3 +239,52 @@ financial allocation. S6 must map IDs, keep the complete target set, stamp every
 listed cycle and available host fingerprint and prove stale-answer behavior. Neither
 the pure proposals nor a generic record commit establish that unbuilt application
 path.
+
+### C7b and the third gate's missing elements
+
+Use the same evaluation snapshot and actual named attempt identities as C7a.
+Collect the unit, C2 last-held, unreversed allocation and explicitly named
+user-payment keys as above. Also collect the following host keys, even when
+the question has no payments field and no allocation shares those keys.
+
+1. Start a separate set of host payment IDs with the question's explicit user
+   payment IDs. For each actual named attempt ID, use the same first attempt
+   lookup and explicit-link precedence as correction's pairOf at 7fede55
+   (decide.ts:365–372). If linkedPaymentId is defined, add that ID without any
+   placement or eligibility test, even if a host row is absent. Do not fall back
+   to implicit matching for this attempt when the explicit ID finds no row.
+2. Otherwise take the union of pairOf's defined results for that attempt over
+   applicable occurrence keys. Precisely, consider each distinct supplied host
+   key with an allocation for this attempt. This reaches every possible implicit
+   partner because cycleFacts emits an email row only from an allocation on
+   that key (combine.ts:297–333). Use the same findOccurrence lookup and the
+   complete emailHeldByBilltap map for the key, including competitors, existing
+   links, effective overlays and manual exclusions. Use the returned ID, never
+   every plausible equal-amount entry. A missing row or pair adds nothing.
+   A per-question map per distinct relevant key suffices. Do not change pairing
+   order or reuse a map from another evaluation prefix.
+3. Include every supplied host occurrence whose payments contain any collected
+   host payment ID. Match paymentId as the overlay reader does, across the
+   supplied host array, without an extra bill filter. Repeated rows on one key
+   contribute that key once. An ID repeated on different keys contributes all
+   their keys. Do not infer an attempt from a payment ID or vice versa by string
+   equality. No new key from an unresolved link. Keep keys from all independent
+   contributions. Sort and deduplicate the final key union.
+
+This is a coverage calculation for a non-picker question. It neither follows
+arbitrary associations transitively nor writes a pair. It cannot change the
+correction's own choice of one placement or partner. Do not put these derived
+IDs in payments, attempts, bill lists, candidates, options, actions or effects.
+No change to money, ownership, reconciliation or authorization. Actual pickers
+and payment rows keep their earlier rules. Future S6 must preserve the target
+set and guard secondary keys, including those reached solely by a link.
+
+P33 and c10 distinguish the explicit stored field, per-key held map, question
+membership and payment-ID-only overlay projection. No guarantee of host ID
+uniqueness across supplied rows is required. The cost is up to one extra pairing
+calculation per distinct relevant key and a scan of supplied host payments per
+question. The resulting key set may be wider. No durable shape change.
+
+For C18-7k, S-78. An accepted attempt allocated only to Nov 15, explicitly linked to a user payment on Oct 15. An unsigned, numbered return names only the attempt. Compare the same claim under an accepted verified verdict. Review covers both keys once with Nov placement and no new payment choice or write. Verified correction fails the linked payment by overlay and reverses the attempt allocation. In the 10000-cent fully covered October control this makes October remaining 10000 instead of zero. Repeat the question after a JSON and Decision codec reconstruction, observing its full key list. Vary just the link, including an absent linked row and a competing eligible entry. Never fall back when a stored link is defined.
+
+For C18-7l, S-78. No stored link. Give a split attempt an eligible partner on a secondary allocation, with that host ID also listed off the allocations. Vary host order, permutations, competing attempts and entries, existing overlay and DD-34 exclusions, missing keys, ended allocations, repeated IDs on the same and different bills, and an unrelated host ID spelled like the attempt. Compare a question explicitly naming the user payment and a same-call prefix that changes pairing. Add exactly keys from the defined contributions. A secondary implicit partner can contribute an additional key. Do not add an unselected competitor, excluded pair, mere text match or invented key. Duplicate rows never duplicate keys. Assert the exact ordered union, anchor, named identities, options, choices, changes, amounts and replay. Keep 7e, 7f and payment rows as controls. S6 separately owes secondary-only stamp and action tests as in 7j.

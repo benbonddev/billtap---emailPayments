@@ -336,3 +336,9 @@ c10 missions grouped as returned, without regrouping or conclusions. All five di
 P33 answered. A stored payment ID can reach a host occurrence outside every allocation. Inference is occurrence-scoped. Overlay projection uses the ID across the supplied rows. Await the full c10 writer and consumer checks before revising the rule.
 
 C10 impact groups returned. Group 1 complete. Group 2 M04 complete, M05–06 partial on consumer and issued state. Only group 2 supplied follow-up questions. Send F01 and F02 together unchanged on the registered sources. No access to operational data or expansion of the module boundary.
+
+Follow-up c10 F01–F02 assigned together and returned. End of c10 automatic follow-up. The absent application path and store population remain later obligations only.
+
+C7b footprint before the consolidated fold. The existing question projection gains direct and paired host keys for explicitly named transfers in the evaluation state. This enables secondary-only coverage for split and off-allocation targets. Relies on P32, P33 and c10 M01–M06. Costs are per-key map evaluation and host-row scanning. Future stamp volume can increase. No new issue/answer behavior.
+
+Convergence check. The two plan escapes C10-1 and gate 159 are members of the same target-set problem. The allocation-only pass missed an overlay. Enumerating every write identity and traversing readers back to host keys replaces checking anchors alone. P33 and the independent M01–M04 source inventories agree on the ceiling of the relation. New detail is one rule in Seams and two independent controls. No invalid premise, scope change, new register closure or reason to re-cut. Preserve every C7a obligation and C9-1's one corrected preservation case. C7b covers both missing elements from gate 159. Recheck the direction and require an independent closing review.

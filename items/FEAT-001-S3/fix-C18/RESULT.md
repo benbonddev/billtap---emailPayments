@@ -1,3 +1,3 @@
-verdict: needs-impact
+verdict: needs-gate
 
-C7b, complete c10 follow-up and fold. No clearance.
+C7b changes the projection rule for named attempts with paired user payments. No approval.

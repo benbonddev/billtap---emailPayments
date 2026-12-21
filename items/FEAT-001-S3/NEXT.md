@@ -2,21 +2,21 @@
 
 ## Where work stopped
 
-c10 M01–M04 returned, M05–06 partial.
+C7b impact and P33 folded. C10-1 amendment prepared.
 
 ## Next action
 
-Resolve the remaining consumer boundaries and consolidate the C7b rule before the scoped gate.
+Record independent architecture review, resolve any issues, then render for the mandatory fresh closing review.
 
 ## In flight
 
-Plan2 dispatch 164, the single follow-up round for c10 group 2. No source edit.
+Scoped gate 165. No implementation work.
 
 C18 re-entry 2 is open. Do not implement a superseded handoff. Read OWNER-2026-12-20.md, fix-C18/00_ORIENT.md, BUDGET.md and the latest gate records. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 
 ## Existing closing obligations
 
-- C18 repair 3 split-payment residual in build/C18-S3-DISPOSITION-1.md goes to the S6 queue/acceptance path. With one accepted payment split across O and N, issue and reload the refund question, change only N, and execute each answer. Verify write scope, revision guards, re-decision, money and reminders for exact-number and watch-based matching. Reopen projection before allowing an answer to mutate an unlisted cycle.
+- C18 repair 3 split coverage is reopened in S3. The separate S6 answer check in build/C18-S3-DISPOSITION-1.md remains due, including off-allocation paired entries and old question tokens. With one accepted payment split across O and N, issue and reload the refund question, change only N, and execute each answer. Verify write scope, revision guards, re-decision, money and reminders for exact-number and watch-based matching. Never allow an answer to mutate an unguarded cycle.
 
 - X27 is owed in this fix under D-014 (Triage 4): both reading orders of a qualified zero past-due statement and later return must preserve the earlier cycle's correct balance. The proposed correction endpoint and separate retained-zero mechanism are now in C10 and enter c7; it is no longer a closing-only residual.
 - Obligations for S3's close, gathered so far:
