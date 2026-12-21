@@ -2,15 +2,15 @@
 
 ## Where work stopped
 
-C18 repair 2 closed on 1e2e58c51. Repair 3 is next.
+Repair 3 grounding identified disputed stimulus assumptions. The prior clearance on repair 2 is unchanged.
 
 ## Next action
 
-Ground and build fix-C18/08_HANDOFF.md Slice 3. Apply the accepted corrections for S-72 through S-74. Save proof, repeat validation and checkpoint before independent review.
+Obtain the blind hand working, save it, compare independently against the writer and resolve the supplement.
 
 ## In flight
 
-Developer assigned only repair 3. Preserve the original f91b06b run baseline, and use the just-cleared candidate for pre-edit comparisons. No review yet for this repair.
+Fresh scenario writer and blind reviewer active for the supplement. Developer works only on uncontested cases in parallel. Implementation in progress is outside this checkpoint.
 
 C18 design C8 is review-cleared at cd1d046 under the standing mandate. Use fix-C18/APPROVAL.yaml and 08_HANDOFF.md. Read OWNER-2026-12-20.md and fix-C18/BUDGET.md. Deep consumption 150/154 if reopened. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 

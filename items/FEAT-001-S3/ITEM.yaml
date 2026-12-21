@@ -27,9 +27,9 @@ gates:
   authorized_by: AUTHORITY.md
   record: fix-C18/APPROVAL.yaml, 07_CYCLES/C8.closer.md and 08_HANDOFF.md. Conditional authority under the standing mandate.
 - gate: scenarios-C18
-  result: passed
-  cleared_commit: 298a3e93181e9170d39e2f6e4c1adf4986e5b5c7
-  record: S-69 through S-77, independent blind work and comparisons for C18-2, C18-3 and C18-4 under scenarios/.
+  result: pending
+  cleared_commit: null
+  record: Acceptance at 298a3e9 retained outside the disputed S-72 to S-74 setups. Supplemental inputs and comparison required for repair 3.
 - gate: code-review-C18-S2
   result: passed
   cleared_commit: 1e2e58c5121b3f3ef80e67114d3b14fa1adac86a
@@ -44,8 +44,10 @@ gates:
   cleared_commit: null
   record: null
 unfinished:
+- path: scenarios/
+  lacks: "Supplemental working and blind review then comparison for S-72 to S-74."
 - path: build/C18-S3-REPORT.md
-  lacks: "Build, prove and review the next repair."
+  lacks: "Complete proof, validation and review under the reconciled scenario set."
 - path: build/
-  lacks: "Remaining repairs, integrated and outer reviews, then verification."
+  lacks: "Repair 4, integrated and outer reviews and verification."
 exceptions: []

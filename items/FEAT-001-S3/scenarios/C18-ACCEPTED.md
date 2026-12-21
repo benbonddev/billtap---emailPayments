@@ -90,3 +90,13 @@ A/1, AA and the October occurrence. Do not change the end date or reverse a seco
 time. A owes 10000 cents and B owes 5000 from the dated zero plus BB's later
 failure. The contract preserves scheduling. This corrects the synthetic answer
 and requires no forward scheduling change.
+
+## Repair 3 stimulus review opened
+
+The prior rulings stand outside the setup questions below. Do not use a new expected result on the strength of an observed engine response. A fresh writer and independent two-step comparison address the disputed cases.
+
+- S-72 H1/H3 and S-73 G1/G2/G4 need realizable hosts for home availability and allocation-only placement.
+- S-73 A/B distinguish assignment for a reported failure from a generic home choice.
+- S-74 D2/F/K/L need explicit window arithmetic. J must distinguish two equivalent binding readings from a separate home-only control. P8 must distinguish an initial live displacement from a previously suspended and displaced record.
+
+The supplemental writer reported also opening the historical S3 design notes §§0–3 beyond the narrower §4 and amendments extract. Those sections describe pre-existing design outcomes and inputs. The writer excluded the extra sections from the calculation and reported no access to code, tests, earlier answers or reviews. This does not supply an implementation oracle. The fresh reviewer receives only scenario inputs.
