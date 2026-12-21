@@ -2,15 +2,15 @@
 
 ## Where work stopped
 
-c9 group 2 preserved. Local output consumers traced. S6 application execution unavailable in the module.
+Both available c9 reports preserved. No change to engine or tests. Ordinary allowance exhausted.
 
 ## Next action
 
-Save group 1, then the stop triage. See build/C18-FOLLOW-UP.md for the close ledger and current holds.
+Save and report the one stop triage. Do not send further research under the exhausted allowance.
 
 ## In flight
 
-153 question construction and identity. 154 completed. No additional research within the allowance.
+155 independent stop triage only. c9 group 3 still unsent. No implementation authorized.
 
 C18 re-entry 2 is open. Do not implement a superseded handoff. Read OWNER-2026-12-20.md, fix-C18/00_ORIENT.md, BUDGET.md and the latest gate records. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 

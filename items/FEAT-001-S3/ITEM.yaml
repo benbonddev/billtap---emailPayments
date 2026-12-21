@@ -48,9 +48,9 @@ gates:
   record: null
 unfinished:
 - path: fix-C18/
-  lacks: "Group 1 evidence, stop triage, then resource decision before group 3 or follow-up."
+  lacks: "Record stop triage before any resource request. c9 group 3 outstanding."
 - path: scenarios/
-  lacks: "Independent corrections including S-14."
+  lacks: "Amended split and S-14 cases."
 - path: build/
-  lacks: "Repair 3 coverage, repair 4, reviews and verification."
+  lacks: "Repair 3 supplemental review, repair 4, integrated and outer reviews, verification."
 exceptions: []
