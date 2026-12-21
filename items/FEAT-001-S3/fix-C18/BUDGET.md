@@ -7,15 +7,15 @@ Earlier extensions D-004, D-008 and D-015 remain history. No consumed counter re
 | Counter | Used / current state | Previous effective limit | Current limit |
 | --- | ---: | ---: | ---: |
 | Problem research rounds per question set | Preserve each published set's history; later set records unavailable | 3 | 7 |
-| Impact rounds per candidate | 8 (c7 folded, c8 started) | 6 | 10 |
-| Scoped re-gates after the first gate | 0 | 2 | 6 |
+| Impact rounds per candidate | 8 (c8 folded, no follow-up missions) | 6 | 10 |
+| Scoped re-gates after the first gate | 1 | 2 | 6 |
 | Deep review cycles per lineage | 7 | 18 | 22 |
 | Review returns across lineages | 7 | 36 | 40 |
-| Dispatches across roles and re-entries | 148 | 150 | 154 |
+| Dispatches across roles and re-entries | 149 | 150 | 154 |
 | Outer S3 code review cycles | 18 | 27 | 31 |
 
-Current role totals: plan1 17; plan2 99; verify 7; investigate 6; gate 1;
-red-team 1; closer 5; architect 12. Sum: 148. Next new dispatch: 149.
+Current role totals: plan1 17; plan2 99; verify 7; investigate 6; gate 2;
+red-team 1; closer 5; architect 12. Sum: 149. Next new dispatch: 150.
 
 The last published orientation only counted 100 dispatches and impact c1-c5. The
 later session's conversation record reports completed consumption through dispatch
@@ -135,3 +135,5 @@ Coordinator record for 143: dispatched via spawn_agent with model gpt-6.1-sol, r
 - 147 verdict: complete. Saved verbatim with follow-up files. No design or implementation clearance.
 
 - 145 verdict: complete, 146 verdict: complete. Saved verbatim with follow-up files. No design or implementation clearance.
+
+- All four c8 groups complete. The automatic pass had zero missions. 149: first scoped re-gate, gpt-6.1-sol xhigh. Prior verdict archived intact as 05_GATE-1.md.

@@ -2,7 +2,7 @@
 
 ## Overview
 
-Candidate amendment for re-entry 1. Recovery-r1, effective scope triages 4/10/11, c7 and current-source P01–P31 comparisons are folded. C11 no longer depends on deleting foreign records safely. Its capture delta awaits c8. The scoped re-gate and fresh closer remain pending. The superseded approval is not implementation authority.
+Candidate amendment for re-entry 1. Recovery-r1, effective scope triages 4/10/11, c7 and current-source P01–P31 comparisons are folded. C11 no longer depends on deleting foreign records safely. Its capture delta has completed c8 impact research. The scoped re-gate and fresh closer remain pending. The superseded approval is not implementation authority.
 
 Six findings of a blind review of the pure decision engine (`src/engine`, commit `f91b06b`) are folded at their root,
 with the defect classes they belong to:
@@ -29,7 +29,7 @@ this repair is ticketed.
 
 ## Scope
 
-In scope: C1–C11 in the existing four slices, under effective triages 4/10/11. Their scope is established; the new mechanisms still require impact and design clearance.
+In scope: C1–C11 in the existing four slices, under effective triages 4/10/11. Their scope is established; the new mechanisms still require design clearance.
 
 - Slice 1: C2 (one allocation-state rule, one last-held rule) and C1 (the lineage move carries every allocation).
 - Slice 2: C3 (one canonical order; readers that choose say what they prefer; one rule for a claim's amount) and C8
@@ -802,7 +802,8 @@ binding IDs across both instants. Retain other interpretations whose binding ID
 has a view on those bills in either state, dropping empty other events. Keep all
 focal interpretations. This preserves the email claims selected by owner.ts:96–100
 (V7). Canonicalize both states under C3. Store `selectionState: null` exactly
-when the canonical serialized states agree, otherwise retain both complete states.
+when the canonical serialized states agree (stableStringify after C3, including
+ordered sequences), otherwise retain both complete states.
 A difference outside a focal bill counts. If a later unit used a provisional record
 introduced earlier, replay reads its retained value and identity directly. No
 prior proposal is reapplied. Hypothetical changes within evaluation start with
@@ -868,12 +869,12 @@ semantically different answers; no expected result comes from running the engine
 | C18-11f snapshot/format/canonicalization; Slice 2 | Equal complete canonical states elide selectionState to null; unequal values retain it. No caller/snapshot mutation. Permute every added selectionState array with evidence sequences fixed, include parent ties and optional absence, compare raw inputs and generic record codec round trip. v1/direct unsupported version and missing/wrong v2 envelope fields fail as specified; generic Decision `{}` fixtures still encode/decode. |
 | C18-11g global joins, Slice 2 | Synthetic two-bill inputs. Give one bill a host payment and the other a failed overlay with the same payment ID. Add variants with equal occurrence keys, pending exclusions, equal attempt IDs (first read vs last Map entry), and cross-bill allocation/holder references on a host-absent key. Preserve each matching row, even with unique per-kind IDs where possible. After JSON and record codec replay compare original full-input selection, subject, rule, facts, candidate/card references and payment/occurrence identities. Include a linked correction whose hypothetical coverage reads the competing rows. A changed-key control separates membership from an equal amount or a coincidental equal string of another record kind. These typed-array cases do not assert deployed conflicts. |
 | C18-11h sequential capture, Slice 2 | Include an earlier proposal with provisional identity and a later normal or tail unit. Distinguish selection from a changed evaluation state even if only a nonfocal record differs, using a direct capture test if needed. Assert exact snapshot membership at each instant, earlier IDs preserved, no replay of the preceding write, no mutation. Permute equal-key competitors. Unrelated other-event interpretations stay absent while same-bill claims through a different binding remain. |
-| C18-11i capture boundary and cost, Slice 2 | On synthetic one- and multi-bill batches with equal and divergent states, report units, canonical state bytes, serialized context bytes and work per batch. Require one evaluation state per unit, at most one additional selection state and none when equal. No outer request, excluded event, duplicated verdict or broader read. Verify absent versus empty reportedFailures and ordered evidence round trips. A full request dump or unconditional two-copy implementation fails this check. |
+| C18-11i capture boundary and cost, Slice 2 | On synthetic one- and multi-bill batches with equal and divergent states, report units, canonical state bytes, serialized context bytes and work per batch, separating canonical comparison, capture and any codec passes. Sum the bytes across repeated contexts. For raw JSON permutation comparisons hold object key insertion order fixed. Require one evaluation state per unit, at most one additional selection state and none when equal. No outer request, excluded event, duplicated verdict or broader read. Verify absent versus empty reportedFailures and ordered evidence round trips. A full request dump or unconditional two-copy implementation fails this check. |
 
 New snapshot arrays duplicate the 18 EngineState array paths in the existing 29-path
 context census (47 total when selectionState is present). V6 P30 independently
 enumerates the 18/29 current-source base paths. The 47-path v2 layout is proposed;
-c7 covered its envelope and readers. The state population delta requires c8. The implementation pilot must build and
+c7 covered its envelope and readers. The state population delta is covered by c8. The implementation pilot must build and
 run the discriminating histories above; if one proposed mechanism fails its stated
 result, return to design rather than weakening the expected value. S6/UI availability
 is not asserted by passing pure-engine tests.

@@ -1530,3 +1530,54 @@ is retired, not the unrelated-event control. T-X17 and the separate S6 obligatio
 to supply only the appropriate per-invocation data and preserve its original
 identities remain external. The change is a mechanism revision within R5.
 Impact round c8 is due before the scoped gate. No new gate has passed.
+
+## 35. C11 capture impact, c8
+
+All six missions returned complete at 7fede55. All four follow-up files have no
+missions. These are source traces of the existing implementation. The v2 proposal
+has no execution result yet. Each reference below is to research/IMPACT-c8-gN.md.
+
+| Mission and disposition | Independent result and effect on the plan |
+| --- | --- |
+| g1 M01, companion in Slice 2 | The provisional schedule can disagree with the first actual event resolution. The live cache can survive changes across other units, normal misses, hits and the tail. Only an actual unit produces a context. Keep the resolved candidates, view and primary with the original cache. Preserve evaluation before the unit's own changes, including in the tail. C18-11a–h exercise both instants. |
+| g1 M02, holds and boundary | The complete local writer table covers all actual Change alternatives, simulated states and their later readers. Existing updates produce new state values. No mutable store writer owns that cache. Use the same input at each simulated operation and retain prior provisional IDs without applying the prior proposal again. Incoming host, bindings, pending and failure reports have no extra application producer here. C3 still governs ordered changes and purity. |
+| g2 M03, companion in Slice 2 | Retain the entire typed state, all nested lists and duplicate rows after C3. Preserve optional reportedFailures absence versus an empty array, and leave evidence sequences ordered. Re-canonicalization, copies, sorting, equality, JSON and codec passes all contribute to work. Add the cost observations below to 11i. |
+| g2 M04, holds | Focal binding IDs select bills across both snapshots. All views on those bills select binding IDs across both snapshots for other interpretations. This is membership, independent of revision or status, and does not expand transitively. Preserve duplicates and all focal interpretations, omit empty other events. An unscoped payment-key reader needs more state but does not read additional events. |
+| g3 M05, companion in Slice 2 | An owner-keyed single-bill, several-cycle unit can carry a nonnull kind. Forward refinement can differ from the outer owner. Kind, coarse binding and the current fallback cannot distinguish all candidates. Use the cached eventKey AND nullable claimKind, with exact cardinality one. Assert actual subject, payment and occurrence on internal reconstruction even where the public triple agrees. |
+| g4 M06, companion and boundary | The present producer writes v1 with 13 context keys. Historical v1 shapes, the 14 fields in past_due facts and StoreMeta version are separate. Generic JSON accepts even an empty object and cannot validate engine semantics. Change producer, decoder and replay together, reject other versions before use and retain the shallow, exact v2 boundary in C11. No generic codec or store migration. S6 still owes application version dispatch and durable identifiers. |
+
+### Comparison, pairs and cost
+
+The earlier seam and operation tables already cover entry points, the cache, ordered
+and hypothetical updates, related events, the record codec and the store. The new
+detail is the repeated observation of Decision.inputs through working-map reads,
+index parsing, effects.changedFields, full text write suppression and replacement
+map commit (g4, State changes and repeated serialization). These refine the existing
+generic store holder. They add no producer of selection, payment or outcome.
+
+- Capture versus any earlier state change, in either order, retains exactly the
+  state on its side of that change. Later changes cannot mutate earlier captures.
+  Selection and evaluation may see different states. Simulation never commits.
+- Put then get/list/index on a working key sees the replacement. The reverse sees
+  the prior value or absence. Consecutive writes in reverse order leave the other
+  last value. At finalization, field comparison and identical-text suppression
+  observe the original and final values. Neither operation selects a replay unit.
+  A read before or after memory commit sees the respective map. Failure before
+  commit leaves the prior map. No evidence of durable host crash recovery follows.
+- Decoding before versus after a valid generic JSON round trip must give the same
+  typed replay input. Preserve arrays in codec order. Canonical state comparison
+  uses stable key order. Raw JSON equality for array permutation tests holds object
+  construction fixed. JSON.stringify by itself is sensitive to key insertion order.
+- Per unit, serialized context bytes equal the bytes of all other fields and
+  framing plus evaluation-state JSON bytes and either four bytes for null or
+  selection-state JSON bytes. Sum over units, even for repeated snapshots.
+  The full envelope, outer record and transaction may each add work or bytes.
+  Report those measured stages separately where exercised. Include repeated
+  canonicalization and equality work. No source-proven native or deployed cap
+  follows from the absence of a local limit. No truncation or new refusal.
+
+P31 remains partial on actual producer coherence but that guarantee is unused.
+The separate event predicate is supported. P01–P30 keep their comparisons.
+No new contract premise, scope decision, changed reader population beyond C11,
+or product choice was found. The approach differs from gate 1 as recorded in
+APPROACH.md. Route the folded amendment to the scoped gate.

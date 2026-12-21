@@ -2,19 +2,19 @@
 
 ## Where work stopped
 
-Triage 11 applied. Round c8 evidence is being saved before reconciliation.
+The c8 impact fold is complete. Scoped gate 149 is due on the revised approach.
 
 Fix Slice 1 is closed. Fix Slice 2 needs amendment and fresh review. Slices 3 and 4 remain unbuilt. The superseded approval cannot clear implementation. Read OWNER-2026-12-20.md and fix-C18/BUDGET.md.
 
 ## Next action
 
-All four reports returned complete. No nonempty follow-ups. Reconcile c8 before the scoped gate and closer.
+Save the gate response verbatim before folding it. Route by letter under deep.
 
 ## In flight
 
-Initial assignments 145–148. Saved reports: c8-g1, c8-g2, c8-g3, c8-g4. Check BUDGET.md for further assignments. No owner question.
+149, scoped gate 1 of 6. See fix-C18/dispatch/149-gate/DISPATCH.md. If interrupted check the saved response before re-dispatch.
 
-Deep dispatches 148/154. S3 review 18/31. Source 7fede5571de0c24d696acc5c96f7fd839d2dc526. No candidate implementation tested. NOT READY.
+Deep dispatches 149/154. S3 review 18/31. Source 7fede5571de0c24d696acc5c96f7fd839d2dc526. No candidate implementation tested. NOT READY.
 
 ## Existing closing obligations
 

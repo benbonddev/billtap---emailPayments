@@ -31,8 +31,8 @@ gates:
   cleared_commit: null
   record: null
 unfinished:
-- path: fix-C18/questions/MISSIONS-c8.md
-  lacks: 'Finish the c8 pass and reconcile all results.'
+- path: fix-C18/05_GATE.md
+  lacks: 'Scoped approach verdict.'
 - path: fix-C18/DESIGN.md
-  lacks: 'Scoped gate, fresh review and freeze.'
+  lacks: 'Fold the gate and obtain fresh review before freeze.'
 exceptions: []

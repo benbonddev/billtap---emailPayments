@@ -107,7 +107,7 @@ closure/redaction/cancellation, eligible zero-past-due provenance and freshness,
 non-statement_balance target, and evidence newer than retained balance evidence. Equal
 zero is no-op; equal conflicts remain outside. Emit only zero assertion: no closure,
 hold end, card, payment or monitoring effect. All original open-path guards remain.
-The discriminator is host owed 15000, settled-intent payment 10000 Oct10, later statement
+The synthetic discriminator is host owed 15000, settled-intent payment 10000 Oct10, later statement
 Oct20 with zero past due and own 8000 due, return Oct25: either order owes 10000 on
 zero@Oct20. An Oct23 control separates retention from watch expansion.
 
@@ -148,7 +148,7 @@ correction-only endpoint/evidence-retention split and exact replay selection con
 No old gate is claimed to clear these. Triage 10 and V6 P29/P30 are folded in
 DIAGNOSIS §31. Its NQ1 is already answered against current equivalence by G4 M11
 and the architect's direct check; new replay correctness remains a proposed guarantee.
-C7 impact research is folded. The capture amendment goes through c8. P01–P28 remain mapped in §29.
+Both c7 and the c8 capture amendment are folded (§§33–35). P01–P28 remain mapped in §29.
 
 Proof follows the existing four repair slices. Slice 2 owns C3/C8/C11; Slice 3 C4–C7;
 Slice 4 C9/C10. Retain every original acceptance, adding the explicit re-entry cases in
@@ -157,11 +157,12 @@ selected identities. Test both statement/return orders with discriminating amoun
 boundary dates, ambiguous pools and every extended-path negative condition. Tests are
 not yet run for the amendment. A failed discriminating pilot returns to design.
 
-Current state: NOT READY. All c7 research and the automatic follow-up pass are saved
-and folded. Triage 11 keeps C11 in scope. Impact on the population change remains
-open before the scoped gate. No candidate implementation has been tested.
+Current state: NOT READY. Triage 11 keeps C11 in scope. The four c8 reports
+cover both loops and actual/simulated writers, serialization and event membership,
+exact unit identity and all current transport readers. They support preserving
+the complete per-invocation state. No candidate implementation has been tested.
 
-## Blast summary after c7
+## Blast summary after c7 and c8
 
 Surfaces moved: deciding-entry and nested canonicalization, purpose-specific amount
 selection, complete receipt/credit groups and card coverage, correction-specific

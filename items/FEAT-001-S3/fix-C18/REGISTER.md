@@ -474,7 +474,7 @@ Two source histories can have the same receipt **context** here: start statement
 
 - Truth: confirmed, source-derived valid current-producer divergence (G4 M11; Triage 10 checked the branches).
 - Relationship: owed, R5 and the original reconstruction contract, with current producer independent of DF-01.
-- Closure: Triage 11 keeps C11 fix-now. P31 remains partial on producer coherence. Slice 2 retains the complete supplied EngineState at both points instead of depending on that guarantee. C18-11a–11i cover generic/qualifying statement controls, actual selection and evaluation, exact identities, global-key and absent-key cases and transport. Impact, scoped gate, closer and executed proof remain owed.
+- Closure: Triage 11 keeps C11 fix-now. P31 remains partial on producer coherence. Slice 2 retains the complete supplied EngineState at both points instead of depending on that guarantee. C18-11a–11i cover generic/qualifying statement controls, actual selection and evaluation, exact identities, global-key and absent-key cases and transport. Impact c8 is folded in §35. Scoped gate, closer and executed proof remain owed.
 - Closure state: owed.
 - Why it escaped: earliest stage impact research; a coarse recorded-owner identity was treated as complete reconstruction input and the cached candidate value was omitted. Method change: independently enumerate cache/producer/decoder readers, preserve both snapshot points, and assert identity plus values.
 
