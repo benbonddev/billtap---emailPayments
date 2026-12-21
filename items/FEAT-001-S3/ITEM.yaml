@@ -48,8 +48,8 @@ gates:
   cleared_commit: null
   record: null
 unfinished:
-- path: build/C18-S4-REPORT.md
-  lacks: "Finalize the proof, verification and review this candidate."
+- path: build/C18-S4-ADJ-1.md
+  lacks: "Independent ruling on C10b and S-14."
 - path: build/
-  lacks: "Integrated repair review, outer S3 and verification."
+  lacks: "Settle the preservation test, verify and review repair 4. Integrated and outer review still owed."
 exceptions: []

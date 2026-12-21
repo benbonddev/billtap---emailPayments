@@ -12,7 +12,7 @@ import type { ReceivedRelation } from './facts';
 import { canonicalEvents, canonicalState } from './canonical';
 import { KIND_RANK } from './claimOrder';
 import {
-  allocationState, amountOf, billerSuffix, claimAmount, conflictingNumber, isOpen, occurrenceOfAttempt, occurrencesInOrder, ruledOut,
+  allocationState, amountOf, billerSuffix, claimAmount, conflictingNumber, correctionWatchEnd, isOpen, occurrenceOfAttempt, occurrencesInOrder, ruledOut,
   samePaymentAsAttempt, watchEnds, watchEndsFor, windowOpens, entriesInOrder } from './relate';
 import type { BindingRevisionView, ClaimView, EngineEvent, EngineState } from './types';
 
@@ -639,8 +639,10 @@ function resolveCorrection(cand: Candidate, claim: ClaimView, state: EngineState
     // An accepted payment, the email's or the user's, is one the failure follows within that payment's watch period
     // (03 "Watch period and corrections": the watch after a paid mark is when a failure is tied to it; A21). A
     // scheduled one may be cancelled or fail before its date (05 ROLE-09; cycle 5), so within 35 days either side.
+    const endpoint = !cand.earlier && (claim.kind === 'failed' || claim.kind === 'returned') && claim.dateMeaning === 'payment'
+      ? correctionWatchEnd : watchEndsFor;
     const watched = (mark: CivilDate, key: OccurrenceKey | undefined): boolean =>
-      mark <= claim.effectiveDate && claim.effectiveDate <= watchEndsFor(state, cand.bill, key, mark);
+      mark <= claim.effectiveDate && claim.effectiveDate <= endpoint(state, cand.bill, key, mark);
     // A payment that has already failed or been cancelled is matched as it was before it ended, so a second notice of
     // one failure reaches it and is kept as evidence (03 "Failed and cancelled are final"; A22): one that had gone out
     // as a payment by its watch period, one that never went out (scheduled) within 35 days either side.

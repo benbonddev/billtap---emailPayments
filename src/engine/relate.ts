@@ -64,6 +64,11 @@ export function cycleOf(state: EngineState, key: OccurrenceKey): CycleState | un
   return state.cycles.find((c) => c.occurrence === key);
 }
 
+function provisionalOpening(bill: HostBill, dueDate: CivilDate): CivilDate {
+  const lead = bill.recurrence.frequency === 'monthly' ? 21 : Math.round(0.7 * bill.recurrence.cycleDays);
+  return addDays(dueDate, -lead);
+}
+
 /** Open: not closed and not settled in the combined view, and not cancelled in BillTap. */
 export function isOpen(state: EngineState, occurrence: HostOccurrence): boolean {
   if (occurrence.state === 'canceled') return false;
@@ -75,8 +80,7 @@ export function isOpen(state: EngineState, occurrence: HostOccurrence): boolean 
 export function windowOpens(state: EngineState, bill: HostBill, occurrence: HostOccurrence): CivilDate {
   const statementDate = cycleOf(state, occurrence.key)?.statementDate;
   if (statementDate !== undefined) return statementDate;
-  const lead = bill.recurrence.frequency === 'monthly' ? 21 : Math.round(0.7 * bill.recurrence.cycleDays);
-  let opens = addDays(occurrence.dueDate, -lead);
+  let opens = provisionalOpening(bill, occurrence.dueDate);
   const ordered = occurrencesInOrder(bill);
   const i = ordered.findIndex((o) => o.key === occurrence.key);
   const previous = i > 0 ? ordered[i - 1] : undefined;
@@ -108,15 +112,37 @@ export function watchEnds(state: EngineState, attempt: PaymentAttempt): CivilDat
 
 /** The watch period's end for a paid mark on a cycle, whoever made it (an email payment or the user's entry; A21). */
 export function watchEndsFor(state: EngineState, bill: HostBill | undefined, key: OccurrenceKey | undefined, mark: CivilDate): CivilDate {
-  const cap = addDays(mark, 35);
-  if (key === undefined || bill === undefined) return cap;
+  const next = nextWatchOccurrence(bill, key);
+  if (next === undefined || bill === undefined) return addDays(mark, 35);
+  return boundedWatchEnd(mark, windowOpens(state, bill, next));
+}
+
+function nextWatchOccurrence(bill: HostBill | undefined, key: OccurrenceKey | undefined): HostOccurrence | undefined {
+  if (bill === undefined || key === undefined) return undefined;
   const ordered = occurrencesInOrder(bill);
-  const i = ordered.findIndex((o) => o.key === key);
-  const next = i >= 0 ? ordered[i + 1] : undefined;
-  if (next === undefined) return cap;
-  const nextOpen = windowOpens(state, bill, next);
-  const later = nextOpen > addDays(mark, 14) ? nextOpen : addDays(mark, 14);
+  const index = ordered.findIndex((o) => o.key === key);
+  return index < 0 ? undefined : ordered[index + 1];
+}
+
+function boundedWatchEnd(mark: CivilDate, opens: CivilDate): CivilDate {
+  const floor = addDays(mark, 14), cap = addDays(mark, 35);
+  const later = opens > floor ? opens : floor;
   return later < cap ? later : cap;
+}
+
+/** Explicit current-revision corrections of money that went out can also use the provisional
+ * opening. A statement can move the ordinary opening; it never shortens that correction range. */
+export function correctionWatchEnd(state: EngineState, bill: HostBill | undefined, key: OccurrenceKey | undefined, mark: CivilDate): CivilDate {
+  const next = nextWatchOccurrence(bill, key);
+  if (bill === undefined || key === undefined || next === undefined) return addDays(mark, 35);
+  const ordinary = boundedWatchEnd(mark, windowOpens(state, bill, next));
+  let opening = provisionalOpening(bill, next.dueDate);
+  for (const payment of combinedOf(key, state)?.countedPayments ?? []) {
+    const dayAfter = addDays(payment.paidOn, 1);
+    if (dayAfter > opening) opening = dayAfter;
+  }
+  const provisional = boundedWatchEnd(mark, opening);
+  return ordinary > provisional ? ordinary : provisional;
 }
 
 /** Both set and different: a confirmation number conflicts (03; a schedule ID never conflicts with a transaction ID). */

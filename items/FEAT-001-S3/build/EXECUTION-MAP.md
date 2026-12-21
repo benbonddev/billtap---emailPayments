@@ -5,7 +5,7 @@
 | 1 | Closed on its existing review | The last-held allocation and lineage move are inputs to the remaining repairs. Keep the original acceptance in reviewCycle18.test.ts. |
 | 2 | Closed on review 2 at 1e2e58c | C18-3a–t, 8a–c and 11a–i. Scenarios S-69–71 and the corrected S-71 I primary. C18-S2-AMENDMENT.md, C18-S2-VALIDATION.md and C18-S2-DISPOSITION-2.md record the implementation, full validation and review disposition. |
 | 3 | Closed on review 1 at b8f1d77 | S-72–74 exercise C18-4a–g, 5a–g, 6a–i and 7a–f through the cleared selection/replay contract. The Slice 3 report records the case mapping and proposal census. |
-| 4 | Unopened | Dated statement evidence and correction matching inherit exact cached-unit replay. |
+| 4 | Implemented, S-14 preservation challenge referred | S-75–77 and the S-76 supplement cover C18-9a–h, 10a–g and 10o–s through the existing cached-unit replay boundary. |
 
 The original run baseline is f91b06b. Repair Slice 2 entered the amendment gate at 401a74d with production identical to 7fede55. Current scenario supplement 7e06dd9 changes only item and scenario records. Immutable Git revisions establish the working sets including absence of new files. Local original, amendment, pre-R4 and corrected copies and proof runs are in .work/c18-amend.
 
@@ -22,3 +22,7 @@ The exact-source developer checks passed (typecheck, repository guard, all 73 fo
 ## Repair Slice 3 closure
 
 C18-S3-VALIDATION.md records 942 passing tests in 35 suites on the candidate. C18-S3-REVIEW-1.md and C18-S3-DISPOSITION-1.md clear b8f1d77cb6c28b68f07880a65f42e2fbe97c5d81. One of fourteen repair reviews was used, outer S3 remains 18/31. The open S6 answer-issuance check uses a supported two-cycle live split to verify actual refund answer writes and stale guards. Its stimulus, current observations and design-escalation condition are recorded in the disposition.
+
+## Repair Slice 4 entry and review gate
+
+Entry a59f85b645bc1e4f1274459d920df81b61123eee contains the engine cleared on b8f1d77. The original f91b06b and the immediate-entry implementations both left October's zero unreplaced on a newer November amount, reclosed a reopened zero, lost earlier-cycle evidence in the Oct23 ordinary-watch control and missed the Oct25 amount-only correction after a statement advanced the next actual opening. Eligible statements now use the existing combined arithmetic and can retain the earlier dated evidence. Current payment-dated corrections can use an additional bounded endpoint. C18-S4-REPORT.md records the amounts, controls, source pins and test results. The historical S-14 August no-write expectation conflicts with the enumerated C10b admission. The coordinator has the challenge; the original expectation stands pending disposition. Next repair 4 review is 1 of 14. Outer S3 remains 18 of 31.

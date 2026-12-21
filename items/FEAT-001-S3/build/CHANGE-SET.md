@@ -33,3 +33,16 @@ New execution records under items/FEAT-001-S3/build are EXECUTION-MAP.md, CONTRA
 | items/FEAT-001-S3/build/EXECUTION-MAP.md, CONTRACT-LEDGER.md, DEVIATIONS.md, CHANGE-SET.md, implementation/WORK-REPORT.md | Extend the running execution records, retaining earlier entries. |
 
 The local snapshots of all ten paths at f91b06b and 80584e8, including explicit absence, are under .work/c18-s3/original and entry. The baseline runner uses a separate entry-source tree. Disposable instrumentation resides under .work/c18-s3/scan.
+
+## Repair Slice 4 change set
+
+| File relative to repository root | Purpose |
+| --- | --- |
+| src/engine/decide.ts | Replace retained statement figures and test dated-zero closures against remaining, with separate earlier payment-settled evidence permission. |
+| src/engine/relate.ts | Calculate the correction-only end from ordinary and provisional openings, the counted-payment floor and the 14/35 day bounds. |
+| src/engine/owner.ts | Select that endpoint for current, payment-dated failed/returned amount matching on actual transfers. |
+| src/engine/__tests__/reviewCycle18.test.ts | Exercise S-75–77 and the S-76 supplemental states, dates, money, cards, ordered changes and exact replay. |
+| items/FEAT-001-S3/build/C18-S4-REPORT.md | Record grounding, scenario reconciliation, discriminating proof and review status. |
+| items/FEAT-001-S3/build/EXECUTION-MAP.md, CONTRACT-LEDGER.md, DEVIATIONS.md, CHANGE-SET.md, implementation/WORK-REPORT.md | Extend the running repair records. |
+
+The original and entry files, explicit absences, candidate patch and checksums are retained under .work/c18-s4.

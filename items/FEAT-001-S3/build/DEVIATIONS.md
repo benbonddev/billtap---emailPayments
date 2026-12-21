@@ -7,3 +7,9 @@ Within the implementation, the existing ambiguous card's chosen display reading 
 ## Repair Slice 3
 
 No change to the frozen group, amount, watch, displacement or ownership policies. Realizable synthetic controls distinguish home from assigned receipt ownership, absence of a host row from absence of a retained allocation, a later displaced read from original picker issuance, and identical binding interpretations from differing extracted credit amounts. The scenario comparison records control the financial expectations. No persistent record, dependency, rule order or schema changed.
+
+## Repair Slice 4
+
+No implementation departure from the frozen C9/C10 scope. REVIEW-C18-4-SUPPLEMENT.md resolves the earlier open-redacted and readable sent-date wording in S-76. Preserve both original packets and their independent comparison. The developer's first draft imposed an additional explicit-statement-date gate on the payment-settled route. Two failing sent-date tests demonstrated its effect. The final route uses A20's established statementDateOf result. The existing open route still handles an open-redacted flagged payment. S-76 retains a separate genuinely unreadable due-only control. Entry proof, intermediate failures and corrected traces are preserved in .work/c18-s4. S-77's medium Monitoring event and named host payment assertions use the existing proposal transport fields. The handoff's equal-date T-X15 and broader T-X16 boundaries remain as written.
+
+S-14's exact original no-write obligation on the already payment-settled August host occurrence conflicts with C10b's admitted host input. The developer preserved its original scenario and test and referred the conflict to the coordinator. The candidate's added August assertion and unchanged September closure/October own metadata are reported in C18-S4-REPORT.md.

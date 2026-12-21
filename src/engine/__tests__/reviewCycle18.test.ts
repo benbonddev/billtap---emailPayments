@@ -7,7 +7,7 @@ import { cycleFacts, combineFacts, findOccurrence } from '../combine';
 import { decide, decideUnit, envOf, malformedEvidence, unitsOf } from '../decide';
 import { displace } from '../displace';
 import type { DisplaceInput, DisplacementPlan } from '../displace';
-import { allocationState, lastHeldAllocation, occurrenceOfAttempt } from '../relate';
+import { allocationState, correctionWatchEnd, lastHeldAllocation, occurrenceOfAttempt, watchEndsFor } from '../relate';
 import { decodeDecisionInputs, replay, replayProposal } from '../replay';
 import { canonicalContext, canonicalInput, canonicalState } from '../canonical';
 import { mapContext, mapInput, orderVariants, rotate } from './permute';
@@ -1986,5 +1986,553 @@ describe('[logic] synthetic S-74 card cycles and choices (C18-7a–f)', () => {
       if (day === 30) expect(displace({ ...initial, cycles: [cycle(key, { cycleRevision: 9, displacedAt: suspendedAt }), ...base.cycles],
         allocations: [{ ...initial.allocations[0]!, suspendedAt }] })).toEqual({ proposals: [], moves: [] });
     }
+  });
+});
+
+// Synthetic S-75–77. Each call supplies the original event date and a distinct observation.
+// A reordered delivery uses the clock of its later observation while the payment/end dates stay fixed.
+function statementInput(n: number, rows: HostOccurrence[], cycles = rows.map((o) => cycle(o.key))): DecideInput {
+  const billId = 'bill' + n, domain = 'billing' + n + '.example', now = at(nov(12));
+  return input({ bills: [bill({ billId, occurrences: rows })], bindings: [binding({
+    billId, bindingId: 'b' + n, accountId: 'acct' + n, senderDomain: domain, signingDomains: [domain],
+    directoryEntryId: 'entry' + n, autoBasis: { templateId: 'tpl' + n, digest: 'digest' + n },
+    amountLocator: 'loc-paid', statementSeen: n !== 76, accountSuffix: n + '15',
+  })], cycles, verdict: verified(now, domain), now, events: [], freshness: { sequence: n, fresh: true } });
+}
+function step4(i: DecideInput, c: ClaimView, id: string, clock: string, revision = 1, minute = 0, sentDate = c.effectiveDate) {
+  const v = i.bindings[0]!, stamp = at(clock, '15:' + String(minute).padStart(2, '0') + ':00.000');
+  const observed = i.observation.verdict;
+  const verdict = { ...observed, verifiedAt: stamp, verifiedSigners: observed.verifiedSigners.map((signer) => ({ ...signer, selector: 's' + v.bindingId.slice(1) })) };
+  const event = { ...c, identifiers: [{ meaning: 'biller_account' as const, value: v.accountSuffix! }] };
+  const q = { ...i, now: { device: stamp, anchored: { at: stamp, source: 'google_date' as const, skewMs: 0 } },
+    observation: { ...i.observation, verdict, id, sentAt: at(sentDate, '13:00:00.000') }, events: [ev(0, interp(v.bindingId, [event], revision))] };
+  const p = only(decide(deepFreeze(q)));
+  expectTransport(q, p);
+  return { p, state: { ...q, ...after(stateOf(q), [p]) } };
+}
+function ledger4(i: EngineState, key: string): [number, number, boolean] {
+  const c = combineFacts(findOccurrence(i, key)!.occurrence, cycleFacts(key, i));
+  return [c.remainingCents, c.totalsCents, c.settled];
+}
+function money4(i: EngineState, key: string): [number, number] {
+  const [remaining, spending] = ledger4(i, key);
+  return [remaining, spending];
+}
+const assertion4 = (cents: number, date: string) => ({ amountCents: cents, statementDate: date, decisionId: null });
+const expected4 = (cents: number) => ({ amountCents: cents, basis: 'statement' as const, decisionId: null });
+function paid4(i: DecideInput, key: string, id: string, cents: number, date: string, number?: string): DecideInput {
+  const a = attempt({ billId: i.host[0]!.billId, id, effectiveDate: date, amountCents: cents, source: 'recorded', evidenceIds: ['seed-' + id],
+    ...(number === undefined ? {} : { confirmationNumber: number }) });
+  return { ...i, attempts: [...i.attempts, a], allocations: [...i.allocations, alloc('al-' + id, id, key, cents)] };
+}
+const st75 = (date: string, cents?: number) => claim('statement', cents === undefined ? [] : [tpl(cents, 'due', 'digest75', 'loc-due')], date);
+const ret4 = (date: string, cents = 10000, conf?: string) => claim('returned', [loc(cents, 'paid', 'loc-paid')], date, conf ? { conf } : {});
+
+describe('[logic] synthetic S-75 dated figures C18-9a–h', () => {
+  const k = 'bill75@' + nov(15);
+  const seed = (extra: Partial<CycleState> = {}) => statementInput(75, [openOcc('bill75', nov(15), 10000)], [cycle(k, extra)]);
+  const zero = { closedBy: 'nothing_due' as const, closedAsOf: oct(28), balanceAssertion: assertion4(0, oct(28)) };
+  // Each return ends its original transfer once. Nov 6 includes all payments through that date;
+  // only the later Nov 8/10 end adds the second payment back to that figure.
+  const cases = [
+    { label: 'A', first: ['a100', 10000, oct(26), 'A10000'], second: null, figure: 13500, before: [10000, 0], stBefore: [13500, 10000], finish: [13500, 0] },
+    { label: 'B', first: ['b40', 4000, oct(26), 'B40000'], second: ['b60', 6000, oct(20), 'B60000'], figure: 4500, before: [4000, 6000], stBefore: [4500, 10000], finish: [4500, 6000] },
+    { label: 'C', first: ['c100', 10000, oct(26), 'C10000'], second: ['cnew', 10000, nov(4), 'C20000'], figure: 15000, before: [0, 10000], stBefore: [15000, 20000], finish: [15000, 10000] },
+    { label: 'D', first: ['d100', 10000, oct(26), 'D10000'], second: ['d50', 5000, nov(4), 'D50000'], figure: 8500, before: [5000, 5000], stBefore: [8500, 15000], finish: [8500, 5000] },
+  ] as const;
+  it.each(cases)('$label: replacement balances, both arrival orders and original transfers', (row) => {
+    let base = paid4(seed(zero), k, row.first[0], row.first[1], row.first[2], row.first[3]);
+    if (row.second !== null) base = paid4(base, k, row.second[0], row.second[1], row.second[2], row.second[3]);
+    const receiptEnd = ret4(nov(2), row.first[1], row.first[3]), statement = st75(nov(6), row.figure);
+    for (const firstIsStatement of [false, true]) {
+      const events = firstIsStatement ? [statement, receiptEnd] : [receiptEnd, statement];
+      const first = step4(base, events[0]!, '75-' + row.label + '-1', nov(6), 1, 1);
+      expect(money4(first.state, k)).toEqual(firstIsStatement ? row.stBefore : row.before);
+      const last = step4(first.state, events[1]!, '75-' + row.label + '-2', nov(6), 1, 2);
+      expect(money4(last.state, k)).toEqual(row.finish);
+      expect(last.state.cycles[0]).toMatchObject({ expected: expected4(row.figure), statementDate: nov(6), balanceAssertion: assertion4(row.figure, nov(6)) });
+      expect(last.state.cycles[0]?.closedBy).toBeUndefined();
+      expect(last.state.attempts.find((a) => a.id === row.first[0])?.endedOn).toBe(nov(2));
+      if (row.label === 'B' || row.label === 'D') {
+        const day = row.label === 'B' ? 10 : 8;
+        const next = step4(last.state, ret4(nov(day), row.second[1], row.second[3]), '75-later', nov(day));
+        const again = step4(next.state, statement, '75-repeat', nov(day + 1));
+        expect(money4(next.state, k)).toEqual([row.label === 'B' ? 10500 : 13500, 0]);
+        expect(money4(again.state, k)).toEqual(money4(next.state, k));
+        expect(again.p.changes.map((c) => c.kind)).toEqual(['apply_statement']);
+      }
+    }
+  });
+  it('E: repeating a reopened zero keeps its add-back', () => {
+    const i = paid4(seed(zero), k, 'e100', 10000, oct(26), 'E10000');
+    const returned = step4(i, ret4(nov(2), 10000, 'E10000'), 'E-return', nov(2));
+    const again = step4(returned.state, st75(oct(28), 0), 'E-repeat', nov(3));
+    expect(again.p.changes.map((c) => c.kind)).toEqual(['apply_statement']);
+    expect(ledger4(again.state, k)).toEqual([10000, 0, false]);
+    expect(again.state.cycles[0]?.balanceAssertion).toEqual(assertion4(0, oct(28)));
+  });
+  it('F: positive same-date statement lifts a nothing-due closure and absorbs the earlier 10000 payment', () => {
+    const i = paid4(seed({ closedBy: 'nothing_due', closedAsOf: oct(28), statementDate: oct(28), expected: expected4(0) }), k, 'f100', 10000, oct(26), 'F10000');
+    const s = step4(i, st75(oct(28), 5000), 'F', oct(29));
+    expect(s.state.cycles[0]?.closedBy).toBeUndefined();
+    expect(s.state.cycles[0]?.balanceAssertion).toEqual(assertion4(5000, oct(28)));
+    expect(ledger4(s.state, k)).toEqual([5000, 10000, false]);
+  });
+  it.each(['older', 'newer amountless'])('G: %s statement preserves the balance date and original end', (mode) => {
+    const i = paid4(seed({ balanceAssertion: assertion4(8500, nov(6)), statementDate: nov(6), expected: expected4(8500) }), k, 'g100', 10000, oct(26), 'G10000');
+    const ended = step4(i, ret4(nov(8), 10000, 'G10000'), 'G-return', nov(8));
+    const s = step4(ended.state, mode === 'older' ? st75(nov(5), 2500) : st75(nov(9)), 'G', nov(9));
+    expect(s.p.changes.map((c) => c.kind)).toEqual(mode === 'older' ? [] : ['apply_statement']);
+    expect(s.state.cycles[0]).toMatchObject({ expected: expected4(8500), balanceAssertion: assertion4(8500, nov(6)), statementDate: mode === 'older' ? nov(6) : nov(9) });
+    expect(ledger4(s.state, k)).toEqual([18500, 0, false]);
+  });
+  it('H: independent statement metadata still updates on equal figure/date', () => {
+    const i = seed({ balanceAssertion: assertion4(8000, nov(6)), statementDate: nov(1), expected: expected4(7000), minimumDue: { amountCents: 2000, decisionId: null } });
+    const s = step4({ ...i, host: [{ ...i.host[0]!, cardTarget: 'statement_balance' }] }, claim('statement', [
+      tpl(8000, 'statement_balance', 'digest75', 'loc-balance'), tpl(2500, 'minimum_due', 'digest75', 'loc-min'),
+    ], nov(6)), 'H', nov(6));
+    expect(s.p.changes.map((c) => c.kind)).toEqual(['apply_statement']);
+    expect(s.state.cycles[0]).toMatchObject({ expected: expected4(8000), minimumDue: { amountCents: 2500 }, statementDate: nov(6), balanceAssertion: assertion4(8000, nov(6)) });
+    expect(ledger4(s.state, k)).toEqual([8000, 0, false]);
+  });
+  it.each([false, true])('J1/J2: supplied Nov 10 replacement includes only earlier payments, Nov 11 payment present=%s', (fourth) => {
+    const o = 'bill75@' + oct(15);
+    let i = statementInput(75, [openOcc('bill75', oct(15), 10000)], [cycle(o, { balanceAssertion: { ...assertion4(1500, nov(10)), decisionId: 'd-st2' } })]);
+    for (const [id, cents, date] of [['j1', 5000, oct(5)], ['j2', 5000, oct(10)], ['j3', 1000, nov(3)]] as const) i = paid4(i, o, id, cents, date);
+    if (fourth) i = paid4(i, o, 'j4', 1000, nov(11));
+    i = { ...i, attempts: i.attempts.map((a) => ({ ...a, source: 'reported' })) };
+    expect(ledger4(i, o)).toEqual(fourth ? [500, 12000, false] : [1500, 11000, false]);
+    expect(ledger4(JSON.parse(JSON.stringify(stateOf(i))), o)).toEqual(ledger4(i, o));
+  });
+});
+
+const whole4 = (replacedCents: number) => ({ amountCents: 10000, basis: 'user' as const, decisionId: 'seed-whole', replacedCents });
+const hostPayment4 = (billId: string, date: string, owed: number, paidOn: string, id: string, settled = true) =>
+  occ(billId, date, { owed, remaining: settled ? 0 : owed - 10000, state: settled ? 'settled' : 'open',
+    payments: [{ paymentId: id, paidOn, amountCents: 10000, intent: settled ? 'settled' : 'partial' }] });
+function transfer4(n: 76 | 77, form = 'H', paid = oct(10), due = oct(15), next = nov(15)): DecideInput {
+  const name = 'bill' + n, a = n === 76 ? 'e100' : 'e1', h = n === 76 ? 'h100' : 'h1';
+  const row = form === 'E' ? openOcc(name, due, 15000) : hostPayment4(name, due, 15000, paid, h);
+  const later = openOcc(name, next, 15000);
+  let base = statementInput(n, [row, later], [cycle(row.key, form === 'E' ? { settledAmount: whole4(15000) } : {}),
+    cycle(later.key, n === 77 ? { statementDate: oct(20), expected: expected4(8000) } : {})]);
+  base = { ...base, host: [{ ...base.host[0]!, lastPaid: { amountCents: 10000, paidOn: paid } }] };
+  if (form !== 'H') base = paid4(base, row.key, a, 10000, paid);
+  return form === 'P' ? { ...base, attempts: base.attempts.map((v) => ({ ...v, linkedPaymentId: h })),
+    allocations: base.allocations.map((v) => ({ ...v, mergedAt: at(paid) })) } : base;
+}
+const zero76 = (date = oct(20)) => claim('statement', [tpl(8000, 'due', 'digest76', 'loc-own-due'),
+  tpl(0, 'past_due', 'digest76', 'loc-pastdue')], date);
+const ownZero76 = (date: string) => claim('statement', [tpl(0, 'due', 'digest76', 'loc-own-due')], date);
+const changesOn = (p: DecisionProposal, key: string) => p.changes.filter((c) => 'occurrence' in c && c.occurrence === key);
+const cs4 = (s: EngineState, key: string) => s.cycles.find((c) => c.occurrence === key)!;
+
+describe('[logic] synthetic S-76 earlier-cycle zero, C18-10b/o/p/q', () => {
+  const k = 'bill76@' + oct(15), l = 'bill76@' + nov(15);
+  it.each(['H', 'E', 'P', 'I'])('%s: dated zero and the same transfer ending on Oct 23 or Oct 25 in either order', (form) => {
+    for (const day of [23, 25]) for (const statementFirst of [false, true]) {
+      const i = transfer4(76, form), s = zero76(), r = ret4(oct(day));
+      expect(ledger4(i, k)).toEqual([0, 10000, true]);
+      const first = step4(i, statementFirst ? s : r, '76-first', oct(day), 1, 1);
+      expect(money4(first.state, k)).toEqual(statementFirst ? [0, 10000] : [form === 'E' ? 10000 : 15000, 0]);
+      const second = step4(first.state, statementFirst ? r : s, '76-second', oct(day), 1, 2);
+      const z = statementFirst ? first : second, end = statementFirst ? second : first;
+      expect(changesOn(z.p, k)).toEqual([{ kind: 'set_balance_assertion', occurrence: k, amountCents: 0, statementDate: oct(20) }]);
+      expect(z.p.cards).toEqual([]); expect(z.p.effects).toEqual([]);
+      expect(end.p.outcome).toBe('reopen');
+      expect(end.p.changes.filter((c) => c.kind === 'set_attempt_status')).toHaveLength(form === 'H' ? 0 : 1);
+      expect(end.p.changes.filter((c) => c.kind === 'reverse_allocation')).toHaveLength(form === 'H' ? 0 : 1);
+      if (form !== 'E') expect(second.state.overlays).toEqual(expect.arrayContaining([expect.objectContaining({ paymentId: 'h100', status: 'failed', failedOn: oct(day) })]));
+      if (form !== 'H') expect(second.state.attempts).toEqual([expect.objectContaining({ lifecycle: 'failed', endedOn: oct(day) })]);
+      expect(cs4(second.state, k).closedBy).toBeUndefined();
+      expect(cs4(second.state, k).balanceAssertion).toEqual(assertion4(0, oct(20)));
+      expect(ledger4(second.state, k)).toEqual([10000, 0, false]);
+      expect(cs4(second.state, l)).toMatchObject({ expected: expected4(8000), statementDate: oct(20) });
+      expect(cs4(second.state, l).balanceAssertion).toBeUndefined();
+      expect(ledger4(second.state, l)).toEqual([8000, 0, false]);
+    }
+  });
+  it.each(['B-before', 'B-equal', 'B-after', 'B-newer-positive', 'B-equal-conflict'])('%s: qualification never overwrites a newer or conflicting equal-date basis on the new path', (mode) => {
+    const positive = mode.includes('positive') || mode.includes('conflict');
+    const day = mode === 'B-before' ? 19 : mode === 'B-after' || mode === 'B-newer-positive' ? 21 : 20;
+    const base = transfer4(76, 'H', positive ? oct(day + 1) : oct(10));
+    const i = { ...base, cycles: [cycle(k, { balanceAssertion: assertion4(positive ? 3000 : 0, oct(day)) }), cycle(l)] };
+    expect(ledger4(i, k)).toEqual([0, 10000, true]);
+    const z = step4(i, zero76(), mode, oct(23));
+    expect(changesOn(z.p, k)).toEqual(day === 19 ? [{ kind: 'set_balance_assertion', occurrence: k, amountCents: 0, statementDate: oct(20) }] : []);
+    if (mode !== 'B-equal-conflict') expect(ledger4(z.state, k)).toEqual([0, 10000, true]);
+    if (day === 20) expect(changesOn(step4(z.state, zero76(), 'fresh-repeat', oct(24)).p, k)).toEqual([]);
+  });
+  it.each([['P-before', 19, 25, 10000], ['P-on', 20, 25, 10000], ['P-after', 21, 25, 0],
+    ['F-before', 10, 19, 0], ['F-on', 10, 20, 0], ['F-after', 10, 21, 10000]] as const)('%s: inclusive payment and strict end cutoffs', (_label, paid, ended, remaining) => {
+    for (const firstIsZero of [false, true]) {
+      const base = transfer4(76, 'H', oct(paid)), zero = zero76(), r = ret4(oct(ended));
+      const observed = oct(Math.max(20, ended));
+      const first = step4(base, firstIsZero ? zero : r, 'cutoff-1', observed, 1, 1);
+      const second = step4(first.state, firstIsZero ? r : zero, 'cutoff-2', observed, 1, 2);
+      expect(ledger4(second.state, k)).toEqual([remaining, 0, remaining === 0]);
+      const z = firstIsZero ? first : second;
+      expect(changesOn(z.p, k).map((c) => c.kind)).toEqual(firstIsZero || remaining > 0 ? ['set_balance_assertion'] : ['set_closure']);
+      expect(z.p.changes.some((c) => c.kind === 'end_hold')).toBe(false);
+    }
+  });
+  it.each([15, 20, 21])('strict earlier due: original K due Oct %i', (day) => {
+    const i = transfer4(76, 'H', oct(10), oct(day)), key = i.host[0]!.occurrences[0]!.key;
+    const z = step4(i, zero76(), 'due-' + day, oct(20));
+    expect(z.p.occurrence).toBe(day < 20 ? l : key);
+    expect(cs4(z.state, key).balanceAssertion).toEqual(day < 20 ? assertion4(0, oct(20)) : undefined);
+    if (day >= 20) {
+      expect(cs4(z.state, key).expected).toEqual(expected4(8000));
+      expect(money4(z.state, l)).toEqual([15000, 0]);
+    }
+    expect(ledger4(z.state, key)).toEqual([0, 10000, true]);
+  });
+  it.each(['skip', 'canceled', 'closed-redacted', 'statement-closed', 'nothing-due-closed', 'no-counted', 'nonsettled-counted', 'probation-only'])('%s: preserve old open closure authority and separate payment-settled evidence', (mode) => {
+    const base = transfer4(76), b = base.host[0]!, old = b.occurrences[0]!;
+    const flags: Partial<CycleState> = mode === 'skip' ? { closedBy: 'skipped' } : mode === 'closed-redacted' ? { closedRedacted: true } :
+      mode === 'statement-closed' || mode === 'nothing-due-closed' ? { closedBy: mode === 'statement-closed' ? 'settled_per_statement' : 'nothing_due', closedAsOf: oct(18) } : {};
+    const row = mode === 'canceled' ? { ...old, state: 'canceled' as const } :
+      mode === 'no-counted' ? { ...openOcc('bill76', oct(15), 0), state: 'settled' as const } :
+      mode === 'nonsettled-counted' ? hostPayment4('bill76', oct(15), 15000, oct(10), 'h100', false) : old;
+    const i = { ...base, cycles: [cycle(k, flags), cycle(l)], host: [{ ...b, occurrences: [row, b.occurrences[1]!] }],
+      bindings: base.bindings.map((v) => ({ ...v, probation: mode === 'probation-only' })) };
+    const z = step4(i, zero76(), mode, oct(20));
+    expect(changesOn(z.p, k).map((c) => c.kind)).toEqual(mode === 'probation-only' ? ['set_balance_assertion'] : mode === 'nonsettled-counted' ? ['set_closure'] : []);
+    if (mode === 'nonsettled-counted') expect([ledger4(i, k), ledger4(z.state, k)]).toEqual([[5000, 10000, false], [0, 10000, true]]);
+    else if (mode !== 'probation-only') expect(cs4(z.state, k)).toEqual(cs4(i, k));
+  });
+  it.each(['stale', 'stamp-file', 'template-unqualified', 'binding-digest', 'claim-digest', 'locator-missing', 'agreement', 'certainty', 'unverified',
+    'prior-revision', 'minimum-only', 'due-date'])('%s: no earlier zero authority', (mode) => {
+    const b = transfer4(76), v = b.bindings[0]!, billA = b.host[0]!;
+    let z = zero76();
+    if (mode === 'claim-digest' || mode === 'locator-missing') z = { ...z, amounts: [z.amounts[0]!, mode === 'locator-missing' ? gen(0, 'past_due') : tpl(0, 'past_due', 'other', 'loc-pastdue')] };
+    if (mode === 'minimum-only') z = { ...z, amounts: [tpl(0, 'minimum_due', 'digest76', 'loc-min')] };
+    if (mode === 'agreement') z = { ...z, plainTextAgrees: false };
+    if (mode === 'due-date') z = { ...z, dateMeaning: 'due' };
+    const bindings = mode === 'template-unqualified' ? [binding({ ...v }, ['autoBasis'])] : mode === 'binding-digest' ? [{ ...v, autoBasis: { templateId: 'tpl76', digest: 'old' } }] : [v];
+    const i = { ...b, bindings, host: [{ ...billA, occurrences: [billA.occurrences[0]!, { ...billA.occurrences[1]!, uncertain: mode === 'certainty' }] }],
+      freshness: { sequence: 76, fresh: mode !== 'stale' && mode !== 'stamp-file' },
+      observation: { ...b.observation, verdict: mode === 'unverified' ? { ...b.observation.verdict, class: 'unsigned' as const, verifiedSigners: [] } : b.observation.verdict } };
+    const result = step4(i, z, mode, oct(21), mode === 'prior-revision' ? 0 : 1);
+    expect(changesOn(result.p, k)).toEqual([]);
+    expect(ledger4(result.state, k)).toEqual([0, 10000, true]);
+  });
+  it.each([false, true])('statement balance target: earlier card only when K remains open=%s', (open) => {
+    const base = transfer4(76), b = base.host[0]!;
+    const i = { ...base, host: [{ ...b, cardTarget: 'statement_balance' as const, occurrences: [open ? openOcc('bill76', oct(15), 15000) : b.occurrences[0]!, b.occurrences[1]!] }] };
+    const z = claim('statement', [tpl(8000, 'statement_balance', 'digest76', 'loc-own-balance'), tpl(2000, 'minimum_due', 'digest76', 'loc-min'),
+      tpl(0, 'past_due', 'digest76', 'loc-pastdue')], oct(open ? 21 : 20));
+    const result = step4(i, z, 'card-target', oct(21));
+    expect(changesOn(result.p, k)).toEqual([]);
+    expect(result.p.cards.map((card) => [card.kind, card.occurrences])).toEqual(open ? [['earlier_open', [k]]] : []);
+    expect(cs4(result.state, l)).toMatchObject({ expected: expected4(8000), minimumDue: { amountCents: 2000 } });
+  });
+});
+
+// S-76 own-cycle controls. q100 took effect Oct 26, then ended Nov 2. It adds back only
+// against a readable zero dated between those two dates.
+describe('[logic] synthetic S-76 own-cycle zero, C18-10a/c–g', () => {
+  const q = 'bill76@' + nov(15), hold = at(nov(14));
+  const bare = () => statementInput(76, [openOcc('bill76', nov(15), 10000)]);
+  const live = () => paid4({ ...bare(), cycles: [cycle(q, { settledAmount: whole4(10000) })] }, q, 'q100', 10000, oct(26), 'Q10000');
+  const failed = () => {
+    const i = live();
+    return { ...i, attempts: i.attempts.map((a) => ({ ...a, lifecycle: 'failed' as const, endedOn: nov(2) })),
+      allocations: i.allocations.map((a) => ({ ...a, reversedAt: at(nov(2)) })) };
+  };
+  it.each([false, true])('both orders, dated statement first=%s', (statementFirst) => {
+    const z = ownZero76(oct(28)), r = ret4(nov(2), 10000, 'Q10000');
+    const a = step4(live(), statementFirst ? z : r, 'Q-first', nov(2));
+    expect(ledger4(a.state, q)).toEqual(statementFirst ? [0, 10000, true] : [10000, 0, false]);
+    const b = step4(a.state, statementFirst ? r : z, 'Q-second', nov(2));
+    const s = statementFirst ? a : b, end = statementFirst ? b : a;
+    expect(changesOn(s.p, q).map((c) => c.kind)).toEqual(['apply_statement', statementFirst ? 'set_closure' : 'set_balance_assertion']);
+    expect(s.p.changes.some((c) => c.kind === 'end_hold')).toBe(false);
+    expect(end.state.attempts[0]).toMatchObject({ id: 'q100', lifecycle: 'failed', endedOn: nov(2) });
+    expect(end.state.allocations[0]?.reversedAt).toBe(at(nov(2)));
+    expect(cs4(b.state, q)).toMatchObject({ expected: expected4(0), balanceAssertion: assertion4(0, oct(28)) });
+    expect(cs4(b.state, q).closedBy).toBeUndefined();
+    expect(ledger4(b.state, q)).toEqual([10000, 0, false]);
+    expect(changesOn(step4(b.state, z, 'Q-repeat', nov(3)).p, q).map((c) => c.kind)).toEqual(['apply_statement']);
+  });
+  it.each(['empty', 'flagged'])('zero with no counted transfer, %s', (mode) => {
+    let i = bare();
+    if (mode === 'flagged') i = statementInput(76, [hostPayment4('bill76', nov(15), 10000, oct(26), 'qflag')],
+      [cycle(q, { openRedacted: { paymentsToCheck: ['qflag'] } })]);
+    const z = step4(i, ownZero76(oct(28)), 'Q-zero', oct(28));
+    expect(ledger4(z.state, q)).toEqual([0, 0, true]);
+    expect(cs4(z.state, q)).toMatchObject({ closedBy: 'nothing_due', closedAsOf: oct(28) });
+    expect(cs4(z.state, q).openRedacted).toEqual(cs4(i, q).openRedacted);
+    expect(z.state.attempts).toEqual([]); expect(z.state.allocations).toEqual([]);
+    expect(z.p.changes.some((c) => c.kind === 'end_hold')).toBe(false);
+  });
+  it.each([false, true])('existing hold ends exactly when remaining is zero, return already applied=%s', (ended) => {
+    const base = ended ? failed() : live(), i = { ...base, cycles: [cycle(q, { ...cs4(base, q), holdEndsAt: hold })] };
+    const s = step4(i, ownZero76(oct(28)), 'Q-hold', nov(3));
+    expect(s.p.changes.some((c) => c.kind === 'end_hold')).toBe(!ended);
+    expect(cs4(s.state, q).holdEndsAt).toBe(ended ? hold : undefined);
+  });
+  it.each([false, true])('an older closed date cannot cover a newer zero after a return, statement first=%s', (statementFirst) => {
+    const i = statementInput(76, [hostPayment4('bill76', nov(15), 10000, oct(20), 'qhost')], [cycle(q, { closedBy: 'nothing_due', closedAsOf: oct(10) })]);
+    const z = ownZero76(oct(25)), r = ret4(oct(28));
+    const a = step4(i, statementFirst ? z : r, 'older-1', oct(28));
+    const b = step4(a.state, statementFirst ? r : z, 'older-2', oct(28));
+    if (!statementFirst) expect(changesOn(b.p, q).map((c) => c.kind)).toEqual(['apply_statement', 'clear_closure', 'set_balance_assertion']);
+    expect(cs4(b.state, q).balanceAssertion).toEqual(assertion4(0, oct(25)));
+    expect(cs4(b.state, q).closedBy).toBeUndefined();
+    expect(b.state.overlays).toEqual([expect.objectContaining({ paymentId: 'qhost', status: 'failed', failedOn: oct(28) })]);
+    expect(ledger4(b.state, q)).toEqual([10000, 0, false]);
+  });
+  it.each([false, true])('a sent-date return retains the pinned order dependence, statement first=%s', (statementFirst) => {
+    const z = ownZero76(oct(28)), r = { ...ret4(nov(2), 10000, 'Q10000'), dateMeaning: 'sent' as const };
+    const a = step4(live(), statementFirst ? z : r, 'sent-1', statementFirst ? oct(28) : nov(2));
+    const b = step4(a.state, statementFirst ? r : z, 'sent-2', statementFirst ? nov(2) : nov(3));
+    expect(b.state.attempts[0]?.lifecycle).toBe(statementFirst ? 'accepted' : 'failed');
+    expect(ledger4(b.state, q)).toEqual(statementFirst ? [0, 10000, true] : [10000, 0, false]);
+    if (statementFirst) {
+      expect(b.p.outcome).toBe('reconcile'); expect(cs4(b.state, q).closedBy).toBe('nothing_due');
+    } else expect(cs4(b.state, q).balanceAssertion).toEqual(assertion4(0, oct(28)));
+  });
+  it.each([
+    ['Q-statement-after-end', 'statement', nov(3), false], ['Q-sent-after-end', 'sent', nov(3), false],
+    ['Q-due-only-after-end', 'due', nov(15), false], ['Q-statement-before-end', 'statement', oct(28), false],
+    ['Q-sent-before-end', 'sent', oct(28), false], ['Q-sent-prior-basis', 'sent', nov(3), true],
+    ['Q-due-prior-basis', 'due', nov(15), true],
+  ] as const)('%s: use admitted date independently of observation time', (_name, meaning, date, prior) => {
+    const base = failed(), i = { ...base, cycles: [cycle(q, { ...cs4(base, q), ...(prior ? { balanceAssertion: assertion4(0, oct(28)) } : {}) })] };
+    const s = step4(i, { ...ownZero76(date), dateMeaning: meaning }, 'Q-date', nov(3), 1, 0, meaning === 'due' ? nov(3) : date);
+    const masked = meaning === 'due' && prior, owed = date === oct(28) || masked;
+    expect(cs4(s.state, q).closedBy).toBe(owed ? undefined : 'nothing_due');
+    expect(cs4(s.state, q).closedAsOf).toBe(owed || meaning === 'due' ? undefined : date);
+    expect(ledger4(s.state, q)).toEqual([owed ? 10000 : 0, 0, !owed]);
+    if (owed || prior) expect(cs4(s.state, q).balanceAssertion).toEqual(assertion4(0, masked || owed ? oct(28) : nov(3)));
+  });
+});
+
+describe('[logic] synthetic S-76 supplementary earlier-cycle state and date controls', () => {
+  const k = 'bill76@' + oct(15), l = 'bill76@' + nov(15);
+  function example(mode: string, form: 'statement' | 'sent' | 'due', date = oct(20), basis?: string): DecideInput {
+    const paid = mode === 'paid' || mode === 'card-paid', flagged = mode.includes('flagged');
+    const partial = !paid && !flagged;
+    const row = mode === 'no-counted' ? { ...openOcc('bill76', oct(15), 0), state: 'settled' as const } :
+      hostPayment4('bill76', oct(15), 15000, basis === oct(21) ? oct(22) : oct(10), 'h100', !partial);
+    const guard: Partial<CycleState> = mode === 'skipped' ? { closedBy: 'skipped' } : mode === 'closed-redacted' ? { closedRedacted: true } :
+      mode === 'statement-closed' || mode === 'nothing-due' ? { closedBy: mode === 'nothing-due' ? 'nothing_due' : 'settled_per_statement', closedAsOf: oct(18) } :
+      flagged ? { openRedacted: { paymentsToCheck: ['h100'] } } : {};
+    const i = statementInput(76, [mode === 'canceled' ? { ...row, state: 'canceled' } : row, openOcc('bill76', nov(15), 15000)],
+      [cycle(k, { ...guard, ...(basis ? { balanceAssertion: assertion4(3000, basis) } : {}) }), cycle(l)]);
+    const card = mode.startsWith('card-');
+    const z = { ...zero76(date), dateMeaning: form, amounts: card ? [tpl(8000, 'statement_balance', 'digest76', 'loc-own-balance'),
+      tpl(2000, 'minimum_due', 'digest76', 'loc-min'), zero76().amounts[1]!] : zero76().amounts };
+    return { ...i, host: [{ ...i.host[0]!, lastPaid: row.payments[0] ? { paidOn: row.payments[0].paidOn, amountCents: row.payments[0].amountCents } : null, ...(card ? { cardTarget: 'statement_balance' as const } : {}) }],
+      events: [ev(0, interp('b76', [z]))] };
+  }
+  function evaluate(mode: string, form: 'statement' | 'sent' | 'due', date = form === 'due' ? nov(15) : oct(20), basis?: string) {
+    const i = example(mode, form, date, basis), z = i.events[0]!.interpretations[0]!.claims[0]!;
+    const d = step4(i, z, 'supp-' + mode + form, basis === oct(21) ? oct(23) : oct(20), 1, 0, form === 'due' ? oct(20) : date);
+    const own = cs4(d.state, l);
+    expect(own.statementDate).toBe(form === 'due' ? undefined : date);
+    expect(own.expected).toEqual(expected4(8000)); expect(own.minimumDue?.amountCents).toBe(mode.startsWith('card-') ? 2000 : undefined);
+    expect(own.balanceAssertion).toBeUndefined(); expect(own.closedBy).toBeUndefined(); expect(ledger4(d.state, l)).toEqual([8000, 0, false]);
+    return { i, ...d };
+  }
+  it.each(['paid', 'open', 'flagged'])('%s: statement, sent and due-only readings', (mode) => {
+    for (const form of ['statement', 'sent', 'due'] as const) {
+      const { i, p, state } = evaluate(mode, form);
+      expect(p.occurrence).toBe(l);
+      const kinds = changesOn(p, k).map((c) => c.kind);
+      expect(kinds).toEqual(form === 'due' ? [] : [mode === 'paid' ? 'set_balance_assertion' : 'set_closure']);
+      expect(p.cards.map((c) => c.wording.reasonCode)).toEqual(form === 'due' && mode !== 'paid' ? ['earlier_open_date_unknown'] : []);
+      expect(cs4(state, k).openRedacted).toEqual(cs4(i, k).openRedacted);
+      expect(ledger4(state, k)).toEqual(form === 'due' ? ledger4(i, k) : [0, mode === 'flagged' ? 0 : 10000, true]);
+    }
+  });
+  it.each(['canceled', 'skipped', 'closed-redacted', 'statement-closed', 'nothing-due', 'no-counted', 'card-open', 'card-flagged', 'card-paid'])('%s: excluded and card-only controls', (mode) => {
+    const { i, state, p } = evaluate(mode, 'statement');
+    expect(changesOn(p, k)).toEqual([]); expect(cs4(state, k)).toEqual(cs4(i, k));
+    expect(p.cards.map((c) => c.wording.reasonCode)).toEqual(['card-open', 'card-flagged'].includes(mode) ? ['earlier_open_minimum_only'] : []);
+  });
+  it.each(['sent', 'due'] as const)('card-open %s', (form) => {
+    const { p } = evaluate('card-open', form);
+    expect(changesOn(p, k)).toEqual([]);
+    expect(p.cards.map((c) => c.wording.reasonCode)).toEqual([form === 'due' ? 'earlier_open_date_unknown' : 'earlier_open_minimum_only']);
+  });
+  it.each([oct(20), oct(23)])('payment-settled with Oct 21 balance and sent %s', (date) => {
+    const { state } = evaluate('paid', 'sent', date, oct(21));
+    expect(cs4(state, k).balanceAssertion).toEqual(date === oct(20) ? assertion4(3000, oct(21)) : assertion4(0, oct(23)));
+  });
+  it('a due-only input cannot change or question an existing dated balance', () => {
+    const { state, p } = evaluate('open', 'due', nov(15), oct(19));
+    expect(changesOn(p, k)).toEqual([]); expect(p.cards).toEqual([]);
+    expect(cs4(state, k).balanceAssertion).toEqual(assertion4(3000, oct(19)));
+  });
+});
+
+// Synthetic S-77. The next supplied due date is independent of the next actual statement.
+// In the base, Oct 10 + 14 = Oct 24 and Nov 15 - 21 = Oct 25. Each date resets state.
+describe('[logic] synthetic S-77 explicit went-out correction, C18-10r/s', () => {
+  const k = 'bill77@' + oct(15), l = 'bill77@' + nov(15), dec15 = '2026-12-15';
+  function configuration(mode: string, form = 'H'): DecideInput {
+    const next = mode === 'minimum14' ? nov(1) : mode === 'cap35' ? dec15 : mode.startsWith('nonmonthly') ? nov(10) : nov(15);
+    const base = transfer4(77, form, oct(10), oct(15), next), b = base.host[0]!;
+    const row = b.occurrences[1]!, extra = { ...openOcc('bill77', nov(1), 15000), state: 'canceled' as const };
+    const rows = mode === 'no-next' ? [b.occurrences[0]!] : mode === 'canceled-next' ? [row, extra, b.occurrences[0]!] : b.occurrences;
+    const statementDate = mode === 'W-later' ? nov(5) : mode === 'minimum14' ? oct(15) : oct(20);
+    return { ...base, host: [{ ...b, occurrences: rows, recurrence: mode.startsWith('nonmonthly') ?
+      { frequency: 'other', cycleDays: mode === 'nonmonthly-down' ? 19 : 18 } : b.recurrence }],
+      cycles: rows.map((o) => o.key === k ? cs4(base, k) : cycle(o.key, { statementDate, expected: expected4(8000) })) };
+  }
+  const endpoints = [
+    ['M', oct(24), oct(25), [oct(10), oct(23), oct(24), oct(25)], [oct(9), oct(26)]],
+    ['W-later', nov(5), nov(5), [oct(26), nov(5)], [nov(6)]],
+    ['minimum14', oct(24), oct(24), [oct(24)], [oct(25)]],
+    ['cap35', oct(24), nov(14), [nov(14)], [nov(15)]],
+    ['nonmonthly-down', oct(24), oct(28), [oct(28)], [oct(29)]],
+    ['nonmonthly-up', oct(24), oct(28), [oct(28)], [oct(29)]],
+    ['canceled-next', oct(24), oct(24), [oct(24)], [oct(25)]],
+    ['no-next', nov(14), nov(14), [nov(14)], [nov(15)]],
+  ] as const;
+  it.each(endpoints)('%s endpoint arithmetic for ordinary and correction watch', (mode, ordinary, end) => {
+    const i = configuration(mode);
+    expect(watchEndsFor(i, i.host[0], k, oct(10))).toBe(ordinary);
+    expect(correctionWatchEnd(i, i.host[0], k, oct(10))).toBe(end);
+  });
+  it('missing K or bill endpoint arithmetic preserves the ordinary 35-day cap', () => {
+    const i = configuration('M'), b = { ...i.host[0]!, occurrences: [i.host[0]!.occurrences[1]!] };
+    for (const bill77 of [b, undefined]) {
+      const s = { ...i, host: bill77 ? [bill77] : [], cycles: bill77 ? [cs4(i, l)] : [] };
+      expect(watchEndsFor(s, bill77, k, oct(10))).toBe(nov(14));
+      expect(correctionWatchEnd(s, bill77, k, oct(10))).toBe(nov(14));
+    }
+  });
+  it.each(endpoints)('%s inclusive/exclusive dates through decide and replay', (mode, _ordinary, _end, included, excluded) => {
+    for (const [dates, match] of [[included, true], [excluded, false]] as const) for (const date of dates) {
+      for (const kind of (mode === 'M' ? ['failed', 'returned'] as const : ['returned'] as const)) {
+        const i = configuration(mode), d = step4(i, { ...ret4(date), kind }, '77-' + mode + date, [mode === 'W-later' ? nov(5) : oct(26), date].sort()[1]!);
+        const end = d.state.overlays.find((o) => o.paymentId === 'h1');
+        expect(end?.failedOn).toBe(match ? date : undefined);
+        expect(ledger4(d.state, k)).toEqual(match ? [15000, 0, false] : [0, 10000, true]);
+      }
+    }
+  });
+  it.each(['H', 'E', 'P', 'I'])('M inclusive Oct 25, exclusive Oct 26, one %s transfer', (form) => {
+    for (const day of [25, 26]) {
+      const i = configuration('M', form), d = step4(i, ret4(oct(day)), '77-repr', oct(day));
+      expect(ledger4(d.state, k)).toEqual(day === 26 ? [0, 10000, true] : [form === 'E' ? 10000 : 15000, 0, false]);
+      if (form !== 'H') {
+        expect(d.state.attempts[0]).toMatchObject({ id: 'e1', effectiveDate: oct(10), lifecycle: day === 25 ? 'failed' : 'accepted' });
+        expect(d.state.allocations[0]?.reversedAt).toBe(day === 25 ? at(oct(25)) : undefined);
+      }
+      if (form !== 'E') expect(d.state.overlays.find((o) => o.paymentId === 'h1')?.failedOn).toBe(day === 25 ? oct(25) : undefined);
+    }
+  });
+  function withRow(row: HostOccurrence): DecideInput {
+    const base = configuration('M'), b = base.host[0]!;
+    return { ...base, host: [{ ...b, occurrences: [row, b.occurrences[1]!] }] };
+  }
+  function twoHost(mode: 'floor-open' | 'floor-settled' | 'floor-pair' | 'rivals' | 'rival-pair'): DecideInput {
+    const floor = mode.startsWith('floor'), settled = mode === 'floor-settled';
+    const i = withRow(occ('bill77', oct(15), { owed: floor ? 20000 : 25000, remaining: settled ? 0 : 5000, state: settled ? 'settled' : 'open',
+      payments: [{ paymentId: 'h1', amountCents: 10000, intent: 'partial', paidOn: oct(10) },
+        { paymentId: 'h2', amountCents: floor ? 5000 : 10000, intent: settled ? 'settled' : 'partial', paidOn: floor ? nov(1) : oct(11) }] }));
+    if (mode === 'floor-pair') return paid4(i, k, 'e2', 5000, nov(1));
+    return mode === 'rival-pair' ? paid4(i, k, 'e1', 10000, oct(10)) : i;
+  }
+  it.each(['floor-open', 'floor-settled', 'floor-pair'] as const)('%s: Nov 01 counted payment raises the cutoff to Nov 02', (mode) => {
+    const i = twoHost(mode);
+    expect(ledger4(i, k)).toEqual([mode === 'floor-settled' ? 0 : 5000, 15000, mode === 'floor-settled']);
+    const d = step4(i, ret4(nov(2)), mode, nov(2));
+    expect(d.state.overlays).toEqual([expect.objectContaining({ paymentId: 'h1', failedOn: nov(2) })]);
+    expect(ledger4(d.state, k)).toEqual([15000, 5000, false]);
+    expect(d.state.host).toEqual(i.host); expect(d.state.attempts).toEqual(i.attempts);
+    const late = step4(i, ret4(nov(3)), mode + '-late', nov(3));
+    expect(late.state.overlays).toEqual([]); expect(ledger4(late.state, k)).toEqual(ledger4(i, k));
+  });
+  it.each(['rivals', 'rival-pair'] as const)('%s: reconcile the ordinary plus extra match in either array order', (mode) => {
+    const base = twoHost(mode);
+    for (const i of [base, mapInput(base, (_k, xs) => [...xs].reverse())]) {
+      const d = step4(i, ret4(oct(25)), mode, oct(25)), c = only(d.p.cards);
+      expect(d.p).toMatchObject({ outcome: 'reconcile', ruleId: 'R6.several' });
+      expect(c.attempts ?? []).toEqual(mode === 'rival-pair' ? [{ id: 'e1' }] : []);
+      expect(c.payments).toEqual(mode === 'rival-pair' ? ['h2'] : ['h1', 'h2']);
+      expect(d.p.effects).toEqual([expect.objectContaining({ event: 'payment_needs_review', priority: 'medium' })]);
+      expect(ledger4(d.state, k)).toEqual([5000, 20000, false]);
+      expect(d.state.attempts).toEqual(i.attempts); expect(d.state.overlays).toEqual([]);
+    }
+  });
+  it.each(['id-extra', 'id-outside', 'id-no-amount', 'conflicting'])('%s: exact ID precedence and conflict preservation', (mode) => {
+    const base = withRow(openOcc('bill77', oct(15), 25000));
+    const i = paid4(paid4(base, k, 'e1', 10000, oct(10), 'CONF1001'), k, 'e2', 10000, oct(11), 'CONF1002');
+    const date = mode === 'id-extra' || mode === 'conflicting' ? oct(25) : oct(26);
+    const c = ret4(date, 10000, mode === 'conflicting' ? 'CONF9999' : 'CONF1001');
+    for (const state of [i, mapInput(i, (_k, xs) => [...xs].reverse())]) {
+      const d = step4(state, mode === 'id-no-amount' ? { ...c, amounts: [] } : c, mode, date);
+      expect(d.state.attempts.find((a) => a.id === 'e1')?.endedOn).toBe(mode === 'conflicting' ? undefined : date);
+      expect(d.state.attempts.find((a) => a.id === 'e2')?.lifecycle).toBe('accepted');
+      expect(ledger4(d.state, k)).toEqual(mode === 'conflicting' ? [5000, 20000, false] : [15000, 10000, false]);
+    }
+  });
+  it.each([24, 25])('earlier revision retains its ordinary Oct 24 watch: Oct %i', (day) => {
+    const base = configuration('M', 'E'), cur = base.bindings[0]!, domain = 'old77.example';
+    const i = { ...base, bindings: [cur, { ...cur, revision: 0, current: false, senderDomain: domain, signingDomains: [domain], autoBasis: { templateId: 'tpl77', digest: 'old-digest77' } }],
+      attempts: base.attempts.map((a) => ({ ...a, bindingRevision: 0 })), observation: { ...base.observation, verdict: verified(at(oct(day)), domain) } };
+    const d = step4(i, ret4(oct(day)), '77-old', oct(day), 0);
+    expect(d.state.attempts[0]?.endedOn).toBe(day === 24 ? oct(24) : undefined);
+    expect(ledger4(d.state, k)).toEqual(day === 24 ? [10000, 0, false] : [0, 10000, true]);
+  });
+  it.each(['canceled-kind', 'sent', 'due', 'scheduled', 'unsigned', 'probation', 'number-conflict', 'credit'])('%s: preserve date, kind, authority and operand boundaries', (mode) => {
+    const base = configuration('M', 'E');
+    const c = mode === 'credit' ? claim('credit', [loc(10000, 'credit')], oct(25)) : ret4(oct(25), 10000, mode === 'number-conflict' ? 'CONF9999' : undefined);
+    const i = { ...base, attempts: base.attempts.map((a) => mode === 'number-conflict' ? { ...a, confirmationNumber: 'CONF1001' } : a),
+      bindings: base.bindings.map((v) => ({ ...v, probation: mode === 'probation' })),
+      observation: { ...base.observation, verdict: mode === 'unsigned' ? { ...base.observation.verdict, class: 'unsigned' as const, verifiedSigners: [] } : base.observation.verdict } };
+    const d = step4(i, { ...c, kind: mode === 'canceled-kind' ? 'cancelled' : c.kind,
+      dateMeaning: mode === 'sent' || mode === 'due' || mode === 'scheduled' ? mode : c.dateMeaning }, mode, oct(25));
+    expect(d.state.attempts).toEqual(i.attempts); expect(d.state.allocations).toEqual(i.allocations);
+    expect(d.state.overlays).toEqual([]); expect(ledger4(d.state, k)).toEqual([0, 10000, true]);
+    if (mode === 'unsigned' || mode === 'probation') {
+      expect(d.p.outcome).toBe('review');
+      expect(d.p.effects).toEqual([expect.objectContaining({ event: 'payment_needs_review', priority: 'medium' })]);
+    }
+  });
+  it('a stored host correction sets both the money operand and the effective mark', () => {
+    const base = configuration('M');
+    const i = { ...base, overlays: [{ id: 'ol-h1', billId: 'bill77', paymentId: 'h1', evidenceIds: ['seed-correction'],
+      decisionId: null, status: 'confirmed' as const, amountCents: 9000, effectiveDate: oct(11) }] };
+    for (const [date, amount, match] of [[oct(10), 9000, false], [oct(25), 10000, false], [oct(25), 9000, true], [oct(26), 9000, false]] as const) {
+      const d = step4(i, ret4(date, amount), 'corrected-h1', oct(26));
+      expect(d.state.overlays.find((v) => v.paymentId === 'h1')?.failedOn).toBe(match ? date : undefined);
+      expect(ledger4(d.state, k)[1]).toBe(match ? 0 : 9000);
+    }
+  });
+  it.each([false, true])('ordinary scheduled matching retains 35 days either side, previously ended=%s', (ended) => {
+    const base = configuration('M', 'E'), i = { ...base, cycles: [cycle(k), cs4(base, l)],
+      attempts: [attempt({ billId: 'bill77', id: 'e1', amountCents: 10000, effectiveDate: oct(10), source: 'scheduled',
+        lifecycle: ended ? 'failed' : 'scheduled', ...(ended ? { endedOn: oct(12) } : {}) })],
+      allocations: [alloc('al-e1', 'e1', k, 10000, ended ? at(oct(12)) : undefined)] };
+    const d = step4(i, ret4(oct(25)), 'scheduled', oct(25));
+    expect(d.state.attempts[0]?.endedOn).toBe(ended ? oct(12) : oct(25));
+    expect(d.state.allocations[0]?.reversedAt).toBe(at(ended ? oct(12) : oct(25)));
+    expect(d.p.changes.filter((c) => c.kind === 'reverse_allocation')).toHaveLength(ended ? 0 : 1);
+    expect(ledger4(d.state, k)).toEqual([15000, 0, false]);
+  });
+  it('already-ended went-out transfer retains exact evidence and a single end/reversal', () => {
+    const i = configuration('M', 'E'), r = ret4(oct(25)), end = step4(i, r, 'original-return', oct(25));
+    const again = step4(end.state, r, 'later-return', oct(26));
+    expect(again.p).toMatchObject({ ruleId: 'R6.already_ended', outcome: 'ignore' });
+    expect(again.p.changes.map((c) => c.kind)).toEqual(['attach_evidence']);
+    expect(again.state.attempts[0]).toMatchObject({ lifecycle: 'failed', endedOn: oct(25), evidenceIds: expect.arrayContaining(['original-return', 'later-return']) });
+    expect(again.state.allocations).toEqual(end.state.allocations); expect(ledger4(again.state, k)).toEqual([10000, 0, false]);
+  });
+  it.each(['same-email', 'reported'])('%s hypothetical evidence alone is outside the new payment watch', (mode) => {
+    const base = configuration('M', 'E'), i = { ...base, attempts: [], allocations: [], cycles: [cycle(k), cs4(base, l)] };
+    const r = ret4(oct(25)), receipt = claim('received', [loc(10000, 'paid')], oct(10));
+    const q = { ...clock73(i, oct(25)), events: [ev(0, interp('b77', [r])), ...(mode === 'same-email' ? [ev(1, interp('b77', [receipt]))] : [])],
+      reportedFailures: mode === 'reported' ? [{ billId: 'bill77', observationId: '77-reported', claim: { ...r, kind: 'failed' as const, effectiveDate: oct(10) } }] : [] };
+    const ps = decide(deepFreeze(q));
+    for (const p of ps) expectTransport(q, p);
+    expect(ps[0]?.ruleId).not.toBe('R6.same_email');
+    expect(ps.flatMap((p) => p.changes).filter((c) => ['set_attempt_status', 'reverse_allocation', 'put_overlay'].includes(c.kind))).toEqual([]);
+    expect(ledger4(after(i, ps), k)).toEqual([15000, 0, false]);
   });
 });

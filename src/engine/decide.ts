@@ -974,6 +974,24 @@ function scheduledChanges(rule: OutcomeRule, facts: ScheduledFacts, claim: Claim
   if (single || facts.owner === 'several') out.effects.push(monitoring('payment_scheduled', 'silent', billId, single ? res.occurrence : null));
 }
 
+/** A dated zero closes only when the combined balance on that date, including later ends,
+ * owes nothing. Read without a dominating closure; only an older statement closure can be lifted. */
+function zeroStatementChanges(
+  state: EngineState, key: OccurrenceKey, date: string | undefined, reason: 'nothing_due' | 'settled_per_statement', replaceAssertion = false,
+): Change[] {
+  const closure: Change = { kind: 'set_closure', occurrence: key, closedBy: reason, ...(date === undefined ? {} : { asOf: date }) };
+  if (date === undefined) return [closure, ...endHold(state, key)];
+  const zero: Change = { kind: 'set_balance_assertion', occurrence: key, amountCents: 0, statementDate: date };
+  const clear: Change = { kind: 'clear_closure', occurrence: key };
+  const hypothetical = applyChanges(state, [clear, zero], -1);
+  if (combinedOf(key, hypothetical)?.remainingCents === 0) {
+    return [...(replaceAssertion ? [zero] : []), closure, ...endHold(state, key)];
+  }
+  const cs = cycleOf(state, key);
+  const lift = statementClosure(cs) && cs?.closedAsOf !== undefined && cs.closedAsOf < date;
+  return [...(lift ? [clear] : []), zero];
+}
+
 function statementChanges(facts: StatementFacts, claim: ClaimView, res: CandidateResolution, state: EngineState, env: DecideEnv, out: Built): void {
   const bill = res.cand.bill;
   const billId = res.cand.view.billId;
@@ -1001,17 +1019,24 @@ function statementChanges(facts: StatementFacts, claim: ClaimView, res: Candidat
     if (minimum?.amountCents !== undefined && qualifies(minimum, res.cand)) change.minimumDueCents = minimum.amountCents;
   }
   if (!olderStatement) out.changes.push(change);
-  // Not older than anything the cycle rests on, its balance replaces an older statement's: an amount owed lifts the
-  // "nothing due" an older statement closed the cycle with (03 "A newer statement replaces the assertion"; "Arrival
-  // order never decides what happened to the money"; cycle 14, A28).
-  if (change.expected !== undefined && change.expected.amountCents > 0 && cycleOf(state, res.occurrence)?.closedBy === 'nothing_due') {
-    out.changes.push({ kind: 'clear_closure', occurrence: res.occurrence });
+  const cs = cycleOf(state, res.occurrence);
+  const assertion = cs?.balanceAssertion;
+  const amount = change.expected?.amountCents;
+  // An equal-date, equal-figure repeat keeps the financial basis after a later return.
+  // The independent own statement date, expected amount and minimum still apply above.
+  const sameFigure = statementDate !== undefined && (statementClosure(cs) && cs?.closedAsOf === statementDate
+    ? amount === 0 : assertion?.statementDate === statementDate && assertion.amountCents === amount);
+  const replace = statementDate !== undefined && assertion !== undefined && assertion.statementDate < statementDate;
+  if (amount !== undefined && amount > 0 && !sameFigure) {
+    const lift = cs?.closedBy === 'nothing_due';
+    if (lift) out.changes.push({ kind: 'clear_closure', occurrence: res.occurrence });
+    if (statementDate !== undefined && (lift || replace)) {
+      out.changes.push({ kind: 'set_balance_assertion', occurrence: res.occurrence, amountCents: amount, statementDate });
+    }
   }
   if (!res.cand.view.statementSeen) out.changes.push({ kind: 'update_binding', bindingId: res.cand.view.bindingId, set: { statementSeen: true } });
-  if (sets && facts.amount === 'qualifying_zero' && !staleBalance) {
-    // The closure is the statement's $0.00 balance as of its date, kept with it (A30).
-    out.changes.push({ kind: 'set_closure', occurrence: res.occurrence, closedBy: 'nothing_due', ...(statementDate !== undefined ? { asOf: statementDate } : {}) });
-    out.changes.push(...endHold(state, res.occurrence));
+  if (amount === 0 && !sameFigure) {
+    out.changes.push(...zeroStatementChanges(state, res.occurrence, statementDate, 'nothing_due', replace));
   }
   // 03 "Old open cycles": an explicit $0.00 past due from an Auto-eligible template's past-due locator.
   const zeroPastDue = claim.amounts.find((a) => a.meaning === 'past_due' && a.amountCents === 0 && a.currency === 'usd');
@@ -1023,7 +1048,20 @@ function statementChanges(facts: StatementFacts, claim: ClaimView, res: Candidat
     // statement's own are asked about, never settled (03 "Statements": "When the dates can't be read, Ask"; cycle 6).
     const ownDue = bill.occurrences.find((o) => o.key === res.occurrence)?.dueDate ?? claim.effectiveDate;
     for (const o of occurrencesInOrder(bill)) {
-      if (o.key === res.occurrence || o.dueDate >= (statementDate ?? ownDue) || !isOpen(state, o)) continue;
+      if (o.key === res.occurrence || o.dueDate >= (statementDate ?? ownDue) || o.state === 'canceled') continue;
+      const earlier = cycleOf(state, o.key);
+      const combined = combinedOf(o.key, state);
+      if (combined === undefined) continue;
+      if (combined.settled) {
+        // Retain a newer dated zero on a payment-settled cycle without closing it, ending a hold or creating a card.
+        const restsOn = balanceRestsOn(state, o.key);
+        if (statementDate !== undefined && bill.cardTarget !== 'statement_balance' &&
+          earlier?.closedBy === undefined && earlier?.closedRedacted !== true && earlier?.openRedacted === undefined &&
+          combined.countedPayments.length > 0 && (restsOn === undefined || restsOn < statementDate)) {
+          out.changes.push({ kind: 'set_balance_assertion', occurrence: o.key, amountCents: 0, statementDate });
+        }
+        continue;
+      }
       // An earlier cycle whose balance rests on newer evidence is not this statement's to settle or ask about (A27).
       if (olderThanBalance(state, o.key, statementDate)) continue;
       if (bill.cardTarget === 'statement_balance' || statementDate === undefined) {
@@ -1033,8 +1071,7 @@ function statementChanges(facts: StatementFacts, claim: ClaimView, res: Candidat
           wording: { reasonCode: statementDate === undefined ? 'earlier_open_date_unknown' : 'earlier_open_minimum_only', params: {} },
         });
       } else {
-        out.changes.push({ kind: 'set_closure', occurrence: o.key, closedBy: 'settled_per_statement', asOf: statementDate });
-        out.changes.push(...endHold(state, o.key));
+        out.changes.push(...zeroStatementChanges(state, o.key, statementDate, 'settled_per_statement'));
       }
     }
   }

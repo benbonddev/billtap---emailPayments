@@ -2,15 +2,15 @@
 
 ## Where work stopped
 
-The S-76 comparison is settled. Repair 4 development and validation are in progress.
+C18 repair 4 implemented with one disputed historical assertion at S-14. No code review consumed.
 
 ## Next action
 
-Complete the statement, zero-retention and correction proof. Checkpoint the tested candidate before blind code review.
+Get an independent design verdict before changing the contested code or scenario. Follow the applicable adjudication and scenario gates.
 
 ## In flight
 
-Repair 4 developer and coordinator repeats. No source saved by this scenario checkpoint.
+Adjudicator assigned to the candidate containing this entry. See build/C18-S4-CHALLENGE-1.md. Validation pending. No silent variance from S-14.
 
 C18 design C8 is review-cleared at cd1d046 under the standing mandate. Use fix-C18/APPROVAL.yaml and 08_HANDOFF.md. Read OWNER-2026-12-20.md and fix-C18/BUDGET.md. Deep consumption 150/154 if reopened. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 

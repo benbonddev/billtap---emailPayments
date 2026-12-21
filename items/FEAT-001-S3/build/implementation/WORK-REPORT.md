@@ -28,3 +28,13 @@ Match receipt and credit groups before placement and carry full card coverage.
 src/engine/decide.ts — Project every named payment's affected cycles onto questions and deduplicate selectable options.
 src/engine/displace.ts — Offer each open occurrence once on a displaced payment picker.
 src/engine/owner.ts — Select the full receipt or credit match group before determining placement and compare every linked failure date.
+
+## C18 repair Slice 4
+
+| Production file | Purpose |
+| --- | --- |
+| src/engine/decide.ts | Apply dated statement replacement, trial-zero closure and qualified earlier zero evidence. |
+| src/engine/relate.ts | Compute the bounded correction endpoint from the next supplied occurrence and counted transfers. |
+| src/engine/owner.ts | Use that endpoint for current-revision payment-dated failure/return amount matches on actual transfers. |
+
+Synthetic S-75, S-76 with the approved supplement, and S-77 run through the pure engine and its existing Decision transport and replay. See C18-S4-REPORT.md for the original and candidate observations, preserved controls and validation. The configured parent checkpoint, independent review and integration were not performed by the developer.
