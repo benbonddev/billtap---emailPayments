@@ -9,8 +9,8 @@ Earlier extensions D-004, D-008 and D-015 remain history. No consumed counter re
 | Problem research rounds per question set | Preserve each published set's history; later set records unavailable | 3 | 7 |
 | Impact rounds per candidate | 8 (c8 folded, no follow-up missions) | 6 | 10 |
 | Scoped re-gates after the first gate | 1 | 2 | 6 |
-| Deep review cycles per lineage | 8 | 18 | 22 |
-| Review returns across lineages | 8 | 36 | 40 |
+| Deep review cycles per lineage | 9 | 18 | 22 |
+| Review returns across lineages | 9 | 36 | 40 |
 | Dispatches across roles and re-entries | 150 | 150 | 154 |
 | Outer S3 code review cycles | 18 | 27 | 31 |
 
@@ -145,3 +145,5 @@ Coordinator record for 143: dispatched via spawn_agent with model gpt-6.1-sol, r
 - 150: C8 returned good-as-is on cd1d046. Verbatim D-010 capture in 07_CYCLES/C8.closer.md. Eight returns consumed. Prior review and source hashes verified. No implementation clearance inferred from this return alone.
 
 - C8 folded unchanged. The design was frozen on 2026-12-20 Eastern after the digest, render, source and handoff body checks. The 150 consumed dispatches and 8 reviews carry forward if another re-entry becomes necessary. Scenario and implementation roles belong to the build process.
+
+C9 external is the ninth review return. Re-entry 2 uses the same lineage. The adjudication is a build-role dispatch and counts once as a returned external review, not as a deep-role dispatch. 150/154 deep dispatches, 9/22 cycles, 9/40 returns, impact 8/10, re-gates 1/6, outer S3 18/31. Repair 3 cleared 1/14 and repair 4 has not entered code review.

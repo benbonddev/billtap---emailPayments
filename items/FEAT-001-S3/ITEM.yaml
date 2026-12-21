@@ -22,14 +22,13 @@ gates:
   record: items/FEAT-001-S3/scenarios/REVIEW-A.md and REVIEW-B.md (blind working in REVIEW-BLIND-A.md and REVIEW-BLIND-B.md;
     written in two groups, S-01..S-39 and S-40..S-68; first passed at 473bfc3, re-passed after Dispute 1 in REVIEW-A.md)
 - gate: design-C18
-  result: passed
-  cleared_commit: cd1d046e5eef626b598de73532c5841ee3e51585
-  authorized_by: AUTHORITY.md
-  record: fix-C18/APPROVAL.yaml, 07_CYCLES/C8.closer.md and 08_HANDOFF.md. Conditional authority under the standing mandate.
+  result: pending
+  cleared_commit: null
+  record: External C9 review in fix-C18/07_CYCLES/C9.external.md. C8 withdrawn, fresh closer required.
 - gate: scenarios-C18
-  result: passed
-  cleared_commit: 18b19aa947b06298dff3900031813a811af52da3
-  record: S-69 through S-77 independent working and comparisons, including primary S-71, S-72–74 and S-76 supplements under scenarios/. See C18-ACCEPTED.md.
+  result: pending
+  cleared_commit: null
+  record: Records through 18b19aa retained. S-14 no-change assertion challenged by C9-1.
 - gate: code-review-C18-S2
   result: passed
   cleared_commit: 1e2e58c5121b3f3ef80e67114d3b14fa1adac86a
@@ -42,14 +41,16 @@ gates:
   result: pending
   cleared_commit: null
   record: 'items/FEAT-001-S3/build/S3-REVIEW.md: 18 cycles used, none passing; ceiling now 31 under OWNER-2026-12-20.md.
-    Old approval superseded. C8 handoff frozen. Implementation, independent code reviews and verification remain due.'
+    Old approval superseded. C8 handoff withdrawn after C9. Implementation, independent code reviews and verification remain due.'
 - gate: verification
   result: pending
   cleared_commit: null
   record: null
 unfinished:
-- path: build/C18-S4-ADJ-1.md
-  lacks: "Independent ruling on C10b and S-14."
+- path: fix-C18/
+  lacks: "Reconcile the competing S-14 preservation and C10b obligations, review and freeze."
+- path: scenarios/
+  lacks: "Adjudicate the changed assertion independently."
 - path: build/
-  lacks: "Settle the preservation test, verify and review repair 4. Integrated and outer review still owed."
+  lacks: "Repair 4, integration and outer S3 review and verification."
 exceptions: []

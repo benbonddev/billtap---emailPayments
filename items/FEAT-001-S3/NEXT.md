@@ -2,17 +2,17 @@
 
 ## Where work stopped
 
-C18 repair 4 implemented with one disputed historical assertion at S-14. No code review consumed.
+Independent adjudication found contradictory obligations in C18 repair 4. The C8 handoff and approval are withdrawn.
 
 ## Next action
 
-Get an independent design verdict before changing the contested code or scenario. Follow the applicable adjudication and scenario gates.
+Fold external C9-1 per deep. A fresh rendered closing review is mandatory. Reconcile S-14 through independent scenarios before any implementation change.
 
 ## In flight
 
-Adjudicator assigned to the candidate containing this entry. See build/C18-S4-CHALLENGE-1.md. Validation pending. No silent variance from S-14.
+No workers in flight. Keep the candidate at 2c14f48 and the unchanged S-14 test as evidence. No review budget reset.
 
-C18 design C8 is review-cleared at cd1d046 under the standing mandate. Use fix-C18/APPROVAL.yaml and 08_HANDOFF.md. Read OWNER-2026-12-20.md and fix-C18/BUDGET.md. Deep consumption 150/154 if reopened. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
+C18 re-entry 2 is open. Do not implement a superseded handoff. Read OWNER-2026-12-20.md, fix-C18/00_ORIENT.md, BUDGET.md and the latest gate records. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 
 ## Existing closing obligations
 
