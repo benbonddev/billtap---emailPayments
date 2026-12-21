@@ -48,9 +48,9 @@ gates:
   record: null
 unfinished:
 - path: fix-C18/
-  lacks: "c9 group 3 and follow-up, fold C7a, independent review and freeze."
+  lacks: "Impact and verification, fold, scoped gate and review."
 - path: scenarios/
-  lacks: "Split questions and S-14-C18 need independent working and comparison."
+  lacks: "Split questions and S-14-C18."
 - path: build/
-  lacks: "Repair 3 supplemental review, repair 4, integrated and outer reviews, verification."
+  lacks: "Repair 3 supplemental and repair 4 reviews, integration, outer review and verification."
 exceptions: []

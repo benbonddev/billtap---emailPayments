@@ -11,11 +11,11 @@ Earlier extensions D-004, D-008 and D-015 remain history. No consumed counter re
 | Scoped re-gates after the first gate | 1 | 2 | 6 |
 | Deep review cycles per lineage | 10 | 18 | 22 |
 | Review returns across lineages | 10 | 36 | 40 |
-| Dispatches across roles and re-entries | 156 | 154 | 166 |
+| Dispatches across roles and re-entries | 157 | 154 | 166 |
 | Outer S3 code review cycles | 18 | 27 | 31 |
 
-Current role totals: plan1 18; plan2 102; verify 7; investigate 6; gate 2;
-red-team 1; closer 7; architect 13. Sum: 156. Next new dispatch: 157.
+Current role totals: plan1 18; plan2 102; verify 8; investigate 6; gate 2;
+red-team 1; closer 7; architect 13. Sum: 157. Next new dispatch: 158.
 
 The last published orientation only counted 100 dispatches and impact c1-c5. The
 later session's conversation record reports completed consumption through dispatch
@@ -171,3 +171,5 @@ C9 external is the ninth review return. Re-entry 2 uses the same lineage. The ad
 2026-12-21. The owner approved 166 total on DC-6, counting 155 and retaining c9 as the ninth impact round. No gate reset. See ../OWNER-2026-12-21.md.
 
 156: Reserved c9 group 3 M04/M05, gpt-6.1-sol high. Send after verified publication.
+
+157: fresh gpt-6.1-sol high, P32 only. Verification 8 in parallel with c9 group 3.

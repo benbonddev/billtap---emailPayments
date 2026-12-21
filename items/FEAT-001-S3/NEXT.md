@@ -2,15 +2,15 @@
 
 ## Where work stopped
 
-DC-6 answered. Prior GitHub stop checkpoint 92ced64 verified. c9 groups 1 and 2 are saved.
+Verified DC-6 checkpoint 6f2880a on GitHub. c9 group 3 and P32 in progress.
 
 ## Next action
 
-Verify this checkpoint on the item branch. Then run dispatch 156 on c9 group 3 and reconcile follow-ups, including the M03-F1 application boundary. Preserve all counters and use the current rulings.
+Save independent returns and assign c9 follow-up groups. Compare P32 against the proposed C7a before any scoped gate or review.
 
 ## In flight
 
-156 reserved for M04/M05. No code change. Use 7fede55 as the research source. The active engine at 2c14f48 remains held.
+156 c9 group 3 and 157 verification 8. Source and original tests unchanged.
 
 C18 re-entry 2 is open. Do not implement a superseded handoff. Read OWNER-2026-12-20.md, fix-C18/00_ORIENT.md, BUDGET.md and the latest gate records. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 

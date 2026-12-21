@@ -123,6 +123,10 @@
     {
       "id": "P31",
       "question": "At the pinned revision, which state records and event interpretations can each ownership, per-unit facts/rule and proposal/card reader observe, and how does contextOf select the corresponding records for replay? Compare evaluation from a full EngineState with evaluation from the candidate-bill projection, including records sharing lookup identities across bills, equal IDs, retained keys absent from the host read, and related otherEvents. Which declared or executable constraints make any omitted records irrelevant, and where do the permitted input contracts leave that unresolved? Give a finite reader/lookup-key/projection map and distinguish source-derived behavior, reproduced examples and external producer guarantees."
+    },
+    {
+      "id": "P32",
+      "question": "How does an engine payment question identify an attempt and its allocations at the point of decision, including references to records created earlier in the same call? For each correction, cancellation, receipt and credit path, which allocation records are read or altered and what identifies their occurrence keys? Enumerate the exact state used for card construction and correction writes, including reversal, suspension, merger, overlapping marks, retained keys absent from the host, repeated keys, placement choices and the handling of record references at each boundary. Distinguish the admission rules in typed inputs, engine changes, generic records and implemented question-answer consumers. Which claims about those paths would depend on an unimplemented adapter?"
     }
   ]
 }
