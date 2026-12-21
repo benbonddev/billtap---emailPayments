@@ -2,15 +2,15 @@
 
 ## Where work stopped
 
-Re-gate 165 recorded.
+C11 rendered for independent closing review. No live clearance yet.
 
 ## Next action
 
-Disposition before further review.
+Capture the verbatim return before folding. Check the exact render and source basis before freeze.
 
 ## In flight
 
-No worker in flight.
+Closer 166, gpt-6.1-sol xhigh, review 11/22. No concurrent implementation.
 
 C18 re-entry 2 is open. Do not implement a superseded handoff. Read OWNER-2026-12-20.md, fix-C18/00_ORIENT.md, BUDGET.md and the latest gate records. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 

@@ -9,13 +9,13 @@ Earlier extensions D-004, D-008 and D-015 remain history. No consumed counter re
 | Problem research rounds per question set | Preserve each published set's history; later set records unavailable | 3 | 7 |
 | Impact rounds per candidate | 10 (c10, C7b) | 6 | 10 |
 | Scoped re-gates after the first gate | 3 | 2 | 6 |
-| Deep review cycles per lineage | 10 | 18 | 22 |
-| Review returns across lineages | 10 | 36 | 40 |
-| Dispatches across roles and re-entries | 165 | 154 | 166 |
+| Deep review cycles per lineage | 11 | 18 | 22 |
+| Review returns across lineages | 11 | 36 | 40 |
+| Dispatches across roles and re-entries | 166 | 154 | 166 |
 | Outer S3 code review cycles | 18 | 27 | 31 |
 
 Current role totals: plan1 19; plan2 106; verify 9; investigate 6; gate 4;
-red-team 1; closer 7; architect 13. Sum: 165. Next new dispatch: 166.
+red-team 1; closer 8; architect 13. Sum: 166. Next new dispatch: 167.
 
 The last published orientation only counted 100 dispatches and impact c1-c5. The
 later session's conversation record reports completed consumption through dispatch
@@ -209,3 +209,7 @@ C9 external is the ninth review return. Re-entry 2 uses the same lineage. The ad
 165: fresh independent gpt-6.1-sol xhigh, scoped re-gate 3/6. C7b. Earlier gate retained as 05_GATE-3.md.
 
 165 returned on 972d52207c60941ce160635c3cd1126d68674425. Scoped re-gate 3/6, fits-as-is. D-010 verbatim coordinator transcription. APPROACH.md SHA-256 6c2935105506946c7f533323d29dd3f5f57c3e7509196749aef2567918467c8c. No design approval at this step.
+
+166: fresh C11 closer gpt-6.1-sol xhigh. Review 11/22, return 11/40 reserved without refund. sha256:d658235f7cdb4001717cffe3093d19e4938798be1926fac9ddc817267becb0e4. Basis in dispatch/166-closer-c11/REVIEW.yaml.
+
+No ordinary dispatch after 166 without further authority. The number 167 is reserved solely for a required stop assessment. A clean return can be folded and frozen without another design assignment.

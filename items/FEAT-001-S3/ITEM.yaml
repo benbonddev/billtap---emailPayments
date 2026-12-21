@@ -24,7 +24,7 @@ gates:
 - gate: design-C18
   result: pending
   cleared_commit: null
-  record: C8 withdrawn. C9-1 folded. C10-1 remains open. DC-6 answered in OWNER-2026-12-21.md. C7a gate returned incomplete. C7b impact research underway.
+  record: C8 withdrawn. C9-1 folded. C10-1 remains open. DC-6 answered in OWNER-2026-12-21.md. C7b gate fits-as-is. Review 11 in flight.
 - gate: scenarios-C18
   result: pending
   cleared_commit: null
@@ -48,7 +48,7 @@ gates:
   record: null
 unfinished:
 - path: fix-C18/
-  lacks: "C7b gate disposition, closing review and freeze."
+  lacks: "C11 review disposition and freeze."
 - path: scenarios/
   lacks: "Split-payment questions and S-14 corrections."
 - path: build/
