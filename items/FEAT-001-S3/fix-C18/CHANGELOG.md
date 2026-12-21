@@ -350,3 +350,5 @@ Gate 165 folded unchanged into C7b. Whole-plan review in §41. Previously disput
 Baseline cross-check on unchanged 2c14f48 source before new code. Locked dependencies. Both TypeScript configurations passed, check reported 91 source files and all 329 current reviewCycle18 tests passed in-band. Before and after source/configuration manifest c8093717d16a0ee1cbf1a5fbdff150105514f9295c15c06f9f0e69cd20844300. This excludes the known S-14 preservation failure and proves no new acceptance case.
 
 166: C11 returned on 0d39ef26946f81de022817ab8f2b109625f733e8. D-010 verbatim transcription in 07_CYCLES/C11.closer.md. Review copy and source basis unchanged. 11 returns consumed. Fold pending.
+
+C11 independent review of 0d39ef2 folded unchanged. No material raise or additional change. The split and linked-payment coverage amendment and the rest of the plan retain the same footprint and obligations. No new register row, premise, impact class or re-gate. Review and freeze copies match byte for byte, and their bodies match the implementation handoff. The pinned application and parent design hashes agree at review and freeze. Scenarios and build verification remain separate.

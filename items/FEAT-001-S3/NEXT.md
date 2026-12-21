@@ -2,17 +2,17 @@
 
 ## Where work stopped
 
-C11 review recorded at 0d39ef26.
+C11 cleared and frozen. The conditional authorization is in AUTHORITY.md.
 
 ## Next action
 
-Fold the response and check source basis and review bytes before any clearance.
+Derive and review the two synthetic supplements independently. Commit blind working before any comparison.
 
 ## In flight
 
-No worker in flight. No change to production or historical S-14.
+Two independent scenario writers assigned. No edits to the engine or historical tests until scenario clearance.
 
-C18 re-entry 2 is open. Do not implement a superseded handoff. Read OWNER-2026-12-20.md, fix-C18/00_ORIENT.md, BUDGET.md and the latest gate records. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
+C18 design C11 is review-cleared at 0d39ef2 under the standing mandate. Use fix-C18/APPROVAL.yaml and 08_HANDOFF.md. Read OWNER-2026-12-20.md and fix-C18/BUDGET.md. Deep consumption 166/166 if reopened. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 
 ## Existing closing obligations
 

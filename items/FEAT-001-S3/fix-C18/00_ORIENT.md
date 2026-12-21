@@ -16,9 +16,9 @@
 - workspace: `items/FEAT-001-S3/fix-C18/` (the caller's mount); current e1 roots per `CONTEXT.md`, historical roots in `SOURCE.md`
 - dispatches: plan1 19 · plan2 106 · verify 9 · investigate 6 · gate 4 · red-team 1 · closer 8 · architect 13 · total 166 (prior consumption recovered from the session record; original later outputs unavailable).
 
-- stage: C11 review recorded at 0d39ef26.
-- next: Fold the response and check source basis and review bytes before any clearance.
-- ready: no
+- stage: Re-entry 2, C11 cleared and frozen.
+- next: Use the C11 handoff. Reconcile synthetic split and S-14 cases independently before continuing the build.
+- ready: yes
 - transcribed under D-010 so far: every p1/p1f report but p1f-g2; triages 1 and 2; c1 groups A, C, D, E, F (B extracted
   by script); c1f groups A-D, G; c2 groups 1-4; c3 groups 1, 5, 6 (2 from the runtime's saved copy); c4 groups 1, 3, 4, 5 (2 wrote its own files); c5 groups 1, 3, 4, 5, 7 (6 wrote its own files; 2 from the runtime's saved copy); v1 groups 1-5, 7 (6 wrote its own files)
 

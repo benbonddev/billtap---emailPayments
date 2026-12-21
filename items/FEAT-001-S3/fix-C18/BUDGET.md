@@ -215,3 +215,5 @@ C9 external is the ninth review return. Re-entry 2 uses the same lineage. The ad
 No ordinary dispatch after 166 without further authority. The number 167 is reserved solely for a required stop assessment. A clean return can be folded and frozen without another design assignment.
 
 166: C11 returned on 0d39ef26946f81de022817ab8f2b109625f733e8. D-010 verbatim transcription in 07_CYCLES/C11.closer.md. Review copy and source basis unchanged. 11 returns consumed. Fold pending.
+
+C11 folded unchanged and frozen at re-entry 2. 166/166 dispatches, 11/22 cycles, 11/40 returns, 10/10 impact rounds, 3/6 re-gates. No build role counts as an additional deep design dispatch.

@@ -22,13 +22,14 @@ gates:
   record: items/FEAT-001-S3/scenarios/REVIEW-A.md and REVIEW-B.md (blind working in REVIEW-BLIND-A.md and REVIEW-BLIND-B.md;
     written in two groups, S-01..S-39 and S-40..S-68; first passed at 473bfc3, re-passed after Dispute 1 in REVIEW-A.md)
 - gate: design-C18
-  result: pending
-  cleared_commit: null
-  record: C8 withdrawn. C9-1 folded. C10-1 remains open. DC-6 answered in OWNER-2026-12-21.md. C7b gate fits-as-is. Review 11 disposition pending.
+  result: passed
+  cleared_commit: 0d39ef26946f81de022817ab8f2b109625f733e8
+  authorized_by: AUTHORITY.md
+  record: fix-C18/APPROVAL.yaml, independent C11 closer and identical freeze copy. Supersedes C8.
 - gate: scenarios-C18
   result: pending
   cleared_commit: null
-  record: Records through 18b19aa retained. S-14 no-change assertion challenged by C9-1.
+  record: Records through 18b19aa retained. S-14-C18 and S-78 require independent derivation and review.
 - gate: code-review-C18-S2
   result: passed
   cleared_commit: 1e2e58c5121b3f3ef80e67114d3b14fa1adac86a
@@ -41,16 +42,14 @@ gates:
   result: pending
   cleared_commit: null
   record: 'items/FEAT-001-S3/build/S3-REVIEW.md: 18 cycles used, none passing; ceiling now 31 under OWNER-2026-12-20.md.
-    Old approval superseded. C8 handoff withdrawn after C9. Implementation, independent code reviews and verification remain due.'
+    Old approval superseded. C11 governs after re-entry 2. Implementation, independent code reviews and verification remain due.'
 - gate: verification
   result: pending
   cleared_commit: null
   record: null
 unfinished:
-- path: fix-C18/
-  lacks: "C11 disposition and freeze."
 - path: scenarios/
-  lacks: "Split-payment questions and S-14 corrections."
+  lacks: "S-14-C18 and S-78 independent working and comparison."
 - path: build/
-  lacks: "Repair 3 and 4, integrated and outer reviews and verification."
+  lacks: "Amend repair 3, finish repair 4 and pass the integrated and outer checks."
 exceptions: []
