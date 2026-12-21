@@ -44,8 +44,8 @@ gates:
   cleared_commit: null
   record: null
 unfinished:
-- path: scenarios/REVIEW-C18-3-SUPPLEMENT.md
-  lacks: "Comparison, coordinator disposition and supplementary gate."
+- path: scenarios/C18-ACCEPTED.md
+  lacks: "Fold corrections, then record scenario gate."
 - path: build/
-  lacks: "Complete review of repairs 3 and 4, integrated and outer reviews and verification."
+  lacks: "Validate and review repair 3, then 4, integrated and outer reviews and verification."
 exceptions: []

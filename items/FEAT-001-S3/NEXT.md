@@ -2,15 +2,15 @@
 
 ## Where work stopped
 
-Independent stimulus workings preserved before comparison. The original S-73 F2 two-role case was included in both calculations.
+Preserved the H1-F window controls and the supplemental comparing review.
 
 ## Next action
 
-Compare the two independent sets, then resolve and record only contract-supported expectations.
+Fold the independent comparison by the governing contracts and re-clear the amended scenario list.
 
 ## In flight
 
-The comparing reviewer receives the prior blind file and writer return. No amended expectations adopted yet. Unaffected repair 3 work continues.
+Repair 3 is undergoing its one-off card scan. No source in this checkpoint.
 
 C18 design C8 is review-cleared at cd1d046 under the standing mandate. Use fix-C18/APPROVAL.yaml and 08_HANDOFF.md. Read OWNER-2026-12-20.md and fix-C18/BUDGET.md. Deep consumption 150/154 if reopened. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 
