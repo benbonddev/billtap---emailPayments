@@ -1,4 +1,5 @@
-verdict: amended
+verdict: unchanged
 
-The scoped architecture gate cleared the changed direction. Whole-plan checks
-are in DIAGNOSIS §36. A fresh closer is required on the rendered amendment.
+C8 Good as is. Review-cleared under APPROVAL.yaml. The mandate authorizes
+implementation once the scenario prerequisites are satisfied. This is not
+an owner approval or the S3 code-review gate.

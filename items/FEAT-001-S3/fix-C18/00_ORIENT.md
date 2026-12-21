@@ -16,9 +16,9 @@
 - workspace: `items/FEAT-001-S3/fix-C18/` (the caller's mount); current e1 roots per `CONTEXT.md`, historical roots in `SOURCE.md`
 - dispatches: plan1 17 · plan2 99 · verify 7 · investigate 6 · gate 2 · red-team 1 · closer 6 · architect 12 · total 150 (prior consumption recovered from the session record; original later outputs unavailable).
 
-- stage: C8 returned Good as is. The verdict is saved, pending fold and freeze checks.
-- next: Fold the independent review, recheck source, render and compare exact bytes before issuing review clearance. Dispatches 150/154.
-- ready: no (re-entry 1 open)
+- stage: Frozen. C8 and scoped gate clear on 7fede55. APPROVAL.yaml review-cleared.
+- next: Build process on the frozen handoff. Count retained at 150/154.
+- ready: yes (review-cleared design only, C8)
 - transcribed under D-010 so far: every p1/p1f report but p1f-g2; triages 1 and 2; c1 groups A, C, D, E, F (B extracted
   by script); c1f groups A-D, G; c2 groups 1-4; c3 groups 1, 5, 6 (2 from the runtime's saved copy); c4 groups 1, 3, 4, 5 (2 wrote its own files); c5 groups 1, 3, 4, 5, 7 (6 wrote its own files; 2 from the runtime's saved copy); v1 groups 1-5, 7 (6 wrote its own files)
 

@@ -1,20 +1,25 @@
-# FEAT-001-S3: next
+# FEAT-001-S3 next
 
 ## Where work stopped
 
-C8 returned Good as is. The verdict is saved, pending fold and freeze checks.
-
-Fix Slice 1 is closed. Fix Slice 2 needs amendment and fresh review. Slices 3 and 4 remain unbuilt. The superseded approval cannot clear implementation. Read OWNER-2026-12-20.md and fix-C18/BUDGET.md.
+Fix-C18 re-entry 1 is review-cleared. C8 passed on cd1d046 and the final handoff
+body matches the reviewed copy. Use fix-C18/APPROVAL.yaml and 08_HANDOFF.md.
+Authority is conditional under AUTHORITY.md. The existing engine passes 793
+baseline tests. No amendment code has been written or verified.
 
 ## Next action
 
-Fold the independent review, recheck source, render and compare exact bytes before issuing review clearance.
+Supplement the passed S-01 through S-68 with the amended cases, independently
+derive expectations and commit the blinded workings before comparison. Keep
+all existing approved cases. Then amend repair Slice 2, preserving Slice 1.
 
 ## In flight
 
-No worker in flight. The review was of cd1d046, copy 0420ff31 and design 3846af33. The old approval remains superseded.
-
-Deep dispatches 150/154. S3 review 18/31. Source 7fede5571de0c24d696acc5c96f7fd839d2dc526. No candidate implementation tested. NOT READY.
+Scenario writers for the amended outcomes. Check the scenarios directory before
+reissuing any work. See OWNER-2026-12-20.md and fix-C18/BUDGET.md. Only the
+item branch is authorized. Deep frozen at 150/154. Fix Slice 2 review 2/14 is
+next. Fix Slices 3 and 4 remain unbuilt. Outer S3 review 18/31 is pending.
+S3 is NOT READY for delivery.
 
 ## Existing closing obligations
 

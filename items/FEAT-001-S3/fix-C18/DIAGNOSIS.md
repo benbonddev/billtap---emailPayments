@@ -1623,3 +1623,19 @@ Neither the gate nor the seven earlier cycles authorize the amended build.
   must pass on each prefix. No new surface outside CHANGE.md.
 
 A new closer must judge the rendered candidate independently.
+
+## 37. C8 review and freeze
+
+Good as is, dispatch 150. No material raises, evidence gaps or requested amendments.
+The unchanged candidate passes the §36 plan checks. No other closure is due. The
+ledger-supported exclusions are still grounded on the unchanged 7fede55 state.
+P01–P30 keep their recorded comparisons and P31's external guarantee is unused.
+No pilot has been counted as executed. The new render matched the reviewed bytes,
+both source audits and reference hashes matched, and the final handoff body matched.
+APPROVAL.yaml records the digest and both audits. The standing mandate gives
+conditional build authority. The owner did not review this amendment.
+
+### Settled without the owner
+
+No question received the formal settled disposition. Ordinary design choices and
+the scoped recommendations remain documented in the approach and scope ledger.

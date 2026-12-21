@@ -286,3 +286,5 @@ The published checkpoint survives; later original research/design reports do not
 - Footprint before the scoped gate fold. The returned fit judgment changes no behavior, scope, premise or data population. Correct the implementation worktree, remove obsolete research status, align case references and carry the existing c8 M06 generic observers and operation pairs from §35 into the review copy. Their role remains observation of generic JSON. No new mechanism or reader was added.
 
 - Gate 149 folded. Architectural fit cleared, plan and heavy-rung checks in §36. The candidate differs from the last reviewed handoff, and a fresh closer is due. No new accepted raise, contract sweep or convergence trigger.
+
+- C8 footprint and fold. Good as is on cd1d046, no findings, gaps, amendments or new dependencies. Source-only review is a coverage boundary. No increase in implementation claims. The design and approach did not move. No new register row or research trigger. The gate checks in §36 still apply to these exact bytes.

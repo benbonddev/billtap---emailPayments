@@ -21,16 +21,27 @@ gates:
   cleared_commit: 684c21c
   record: items/FEAT-001-S3/scenarios/REVIEW-A.md and REVIEW-B.md (blind working in REVIEW-BLIND-A.md and REVIEW-BLIND-B.md;
     written in two groups, S-01..S-39 and S-40..S-68; first passed at 473bfc3, re-passed after Dispute 1 in REVIEW-A.md)
+- gate: design-C18
+  result: passed
+  cleared_commit: cd1d046e5eef626b598de73532c5841ee3e51585
+  authorized_by: AUTHORITY.md
+  record: fix-C18/APPROVAL.yaml, 07_CYCLES/C8.closer.md and 08_HANDOFF.md. Conditional authority under the standing mandate.
+- gate: scenarios-C18
+  result: pending
+  cleared_commit: null
+  record: Supplemental scenario derivations for the amended handoff.
 - gate: code-review-S3
   result: pending
   cleared_commit: null
   record: 'items/FEAT-001-S3/build/S3-REVIEW.md: 18 cycles used, none passing; ceiling now 31 under OWNER-2026-12-20.md.
-    Existing fix-C18 approval remains superseded; amendment, independent evidence, new freeze and build are owed.'
+    Old approval superseded. C8 handoff frozen. Implementation, independent code reviews and verification remain due.'
 - gate: verification
   result: pending
   cleared_commit: null
   record: null
 unfinished:
-- path: fix-C18/APPROVAL.yaml
-  lacks: 'Fold C8, compare review render and source, then freeze.'
+- path: scenarios/
+  lacks: Supplemental hand-derived scenarios and independent blind working for C18 Slices 2–4.
+- path: build/
+  lacks: Amend Slice 2 with fresh review, build and review Slices 3 and 4, resume outer S3 review and verify.
 exceptions: []
