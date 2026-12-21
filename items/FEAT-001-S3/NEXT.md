@@ -2,15 +2,15 @@
 
 ## Where work stopped
 
-C18-2 blind working and C18-3 comparison received. See REVIEW-C18-3.md for corrections needing reconciliation.
+C8 is frozen. Blind workings on S-69 through S-77 are saved independently of the writer answers.
 
 ## Next action
 
-Compare S-69–71 with the committed blind work. Save S-75–77 blind results before their comparison. Reconcile discrepancies from all three.
+Compare the blind work to the writers and validate all test data and derivations before implementation. Check and explain each correction.
 
 ## In flight
 
-C18-2 comparison and C18-4 blind review. No amended source edits authorized yet.
+C18-3 comparison saved. C18-2 and C18-4 comparisons in progress. Check for REVIEW-C18-{2,3,4}.md on resumption. The published independent work cannot be edited to match the expected results.
 
 C18 design C8 is review-cleared at cd1d046 under the standing mandate. Use fix-C18/APPROVAL.yaml and 08_HANDOFF.md. Read OWNER-2026-12-20.md and fix-C18/BUDGET.md. Deep consumption 150/154 if reopened. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 

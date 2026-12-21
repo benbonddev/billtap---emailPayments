@@ -41,7 +41,7 @@ gates:
   record: null
 unfinished:
 - path: scenarios/
-  lacks: "All three groups still require reconciliation."
+  lacks: "Review corrections against the governing rules and close each C18 scenario."
 - path: build/
-  lacks: "Amend Slice 2 and run the remaining build, review and verification steps."
+  lacks: "Amend Slice 2, review, build 3 and 4, review and verify."
 exceptions: []
