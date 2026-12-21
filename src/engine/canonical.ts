@@ -8,10 +8,22 @@ import { stableStringify } from '../core/digest';
 import type { Verdict } from '../records/records';
 import type { HostBill } from '../ports/host';
 import type { DisplaceInput } from './displace';
-import { KIND_RANK } from './owner';
+import { KIND_RANK } from './claimOrder';
 import type { ClaimView, DecideInput, DecisionContext, EngineEvent, EngineState, ReportedFailure } from './types';
 
 type KeyPart = string | number;
+
+const textOrder = <T extends string>(xs: readonly T[]): T[] => xs.slice().sort();
+
+function canonicalCalendar(calendar: DecideInput['calendar']): DecideInput['calendar'] {
+  return { ...calendar, closuresAdded: textOrder(calendar.closuresAdded), closuresRemoved: textOrder(calendar.closuresRemoved) };
+}
+
+function canonicalCycles(cycles: EngineState['cycles']): EngineState['cycles'] {
+  return sortByKey(cycles.map((c) => c.openRedacted === undefined ? c : {
+    ...c, openRedacted: { ...c.openRedacted, paymentsToCheck: textOrder(c.openRedacted.paymentsToCheck) },
+  }), (c) => [c.occurrence]);
+}
 
 /** Numbers compare as numbers; ids, keys, dates and kinds compare as text, as the engine's own sorts do. */
 function comparePart(a: KeyPart, b: KeyPart): number {
@@ -72,7 +84,10 @@ export function canonicalHost(bills: readonly HostBill[]): HostBill[] {
     bills.map((b) => ({
       ...b,
       occurrences: sortByKey(
-        b.occurrences.map((o) => ({ ...o, payments: sortByKey(o.payments, (p) => [p.paidOn, p.paymentId]) })),
+        b.occurrences.map((o) => ({
+          ...o, payments: sortByKey(o.payments, (p) => [p.paidOn, p.paymentId]),
+          ...(o.replaces === undefined ? {} : { replaces: textOrder(o.replaces) }),
+        })),
         (o) => [o.dueDate, o.key],
       ),
     })),
@@ -89,19 +104,19 @@ function canonicalFailures(list: readonly ReportedFailure[]): ReportedFailure[] 
 
 /** A verdict with its verified signers by (domain, selector). */
 export function canonicalVerdict(v: Verdict): Verdict {
-  return { ...v, verifiedSigners: sortByKey(v.verifiedSigners, (s) => [s.domain, s.selector]) };
+  return { ...v, reasonCodes: textOrder(v.reasonCodes), verifiedSigners: sortByKey(v.verifiedSigners, (s) => [s.domain, s.selector]) };
 }
 
 export function canonicalState<S extends EngineState>(state: S): S {
   return {
     ...state,
-    bindings: sortByKey(state.bindings, (b) => [b.bindingId, b.revision]),
+    bindings: sortByKey(state.bindings.map((b) => ({ ...b, signingDomains: textOrder(b.signingDomains) })), (b) => [b.bindingId, b.revision]),
     host: canonicalHost(state.host),
-    cycles: sortByKey(state.cycles, (c) => [c.occurrence]),
+    cycles: canonicalCycles(state.cycles),
     attempts: sortByKey(state.attempts, (a) => [a.id]),
     allocations: sortByKey(state.allocations, (a) => [a.id]),
     overlays: sortByKey(state.overlays, (o) => [o.id]),
-    pending: sortByKey(state.pending, (p) => [p.operationId]),
+    pending: sortByKey(state.pending.map((p) => ({ ...p, countedEmailPayments: textOrder(p.countedEmailPayments) })), (p) => [p.operationId]),
     ...(state.reportedFailures !== undefined ? { reportedFailures: canonicalFailures(state.reportedFailures) } : {}),
   } as S;
 }
@@ -109,6 +124,7 @@ export function canonicalState<S extends EngineState>(state: S): S {
 export function canonicalInput(input: DecideInput): DecideInput {
   return {
     ...canonicalState(input),
+    calendar: canonicalCalendar(input.calendar),
     observation: { ...input.observation, verdict: canonicalVerdict(input.observation.verdict) },
     events: canonicalEvents(input.events),
   };
@@ -119,14 +135,16 @@ export function canonicalContext(ctx: DecisionContext): DecisionContext {
     ...ctx,
     interpretations: canonicalInterpretations(ctx.interpretations),
     otherEvents: canonicalEvents(ctx.otherEvents),
+    calendar: canonicalCalendar(ctx.calendar),
     state: canonicalState(ctx.state),
+    selectionState: ctx.selectionState === null ? null : canonicalState(ctx.selectionState),
   };
 }
 
 export function canonicalDisplaceInput(input: DisplaceInput): DisplaceInput {
   return {
     ...input,
-    cycles: sortByKey(input.cycles, (c) => [c.occurrence]),
+    cycles: canonicalCycles(input.cycles),
     allocations: sortByKey(input.allocations, (a) => [a.id]),
     attempts: sortByKey(input.attempts, (a) => [a.id]),
     watchRead: canonicalHost(input.watchRead),

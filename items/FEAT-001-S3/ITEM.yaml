@@ -40,8 +40,8 @@ gates:
   cleared_commit: null
   record: null
 unfinished:
-- path: build/C18-S2-AMENDMENT.md
-  lacks: "Complete proof, checkpoint and review Slice 2."
+- path: build/C18-S2-REVIEW-2.md
+  lacks: "Blind review and developer dispositions on the amendment."
 - path: build/
-  lacks: "Build and review 3 and 4, then integrated and outer reviews and verification."
+  lacks: "Repair slices 3 and 4, integrated and outer reviews, then verification."
 exceptions: []

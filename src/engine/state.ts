@@ -47,7 +47,8 @@ export function cycleStateOrNew(state: EngineState, key: OccurrenceKey): CycleSt
 }
 
 /** Returns the state with the changes applied; the input state is never modified. */
-export function applyChanges(state: EngineState, changes: readonly Change[], proposal: number): EngineState {
+export function applyChanges(supplied: EngineState, changes: readonly Change[], proposal: number): EngineState {
+  const state = canonicalState(supplied);
   let attempts = state.attempts.slice();
   let allocations = state.allocations.slice();
   let overlays = state.overlays.slice();

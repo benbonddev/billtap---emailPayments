@@ -2,15 +2,15 @@
 
 ## Where work stopped
 
-C18-2 implementation is being verified. Both independent S-71 primary supplements agree on the preserved scheduling and are accepted.
+C18 repair Slice 2 is built and passed coordinator validation. The review target is this commit.
 
 ## Next action
 
-Complete C18-2 verification and save the full candidate before fresh review number 2.
+Collect the independent review in build/C18-S2-REVIEW-2.md and return it to the developer for disposition. Adjudicate any design challenge independently.
 
 ## In flight
 
-Developer C18-2 and coordinator validation. The 298a3e9 scenario correction changes no implementation contract. Check EXECUTION-MAP, CONTRACT-LEDGER and the working set before resuming. No code checkpoint in this commit.
+Repair 2 review 2/14 on the checkpoint containing this entry. No concurrent implementation. Resume a lost review on the same candidate.
 
 C18 design C8 is review-cleared at cd1d046 under the standing mandate. Use fix-C18/APPROVAL.yaml and 08_HANDOFF.md. Read OWNER-2026-12-20.md and fix-C18/BUDGET.md. Deep consumption 150/154 if reopened. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 

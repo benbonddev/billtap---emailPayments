@@ -9,7 +9,8 @@ import type { DecideEnv } from './decide';
 import { decideUnit, refuseMalformed, unitsOf } from './decide';
 import type { OutcomeFacts } from './facts';
 import { checkFacts } from './facts';
-import { candidatesOf, resolveEvent } from './owner';
+import { KIND_RANK } from './claimOrder';
+import { resolveEvent } from './owner';
 import type { DecisionInputs, DecisionProposal } from './types';
 
 export interface Replayed {
@@ -23,6 +24,13 @@ export interface Replayed {
  * ones `inputs.context.interpretations` carries (the stored claims of the event).
  */
 export function replay(storedVerdict: Verdict, inputs: DecisionInputs): Replayed {
+  const proposal = replayProposal(storedVerdict, inputs);
+  return { outcome: proposal.outcome, ruleId: proposal.ruleId, facts: proposal.inputs.facts };
+}
+
+/** Reconstruct the actual cached unit before evaluating it against its recorded pre-unit state. */
+export function replayProposal(storedVerdict: Verdict, inputs: DecisionInputs): DecisionProposal {
+  if (inputs.version !== 2) throw new Error('replay: unsupported decision inputs version');
   // The same canonical order `decide` reads in, its rebuilt events included (principle 3; cycle 18).
   refuseMalformed([{ eventIndex: inputs.context.eventIndex, interpretations: inputs.context.interpretations }, ...inputs.context.otherEvents]);
   const ctx = canonicalContext(inputs.context);
@@ -43,44 +51,38 @@ export function replay(storedVerdict: Verdict, inputs: DecisionInputs): Replayed
   };
   const event = { eventIndex: ctx.eventIndex, interpretations: ctx.interpretations };
   const sentAt = ctx.observation.sentAt;
-  const units = unitsOf(event, resolveEvent({ event, state: ctx.state, calendar: env.calendar, email: env.events, ...(sentAt !== undefined ? { sentAt } : {}) }));
-  let unit = ctx.claimKind === null ? units.find((u) => u.claim === null) : units.find((u) => u.kind === ctx.claimKind && u.claim !== null);
-  // A later claim of a single owner's event keeps that owner and is resolved on its own (decide's refineUnit): rebuild
-  // that unit when the event, resolved again at this later state, no longer gives it (cycle 5).
-  const recorded = ctx.unitOwner;
-  if (recorded.kind === 'single' && ctx.claimKind !== null && (unit === undefined || unit.owner.kind !== 'single')) {
-    const cand = candidatesOf(event, ctx.state, env.events, sentAt).cands.find((c) => c.view.bindingId === recorded.bindingId && c.view.revision === recorded.revision);
-    const claim = cand?.claims.find((c) => c.kind === ctx.claimKind);
-    if (cand !== undefined && claim !== undefined) {
-      const placeholder = { kind: 'owner' as const, binding: { bindingId: cand.view.bindingId, revision: cand.view.revision }, occurrence: '', early: false };
-      unit = {
-        event, eventKey: `${event.eventIndex}:${claim.kind}`, kind: claim.kind, claim,
-        owner: { kind: 'single', res: { cand, owner: placeholder, occurrence: '', early: false, attemptIds: [] } },
-      };
-    }
-  }
-  if (unit === undefined) throw new Error('replay: the stored inputs do not give the decision they were recorded for');
-  const proposal = decideUnit(unit, ctx.state, env, 0);
-  return { outcome: proposal.outcome, ruleId: proposal.ruleId, facts: proposal.inputs.facts };
+  const selection = ctx.selectionState ?? ctx.state;
+  const owner = resolveEvent({ event, state: selection, calendar: env.calendar, email: env.events, ...(sentAt !== undefined ? { sentAt } : {}) });
+  const matches = unitsOf(event, owner).filter((u) => u.eventKey === ctx.eventKey && (u.claim?.kind ?? null) === ctx.claimKind);
+  const unit = matches[0];
+  if (matches.length !== 1 || unit === undefined) throw new Error('replay: the stored inputs do not give the decision they were recorded for');
+  return decideUnit(unit, ctx.state, env, 0, selection);
+}
+
+const object = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+function hasKeys(value: Record<string, unknown>, keys: readonly string[]): boolean {
+  return Object.keys(value).length === keys.length && keys.every((k) => Object.prototype.hasOwnProperty.call(value, k));
+}
+
+function stateShape(value: unknown): boolean {
+  const arrays = ['bindings', 'host', 'cycles', 'attempts', 'allocations', 'overlays', 'pending'];
+  return object(value) && arrays.every((k) => Array.isArray(value[k])) &&
+    (!('reportedFailures' in value) || Array.isArray(value.reportedFailures));
 }
 
 /**
- * Reads a stored `Decision.inputs` value (C2 keeps it as plain JSON): version 1, facts that fit the
- * domains, and a context with every part replay reads. Returns null when it does not fit.
+ * Reads the v2 engine envelope. The generic record codec continues to own transport of plain JSON.
  */
 export function decodeDecisionInputs(value: unknown): DecisionInputs | null {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) return null;
-  const v = value as Record<string, unknown>;
-  if (v.version !== 1 || checkFacts(v.facts) === null) return null;
-  const c = v.context;
-  if (typeof c !== 'object' || c === null || Array.isArray(c)) return null;
-  const ctx = c as Record<string, unknown>;
-  const required = ['eventIndex', 'kind', 'interpretations', 'claimKind', 'unitOwner', 'observation', 'otherEvents', 'copyOf', 'freshness', 'calendar', 'homeZone', 'now', 'state'];
-  if (Object.keys(v).length !== 3 || Object.keys(ctx).length !== required.length || !required.every((k) => k in ctx)) return null;
-  const state = ctx.state as Record<string, unknown> | null;
-  const parts = ['bindings', 'host', 'cycles', 'attempts', 'allocations', 'overlays', 'pending'];
-  if (typeof state !== 'object' || state === null || !parts.every((k) => Array.isArray(state[k]))) return null;
-  if ('reportedFailures' in state && !Array.isArray(state.reportedFailures)) return null;   // optional (A21)
-  if (!Array.isArray(ctx.interpretations) || !Array.isArray(ctx.otherEvents) || typeof ctx.eventIndex !== 'number') return null;
-  return value as DecisionInputs;
+  if (!object(value) || !hasKeys(value, ['version', 'facts', 'context']) || value.version !== 2 || checkFacts(value.facts) === null) return null;
+  const c = value.context;
+  const required = ['eventIndex', 'eventKey', 'kind', 'interpretations', 'claimKind', 'observation', 'otherEvents', 'copyOf',
+    'freshness', 'calendar', 'homeZone', 'now', 'state', 'selectionState'];
+  if (!object(c) || !hasKeys(c, required) || c.kind !== 'claim' || typeof c.eventIndex !== 'number' || typeof c.eventKey !== 'string' ||
+    !Array.isArray(c.interpretations) || !Array.isArray(c.otherEvents) || !stateShape(c.state) ||
+    (c.selectionState !== null && !stateShape(c.selectionState)) ||
+    (c.claimKind !== null && (typeof c.claimKind !== 'string' || !Object.prototype.hasOwnProperty.call(KIND_RANK, c.claimKind)))) return null;
+  return value as unknown as DecisionInputs;
 }

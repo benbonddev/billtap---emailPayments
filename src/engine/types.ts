@@ -251,7 +251,7 @@ export interface Reason {
 
 /** The inputs a decision read, enough to replay it (04 "Three replay promises"; S3 notes, section 8). */
 export interface DecisionInputs {
-  readonly version: 1;
+  readonly version: 2;
   readonly facts: OutcomeFacts;
   readonly context: DecisionContext;
 }
@@ -260,14 +260,11 @@ export interface DecisionInputs {
 export interface DecisionContext {
   readonly eventIndex: number;
   readonly kind: 'claim';
+  readonly eventKey: string;
   /** The interpretations of the event, each with the claims that reading gives. */
   readonly interpretations: EngineEvent['interpretations'];
-  /** The claim this decision decides, by kind, when one owner was found; null for an `eventIndex:owner` decision. */
+  /** Original cached claim kind, also present on a single-bill multiple-cycle owner unit. */
   readonly claimKind: Claim['kind'] | null;
-  /** The owner the decision's unit had when it was decided (cycle 5: replay rebuilds the same unit). */
-  readonly unitOwner:
-    | { readonly kind: 'single'; readonly bindingId: string; readonly revision: number }
-    | { readonly kind: 'several' | 'none' };
   readonly observation: { readonly id: string; readonly location: 'inbox' | 'spam'; readonly setAside: boolean; readonly sentAt?: Instant };
   /** The email's other events, as the candidate bills' bindings read them (03 "Still current"). */
   readonly otherEvents: readonly EngineEvent[];
@@ -277,6 +274,8 @@ export interface DecisionContext {
   readonly homeZone: IanaZone;
   readonly now: EngineNow;
   readonly state: EngineState;
+  /** First actual owner-selection state, elided only when equal to the pre-unit evaluation state. */
+  readonly selectionState: EngineState | null;
 }
 
 export interface DecisionProposal {

@@ -9,8 +9,10 @@ import type { HostBill } from '../ports/host';
 import type { Claim, OwnerResolution, PaymentAttempt } from '../records/records';
 import { correctionFor, cycleFacts, emailHeldByBilltap, overlayFor } from './combine';
 import type { ReceivedRelation } from './facts';
+import { canonicalEvents, canonicalState } from './canonical';
+import { KIND_RANK } from './claimOrder';
 import {
-  allocationState, amountOf, anyAmount, billerSuffix, claimAmount, conflictingNumber, isOpen, occurrenceOfAttempt, occurrencesInOrder, ruledOut,
+  allocationState, amountOf, billerSuffix, claimAmount, conflictingNumber, isOpen, occurrenceOfAttempt, occurrencesInOrder, ruledOut,
   samePaymentAsAttempt, watchEnds, watchEndsFor, windowOpens, entriesInOrder } from './relate';
 import type { BindingRevisionView, ClaimView, EngineEvent, EngineState } from './types';
 
@@ -64,11 +66,6 @@ export interface OwnerInput {
   readonly sentAt?: Instant;
 }
 
-/** The rank of a claim kind in 03's order (statement, past-due, failed or returned, cancellation, received, scheduled, credit). */
-export const KIND_RANK: Readonly<Record<Claim['kind'], number>> = {
-  statement: 0, past_due: 1, failed: 2, returned: 2, cancelled: 3, received: 4, scheduled: 5, credit: 6,
-};
-
 /** The reading an event with no single owner is decided as: the most cautious first (S3 notes, section 4). */
 export const SEVERAL_PRECEDENCE: readonly Claim['kind'][] = [
   'failed', 'returned', 'cancelled', 'past_due', 'received', 'scheduled', 'statement', 'credit',
@@ -115,7 +112,11 @@ export function primaryClaim(claims: readonly ClaimView[]): ClaimView | undefine
 
 /** The event's owner (C4 `resolveOwner`). */
 export function resolveOwner(input: OwnerInput): OwnerResolution {
-  const owner = resolveEvent(input);
+  const [event] = canonicalEvents([input.event]);
+  const owner = resolveEvent({
+    ...input, event: event!, state: canonicalState(input.state),
+    ...(input.email === undefined ? {} : { email: canonicalEvents(input.email) }),
+  });
   switch (owner.kind) {
     case 'single': return owner.res.owner;
     case 'several': return { kind: 'candidates', options: owner.list.flatMap(optionsOf) };
@@ -280,7 +281,7 @@ export function namesScheduled(correction: ClaimView, scheduled: ClaimView, bill
     return correction.confirmationNumber === scheduled.confirmationNumber;
   }
   const a = claimAmount(correction, bill)?.amountCents;
-  const b = (amountOf(scheduled, ['scheduled']) ?? anyAmount(scheduled))?.amountCents;
+  const b = amountOf(scheduled, ['scheduled'])?.amountCents;
   return a !== undefined && a === b && correction.effectiveDate === scheduled.effectiveDate;
 }
 
@@ -554,7 +555,7 @@ function resolveScheduled(cand: Candidate, claim: ClaimView, state: EngineState)
   // A notice about a payment already known is that payment, kept as evidence (A18, re-grounded after code review
   // cycle 4): an attempt it names by schedule ID or confirmation number; a scheduled one of equal amount on the same
   // date; an accepted one of equal amount within 5 days; or the user's own entry of equal amount within 5 days.
-  const amount = (amountOf(claim, ['scheduled']) ?? anyAmount(claim))?.amountCents;
+  const amount = amountOf(claim, ['scheduled'])?.amountCents;
   const near = (date: CivilDate): boolean => Math.abs(dayNumber(date) - dayNumber(claim.effectiveDate)) <= 5;
   const named = (a: PaymentAttempt): boolean =>
     (claim.scheduleId !== undefined && a.scheduleId === claim.scheduleId) ||
@@ -702,7 +703,7 @@ function resolveCorrection(cand: Candidate, claim: ClaimView, state: EngineState
 
 /** A credit relates to an accepted payment still watched, by amount or confirmation number (03 rule 4). */
 function resolveCredit(cand: Candidate, claim: ClaimView, state: EngineState): CandidateResolution | null {
-  const amount = (amountOf(claim, ['credit']) ?? anyAmount(claim))?.amountCents;
+  const amount = amountOf(claim, ['credit'])?.amountCents;
   const match = billAttempts(state, cand.view.billId).find((a) =>
     a.lifecycle === 'accepted' &&
     ((claim.confirmationNumber !== undefined && a.confirmationNumber === claim.confirmationNumber) ||

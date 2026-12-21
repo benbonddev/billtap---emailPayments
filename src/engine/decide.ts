@@ -14,16 +14,17 @@ import type {
 } from './facts';
 import type { Candidate, CandidateResolution, EventOwner } from './owner';
 import {
-  KIND_RANK, SEVERAL_PRECEDENCE, entryEnded, namesScheduled, optionsOf, pastDueCycle, primaryClaim, resolveCandidateFor, resolveEvent,
+  SEVERAL_PRECEDENCE, entryEnded, namesScheduled, optionsOf, pastDueCycle, primaryClaim, resolveCandidateFor, resolveEvent,
   withoutPayment,
 } from './owner';
 import {
-  acceptSigner, acceptedSignerOf, amountOf, anyAmount, claimAmount, cycleOf, holdMoney, isDuplicatedHeader, isOpen, matchAmount,
+  acceptSigner, acceptedSignerOf, amountOf, displayAmount, cycleOf, holdMoney, isDuplicatedHeader, isOpen, matchAmount,
   occurrenceOfAttempt, occurrencesInOrder, statementAmount, statementDateOf,
 } from './relate';
 import { firstMatch, resultOf } from './rules';
 import type { OutcomeRule } from './rules';
-import { canonicalInput, sortByKey } from './canonical';
+import { KIND_RANK } from './claimOrder';
+import { canonicalInput, canonicalState, sortByKey } from './canonical';
 import { applyChanges, refId, refTo } from './state';
 import type {
   CardSpec, Change, ClaimView, DecideInput, DecisionContext, DecisionProposal, Effect, EngineEvent, EngineState, Reason, RecordRef,
@@ -65,7 +66,7 @@ export function envOf(input: DecideInput): DecideEnv {
   };
 }
 
-function stateOf(input: DecideInput): EngineState {
+function stateOf(input: EngineState): EngineState {
   return {
     bindings: input.bindings, host: input.host, cycles: input.cycles, attempts: input.attempts,
     allocations: input.allocations, overlays: input.overlays, pending: input.pending,
@@ -175,31 +176,32 @@ export function decide(supplied: DecideInput): DecisionProposal[] {
     unitsOf(event, resolveEvent({ event, state, calendar: env.calendar, email: env.events, ...(sentAt !== undefined ? { sentAt } : {}) })));
   provisional.sort(compareUnits);
   const proposals: DecisionProposal[] = [];
-  const resolved = new Map<number, Unit[]>();
+  const resolved = new Map<number, { units: Unit[]; selectionState: EngineState }>();
   const decided = new Set<string>();
-  for (const p of provisional) {
-    // Re-resolve the event's owner at its first unit, against the state the earlier claims left.
-    let units = resolved.get(p.event.eventIndex);
-    if (units === undefined) {
-      units = unitsOf(p.event, resolveEvent({ event: p.event, state, calendar: env.calendar, email: env.events, ...(sentAt !== undefined ? { sentAt } : {}) }));
-      resolved.set(p.event.eventIndex, units);
-    }
-    const now = units.filter((u) => !decided.has(u.eventKey) && (u.kind === p.kind || !units?.some((x) => x.kind === p.kind)));
-    for (const unit of now.sort(compareUnits)) {
-      decided.add(unit.eventKey);
-      const proposal = decideUnit(unit, state, env, proposals.length);
-      proposals.push(proposal);
-      state = applyChanges(state, proposal.changes, proposals.length - 1);
-    }
-  }
-  // Units an event gained when re-resolved (not in the provisional order) are decided last, in order.
-  const left = [...resolved.values()].flat().filter((u) => !decided.has(u.eventKey)).sort(compareUnits);
-  for (const unit of left) {
+  const evaluate = (unit: Unit, selectionState: EngineState): void => {
     decided.add(unit.eventKey);
-    const proposal = decideUnit(unit, state, env, proposals.length);
+    const index = proposals.length;
+    const proposal = decideUnit(unit, state, env, index, selectionState);
     proposals.push(proposal);
-    state = applyChanges(state, proposal.changes, proposals.length - 1);
+    state = applyChanges(state, proposal.changes, index);
+  };
+  for (const p of provisional) {
+    let cached = resolved.get(p.event.eventIndex);
+    if (cached === undefined) {
+      const owner = resolveEvent({ event: p.event, state, calendar: env.calendar, email: env.events, ...(sentAt !== undefined ? { sentAt } : {}) });
+      cached = { units: unitsOf(p.event, owner), selectionState: state };
+      resolved.set(p.event.eventIndex, cached);
+    }
+    const { units, selectionState } = cached;
+    const hasKind = units.some((u) => u.kind === p.kind);
+    const now = units.filter((u) => !decided.has(u.eventKey) && (u.kind === p.kind || !hasKind));
+    for (const unit of now.sort(compareUnits)) evaluate(unit, selectionState);
   }
+  // Units gained on actual resolution run last, with the same cached selection as the main loop.
+  const left = [...resolved.values()].flatMap(({ units, selectionState }) =>
+    units.filter((u) => !decided.has(u.eventKey)).map((unit) => ({ unit, selectionState })));
+  left.sort((a, b) => compareUnits(a.unit, b.unit));
+  for (const { unit, selectionState } of left) evaluate(unit, selectionState);
   return proposals;
 }
 
@@ -273,7 +275,7 @@ export function factsOf(unit: Unit, state: EngineState, env: DecideEnv): ClaimFa
       uncertain: false, agrees: claims.every((c) => c.plainTextAgrees),
     };
   }
-  if (owner.kind !== 'single' || common.owner === 'none') return neutralFacts(unit.kind, common);
+  if (owner.kind !== 'single' || common.owner === 'none') return neutralFacts(unit, common);
   const res = owner.res;
   const claim = unit.claim as ClaimView;
   switch (claim.kind) {
@@ -293,10 +295,18 @@ function occurrenceForUnit(unit: Unit, res: CandidateResolution): OccurrenceKey 
 }
 
 /** Facts for an event with no single owner: only the common facts decide (S3 notes, section 4). */
-function neutralFacts(kind: Claim['kind'], common: CommonFacts): ClaimFacts {
+function neutralFacts(unit: Unit, common: CommonFacts): ClaimFacts {
+  const kind = unit.kind;
   switch (kind) {
-    case 'received':
-      return { ...common, role: 'received', relation: 'new', source: 'generic', paid: true, match: 'no_basis', history: false, demoted: false };
+    case 'received': {
+      // Ambiguous cards already choose a displayed claim in canonical candidate order. Only
+      // that claim supplies its paid flag; a rejected interpretation cannot lend it an operand.
+      const chosen = unit.claim ?? (unit.owner.kind === 'several' ? shownClaim(unit.owner.list, kind)?.claim : undefined);
+      const paid = chosen === undefined
+        ? unit.event.interpretations.some((r) => r.claims.some((c) => c.kind === kind && amountOf(c, ['paid']) !== undefined))
+        : amountOf(chosen, ['paid']) !== undefined;
+      return { ...common, role: 'received', relation: 'new', source: 'generic', paid, match: 'no_basis', history: false, demoted: false };
+    }
     case 'scheduled':
       return { ...common, role: 'scheduled', relation: 'new', source: 'generic', templateBinding: false, stampFresh: false, money: 'no_basis', current: true };
     case 'statement':
@@ -312,7 +322,6 @@ function neutralFacts(kind: Claim['kind'], common: CommonFacts): ClaimFacts {
 
 function receivedFacts(common: CommonFacts, claim: ClaimView, res: CandidateResolution, state: EngineState, env: DecideEnv): ReceivedFacts {
   const paid = amountOf(claim, ['paid']);
-  const amount = paid ?? anyAmount(claim);
   // 03 "Bill edits": on a deferred occurrence, or one marked to cancel, a receipt that arrives asks (A16).
   const occ = res.cand.bill.occurrences.find((o) => o.key === res.occurrence);
   const relation = res.relation ?? 'new';
@@ -322,7 +331,7 @@ function receivedFacts(common: CommonFacts, claim: ClaimView, res: CandidateReso
   const asks = occ !== undefined && (occ.deferred || occ.cancelling || notOpen);
   const confirmed = relation === 'confirms_scheduled' ? res.attemptIds[0] : undefined;
   return {
-    ...common, uncertain: common.uncertain || asks, role: 'received', relation, source: sourceOf(amount, res.cand, env), paid: paid !== undefined,
+    ...common, uncertain: common.uncertain || asks, role: 'received', relation, source: sourceOf(paid, res.cand, env), paid: paid !== undefined,
     // A receipt confirming a scheduled or assumed payment is matched against what the cycle owes apart from that
     // payment, as the receipt of a new one is (03 Auto row, "Partial payments", "Overpayment"; cycle 14, A28).
     match: matchAmount(confirmed === undefined ? state : withoutPayment(state, confirmed), res.cand.bill, res.occurrence, res.cand.view, paid?.amountCents),
@@ -331,7 +340,7 @@ function receivedFacts(common: CommonFacts, claim: ClaimView, res: CandidateReso
 }
 
 function scheduledFacts(common: CommonFacts, claim: ClaimView, res: CandidateResolution, state: EngineState, env: DecideEnv): ScheduledFacts {
-  const amount = amountOf(claim, ['scheduled']) ?? anyAmount(claim);
+  const amount = amountOf(claim, ['scheduled']);
   // 03 "Still current": no cancellation in the same email names this payment.
   // 03 "Still current": no failure or cancellation anywhere in the email names this payment for this bill (cycle 3, P1).
   // So does one read earlier that tied to no payment (03: "Arrival order never decides what happened to the money"; A21).
@@ -563,7 +572,7 @@ function refineUnit(unit: Unit, state: EngineState, env: DecideEnv): Unit {
 }
 
 /** Decide one unit: facts, the first matching rule, and the proposal it implies. */
-export function decideUnit(given: Unit, state: EngineState, env: DecideEnv, index: number): DecisionProposal {
+export function decideUnit(given: Unit, state: EngineState, env: DecideEnv, index: number, selectionState = state): DecisionProposal {
   const unit = refineUnit(given, state, env);
   const facts = factsOf(unit, state, env);
   const rule = firstMatch(facts);
@@ -585,24 +594,26 @@ export function decideUnit(given: Unit, state: EngineState, env: DecideEnv, inde
     changes: built.changes,
     effects: built.effects,
     cards: built.cards,
-    inputs: { version: 1, facts, context: contextOf(unit, state, env, given) },
+    inputs: { version: 2, facts, context: contextOf(given, state, selectionState, env) },
   };
   void index;
   return withSigner(proposal, single, unit, env);
 }
 
 function withSigner(p: DecisionProposal, single: CandidateResolution | null, unit: Unit, env: DecideEnv): DecisionProposal {
-  if (single === null) return p;
   const out: { -readonly [K in keyof DecisionProposal]: DecisionProposal[K] } = { ...p };
-  const signer = acceptedSignerOf(env.observation.verdict, single.cand.view);
-  if (signer !== undefined) out.acceptedSigner = signer;
-  const claim = unit.claim;
-  // The recorded locator is that of the claim's own amount by `claimAmount` (its kind's meaning, else the first usable
-  // amount in canonical order), whatever the order the amounts were supplied in (cycle 18).
-  const amount = claim === null ? undefined : claimAmount(claim, single.cand.bill);
+  if (single !== null) {
+    const signer = acceptedSignerOf(env.observation.verdict, single.cand.view);
+    if (signer !== undefined) out.acceptedSigner = signer;
+  }
+  const shown = single !== null && unit.claim !== null ? { claim: unit.claim, bill: single.cand.bill }
+    : unit.owner.kind === 'several' && p.cards.length > 0 ? shownClaim(unit.owner.list, unit.kind) : undefined;
+  const amount = shown === undefined ? undefined : displayAmount(shown.claim, shown.bill);
   if (amount?.source === 'template' && amount.templateDigest !== undefined) out.templateDigest = amount.templateDigest;
-  if (amount?.source === 'locator' && amount.locatorId !== undefined) out.ownerLocator = amount.locatorId;
-  else if (amount?.source === 'template' && amount.templateDigest !== undefined) out.ownerLocator = amount.templateDigest;
+  if (amount?.source === 'locator' || amount?.source === 'template') {
+    const locator = amount.locatorId ?? (amount.source === 'template' ? amount.templateDigest : undefined);
+    if (locator !== undefined) out.ownerLocator = locator;
+  }
   return out;
 }
 
@@ -718,8 +729,16 @@ function entriesOn(bill: HostBill, key: OccurrenceKey): { payments?: string[] } 
 
 /** A card's amount and date: the claim's own amount (`claimAmount`; a receipt's card shows its paid amount, cycle 18). */
 function amountFields(claim: ClaimView, bill: HostBill): { amountCents?: Cents; paidOn?: string } {
-  const amount = claimAmount(claim, bill)?.amountCents;
+  const amount = displayAmount(claim, bill)?.amountCents;
   return amount === undefined ? { paidOn: claim.effectiveDate } : { amountCents: amount, paidOn: claim.effectiveDate };
+}
+
+function shownClaim(list: readonly CandidateResolution[], kind: ClaimView['kind']): { claim: ClaimView; bill: HostBill } | undefined {
+  for (const { cand } of list) {
+    const claim = cand.claims.find((c) => c.kind === kind);
+    if (claim !== undefined) return { claim, bill: cand.bill };
+  }
+  return undefined;
 }
 
 /** An event with no single owner asks, reconciles or reviews with a picker; it records nothing (DD-47). */
@@ -735,8 +754,8 @@ function several(unit: Unit, facts: ClaimFacts, rule: OutcomeRule, out: Built): 
   const billIds = [...new Set(options.map((o) => o.billId))];
   const occurrences = options.map((o) => o.occurrence);
   // The card shows the claim being decided: one of the unit's kind, in the candidates' sorted order (cycle 6, P2).
-  const shown = list.flatMap((r) => r.cand.claims.map((c) => ({ c, bill: r.cand.bill }))).find((x) => x.c.kind === unit.kind);
-  const amount = shown === undefined ? {} : amountFields(shown.c, shown.bill);
+  const shown = shownClaim(list, unit.kind);
+  const amount = shown === undefined ? {} : amountFields(shown.claim, shown.bill);
   const verified = facts.trust === 'verified_accepted';
   if (rule.outcome === 'ask') {
     out.cards.push({
@@ -772,7 +791,7 @@ function variableSettlement(state: EngineState, res: CandidateResolution, amount
 
 function autoChanges(rule: OutcomeRule, claim: ClaimView, res: CandidateResolution, state: EngineState, env: DecideEnv, out: Built): void {
   const billId = res.cand.view.billId;
-  const amount = amountOf(claim, ['paid'])?.amountCents ?? anyAmount(claim)?.amountCents ?? 0;
+  const amount = amountOf(claim, ['paid'])?.amountCents;
   if (rule.ruleId === 'R9.same_payment') {
     const id = res.attemptIds[0];
     if (id === undefined) return;
@@ -789,7 +808,7 @@ function autoChanges(rule: OutcomeRule, claim: ClaimView, res: CandidateResoluti
     if (upgrade && res.places === true && att !== undefined) {
       out.changes.push({ kind: 'allocate', local: 0, billId, attempt: refTo(id), occurrence: res.occurrence, amountCents: att.amountCents });
     }
-    if (upgrade && att !== undefined) out.changes.push(...variableSettlement(state, res, amount, withoutPayment(state, id)));
+    if (upgrade && att !== undefined && amount !== undefined) out.changes.push(...variableSettlement(state, res, amount, withoutPayment(state, id)));
     if (upgrade) out.changes.push(...endHold(state, res.occurrence));
     // 03 "Monitoring events": every Auto raises the silent `payment_confirmed` (A11).
     out.effects.push(monitoring('payment_confirmed', 'silent', billId, res.occurrence));
@@ -803,7 +822,8 @@ function autoChanges(rule: OutcomeRule, claim: ClaimView, res: CandidateResoluti
     out.effects.push(monitoring('payment_confirmed', 'silent', billId, res.occurrence));
     return;
   }
-  // R9.auto: a new payment, applied and allocated (03 Auto row).
+  // R9.auto requires a paid operand.
+  if (amount === undefined) return;
   out.changes.push({
     kind: 'create_attempt', local: 0, billId, bindingRevision: res.cand.view.revision, amountCents: amount,
     effectiveDate: claim.effectiveDate, source: 'reported', lifecycle: 'accepted', evidenceIds: [env.observation.id],
@@ -888,7 +908,7 @@ function askCard(rule: OutcomeRule, facts: ReceivedFacts | CreditFacts, claim: C
 
 function scheduledChanges(rule: OutcomeRule, facts: ScheduledFacts, claim: ClaimView, res: CandidateResolution, state: EngineState, env: DecideEnv, out: Built): void {
   const billId = res.cand.view.billId;
-  const amount = amountOf(claim, ['scheduled'])?.amountCents ?? anyAmount(claim)?.amountCents;
+  const amount = amountOf(claim, ['scheduled'])?.amountCents;
   const single = facts.owner === 'one' || facts.owner === 'early';
   // A notice that changes a known scheduled payment reschedules that payment (03: one transfer, whose state follows
   // its latest claim; cycle 5, re-grounded in A23): its old allocation and hold end, and it is allocated and held
@@ -1022,23 +1042,21 @@ function correctionOutcome(rule: OutcomeRule, claim: ClaimView, res: CandidateRe
   out.effects.push(monitoring(event, priority, billId, res.occurrence));
 }
 
-/** The normalized state a decision saw (S3 notes, item 20): the candidate bills' records only. */
-function contextOf(unit: Unit, state: EngineState, env: DecideEnv, given: Unit = unit): DecisionContext {
-  const bills = new Set<string>();
-  const eventBindings = new Set(unit.event.interpretations.map((i) => i.binding.bindingId));
-  for (const v of state.bindings) if (eventBindings.has(v.bindingId)) bills.add(v.billId);
-  // Every binding of the candidate bills, so the other events those bindings read replay too (cycle 4, P2).
-  const bindingIds = new Set(state.bindings.filter((b) => bills.has(b.billId)).map((b) => b.bindingId));
-  const inBills = <T extends { billId: string }>(xs: readonly T[]): T[] => xs.filter((x) => bills.has(x.billId));
+/** Capture the original unit and both lookup populations; restrict only the other email interpretations. */
+function contextOf(unit: Unit, evaluation: EngineState, selection: EngineState, env: DecideEnv): DecisionContext {
+  const state = canonicalState(stateOf(evaluation));
+  const selected = selection === evaluation ? state : canonicalState(stateOf(selection));
+  const selectionState = selected === state || stableStringify(selected) === stableStringify(state) ? null : selected;
+  const views = selectionState === null ? state.bindings : [...state.bindings, ...selectionState.bindings];
+  const focal = new Set(unit.event.interpretations.map((i) => i.binding.bindingId));
+  const bills = new Set(views.filter((v) => focal.has(v.bindingId)).map((v) => v.billId));
+  const bindingIds = new Set(views.filter((v) => bills.has(v.billId)).map((v) => v.bindingId));
   return {
     eventIndex: unit.event.eventIndex,
+    eventKey: unit.eventKey,
     kind: 'claim',
     interpretations: unit.event.interpretations,
-    claimKind: unit.claim === null ? null : unit.kind,
-    // The unit's owner as the event gave it, before the claim's own resolution (replay rebuilds the same unit).
-    unitOwner: given.owner.kind === 'single'
-      ? { kind: 'single', bindingId: given.owner.res.cand.view.bindingId, revision: given.owner.res.cand.view.revision }
-      : { kind: given.owner.kind },
+    claimKind: unit.claim?.kind ?? null,
     observation: {
       id: env.observation.id, location: env.observation.location, setAside: env.observation.setAsideReason !== undefined,
       ...(env.observation.sentAt !== undefined ? { sentAt: env.observation.sentAt } : {}),
@@ -1052,16 +1070,7 @@ function contextOf(unit: Unit, state: EngineState, env: DecideEnv, given: Unit =
     calendar: env.calendarClosures,
     homeZone: env.homeZone,
     now: env.now,
-    state: {
-      bindings: state.bindings.filter((b) => bindingIds.has(b.bindingId)),
-      host: state.host.filter((h) => bills.has(h.billId)),
-      cycles: inBills(state.cycles),
-      attempts: inBills(state.attempts),
-      allocations: inBills(state.allocations),
-      overlays: inBills(state.overlays),
-      pending: inBills(state.pending),
-      ...(state.reportedFailures !== undefined ? { reportedFailures: inBills(state.reportedFailures) } : {}),
-    },
+    state, selectionState,
   };
 }
 

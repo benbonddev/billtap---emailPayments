@@ -180,23 +180,26 @@ export function statementAmount(claim: ClaimView, bill: HostBill): Claim['amount
   return amountOf(claim, ['statement_balance']) ?? amountOf(claim, ['due']) ?? amountOf(claim, ['minimum_due']);
 }
 
-/**
- * One rule for the amount a claim states, for the readers that do not name a meaning (cycle 18, F2's class): a receipt
- * its paid amount, a scheduled payment its scheduled amount, a credit its credit, a past due its past-due amount, a
- * failure, return or cancellation the payment's amount (paid, then scheduled), a statement the amount its card target
- * expects; else its first usable amount (NOTES:75-76: a receipt with only an amount due shows that amount).
- */
+/** The amount authorized for financial decisions. An ambiguous correction can still match by identifier. */
 export function claimAmount(claim: ClaimView, bill: HostBill): Claim['amounts'][number] | undefined {
-  let own: Claim['amounts'][number] | undefined;
   switch (claim.kind) {
-    case 'received': own = amountOf(claim, ['paid']); break;
-    case 'scheduled': own = amountOf(claim, ['scheduled']); break;
-    case 'credit': own = amountOf(claim, ['credit']); break;
-    case 'past_due': own = amountOf(claim, ['past_due']); break;
-    case 'failed': case 'returned': case 'cancelled': own = amountOf(claim, ['paid', 'scheduled']); break;
-    case 'statement': own = statementAmount(claim, bill); break;
+    case 'received': return amountOf(claim, ['paid']);
+    case 'scheduled': return amountOf(claim, ['scheduled']);
+    case 'credit': return amountOf(claim, ['credit']);
+    case 'past_due': return amountOf(claim, ['past_due']);
+    case 'statement': return statementAmount(claim, bill);
+    case 'failed': case 'returned': case 'cancelled': {
+      const named = amountOf(claim, ['paid', 'scheduled']);
+      if (named !== undefined) return named;
+      const alternatives = claim.amounts.filter(usable);
+      return alternatives.length === 1 ? alternatives[0] : undefined;
+    }
   }
-  return own ?? anyAmount(claim);
+}
+
+/** A receipt card can show a figure of another meaning without treating it as payment evidence. */
+export function displayAmount(claim: ClaimView, bill: HostBill): Claim['amounts'][number] | undefined {
+  return claimAmount(claim, bill) ?? (claim.kind === 'received' ? anyAmount(claim) : undefined);
 }
 
 /** 03 "Matching rules" for a receipt amount against its owner cycle (S3 notes, section 4). */

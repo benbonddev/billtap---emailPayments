@@ -1,0 +1,1316 @@
+{
+  "identity": {
+    "observation": {
+      "id": "obs-1",
+      "location": "inbox",
+      "verdict": {
+        "class": "verified",
+        "reasonCodes": [],
+        "verifiedSigners": [
+          {
+            "domain": "acmepower.example",
+            "selector": "s1"
+          }
+        ],
+        "verifiedAt": "2026-10-09T15:00:00.000Z",
+        "verifierVersion": "test-verifier"
+      }
+    },
+    "events": [
+      {
+        "eventIndex": 0,
+        "interpretations": [
+          {
+            "binding": {
+              "bindingId": "A",
+              "revision": 1
+            },
+            "claims": [
+              {
+                "kind": "failed",
+                "amounts": [
+                  {
+                    "currency": "usd",
+                    "meaning": "paid",
+                    "source": "locator",
+                    "locatorId": "loc-paid",
+                    "amountCents": 5000
+                  }
+                ],
+                "effectiveDate": "2026-10-09",
+                "dateMeaning": "sent",
+                "identifiers": [],
+                "plainTextAgrees": true
+              },
+              {
+                "kind": "credit",
+                "amounts": [
+                  {
+                    "currency": "usd",
+                    "meaning": "credit",
+                    "source": "locator",
+                    "locatorId": "loc-credit",
+                    "amountCents": 5000
+                  }
+                ],
+                "effectiveDate": "2026-10-09",
+                "dateMeaning": "payment",
+                "identifiers": [],
+                "plainTextAgrees": true
+              }
+            ]
+          },
+          {
+            "binding": {
+              "bindingId": "B",
+              "revision": 1
+            },
+            "claims": [
+              {
+                "kind": "failed",
+                "amounts": [
+                  {
+                    "currency": "usd",
+                    "meaning": "paid",
+                    "source": "locator",
+                    "locatorId": "loc-paid",
+                    "amountCents": 7000
+                  }
+                ],
+                "effectiveDate": "2026-10-09",
+                "dateMeaning": "sent",
+                "identifiers": [],
+                "plainTextAgrees": true
+              },
+              {
+                "kind": "credit",
+                "amounts": [
+                  {
+                    "currency": "usd",
+                    "meaning": "credit",
+                    "source": "locator",
+                    "locatorId": "loc-credit",
+                    "amountCents": 7000
+                  }
+                ],
+                "effectiveDate": "2026-10-09",
+                "dateMeaning": "payment",
+                "identifiers": [],
+                "plainTextAgrees": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "eventIndex": 1,
+        "interpretations": [
+          {
+            "binding": {
+              "bindingId": "C",
+              "revision": 2
+            },
+            "claims": [
+              {
+                "kind": "scheduled",
+                "amounts": [
+                  {
+                    "currency": "usd",
+                    "meaning": "scheduled",
+                    "source": "locator",
+                    "locatorId": "loc-sched",
+                    "amountCents": 7000
+                  }
+                ],
+                "effectiveDate": "2026-10-08",
+                "dateMeaning": "scheduled",
+                "identifiers": [],
+                "plainTextAgrees": true,
+                "scheduleId": "SID"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "copyOf": null,
+    "freshness": {
+      "sequence": 7,
+      "fresh": true
+    },
+    "calendar": {
+      "closuresAdded": [],
+      "closuresRemoved": []
+    },
+    "homeZone": "America/New_York",
+    "now": {
+      "device": "2026-10-09T15:00:00.000Z",
+      "anchored": {
+        "at": "2026-10-09T15:00:00.000Z",
+        "source": "google_date",
+        "skewMs": 0
+      }
+    },
+    "bindings": [
+      {
+        "bindingId": "A",
+        "billId": "bill-A",
+        "accountId": "acct-1",
+        "revision": 2,
+        "current": true,
+        "status": "active",
+        "senderDomain": "acmepower.example",
+        "signingDomains": [
+          "acmepower.example"
+        ],
+        "amountLocator": "Payment amount",
+        "statementSeen": false,
+        "probation": false,
+        "autoLevel": "auto",
+        "demotedCyclesLeft": 0,
+        "assumeAutopay": false,
+        "rangeIsWholeBill": false
+      },
+      {
+        "bindingId": "B",
+        "billId": "bill-A",
+        "accountId": "acct-1",
+        "revision": 2,
+        "current": true,
+        "status": "active",
+        "senderDomain": "acmepower.example",
+        "signingDomains": [
+          "acmepower.example"
+        ],
+        "amountLocator": "Payment amount",
+        "statementSeen": false,
+        "probation": false,
+        "autoLevel": "auto",
+        "demotedCyclesLeft": 0,
+        "assumeAutopay": false,
+        "rangeIsWholeBill": false
+      },
+      {
+        "bindingId": "C",
+        "billId": "bill-A",
+        "accountId": "acct-1",
+        "revision": 2,
+        "current": true,
+        "status": "active",
+        "senderDomain": "acmepower.example",
+        "signingDomains": [
+          "acmepower.example"
+        ],
+        "amountLocator": "Payment amount",
+        "statementSeen": false,
+        "probation": false,
+        "autoLevel": "auto",
+        "demotedCyclesLeft": 0,
+        "assumeAutopay": false,
+        "rangeIsWholeBill": false
+      }
+    ],
+    "host": [
+      {
+        "billId": "bill-A",
+        "billName": "Acme Power",
+        "status": "active",
+        "captureComplete": true,
+        "amount": {
+          "kind": "fixed"
+        },
+        "lastPaid": {
+          "amountCents": 10000,
+          "paidOn": "2026-09-04"
+        },
+        "recurrence": {
+          "frequency": "monthly",
+          "cycleDays": 30
+        },
+        "debt": null,
+        "occurrences": [
+          {
+            "key": "bill-A@2026-10-07",
+            "fingerprint": "fp:bill-A@2026-10-07",
+            "dueDate": "2026-10-07",
+            "owedCents": 10000,
+            "remainingCents": 10000,
+            "reconciled": false,
+            "uncertain": false,
+            "state": "open",
+            "deferred": false,
+            "cancelling": false,
+            "payments": [],
+            "blockedBy": null,
+            "userPaymentCeilingCents": 10000
+          },
+          {
+            "key": "bill-A@2026-11-07",
+            "fingerprint": "fp:bill-A@2026-11-07",
+            "dueDate": "2026-11-07",
+            "owedCents": 10000,
+            "remainingCents": 10000,
+            "reconciled": false,
+            "uncertain": false,
+            "state": "open",
+            "deferred": false,
+            "cancelling": false,
+            "payments": [],
+            "blockedBy": null,
+            "userPaymentCeilingCents": 10000
+          }
+        ]
+      }
+    ],
+    "cycles": [
+      {
+        "occurrence": "bill-A@2026-10-07",
+        "billId": "bill-A",
+        "dueDate": "2026-10-07",
+        "closedRedacted": false,
+        "cycleRevision": 1,
+        "planRevision": 1,
+        "planDigest": "",
+        "closedBy": "nothing_due",
+        "closedAsOf": "2026-10-01"
+      },
+      {
+        "occurrence": "bill-A@2026-11-07",
+        "billId": "bill-A",
+        "dueDate": "2026-11-07",
+        "closedRedacted": false,
+        "cycleRevision": 1,
+        "planRevision": 1,
+        "planDigest": ""
+      }
+    ],
+    "attempts": [
+      {
+        "id": "S",
+        "billId": "bill-A",
+        "revision": 1,
+        "bindingRevision": 1,
+        "amountCents": 5000,
+        "effectiveDate": "2026-10-08",
+        "source": "scheduled",
+        "lifecycle": "scheduled",
+        "evidenceIds": [
+          "obs-0"
+        ],
+        "scheduleId": "SID"
+      }
+    ],
+    "allocations": [
+      {
+        "id": "AL",
+        "billId": "bill-A",
+        "attemptId": "S",
+        "occurrence": "bill-A@2026-10-07",
+        "amountCents": 5000
+      }
+    ],
+    "overlays": [],
+    "pending": []
+  },
+  "pastdue": {
+    "observation": {
+      "id": "obs-1",
+      "location": "inbox",
+      "verdict": {
+        "class": "verified",
+        "reasonCodes": [],
+        "verifiedSigners": [
+          {
+            "domain": "acmepower.example",
+            "selector": "s1"
+          }
+        ],
+        "verifiedAt": "2026-10-01T15:00:00.000Z",
+        "verifierVersion": "test-verifier"
+      }
+    },
+    "events": [
+      {
+        "eventIndex": 0,
+        "interpretations": [
+          {
+            "binding": {
+              "bindingId": "A",
+              "revision": 1
+            },
+            "claims": [
+              {
+                "kind": "statement",
+                "amounts": [
+                  {
+                    "currency": "usd",
+                    "meaning": "due",
+                    "source": "locator",
+                    "locatorId": "loc-due",
+                    "amountCents": 10000
+                  }
+                ],
+                "effectiveDate": "2026-10-01",
+                "dateMeaning": "statement",
+                "identifiers": [],
+                "plainTextAgrees": true
+              },
+              {
+                "kind": "past_due",
+                "amounts": [
+                  {
+                    "currency": "usd",
+                    "meaning": "past_due",
+                    "source": "locator",
+                    "locatorId": "loc-pastdue",
+                    "amountCents": 2000
+                  }
+                ],
+                "effectiveDate": "2026-10-01",
+                "dateMeaning": "statement",
+                "identifiers": [],
+                "plainTextAgrees": true
+              }
+            ]
+          },
+          {
+            "binding": {
+              "bindingId": "B",
+              "revision": 1
+            },
+            "claims": [
+              {
+                "kind": "scheduled",
+                "amounts": [
+                  {
+                    "currency": "usd",
+                    "meaning": "scheduled",
+                    "source": "locator",
+                    "locatorId": "loc-sched",
+                    "amountCents": 10000
+                  }
+                ],
+                "effectiveDate": "2026-10-01",
+                "dateMeaning": "scheduled",
+                "identifiers": [],
+                "plainTextAgrees": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "eventIndex": 1,
+        "interpretations": [
+          {
+            "binding": {
+              "bindingId": "B",
+              "revision": 1
+            },
+            "claims": [
+              {
+                "kind": "statement",
+                "amounts": [
+                  {
+                    "currency": "usd",
+                    "meaning": "due",
+                    "source": "locator",
+                    "locatorId": "loc-due",
+                    "amountCents": 10000
+                  }
+                ],
+                "effectiveDate": "2026-10-01",
+                "dateMeaning": "statement",
+                "identifiers": [],
+                "plainTextAgrees": true
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "copyOf": null,
+    "freshness": {
+      "sequence": 7,
+      "fresh": true
+    },
+    "calendar": {
+      "closuresAdded": [],
+      "closuresRemoved": []
+    },
+    "homeZone": "America/New_York",
+    "now": {
+      "device": "2026-10-01T15:00:00.000Z",
+      "anchored": {
+        "at": "2026-10-01T15:00:00.000Z",
+        "source": "google_date",
+        "skewMs": 0
+      }
+    },
+    "bindings": [
+      {
+        "bindingId": "A",
+        "billId": "bill-A",
+        "accountId": "acct-1",
+        "revision": 1,
+        "current": true,
+        "status": "active",
+        "senderDomain": "acmepower.example",
+        "signingDomains": [
+          "acmepower.example"
+        ],
+        "amountLocator": "Payment amount",
+        "statementSeen": false,
+        "probation": false,
+        "autoLevel": "auto",
+        "demotedCyclesLeft": 0,
+        "assumeAutopay": false,
+        "rangeIsWholeBill": false
+      },
+      {
+        "bindingId": "B",
+        "billId": "bill-B",
+        "accountId": "acct-1",
+        "revision": 1,
+        "current": true,
+        "status": "active",
+        "senderDomain": "acmepower.example",
+        "signingDomains": [
+          "acmepower.example"
+        ],
+        "amountLocator": "Payment amount",
+        "statementSeen": false,
+        "probation": false,
+        "autoLevel": "auto",
+        "demotedCyclesLeft": 0,
+        "assumeAutopay": false,
+        "rangeIsWholeBill": false
+      }
+    ],
+    "host": [
+      {
+        "billId": "bill-A",
+        "billName": "Acme Power",
+        "status": "active",
+        "captureComplete": true,
+        "amount": {
+          "kind": "fixed"
+        },
+        "lastPaid": {
+          "amountCents": 10000,
+          "paidOn": "2026-09-04"
+        },
+        "recurrence": {
+          "frequency": "monthly",
+          "cycleDays": 30
+        },
+        "debt": null,
+        "occurrences": [
+          {
+            "key": "bill-A@2026-09-07",
+            "fingerprint": "fp:bill-A@2026-09-07",
+            "dueDate": "2026-09-07",
+            "owedCents": 10000,
+            "remainingCents": 10000,
+            "reconciled": false,
+            "uncertain": false,
+            "state": "open",
+            "deferred": false,
+            "cancelling": false,
+            "payments": [],
+            "blockedBy": null,
+            "userPaymentCeilingCents": 10000
+          },
+          {
+            "key": "bill-A@2026-10-07",
+            "fingerprint": "fp:bill-A@2026-10-07",
+            "dueDate": "2026-10-07",
+            "owedCents": 10000,
+            "remainingCents": 10000,
+            "reconciled": false,
+            "uncertain": false,
+            "state": "open",
+            "deferred": false,
+            "cancelling": false,
+            "payments": [],
+            "blockedBy": null,
+            "userPaymentCeilingCents": 10000
+          }
+        ]
+      },
+      {
+        "billId": "bill-B",
+        "billName": "Acme Power",
+        "status": "active",
+        "captureComplete": true,
+        "amount": {
+          "kind": "fixed"
+        },
+        "lastPaid": {
+          "amountCents": 10000,
+          "paidOn": "2026-09-04"
+        },
+        "recurrence": {
+          "frequency": "monthly",
+          "cycleDays": 30
+        },
+        "debt": null,
+        "occurrences": [
+          {
+            "key": "bill-B@2026-10-07",
+            "fingerprint": "fp:bill-B@2026-10-07",
+            "dueDate": "2026-10-07",
+            "owedCents": 10000,
+            "remainingCents": 10000,
+            "reconciled": false,
+            "uncertain": false,
+            "state": "open",
+            "deferred": false,
+            "cancelling": false,
+            "payments": [],
+            "blockedBy": null,
+            "userPaymentCeilingCents": 10000
+          }
+        ]
+      }
+    ],
+    "cycles": [
+      {
+        "occurrence": "bill-A@2026-09-07",
+        "billId": "bill-A",
+        "dueDate": "2026-09-07",
+        "closedRedacted": false,
+        "cycleRevision": 1,
+        "planRevision": 1,
+        "planDigest": ""
+      },
+      {
+        "occurrence": "bill-A@2026-10-07",
+        "billId": "bill-A",
+        "dueDate": "2026-10-07",
+        "closedRedacted": false,
+        "cycleRevision": 1,
+        "planRevision": 1,
+        "planDigest": ""
+      },
+      {
+        "occurrence": "bill-B@2026-10-07",
+        "billId": "bill-B",
+        "dueDate": "2026-10-07",
+        "closedRedacted": false,
+        "cycleRevision": 1,
+        "planRevision": 1,
+        "planDigest": "",
+        "closedBy": "nothing_due",
+        "closedAsOf": "2026-09-01",
+        "expected": {
+          "amountCents": 0,
+          "basis": "statement",
+          "decisionId": null
+        }
+      }
+    ],
+    "attempts": [],
+    "allocations": [],
+    "overlays": [],
+    "pending": []
+  },
+  "statement": {
+    "observation": {
+      "id": "obs-1",
+      "location": "inbox",
+      "verdict": {
+        "class": "verified",
+        "reasonCodes": [],
+        "verifiedSigners": [
+          {
+            "domain": "acmepower.example",
+            "selector": "s1"
+          }
+        ],
+        "verifiedAt": "2026-10-01T15:00:00.000Z",
+        "verifierVersion": "test-verifier"
+      }
+    },
+    "events": [
+      {
+        "eventIndex": 0,
+        "interpretations": [
+          {
+            "binding": {
+              "bindingId": "B",
+              "revision": 1
+            },
+            "claims": [
+              {
+                "kind": "received",
+                "amounts": [
+                  {
+                    "currency": "usd",
+                    "meaning": "paid",
+                    "source": "locator",
+                    "locatorId": "loc-paid",
+                    "amountCents": 10000
+                  }
+                ],
+                "effectiveDate": "2026-10-01",
+                "dateMeaning": "payment",
+                "identifiers": [],
+                "plainTextAgrees": true,
+                "confirmationNumber": "SETTLE"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "eventIndex": 1,
+        "interpretations": [
+          {
+            "binding": {
+              "bindingId": "A",
+              "revision": 1
+            },
+            "claims": [
+              {
+                "kind": "statement",
+                "amounts": [
+                  {
+                    "currency": "usd",
+                    "meaning": "due",
+                    "source": "locator",
+                    "locatorId": "loc-due",
+                    "amountCents": 10000
+                  }
+                ],
+                "effectiveDate": "2026-10-01",
+                "dateMeaning": "statement",
+                "identifiers": [],
+                "plainTextAgrees": true
+              },
+              {
+                "kind": "received",
+                "amounts": [
+                  {
+                    "currency": "usd",
+                    "meaning": "paid",
+                    "source": "locator",
+                    "locatorId": "loc-paid",
+                    "amountCents": 3000
+                  }
+                ],
+                "effectiveDate": "2026-10-01",
+                "dateMeaning": "payment",
+                "identifiers": [],
+                "plainTextAgrees": true
+              }
+            ]
+          },
+          {
+            "binding": {
+              "bindingId": "B",
+              "revision": 1
+            },
+            "claims": [
+              {
+                "kind": "scheduled",
+                "amounts": [
+                  {
+                    "currency": "usd",
+                    "meaning": "scheduled",
+                    "source": "locator",
+                    "locatorId": "loc-sched",
+                    "amountCents": 7000
+                  }
+                ],
+                "effectiveDate": "2026-10-20",
+                "dateMeaning": "scheduled",
+                "identifiers": [],
+                "plainTextAgrees": true,
+                "confirmationNumber": "X"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "eventIndex": 2,
+        "interpretations": [
+          {
+            "binding": {
+              "bindingId": "B",
+              "revision": 1
+            },
+            "claims": [
+              {
+                "kind": "received",
+                "amounts": [
+                  {
+                    "currency": "usd",
+                    "meaning": "paid",
+                    "source": "locator",
+                    "locatorId": "loc-paid",
+                    "amountCents": 5000
+                  }
+                ],
+                "effectiveDate": "2026-09-01",
+                "dateMeaning": "payment",
+                "identifiers": [],
+                "plainTextAgrees": true,
+                "confirmationNumber": "X"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "copyOf": null,
+    "freshness": {
+      "sequence": 7,
+      "fresh": true
+    },
+    "calendar": {
+      "closuresAdded": [],
+      "closuresRemoved": []
+    },
+    "homeZone": "America/New_York",
+    "now": {
+      "device": "2026-10-01T15:00:00.000Z",
+      "anchored": {
+        "at": "2026-10-01T15:00:00.000Z",
+        "source": "google_date",
+        "skewMs": 0
+      }
+    },
+    "bindings": [
+      {
+        "bindingId": "A",
+        "billId": "bill-A",
+        "accountId": "acct-1",
+        "revision": 1,
+        "current": true,
+        "status": "active",
+        "senderDomain": "acmepower.example",
+        "signingDomains": [
+          "acmepower.example"
+        ],
+        "amountLocator": "Payment amount",
+        "statementSeen": false,
+        "probation": false,
+        "autoLevel": "auto",
+        "demotedCyclesLeft": 0,
+        "assumeAutopay": false,
+        "rangeIsWholeBill": false
+      },
+      {
+        "bindingId": "B",
+        "billId": "bill-B",
+        "accountId": "acct-1",
+        "revision": 1,
+        "current": true,
+        "status": "active",
+        "senderDomain": "acmepower.example",
+        "signingDomains": [
+          "acmepower.example"
+        ],
+        "amountLocator": "Payment amount",
+        "statementSeen": false,
+        "probation": false,
+        "autoLevel": "auto",
+        "demotedCyclesLeft": 0,
+        "assumeAutopay": false,
+        "rangeIsWholeBill": false
+      }
+    ],
+    "host": [
+      {
+        "billId": "bill-A",
+        "billName": "Acme Power",
+        "status": "active",
+        "captureComplete": true,
+        "amount": {
+          "kind": "fixed"
+        },
+        "lastPaid": {
+          "amountCents": 10000,
+          "paidOn": "2026-09-04"
+        },
+        "recurrence": {
+          "frequency": "monthly",
+          "cycleDays": 30
+        },
+        "debt": null,
+        "occurrences": [
+          {
+            "key": "bill-A@2026-10-07",
+            "fingerprint": "fp:bill-A@2026-10-07",
+            "dueDate": "2026-10-07",
+            "owedCents": 10000,
+            "remainingCents": 10000,
+            "reconciled": false,
+            "uncertain": false,
+            "state": "open",
+            "deferred": false,
+            "cancelling": false,
+            "payments": [],
+            "blockedBy": null,
+            "userPaymentCeilingCents": 10000
+          }
+        ]
+      },
+      {
+        "billId": "bill-B",
+        "billName": "Acme Power",
+        "status": "active",
+        "captureComplete": true,
+        "amount": {
+          "kind": "fixed"
+        },
+        "lastPaid": {
+          "amountCents": 10000,
+          "paidOn": "2026-09-04"
+        },
+        "recurrence": {
+          "frequency": "monthly",
+          "cycleDays": 30
+        },
+        "debt": null,
+        "occurrences": [
+          {
+            "key": "bill-B@2026-09-07",
+            "fingerprint": "fp:bill-B@2026-09-07",
+            "dueDate": "2026-09-07",
+            "owedCents": 5000,
+            "remainingCents": 5000,
+            "reconciled": false,
+            "uncertain": false,
+            "state": "open",
+            "deferred": false,
+            "cancelling": false,
+            "payments": [],
+            "blockedBy": null,
+            "userPaymentCeilingCents": 5000
+          },
+          {
+            "key": "bill-B@2026-10-07",
+            "fingerprint": "fp:bill-B@2026-10-07",
+            "dueDate": "2026-10-07",
+            "owedCents": 10000,
+            "remainingCents": 10000,
+            "reconciled": false,
+            "uncertain": false,
+            "state": "open",
+            "deferred": false,
+            "cancelling": false,
+            "payments": [],
+            "blockedBy": null,
+            "userPaymentCeilingCents": 10000
+          }
+        ]
+      }
+    ],
+    "cycles": [
+      {
+        "occurrence": "bill-A@2026-10-07",
+        "billId": "bill-A",
+        "dueDate": "2026-10-07",
+        "closedRedacted": false,
+        "cycleRevision": 1,
+        "planRevision": 1,
+        "planDigest": ""
+      },
+      {
+        "occurrence": "bill-B@2026-10-07",
+        "billId": "bill-B",
+        "dueDate": "2026-10-07",
+        "closedRedacted": false,
+        "cycleRevision": 1,
+        "planRevision": 1,
+        "planDigest": ""
+      },
+      {
+        "occurrence": "bill-B@2026-09-07",
+        "billId": "bill-B",
+        "dueDate": "2026-09-07",
+        "closedRedacted": false,
+        "cycleRevision": 1,
+        "planRevision": 1,
+        "planDigest": ""
+      }
+    ],
+    "attempts": [
+      {
+        "id": "OLD",
+        "billId": "bill-B",
+        "revision": 1,
+        "bindingRevision": 1,
+        "amountCents": 5000,
+        "effectiveDate": "2026-09-01",
+        "source": "reported",
+        "lifecycle": "accepted",
+        "evidenceIds": [
+          "obs-0"
+        ]
+      }
+    ],
+    "allocations": [
+      {
+        "id": "ALOLD",
+        "billId": "bill-B",
+        "attemptId": "OLD",
+        "occurrence": "bill-B@2026-09-07",
+        "amountCents": 5000
+      }
+    ],
+    "overlays": [],
+    "pending": []
+  },
+  "primary": {
+    "observation": {
+      "id": "obs-1",
+      "location": "inbox",
+      "verdict": {
+        "class": "verified",
+        "reasonCodes": [],
+        "verifiedSigners": [
+          {
+            "domain": "acmepower.example",
+            "selector": "s1"
+          }
+        ],
+        "verifiedAt": "2026-10-03T15:00:00.000Z",
+        "verifierVersion": "test-verifier"
+      }
+    },
+    "events": [
+      {
+        "eventIndex": 0,
+        "interpretations": [
+          {
+            "binding": {
+              "bindingId": "B",
+              "revision": 1
+            },
+            "claims": [
+              {
+                "kind": "statement",
+                "amounts": [
+                  {
+                    "currency": "usd",
+                    "meaning": "due",
+                    "source": "locator",
+                    "locatorId": "loc-due",
+                    "amountCents": 0
+                  }
+                ],
+                "effectiveDate": "2026-10-01",
+                "dateMeaning": "statement",
+                "identifiers": [],
+                "plainTextAgrees": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "eventIndex": 1,
+        "interpretations": [
+          {
+            "binding": {
+              "bindingId": "A",
+              "revision": 1
+            },
+            "claims": [
+              {
+                "kind": "returned",
+                "amounts": [
+                  {
+                    "currency": "usd",
+                    "meaning": "paid",
+                    "source": "locator",
+                    "locatorId": "loc-paid",
+                    "amountCents": 10000
+                  }
+                ],
+                "effectiveDate": "2026-10-02",
+                "dateMeaning": "payment",
+                "identifiers": [],
+                "plainTextAgrees": true,
+                "confirmationNumber": "AA"
+              },
+              {
+                "kind": "failed",
+                "amounts": [
+                  {
+                    "currency": "usd",
+                    "meaning": "paid",
+                    "source": "locator",
+                    "locatorId": "loc-paid",
+                    "amountCents": 10000
+                  }
+                ],
+                "effectiveDate": "2026-10-03",
+                "dateMeaning": "payment",
+                "identifiers": [],
+                "plainTextAgrees": true,
+                "confirmationNumber": "AA"
+              }
+            ]
+          },
+          {
+            "binding": {
+              "bindingId": "B",
+              "revision": 1
+            },
+            "claims": [
+              {
+                "kind": "scheduled",
+                "amounts": [
+                  {
+                    "currency": "usd",
+                    "meaning": "scheduled",
+                    "source": "locator",
+                    "locatorId": "loc-sched",
+                    "amountCents": 7000
+                  }
+                ],
+                "effectiveDate": "2026-10-03",
+                "dateMeaning": "scheduled",
+                "identifiers": [],
+                "plainTextAgrees": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "eventIndex": 2,
+        "interpretations": [
+          {
+            "binding": {
+              "bindingId": "B",
+              "revision": 1
+            },
+            "claims": [
+              {
+                "kind": "failed",
+                "amounts": [
+                  {
+                    "currency": "usd",
+                    "meaning": "paid",
+                    "source": "locator",
+                    "locatorId": "loc-paid",
+                    "amountCents": 5000
+                  }
+                ],
+                "effectiveDate": "2026-10-03",
+                "dateMeaning": "payment",
+                "identifiers": [],
+                "plainTextAgrees": true,
+                "confirmationNumber": "BB"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "copyOf": null,
+    "freshness": {
+      "sequence": 7,
+      "fresh": true
+    },
+    "calendar": {
+      "closuresAdded": [],
+      "closuresRemoved": []
+    },
+    "homeZone": "America/New_York",
+    "now": {
+      "device": "2026-10-03T15:00:00.000Z",
+      "anchored": {
+        "at": "2026-10-03T15:00:00.000Z",
+        "source": "google_date",
+        "skewMs": 0
+      }
+    },
+    "bindings": [
+      {
+        "bindingId": "A",
+        "billId": "bill-A",
+        "accountId": "acct-1",
+        "revision": 1,
+        "current": true,
+        "status": "active",
+        "senderDomain": "acmepower.example",
+        "signingDomains": [
+          "acmepower.example"
+        ],
+        "amountLocator": "Payment amount",
+        "statementSeen": false,
+        "probation": false,
+        "autoLevel": "auto",
+        "demotedCyclesLeft": 0,
+        "assumeAutopay": false,
+        "rangeIsWholeBill": false
+      },
+      {
+        "bindingId": "B",
+        "billId": "bill-B",
+        "accountId": "acct-1",
+        "revision": 1,
+        "current": true,
+        "status": "active",
+        "senderDomain": "acmepower.example",
+        "signingDomains": [
+          "acmepower.example"
+        ],
+        "amountLocator": "Payment amount",
+        "statementSeen": false,
+        "probation": false,
+        "autoLevel": "auto",
+        "demotedCyclesLeft": 0,
+        "assumeAutopay": false,
+        "rangeIsWholeBill": false
+      }
+    ],
+    "host": [
+      {
+        "billId": "bill-A",
+        "billName": "Acme Power",
+        "status": "active",
+        "captureComplete": true,
+        "amount": {
+          "kind": "fixed"
+        },
+        "lastPaid": {
+          "amountCents": 10000,
+          "paidOn": "2026-09-04"
+        },
+        "recurrence": {
+          "frequency": "monthly",
+          "cycleDays": 30
+        },
+        "debt": null,
+        "occurrences": [
+          {
+            "key": "bill-A@2026-10-07",
+            "fingerprint": "fp:bill-A@2026-10-07",
+            "dueDate": "2026-10-07",
+            "owedCents": 10000,
+            "remainingCents": 10000,
+            "reconciled": false,
+            "uncertain": false,
+            "state": "open",
+            "deferred": false,
+            "cancelling": false,
+            "payments": [],
+            "blockedBy": null,
+            "userPaymentCeilingCents": 10000
+          }
+        ]
+      },
+      {
+        "billId": "bill-B",
+        "billName": "Acme Power",
+        "status": "active",
+        "captureComplete": true,
+        "amount": {
+          "kind": "fixed"
+        },
+        "lastPaid": {
+          "amountCents": 10000,
+          "paidOn": "2026-09-04"
+        },
+        "recurrence": {
+          "frequency": "monthly",
+          "cycleDays": 30
+        },
+        "debt": null,
+        "occurrences": [
+          {
+            "key": "bill-B@2026-10-07",
+            "fingerprint": "fp:bill-B@2026-10-07",
+            "dueDate": "2026-10-07",
+            "owedCents": 10000,
+            "remainingCents": 10000,
+            "reconciled": false,
+            "uncertain": false,
+            "state": "open",
+            "deferred": false,
+            "cancelling": false,
+            "payments": [],
+            "blockedBy": null,
+            "userPaymentCeilingCents": 10000
+          }
+        ]
+      }
+    ],
+    "cycles": [
+      {
+        "occurrence": "bill-A@2026-10-07",
+        "billId": "bill-A",
+        "dueDate": "2026-10-07",
+        "closedRedacted": false,
+        "cycleRevision": 1,
+        "planRevision": 1,
+        "planDigest": ""
+      },
+      {
+        "occurrence": "bill-B@2026-10-07",
+        "billId": "bill-B",
+        "dueDate": "2026-10-07",
+        "closedRedacted": false,
+        "cycleRevision": 1,
+        "planRevision": 1,
+        "planDigest": ""
+      }
+    ],
+    "attempts": [
+      {
+        "id": "AA",
+        "billId": "bill-A",
+        "revision": 1,
+        "bindingRevision": 1,
+        "amountCents": 10000,
+        "effectiveDate": "2026-10-01",
+        "source": "reported",
+        "lifecycle": "accepted",
+        "evidenceIds": [
+          "obs-0"
+        ],
+        "confirmationNumber": "AA"
+      },
+      {
+        "id": "BB",
+        "billId": "bill-B",
+        "revision": 1,
+        "bindingRevision": 1,
+        "amountCents": 5000,
+        "effectiveDate": "2026-10-01",
+        "source": "reported",
+        "lifecycle": "accepted",
+        "evidenceIds": [
+          "obs-0"
+        ],
+        "confirmationNumber": "BB"
+      }
+    ],
+    "allocations": [
+      {
+        "id": "ALA",
+        "billId": "bill-A",
+        "attemptId": "AA",
+        "occurrence": "bill-A@2026-10-07",
+        "amountCents": 10000
+      },
+      {
+        "id": "ALB",
+        "billId": "bill-B",
+        "attemptId": "BB",
+        "occurrence": "bill-B@2026-10-07",
+        "amountCents": 5000
+      }
+    ],
+    "overlays": [],
+    "pending": []
+  }
+}

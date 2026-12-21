@@ -4,17 +4,23 @@
 // pair or permutation is built explicitly, one order per input.
 
 import { cycleFacts, combineFacts, findOccurrence } from '../combine';
-import { decide, malformedEvidence } from '../decide';
+import { decide, decideUnit, envOf, malformedEvidence, unitsOf } from '../decide';
 import { displace } from '../displace';
 import type { DisplaceInput, DisplacementPlan } from '../displace';
 import { allocationState, lastHeldAllocation, occurrenceOfAttempt } from '../relate';
-import { replay } from '../replay';
+import { decodeDecisionInputs, replay, replayProposal } from '../replay';
+import { canonicalContext, canonicalInput, canonicalState } from '../canonical';
+import { mapContext, mapInput, orderVariants, rotate } from './permute';
+import { resolveEvent, resolveOwner } from '../owner';
+import { bankingCalendar } from '../../core/bankingCalendar';
+import { encode, decodeStored } from '../../records/codec';
+import { stableStringify } from '../../core/digest';
 import { applyChanges } from '../state';
-import type { DecideInput, DecisionProposal, EngineEvent, EngineState } from '../types';
+import type { Change, ClaimView, DecideInput, DecisionContext, DecisionInputs, DecisionProposal, EngineEvent, EngineState } from '../types';
 import type { HostBill, HostOccurrence } from '../../ports/host';
-import type { Allocation, CycleState, PaymentAttempt } from '../../records/records';
+import type { Allocation, Claim, CycleState, Decision, PaymentAttempt, PendingManualPayment } from '../../records/records';
 import {
-  alloc, at, attempt, bill, binding, claim, cycle, ev, input, interp, loc, occ, only, openOcc, run, verified,
+  alloc, at, attempt, bill, binding, claim, cycle, ev, gen, input, interp, loc, occ, only, openOcc, run, settledOcc, tpl, verified,
 } from './fixturesA';
 
 // ---------------------------------------------------------------------------------------------
@@ -33,10 +39,11 @@ function after(s: EngineState, ps: readonly { readonly changes: DecisionProposal
   return JSON.parse(JSON.stringify(next).replace(/"@(\d+):(\d+)"/g, `"${tag}-$1:$2"`)) as EngineState;
 }
 
-function stateOf(i: DecideInput): EngineState {
+function stateOf(i: EngineState): EngineState {
   return {
     bindings: i.bindings, host: i.host, cycles: i.cycles, attempts: i.attempts, allocations: i.allocations,
     overlays: i.overlays, pending: i.pending,
+    ...(i.reportedFailures === undefined ? {} : { reportedFailures: i.reportedFailures }),
   };
 }
 
@@ -774,4 +781,740 @@ describe('[logic] code review cycle 18, Slice 2: R5, one key per decision; the s
     expect(malformedEvidence([twoReceived(), plain])).toEqual(want);
     expect(malformedEvidence([plain, twoReceived()])).toEqual(want);
   });
+});
+
+// The following fixtures implement the independently settled synthetic S-69–71 observations.
+type Amount = Claim['amounts'][number];
+const OCT1 = '2026-10-01', OCT3 = '2026-10-03', OCT6 = '2026-10-06', OCT8 = '2026-10-08', OCT9 = '2026-10-09';
+
+function syntheticInput(ids: readonly string[], events: readonly EngineEvent[], due = '2026-10-15', owed = 10000, scenario = 71): DecideInput {
+  const now = at(scenario === 70 ? '2026-10-15' : OCT9);
+  const i = input({
+    bills: ids.map((x) => bill({
+      billId: 'bill-' + x, name: 'Synthetic ' + x, occurrences: [{
+        ...openOcc('bill-' + x, due, owed), fingerprint: 'fp' + scenario + '-' + x,
+      }]
+    })),
+    bindings: ids.map((x) => binding({ bindingId: x, billId: 'bill-' + x, accountId: 'acct-' + scenario })),
+    cycles: ids.map((x) => cycle('bill-' + x + '@' + due)),
+    verdict: { ...verified(now), verifierVersion: 'synthetic-verifier' }, now, events,
+  });
+  return { ...i, observation: { ...i.observation, id: 'obs-' + scenario, sentAt: at(now.slice(0, 10), '13:00:00.000') } };
+}
+
+function finalState(i: DecideInput, ps: readonly DecisionProposal[]): EngineState {
+  return ps.reduce((state, p, n) => applyChanges(state, p.changes, n), i as EngineState);
+}
+
+function recordFor(p: DecisionProposal, inputs = p.inputs): Decision {
+  return {
+    id: 'synthetic-decision', billId: p.billId, occurrence: p.occurrence, subject: p.subject,
+    revision: 1, ruleId: p.ruleId, rulesVersion: 'synthetic-rules', current: true,
+    candidates: [...p.candidates], outcome: p.outcome, result: p.result, reasons: [...p.reasons],
+    inputs: JSON.parse(JSON.stringify(inputs)), contentDigest: 'supplied-synthetic-digest', decidedAt: at(OCT9),
+  };
+}
+
+function identity(p: DecisionProposal) {
+  const { subject, billId, occurrence, owner, candidates, cards, changes, effects, outcome, ruleId } = p;
+  return { subject, billId, occurrence, owner, candidates, cards, changes, effects, outcome, ruleId, facts: p.inputs.facts };
+}
+
+function expectTransport(i: DecideInput, p: DecisionProposal): void {
+  const encoded = encode('Decision', recordFor(p));
+  const stored = decodeStored('Decision', encoded).inputs;
+  for (const wire of [JSON.parse(JSON.stringify(p.inputs)), stored]) {
+    expect(wire).toEqual(p.inputs);
+    const decoded = decodeDecisionInputs(deepFreeze(wire));
+    expect(decoded).not.toBeNull();
+    expect(replay(i.observation.verdict, decoded!)).toEqual({ outcome: p.outcome, ruleId: p.ruleId, facts: p.inputs.facts });
+    expect(identity(replayProposal(i.observation.verdict, decoded!))).toEqual(identity(p));
+  }
+}
+
+function decideVariants(i: DecideInput): DecisionProposal[] {
+  const initial = JSON.stringify(i);
+  const ps = decide(deepFreeze(i));
+  for (const p of ps) expectTransport(i, p);
+  const raw = ps.map((p) => JSON.stringify(p.inputs.context));
+  for (const { input: other } of orderVariants(i)) {
+    const otherBytes = JSON.stringify(other);
+    const result = decide(deepFreeze(other));
+    expect(result).toEqual(ps);
+    expect(result.map((p) => JSON.stringify(p.inputs.context))).toEqual(raw);
+    expect(JSON.stringify(other)).toBe(otherBytes);
+  }
+  expect(JSON.stringify(i)).toBe(initial);
+  return ps;
+}
+
+describe('[logic] synthetic S-69 semantic amount authority (C18-3b–e, 3l, 3n–q)', () => {
+  const due = loc(10000, 'due'), balance = loc(50000, 'balance'), paid = loc(10000, 'paid');
+  const key = 'bill-A@2026-10-07';
+  const base = (c: ClaimView, owed = 10000, ids = ['A']) => {
+    const i = syntheticInput(ids, [ev(0, ...ids.map((id) => interp(id, [c])))], '2026-10-07', owed, 69);
+    return {
+      ...i, bindings: i.bindings.map((v) => ({
+        ...v, statementLabel: { label: 'Amount due', meaning: 'due', confirmed: true },
+      }))
+    };
+  };
+  const withP = (i: DecideInput, cents: number, confirmation = true): DecideInput => ({
+    ...i, attempts: [attempt({
+      id: 'P', effectiveDate: OCT6, amountCents: cents, evidenceIds: ['obs-old'],
+      ...(confirmation ? { confirmationNumber: 'CONF100' } : {})
+    })],
+    allocations: [alloc('AP', 'P', key, cents)],
+    cycles: [cycle(key, { expected: { amountCents: i.host[0]!.occurrences[0]!.owedCents, basis: 'statement', decisionId: null } })],
+  });
+  const qualify = (i: DecideInput, digest: string): DecideInput => ({
+    ...i,
+    bindings: i.bindings.map((v) => ({ ...v, autoBasis: { templateId: 'synthetic-template', digest }, directoryEntryId: 'synthetic-entry' })),
+  });
+  const schedule = (i: DecideInput, date: string): DecideInput => ({
+    ...i,
+    attempts: [attempt({
+      id: 'S', amountCents: 10000, effectiveDate: date, source: 'scheduled', lifecycle: 'scheduled',
+      scheduleId: 'SCH69', evidenceIds: ['obs-z', 'obs-a']
+    })], allocations: [alloc('AS', 'S', key, 10000)],
+    cycles: [cycle(key, { holdEndsAt: at(OCT9), backupReminderAt: at(OCT9) })],
+  });
+
+  it.each(['R1', 'R2', 'R3', 'R4', 'R5', 'R6'])('%s received display and financial authority', (id) => {
+    const hasPaid = id === 'R1' || id === 'R5', mixed = id === 'R3' || id === 'R4';
+    const amounts = hasPaid ? [loc(9999, 'due'), loc(4000, 'paid')] : mixed ? [due, balance] :
+      id === 'R6' ? [tpl(10000, 'due', 'synthetic-t69', 'loc-template-due')] : [due];
+    const owed = hasPaid ? 4000 : id === 'R3' ? 50000 : 10000;
+    let i: DecideInput = base(claim('received', amounts, OCT6), owed, id === 'R4' ? ['A', 'B'] : ['A']);
+    if (id === 'R5') i = { ...i, bindings: i.bindings.map((v) => ({ ...v, autoLevel: 'ask' })) };
+    if (id === 'R6') i = qualify(i, 'synthetic-t69');
+    const p = only(decideVariants(i));
+    expect(p.ruleId).toBe(id === 'R1' ? 'R9.auto' : 'R9.ask');
+    expect(p.cards[0]?.amountCents).toBe(hasPaid ? 4000 : mixed ? 50000 : 10000);
+    expect(p.ownerLocator).toBe(hasPaid ? 'loc-paid' : mixed ? 'loc-balance' : id === 'R6' ? 'loc-template-due' : 'loc-due');
+    if (id === 'R6') expect(p.templateDigest).toBe('synthetic-t69');
+    if (!hasPaid) expect(p.inputs.facts).toMatchObject({ paid: false, source: 'generic', match: 'no_basis' });
+    if (id === 'R4') expect(p.cards[0]?.billIds).toEqual(['bill-A', 'bill-B']);
+    const end = finalState(i, [p]);
+    expect(end.attempts).toHaveLength(id === 'R1' ? 1 : 0);
+    expect(end.allocations).toHaveLength(id === 'R1' ? 1 : 0);
+    expect(view(end, key).remainingCents).toBe(id === 'R1' ? 0 : owed);
+    if (id === 'R4') expect(view(end, 'bill-B@2026-10-07').remainingCents).toBe(10000);
+  });
+
+  it.each(['S1', 'S2', 'S3', 'S4', 'S5', 'S6'])('%s scheduled meaning controls matching, writes and holds', (id) => {
+    const usable = ['S4', 'S5', 'S6'].includes(id), cents = id === 'S6' ? 1000 : 10000;
+    const amount = id === 'S5' ? tpl(cents, 'scheduled', 'synthetic-s69', 'loc-due-template') : loc(cents, 'scheduled');
+    const owed = id === 'S2' ? 50000 : 10000;
+    let i: DecideInput = base(claim('scheduled', usable ? [amount] : [due, balance], id === 'S3' ? OCT9 : OCT8,
+      id === 'S3' ? { scheduleId: 'SCH69' } : {}), owed);
+    if (id === 'S3') i = schedule(i, OCT8);
+    if (id === 'S5') i = qualify(i, 'synthetic-s69');
+    const p = only(decideVariants(i)), end = finalState(i, [p]);
+    expect(p.ruleId).toBe(id === 'S3' ? 'R8.same_payment' : id === 'S4' || id === 'S5' ? 'R8.pending' : 'R8.notice');
+    expect(p.ownerLocator).toBe(usable ? amount.locatorId : undefined);
+    if (!usable) expect(p.inputs.facts).toMatchObject({ money: 'no_basis' });
+    expect(p.changes.some((c) => c.kind === 'set_hold')).toBe(id === 'S4' || id === 'S5');
+    const combined = combineFacts(i.host[0]!.occurrences[0]!, cycleFacts(key, end));
+    expect(combined.countedPayments).toEqual([]);
+    expect(combined.remainingCents).toBe(owed);
+    expect(combined.notYetScheduledCents).toBe(owed - (usable ? cents : id === 'S3' ? 10000 : 0));
+    if (id === 'S5') expect(p.templateDigest).toBe('synthetic-s69');
+    if (id === 'S3') {
+      expect(p.changes.map((c) => c.kind)).toEqual(['attach_evidence']);
+      expect(end.attempts[0]).toMatchObject({ id: 'S', amountCents: 10000, effectiveDate: OCT8, evidenceIds: ['obs-z', 'obs-a', 'obs-69'] });
+      expect(end.cycles).toEqual(i.cycles);
+      expect(end.allocations).toEqual(i.allocations);
+    } else {
+      expect(end.attempts.map((a) => a.amountCents)).toEqual(usable ? [cents] : []);
+      expect(end.allocations.map((a) => a.amountCents)).toEqual(usable ? [cents] : []);
+    }
+  });
+
+  it.each(['C1', 'C2', 'C3', 'C4', 'C5', 'C6'])('%s credit requires the credit meaning or independent named payment', (id) => {
+    const owed = id === 'C2' || id === 'C6' ? 50000 : 10000;
+    const amounts = id === 'C4' ? [loc(7000, 'paid'), loc(10000, 'credit')] : [paid, balance];
+    let i: DecideInput = base(claim('credit', amounts, OCT9, id === 'C3' ? { conf: 'CONF100' } : {}), owed);
+    if (id === 'C5' || id === 'C6') i = { ...i, host: [bill({ occurrences: [settledOcc('bill-A', '2026-10-07', owed, 'H', OCT6)] })] };
+    else i = withP(i, owed);
+    const p = only(decideVariants(i));
+    const matches = id === 'C3' || id === 'C4';
+    expect(p.ruleId).toBe(matches ? 'R4.credit.ask' : 'R4.credit.ignore');
+    expect(p.cards).toHaveLength(matches ? 1 : 0);
+    if (matches) expect(p.cards[0]?.attempts).toEqual([{ id: 'P' }]);
+    expect(p.ownerLocator).toBe(id === 'C4' ? 'loc-credit' : undefined);
+    expect(p.cards[0]?.amountCents).toBe(id === 'C4' ? 10000 : undefined);
+    expect(p.changes).toEqual([]);
+    expect(view(i, key).remainingCents).toBe(0);
+  });
+
+  it.each(['F1', 'F2', 'F2z', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10'])('%s correction cardinality and identifier precedence', (id) => {
+    const unusable: Amount[] = [{ ...loc(undefined, 'balance', 'foreign'), currency: 'unsupported' }, loc(undefined, 'due', 'unset')];
+    const amounts: Record<string, Amount[]> = {
+      F1: [loc(20000, 'balance'), paid], F2: [due], F2z: [loc(0, 'balance', 'loc-zero')], F3: unusable,
+      F4: [due, loc(20000, 'balance')], F5: [due, ...unusable], F6: [paid, loc(20000, 'scheduled')],
+      F7: [due, loc(20000, 'balance')], F8: unusable, F9: [paid, loc(20000, 'balance')], F10: [due, loc(20000, 'balance')],
+    };
+    const opts = id === 'F10' ? { scheduleId: 'SCH69' } : id === 'F7' || id === 'F8' ? { conf: 'CONF100' } : id === 'F9' ? { conf: 'OTHER999' } : {};
+    const given = base(claim(id === 'F10' ? 'cancelled' : 'failed', amounts[id]!, OCT8, opts));
+    const i = id === 'F10' ? schedule(given, OCT6) : withP(given, id === 'F2z' ? 0 : 10000, !['F2', 'F2z', 'F3', 'F4', 'F5'].includes(id));
+    const p = only(decideVariants(i)), end = finalState(i, [p]);
+    const unresolved = ['F3', 'F4', 'F9'].includes(id), open = ['F2z', 'F10'].includes(id);
+    expect(p.ruleId).toBe(unresolved ? 'R6.failed.reconcile' : open ? 'R6.open.alert' : 'R6.failed.reopen');
+    expect(end.allocations[0]?.reversedAt !== undefined).toBe(!unresolved);
+    expect(end.attempts[0]?.endedOn).toBe(unresolved ? undefined : OCT8);
+    expect(view(end, key).remainingCents).toBe(unresolved ? 0 : 10000);
+    if (['F3', 'F4', 'F7', 'F8', 'F10'].includes(id)) expect(p.ownerLocator).toBeUndefined();
+    if (id === 'F2z') expect(p.ownerLocator).toBe('loc-zero');
+  });
+
+  it.each(['T1', 'T2'])('%s minimum-due target and actual provenance', (id) => {
+    const amounts = [loc(3500, 'due'), loc(50000, 'statement_balance', 'loc-statement')];
+    if (id === 'T2') amounts.push(loc(2500, 'minimum_due', 'loc-minimum'));
+    const i = base(claim('statement', amounts, OCT1), 50000);
+    const p = only(decideVariants({ ...i, host: i.host.map((b) => ({ ...b, cardTarget: 'minimum_due' })) }));
+    expect(p.ruleId).toBe('R7.statement');
+    expect(p.ownerLocator).toBe(id === 'T1' ? 'loc-statement' : 'loc-minimum');
+    expect(finalState(i, [p]).cycles[0]?.expected).toMatchObject({ amountCents: id === 'T1' ? 50000 : 2500, basis: id === 'T1' ? 'statement' : 'minimum_due' });
+  });
+});
+
+const received = (amount = 10000, date = OCT3, conf?: string) => claim('received', [loc(amount, 'paid')], date, conf === undefined ? {} : { conf });
+const scheduled = (amount = 5000) => claim('scheduled', [loc(amount, 'scheduled')], '2026-10-04');
+const sourceHistories: Readonly<Record<'identity' | 'pastdue' | 'statement' | 'primary', DecideInput>> = require('./syntheticS71.json');
+
+function rangeHistory(joined: boolean, label: boolean, amount: number): DecideInput {
+  const t = claim('statement', [label ? loc(10000, 'due') : gen(10000, 'due')], OCT1), r = received(amount);
+  const i = syntheticInput(['B'], joined ? [ev(0, interp('B', [t, r]))] : [ev(0, interp('B', [t])), ev(1, interp('B', [r]))]);
+  return {
+    ...i, host: i.host.map((b) => ({ ...b, amount: { kind: 'varies' } })), bindings: i.bindings.map((b) => ({
+      ...b, rangeIsWholeBill: true, ...(label ? { statementLabel: { label: 'Amount due', meaning: 'due', confirmed: true } } : {}),
+    }))
+  };
+}
+
+describe('[logic] synthetic S-70 ordering, refusal and genuine other-event permutations', () => {
+  it.each([[9, 10, 11], [0, 1]])('ordered receipt events beginning at %i never compare dates before indexes', (...indexes) => {
+    const ids = indexes[0] === 9 ? ['NINE100', 'TEN100', 'ELEVEN100'] : ['ZERO100', 'ONE100'];
+    const events = indexes.map((n, k) => ev(n, interp('A', [received(4000, k === 1 ? '2026-10-05' : OCT6, ids[k])])));
+    const i = syntheticInput(['A'], events, '2026-10-07', 4000, 70), ps = decideVariants(i);
+    expect(ps.map((p) => p.outcome)).toEqual(indexes.map((_, k) => k === 0 ? 'auto' : 'ask'));
+    expect(finalState(i, ps).attempts.map((a) => a.confirmationNumber)).toEqual([ids[0]]);
+    for (const [n, p] of ps.entries()) {
+      expect(p.inputs.context.eventKey).toBe(indexes[n] + ':received');
+      const ctx = p.inputs.context, reversed = ctx.otherEvents.slice().reverse();
+      if (indexes.length === 3) expect(reversed).not.toEqual(ctx.otherEvents);
+      expect(identity(replayProposal(i.observation.verdict, { ...p.inputs, context: { ...ctx, otherEvents: reversed } }))).toEqual(identity(p));
+    }
+  });
+
+  it.each(['O1', 'O6'])('%s correction rank, then date and kind, preserves the first ending', (id) => {
+    const date = '2026-10-12', key = 'bill-A@2026-10-07';
+    const f = claim('failed', [loc(10000, 'paid')], date, { conf: 'CONF100' });
+    const r = claim('returned', [loc(10000, 'paid')], id === 'O6' ? date : '2026-10-14', { conf: 'CONF100' });
+    const i = {
+      ...syntheticInput(['A'], [ev(0, interp('A', [r, f]))], '2026-10-07', 10000, 70),
+      attempts: [attempt({ id: 'P', amountCents: 10000, effectiveDate: OCT6, confirmationNumber: 'CONF100', evidenceIds: ['obs-z', 'obs-a'] })],
+      allocations: [alloc('AP', 'P', key, 10000)], cycles: [cycle(key, { expected: { amountCents: 10000, basis: 'statement', decisionId: null } })]
+    };
+    const ps = decideVariants(i), end = finalState(i, ps);
+    expect(ps.map((p) => p.inputs.context.claimKind)).toEqual(['failed', 'returned']);
+    expect(end.attempts[0]).toMatchObject({ endedOn: date, evidenceIds: ['obs-z', 'obs-a', 'obs-70'] });
+    expect(view(end, key).remainingCents).toBe(10000);
+  });
+
+  it.each(['O4', 'O5'])('%s canonical view and accepted signer', (id) => {
+    const i = syntheticInput(['A'], [], '2026-10-07', 4000, 70);
+    const v = i.bindings[0]!, c = received(4000, OCT6, 'REV100');
+    const views = id === 'O4' ? [9, 10].map((revision) => ({ ...v, revision })) :
+      ['z', 'a'].map((s) => ({ ...v, signingDomains: [v.senderDomain, s + '.' + v.senderDomain] }));
+    const events = [ev(0, ...(id === 'O4' ? [9, 10] : [1]).map((r) => interp('A', [c], r)))];
+    const q = {
+      ...i, bindings: views, events, observation: {
+        ...i.observation, verdict: {
+          ...i.observation.verdict,
+          verifiedSigners: [{ domain: 'z.acmepower.example', selector: 's2' }, { domain: 'acmepower.example', selector: 's1' }]
+        }
+      }
+    };
+    const p = only(decideVariants(q));
+    if (id === 'O4') expect(p.inputs.context.state.bindings.map((v) => v.revision)).toEqual([9, 10]);
+    else {
+      expect(p.inputs.context.state.bindings[0]?.signingDomains).toEqual(['a.acmepower.example', 'acmepower.example']);
+      expect(p.acceptedSigner).toBe('acmepower.example');
+    }
+  });
+
+  it.each(['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7'])('%s repeated-key guard and direct owner boundary', (id) => {
+    const a = received(10000, OCT6, 'ONE100'), b = received(4000, OCT6, 'TWO100'), mixed = (c: ClaimView) => ({ ...c, amounts: [...c.amounts, loc(9999, 'due')] });
+    const events: Record<string, EngineEvent[]> = {
+      M1: [ev(0, interp('A', [a, b]))], M2: [ev(7, interp('A', [b])), ev(7, interp('A', [scheduled(4000)]))],
+      M3: [ev(0, interp('A', [received(4000, OCT6, 'ONE100')])), ev(1, interp('A', [b]))],
+      M4: [ev(0, interp('A', [received(4000, OCT6, 'ONE100')]), interp('B', [b]))],
+      M5: [ev(7, interp('A', [a, b])), ev(7, interp('A', [scheduled(4000)]))],
+      M6: [ev(0, interp('A', [mixed(a), mixed(b)]))], M7: [ev(0, interp('A', [a]), interp('A', [b]))],
+    };
+    const i = syntheticInput(id === 'M4' ? ['A', 'B'] : ['A'], events[id]!, '2026-10-07', 4000, 70);
+    const errors = malformedEvidence(i.events);
+    if (['M3', 'M4', 'M7'].includes(id)) {
+      expect(errors).toEqual([]); const ps = decideVariants(i);
+      if (id === 'M3') expect(ps.map((p) => p.outcome)).toEqual(['auto', 'ask']);
+      if (id === 'M4') expect(ps[0]?.outcome).toBe('ask');
+      return;
+    }
+    const index = id === 'M2' || id === 'M5' ? 7 : 0;
+    const repeated = { kind: 'repeated_key', eventIndex: index, binding: { bindingId: 'A', revision: 1 }, claimKind: 'received', reason: 'malformed_evidence' };
+    const expected = [...(index === 7 ? [{ kind: 'repeated_event_index', eventIndex: 7 }] : []), ...(id === 'M2' ? [] : [repeated])];
+    expect(errors).toHaveLength(expected.length);
+    expect(errors).toEqual(expect.arrayContaining(expected));
+    const good = only(decide({ ...i, events: [ev(index, interp('A', [b]))] })).inputs;
+    for (const candidate of [i, ...orderVariants(i).map((v) => v.input)]) {
+      const before = JSON.stringify(candidate), [first, ...otherEvents] = deepFreeze(candidate.events);
+      expect(malformedEvidence(candidate.events)).toEqual(errors);
+      for (const e of expected) {
+        expect(() => decide(candidate)).toThrow(e.kind);
+        expect(() => replay(i.observation.verdict, { ...good, context: { ...good.context, interpretations: first!.interpretations, otherEvents } })).toThrow(e.kind);
+      }
+      expect(() => resolveOwner({ event: first!, email: candidate.events, state: candidate, calendar: bankingCalendar(i.calendar) })).not.toThrow();
+      expect(JSON.stringify(candidate)).toBe(before);
+    }
+  });
+});
+
+describe('[logic] synthetic S-71 original cached unit and v2 transport', () => {
+  it.each([true, false])('[C18-11a] one event caches its owner; separate events select after prior changes (joined=%s)', (joined) => {
+    for (const [label, amount] of [[false, 10000], [true, 10000], [true, 9000]] as const) {
+      const i = rangeHistory(joined, label, amount), ps = decideVariants(i), p = ps[1]!;
+      const match = label ? amount === 10000 ? 'equal' : 'below' : joined ? 'in_range_on' : 'no_basis';
+      expect(p.inputs.facts).toMatchObject({ paid: true, match });
+      expect(p.ruleId).toBe(['equal', 'in_range_on'].includes(match) ? 'R9.auto' : 'R9.ask');
+      expect(p.inputs.context.eventKey).toBe((joined ? '0' : '1') + ':received');
+      expect(p.inputs.context.state.bindings[0]?.statementSeen).toBe(true);
+      if (joined) expect(p.inputs.context.selectionState?.bindings[0]?.statementSeen).toBe(false);
+      else expect(p.inputs.context.selectionState).toBeNull();
+      expect(view(finalState(i, ps), 'bill-B@2026-10-15').remainingCents).toBe(p.outcome === 'auto' ? 0 : 10000);
+    }
+  });
+
+  it('[C18-11b/c] first actual resolution includes earlier provisional writes; a gained credit keeps that selection', () => {
+    const OA = 'bill-A@2026-10-15', OB = 'bill-B@2026-10-15';
+    const i = syntheticInput(['A', 'B'], [
+      ev(0, interp('B', [received()])), ev(1, interp('A', [scheduled()]), interp('B', [scheduled()])),
+    ]);
+    const p = decideVariants(i)[1]!;
+    expect(p).toMatchObject({ subject: { eventKey: '1:scheduled' }, occurrence: OA, ruleId: 'R8.notice' });
+    expect(p.inputs.context.selectionState).toBeNull();
+    expect(p.inputs.context.state.attempts).toMatchObject([{ id: '@0:0', billId: 'bill-B' }]);
+    const tail: DecideInput = {
+      ...i,
+      attempts: [attempt({ id: 'EB', billId: 'bill-B', amountCents: 10000, effectiveDate: OCT1, confirmationNumber: 'EB100', evidenceIds: ['obs-z', 'obs-a'] })],
+      allocations: [alloc('AEB', 'EB', OB, 10000)], cycles: [cycle(OA), cycle(OB, { expected: { amountCents: 10000, basis: 'statement', decisionId: null } })],
+      events: [ev(0, interp('B', [claim('failed', [loc(10000, 'paid')], '2026-10-02', { conf: 'EB100' })])),
+      ev(2, interp('A', [received()])), ev(1, interp('A', [scheduled()]), interp('B', [scheduled(), claim('credit', [loc(10000, 'credit')], '2026-10-04')]))],
+    };
+    const ps = decideVariants(tail), last = ps[ps.length - 1]!, first = ps.find((v) => v.inputs.context.eventKey === '1:scheduled')!;
+    expect(last).toMatchObject({ subject: { eventKey: '1:credit' }, billId: 'bill-B', occurrence: OB });
+    expect(last.inputs.context.selectionState).toEqual(first.inputs.context.state);
+    expect(last.inputs.context.state.attempts).toEqual(expect.arrayContaining([expect.objectContaining({ billId: 'bill-B', source: 'scheduled', amountCents: 5000 })]));
+    expect(view(finalState(tail, ps), OB).remainingCents).toBe(10000);
+  });
+
+  it.each(['identity', 'pastdue', 'statement', 'primary'] as const)('[C18-11c–e] exact S-71 I invocation %s', (name) => {
+    const i = sourceHistories[name], ps = decideVariants(i);
+    const key = { identity: '0:credit', pastdue: '0:past_due', statement: '1:statement', primary: '1:returned' }[name];
+    const p = ps.find((v) => v.inputs.context.eventKey === key)!;
+    expect(p.inputs.context.selectionState).not.toBeNull();
+    const binding = { bindingId: 'A', revision: name === 'identity' ? 2 : 1 };
+    if (name === 'identity') {
+      expect(p.owner).toMatchObject({ binding });
+      expect(p.inputs.context.selectionState?.attempts).toEqual(expect.arrayContaining([expect.objectContaining({ id: 'S', amountCents: 5000 })]));
+      expect(p.inputs.context.state.attempts).toEqual(expect.arrayContaining([expect.objectContaining({ id: 'S', amountCents: 7000 })]));
+    } else if (name === 'pastdue') {
+      expect(p).toMatchObject({ ruleId: 'R6.open.alert', occurrence: 'bill-A@2026-09-07', owner: { binding } });
+    } else if (name === 'statement') {
+      expect(p).toMatchObject({ ruleId: 'R7.statement', occurrence: 'bill-A@2026-10-07', owner: { binding } });
+      expect(p.changes).toContainEqual(expect.objectContaining({ kind: 'apply_statement', occurrence: 'bill-A@2026-10-07' }));
+    } else {
+      expect(p.occurrence).toBe('bill-A@2026-10-07');
+      expect(p.ruleId).toBe('R6.already_ended');
+      expect(p.owner).toEqual({ kind: 'existing_attempt', attemptId: 'AA' });
+      expect(p.changes).toEqual([{ kind: 'attach_evidence', attempt: { id: 'AA' }, observationId: 'obs-1' }]);
+      expect(ps.map((q) => q.inputs.context.eventKey)).toEqual(['0:statement', '1:failed', '2:failed', '1:returned']);
+      expect(ps[1]?.changes).toContainEqual(expect.objectContaining({ kind: 'reverse_allocation', allocationId: 'ALA' }));
+      expect(ps.flatMap((q) => q.changes).filter((c) => c.kind === 'reverse_allocation' && c.allocationId === 'ALA')).toHaveLength(1);
+      const end = finalState(i, ps);
+      expect(end.attempts.find((a) => a.id === 'AA')?.endedOn).toBe('2026-10-03');
+      expect(view(end, 'bill-A@2026-10-07').remainingCents).toBe(10000);
+      expect(view(end, 'bill-B@2026-10-07').remainingCents).toBe(5000);
+    }
+  });
+});
+
+const OA = 'bill-A@2026-10-15', OB = 'bill-B@2026-10-15', HIST = 'history@2026-08-15';
+function pending(id: string, billId: string, occurrence: string, countedEmailPayments: string[]): PendingManualPayment {
+  return {
+    operationId: id, billId, occurrence, amountCents: 10000, amountSource: 'user', countedEmailPayments,
+    paidOn: OCT3, paidAt: at(OCT3), timeZone: 'America/New_York', settlementIntent: 'settled',
+    expectedFingerprint: 'fp71-' + billId.slice(5), state: 'saving', decisionId: null
+  };
+}
+
+function population(): DecideInput {
+  const i = syntheticInput(['A', 'B'], [ev(0, interp('A', [received()])), ev(2, interp('C', [received(3000)])),
+  ev(3, interp('U', [received(3000)])), ev(4, interp('A', [scheduled()]), interp('U', [scheduled()]))]);
+  return {
+    ...i, bindings: [...i.bindings, { ...i.bindings[0]!, signingDomains: ['z.acmepower.example', 'acmepower.example', 'acmepower.example'] },
+    { ...i.bindings[0]!, revision: 2, current: false }, binding({ bindingId: 'C', billId: 'bill-A' }), binding({ bindingId: 'U', billId: 'bill-U' })],
+    host: [i.host[0]!, { ...i.host[1]!, occurrences: i.host[1]!.occurrences.map((o) => ({ ...o, replaces: [] })) }],
+    cycles: [...i.cycles, cycle(HIST, {
+      billId: 'bill-H', openRedacted: { paymentsToCheck: ['pay-z', 'pay-a', 'pay-a'] },
+      expected: { amountCents: 10000, basis: 'statement', decisionId: null }
+    })],
+    attempts: [attempt({ id: '@0:0', billId: 'bill-A', amountCents: 4000, effectiveDate: '2026-10-02', source: 'recorded', evidenceIds: ['obs-z', 'obs-a'] }),
+    attempt({ id: 'Z', billId: 'bill-H', amountCents: 6000, effectiveDate: '2026-08-01', source: 'recorded', evidenceIds: ['old-z', 'old-a'] })],
+    allocations: [{ ...alloc('L', '@0:0', HIST, 4000), billId: 'bill-B' }],
+    overlays: [{
+      id: 'V', billId: 'bill-B', paymentId: 'pay-cross', amountCents: 3000, effectiveDate: '2026-10-02', status: 'confirmed',
+      evidenceIds: ['ov-z', 'ov-a'], decisionId: null
+    }],
+    pending: [pending('op-z', 'bill-B', OB, ['@0:0', 'Z', 'Z']), pending('op-a', 'bill-B', OB, [])],
+  };
+}
+
+function captureAt(i: DecideInput, selection: EngineState, evaluation: EngineState): DecisionProposal {
+  const env = envOf(canonicalInput(i)), event = env.events[0]!;
+  const owner = resolveEvent({ event, state: canonicalState(selection), email: env.events, calendar: env.calendar });
+  return decideUnit(unitsOf(event, owner)[0]!, evaluation, env, 0, selection);
+}
+
+function assertContextPermutations(i: DecideInput, p: DecisionProposal): void {
+  const ctx = p.inputs.context, paths = new Set<string>();
+  mapContext(ctx, (path, xs) => { if (xs.length > 1) paths.add(path); return xs.slice(); });
+  for (const path of [...paths, '*']) for (const reverse of [true, false]) {
+    const variant = mapContext(ctx, (name, xs) => name !== path && path !== '*' ? xs.slice() : reverse ? xs.slice().reverse() : rotate(xs));
+    const bytes = JSON.stringify(variant);
+    expect(canonicalContext(variant)).toEqual(ctx);
+    expect(identity(replayProposal(i.observation.verdict, { ...p.inputs, context: deepFreeze(variant) }))).toEqual(identity(p));
+    expect(JSON.stringify(variant)).toBe(bytes);
+  }
+}
+
+describe('[logic] synthetic S-71 complete state, global joins, pairing and envelope', () => {
+  it.each(['equal', 'nonfocal', 'history', 'option', 'billmove'])('[C18-11f/h] direct capture %s retains the complete typed populations', (mode) => {
+    const i = population();
+    let sel: EngineState = stateOf(i), end: EngineState = sel;
+    if (mode === 'equal') end = stateOf(mapInput({ ...i, reportedFailures: [] }, (_n, xs) => xs.slice().reverse()));
+    if (mode === 'equal') sel = { ...sel, reportedFailures: [] };
+    if (mode === 'nonfocal') end = { ...sel, bindings: sel.bindings.map((b) => b.bindingId === 'U' ? { ...b, rangeIsWholeBill: true } : b) };
+    if (mode === 'history') end = { ...sel, attempts: sel.attempts.map((a) => a.id === '@0:0' ? { ...a, evidenceIds: [...a.evidenceIds, 'obs-71'] } : a) };
+    if (mode === 'option') end = { ...sel, reportedFailures: [] };
+    if (mode === 'billmove') sel = { ...sel, bindings: sel.bindings.map((b) => b.bindingId === 'C' ? { ...b, billId: 'bill-B' } : b) };
+    const before = JSON.stringify([sel, end]);
+    const p = captureAt(i, deepFreeze(sel), deepFreeze(end)), c = p.inputs.context;
+    expect(c.state).toEqual(canonicalState(end));
+    expect(c.selectionState).toEqual(mode === 'equal' ? null : canonicalState(sel));
+    expect(c.otherEvents.map((e) => [e.eventIndex, e.interpretations.map((r) => r.binding.bindingId)])).toEqual([[2, ['C']], [4, ['A']]]);
+    expect(c.state.bindings).toHaveLength(6);
+    expect(c.state.host).toHaveLength(2);
+    expect(c.state.cycles).toHaveLength(3);
+    expect(c.state.attempts).toHaveLength(2);
+    expect(c.state.allocations).toHaveLength(1);
+    expect(c.state.overlays).toHaveLength(1);
+    expect(c.state.pending).toHaveLength(2);
+    expect(c.state.overlays[0]?.evidenceIds).toEqual(['ov-z', 'ov-a']);
+    expect(c.state.host[0]!.occurrences[0]).not.toHaveProperty('replaces');
+    expect(c.state.host[1]!.occurrences[0]?.replaces).toEqual([]);
+    expect(c.state.pending[1]?.countedEmailPayments).toEqual(['@0:0', 'Z', 'Z']);
+    expect(c.state.cycles.find((cs) => cs.occurrence === HIST)?.openRedacted?.paymentsToCheck).toEqual(['pay-a', 'pay-a', 'pay-z']);
+    expectTransport(i, p); assertContextPermutations(i, p); expect(JSON.stringify([sel, end])).toBe(before);
+  });
+
+  it('[C18-11f] each unordered path in the optional selection snapshot can be permuted independently', () => {
+    const base = population();
+    const host = base.host[0]!;
+    const pair = ['Y', 'X'].map((id) => settledOcc('bill-A', '2026-10-15', 1500, id, OCT3).payments[0]!);
+    const fail = claim('failed', [loc(700, 'balance'), loc(800, 'due')], OCT1, {
+      identifiers: [{ meaning: 'unknown', value: 'Z' }, { meaning: 'unknown', value: 'A' }],
+    });
+    const q: DecideInput = {
+      ...base,
+      host: [{ ...host, occurrences: [
+        { ...host.occurrences[0]!, replaces: ['old-z', 'old-a'], payments: pair },
+        openOcc('bill-A', '2026-11-15', 10000),
+      ] }, base.host[1]!],
+      allocations: [...base.allocations, { ...base.allocations[0]!, id: 'other-allocation' }],
+      overlays: [...base.overlays, { ...base.overlays[0]!, id: 'other-overlay' }],
+      reportedFailures: ['z', 'a'].map((id) => ({ billId: 'bill-H', observationId: id, claim: fail })),
+    };
+    const selection = stateOf(q);
+    const unit = captureAt(q, selection, { ...selection, reportedFailures: [] });
+    const paths = new Set<string>();
+    mapContext(unit.inputs.context, (path, values) => {
+      if (path.startsWith('selectionState.') && values.length >= 2) {
+        paths.add(path.slice('selectionState.'.length).replace(/\[\d+\]/g, '[]'));
+      }
+      return values.slice();
+    });
+    // Two of the 18 state array paths are ordered evidence and must never be permuted.
+    expect([...paths].sort()).toEqual([
+      'bindings', 'bindings[].signingDomains', 'host', 'host[].occurrences', 'host[].occurrences[].payments',
+      'host[].occurrences[].replaces', 'cycles', 'cycles[].paymentsToCheck', 'attempts', 'allocations',
+      'overlays', 'pending', 'pending[].countedEmailPayments', 'reportedFailures',
+      'reportedFailures[].claim.amounts', 'reportedFailures[].claim.identifiers',
+    ].sort());
+    expectTransport(q, unit);
+    assertContextPermutations(q, unit);
+  });
+
+  it.each(['cross', 'key', 'kind', 'occ', 'pending', 'attempt', 'holder', 'linked'])('[C18-11g] global joins %s preserve every competitor and duplicate', (mode) => {
+    const i = syntheticInput(['A', 'B'], [ev(0, interp('A', [received()]))]);
+    const h = settledOcc('bill-A', '2026-10-15', 10000, 'H', OCT3), match = !['key', 'kind'].includes(mode);
+    let q: DecideInput = {
+      ...i, host: [{ ...i.host[0]!, occurrences: [h] }, i.host[1]!],
+      overlays: [{
+        id: mode === 'kind' ? 'H' : 'V', paymentId: match ? 'H' : 'H-other', billId: 'bill-B', status: 'failed',
+        failedOn: '2026-10-04', evidenceIds: ['ov-z', 'ov-a'], decisionId: null
+      }]
+    };
+    if (mode === 'occ') q = { ...q, host: [q.host[0]!, { ...q.host[1]!, occurrences: [{ ...q.host[1]!.occurrences[0]!, key: OA }] }] };
+    if (mode === 'pending') q = { ...q, pending: [pending('op-E', 'bill-B', OA, ['email-X', 'email-Y'])] };
+    if (['attempt', 'holder', 'linked'].includes(mode)) q = {
+      ...q, attempts: ['A', 'B'].map((b) => attempt({
+        id: 'SAME', billId: 'bill-' + b, amountCents: b === 'A' ? 4000 : 6000, effectiveDate: b === 'A' ? '2026-10-02' : OCT3,
+        source: 'recorded', evidenceIds: ['obs-z', 'obs-a'], ...(mode === 'linked' && b === 'A' ? { confirmationNumber: 'LINK100' } : {}),
+      }))
+    };
+    if (['holder', 'linked'].includes(mode)) q = {
+      ...q, cycles: [...q.cycles, cycle(HIST, { billId: 'bill-H' })],
+      allocations: [{ ...alloc('LH', 'SAME', HIST, 4000), billId: 'bill-B' }]
+    };
+    if (mode === 'linked') q = {
+      ...q, allocations: [...q.allocations, alloc('LA', 'SAME', OA, 4000)],
+      events: [ev(0, interp('A', [claim('failed', [loc(4000, 'paid')], '2026-10-04', { conf: 'LINK100' })]))]
+    };
+    const p = only(decideVariants(q)), s = p.inputs.context.state;
+    expect(s).toEqual(canonicalState(stateOf(q)));
+    expect(s.overlays[0]?.paymentId).toBe(match ? 'H' : 'H-other');
+    if (mode === 'linked') {
+      expect(p.inputs.facts).toMatchObject({ role: 'failed', link: 'one' });
+      expect(p.owner).toMatchObject({ kind: 'existing_attempt', attemptId: 'SAME' });
+      expect(s.allocations).toHaveLength(2);
+    }
+  });
+
+  it.each(['explicit', 'inferred', 'excluded'])('[C18-11e] %s host/email pairing after codec transport', (mode) => {
+    const i = syntheticInput(['A', 'B'], [ev(0, interp('A', [received()]))]);
+    const h = settledOcc('bill-A', '2026-10-15', 10000, 'H', OCT3), explicit = mode === 'explicit';
+    const q: DecideInput = {
+      ...i, host: [{ ...i.host[0]!, occurrences: [h] }, i.host[1]!],
+      cycles: [cycle(OA, { expected: { amountCents: 10000, basis: 'statement', decisionId: null } }), cycle(OB)],
+      attempts: [{ ...attempt({ id: 'P', amountCents: 10000, effectiveDate: OCT3, evidenceIds: ['obs-z', 'obs-a'] }), ...(explicit ? { linkedPaymentId: 'H' } : {}) }],
+      allocations: [{ ...alloc('AP', 'P', OA, 10000), ...(explicit ? { mergedAt: at(OCT3) } : {}) }],
+      overlays: explicit ? [{ id: 'OF', billId: 'bill-A', paymentId: 'H', status: 'confirmed', evidenceIds: ['obs-z', 'obs-a'], decisionId: null }] : [],
+      pending: mode === 'excluded' ? [{ ...pending('op-F', 'bill-A', OA, ['P']), state: 'recorded', result: { paymentId: 'H' } }] : []
+    };
+    const p = only(decideVariants(q)), s = p.inputs.context.state;
+    const f = cycleFacts(OA, s), combined = combineFacts(h, f);
+    expect(combined.totalsCents).toBe(mode === 'excluded' ? 20000 : 10000);
+    expect(combined.remainingCents).toBe(0);
+    if (mode === 'excluded') expect(f.manualPayments).toEqual([{ paymentId: 'H', notLinkableTo: ['P'] }]);
+    expect(s.attempts[0]?.id).toBe('P');
+    expect(s.host[0]?.occurrences[0]?.payments[0]?.paymentId).toBe('H');
+  });
+
+  it('[C18-11d] exact nullable claim identity on ordinary, owner-only and multiple-cycle units', () => {
+    const event = ev(0, interp('A', [received()]));
+    const none = syntheticInput([], [event]);
+    const several = syntheticInput(['A', 'B'], [ev(0, interp('A', [received()]), interp('B', [received()]))]);
+    const n = syntheticInput(['A'], [ev(0, interp('A', [received(10000, '2026-10-30')]))]);
+    const extra = openOcc('bill-A', '2026-11-15', 10000);
+    const cycles = {
+      ...n, now: { device: at('2026-10-30'), anchored: { ...n.now.anchored, at: at('2026-10-30') } },
+      observation: { ...n.observation, sentAt: at('2026-10-30', '13:00:00.000') }, host: [{ ...n.host[0]!, occurrences: [...n.host[0]!.occurrences, extra] }], cycles: [...n.cycles, cycle(extra.key)]
+    };
+    for (const [i, kind, outcome] of [[none, null, 'ignore'], [several, null, 'ask'], [cycles, 'received', 'ask']] as const) {
+      const p = only(decideVariants(i));
+      expect(p.outcome).toBe(outcome);
+      expect(p.inputs.context).toMatchObject({ eventKey: '0:owner', claimKind: kind });
+      expect(p.changes).toEqual([]);
+    }
+    const repeated = syntheticInput(['A'], [ev(0, interp('A', [received(), received(9000)]))]);
+    expect(() => decide(repeated)).toThrow('repeated_key');
+    const separate = { ...repeated, events: [ev(0, interp('A', [received()]), interp('A', [received(9000)]))] };
+    expect(only(decideVariants(separate)).inputs.context.interpretations).toHaveLength(2);
+  });
+
+  it('[C18-11f] shallow v2 keys, domains, required state arrays, exact reconstruction and version-first rejection', () => {
+    const i = rangeHistory(true, false, 10000), p = decide(i)[1]!, v = p.inputs, c = v.context;
+    const keys = ['eventIndex', 'eventKey', 'kind', 'interpretations', 'claimKind', 'observation', 'otherEvents', 'copyOf', 'freshness', 'calendar', 'homeZone', 'now', 'state', 'selectionState'];
+    expect(Object.keys(v).sort()).toEqual(['context', 'facts', 'version']);
+    expect(v.version).toBe(2);
+    expect(Object.keys(c).sort()).toEqual(keys.sort());
+    const omit = (o: object, k: string) => Object.fromEntries(Object.entries(o).filter(([key]) => key !== k));
+    const invalid: unknown[] = [null, [], { ...v, version: 1 }, { ...v, version: 3 }, { ...v, surprise: true }, { ...v, context: null }, { ...v, context: [] },
+      ...Object.keys(v).map((k) => omit(v, k)), ...keys.map((k) => ({ ...v, context: omit(c, k) }))];
+    for (const delta of [{ unitOwner: {} }, { kind: 'scheduled' }, { eventIndex: '1' }, { eventKey: 1 }, { claimKind: 1 }, { claimKind: 'invented_kind' }, { claimKind: 'toString' },
+    { interpretations: {} }, { otherEvents: {} }]) invalid.push({ ...v, context: { ...c, ...delta } });
+    for (const key of Object.keys(v.facts)) invalid.push({ ...v, facts: { ...v.facts, [key]: 'outside-domain' } });
+    for (const slot of ['state', 'selectionState']) {
+      const bad: unknown[] = [[], {}, { ...c.state, reportedFailures: {} }];
+      if (slot === 'state') bad.push(null);
+      for (const k of ['bindings', 'host', 'cycles', 'attempts', 'allocations', 'overlays', 'pending']) bad.push(omit(c.state, k), { ...c.state, [k]: {} });
+      for (const item of bad) invalid.push({ ...v, context: { ...c, [slot]: item } });
+    }
+    for (const x of invalid) expect(decodeDecisionInputs(x)).toBeNull();
+    expect(decodeDecisionInputs({ ...v, context: { ...c, selectionState: null } })).not.toBeNull();
+    expect(decodeDecisionInputs({ ...v, context: { ...c, state: { ...c.state, host: [{ unknown: true }] } } })).not.toBeNull();
+    for (const version of [1, 3]) expect(() => replay(i.observation.verdict, { version } as unknown as DecisionInputs)).toThrow('version');
+    for (const delta of [{ eventKey: 'no-such-unit' }, { claimKind: 'statement' as const }]) {
+      expect(() => replay(i.observation.verdict, { ...v, context: { ...c, ...delta } })).toThrow('stored inputs do not give');
+    }
+    const changedFacts = { ...v, facts: { ...v.facts, trust: 'unverified' } } as DecisionInputs;
+    const record = { ...recordFor(p, changedFacts), owner: { kind: 'none' as const } };
+    const restored = decodeStored('Decision', encode('Decision', record));
+    expect(identity(replayProposal(i.observation.verdict, decodeDecisionInputs(restored.inputs)!))).toEqual(identity(p));
+    expect(decodeStored('Decision', encode('Decision', { ...record, inputs: {} })).inputs).toEqual({});
+  });
+});
+
+describe('[logic] synthetic nested order, public entry points and ordered histories', () => {
+  it('[S-69 R4] a rejected or later candidate cannot lend a paid amount to the displayed receipt', () => {
+    const fallback = claim('received', [loc(10000, 'due'), loc(50000, 'balance')], OCT6);
+    const i = syntheticInput(['A', 'B', 'C'], [ev(0, interp('A', [fallback]), interp('B', [fallback]), interp('C', [received()]))]);
+    const excluded = { ...i, bindings: i.bindings.map((b) => b.bindingId === 'C' ? { ...b, status: 'paused' as const } : b) };
+    for (const q of [i, excluded]) {
+      const p = only(decideVariants(q));
+      expect(p.cards[0]?.amountCents).toBe(50000);
+      expect(p.ownerLocator).toBe('loc-balance');
+      expect(p.inputs.facts).toMatchObject({ role: 'received', paid: false, source: 'generic', match: 'no_basis' });
+      expect(p.changes).toEqual([]);
+    }
+  });
+
+  it('[C18-3r/t,11f] nested ties normalize before parent selection, ordered evidence stays fixed, direct resolveOwner is pure', () => {
+    const base = syntheticInput(['A'], [ev(0, interp('A', [received()])), ev(1, interp('A', [scheduled()]))]);
+    const host = base.host[0]!, first = host.occurrences[0]!, b = base.bindings[0]!, cs = base.cycles[0]!;
+    const q: DecideInput = {
+      ...base,
+      observation: { ...base.observation, verdict: { ...base.observation.verdict, reasonCodes: ['z', 'a', 'a'] } },
+      calendar: { closuresAdded: ['2026-01-05', '2026-01-02', '2026-01-02'], closuresRemoved: ['2026-12-25', '2026-01-01'] },
+      bindings: [{ ...b, signingDomains: ['zz', 'acmepower.example'] }, { ...b, signingDomains: ['z', 'a'] }],
+      host: [{ ...host, occurrences: [{ ...first, replaces: ['z', 'a'], uncertain: true }, { ...first, replaces: ['c', 'b'], uncertain: false }] }],
+      cycles: [{ ...cs, openRedacted: { paymentsToCheck: ['z', 'a'] } }, { ...cs, openRedacted: { paymentsToCheck: ['c', 'b'] } }],
+      pending: [pending('op', 'bill-A', OA, ['z', 'a']), pending('op', 'bill-A', OA, ['c', 'b'])],
+      reportedFailures: [{
+        billId: 'bill-A', observationId: 'obs-z', claim: claim('failed', [loc(20000, 'paid'), loc(10000, 'balance')], OCT1,
+          { identifiers: [{ meaning: 'unknown', value: 'z' }, { meaning: 'unknown', value: 'a' }] })
+      }],
+    };
+    const ps = decideVariants(q), canonical = canonicalInput(q), s = ps[0]!.inputs.context.state;
+    expect(canonicalInput(canonical)).toEqual(canonical);
+    expect(canonical.observation.verdict.reasonCodes).toEqual(['a', 'a', 'z']);
+    expect(ps[0]?.inputs.context.calendar.closuresAdded).toEqual(['2026-01-02', '2026-01-02', '2026-01-05']);
+    expect(s.bindings[0]?.signingDomains).toEqual(['a', 'z']);
+    expect(s.host[0]?.occurrences[0]?.replaces).toEqual(['a', 'z']);
+    expect(s.cycles[0]?.openRedacted?.paymentsToCheck).toEqual(['a', 'z']);
+    expect(s.pending[0]?.countedEmailPayments).toEqual(['a', 'z']);
+    expect(ps[0]?.inputs.facts).toMatchObject({ trust: 'verified_unaccepted', uncertain: true });
+    expect(cycleFacts(OA, s).toCheck).toEqual(['a', 'z']);
+    const calendar = bankingCalendar(q.calendar);
+    for (const v of [q, ...orderVariants(q).map((x) => x.input)]) {
+      for (const email of [undefined, v.events]) {
+        const event = v.events.find((e) => e.eventIndex === 0)!;
+        const args = { event, state: v, calendar, ...(email === undefined ? {} : { email }) };
+        const expected = resolveOwner({ event: canonical.events[0]!, state: canonical, calendar, ...(email === undefined ? {} : { email: canonical.events }) });
+        const bytes = JSON.stringify(v);
+        expect(resolveOwner(deepFreeze(args))).toEqual(expected);
+        expect(JSON.stringify(v)).toBe(bytes);
+      }
+      const moved = displaceInput(v, v.host, OCT3, { from: OCT1, through: '2026-11-30' });
+      expect(displace(deepFreeze(moved))).toEqual(displace(displaceInput(canonical, canonical.host, OCT3, moved.window)));
+      expect(applyChanges(v, [], 0)).toEqual({ ...v, ...canonicalState(stateOf(q)) });
+    }
+    const firstUnit = captureAt(q, stateOf(q), { ...stateOf(q), reportedFailures: [] });
+    assertContextPermutations(q, firstUnit);
+  });
+
+  it('[C18-3t] direct owner resolution canonicalizes duplicate binding keys before selecting a bill', () => {
+    const i = syntheticInput(['A', 'B'], [ev(0, interp('same', [received()])), ev(1, interp('A', [scheduled()]))]);
+    const q = { ...i, bindings: i.bindings.map((b) => ({ ...b, bindingId: 'same' })) };
+    const calendar = bankingCalendar(q.calendar);
+    for (const v of [q, ...orderVariants(q).map((x) => x.input)]) {
+      const event = v.events.find((e) => e.eventIndex === 0)!;
+      for (const extra of [{}, { email: v.events }]) {
+        expect(resolveOwner({ event, state: deepFreeze(v), calendar, ...extra })).toEqual({
+          kind: 'owner', binding: { bindingId: 'same', revision: 1 }, occurrence: OA, early: false,
+        });
+      }
+      expect(only(decide(v).filter((p) => p.inputs.context.eventIndex === 0)).occurrence).toBe(OA);
+    }
+  });
+
+  it('[C18-3r] direct put_overlay reads canonical predecessors before inheriting their correction scalars', () => {
+    const i = syntheticInput(['A'], [ev(0, interp('A', [received()]))]), q = stateOf(i);
+    const overlays = ['z', 'a'].map((id) => ({
+      id, billId: 'bill-A', paymentId: 'H', status: 'confirmed' as const, decisionId: null,
+      amountCents: id === 'z' ? 8000 : 3000, effectiveDate: id === 'z' ? OCT8 : OCT3, evidenceIds: ['ov-z', 'ov-a']
+    }));
+    const put: Change = { kind: 'put_overlay', local: 0, billId: 'bill-A', paymentId: 'H', status: 'failed', failedOn: OCT9, evidenceIds: ['new'] };
+    for (const supplied of [overlays, overlays.slice().reverse()]) {
+      const s = { ...q, overlays: supplied }; const end = applyChanges(deepFreeze(s), [put], 0);
+      expect(end.overlays[0]).toMatchObject({ id: '@0:0', amountCents: 8000, effectiveDate: OCT8, evidenceIds: ['new'] });
+      expect(end.overlays.slice(1).map((o) => o.evidenceIds)).toEqual([['ov-z', 'ov-a'], ['ov-z', 'ov-a']]);
+    }
+  });
+
+  it('[C18-3s] ordered changes preserve evidence, notices and absent closure dates', () => {
+    const i = syntheticInput(['A'], [ev(0, interp('A', [received()]))]), s = stateOf(i);
+    const old = ['obs-z', 'obs-a'];
+    const create: Change = {
+      kind: 'create_attempt', local: 0, billId: 'bill-A', bindingRevision: 1, amountCents: 10000, effectiveDate: OCT3,
+      source: 'scheduled', lifecycle: 'scheduled', evidenceIds: old, noticeSentAt: at(OCT1)
+    };
+    const attach: Change = { kind: 'attach_evidence', attempt: { local: 0 }, observationId: 'obs-new' };
+    const reschedule: Change = { kind: 'reschedule_attempt', attempt: { local: 0 }, observationId: 'obs-new', amountCents: 9000, effectiveDate: OCT8 };
+    const end: Change = { kind: 'set_attempt_status', attempt: { local: 0 }, observationId: 'obs-new', lifecycle: 'failed', endedOn: OCT9 };
+    expect(applyChanges(s, [attach, create], 0).attempts[0]?.evidenceIds).toEqual(old);
+    for (const action of [attach, reschedule, end]) {
+      const result = applyChanges(s, [create, action, attach, { ...attach, observationId: 'obs-z' }], 0);
+      expect(result.attempts[0]?.evidenceIds).toEqual([...old, 'obs-new']);
+      expect(result.attempts[0]?.noticeSentAt).toBe(at(OCT1));
+    }
+    const close: Change = { kind: 'set_closure', occurrence: OA, closedBy: 'nothing_due', asOf: OCT1 };
+    const clear: Change = { kind: 'clear_closure', occurrence: OA };
+    expect(applyChanges(s, [close, clear], 0).cycles[0]).not.toHaveProperty('closedBy');
+    expect(applyChanges(s, [clear, close], 0).cycles[0]?.closedAsOf).toBe(OCT1);
+    const absent = applyChanges(s, [close, { kind: 'set_closure', occurrence: OA, closedBy: 'nothing_due' }], 0);
+    expect(absent.cycles[0]).not.toHaveProperty('closedAsOf');
+    expect(absent.cycles[0]).not.toHaveProperty('openRedacted');
+    expect(absent).not.toHaveProperty('reportedFailures');
+    const empty = applyChanges({ ...s, cycles: [cycle(OA, { openRedacted: { paymentsToCheck: [] } })], reportedFailures: [] }, [], 0);
+    expect(empty.cycles[0]?.openRedacted?.paymentsToCheck).toEqual([]);
+    expect(empty.reportedFailures).toEqual([]);
+  });
+});
+
+function twelveTransfers(): DecideInput {
+  const ids = Array.from({ length: 12 }, (_, n) => 'Q' + n);
+  const q = syntheticInput(ids, ids.map((id, n) => ev(n, interp(id, [received(10000, OCT3, id + '100')]))));
+  return { ...q, cycles: q.cycles.map((c) => ({ ...c, expected: { amountCents: 10000, basis: 'statement', decisionId: null } })) };
+}
+
+it('[C18-11h/i, S-71 G] twelve independent transfers retain 66 earlier provisional references across each record population', () => {
+  const i = twelveTransfers(), ps = decideVariants(i);
+  expect(ps).toHaveLength(12);
+  for (const [n, p] of ps.entries()) {
+    const c = p.inputs.context;
+    expect(p).toMatchObject({ ruleId: 'R9.auto', billId: 'bill-Q' + n, occurrence: 'bill-Q' + n + '@2026-10-15' });
+    expect(c.selectionState).toBeNull();
+    expect(c.state.attempts).toHaveLength(n);
+    expect(c.state.allocations).toHaveLength(n);
+    expect(c.state.host).toHaveLength(12);
+    expect(c.otherEvents).toEqual([]);
+    expect(c.state.attempts.map((a) => a.id).sort()).toEqual(Array.from({ length: n }, (_, k) => '@' + k + ':0').sort());
+  }
+  expect(ps.reduce((sum, p) => sum + p.inputs.context.state.allocations.length, 0)).toBe(66);
+  const s = finalState(i, ps);
+  expect(s.attempts.reduce((n, a) => n + a.amountCents, 0)).toBe(120000);
+  expect(s.host.map((b) => view(s, b.occurrences[0]!.key).remainingCents)).toEqual(Array(12).fill(0));
 });

@@ -26,19 +26,27 @@ function mapEvents(events: readonly EngineEvent[], path: string, f: Reorder): En
 }
 
 /** A state rebuilt with `f` applied to its collections; every other property kept. */
-function mapState<S extends EngineState>(s: S, f: Reorder): S {
+function mapState<S extends EngineState>(s: S, reorder: Reorder, prefix = ''): S {
+  const f: Reorder = (path, xs) => reorder(prefix + path, xs);
   return {
     ...s,
-    bindings: f('bindings', s.bindings),
+    bindings: f('bindings', s.bindings.map((b, n) => ({ ...b, signingDomains: f(`bindings[${n}].signingDomains`, b.signingDomains) }))),
     host: f('host', s.host.map((b, n) => ({
       ...b,
-      occurrences: f(`host[${n}].occurrences`, b.occurrences.map((o, m) => ({ ...o, payments: f(`host[${n}].occurrences[${m}].payments`, o.payments) }))),
+      occurrences: f(`host[${n}].occurrences`, b.occurrences.map((o, m) => ({
+        ...o, payments: f(`host[${n}].occurrences[${m}].payments`, o.payments),
+        ...(o.replaces === undefined ? {} : { replaces: f(`host[${n}].occurrences[${m}].replaces`, o.replaces) }),
+      }))),
     }))),
-    cycles: f('cycles', s.cycles),
+    cycles: f('cycles', s.cycles.map((c, n) => c.openRedacted === undefined ? c : {
+      ...c, openRedacted: { ...c.openRedacted, paymentsToCheck: f(`cycles[${n}].paymentsToCheck`, c.openRedacted.paymentsToCheck) },
+    })),
     attempts: f('attempts', s.attempts),
     allocations: f('allocations', s.allocations),
     overlays: f('overlays', s.overlays),
-    pending: f('pending', s.pending),
+    pending: f('pending', s.pending.map((p, n) => ({
+      ...p, countedEmailPayments: f(`pending[${n}].countedEmailPayments`, p.countedEmailPayments),
+    }))),
     ...(s.reportedFailures !== undefined
       ? { reportedFailures: f('reportedFailures', s.reportedFailures.map((r, n) => ({ ...r, claim: mapClaim(r.claim, `reportedFailures[${n}].claim`, f) }))) }
       : {}),
@@ -46,11 +54,15 @@ function mapState<S extends EngineState>(s: S, f: Reorder): S {
 }
 
 /** The input rebuilt with `f` applied to every collection, each named by its path in the input as supplied. */
+function mapCalendar(c: DecideInput['calendar'], f: Reorder): DecideInput['calendar'] {
+  return { ...c, closuresAdded: f('calendar.closuresAdded', c.closuresAdded), closuresRemoved: f('calendar.closuresRemoved', c.closuresRemoved) };
+}
+
 export function mapInput(i: DecideInput, f: Reorder): DecideInput {
   const verdict = i.observation.verdict;
   return {
-    ...mapState(i, f),
-    observation: { ...i.observation, verdict: { ...verdict, verifiedSigners: f('verifiedSigners', verdict.verifiedSigners) } },
+    ...mapState(i, f), calendar: mapCalendar(i.calendar, f),
+    observation: { ...i.observation, verdict: { ...verdict, reasonCodes: f('reasonCodes', verdict.reasonCodes), verifiedSigners: f('verifiedSigners', verdict.verifiedSigners) } },
     events: mapEvents(i.events, 'events', f),
   };
 }
@@ -60,12 +72,13 @@ export function mapContext(ctx: DecisionContext, f: Reorder): DecisionContext {
   const [first] = mapEvents([{ eventIndex: ctx.eventIndex, interpretations: ctx.interpretations }], 'event', f);
   return {
     ...ctx, interpretations: first?.interpretations ?? ctx.interpretations, otherEvents: mapEvents(ctx.otherEvents, 'otherEvents', f),
-    state: mapState(ctx.state, f),
+    calendar: mapCalendar(ctx.calendar, f), state: mapState(ctx.state, f, 'state.'),
+    selectionState: ctx.selectionState === null ? null : mapState(ctx.selectionState, f, 'selectionState.'),
   };
 }
 
 const reverse = <T>(xs: readonly T[]): T[] => xs.slice().reverse();
-const rotate = <T>(xs: readonly T[]): T[] => (xs.length < 2 ? xs.slice() : [...xs.slice(1), xs[0] as T]);
+export const rotate = <T>(xs: readonly T[]): T[] => (xs.length < 2 ? xs.slice() : [...xs.slice(1), xs[0] as T]);
 
 /** The paths of the input's collections that hold two or more members. */
 export function orderedCollections(i: DecideInput): string[] {
