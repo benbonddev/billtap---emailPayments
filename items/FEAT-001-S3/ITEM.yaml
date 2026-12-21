@@ -41,7 +41,7 @@ gates:
   record: null
 unfinished:
 - path: build/C18-S2-REVIEW-2.md
-  lacks: "Blind review and developer dispositions on the amendment."
+  lacks: "Developer disposition and clearance, or evidence for the next correction."
 - path: build/
-  lacks: "Repair slices 3 and 4, integrated and outer reviews, then verification."
+  lacks: "Remaining repair and integrated review, outer review and verification."
 exceptions: []

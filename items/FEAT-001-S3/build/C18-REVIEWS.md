@@ -6,3 +6,5 @@ Continue the review allowances reconciled in fix-C18/BUDGET.md. The design revie
 - Repair 2 round 1 at d9f8ca0 led to adjudication and amendment. Review 2/14 is assigned on this candidate, with an independent reviewer and no comparison materials. The review and disposition are due.
 - Repairs 3 and 4 have used zero of 14 each.
 - Integrated repair review pending. Outer S3 remains pending after 18 of 31 cycles.
+
+- S2 review 2 returned on 1e2e58c5121b3f3ef80e67114d3b14fa1adac86a. See C18-S2-REVIEW-2.md. Developer disposition and gate decision pending.
