@@ -49,7 +49,7 @@ gates:
   record: null
 unfinished:
 - path: scenarios/
-  lacks: "S-14-C18 and S-78 independent working and comparison."
+  lacks: "Comparison and acceptance, S-14-C18 and S-78."
 - path: build/
-  lacks: "Amend repair 3, finish repair 4 and pass the integrated and outer checks."
+  lacks: "Test reconciliation, repair 3 update, repair 4 proof, integrated review, outer review and verification."
 exceptions: []
