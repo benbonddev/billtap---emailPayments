@@ -2,15 +2,15 @@
 
 ## Where work stopped
 
-Resource stop, 154 ordinary dispatches plus the permitted single stop triage 155. The independent assessment keeps C7a in scope. The engine at 2c14f48 is a preserved candidate with one historical test failing.
+DC-6 answered. Prior GitHub stop checkpoint 92ced64 verified. c9 groups 1 and 2 are saved.
 
 ## Next action
 
-Read DC-6 and fix-C18/STOP-12.md. If the total is extended, carry forward 155 and start at dispatch 156, c9 group 3, M04/M05. Keep group 2’s absent S6 handler explicit. Fold only on the complete applicable evidence. No older approval is active.
+Verify this checkpoint on the item branch. Then run dispatch 156 on c9 group 3 and reconcile follow-ups, including the M03-F1 application boundary. Preserve all counters and use the current rulings.
 
 ## In flight
 
-No worker in flight. No other counter has been reset. No change to the original S-14 expectation or the candidate after adjudication.
+156 reserved for M04/M05. No code change. Use 7fede55 as the research source. The active engine at 2c14f48 remains held.
 
 C18 re-entry 2 is open. Do not implement a superseded handoff. Read OWNER-2026-12-20.md, fix-C18/00_ORIENT.md, BUDGET.md and the latest gate records. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 
@@ -53,6 +53,10 @@ C18 re-entry 2 is open. Do not implement a superseded handoff. Read OWNER-2026-1
 ## Decision cards
 
 ### DC-6: Design work allowance for the split-payment correction
+
+Answered: 2026-12-21: Yes, make sure resume checkpoint is saved to git before you resume, if already done so, go ahead
+
+Applied in OWNER-2026-12-21.md. Total limit 166, including 155. Other limits unchanged.
 
 The owner increased the total to 154. The final two normal assignments covered question creation and consumers. The single stop assessment, number 155, confirmed that the correction belongs in this repair. All 35 items remain obligations, including preserving work already implemented. This is not a list of 35 new defects. See fix-C18/STOP-12.md.
 

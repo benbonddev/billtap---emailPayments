@@ -24,7 +24,7 @@ gates:
 - gate: design-C18
   result: pending
   cleared_commit: null
-  record: C8 withdrawn. C9-1 folded. C10-1 still open. Resource stop at fix-C18/STOP-12.md and DC-6.
+  record: C8 withdrawn. C9-1 folded. C10-1 still open. DC-6 answered in OWNER-2026-12-21.md. Complete the c9 impact review.
 - gate: scenarios-C18
   result: pending
   cleared_commit: null
@@ -48,9 +48,9 @@ gates:
   record: null
 unfinished:
 - path: fix-C18/
-  lacks: "DC-6 required. c9 group 3 unsent, then outstanding impact, amendment and approval."
+  lacks: "c9 group 3 and follow-up, fold C7a, independent review and freeze."
 - path: scenarios/
-  lacks: "S-14-C18 and split coverage need independent calculations and comparison."
+  lacks: "Split questions and S-14-C18 need independent working and comparison."
 - path: build/
-  lacks: "Revalidate repair 3 with its second review, then repair 4, integration, outer review 19 and final verification."
+  lacks: "Repair 3 supplemental review, repair 4, integrated and outer reviews, verification."
 exceptions: []

@@ -316,3 +316,5 @@ The first two c9 groups are saved without folding the incomplete round. Ordinary
 Publication check: c9 reports are module code observations and synthetic example data only. The split amounts in group 1 are illustrative typed states or traced to repository tests. No real messages, financial records, secrets or host source. No exclusions.
 
 Triage 12 preserved at the resource stop. No scope reduction, clearance or new budget is inferred. 08_HANDOFF.superseded-2.md and APPROVAL.superseded-2.yaml stay withdrawn. No new implementation, no change to the historical S-14 test. See STOP-12.md for the full stop report and ../NEXT.md DC-6 for the pending resource decision.
+
+2026-12-21. Verified published stop record 92ced64 and tree 1d75543d2c49956051915166c11e0b264d3c686a. DC-6 answered, no other authority change. Reserve dispatch 156 for c9 group 3 after this checkpoint is pushed and verified. Triage 12 remains in force.

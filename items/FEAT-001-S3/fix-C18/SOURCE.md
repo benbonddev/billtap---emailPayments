@@ -302,3 +302,11 @@ AUTHORITY.md, DF-01 (2026-12-07), owner-attributed record, verbatim:
 The owner's earlier clarification in this conversation, verbatim:
 
 > 1 why are you asking me? You don’t have to designs ? Designs I think lay out good direction, gaps are filled in during development or repair design phase. 2 why are you asking me to publish ? There is no guidance on how module fix process should happen ?
+
+## DC-6, owner authorization, 2026-12-21
+
+The owner was asked to raise only the total design dispatch limit from 154 to 166, counting the stop assessment and keeping other limits unchanged. The owner replied verbatim:
+
+> Yes, make sure resume checkpoint is saved to git before you resume, if already done so, go ahead
+
+The remote item ref, Git tree and resume record at 92ced6436b5a51ab59f1a4d6e7d67292791026ea were verified against the local checkpoint before resuming. The prior stop assessment is charged as 155. Up to 11 further assignments are available. This changes no other limit, scope, gate or publication boundary. Publish this decision and verify the new checkpoint before sending the next assignment.
