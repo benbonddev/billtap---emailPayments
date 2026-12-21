@@ -334,3 +334,5 @@ D-010 transcribed gate 159 verbatim. Its synthetic probe demonstrates the cross-
 c10 missions grouped as returned, without regrouping or conclusions. All five directions assigned. The question and evidence roots remain separate.
 
 P33 answered. A stored payment ID can reach a host occurrence outside every allocation. Inference is occurrence-scoped. Overlay projection uses the ID across the supplied rows. Await the full c10 writer and consumer checks before revising the rule.
+
+C10 impact groups returned. Group 1 complete. Group 2 M04 complete, M05–06 partial on consumer and issued state. Only group 2 supplied follow-up questions. Send F01 and F02 together unchanged on the registered sources. No access to operational data or expansion of the module boundary.

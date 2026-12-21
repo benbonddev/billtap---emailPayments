@@ -1,4 +1,3 @@
 verdict: needs-impact
-PREMISES: P33
 
-C7b assignments reserved. No clearance.
+C7b, complete c10 follow-up and fold. No clearance.

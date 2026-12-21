@@ -1,0 +1,1 @@
+None. M01–M03 are answered for the registered pure-engine revision. The report explicitly separates declared future app behavior and external host/deployment facts from observed code; no available source can establish those implementations.

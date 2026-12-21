@@ -2,15 +2,15 @@
 
 ## Where work stopped
 
-P33 answered at 7fede55.
+c10 M01–M04 returned, M05–06 partial.
 
 ## Next action
 
-Receive both c10 groups. Check follow-up files before the consolidated fold.
+Resolve the remaining consumer boundaries and consolidate the C7b rule before the scoped gate.
 
 ## In flight
 
-Researchers 162 and 163. No implementation authorized by this checkpoint.
+Plan2 dispatch 164, the single follow-up round for c10 group 2. No source edit.
 
 C18 re-entry 2 is open. Do not implement a superseded handoff. Read OWNER-2026-12-20.md, fix-C18/00_ORIENT.md, BUDGET.md and the latest gate records. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 
