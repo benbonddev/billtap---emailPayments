@@ -34,3 +34,5 @@ Adjudication C18-S3-ADJ-1: the design holds. The disagreement is with the S-78 c
 C18-S3-CHALLENGE-2 resolved through 115ada5 and the independent S-78-T comparison. Recheck G-T, K, J and L and exercise the additional P and KX controls. The test extension preserves the actual correction predicates and is confined to the same coverage scope. 1/14 reviews used for repair 3, 0/14 for repair 4.
 
 Repair 3 review 2/14 assigned to this candidate. Earlier rounds preserved. Only the blind, three-file code handoff goes to the fresh reviewer. No clearance until disposition and a candidate comparison.
+
+- S3 review 2 returned on f4aef300b0bf35a34f745e987e4ddb710334be52. See C18-S3-REVIEW-2.md. F1 investigation and developer disposition pending. The isolated repeat in a clean dependency install uses the f4aef30 archive, with hashes matching the working tree. It does not attest to any later source change.
