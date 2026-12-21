@@ -22,14 +22,13 @@ gates:
   record: items/FEAT-001-S3/scenarios/REVIEW-A.md and REVIEW-B.md (blind working in REVIEW-BLIND-A.md and REVIEW-BLIND-B.md;
     written in two groups, S-01..S-39 and S-40..S-68; first passed at 473bfc3, re-passed after Dispute 1 in REVIEW-A.md)
 - gate: design-C18
-  result: passed
-  cleared_commit: 0d39ef26946f81de022817ab8f2b109625f733e8
-  authorized_by: AUTHORITY.md
-  record: fix-C18/APPROVAL.yaml, independent C11 closer and identical freeze copy. Supersedes C8.
+  result: pending
+  cleared_commit: null
+  record: C11 withdrawn on external C12. C12-1 P1 requires an amended design and a fresh closer.
 - gate: scenarios-C18
-  result: passed
-  cleared_commit: 42b30d698d886588c67920fd89471ed3b6259ae4
-  record: C18-ACCEPTED.md, independent writer and blind working for both supplements and the S-78-T recheck. REVIEW-C18-S-78-T.md governs challenged cases, REVIEW-C18-S-78.md otherwise. Preserve REVIEW-C18-S-14-C18.md and earlier accepted controls.
+  result: pending
+  cleared_commit: null
+  record: Prior comparisons preserved at 42b30d6. Two-return coverage and any amended C10a comparison remain open.
 - gate: code-review-C18-S1
   result: passed
   cleared_commit: 37088fa30704eef4f2546c80395f5820624e630d
@@ -45,19 +44,21 @@ gates:
 - gate: code-review-C18-S4
   result: pending
   cleared_commit: null
-  record: build/C18-S4-REPORT.md with C11 addendum. Independent review 1/14 assigned.
+  record: build/C18-S4-REVIEW-1.md F1 confirmed, design reopened by C18-S4-ADJ-2.md. Next review 2/14.
 - gate: code-review-S3
   result: pending
   cleared_commit: null
   record: 'items/FEAT-001-S3/build/S3-REVIEW.md: 18 cycles used, none passing; ceiling now 31 under OWNER-2026-12-20.md.
-    Old approval superseded. C11 governs after re-entry 2. Implementation, independent code reviews and verification remain due.'
+    C11 withdrawn after C12. Repair 4, integrated review, cycle 19 and verification remain due.'
 - gate: verification
   result: pending
   cleared_commit: null
   record: null
 unfinished:
-- path: build/C18-S4-REVIEW-1.md
-  lacks: "Developer disposition and clearance, or evidence for the next correction."
+- path: fix-C18/
+  lacks: "C12-1, triage, design and independent clearance."
+- path: scenarios/
+  lacks: "Independent C10a cases after design."
 - path: build/
-  lacks: "Remaining repair and integrated review, outer review and verification."
+  lacks: "Repair 4 proof and review 2, integrated review, S3 review 19 and final verification."
 exceptions: []

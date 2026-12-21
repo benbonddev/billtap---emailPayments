@@ -9,13 +9,13 @@ Earlier extensions D-004, D-008 and D-015 remain history. No consumed counter re
 | Problem research rounds per question set | Preserve each published set's history; later set records unavailable | 3 | 7 |
 | Impact rounds per candidate | 10 (c10, C7b) | 6 | 10 |
 | Scoped re-gates after the first gate | 3 | 2 | 6 |
-| Deep review cycles per lineage | 11 | 18 | 22 |
-| Review returns across lineages | 11 | 36 | 40 |
-| Dispatches across roles and re-entries | 166 | 154 | 166 |
+| Deep review cycles per lineage | 12 | 18 | 22 |
+| Review returns across lineages | 12 | 36 | 40 |
+| Dispatches across roles and re-entries | 167 | 154 | 166 |
 | Outer S3 code review cycles | 18 | 27 | 31 |
 
 Current role totals: plan1 19; plan2 106; verify 9; investigate 6; gate 4;
-red-team 1; closer 8; architect 13. Sum: 166. Next new dispatch: 167.
+red-team 1; closer 8; architect 14. Sum: 167. Next new dispatch: 168.
 
 The last published orientation only counted 100 dispatches and impact c1-c5. The
 later session's conversation record reports completed consumption through dispatch
@@ -217,3 +217,7 @@ No ordinary dispatch after 166 without further authority. The number 167 is rese
 166: C11 returned on 0d39ef26946f81de022817ab8f2b109625f733e8. D-010 verbatim transcription in 07_CYCLES/C11.closer.md. Review copy and source basis unchanged. 11 returns consumed. Fold pending.
 
 C11 folded unchanged and frozen at re-entry 2. 166/166 dispatches, 11/22 cycles, 11/40 returns, 10/10 impact rounds, 3/6 re-gates. No build role counts as an additional deep design dispatch.
+
+C12 external, re-entry 3. The build adjudication is also the external return. Charge it once, as cycle 12/22 and return 12/40. No deep dispatch for the build roles. No new impact round. 10/10 impact and 166/166 deep dispatches before the permitted stop assessment.
+
+167: sole stop assessment, fresh gpt-6.1-sol xhigh. Triage 13 on every change and outstanding coverage, with new gate, C7b, C12 and review evidence. Stop exception only. No dispatch 168 or new impact round without additional authority.

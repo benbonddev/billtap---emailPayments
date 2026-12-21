@@ -352,3 +352,7 @@ Baseline cross-check on unchanged 2c14f48 source before new code. Locked depende
 166: C11 returned on 0d39ef26946f81de022817ab8f2b109625f733e8. D-010 verbatim transcription in 07_CYCLES/C11.closer.md. Review copy and source basis unchanged. 11 returns consumed. Fold pending.
 
 C11 independent review of 0d39ef2 folded unchanged. No material raise or additional change. The split and linked-payment coverage amendment and the rest of the plan retain the same footprint and obligations. No new register row, premise, impact class or re-gate. Review and freeze copies match byte for byte, and their bodies match the implementation handoff. The pinned application and parent design hashes agree at review and freeze. Scenarios and build verification remain separate.
+
+## Re-entry 3, external C12 after the C11 freeze
+
+Withdraw 08_HANDOFF.md and APPROVAL.yaml unchanged as 08_HANDOFF.superseded-3.md and APPROVAL.superseded-3.yaml. C18-S4-ADJ-2.md is preserved verbatim as C12.external.md and RAISE-C12-1.md. The trigger is C18 repair 4 review 1 F1, the two-return case. The proposed C10a produces a different amount with only delivery order changed. No fold or new implementation authority. A fresh closer and freeze are required before dependent work resumes.

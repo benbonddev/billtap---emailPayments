@@ -2,17 +2,17 @@
 
 ## Where work stopped
 
-C18 S4 review 1 received at 5dd68780.
+C12-1 confirmed. Re-entry 3. A synthetic two-return sequence leaves 20000 or 10000 cents outstanding depending on delivery order.
 
 ## Next action
 
-Disposition the return before any affected edits or clearance. Keep the candidate at the recorded commit for comparison.
+Keep the tested candidate. Collect the sole stop assessment and record the resource decision. No implementation from the superseded handoff.
 
 ## In flight
 
-Independent P1 investigation, existing developer and fresh design adjudicator. Source unchanged by this checkpoint.
+Dispatch 167, architect stop triage 13. All build roles returned.
 
-C18 design C11 is review-cleared at 0d39ef2 under the standing mandate. Use fix-C18/APPROVAL.yaml and 08_HANDOFF.md. Read OWNER-2026-12-20.md and fix-C18/BUDGET.md. Deep consumption 166/166 if reopened. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
+C18 re-entry 3 is open. Do not implement a superseded handoff. Read OWNER-2026-12-20.md, OWNER-2026-12-21.md, fix-C18/00_ORIENT.md, BUDGET.md and the latest gate records. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 
 ## Existing closing obligations
 

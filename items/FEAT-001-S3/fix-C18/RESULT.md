@@ -1,1 +1,1 @@
-Review-cleared at 0d39ef2. C11 frozen with unchanged source basis and byte-identical review and freeze copies. Standing build authorization under AUTHORITY.md. Scenario amendment and implementation proof still due.
+NOT READY. C12-1 reopens the approved C10a design. The review and current build are preserved. Only stop triage 13 is allowed at the current limits.

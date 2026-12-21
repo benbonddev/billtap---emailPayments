@@ -14,11 +14,11 @@
   their `out/` report files; the coordinator transcribed them (D-010). A replacement session checks its own tooling
   and records actual models/independence from the preserved `roles/<runtime>.yaml` bindings.
 - workspace: `items/FEAT-001-S3/fix-C18/` (the caller's mount); current e1 roots per `CONTEXT.md`, historical roots in `SOURCE.md`
-- dispatches: plan1 19 · plan2 106 · verify 9 · investigate 6 · gate 4 · red-team 1 · closer 8 · architect 13 · total 166 (prior consumption recovered from the session record; original later outputs unavailable).
+- dispatches: plan1 19 · plan2 106 · verify 9 · investigate 6 · gate 4 · red-team 1 · closer 8 · architect 14 · total 167 (prior consumption recovered from the session record; original later outputs unavailable).
 
-- stage: Re-entry 2, C11 cleared and frozen.
-- next: Use the C11 handoff. Reconcile synthetic split and S-14 cases independently before continuing the build.
-- ready: yes
+- stage: Re-entry 3, C12-1 P1. The C11 approval is withdrawn.
+- next: Only the single resource-stop assessment, 167. Then record the disposition and decision card. No further design or code.
+- ready: no
 - transcribed under D-010 so far: every p1/p1f report but p1f-g2; triages 1 and 2; c1 groups A, C, D, E, F (B extracted
   by script); c1f groups A-D, G; c2 groups 1-4; c3 groups 1, 5, 6 (2 from the runtime's saved copy); c4 groups 1, 3, 4, 5 (2 wrote its own files); c5 groups 1, 3, 4, 5, 7 (6 wrote its own files; 2 from the runtime's saved copy); v1 groups 1-5, 7 (6 wrote its own files)
 

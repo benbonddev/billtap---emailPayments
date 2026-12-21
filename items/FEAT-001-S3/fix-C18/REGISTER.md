@@ -597,3 +597,12 @@ Confirmed, owed R4. Triage 12 C7/C7a/F4/C10-1 and c9 G1–G3 with V8 distinguish
 Text verbatim in 05_GATE-3.md (gate d, previously also RETURN.md). Truth: accepted. The question’s explicit host payment list alone does not identify payment targets reached via an attempt. The confirmed discriminator is the gate's cross-key pair. Relationship: P-4, R4, Triage 12 F4/C7, within the existing question producer. Closure state: owed, repair 3. C7b must cover paired host occurrences without adding action authority and must add an independent discriminating proof. Escape: plan · the evidence was there but not integrated · compare every correction write identity including overlay targets against the question set, with an outside-allocation-key control. S6 issuance remains separate.
 
 Gate 159 disposition. Both elements owed in the existing R4, F4, P-4 and C10-1 repair. C7b enumerates all direct and paired payment keys, including the case with no corresponding allocation. C18-7k and 7l, synthetic S-78, prove precedence, projection, implicit pairing and no action enlargement. C7a, earlier proof and outstanding S6 X24 integration survive. No issue is closed without proof.
+
+## C12-1 — correction matching after a second return
+
+Verbatim external review in 07_CYCLES/C12.external.md and RAISE-C12-1.md. P1, C18-S4-REVIEW-1.md F1. The adjudication changes attribution from implementation to design.
+
+- Truth: confirmed against the C11 proposal. Deleting a counted transfer from K can retract a different payment's qualifying date. The fixed set of two returns yields different money. See C18-S4-INV-1.md, C18-S4-DISPOSITION-1.md and C18-S4-ADJ-2.md in ../build/.
+- Relationship: owed under product 03, R2, the accepted S-77 counted-date floor and the current-revision amount routes of C10a. It affects repair 4. The exception for arbitrary changes to the host or schedule cannot settle a pure delivery permutation.
+- Closure: open. Re-ground the correction mechanism and its consumers. Preserve single-return admission, exact identity and authority boundaries. Compare final counted amounts and remaining money in both orders for host and email payments. Do not infer an answer from a proposed algorithm or from the failing program. The other observed timing controls require discriminating expectations.
+- Escape: the single-return and statement-pair tests did not vary delivery of two returns sharing the evidence that set the watch endpoint. Replay of one proposal cannot establish cross-delivery equivalence.
