@@ -10,3 +10,5 @@ Continue the review allowances reconciled in fix-C18/BUDGET.md. The design revie
 - S2 review 2 returned on 1e2e58c5121b3f3ef80e67114d3b14fa1adac86a. See C18-S2-REVIEW-2.md. Developer disposition and gate decision pending.
 
 - Repair 2 cleared at 1e2e58c5121b3f3ef80e67114d3b14fa1adac86a. Review 2/14 and the developer's disposition are in C18-S2-REVIEW-2.md and C18-S2-DISPOSITION-2.md. The reviewed source and tests are unchanged at closure.
+
+- Repair 3 review 1/14 assigned to the candidate containing this line. Reviewer sees the three changed implementation files through the rendered minimal handoff. Repair 4 has no review yet.

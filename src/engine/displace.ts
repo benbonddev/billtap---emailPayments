@@ -80,7 +80,8 @@ export function displace(supplied: DisplaceInput): DisplacementPlan {
       continue;
     }
     // Each payment with live allocations here gets one picker (DD-09; one per suspended payment).
-    const options = bill.occurrences.filter((o) => o.state === 'open').map((o) => ({ billId: bill.billId, occurrence: o.key }));
+    const offered = [...new Set(bill.occurrences.filter((o) => o.state === 'open').map((o) => o.key))].sort();
+    const options = offered.map((occurrence) => ({ billId: bill.billId, occurrence }));
     const byAttempt = new Map<string, Allocation[]>();
     for (const a of here) byAttempt.set(a.attemptId, [...(byAttempt.get(a.attemptId) ?? []), a]);
     let first = true;

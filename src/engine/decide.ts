@@ -284,7 +284,7 @@ export function factsOf(unit: Unit, state: EngineState, env: DecideEnv): ClaimFa
     case 'statement': return statementFacts(common, claim, res, state, env);
     case 'failed': case 'returned': case 'cancelled': return correctionFacts(common, claim, res, state, env);
     case 'past_due': return pastDueFacts(common, claim, res, state, unit);
-    case 'credit': return { ...common, role: 'credit', matchesPayment: res.owner.kind === 'existing_attempt' || res.paymentId !== undefined || (res.paymentIds?.length ?? 0) > 0 };
+    case 'credit': return { ...common, role: 'credit', matchesPayment: res.attemptIds.length > 0 || res.paymentId !== undefined || (res.paymentIds?.length ?? 0) > 0 };
   }
 }
 
@@ -590,14 +590,33 @@ export function decideUnit(given: Unit, state: EngineState, env: DecideEnv, inde
     result: resultOf(rule.outcome),
     reasons,
     owner,
-    candidates: unit.owner.kind === 'several' ? unit.owner.list.flatMap(optionsOf) : single !== null && single.cycles !== undefined ? optionsOf(single) : [],
+    candidates: owner.kind === 'candidates' ? owner.options : [],
     changes: built.changes,
     effects: built.effects,
-    cards: built.cards,
+    cards: single !== null && single.cycles === undefined && (rule.outcome === 'ask' || rule.outcome === 'review' || rule.outcome === 'reconcile')
+      ? built.cards.map((card) => paymentCard(card, single, state, index)) : built.cards,
     inputs: { version: 2, facts, context: contextOf(given, state, selectionState, env) },
   };
-  void index;
   return withSigner(proposal, single, unit, env);
+}
+
+/** A question about payments covers its unit and every cycle an answer may affect (DD-23).
+ * A placement picker instead covers precisely its offered choices. */
+function paymentCard(card: CardSpec, res: CandidateResolution, state: EngineState, index: number): CardSpec {
+  const occurrences = new Set(card.occurrences);
+  for (const ref of card.attempts ?? []) {
+    const key = occurrenceOfAttempt(state, refId(ref, index));
+    if (key !== undefined) occurrences.add(key);
+  }
+  if (card.payments !== undefined) {
+    const named = new Set(card.payments);
+    for (const o of res.cand.bill.occurrences) {
+      if (o.payments.some((p) => named.has(p.paymentId))) occurrences.add(o.key);
+    }
+  }
+  const options = res.link === 'several' && res.owner.kind === 'candidates'
+    ? res.owner.options.map((o) => ({ billId: res.cand.bill.billId, occurrence: o.occurrence })) : undefined;
+  return { ...card, occurrences: [...occurrences].sort(), ...(options === undefined ? {} : { options }) };
 }
 
 function withSigner(p: DecisionProposal, single: CandidateResolution | null, unit: Unit, env: DecideEnv): DecisionProposal {
@@ -723,7 +742,7 @@ function acceptedOn(state: EngineState, key: OccurrenceKey): string[] {
 
 /** The user's entries on a cycle, which a "which payment failed" card also offers (A18). */
 function entriesOn(bill: HostBill, key: OccurrenceKey): { payments?: string[] } {
-  const ids = bill.occurrences.find((o) => o.key === key)?.payments.map((p) => p.paymentId).sort() ?? [];
+  const ids = [...new Set(bill.occurrences.find((o) => o.key === key)?.payments.map((p) => p.paymentId))].sort();
   return ids.length === 0 ? {} : { payments: ids };
 }
 
@@ -750,9 +769,17 @@ function several(unit: Unit, facts: ClaimFacts, rule: OutcomeRule, out: Built): 
     for (const r of list) out.effects.push(monitoring('payment_scheduled', 'silent', r.cand.view.billId, r.occurrence));
     return;
   }
-  const options = list.flatMap((r) => (r.cycles ?? [r.occurrence]).map((occurrence) => ({ billId: r.cand.view.billId, occurrence })));
+  // Interpretations remain distinct owners even when they offer the same selectable bill/cycle pair.
+  const byBill = new Map<string, Set<OccurrenceKey>>();
+  for (const r of list) {
+    const billId = r.cand.view.billId;
+    const keys = byBill.get(billId) ?? new Set<OccurrenceKey>();
+    for (const key of r.cycles ?? [r.occurrence]) keys.add(key);
+    byBill.set(billId, keys);
+  }
+  const options = [...byBill].flatMap(([billId, keys]) => [...keys].map((occurrence) => ({ billId, occurrence })));
   const billIds = [...new Set(options.map((o) => o.billId))];
-  const occurrences = options.map((o) => o.occurrence);
+  const occurrences = [...new Set(options.map((o) => o.occurrence))].sort();
   // The card shows the claim being decided: one of the unit's kind, in the candidates' sorted order (cycle 6, P2).
   const shown = shownClaim(list, unit.kind);
   const amount = shown === undefined ? {} : amountFields(shown.claim, shown.bill);
@@ -853,9 +880,10 @@ function askCard(rule: OutcomeRule, facts: ReceivedFacts | CreditFacts, claim: C
     return;
   }
   if (res.cycles !== undefined) {
-    const options = res.cycles.map((occurrence) => ({ billId, occurrence }));
+    const occurrences = [...new Set(res.cycles)].sort();
+    const options = occurrences.map((occurrence) => ({ billId, occurrence }));
     out.cards.push({
-      kind: 'two_cycles', actions: ['pick', 'reject'], occurrences: res.cycles, options, wording: { reasonCode: 'two_cycles', params: {} }, ...base,
+      kind: 'two_cycles', actions: ['pick', 'reject'], occurrences, options, wording: { reasonCode: 'two_cycles', params: {} }, ...base,
       // The scheduled payment a receipt confirms is the one to place (cycle 12; A26).
       ...(res.places === true ? { attempts: res.attemptIds.map(refTo) } : {}),
     });

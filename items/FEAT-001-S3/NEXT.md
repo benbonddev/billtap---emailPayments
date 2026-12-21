@@ -2,15 +2,15 @@
 
 ## Where work stopped
 
-C18 repair 3 supplemental inputs and expectations settled through the independent comparison.
+C18 repair 3 is built and passed coordinator validation. The review target is this commit.
 
 ## Next action
 
-Finish one-off card scan and all validation. Checkpoint the candidate before its first blind code review.
+Collect the return in build/C18-S3-REVIEW-1.md and return it to the developer for disposition.
 
 ## In flight
 
-Repair 3 developer and coordinator verification. The stimulus supplement affects no previously passed repair. No implementation checkpoint in this commit.
+Repair 3 review 1/14 on this checkpoint. No concurrent implementation. Resume a lost review on the same candidate.
 
 C18 design C8 is review-cleared at cd1d046 under the standing mandate. Use fix-C18/APPROVAL.yaml and 08_HANDOFF.md. Read OWNER-2026-12-20.md and fix-C18/BUDGET.md. Deep consumption 150/154 if reopened. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 

@@ -13,6 +13,7 @@ import { canonicalContext, canonicalInput, canonicalState } from '../canonical';
 import { mapContext, mapInput, orderVariants, rotate } from './permute';
 import { resolveEvent, resolveOwner } from '../owner';
 import { bankingCalendar } from '../../core/bankingCalendar';
+import { addDays } from '../../core/civilDate';
 import { encode, decodeStored } from '../../records/codec';
 import { stableStringify } from '../../core/digest';
 import { applyChanges } from '../state';
@@ -1517,4 +1518,473 @@ it('[C18-11h/i, S-71 G] twelve independent transfers retain 66 earlier provision
   const s = finalState(i, ps);
   expect(s.attempts.reduce((n, a) => n + a.amountCents, 0)).toBe(120000);
   expect(s.host.map((b) => view(s, b.occurrences[0]!.key).remainingCents)).toEqual(Array(12).fill(0));
+});
+
+// Synthetic S-72–74. Payment amounts are USD 100.00 unless the independent case specifies USD 75.00.
+// Keys denote stored allocations even when the host read omits their occurrences.
+const O72 = 'bill-A@2026-10-07', N72 = 'bill-A@2026-11-07', K72 = 'bill-A@2026-09-07';
+const oct = (d: number): string => '2026-10-' + String(d).padStart(2, '0');
+const nov = (d: number): string => '2026-11-' + String(d).padStart(2, '0');
+function clock73(i: DecideInput, date: string): DecideInput {
+  return { ...i, now: { device: at(date), anchored: { at: at(date), source: 'google_date', skewMs: 0 } } };
+}
+const row72 = (key: string): HostOccurrence => ({
+  ...openOcc('bill-A', key.slice(-10), 10000), fingerprint: 'fp-' + (key === O72 ? 'O' : key === N72 ? 'N' : 'K'),
+});
+const userRow = (key: string, paymentId: string, paidOn: string): HostOccurrence => ({
+  ...row72(key), remainingCents: 0, userPaymentCeilingCents: 0, payments: [{ paymentId, paidOn, amountCents: 10000, intent: 'partial' }],
+});
+
+interface Member72 {
+  readonly id: string;
+  readonly lifecycle: PaymentAttempt['lifecycle'];
+  readonly date: string;
+  readonly key?: string | undefined;
+  readonly number?: string | undefined;
+  readonly end?: string | undefined;
+  readonly reversed?: boolean;
+}
+function member(id: string, lifecycle: Member72['lifecycle'], date: string, key?: string, number?: string, end?: string, reversed = false): Member72 {
+  return { id, lifecycle, date, key, number, end, reversed };
+}
+
+function groupInput(
+  scenario: 72 | 73 | 74, c: ClaimView, members: readonly Member72[] = [], rows: readonly HostOccurrence[] = [row72(O72), row72(N72)],
+): DecideInput {
+  const now = at(scenario === 74 ? addDays(c.effectiveDate, 1) : c.effectiveDate);
+  const attempts = members.map((m) => attempt({
+    id: m.id, lifecycle: m.lifecycle, effectiveDate: m.date, amountCents: 10000, source: m.lifecycle === 'scheduled' ? 'scheduled' : 'recorded',
+    ...(m.number === undefined ? {} : { confirmationNumber: m.number }), ...(m.end === undefined ? {} : { endedOn: m.end }), evidenceIds: [scenario === 72 ? 'old-observation' : 'obs-old'],
+    ...(m.lifecycle === 'withdrawn' ? { withdrawnBy: 'undo' as const } : {}),
+  }));
+  const reversedAt = at(scenario === 72 ? nov(3) : scenario === 73 ? oct(15) : oct(25), '12:00:00.000');
+  const allocations = members.flatMap((m) => m.key === undefined ? [] : [
+    alloc('al-' + m.id, m.id, m.key, 10000, m.reversed || ['failed', 'cancelled', 'withdrawn'].includes(m.lifecycle) ? reversedAt : undefined),
+  ]);
+  const i = input({
+    bills: [bill({ occurrences: rows })], bindings: [binding({
+      bindingId: 'bnd-A', senderDomain: 'acme.example', signingDomains: ['acme.example'], amountLocator: scenario === 74 && c.kind === 'credit' ? 'credit-label' : 'paid-label',
+    })], cycles: [cycle(O72), cycle(N72)], attempts, allocations,
+    verdict: verified(now, 'acme.example'), now, events: [ev(0, interp('bnd-A', [c]))],
+  });
+  return { ...i, observation: { ...i.observation, id: 'obs-current', sentAt: at(c.effectiveDate, '13:00:00.000') }, reportedFailures: [] };
+}
+const paidReceipt = (date: string, conf?: string) => claim('received', [loc(10000, 'paid', 'paid-label')], date, conf === undefined ? {} : { conf });
+const credit74 = (conf?: string, date = oct(27)) => claim('credit', [loc(10000, 'credit', 'credit-label')], date, conf === undefined ? {} : { conf });
+const namedOwner = (attemptId: string) => ({ kind: 'existing_attempt', attemptId });
+const bindingOwner = (occurrence: string) => ({ kind: 'owner', occurrence, binding: { bindingId: 'bnd-A', revision: 1 }, early: false });
+
+function groupCard(
+  p: DecisionProposal, kind: string, ids: readonly string[], keys: readonly string[], payments: readonly string[] = [],
+): void {
+  const c = only(p.cards);
+  expect(c.kind).toBe(kind);
+  expect(c.attempts ?? []).toEqual(ids.map((id) => ({ id })));
+  expect(c.payments ?? []).toEqual(payments);
+  expect(c.occurrences).toEqual(keys);
+}
+function groupAsk(i: DecideInput, key: string, ids: readonly string[], keys: readonly string[], payments: readonly string[] = []): DecisionProposal {
+  const p = only(decideVariants(i));
+  expect(p).toMatchObject({ ruleId: 'R9.ask', outcome: 'ask', occurrence: key, owner: bindingOwner(key), changes: [], effects: [] });
+  expect(p.inputs.facts).toMatchObject({ role: 'received', relation: 'other_accepted' });
+  groupCard(p, 'another_payment_email', ids, keys, payments);
+  return p;
+}
+
+describe('[logic] synthetic S-72 receipt group membership before placement (C18-4a–g)', () => {
+  const w = member('att-w', 'withdrawn', nov(8), N72), l = member('att-l', 'accepted', nov(6), O72);
+
+  it.each([['A', nov(4), 'C123'], ['C1 supplement', nov(10), undefined]] as const)('%s: sole named/amount live receipt attaches on N', (label, date, number) => {
+    const live = member('att-l', 'accepted', label === 'A' ? nov(4) : nov(6), N72, number);
+    const members = label === 'A' ? [member('att-w', 'withdrawn', nov(1), O72), live] : [live];
+    const i = groupInput(72, paidReceipt(date, number), members);
+    const p = only(decideVariants(i));
+    expect(p).toMatchObject({ ruleId: 'R9.same_payment', occurrence: N72, owner: namedOwner('att-l'), cards: [] });
+    expect(p.inputs.facts).toMatchObject({ relation: 'same_payment' });
+    expect(p.changes).toEqual([{ kind: 'attach_evidence', attempt: { id: 'att-l' }, observationId: 'obs-current' }]);
+    const end = finalState(i, [p]);
+    expect(end.allocations).toEqual(canonicalState(i).allocations);
+    expect([view(end, O72).remainingCents, view(end, N72).remainingCents]).toEqual([10000, 0]);
+  });
+
+  it.each([['att-l', 'att-w'], ['aa', 'zz'], ['zz', 'aa']])('B: dated live/withdrawn amount group (%s, %s)', (live, undone) => {
+    groupAsk(groupInput(72, paidReceipt(nov(10)), [{ ...w, id: undone }, { ...l, id: live }]), O72, [live, undone], [O72, N72]);
+  });
+  it('C1 original: fully paid O, later open N asks about the same amount', () => {
+    groupAsk(groupInput(72, paidReceipt(nov(10)), [l]), N72, ['att-l'], [O72, N72]);
+  });
+  it('C2: numbered withdrawn member outranks the other live amount', () => {
+    groupAsk(groupInput(72, paidReceipt(nov(10), 'ONLY-W'), [{ ...w, number: 'ONLY-W' }, { ...l, date: nov(9), number: 'OTHER' }]),
+      N72, ['att-w'], [N72]);
+  });
+  it('D: withdrawn amount tier excludes a matching host entry', () => {
+    const host = settledOcc('bill-A', oct(7), 10000, 'pay-user', nov(9));
+    groupAsk(groupInput(72, paidReceipt(nov(10)), [w], [host, row72(N72)]), N72, ['att-w'], [N72]);
+  });
+  const ended = member('att-f', 'failed', oct(30), O72, 'C9', nov(3)), undone = member('att-w', 'withdrawn', nov(1), N72);
+  it('E: exact ended receipt excludes the withdrawn amount tie', () => {
+    const p = only(decideVariants(groupInput(72, paidReceipt(nov(4), 'C9'), [undone, ended])));
+    expect(p).toMatchObject({ ruleId: 'R9.ask', occurrence: O72, owner: namedOwner('att-f'), changes: [], effects: [] });
+    expect(p.inputs.facts).toMatchObject({ relation: 'failed_after' });
+    groupCard(p, 'receipt_after_return', ['att-f'], [O72]);
+  });
+  it('F: the inclusive five-day ended tie joins the withdrawn group', () => {
+    groupAsk(groupInput(72, paidReceipt(nov(4)), [undone, ended]), O72, ['att-f', 'att-w'], [O72, N72]);
+  });
+  it('G2: only exactly numbered ended/withdrawn members join', () => {
+    groupAsk(groupInput(72, paidReceipt(nov(4), 'MULTI'), [
+      { ...ended, number: 'MULTI' }, { ...undone, number: 'MULTI' }, member('att-extra', 'accepted', nov(2), N72),
+    ]), O72, ['att-f', 'att-w'], [O72, N72]);
+  });
+  const a = member('att-a', 'accepted', nov(1), O72, 'MULTI'), b = member('att-b', 'accepted', nov(4), N72, 'MULTI');
+  it('G1: both live exact-number members ask even when the paid amount fits both', () => {
+    groupAsk(groupInput(72, paidReceipt(nov(4), 'MULTI'), [a, b]), O72, ['att-a', 'att-b'], [O72, N72]);
+  });
+  it.each(['H1', 'H1 no host', 'H1 fallback', 'H1 later fallback', 'H3', 'H3 no host'])('%s: keyless and retained members remain named', (mode) => {
+    const retained = mode.startsWith('H3'), fallback = mode.includes('fallback');
+    const rows = mode.endsWith('no host') ? [] : retained ? [row72(N72)] : [row72(O72), row72(N72)];
+    const members = [{ ...a, key: retained ? O72 : undefined, reversed: retained }, { ...b, key: fallback ? O72 : N72 }];
+    // A full Nov 4 mark on O pushes N's opening to Nov 5. On Nov 5 the first member's home
+    // is N even though the second member holds O; on Nov 4 its home and the held key are both O.
+    const later = mode === 'H1 later fallback', key = retained || (fallback && !later) ? O72 : N72;
+    const keys = retained || later ? [O72, N72] : [key];
+    groupAsk(groupInput(72, paidReceipt(nov(later ? 5 : 4), 'MULTI'), members, rows), key, ['att-a', 'att-b'], keys);
+  });
+  it('H2: no anchor returns no owner, including a tempting amount-only record', () => {
+    const i = { ...groupInput(72, paidReceipt(nov(4), 'MULTI'), [
+      { ...a, key: undefined }, { ...b, key: undefined }, member('att-l', 'accepted', nov(3)),
+    ], []), cycles: [] };
+    const p = only(decideVariants(i));
+    expect(p).toMatchObject({ owner: { kind: 'none' }, occurrence: null, cards: [], changes: [], effects: [] });
+  });
+  it('H2 control: a fully keyless exact group cannot fall through to a lower live amount with a retained key', () => {
+    const i = groupInput(72, paidReceipt(nov(4), 'MULTI'), [
+      { ...a, key: undefined }, { ...b, key: undefined }, member('att-l', 'accepted', nov(3), O72),
+    ], []);
+    expect(only(decideVariants(i))).toMatchObject({ owner: { kind: 'none' }, occurrence: null, cards: [], changes: [], effects: [] });
+  });
+  it('I: only N remains open. Due-only display cannot match an email payment', () => {
+    const i = groupInput(72, claim('received', [loc(10000, 'due', 'due-label')], nov(10)), [w, l]);
+    const p = only(decideVariants(i));
+    expect(p).toMatchObject({ ruleId: 'R9.ask', owner: bindingOwner(N72), occurrence: N72, ownerLocator: 'due-label', changes: [], effects: [] });
+    expect(p.inputs.facts).toMatchObject({ paid: false, relation: 'new', match: 'no_basis' });
+    groupCard(p, 'ask', [], [N72]);
+    expect(only(p.cards)).toMatchObject({ amountCents: 10000 });
+  });
+});
+
+describe('[logic] synthetic S-73 complete failure dates and original receipt predicates (C18-5a–g)', () => {
+  const ret = (date: string, conf?: string) => claim('returned', [loc(10000, 'paid', 'failure-label')], date, conf === undefined ? {} : { conf });
+  const history = (i: DecideInput, ...claims: ClaimView[]): DecideInput => ({
+    ...i, reportedFailures: claims.map((c, n) => ({ billId: 'bill-A', observationId: 'report-' + n, claim: c })),
+  });
+  const result = (p: DecisionProposal, after: boolean, key: string, ids: string[], keys: string[]) => {
+    expect(p).toMatchObject({
+      ruleId: after ? 'R9.ask' : 'R9.kept_as_evidence', outcome: after ? 'ask' : 'ignore', occurrence: key, changes: [], effects: [],
+      owner: ids.length === 1 ? namedOwner(ids[0]!) : bindingOwner(key),
+    });
+    expect(p.inputs.facts).toMatchObject({ role: 'received', relation: after ? 'failed_after' : 'failed_on_or_before' });
+    if (after) groupCard(p, 'receipt_after_return', ids, keys);
+    else expect(p.cards).toEqual([]);
+  };
+
+  it.each([['A', 8], ['B', 10]] as const)('%s: all report dates count, with no invented payment IDs', (_label, day) => {
+    const i = history(groupInput(73, paidReceipt(nov(10))), ret(nov(12)), ret(nov(day)));
+    result(only(decideVariants(i)), day === 8, O72, [], [O72]);
+    for (const [keys, anchor] of [[[O72, N72], O72], [[N72], N72], [[O72], O72]] as const) {
+      const dated = history(clock73(groupInput(73, paidReceipt(nov(10)), [], keys.map(row72)), nov(13)), ret(nov(12)), ret(nov(day)));
+      result(only(decideVariants(dated)), day === 8, anchor, [], [anchor]);
+    }
+  });
+  it.each([['att-a', 'att-b'], ['aa', 'zz'], ['zz', 'aa']])('C: ended number group includes both dates (%s, %s)', (a, b) => {
+    const i = groupInput(73, paidReceipt(oct(5), 'C-SHARED'), [
+      member(a, 'failed', oct(1), O72, 'C-SHARED', oct(2)), member(b, 'cancelled', oct(2), N72, 'C-SHARED', oct(9)),
+    ]);
+    result(only(decideVariants(i)), true, O72, [a, b], [O72, N72]);
+  });
+  it.each([10, 3])('D/D2: Oct 3 reported return contributes a date beside a single attempt ended Oct %i', (day) => {
+    const i = history(groupInput(73, paidReceipt(oct(5)), [member('att-f', 'failed', oct(1), O72, undefined, oct(day))]), ret(oct(3)));
+    result(only(decideVariants(i)), true, O72, ['att-f'], [O72]);
+  });
+  it.each(['one event', 'separate events'])('E: return first, one linked transfer and one reversal (%s)', (layout) => {
+    const receipt = paidReceipt(oct(12)), returned = ret(oct(10));
+    const base = groupInput(73, receipt, [member('a1', 'accepted', oct(8), O72)]);
+    const events = layout === 'one event' ? [ev(0, interp('bnd-A', [receipt, returned]))] :
+      [ev(0, interp('bnd-A', [receipt])), ev(1, interp('bnd-A', [returned]))];
+    const i = { ...base, events };
+    const ps = decideVariants(i);
+    expect(ps).toHaveLength(2);
+    expect(ps[0]).toMatchObject({ outcome: 'reopen', owner: namedOwner('a1') });
+    expect(ps[0]!.changes).toEqual(expect.arrayContaining([
+      expect.objectContaining({ kind: 'set_attempt_status', attempt: { id: 'a1' }, endedOn: oct(10) }),
+      expect.objectContaining({ kind: 'reverse_allocation', allocationId: 'al-a1' }),
+    ]));
+    expect(ps[0]!.effects).toEqual([expect.objectContaining({ event: 'payment_reopened', priority: 'high' })]);
+    result(ps[1]!, true, O72, ['a1'], [O72]);
+    expect(view(i, O72).remainingCents).toBe(0);
+    expect(view(finalState(i, ps), O72).remainingCents).toBe(10000);
+  });
+  const c1 = paidReceipt(oct(10), 'C1');
+  it('F1: an exact report number ties the receipt even though two numbered claims cannot use the amount route', () => {
+    const i = history(groupInput(73, c1), ret(oct(14), 'C1'));
+    for (const snapshot of [i, clock73(i, oct(15))]) result(only(decideVariants(snapshot)), false, O72, [], []);
+  });
+  it.each(['one event', 'separate events'])('F2: named receipt/return, all supply orders (%s)', (layout) => {
+    const returned = ret(oct(14), 'C1');
+    const events = layout === 'one event' ? [ev(0, interp('bnd-A', [c1, returned]))] :
+      [ev(0, interp('bnd-A', [c1])), ev(1, interp('bnd-A', [returned]))];
+    const base = groupInput(73, c1);
+    const i = { ...clock73(base, oct(15)), events,
+      observation: { ...base.observation, sentAt: at(oct(14), '13:00:00.000') } };
+    const ps = decideVariants(i);
+    expect(ps).toHaveLength(2);
+    expect(ps[0]).toMatchObject({ ruleId: 'R6.same_email', outcome: 'ignore', occurrence: O72, cards: [], changes: [], effects: [] });
+    result(ps[1]!, false, O72, [], []);
+    const end = finalState(i, ps);
+    expect([view(end, O72).remainingCents, view(end, N72).remainingCents]).toEqual([10000, 10000]);
+  });
+  it('F2: independently permute both event and claim arrays with stable roles and identities', () => {
+    // Two claims alone can share one event or occupy two single-claim events (tested above).
+    // An empty interpretation-free event is a separate control making both permutations observable together.
+    const base = clock73(groupInput(73, c1), oct(15)), returned = ret(oct(14), 'C1');
+    let expected: readonly DecisionProposal[] | undefined;
+    for (const claims of [[c1, returned], [returned, c1]]) {
+      const pair = ev(0, interp('bnd-A', claims)), empty = ev(1);
+      for (const events of [[pair, empty], [empty, pair]]) {
+        const i = { ...base, events, observation: { ...base.observation, sentAt: at(oct(14), '13:00:00.000') } };
+        const ps = decide(i);
+        if (expected !== undefined) expect(ps).toEqual(expected);
+        expected = ps;
+        const pairOnly = ps.filter((p) => p.subject.kind === 'claim' && p.subject.eventKey.startsWith('0:'));
+        expect(pairOnly.map((p) => [p.ruleId, p.occurrence])).toEqual([['R6.same_email', O72], ['R9.kept_as_evidence', O72]]);
+        for (const p of ps) {
+          expect(p.changes).toEqual([]);
+          expect(p.effects).toEqual([]);
+          expectTransport(i, p);
+        }
+      }
+    }
+  });
+  it.each([8, 14])('F3/F4: exact report number and amount-only failed attempt both count (Oct %i)', (day) => {
+    const i = history(groupInput(73, c1, [member('f1', 'failed', oct(9), O72, undefined, oct(12))]), ret(oct(day), 'C1'));
+    for (const snapshot of [i, clock73(i, oct(15))]) result(only(decideVariants(snapshot)), day === 8, O72, ['f1'], [O72]);
+  });
+  const noOperand = (conf?: string) => claim('returned', [loc(10000, 'due', 'due-label'), loc(7000, 'balance', 'bal-label')], oct(14), conf === undefined ? {} : { conf });
+  it('H: exact number matches a return without a financial correction operand', () => {
+    const i = history(groupInput(73, c1), noOperand('C1'));
+    for (const snapshot of [i, clock73(i, oct(15))]) result(only(decideVariants(snapshot)), false, O72, [], []);
+  });
+  it.each(['F5', 'H2'])('%s: no matching report leaves an eligible USD 100 receipt on O', (mode) => {
+    const number = mode === 'F5' ? 'C2' : 'C1';
+    const i = history(groupInput(73, paidReceipt(oct(10), number)), mode === 'F5' ? ret(oct(14), 'C1') : noOperand());
+    const p = only(decideVariants(i));
+    expect(p).toMatchObject({ ruleId: 'R9.auto', owner: bindingOwner(O72), occurrence: O72, ownerLocator: 'paid-label' });
+    expect(p.inputs.facts).toMatchObject({ paid: true, relation: 'new', match: 'equal' });
+    expect(p.changes).toEqual([
+      expect.objectContaining({ kind: 'create_attempt', lifecycle: 'accepted', amountCents: 10000, confirmationNumber: number }),
+      expect.objectContaining({ kind: 'allocate', amountCents: 10000, occurrence: O72 }),
+    ]);
+    expect(p.effects).toEqual([expect.objectContaining({ event: 'payment_confirmed', priority: 'silent' })]);
+    const end = finalState(i, [p]);
+    expect([view(end, O72).remainingCents, view(end, N72).remainingCents]).toEqual([0, 10000]);
+    expect(identity(only(decideVariants(clock73(i, oct(15)))))).toEqual(identity(p));
+  });
+  it.each(['G1', 'G2', 'G1 no host', 'G2 no host', 'G3', 'G4', 'G4 no host'])('%s: keyless members and missing end dates survive selection', (mode) => {
+    const none = mode === 'G3', retained = mode.startsWith('G4'), missing = mode.startsWith('G2');
+    const originalRows = mode === 'G1' || mode === 'G2';
+    const rows = originalRows ? [row72(O72), row72(N72)] : mode === 'G4' ? [row72(N72)] : [];
+    const i = groupInput(73, paidReceipt(oct(5), 'C-G'), [
+      member('att-a', 'failed', oct(1), retained ? O72 : undefined, 'C-G', missing ? undefined : oct(2)),
+      member('att-b', 'cancelled', oct(2), none ? undefined : N72, 'C-G', oct(9)),
+    ], rows);
+    if (none) {
+      const withReport = history({ ...i, cycles: [] }, ret(oct(9), 'C-G'));
+      for (const snapshot of [withReport, clock73(withReport, oct(10))]) {
+        expect(only(decideVariants(snapshot))).toMatchObject({ owner: { kind: 'none' }, occurrence: null, cards: [], changes: [], effects: [] });
+      }
+    } else {
+      const key = retained || originalRows ? O72 : N72;
+      for (const snapshot of [i, clock73(i, oct(16))]) result(only(decideVariants(snapshot)), true, key, ['att-a', 'att-b'], key === O72 ? [O72, N72] : [N72]);
+    }
+  });
+});
+
+describe('[logic] synthetic S-74 credit tiers, fallbacks and projections (C18-6a–i)', () => {
+  const a = member('a1', 'accepted', oct(20), O72), b = member('a2', 'accepted', oct(22), N72);
+  const groupNoKey = [{ ...a, key: undefined, number: 'C-G' }, { ...b, key: undefined, number: 'C-G' },
+    member('a3', 'accepted', oct(23), N72, 'DIFFERENT')];
+  function creditResult(i: DecideInput, key: string, ids: string[], keys: string[], payments: string[] = []): DecisionProposal {
+    const p = only(decideVariants(i));
+    const ask = ids.length + payments.length > 0;
+    expect(p).toMatchObject({ ruleId: ask ? 'R4.credit.ask' : 'R4.credit.ignore', outcome: ask ? 'ask' : 'ignore', occurrence: key,
+      owner: ids.length === 1 ? namedOwner(ids[0]!) : bindingOwner(key), changes: [], effects: [] });
+    expect(p.inputs.facts).toMatchObject({ role: 'credit', matchesPayment: ask });
+    if (ask) groupCard(p, 'refund_matches', ids, keys, payments);
+    else expect(p.cards).toEqual([]);
+    return p;
+  }
+  it.each(['A', 'B', 'E'])('%s: whole selected group retained, anchor may be the second payment', (mode) => {
+    const number = mode === 'E' ? 'C-G' : undefined;
+    const firstKey = mode === 'A' ? O72 : undefined;
+    const i = groupInput(74, credit74(number), [{ ...a, key: firstKey, number }, { ...b, number }]);
+    creditResult(i, firstKey ?? N72, ['a1', 'a2'], firstKey ? [O72, N72] : [N72]);
+  });
+  it.each(['C', 'D1', 'H2'])('%s: single email fit, other amounts and host entries excluded', (mode) => {
+    const numbered = mode !== 'D1';
+    const members = numbered ? [{ ...a, number: 'C1' }, { ...b, number: 'C2' }] : [a];
+    const rows = [row72(O72), mode === 'H2' ? userRow(N72, 'pay-h', oct(22)) : row72(N72)];
+    creditResult(groupInput(74, credit74(numbered ? 'C1' : undefined), members, rows), O72, ['a1'], [O72]);
+  });
+  it.each(['D2', 'F', 'K', 'L'])('%s: home-only credit ignore, no writes', (mode) => {
+    const c = mode === 'K' ? claim('credit', [loc(10000, 'due', 'due-label')], oct(27)) : credit74(mode === 'F' ? 'C-G' : undefined, mode === 'L' ? nov(6) : oct(27));
+    const members = mode === 'F' ? groupNoKey : mode === 'K' ? [a, b] : mode === 'L' ? [a] : [];
+    const p = creditResult(groupInput(74, c, members), N72, [], []);
+    if (mode === 'K') expect(p.ownerLocator).toBeUndefined();
+    const onlyO = groupInput(74, c, members, [row72(O72)]);
+    creditResult(onlyO, O72, mode === 'L' ? ['a1'] : [], [O72]);
+  });
+  it.each(['G1', 'G2'])('%s: retained last-held keys still anchor with the host row absent', (mode) => {
+    const same = mode === 'G1';
+    const i = groupInput(74, credit74('C-G'), [
+      { ...a, key: same ? K72 : O72, reversed: true, number: 'C-G' }, { ...b, key: same ? K72 : N72, reversed: true, number: 'C-G' },
+    ], same ? [row72(O72), row72(N72)] : []);
+    creditResult({ ...i, cycles: same ? [cycle(K72), ...i.cycles] : i.cycles }, same ? K72 : O72, ['a1', 'a2'], same ? [K72] : [O72, N72]);
+  });
+  it('H1: all exact members keyless, matching host transfer wins over the unrelated email amount', () => {
+    creditResult(groupInput(74, credit74('C-G'), groupNoKey, [userRow(O72, 'pay-h', oct(20)), row72(N72)]), O72, [], [O72], ['pay-h']);
+  });
+  it('I: six attempt orders times both allocation orders give the same recorded group and anchor', () => {
+    const i = groupInput(74, credit74('C-G'), [
+      member('a0', 'accepted', oct(19), undefined, 'C-G'), { ...a, number: 'C-G' }, { ...b, number: 'C-G' },
+    ]);
+    const expected = creditResult(i, O72, ['a0', 'a1', 'a2'], [O72, N72]);
+    for (const [x, y, z] of [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]] as const) {
+      for (const allocations of [i.allocations, i.allocations.slice().reverse()]) {
+        const variant = { ...i, attempts: [i.attempts[x]!, i.attempts[y]!, i.attempts[z]!], allocations };
+        const p = only(decide(variant));
+        expect(p).toEqual(expected);
+        expectTransport(variant, p);
+      }
+    }
+  });
+  it.each(['original', 'home-only second reading'])('J: two binding interpretations of one bill still Ignore (%s)', (mode) => {
+    const c = credit74(), other = mode === 'original' ? c : claim('credit', [loc(7500, 'credit', 'alternate-credit-label')], oct(27));
+    const base = groupInput(74, c, [a]);
+    const v = { ...base.bindings[0]!, amountLocator: 'credit-label' };
+    const i = { ...base, bindings: [v, { ...v, bindingId: 'bnd-B', amountLocator: mode === 'original' ? 'credit-label' : 'alternate-credit-label' }],
+      events: [ev(0, interp('bnd-A', [c]), interp('bnd-B', [other]))] };
+    const r = resolveEvent({ event: i.events[0]!, state: i, calendar: bankingCalendar(i.calendar) });
+    expect(r.kind).toBe('several');
+    if (r.kind === 'several') {
+      expect(r.list.map((part) => part.attemptIds)).toEqual([['a1'], mode === 'original' ? ['a1'] : []]);
+      expect(r.list.map((part) => part.occurrence)).toEqual([O72, mode === 'original' ? O72 : N72]);
+    }
+    const p = only(decideVariants(i));
+    expect(p.inputs.facts).toMatchObject({ role: 'credit', owner: 'several', matchesPayment: false });
+    expect(p).toMatchObject({ ruleId: 'R4.credit.ignore', outcome: 'ignore', changes: [], effects: [], cards: [] });
+  });
+});
+
+describe('[logic] synthetic S-74 card cycles and choices (C18-7a–f)', () => {
+  const failed = (date: string) => claim('failed', [loc(10000, 'paid', 'failure-label')], date);
+  const opts = (...keys: string[]) => keys.map((occurrence) => ({ billId: 'bill-A', occurrence }));
+  it.each(['verified', 'unsigned'])('P1: link-several correction, both named payments and owner options (%s)', (mode) => {
+    const base = groupInput(74, failed(nov(3)), [member('att-email', 'accepted', oct(30), O72)], [row72(O72), userRow(N72, 'pay-user', nov(1))]);
+    const i = mode === 'verified' ? base : { ...base, observation: { ...base.observation,
+      verdict: { ...base.observation.verdict, class: 'unsigned' as const, verifiedSigners: [] } } };
+    const p = only(decideVariants(i));
+    expect(p.outcome).toBe(mode === 'verified' ? 'reconcile' : 'review');
+    groupCard(p, mode === 'verified' ? 'which_payment_failed' : 'failure_unverified', ['att-email'], [O72, N72], ['pay-user']);
+    expect(p.owner).toEqual({ kind: 'candidates', options: [O72, N72].map((occurrence) => ({ binding: { bindingId: 'bnd-A', revision: 1 }, occurrence })) });
+    expect(p.candidates).toEqual(p.owner.kind === 'candidates' ? p.owner.options : undefined);
+    expect(only(p.cards).options).toEqual(opts(O72, N72));
+  });
+  it.each(['received', 'failed', 'unverified failure'])('P2: distinct bindings render a single selectable bill/cycle (%s)', (mode) => {
+    const key = 'bill-A@2026-10-05';
+    const c = claim(mode === 'received' ? 'received' : 'failed', [loc(7500, 'paid', 'paid-label')], oct(4));
+    const base = groupInput(74, c, [], [openOcc('bill-A', oct(5), 7500)]);
+    const i = { ...base, host: [{ ...base.host[0]!, lastPaid: { amountCents: 7500, paidOn: '2026-09-04' } }], cycles: [cycle(key)],
+      bindings: [...base.bindings, { ...base.bindings[0]!, bindingId: 'bnd-B' }], events: [ev(0, interp('bnd-A', [c]), interp('bnd-B', [c]))],
+      observation: mode === 'unverified failure' ? { ...base.observation, verdict: { ...base.observation.verdict, class: 'unsigned' as const, verifiedSigners: [] } } : base.observation };
+    const p = only(decideVariants(i));
+    expect(p.inputs.facts).toMatchObject({ owner: 'several' });
+    expect([...new Set(p.candidates.map((x) => x.occurrence))]).toEqual([key]);
+    groupCard(p, mode === 'received' ? 'two_bills' : mode === 'failed' ? 'which_payment_failed' : 'failure_unverified', [], [key]);
+    expect(only(p.cards).options).toEqual(opts(key));
+  });
+  it('P3: two accepted attempts on O and N both lie within five days of Oct 23', () => {
+    groupAsk(groupInput(74, paidReceipt(oct(23)), [member('a1', 'accepted', oct(20), O72), member('a2', 'accepted', oct(22), N72)]),
+      O72, ['a1', 'a2'], [O72, N72]);
+  });
+  it.each(['P4', 'P5'])('%s: two host entries project both cycles, preserving dated O ownership and sorted IDs', (mode) => {
+    const receipt = mode === 'P4';
+    const i = groupInput(74, receipt ? paidReceipt(oct(23)) : credit74(), [], [
+      userRow(O72, 'pay-o', oct(receipt ? 20 : 14)), userRow(N72, 'pay-n', oct(receipt ? 22 : 20)),
+    ]);
+    if (receipt) groupAsk(i, O72, [], [O72, N72], ['pay-n', 'pay-o']);
+    else {
+      const p = only(decideVariants(i));
+      expect(p).toMatchObject({ owner: bindingOwner(O72), ruleId: 'R4.credit.ask', changes: [], effects: [] });
+      groupCard(p, 'refund_matches', [], [O72, N72], ['pay-n', 'pay-o']);
+    }
+  });
+  it('P6: same host identity on both rows contributes two cycles and one payment ID', () => {
+    const i = groupInput(74, failed(oct(25)), [], [userRow(O72, 'pay-shared', oct(20)), userRow(N72, 'pay-shared', oct(20))]);
+    const r = resolveEvent({ event: i.events[0]!, state: i, calendar: bankingCalendar(i.calendar) });
+    expect(r.kind === 'single' && r.res.paymentIds).toEqual(['pay-shared']);
+    const p = only(decideVariants(i));
+    expect(only(p.cards)).toMatchObject({ payments: ['pay-shared'], occurrences: [O72, N72] });
+  });
+  it('P7: two-cycle picker excludes the scheduled payment’s retained reversed K', () => {
+    const base = groupInput(74, paidReceipt(oct(23), 'C-S'), [member('a-s', 'scheduled', oct(22), K72, 'C-S', undefined, true)], [
+      { ...row72(K72), remainingCents: 0, userPaymentCeilingCents: 0, state: 'settled' }, row72(O72), row72(N72),
+    ]);
+    const i = { ...base, allocations: base.allocations.map((a) => ({ ...a, reversedAt: at(oct(22), '12:00:00.000') })),
+      cycles: [cycle(K72, { closedBy: 'skipped' }), ...base.cycles] };
+    const p = only(decideVariants(i));
+    groupCard(p, 'two_cycles', ['a-s'], [O72, N72]);
+    expect(only(p.cards).options).toEqual(opts(O72, N72));
+    expect(p.changes).toEqual([]);
+  });
+  it('P8: picker at displacement and the subsequent already-displaced repeat', () => {
+    const d = member('a-d', 'accepted', oct(20), K72);
+    const base = groupInput(74, credit74(), [d]);
+    const offered = [O72, N72], suspendedAt = at(oct(25), '12:00:00.000');
+    const existing: DisplaceInput = {
+      cycles: [cycle(K72, { displacedAt: suspendedAt, cycleRevision: 9 }), ...base.cycles],
+      attempts: base.attempts.map((a) => ({ ...a, revision: 4 })),
+      allocations: [alloc('al-d', 'a-d', K72, 10000)].map((a) => ({ ...a, suspendedAt })), watchRead: base.host,
+      window: { from: '2026-09-01', through: '2026-11-27' }, today: oct(28), now: at(oct(28)),
+    };
+    expect(displace(existing)).toEqual({ proposals: [], moves: [] });
+    // A fresh in-window live displacement generates the picker once. The returned CardSpec
+    // supplies offered keys; revision/fingerprints for the later issuer are read from this same input.
+    for (const day of [30, 28, 27]) {
+      const key = 'bill-A@' + oct(day);
+      const initial: DisplaceInput = { ...existing, cycles: [cycle(key, { cycleRevision: 9 }), ...base.cycles],
+        allocations: [alloc('al-d', 'a-d', key, 10000)] };
+      const plan = displace(initial);
+      expect(displace(JSON.parse(JSON.stringify(initial)))).toEqual(plan);
+      expect(displace({ ...initial, cycles: initial.cycles.slice().reverse(), attempts: initial.attempts.slice().reverse(),
+        allocations: initial.allocations.slice().reverse(), watchRead: [{ ...base.host[0]!, occurrences: base.host[0]!.occurrences.slice().reverse() }] })).toEqual(plan);
+      if (day === 27) {
+        expect(plan).toEqual({ proposals: [], moves: [] });
+        continue;
+      }
+      const p = only(plan.proposals), card = only(p.cards);
+      expect(card).toMatchObject({ kind: 'displaced_payment', attempts: [{ id: 'a-d' }], occurrences: offered, options: opts(...offered) });
+      expect(plan.moves).toEqual([]);
+      expect(p.changes.map((c) => c.kind)).toEqual(['suspend_allocation', 'end_hold', 'set_displaced']);
+      expect(initial.attempts.find((a) => a.id === 'a-d')?.revision).toBe(4);
+      expect(card.options?.map((o) => initial.watchRead[0]!.occurrences.find((k) => k.key === o.occurrence)?.fingerprint)).toEqual(['fp-O', 'fp-N']);
+      expect(card).not.toHaveProperty('cycleRevisions');
+      const recorded = applyChanges({ ...base, attempts: initial.attempts, cycles: initial.cycles, allocations: initial.allocations }, p.changes, 0);
+      expect(recorded.allocations).toEqual([expect.objectContaining({ id: 'al-d', occurrence: key, amountCents: 10000, suspendedAt: initial.now })]);
+      expect(recorded.cycles.find((cs) => cs.occurrence === key)?.displacedAt).toBe(initial.now);
+      expect([view(recorded, O72).remainingCents, view(recorded, N72).remainingCents]).toEqual([10000, 10000]);
+      expect(displace({ ...initial, cycles: recorded.cycles, allocations: recorded.allocations })).toEqual({ proposals: [], moves: [] });
+      if (day === 30) expect(displace({ ...initial, cycles: [cycle(key, { cycleRevision: 9, displacedAt: suspendedAt }), ...base.cycles],
+        allocations: [{ ...initial.allocations[0]!, suspendedAt }] })).toEqual({ proposals: [], moves: [] });
+    }
+  });
 });
