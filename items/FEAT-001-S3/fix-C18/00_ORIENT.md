@@ -16,8 +16,8 @@
 - workspace: `items/FEAT-001-S3/fix-C18/` (the caller's mount); current e1 roots per `CONTEXT.md`, historical roots in `SOURCE.md`
 - dispatches: plan1 19 · plan2 106 · verify 9 · investigate 6 · gate 4 · red-team 1 · closer 7 · architect 13 · total 165 (prior consumption recovered from the session record; original later outputs unavailable).
 
-- stage: C7b impact and P33 folded. C10-1 amendment prepared.
-- next: Record independent architecture review, resolve any issues, then render for the mandatory fresh closing review.
+- stage: Re-gate 165 recorded.
+- next: Disposition before further review.
 - ready: no
 - transcribed under D-010 so far: every p1/p1f report but p1f-g2; triages 1 and 2; c1 groups A, C, D, E, F (B extracted
   by script); c1f groups A-D, G; c2 groups 1-4; c3 groups 1, 5, 6 (2 from the runtime's saved copy); c4 groups 1, 3, 4, 5 (2 wrote its own files); c5 groups 1, 3, 4, 5, 7 (6 wrote its own files; 2 from the runtime's saved copy); v1 groups 1-5, 7 (6 wrote its own files)
@@ -56,3 +56,5 @@ exports in SOURCE.md are still available at their registered revisions.
 D-010: the C10 closer return is transcribed verbatim, including its two Markdown line breaks.
 
 2026-12-21. Gate 159 returned via chat, captured verbatim in 05_GATE.md and RETURN.md under D-010.
+
+165 returned on 972d52207c60941ce160635c3cd1126d68674425. Scoped re-gate 3/6, fits-as-is. D-010 verbatim coordinator transcription. APPROACH.md SHA-256 6c2935105506946c7f533323d29dd3f5f57c3e7509196749aef2567918467c8c. No design approval at this step.

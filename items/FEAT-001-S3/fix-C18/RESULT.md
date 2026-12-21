@@ -1,3 +1,1 @@
-verdict: needs-gate
-
-C7b changes the projection rule for named attempts with paired user payments. No approval.
+165 returned on 972d52207c60941ce160635c3cd1126d68674425. Scoped re-gate 3/6, fits-as-is. D-010 verbatim coordinator transcription. APPROACH.md SHA-256 6c2935105506946c7f533323d29dd3f5f57c3e7509196749aef2567918467c8c. No design approval at this step.

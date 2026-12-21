@@ -207,3 +207,5 @@ C9 external is the ninth review return. Re-entry 2 uses the same lineage. The ad
 164 received, verdict: partial. See research/IMPACT-c10f-g2.md and its follow-up. No credit returned.
 
 165: fresh independent gpt-6.1-sol xhigh, scoped re-gate 3/6. C7b. Earlier gate retained as 05_GATE-3.md.
+
+165 returned on 972d52207c60941ce160635c3cd1126d68674425. Scoped re-gate 3/6, fits-as-is. D-010 verbatim coordinator transcription. APPROACH.md SHA-256 6c2935105506946c7f533323d29dd3f5f57c3e7509196749aef2567918467c8c. No design approval at this step.

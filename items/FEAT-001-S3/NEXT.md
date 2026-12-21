@@ -2,15 +2,15 @@
 
 ## Where work stopped
 
-C7b impact and P33 folded. C10-1 amendment prepared.
+Re-gate 165 recorded.
 
 ## Next action
 
-Record independent architecture review, resolve any issues, then render for the mandatory fresh closing review.
+Disposition before further review.
 
 ## In flight
 
-Scoped gate 165. No implementation work.
+No worker in flight.
 
 C18 re-entry 2 is open. Do not implement a superseded handoff. Read OWNER-2026-12-20.md, fix-C18/00_ORIENT.md, BUDGET.md and the latest gate records. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 
