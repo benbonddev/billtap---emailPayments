@@ -2,19 +2,21 @@
 
 ## Where work stopped
 
-C18 S3 review 1 received at b8f1d77c.
+C18 repair 3 closed on b8f1d77cb. Repair 4 is next.
 
 ## Next action
 
-Disposition the return before any affected edits or clearance. Keep the candidate at the recorded commit for comparison.
+Ground and build fix-C18/08_HANDOFF.md Slice 4. Apply the accepted corrections for S-75 through S-77. Save proof, repeat validation and checkpoint before independent review.
 
 ## In flight
 
-Developer triage under the existing implementation assignment. Source unchanged by this checkpoint.
+Developer assigned only repair 4. Preserve the original f91b06b run baseline, and use the just-cleared candidate for pre-edit comparisons. No review yet for this repair.
 
 C18 design C8 is review-cleared at cd1d046 under the standing mandate. Use fix-C18/APPROVAL.yaml and 08_HANDOFF.md. Read OWNER-2026-12-20.md and fix-C18/BUDGET.md. Deep consumption 150/154 if reopened. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 
 ## Existing closing obligations
+
+- C18 repair 3 split-payment residual in build/C18-S3-DISPOSITION-1.md goes to the S6 queue/acceptance path. With one accepted payment split across O and N, issue and reload the refund question, change only N, and execute each answer. Verify write scope, revision guards, re-decision, money and reminders for exact-number and watch-based matching. Reopen projection before allowing an answer to mutate an unlisted cycle.
 
 - X27 is owed in this fix under D-014 (Triage 4): both reading orders of a qualified zero past-due statement and later return must preserve the earlier cycle's correct balance. The proposed correction endpoint and separate retained-zero mechanism are now in C10 and enter c7; it is no longer a closing-only residual.
 - Obligations for S3's close, gathered so far:

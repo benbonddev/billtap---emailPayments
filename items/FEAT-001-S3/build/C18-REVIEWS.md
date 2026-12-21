@@ -14,3 +14,7 @@ Continue the review allowances reconciled in fix-C18/BUDGET.md. The design revie
 - Repair 3 review 1/14 assigned to the candidate containing this line. Reviewer sees the three changed implementation files through the rendered minimal handoff. Repair 4 has no review yet.
 
 - S3 review 1 returned on b8f1d77cb6c28b68f07880a65f42e2fbe97c5d81. See C18-S3-REVIEW-1.md. Developer disposition and gate decision pending.
+
+- Repair 3 cleared at b8f1d77cb6c28b68f07880a65f42e2fbe97c5d81. Review 1/14 and the developer's disposition are in C18-S3-REVIEW-1.md and C18-S3-DISPOSITION-1.md. The reviewed source and tests are unchanged at closure.
+
+The fresh split investigation distinguishes permitted generic construction from semantic production. Exported applyChanges can append two partial live allocations and a store with the requisite cycles can retain them. No current decide/displace writer was found to originate that split. The numbered refund matches by attempt, anchors on the C7 last-held key and emits no financial changes. Combined balances count each live portion. The amount-only route can depend on the next cycle's window. The developer separately proved this last distinction. See C18-S3-DISPOSITION-1.md. This is not a general assertion that split states are unreachable or that action safety has passed.

@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | 1 | Closed on its existing review | The last-held allocation and lineage move are inputs to the remaining repairs. Keep the original acceptance in reviewCycle18.test.ts. |
 | 2 | Closed on review 2 at 1e2e58c | C18-3a–t, 8a–c and 11a–i. Scenarios S-69–71 and the corrected S-71 I primary. C18-S2-AMENDMENT.md, C18-S2-VALIDATION.md and C18-S2-DISPOSITION-2.md record the implementation, full validation and review disposition. |
-| 3 | Implemented and locally verified, coordinator repeat and fresh review pending | S-72–74 exercise C18-4a–g, 5a–g, 6a–i and 7a–f through the cleared selection/replay contract. The Slice 3 report records the case mapping and proposal census. |
+| 3 | Closed on review 1 at b8f1d77 | S-72–74 exercise C18-4a–g, 5a–g, 6a–i and 7a–f through the cleared selection/replay contract. The Slice 3 report records the case mapping and proposal census. |
 | 4 | Unopened | Dated statement evidence and correction matching inherit exact cached-unit replay. |
 
 The original run baseline is f91b06b. Repair Slice 2 entered the amendment gate at 401a74d with production identical to 7fede55. Current scenario supplement 7e06dd9 changes only item and scenario records. Immutable Git revisions establish the working sets including absence of new files. Local original, amendment, pre-R4 and corrected copies and proof runs are in .work/c18-amend.
@@ -18,3 +18,7 @@ The outer S3 review is still at cycle 18 of 31. Repair Slice 2 used 2 of 14 revi
 The implementation began at 80584e82ad53f088c0f961d36a9ff0e7a3af70e2. Source and tests were identical to cleared Slice 2 candidate 1e2e58c. The entry resolver selected one withdrawn match before an exact live number, selected a single failure date and credit payment before placement, and projected the unit alone on several non-picker cards. The decisive observations are the rule and tier, all names and dates, the first usable anchor, and the exact rendered cycles, options and proposal candidates. Scope, design clearance and outer review 18/31 are unchanged. C18-S3-REPORT.md records Slice 3 evidence; the original run and prior repair histories remain available.
 
 The exact-source developer checks passed (typecheck, repository guard, all 73 focused regressions, and the disposable 615-test / 27-suite engine census). The census examined 7632 proposal returns and 3781 cards with no coverage violation. The 73-case entry comparison recorded 41 defect failures and 32 preservation passes. The repair review count is zero used out of 14 before first review. No new stop condition surfaced.
+
+## Repair Slice 3 closure
+
+C18-S3-VALIDATION.md records 942 passing tests in 35 suites on the candidate. C18-S3-REVIEW-1.md and C18-S3-DISPOSITION-1.md clear b8f1d77cb6c28b68f07880a65f42e2fbe97c5d81. One of fourteen repair reviews was used, outer S3 remains 18/31. The open S6 answer-issuance check uses a supported two-cycle live split to verify actual refund answer writes and stale guards. Its stimulus, current observations and design-escalation condition are recorded in the disposition.

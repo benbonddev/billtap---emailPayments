@@ -34,6 +34,10 @@ gates:
   result: passed
   cleared_commit: 1e2e58c5121b3f3ef80e67114d3b14fa1adac86a
   record: build/C18-S2-REVIEW-2.md and build/C18-S2-DISPOSITION-2.md.
+- gate: code-review-C18-S3
+  result: passed
+  cleared_commit: b8f1d77cb6c28b68f07880a65f42e2fbe97c5d81
+  record: build/C18-S3-REVIEW-1.md and build/C18-S3-DISPOSITION-1.md.
 - gate: code-review-S3
   result: pending
   cleared_commit: null
@@ -44,8 +48,8 @@ gates:
   cleared_commit: null
   record: null
 unfinished:
-- path: build/C18-S3-REVIEW-1.md
-  lacks: "Developer disposition and clearance, or evidence for the next correction."
+- path: build/C18-S4-REPORT.md
+  lacks: "Build, prove and review the next repair."
 - path: build/
-  lacks: "Remaining repair and integrated review, outer review and verification."
+  lacks: "Remaining repairs, integrated and outer reviews, then verification."
 exceptions: []
