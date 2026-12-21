@@ -1944,6 +1944,9 @@ describe('[logic] synthetic S-74 card cycles and choices (C18-7a–f)', () => {
     const p = only(decideVariants(i));
     groupCard(p, 'two_cycles', ['a-s'], [O72, N72]);
     expect(only(p.cards).options).toEqual(opts(O72, N72));
+    expect(occurrenceOfAttempt(i, 'a-s')).toBe(K72);
+    expect(only(p.cards).actions).toEqual(['pick', 'reject']);
+    expect([money4(i, K72), money4(i, O72), money4(i, N72)]).toEqual([[0, 0], [10000, 0], [10000, 0]]);
     expect(p.changes).toEqual([]);
   });
   it('P8: picker at displacement and the subsequent already-displaced repeat', () => {
@@ -2534,5 +2537,531 @@ describe('[logic] synthetic S-77 explicit went-out correction, C18-10r/s', () =>
     expect(ps[0]?.ruleId).not.toBe('R6.same_email');
     expect(ps.flatMap((p) => p.changes).filter((c) => ['set_attempt_status', 'reverse_allocation', 'put_overlay'].includes(c.kind))).toEqual([]);
     expect(ledger4(after(i, ps), k)).toEqual([15000, 0, false]);
+  });
+});
+
+// S-78 uses literal synthetic cents, dates and membership from the independent comparison.
+const O78 = O72, N78 = N72, X78 = 'bill-A@2026-12-07', Y78 = 'bill-B@2026-11-07';
+const marked78 = at(oct(25), '12:00:00.000');
+const paid78 = (paymentId: string, paidOn: string, amountCents = 4000) =>
+  ({ paymentId, paidOn, amountCents, intent: 'partial' as const });
+
+function row78(key: string, ...payments: HostOccurrence['payments'][number][]): HostOccurrence {
+  const [billId, dueDate] = key.split('@');
+  const remaining = Math.max(0, 10000 - payments.reduce((total, p) => total + p.amountCents, 0));
+  return {
+    ...openOcc(billId!, dueDate!, 10000), fingerprint: 'fp-' + key, payments,
+    remainingCents: remaining, userPaymentCeilingCents: remaining
+  };
+}
+
+function transfer78(id = 'a1', date = oct(20), number = 'C1', amountCents = 10000): PaymentAttempt {
+  return attempt({
+    id, effectiveDate: date, confirmationNumber: number, amountCents,
+    source: 'recorded', lifecycle: 'accepted', evidenceIds: ['obs-old']
+  });
+}
+
+function correction78(kind: 'failed' | 'returned', date: string, number?: string, amount = 10000): ClaimView {
+  return claim(kind, [loc(amount, 'paid', 'failure-label')], date, number === undefined ? {} : { conf: number });
+}
+
+function input78(c: ClaimView, attempts = [transfer78()], allocations = [
+  alloc('al-01', 'a1', O78, 6000), alloc('al-02', 'a1', N78, 4000),
+], rows = [row78(O78), row78(N78)]): DecideInput {
+  const base = groupInput(74, c);
+  const ids = [...new Set(rows.map((o) => o.key.split('@')[0]!))];
+  const host = ids.map((billId) => bill({ billId, occurrences: rows.filter((o) => o.key.startsWith(billId + '@')) }));
+  const keys = new Set([...rows.map((o) => o.key), ...allocations.map((a) => a.occurrence)]);
+  return {
+    ...base, attempts, allocations, host, cycles: [...keys].map((key) => cycle(key)),
+    bindings: base.bindings.map((b) => ({ ...b, amountLocator: c.amounts[0]!.locatorId! }))
+  };
+}
+
+function unsigned78(i: DecideInput): DecideInput {
+  return {
+    ...i, observation: {
+      ...i.observation, verdict: {
+        ...i.observation.verdict,
+        class: 'unsigned', reasonCodes: ['unsigned'], verifiedSigners: []
+      }
+    }
+  };
+}
+
+// Check the complete reconstructed proposal separately from the public rule/outcome/facts triple.
+function decide78(i: DecideInput): DecisionProposal[] {
+  const ps = decideVariants(i);
+  for (const p of ps) {
+    expect(JSON.parse(JSON.stringify(p.cards))).toEqual(p.cards);
+    expect(p.inputs.version).toBe(2);
+    expect(p.inputs.context).not.toHaveProperty('unitOwner');
+    const stored = decodeStored('Decision', encode('Decision', recordFor(p))).inputs;
+    for (const wire of [JSON.parse(JSON.stringify(p.inputs)), stored]) {
+      expect(replayProposal(i.observation.verdict, decodeDecisionInputs(wire)!)).toEqual(p);
+    }
+  }
+  return ps;
+}
+
+function review78(i: DecideInput, anchor: string, keys: string[], id = 'a1'): DecisionProposal {
+  const p = only(decide78(unsigned78(i)));
+  expect(p).toMatchObject({
+    owner: namedOwner(id), occurrence: anchor, billId: 'bill-A', candidates: [],
+    outcome: 'review', result: 'reviewed', ruleId: 'R5.review', changes: []
+  });
+  groupCard(p, 'failure_unverified', [id], keys);
+  const card = only(p.cards);
+  expect(card).toMatchObject({
+    billIds: ['bill-A'], amountCents: 10000, verified: false, priority: 'medium',
+    actions: ['didnt_go_through', 'did_pay']
+  });
+  expect(card.options).toBeUndefined();
+  expect(p.effects).toEqual([{ kind: 'monitoring_event', event: 'payment_needs_review', priority: 'medium', billId: 'bill-A', occurrence: anchor }]);
+  return p;
+}
+
+function refund78(p: DecisionProposal, keys: string[], id = 'a1'): void {
+  expect(p).toMatchObject({
+    owner: namedOwner(id), occurrence: O78, billId: 'bill-A', candidates: [],
+    outcome: 'ask', result: 'asked', ruleId: 'R4.credit.ask', changes: [], effects: []
+  });
+  groupCard(p, 'refund_matches', [id], keys);
+  const card = only(p.cards);
+  expect(card).toMatchObject({ billIds: ['bill-A'], amountCents: 10000, actions: ['still_paid', 'not_paid'], priority: 'medium', verified: true });
+  expect(card.options).toBeUndefined();
+}
+
+describe('[logic] synthetic S-78 split and allocation histories (C18-7g/h)', () => {
+  it.each([O78, N78])('G-U / G-A: independent C2 holder %s and complete split coverage', (anchor) => {
+    const allocations = [alloc(anchor === O78 ? 'al-01' : 'al-02', 'a1', O78, 6000),
+    alloc(anchor === N78 ? 'al-01' : 'al-02', 'a1', N78, 4000)];
+    const i = input78(correction78('failed', oct(27), 'C1'), [transfer78()], allocations);
+    review78(i, anchor, [O78, N78]);
+    expect([money4(i, O78), money4(i, N78)]).toEqual([[4000, 6000], [6000, 4000]]);
+
+    const rivals = input78(correction78('failed', oct(27)), [...i.attempts, transfer78('a2', oct(22), 'C2')],
+      [...allocations, alloc('al-03', 'a2', O78, 10000)]);
+    const p = only(decide78(rivals));
+    const placements = anchor === O78 ? [O78] : [N78, O78];
+    const options = placements.map((occurrence) => ({ binding: { bindingId: 'bnd-A', revision: 1 }, occurrence }));
+    expect(p).toMatchObject({ ruleId: 'R6.several', outcome: 'reconcile', result: 'asked', occurrence: anchor, changes: [] });
+    expect(p.owner).toEqual({ kind: 'candidates', options });
+    expect(p.candidates).toEqual(options);
+    groupCard(p, 'which_payment_failed', ['a1', 'a2'], [O78, N78]);
+    expect(only(p.cards)).toMatchObject({
+      amountCents: 10000, billIds: ['bill-A'], actions: ['didnt_go_through', 'reject'],
+      verified: true, priority: 'medium', options: placements.map((occurrence) => ({ billId: 'bill-A', occurrence }))
+    });
+    expect(p.effects).toEqual([{ kind: 'monitoring_event', event: 'payment_needs_review', priority: 'medium', billId: 'bill-A', occurrence: anchor }]);
+    expect([money4(rivals, O78), money4(rivals, N78)]).toEqual([[0, 16000], [6000, 4000]]);
+  });
+
+  const o = alloc('al-01', 'a1', O78, 6000), n = alloc('al-02', 'a1', N78, 4000);
+  const suspended = { ...n, suspendedAt: marked78 }, merged = { ...n, mergedAt: marked78 };
+  const reversed = { ...n, reversedAt: marked78 }, both = { ...merged, suspendedAt: marked78 };
+  const late = at(oct(26), '12:00:00.000');
+  const hostPayment = row78(N78, paid78('pN', oct(20)));
+  const cases: [string, Allocation[], HostOccurrence | null, string, string[], number, number | null][] = [
+    ['H-repeat', [o, { ...n, amountCents: 2000 }, { ...n, id: 'al-03', amountCents: 2000 }], row78(N78), O78, [O78, N78], 6000, 4000],
+    ['H-absent', [o, n], null, O78, [O78, N78], 6000, null],
+    ['H-suspended', [o, suspended], row78(N78), O78, [O78, N78], 6000, 0],
+    ['H-merged', [o, merged], hostPayment, O78, [O78, N78], 6000, 4000],
+    ['H-mixed', [o, both], hostPayment, O78, [O78, N78], 6000, 4000],
+    ['H-reversed', [o, reversed], row78(N78), O78, [O78], 6000, 0],
+    ['H-reversed-mixed', [o, { ...both, reversedAt: marked78 }], hostPayment, O78, [O78], 6000, 4000],
+    ['H-only-reversed-O', [{ ...o, reversedAt: late }, reversed], row78(N78), O78, [O78], 0, 0],
+    ['H-only-reversed-N', [{ ...o, reversedAt: marked78 }, { ...n, reversedAt: late }], row78(N78), N78, [N78], 0, 0],
+    ['H-no-live', [{ ...o, suspendedAt: marked78 }, merged], hostPayment, O78, [O78, N78], 0, 4000],
+  ];
+  it.each(cases)('%s: coverage and counted amounts are independent', (label, allocations, secondary, anchor, keys, oSpend, nSpend) => {
+    const i = input78(correction78('failed', oct(27), 'C1'), [transfer78()], allocations, secondary ? [row78(O78), secondary] : [row78(O78)]);
+    review78(i, anchor, keys);
+    expect(money4(i, O78)).toEqual([10000 - oSpend, oSpend]);
+    if (nSpend === null) expect(findOccurrence(i, N78)).toBeUndefined();
+    else expect(money4(i, N78)).toEqual([10000 - nSpend, nSpend]);
+    if (label === 'H-suspended') expect(cycleFacts(O78, i).needsPlacing).toEqual([
+      { ref: 'a1', amountCents: 4000, paidOn: oct(20), source: 'recorded' },
+    ]);
+  });
+});
+
+describe('[logic] synthetic S-78 question paths, prefixes and exclusions (C18-7i/j)', () => {
+  it('I-receipt and I-refund: transfer membership, choices and money survive secondary coverage', () => {
+    const i = input78(credit74('C1'));
+    refund78(only(decide78(i)), [O78, N78]);
+    const receipt = input78(paidReceipt(oct(23)), [...i.attempts, transfer78('a2', oct(22), 'C2')],
+      [...i.allocations, alloc('al-03', 'a2', O78, 10000)]);
+    const p = only(decide78(receipt));
+    expect(p).toMatchObject({ outcome: 'ask', ruleId: 'R9.ask', owner: bindingOwner(O78), occurrence: O78, candidates: [], changes: [], effects: [] });
+    groupCard(p, 'another_payment_email', ['a1', 'a2'], [O78, N78]);
+    expect(only(p.cards)).toMatchObject({ amountCents: 10000, actions: ['same_payment', 'separate_payment'], priority: 'medium', billIds: ['bill-A'] });
+    expect(only(p.cards).options).toBeUndefined();
+    expect([money4(receipt, O78), money4(receipt, N78)]).toEqual([[0, 16000], [6000, 4000]]);
+    expect([money4(i, O78), money4(i, N78)]).toEqual([[4000, 6000], [6000, 4000]]);
+  });
+
+  it('I-secondary, J-codec and J-secondary-guard: move, reverse or re-version only the secondary', () => {
+    const rows = [row78(O78), row78(N78), row78(X78)];
+    const i = input78(credit74('C1'), undefined, undefined, rows);
+    const [o, n] = i.allocations as [Allocation, Allocation];
+    refund78(only(decide78(i)), [O78, N78]);
+    const moved = { ...i, allocations: [o, { ...n, occurrence: X78 }] };
+    refund78(only(decide78(moved)), [O78, X78]);
+    expect([money4(moved, O78), money4(moved, N78), money4(moved, X78)]).toEqual([[4000, 6000], [10000, 0], [6000, 4000]]);
+    const reversed = { ...i, allocations: [o, { ...n, reversedAt: marked78 }] };
+    refund78(only(decide78(reversed)), [O78]);
+    const notice = input78(correction78('failed', oct(27), 'C1'), undefined, undefined, rows);
+    const unchanged = review78(notice, O78, [O78, N78]);
+    const revised = { ...notice, cycles: notice.cycles.map((cs) => cs.occurrence === N78 ? { ...cs, cycleRevision: 2 } : cs) };
+    const second = review78(revised, O78, [O78, N78]);
+    expect(second.cards).toEqual(unchanged.cards);
+    expect(second.inputs.context.state.cycles.find((cs) => cs.occurrence === N78)?.cycleRevision).toBe(2);
+    expect(unchanged.inputs.context.state.cycles.find((cs) => cs.occurrence === N78)?.cycleRevision).toBe(1);
+    review78({ ...notice, allocations: reversed.allocations }, O78, [O78]);
+    expect([money4(reversed, O78), money4(reversed, N78)]).toEqual([[4000, 6000], [10000, 0]]);
+    const unrelated = {
+      ...notice, attempts: [...notice.attempts, transfer78('unrelated', oct(23), 'C-other', 3000)],
+      allocations: [...notice.allocations, alloc('al-other', 'unrelated', X78, 3000)]
+    };
+    review78(unrelated, O78, [O78, N78]);
+    expect([money4(unrelated, O78), money4(unrelated, N78), money4(unrelated, X78)]).toEqual([[4000, 6000], [6000, 4000], [7000, 3000]]);
+  });
+
+  it('I-local: the payment-row and later credit keep their own references through reconstruction', () => {
+    const receipt = paidReceipt(oct(23), 'C-NEW'), credit = credit74('C-NEW');
+    const base = input78(receipt, [], [], [{ ...row78(O78), state: 'settled', remainingCents: 0, userPaymentCeilingCents: 0 }, row78(N78)]);
+    const i = {
+      ...clock73(base, oct(28)), cycles: [cycle(O78, { closedBy: 'skipped' }), cycle(N78)],
+      events: [ev(0, interp('bnd-A', [receipt])), ev(1, interp('bnd-A', [credit]))]
+    };
+    const ps = decide78(i);
+    expect(ps).toHaveLength(2);
+    const [first, second] = ps as [DecisionProposal, DecisionProposal];
+    expect(first).toMatchObject({ outcome: 'auto', occurrence: N78 });
+    expect(first.changes).toEqual([
+      {
+        kind: 'create_attempt', local: 0, billId: 'bill-A', bindingRevision: 1, amountCents: 10000, effectiveDate: oct(23),
+        source: 'reported', lifecycle: 'accepted', evidenceIds: ['obs-current'], confirmationNumber: 'C-NEW'
+      },
+      { kind: 'allocate', local: 1, billId: 'bill-A', attempt: { local: 0 }, occurrence: N78, amountCents: 10000 },
+    ]);
+    expect(only(first.cards)).toMatchObject({
+      kind: 'payment_row', occurrences: [N78], attempts: [{ local: 0 }],
+      amountCents: 10000, actions: ['undo', 'remove']
+    });
+    expect(first.effects).toEqual([{ kind: 'monitoring_event', event: 'payment_confirmed', priority: 'silent', billId: 'bill-A', occurrence: N78 }]);
+    expect(second).toMatchObject({ outcome: 'ask', ruleId: 'R4.credit.ask', owner: namedOwner('@0:0'), occurrence: N78, candidates: [], changes: [], effects: [] });
+    expect(only(second.cards)).toMatchObject({
+      kind: 'refund_matches', occurrences: [N78], attempts: [{ proposal: 0, local: 0 }],
+      actions: ['still_paid', 'not_paid'], amountCents: 10000, billIds: ['bill-A']
+    });
+    const state = finalState(i, ps);
+    expect([money4(state, O78), money4(state, N78)]).toEqual([[0, 0], [0, 10000]]);
+    // Distinct observations use successive public calls. Apply the receipt under its own synthetic record name.
+    const single = { ...i, observation: { ...i.observation, id: 'obs-unit-1' }, events: [i.events[0]!] };
+    const paid = only(decide78(single));
+    const posted = after(stateOf(single), [paid]);
+    const nextCredit = {
+      ...clock73(base, oct(28)), ...posted, observation: { ...i.observation, id: 'obs-unit-2', sentAt: at(oct(27), '13:00:00.000') },
+      events: [ev(0, interp('bnd-A', [credit]))]
+    };
+    const later = only(decide78(nextCredit));
+    expect(later.owner).toEqual(namedOwner(only(posted.attempts).id));
+    expect(only(later.cards)).toMatchObject({ occurrences: [N78], attempts: [{ id: only(posted.attempts).id }], kind: 'refund_matches' });
+    expect([later.changes, later.effects]).toEqual([[], []]);
+  });
+
+  it('J-row and J-no-attempt: independent history rows and a failure question naming no payment', () => {
+    const split = input78(credit74('C1'));
+    for (const [key, amountCents] of [[O78, 6000], [N78, 4000]] as const) {
+      expect(cycleFacts(key, split).emailPayments).toEqual([expect.objectContaining({ ref: 'a1', amountCents, status: 'accepted' })]);
+      expect(money4(split, key)).toEqual([10000 - amountCents, amountCents]);
+    }
+    const i = unsigned78(input78(correction78('failed', oct(27)), [], []));
+    const p = only(decide78(i));
+    expect(p).toMatchObject({ ruleId: 'R5.review', owner: bindingOwner(N78), occurrence: N78, candidates: [], changes: [] });
+    groupCard(p, 'failure_unverified', [], [N78]);
+    expect(p.effects).toEqual([{ kind: 'monitoring_event', event: 'payment_needs_review', priority: 'medium', billId: 'bill-A', occurrence: N78 }]);
+    expect(only(p.cards)).toMatchObject({ actions: ['didnt_go_through', 'did_pay'], amountCents: 10000 });
+    expect([money4(i, O78), money4(i, N78)]).toEqual([[10000, 0], [10000, 0]]);
+  });
+
+  it.each(['cycles', 'bills'])('J-picker-%s: only the offered choices', (mode) => {
+    const c = paidReceipt(oct(23));
+    const second = mode === 'bills' ? Y78 : N78;
+    const base = input78(c, [], [], [row78(O78), row78(second)]);
+    const i = mode === 'bills' ? {
+      ...base, bindings: [...base.bindings, { ...base.bindings[0]!, billId: 'bill-B', bindingId: 'bnd-B' }],
+      events: [ev(0, interp('bnd-A', [c]), interp('bnd-B', [c]))]
+    } : base;
+    const p = only(decide78(i));
+    groupCard(p, mode === 'bills' ? 'two_bills' : 'two_cycles', [], [O78, second]);
+    expect(only(p.cards)).toMatchObject({
+      actions: ['pick', 'reject'], amountCents: 10000,
+      options: [{ billId: 'bill-A', occurrence: O78 }, { billId: mode === 'bills' ? 'bill-B' : 'bill-A', occurrence: second }]
+    });
+    expect(p.changes).toEqual([]);
+    expect([money4(i, O78), money4(i, second)]).toEqual([[10000, 0], [10000, 0]]);
+  });
+});
+
+const KO78 = 'bill-A@2026-10-15', KN78 = 'bill-A@2026-11-15';
+function linked78(mode: string): DecideInput {
+  const a = transfer78('aK', oct(30), 'K1');
+  const linked = mode === 'no-link' ? a : { ...a, linkedPaymentId: mode === 'missing' ? 'p-missing' : 'p-old' };
+  const older = row78(KO78, paid78('p-old', oct(15), 10000));
+  const newer = mode === 'link' ? row78(KN78) : row78(KN78, paid78('p-near', oct(30), 10000));
+  return input78(correction78('returned', nov(3), 'K1'), [linked], [alloc('al-K', 'aK', KN78, 10000)], [older, newer]);
+}
+describe('[logic] synthetic S-78 cross-occurrence stored links (C18-7k)', () => {
+  it.each(['link', 'missing', 'competitor', 'no-link'])('K-%s unsigned: keep partner coverage and the original transfer identity', (mode) => {
+    const i = linked78(mode);
+    review78(i, KN78, mode === 'link' || mode === 'competitor' ? [KO78, KN78] : [KN78], 'aK');
+    expect([money4(i, KO78), money4(i, KN78)]).toEqual([[0, 10000], mode === 'link' ? [10000, 0] : [0, 10000]]);
+  });
+});
+
+// Each table row in the reviewed L controls supplies the partner and amounts independently.
+// The N allocation is 4000 of a 10000 transfer. Neither the C1 credit nor a named a1 selects the other 4000 transfer.
+const partial78 = paid78('p-first', oct(19)), later78 = paid78('p-later', oct(20));
+function pairInput78(mode: string): DecideInput {
+  const id = mode === 'spelling' ? 'p-first' : 'a1';
+  const rival = ['competition', 'earlier-competition', 'existing-link'].includes(mode);
+  const two = rival || ['entries', 'overlay-amount', 'overlay-failed', 'manual-exclusion'].includes(mode);
+  const a = transfer78(id);
+  const a2 = transfer78('a2', oct(mode === 'earlier-competition' ? 19 : 21), 'C2', 4000);
+  const attempts = [
+    mode === 'manual-email' ? { ...a, source: 'manual' as const } : a,
+    ...(rival ? [mode === 'existing-link' ? { ...a2, linkedPaymentId: 'p-first' } : a2] : []),
+  ];
+  const secondary = alloc('al-02', id, N78, 4000);
+  const allocations = [alloc('al-01', id, O78, 6000), mode === 'ended-key' ? { ...secondary, reversedAt: marked78 } : secondary,
+  ...(rival ? [alloc('al-a2', 'a2', N78, 4000)] : [])];
+  const rows = [row78(O78)];
+  if (mode !== 'missing-key') {
+    const entries = mode === 'spelling' ? [] : two ? [partial78, later78] : [partial78];
+    rows.push(row78(N78, ...entries));
+  }
+  rows.push(mode === 'repeat-one-key' ? row78(X78, partial78, partial78) : row78(X78, partial78));
+  if (two || mode === 'repeat-many-keys') rows.push(row78(Y78, two ? later78 : partial78));
+  const i = input78(credit74('C1'), attempts, allocations, rows);
+  if (mode === 'manual-exclusion') {
+    return {
+      ...i, pending: [{
+        ...pending('manual-78', 'bill-A', N78, ['a1']), amountCents: 4000,
+        settlementIntent: 'partial', paidAt: at(oct(19)), paidOn: oct(19), state: 'recorded', result: { paymentId: 'p-first' }
+      }]
+    };
+  }
+  if (mode === 'overlay-amount' || mode === 'overlay-failed') {
+    const o = { id: 'ov-78', billId: 'bill-A', paymentId: 'p-first', evidenceIds: ['obs-prev'], decisionId: null };
+    return {
+      ...i, overlays: [mode === 'overlay-failed' ? { ...o, status: 'failed', failedOn: oct(25) }
+        : { ...o, status: 'confirmed', amountCents: 5000, effectiveDate: oct(19) }]
+    };
+  }
+  return i;
+}
+describe('[logic] synthetic S-78 complete implicit pair maps and host ID expansion (C18-7l)', () => {
+  const rows: [string, string[], number | null, number, number | null][] = [
+    ['secondary', [O78, N78, X78], 4000, 4000, null],
+    ['entries', [O78, N78, X78], 8000, 4000, 4000],
+    ['competition', [O78, N78, X78], 8000, 4000, 4000],
+    ['earlier-competition', [O78, N78, Y78], 8000, 4000, 4000],
+    ['existing-link', [O78, N78, Y78], 8000, 4000, 4000],
+    ['overlay-amount', [O78, N78, Y78], 9000, 5000, 4000],
+    ['overlay-failed', [O78, N78, Y78], 4000, 0, 4000],
+    ['manual-exclusion', [O78, N78, Y78], 8000, 4000, 4000],
+    ['manual-email', [O78, N78], 8000, 4000, null],
+    ['repeat-one-key', [O78, N78, X78], 4000, 8000, null],
+    ['repeat-many-keys', [O78, N78, X78, Y78], 4000, 4000, 4000],
+    ['missing-key', [O78, N78], null, 4000, null],
+    ['ended-key', [O78], 4000, 4000, null],
+    ['spelling', [O78, N78], 4000, 4000, null],
+  ];
+  it.each(rows)('L-%s: only selected payment identities expand the question', (mode, keys, n, x, y) => {
+    const i = pairInput78(mode);
+    refund78(only(decide78(i)), keys, mode === 'spelling' ? 'p-first' : 'a1');
+    for (const [key, spend] of [[O78, 6000], [N78, n], [X78, x], [Y78, y]] as const) {
+      if (spend === null) expect(findOccurrence(i, key)).toBeUndefined();
+      else expect(money4(i, key)).toEqual([10000 - spend, spend]);
+    }
+  });
+
+  it('L-direct-user: one named host identity across two supplied keys', () => {
+    const c = claim('credit', [loc(4000, 'credit', 'credit-label')], oct(27));
+    const i = input78(c, [], [], [row78(O78), row78(N78, partial78), row78(X78, partial78)]);
+    const p = only(decide78(i));
+    expect(p).toMatchObject({ outcome: 'ask', ruleId: 'R4.credit.ask', owner: bindingOwner(N78), occurrence: N78, candidates: [], changes: [], effects: [] });
+    groupCard(p, 'refund_matches', [], [N78, X78], ['p-first']);
+    expect(only(p.cards)).toMatchObject({ amountCents: 4000, billIds: ['bill-A'], actions: ['still_paid', 'not_paid'] });
+    expect([money4(i, O78), money4(i, N78), money4(i, X78)]).toEqual([[10000, 0], [6000, 4000], [6000, 4000]]);
+  });
+});
+
+describe('[logic] synthetic S-78 displacement and reversed-only picker exclusions (C18-7j)', () => {
+  it('J-picker-displacement: a previously displaced January key cannot issue a second picker', () => {
+    const z = 'bill-A@2027-01-07';
+    const a = attempt({ id: 'a-d', effectiveDate: oct(20), source: 'recorded', lifecycle: 'accepted', amountCents: 10000, evidenceIds: ['obs-old'] });
+    const i = input78(credit74(), [{ ...a, revision: 4 }], [
+      { ...alloc('al-d', 'a-d', z, 10000), suspendedAt: marked78 },
+    ]);
+    const d: DisplaceInput = {
+      cycles: [cycle(z, { displacedAt: marked78, cycleRevision: 9 }), cycle(O78), cycle(N78)],
+      attempts: i.attempts, allocations: i.allocations, watchRead: i.host,
+      window: { from: '2026-09-01', through: '2027-01-31' }, today: oct(28), now: at(oct(28)),
+    };
+    expect(displace(d)).toEqual({ proposals: [], moves: [] });
+    expect([money4(i, O78), money4(i, N78)]).toEqual([[10000, 0], [10000, 0]]);
+    // The fresh in-window P8 positive checks the emitted card and offered host fingerprints.
+  });
+});
+
+describe('[logic] synthetic S-78-T preserved trusted correction rules (C18-7g/k)', () => {
+  it.each([O78, N78])('G-T: an already open %s remains open after both allocations reverse', (anchor) => {
+    const secondary = anchor === O78 ? N78 : O78;
+    const i = input78(correction78('failed', oct(27), 'C1'), [transfer78()], [
+      alloc('al-01', 'a1', anchor, anchor === O78 ? 6000 : 4000),
+      alloc('al-02', 'a1', secondary, secondary === O78 ? 6000 : 4000),
+    ]);
+    const p = only(decide78(i));
+    expect(p).toMatchObject({
+      ruleId: 'R6.open.alert', outcome: 'alert', result: 'applied', owner: namedOwner('a1'),
+      occurrence: anchor, cards: [], candidates: []
+    });
+    expect(p.changes).toEqual([
+      { kind: 'set_attempt_status', attempt: { id: 'a1' }, lifecycle: 'failed', endedOn: oct(27), observationId: 'obs-current' },
+      { kind: 'reverse_allocation', allocationId: 'al-01', at: at(oct(28)) },
+      { kind: 'reverse_allocation', allocationId: 'al-02', at: at(oct(28)) },
+    ]);
+    expect(p.effects).toEqual([{ kind: 'monitoring_event', event: 'payment_failed', priority: 'high', billId: 'bill-A', occurrence: anchor }]);
+    const end = finalState(i, [p]);
+    expect(only(end.attempts)).toEqual({ ...i.attempts[0], lifecycle: 'failed', endedOn: oct(27), evidenceIds: ['obs-old', 'obs-current'] });
+    expect(end.allocations).toEqual(i.allocations.map((a) => ({ ...a, reversedAt: at(oct(28)) })));
+    expect(end.overlays).toEqual([]);
+    expect(cycleFacts(secondary, end).emailPayments).toEqual([expect.objectContaining({ ref: 'a1', status: 'failed' })]);
+    expect(cycleFacts(anchor, end).emailPayments).toEqual([]);
+    expect([money4(i, O78), money4(i, N78), money4(end, O78), money4(end, N78)]).toEqual([[4000, 6000], [6000, 4000], [10000, 0], [10000, 0]]);
+  });
+
+  const KX = 'bill-A@2026-12-15';
+  const cases = [
+    ['link', false, 'p-old', 'alert', 'R6.open.alert', 'payment_failed', 0, 0],
+    ['missing', false, 'p-missing', 'correct', 'R6.failed.correct', 'payment_corrected', 10000, 10000],
+    ['competitor', false, 'p-old', 'correct', 'R6.failed.correct', 'payment_corrected', 0, 10000],
+    ['no-link', false, 'p-near', 'reopen', 'R6.failed.reopen', 'payment_reopened', 10000, 0],
+    ['missing', true, 'p-missing', 'correct', 'R6.failed.correct', 'payment_corrected', 10000, 10000],
+    ['competitor', true, 'p-old', 'correct', 'R6.failed.correct', 'payment_corrected', 0, 10000],
+  ] as const;
+  it.each(cases)('K-%s, extra competing host key %s: correction affects exactly its selected partner', (mode, extra, partner, outcome, ruleId, event, ko, kn) => {
+    const base = linked78(mode);
+    const i = extra ? {
+      ...base, host: [{ ...base.host[0]!, occurrences: [...base.host[0]!.occurrences, row78(KX, paid78('p-near', oct(30), 10000))] }],
+      cycles: [...base.cycles, cycle(KX)]
+    } : base;
+    if (extra) {
+      review78(i, KN78, mode === 'competitor' ? [KO78, KN78] : [KN78], 'aK');
+      expect([money4(i, KO78), money4(i, KN78), money4(i, KX)]).toEqual([[0, 10000], [0, 10000], [0, 10000]]);
+    }
+    const p = only(decide78(i));
+    expect(p).toMatchObject({ ruleId, outcome, result: 'applied', owner: namedOwner('aK'), occurrence: KN78, billId: 'bill-A', candidates: [], cards: [] });
+    expect(p.changes).toEqual([
+      { kind: 'set_attempt_status', attempt: { id: 'aK' }, lifecycle: 'failed', endedOn: nov(3), observationId: 'obs-current', linkedPaymentId: partner },
+      { kind: 'reverse_allocation', allocationId: 'al-K', at: at(nov(4)) },
+      { kind: 'put_overlay', local: 0, billId: 'bill-A', paymentId: partner, status: 'failed', failedOn: nov(3), evidenceIds: ['obs-current'] },
+    ]);
+    expect(p.effects).toEqual([{ kind: 'monitoring_event', event, priority: outcome === 'correct' ? 'medium' : 'high', billId: 'bill-A', occurrence: KN78 }]);
+    const end = finalState(i, [p]);
+    expect(only(end.attempts)).toEqual({ ...i.attempts[0], lifecycle: 'failed', endedOn: nov(3), linkedPaymentId: partner, evidenceIds: ['obs-old', 'obs-current'] });
+    expect(only(end.allocations)).toEqual({ ...i.allocations[0], reversedAt: at(nov(4)) });
+    expect(only(end.overlays)).toMatchObject({ billId: 'bill-A', paymentId: partner, status: 'failed', failedOn: nov(3), evidenceIds: ['obs-current'] });
+    expect(money4(end, KO78)).toEqual([10000 - ko, ko]);
+    expect(money4(end, KN78)).toEqual([10000 - kn, kn]);
+    if (extra) expect(money4(end, KX)).toEqual([0, 10000]);
+  });
+});
+
+describe('[logic] synthetic S-78-T L and P correction prefixes (C18-7i/l)', () => {
+  const credit = credit74('C1');
+  function prefix(positive: boolean) {
+    const ret = correction78('returned', oct(12), positive ? 'B1' : undefined, 4000);
+    const first = paid78('p-first', oct(10)), later = paid78('p-later', oct(20));
+    const a = transfer78('a1', oct(15), 'C1');
+    const b = { ...transfer78('aB', oct(10), 'B1', 4000), billId: 'bill-B', linkedPaymentId: 'p-first', evidenceIds: ['obs-old-B'] };
+    const i = input78(credit, positive ? [a, b] : [a], [alloc('al-01', 'a1', O78, 6000), alloc('al-02', 'a1', N78, 4000),
+    ...(positive ? [alloc('al-B', 'aB', Y78, 4000)] : [])],
+      [row78(O78), row78(N78, first, later), row78(X78, first), positive ? row78(Y78, first, later) : row78(Y78, later)]);
+    const bindingId = positive ? 'bnd-B' : 'bnd-A';
+    const bindings = positive ? [...i.bindings, { ...i.bindings[0]!, billId: 'bill-B', bindingId, amountLocator: 'failure-label' }] : i.bindings;
+    const initial: DecideInput = {
+      ...i, bindings, observation: { ...i.observation, id: positive ? 'obs-P' : 'obs-L-one' },
+      events: [ev(0, interp(bindingId, [ret])), ev(1, interp('bnd-A', [credit]))]
+    };
+    return { initial, ret };
+  }
+  function observeMoney(s: EngineState) {
+    return [O78, N78, X78, Y78].map((key) => money4(s, key));
+  }
+  function returnResult(p: DecisionProposal, positive: boolean, id: string) {
+    const billId = positive ? 'bill-B' : 'bill-A', key = positive ? Y78 : O78;
+    expect(p).toMatchObject({
+      outcome: 'alert', result: 'applied', ruleId: 'R6.open.alert', billId, occurrence: key,
+      owner: positive ? namedOwner('aB') : bindingOwner(O78), candidates: [], cards: []
+    });
+    expect(p.inputs.facts).toMatchObject({ link: positive ? 'one' : 'none', cycle: 'open' });
+    expect(p.effects).toEqual([{ kind: 'monitoring_event', event: 'payment_failed', priority: 'high', billId, occurrence: key }]);
+    expect(p.changes).toEqual(positive ? [
+      { kind: 'set_attempt_status', attempt: { id: 'aB' }, lifecycle: 'failed', linkedPaymentId: 'p-first', endedOn: oct(12), observationId: id },
+      { kind: 'reverse_allocation', allocationId: 'al-B', at: at(oct(28)) },
+      { kind: 'put_overlay', local: 0, billId: 'bill-B', paymentId: 'p-first', status: 'failed', failedOn: oct(12), evidenceIds: [id] },
+    ] : []);
+  }
+  it.each([false, true])('L negative / P positive, second binding transfer present %s', (positive) => {
+    const { initial, ret } = prefix(positive);
+    const startingMoney = [[4000, 6000], [2000, 8000], [6000, 4000], positive ? [2000, 8000] : [6000, 4000]];
+    const finalMoney = positive ? [[4000, 6000], [6000, 4000], [10000, 0], [6000, 4000]] : startingMoney;
+    const startKeys = positive ? [O78, N78, X78, Y78] : [O78, N78, X78], endKeys = positive ? [O78, N78, Y78] : startKeys;
+    const control = only(decide78({ ...initial, events: [initial.events[1]!] }));
+    refund78(control, startKeys);
+    expect(observeMoney(initial)).toEqual(startingMoney);
+    expect(control.inputs.context.state.overlays).toEqual([]);
+    const ps = decide78(initial);
+    expect(ps).toHaveLength(2);
+    const [first, second] = ps as [DecisionProposal, DecisionProposal];
+    returnResult(first, positive, initial.observation.id);
+    refund78(second, endKeys);
+    expect(second.subject).toEqual({ kind: 'claim', eventKey: '1:credit', observationId: initial.observation.id });
+    expect(second.inputs.context).toMatchObject({
+      eventIndex: 1, eventKey: '1:credit', claimKind: 'credit', selectionState: null,
+      otherEvents: positive ? [] : [initial.events[0]]
+    });
+    expect(second.inputs.context.state).toEqual(canonicalState(stateOf(finalState(initial, [first]))));
+    expect(observeMoney(finalState(initial, ps))).toEqual(finalMoney);
+    expect(observeMoney(second.inputs.context.state)).toEqual(finalMoney);
+    expect(second.inputs.context.state.reportedFailures).toEqual([]);
+    expect(second.inputs.context.state.attempts.find((a) => a.id === 'a1')).toEqual(initial.attempts[0]);
+    if (positive) {
+      expect(second.inputs.context.state.attempts.find((a) => a.id === 'aB')).toMatchObject({
+        lifecycle: 'failed', endedOn: oct(12), evidenceIds: ['obs-old-B', 'obs-P'], linkedPaymentId: 'p-first',
+      });
+      expect(only(second.inputs.context.state.overlays)).toMatchObject({ paymentId: 'p-first', failedOn: oct(12), evidenceIds: ['obs-P'] });
+    }
+    const separate = { ...initial, observation: { ...initial.observation, id: 'obs-unit-1', sentAt: at(oct(12), '13:00:00.000') }, events: [initial.events[0]!] };
+    const earlier = only(decide78(separate));
+    returnResult(earlier, positive, 'obs-unit-1');
+    const earlierState = after(stateOf(separate), [earlier]);
+    const reportedFailures = positive ? [] : [{ billId: 'bill-A', observationId: 'obs-unit-1', claim: ret }];
+    const later: DecideInput = {
+      ...initial, ...earlierState, reportedFailures, observation: { ...initial.observation, id: 'obs-unit-2' },
+      events: [ev(0, interp('bnd-A', [credit]))]
+    };
+    const question = only(decide78(later));
+    refund78(question, endKeys);
+    expect(question.subject).toEqual({ kind: 'claim', eventKey: '0:credit', observationId: 'obs-unit-2' });
+    expect(question.inputs.context.otherEvents).toEqual([]);
+    expect(question.inputs.context.state.reportedFailures).toEqual(reportedFailures);
+    expect(observeMoney(finalState(later, [question]))).toEqual(finalMoney);
   });
 });

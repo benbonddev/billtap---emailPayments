@@ -8,6 +8,7 @@ import type { Cents, OccurrenceKey } from '../core/types';
 import type { HostBill } from '../ports/host';
 import type { Claim, OwnerResolution, Verdict } from '../records/records';
 import { combinedOf, cycleFacts, emailHeldByBilltap, findOccurrence } from './combine';
+import { lastHeldOf } from './allocation';
 import type {
   ClaimFacts, CommonFacts, CorrectionFacts, CreditFacts, Mail, OwnerCount, PastDueFacts, ReceivedFacts, ScheduledFacts,
   Source, StatementFacts, Trust,
@@ -371,13 +372,16 @@ function statementFacts(common: CommonFacts, claim: ClaimView, res: CandidateRes
   return { ...common, role: 'statement', templateBinding: isTemplateBinding(res.cand), stampFresh: stampFresh(env), amount };
 }
 
+function heldPaymentsOn(state: EngineState, occurrence: OccurrenceKey): Map<string, string> | undefined {
+  const found = findOccurrence(state, occurrence);
+  return found === undefined ? undefined : emailHeldByBilltap(found.occurrence, cycleFacts(occurrence, state));
+}
+
 /** The pair a payment is one transfer with (DD-30): its linked user payment, or one the same-payment test pairs it with. */
 function pairOf(state: EngineState, attemptId: string, occurrence: OccurrenceKey): string | undefined {
   const att = state.attempts.find((a) => a.id === attemptId);
   if (att?.linkedPaymentId !== undefined) return att.linkedPaymentId;
-  const found = findOccurrence(state, occurrence);
-  if (found === undefined) return undefined;
-  return emailHeldByBilltap(found.occurrence, cycleFacts(occurrence, state)).get(attemptId);
+  return heldPaymentsOn(state, occurrence)?.get(attemptId);
 }
 
 function correctionChanges(
@@ -572,7 +576,7 @@ function refineUnit(unit: Unit, state: EngineState, env: DecideEnv): Unit {
 }
 
 /** Decide one unit: facts, the first matching rule, and the proposal it implies. */
-export function decideUnit(given: Unit, state: EngineState, env: DecideEnv, index: number, selectionState = state): DecisionProposal {
+export function decideUnit(given: Unit, state: EngineState, env: DecideEnv, _index: number, selectionState = state): DecisionProposal {
   const unit = refineUnit(given, state, env);
   const facts = factsOf(unit, state, env);
   const rule = firstMatch(facts);
@@ -593,8 +597,7 @@ export function decideUnit(given: Unit, state: EngineState, env: DecideEnv, inde
     candidates: owner.kind === 'candidates' ? owner.options : [],
     changes: built.changes,
     effects: built.effects,
-    cards: single !== null && single.cycles === undefined && (rule.outcome === 'ask' || rule.outcome === 'review' || rule.outcome === 'reconcile')
-      ? built.cards.map((card) => paymentCard(card, single, state, index)) : built.cards,
+    cards: built.cards,
     inputs: { version: 2, facts, context: contextOf(given, state, selectionState, env) },
   };
   return withSigner(proposal, single, unit, env);
@@ -602,21 +605,37 @@ export function decideUnit(given: Unit, state: EngineState, env: DecideEnv, inde
 
 /** A question about payments covers its unit and every cycle an answer may affect (DD-23).
  * A placement picker instead covers precisely its offered choices. */
-function paymentCard(card: CardSpec, res: CandidateResolution, state: EngineState, index: number): CardSpec {
+function paymentCard(card: CardSpec, res: CandidateResolution, state: EngineState, attemptIds?: readonly string[]): CardSpec {
+  const displayedAttempts = attemptIds === undefined ? {} : { attempts: attemptIds.map(refTo) };
+  if (res.cycles !== undefined) return { ...card, ...displayedAttempts };
   const occurrences = new Set(card.occurrences);
-  for (const ref of card.attempts ?? []) {
-    const key = occurrenceOfAttempt(state, refId(ref, index));
-    if (key !== undefined) occurrences.add(key);
+  const paymentIds = new Set(card.payments);
+  // This map belongs to this question's evaluation state. Earlier units may change its partners.
+  const pairs = new Map<OccurrenceKey, Map<string, string> | undefined>();
+  for (const id of new Set(attemptIds)) {
+    const allocations = state.allocations.filter((a) => a.attemptId === id);
+    const holder = lastHeldOf(allocations);
+    if (holder !== undefined) occurrences.add(holder.occurrence);
+    const linked = state.attempts.find((a) => a.id === id)?.linkedPaymentId;
+    if (linked !== undefined) paymentIds.add(linked);
+    for (const a of allocations) {
+      if (a.reversedAt === undefined) occurrences.add(a.occurrence);
+      if (linked !== undefined) continue;
+      if (!pairs.has(a.occurrence)) pairs.set(a.occurrence, heldPaymentsOn(state, a.occurrence));
+      const partner = pairs.get(a.occurrence)?.get(id);
+      if (partner !== undefined) paymentIds.add(partner);
+    }
   }
-  if (card.payments !== undefined) {
-    const named = new Set(card.payments);
-    for (const o of res.cand.bill.occurrences) {
-      if (o.payments.some((p) => named.has(p.paymentId))) occurrences.add(o.key);
+  if (paymentIds.size > 0) {
+    for (const bill of state.host) {
+      for (const o of bill.occurrences) {
+        if (o.payments.some((p) => paymentIds.has(p.paymentId))) occurrences.add(o.key);
+      }
     }
   }
   const options = res.link === 'several' && res.owner.kind === 'candidates'
     ? res.owner.options.map((o) => ({ billId: res.cand.bill.billId, occurrence: o.occurrence })) : undefined;
-  return { ...card, occurrences: [...occurrences].sort(), ...(options === undefined ? {} : { options }) };
+  return { ...card, ...displayedAttempts, occurrences: [...occurrences].sort(), ...(options === undefined ? {} : { options }) };
 }
 
 function withSigner(p: DecisionProposal, single: CandidateResolution | null, unit: Unit, env: DecideEnv): DecisionProposal {
@@ -696,21 +715,19 @@ function buildProposal(unit: Unit, facts: ClaimFacts, rule: OutcomeRule, state: 
       else correctionOutcome(rule, claim, res, state, env, out);
       return out;
     case 'reconcile':
-      out.cards.push({
+      out.cards.push(paymentCard({
         kind: 'which_payment_failed', billIds: [billId], occurrences: [occ ?? res.occurrence], actions: ['didnt_go_through', 'reject'],
         ...amountFields(claim, res.cand.bill), verified, priority: 'medium', wording: { reasonCode: rule.reason, params: {} },
-        attempts: (res.attemptIds.length > 0 || res.paymentIds !== undefined ? res.attemptIds : acceptedOn(state, occ ?? res.occurrence)).map(refTo),
         ...(res.paymentIds !== undefined ? { payments: res.paymentIds } : res.attemptIds.length === 0 ? entriesOn(res.cand.bill, occ ?? res.occurrence) : {}),
-      });
+      }, res, state, res.attemptIds.length > 0 || res.paymentIds !== undefined ? res.attemptIds : acceptedOn(state, occ ?? res.occurrence)));
       out.effects.push(monitoring('payment_needs_review', 'medium', billId, occ));
       return out;
     case 'review':
-      out.cards.push({
+      out.cards.push(paymentCard({
         kind: 'failure_unverified', billIds: [billId], occurrences: occ === null ? [] : [occ], actions: ['didnt_go_through', 'did_pay'],
         ...amountFields(claim, res.cand.bill), verified: false, priority: 'medium', wording: { reasonCode: rule.reason, params: {} },
-        attempts: res.attemptIds.map(refTo),
         ...(res.paymentId !== undefined ? { payments: [res.paymentId] } : res.paymentIds !== undefined ? { payments: res.paymentIds } : {}),
-      });
+      }, res, state, res.attemptIds));
       out.effects.push(monitoring('payment_needs_review', 'medium', billId, occ));
       return out;
     case 'autopay_assumed':
@@ -872,11 +889,11 @@ function askCard(rule: OutcomeRule, facts: ReceivedFacts | CreditFacts, claim: C
   const base = { billIds: [billId], ...amountFields(claim, res.cand.bill), verified, priority: 'medium' as const };
   // The user's entries the card concerns: the one the receipt is about, or the several it could be (A30).
   const entry = res.paymentId !== undefined ? { payments: [res.paymentId] } : res.paymentIds !== undefined ? { payments: [...res.paymentIds] } : {};
-  const card = (kind: CardSpec['kind'], actions: CardSpec['actions'], reasonCode: string, extra: Partial<CardSpec> = {}): void => {
-    out.cards.push({ kind, actions, occurrences: [res.occurrence], wording: { reasonCode, params: {} }, ...base, ...entry, ...extra });
+  const card = (kind: CardSpec['kind'], actions: CardSpec['actions'], reasonCode: string, ids?: readonly string[]): void => {
+    out.cards.push(paymentCard({ kind, actions, occurrences: [res.occurrence], wording: { reasonCode, params: {} }, ...base, ...entry }, res, state, ids));
   };
   if (facts.role === 'credit') {
-    card('refund_matches', ['still_paid', 'not_paid'], rule.reason, { attempts: res.attemptIds.map(refTo) });
+    card('refund_matches', ['still_paid', 'not_paid'], rule.reason, res.attemptIds);
     return;
   }
   if (res.cycles !== undefined) {
@@ -892,18 +909,16 @@ function askCard(rule: OutcomeRule, facts: ReceivedFacts | CreditFacts, claim: C
   switch (facts.relation) {
     case 'same_payment': case 'confirms_scheduled': case 'user_payment_same':
       // A receipt about a known payment that cannot be applied by itself: same payment, or a second one?
-      card('another_payment_email', ['same_payment', 'separate_payment'], 'another_payment_email', {
-        attempts: res.attemptIds.map(refTo),
-      });
+      card('another_payment_email', ['same_payment', 'separate_payment'], 'another_payment_email', res.attemptIds);
       return;
     case 'user_payment_differs':
       card('receipt_differs', ['update_entry', 'separate_payment', 'reject'], 'receipt_differs');
       return;
     case 'other_accepted':
-      card('another_payment_email', ['same_payment', 'separate_payment'], 'another_payment_email', { attempts: res.attemptIds.map(refTo) });
+      card('another_payment_email', ['same_payment', 'separate_payment'], 'another_payment_email', res.attemptIds);
       return;
     case 'failed_after':
-      card('receipt_after_return', ['record', 'reject'], 'receipt_after_return', { attempts: res.attemptIds.map(refTo) });
+      card('receipt_after_return', ['record', 'reject'], 'receipt_after_return', res.attemptIds);
       return;
     default:
       break;

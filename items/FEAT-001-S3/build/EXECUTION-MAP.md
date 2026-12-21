@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | 1 | Closed on its existing review | The last-held allocation and lineage move are inputs to the remaining repairs. Keep the original acceptance in reviewCycle18.test.ts. |
 | 2 | Closed on review 2 at 1e2e58c | C18-3a–t, 8a–c and 11a–i. Scenarios S-69–71 and the corrected S-71 I primary. C18-S2-AMENDMENT.md, C18-S2-VALIDATION.md and C18-S2-DISPOSITION-2.md record the implementation, full validation and review disposition. |
-| 3 | Earlier review 1 cleared b8f1d77. Renewed C11 proof and review pending. | Preserve S-72–74. C11 adds split and paired coverage in S-78 and its controls, with a renewed proposal census. |
+| 3 | Earlier review 1 cleared b8f1d77. C11 candidate implemented, independent review 2 pending. | S-72–74 remain in place. S-78/S-78-T exercise split and paired coverage, cross-bill repeated IDs, both prefix controls and C11 v2 reconstruction. See the reopened repair 3 report and proposal census. |
 | 4 | C11 reconciles S-14. Full repair review pending. | S-75–77 and the S-76 supplement cover C18-9a–h, 10a–g and 10o–s. S-14 now checks C18-10t through the proposal, applied records and combined view. |
 
 The original run baseline is f91b06b. Repair Slice 2 entered the amendment gate at 401a74d with production identical to 7fede55. Current scenario supplement 7e06dd9 changes only item and scenario records. Immutable Git revisions establish the working sets including absence of new files. Local original, amendment, pre-R4 and corrected copies and proof runs are in .work/c18-amend.
@@ -30,3 +30,9 @@ Entry a59f85b645bc1e4f1274459d920df81b61123eee contains the engine cleared on b8
 ## C11 re-entry at 27e608b
 
 The independent C11 review at 0d39ef2 and freeze at 92065ac settled the challenge. The accepted S-14 comparison at 27e608b pins one dated August zero alongside the three historical changes. Grounding held on the unchanged 2c14f48 production tree. The historical test failed on that one extra write. The revised test checks the four payloads and all three applied cycle records against the comparison. See the C11 addendum in C18-S4-REPORT.md for the targeted before/after and preservation runs. Repair 3's renewed proof and repair 4's full review remain pending.
+
+## Reopened repair 3 at 9e0aeab
+
+Grounding at f3eb17e found two omissions. A 6000/4000 split returned only its holder. A stored link to a different host occurrence and inferred links on secondary allocations could also lose a key. Separate pre-edit correction probes identified conflicts with the prior scenario comparison. C18-S3-CHALLENGE-2.md and C18-S3-ADJ-1.md record the finding and design disposition. The independently compared S-78-T at 9e0aeab settles G, J, K, KX and the negative L and positive P prefixes. The production source at both grounding points is identical.
+
+Reopened repair 3 developer proof is recorded in C18-S3-REPORT.md. Coordinator validation and review 2 of 14 remain pending. Repair 4's full review and outer S3 cycle 18 of 31 remain open.

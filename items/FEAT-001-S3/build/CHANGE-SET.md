@@ -50,3 +50,14 @@ The original and entry files, explicit absences, candidate patch and checksums a
 ### C11 S-14 reconciliation
 
 Modified `src/engine/__tests__/decideStatements.test.ts` to check C18-10t on the original S-14 inputs. Added exact per-target checks, applied record and combined-view assertions, and the consumer opening dates. This dispatch also updated this change set, C18-S4-REPORT.md, EXECUTION-MAP.md, CONTRACT-LEDGER.md, DEVIATIONS.md and implementation/WORK-REPORT.md. There are seven tracked modifications, with no production, dependency or scenario changes, additions, deletions or renames. The dispatch snapshots, exact patch, proof logs and preserved-file hashes are under `.work/c18-c11-s14/`.
+
+### Reopened repair 3 — C11 C7a/C7b
+
+| Modified path | Purpose |
+| --- | --- |
+| src/engine/decide.ts | At each non-picker question producer, collect the actual named attempts' holders, unreversed allocations and complete paired/direct host keys. Reuse the correction relationship's host lookup and financial pair map. |
+| src/engine/__tests__/reviewCycle18.test.ts | Preserve the S-74 reversed-only picker and add synthetic S-78/S-78-T controls, money, exact correction writes, complete proposal reconstruction and evaluation-prefix checks. |
+| items/FEAT-001-S3/build/C18-S3-REPORT.md | Record the C11 addendum, scoped entry failures, candidate proof and independent proposal census. |
+| items/FEAT-001-S3/build/EXECUTION-MAP.md, CONTRACT-LEDGER.md, implementation/WORK-REPORT.md, DEVIATIONS.md and CHANGE-SET.md | Update the existing records for the reopened repair. |
+
+The developer's added C18-S3-CHALLENGE-2.md was already checkpointed at 4c2bd85 before this candidate. The authorizing scenario and adjudication records belong to the coordinator. No production or test file was added, deleted or renamed. The patch, original/pre-edit/candidate snapshots, checksums and disposable proof are under .work/c18-c11-s78.

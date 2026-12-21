@@ -2,15 +2,15 @@
 
 ## Where work stopped
 
-C11 independent scenario recheck complete.
+C7a/b implemented and validation passed.
 
 ## Next action
 
-Implement and verify C7a/b with the corrected S-78-T obligations. Publish the implementation and proof before review.
+Capture repair 3 review 2 verbatim, disposition against the frozen obligations and match the reviewed bytes before closing.
 
 ## In flight
 
-Developer continuing the existing repair 3 assignment. No review assigned yet.
+Fresh gpt-6.1-sol high, kit review, repair 3 round 2/14.
 
 C18 design C11 is review-cleared at 0d39ef2 under the standing mandate. Use fix-C18/APPROVAL.yaml and 08_HANDOFF.md. Read OWNER-2026-12-20.md and fix-C18/BUDGET.md. Deep consumption 166/166 if reopened. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 

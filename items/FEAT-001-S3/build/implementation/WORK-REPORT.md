@@ -46,3 +46,11 @@ On the original three host occurrences, the reconciled synthetic S-14 checks the
 ### Not performed in this dispatch
 
 Renewed repair 3 implementation/proof is a separate assignment. Full repair 4 validation, kit reviews, findings records, gate disposition, checkpoint and authenticated publication belong to the coordinator and remain pending. No full package test run or integration was performed by the developer.
+
+### C11 repair 3 — payment-question coverage
+
+A Review, Reconcile or receipt/refund Ask now retains the full sorted set of affected occurrence keys. Actual attempt identities drive holder and allocation lookup before rendering references. A stored partner wins without fallback; implicit partners come from each allocation occurrence's complete payment map at the moment the question is evaluated. Explicit or selected user payment IDs reach all supplied listings. S-78/S-78-T distinguish O/N coverage from placement, disallow extra choices and financial writes, and preserve the genuine local-reference and cross-bill correction prefixes. C18-S3-REPORT.md gives the exact source, independent cases and proof counts.
+
+### Not performed in the reopened repair 3 dispatch
+
+The coordinator owns ordinary package-wide validation, independent kit reviews, return and gate recording, checkpoint/push and integration. Repair 3 review 2 and repair 4 full review remain pending. S6 action issuance, stale-answer checks and financial action execution are future obligations. Developer checks used synthetic module data only.
