@@ -1,4 +1,4 @@
-# Change set: seventh targeted impact round candidate
+# Change set: eighth targeted impact round candidate
 
 Comparison source: 7fede5571de0c24d696acc5c96f7fd839d2dc526. C1/C2/C8 are built
 and carried unchanged. C7/C9 and the earlier statement guard remain unfinished carried
@@ -14,7 +14,7 @@ only offered keys; C8 refuses repeated event indexes and repeated claim kind wit
 interpretation; C9 replaces older statement balance figures and applies D-013 same-
 figure rules. Their unchanged obligations remain in their original owning slices.
 
-## C3. Normalize input membership before positional reads; select amounts by purpose (new this round)
+## C3. Normalize input membership before positional reads; select amounts by purpose (carried)
 
 - Where: engine canonical primitives, resolveOwner entry, applyChanges entry/return;
   shared amount selectors and their financial/display/provenance operands.
@@ -41,7 +41,7 @@ figure rules. Their unchanged obligations remain in their original owning slices
 - Must remain: purity, original evidence sequence and optionality, operation order,
   unchanged ranking/statement priority/identifier conditions, and no extra refusal.
 
-## C4. Receipt membership before placement and live-number precedence (new this round)
+## C4. Receipt membership before placement and live-number precedence (carried)
 
 - Where: resolveReceived number, live/withdrawn amount and group anchor branches.
 - Before: withdrawn first; first named live or ended; grouped amount matches anchor only
@@ -57,7 +57,7 @@ figure rules. Their unchanged obligations remain in their original owning slices
 - Must remain: exact-number precedence over unrelated amount matches, all date/conflict
   conditions, sole scheduled placement, C7 occurrence coverage, no invented uniqueness.
 
-## C5. Receipt relation from every fitting failure date (new this round)
+## C5. Receipt relation from every fitting failure date (carried)
 
 - Where: ended number group and ended/reported-failure tier, relation and anchor logic.
 - Before: first fitting failed attempt or report determines relation.
@@ -69,7 +69,7 @@ figure rules. Their unchanged obligations remain in their original owning slices
 - Must remain: C18-5f's report number route and conflict/date conditions, current cross-
   tier priority, same-email inputs, no automatic payment write for kept-as-evidence.
 
-## C6. Credit group precedence and first placeable anchor (new this round)
+## C6. Credit group precedence and first placeable anchor (carried)
 
 - Where: resolveCredit email candidates, anchor and matchesPayment fact.
 - Before: first accepted number-or-amount fit, then host/home when it lacks allocation;
@@ -83,7 +83,7 @@ figure rules. Their unchanged obligations remain in their original owning slices
 - Must remain: accepted lifecycle filter, watch/identifier conditions, existing host
   predicates/fallback and cross-tier separation; no new host/email pairing rule.
 
-## C10. Separate correction matching, zero evidence retention and closure permission (new this round)
+## C10. Separate correction matching, zero evidence retention and closure permission (carried)
 
 - Where: internal relate correction endpoint, resolveCorrection went-out/host amount
   routes, statementChanges earlier-cycle loop.
@@ -109,7 +109,7 @@ figure rules. Their unchanged obligations remain in their original owning slices
   trust/probation, identity/multiplicity/finality controls, 35-day cap, ordinary windows,
   no new deadline or host field, no settlement permission from evidence retention.
 
-## C11. Version-2 exact unit reconstruction from selection and evaluation states (new this round)
+## C11. Population of the two version-2 replay states (new this round)
 
 - Where: decide's first-main-resolution cache, normal/leftover decideUnit/contextOf,
   DecisionContext/DecisionInputs types, canonicalContext, replay/decoder.
@@ -117,10 +117,19 @@ figure rules. Their unchanged obligations remain in their original owning slices
   context holds only later evaluation state and coarse owner kind/binding/revision.
   Replay freshly resolves on that state, selects first kind, then may build a placeholder.
 - After: cache units plus state at actual first main resolution (not provisional pass).
-  Capture both that selection state and current pre-unit state. Project both using the
-  union of relevant candidate bills/bindings and one related-otherEvents filter; keep
-  full focal interpretations. Canonicalize both; selectionState is null only when their
-  canonical serialized values agree, otherwise the full projection is retained.
+  At that selection point and at pre-unit evaluation, preserve the complete normalized
+  EngineState received at each point: bindings, host, cycles, attempts, allocations,
+  overlays, pending and optional reportedFailures. Keep every row irrespective of bill,
+  in canonical order with nested data, duplicates, optional absence and ordered
+  evidence preserved. Store selectionState as null exactly when the canonical
+  serialized states agree, otherwise store it in full. No additional inputs fetched.
+  The union of focal candidate bills and their binding IDs across both states filters
+  only related otherEvents. Preserve all focal interpretations.
+- Newly stored: state rows outside one unit's focal bills, in one or both existing v2
+  containers. Serialized size and canonicalization work vary with the supplied
+  population and number of units. No new refusal, remote read or change in timing.
+- Relies on: EngineState values at selection and evaluation, their copy-on-change
+  semantics, stable canonical JSON, and candidate-bill lookup of other interpretations.
 - Envelope: version 2; outer version/facts/context unchanged. Replace unitOwner with
   required eventKey and required nullable selectionState (14 required context keys).
   Preserve exact :owner key and original nullable claimKind. Replay resolves/unitsOf

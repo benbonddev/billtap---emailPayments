@@ -31,8 +31,8 @@ gates:
   cleared_commit: null
   record: null
 unfinished:
-- path: fix-C18/SCOPE.md
-  lacks: 'Apply Triage 11 to C11 before any new gate.'
+- path: fix-C18/CHANGE.md
+  lacks: 'C11 impact round c8 and its follow-up.'
 - path: fix-C18/DESIGN.md
-  lacks: 'Complete the replay amendment, impact, scoped gate, closer and freeze.'
+  lacks: 'Resolve c8, scoped gate, independent closer and freeze.'
 exceptions: []

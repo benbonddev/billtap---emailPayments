@@ -120,9 +120,13 @@ expands settlement authority. The scoped gate must judge this direction after im
 ### C11: retain original selection inputs, then use ordinary evaluation
 
 At actual first main resolution cache units and selectionState. Normal and leftover
-units capture it alongside current pre-unit state, using the union of relevant bills/
-bindings for both projections and related events. Canonicalize both; null selectionState
-only when serialized values agree. Version 2 replaces unitOwner with exact eventKey and
+units capture it alongside current pre-unit state. Keep the complete typed EngineState
+already supplied at each point, including cross-bill competitors for global keys.
+Store no additional event interpretations beyond the focal event and the related
+interpretations selected via the union of focal bills and their bindings across both
+states. Do not spread the entire request or fetch a broader ledger. Canonicalize both
+states and store null selectionState exactly when their serialized values agree.
+Version 2 replaces unitOwner with exact eventKey and
 required nullable selectionState. Rebuild units from selectionState??state, require one
 exact key/nullable-kind match, and refine/evaluate against pre-unit state. Preserve cached
 view/primary/candidate values; no placeholder or stored-facts-selected answer.
@@ -144,7 +148,7 @@ correction-only endpoint/evidence-retention split and exact replay selection con
 No old gate is claimed to clear these. Triage 10 and V6 P29/P30 are folded in
 DIAGNOSIS §31. Its NQ1 is already answered against current equivalence by G4 M11
 and the architect's direct check; new replay correctness remains a proposed guarantee.
-c7 must answer every changed-mechanism consequence. P01–P28 remain mapped in §29.
+C7 impact research is folded. The capture amendment goes through c8. P01–P28 remain mapped in §29.
 
 Proof follows the existing four repair slices. Slice 2 owns C3/C8/C11; Slice 3 C4–C7;
 Slice 4 C9/C10. Retain every original acceptance, adding the explicit re-entry cases in
@@ -154,9 +158,8 @@ boundary dates, ambiguous pools and every extended-path negative condition. Test
 not yet run for the amendment. A failed discriminating pilot returns to design.
 
 Current state: NOT READY. All c7 research and the automatic follow-up pass are saved
-and folded. V7/P31 leaves the record projection's external identity/coherence conditions
-unverified; C11 goes to scope triage on that evidence before the scoped gate. The
-implementation pilot is not run. Source/tests remain unchanged by this candidate.
+and folded. Triage 11 keeps C11 in scope. Impact on the population change remains
+open before the scoped gate. No candidate implementation has been tested.
 
 ## Blast summary after c7
 
@@ -171,7 +174,7 @@ Generic record schemas, store transactions and combined arithmetic are unchanged
 | Per-claim money and provenance: select, match, allocate, reschedule, hold, display | Changed financial/display readers C3; existing identifiers/statement priority preserved (c7 B M04–06). Real extractor, digest and ID mapping excluded from built claims, owed at FEAT-002/S6. | Slice 2 3b–3e/3l/3n–3q, semantic assertions independently of permutation equality. |
 | Receipt/credit group, anchor and card identity: lifecycle/number/allocation/host changes | Changed C4–C7; all member IDs/dates retained before representative choice. Higher binding cardinality, old cross-tier/pairing policy, no-write Ask and global trust guards preserved (c7 C/D). | Slice 3 4a–4g/5a–5g/6a–6i/7a–7f; cross-binding credit Ignore control and every anchor/no-anchor route. |
 | Per-cycle balance/settlement and correction pool: statements, zero assertions, returns, payments, overlays, lineage | Changed C9/C10 evidence and endpoint; ordinary watch users fenced from new helper, existing arithmetic and authority conditions preserved (c7 E/F). Positive covered-balance and earlier-revision past_due admission are T-X29/T-X30. | Slice 4 9a–9h/10a–10g/10o–10s; both orders, unequal money, host/email/paired forms, exact endpoints and negative eligibility. |
-| Recorded event selection/evaluation and replay | Changed C11 normal/tail producer, v2 decoder and exact replay; code-produced counterexamples show cached identity, primary and placeholder differences (c7 G/c7f G). Generic JSON unchanged; historical migration excluded only under DF-01/SCOPE10. | Slice 2 11a–11f, public triple plus actual owner/occurrence/refs, raw/codec values and all 47 typed arrays. Record projection open P31. |
+| Recorded event selection/evaluation and replay | Changed C11 normal/tail producer, v2 decoder and exact replay; code-produced counterexamples show cached identity, primary and placeholder differences (c7 G/c7f G). Generic JSON unchanged; historical migration excluded only under DF-01/SCOPE10. | Slice 2 11a–11i, public triple plus actual owner/occurrence/refs, raw/codec values, global-key competitors, capture cost and all 47 typed arrays. |
 | Current allocation-state/lineage and malformed-evidence guards | Carried C1/C2/C8, current-source implemented; later slices preserve marks, last holder, ended rows and distinct diagnostics. | Closed Slice 1 1a–1e/2a–2e plus Slice 2 8a–8c; no reset or redundant new mechanism. |
 | Persistence, retry identity, UI/actions, effects and deployed holders | No engine commit or async publication; generic store supplied-digest comparisons exist, actual proposal mapping does not (c7f A). S6 must supply transaction, ID/version dispatch, card recovery/stamps and effect delivery. These are excluded from current built guarantees and retained as prospective obligations. | S6 implementation/verification still owed; pure engine tests cannot clear it. |
 
@@ -197,7 +200,13 @@ allocation/attempt associations and provisional IDs would need stronger contract
 the public arrays currently enforce. Same-bill duplicates are retained; source-derived
 foreign-bill interference is not evidence of deployed malformed data.
 
-Thus the former B4 “not load-bearing” statement cannot support the C11 projection.
-That dependency is open, with scope triage on C11/V7 as its next check. R5 is retained;
-no new uniqueness refusal, full-state capture, projection algorithm or host change is
-assumed approved. A changed capture surface must receive its own impact before gate.
+P31 remains partial on external producer guarantees. The new proposal removes
+this dependency. Global joins on attempt, allocation, occurrence and payment keys
+can cross bill boundaries. Storing only the winning identity loses other readers'
+inputs. Computing a smaller dependency closure would require a new argument across
+every global join, including simulated changes. The complete per-invocation state
+retains the original population without an identity validator. The price is larger
+contexts for some inputs, with up to two state snapshots per unit. Slice 2 measures
+size and work on synthetic multi-bill, multi-unit inputs and checks that event
+filtering and equal-state elision still operate. No extra acquisition or storage
+outside the existing decision context is authorized. See V7 and Triage 11.

@@ -1485,3 +1485,48 @@ load-bearing dependency judgment and is triaged before choosing a new capture su
 if that surface changes it takes impact research. Existing four-slice ownership and
 all original cases survive. Route: apply SCOPE C11, then follow that result; the scoped
 gate/fresh closer/freeze still precede implementation. NOT READY.
+
+## 34. Triage 11 and the C11 record boundary
+
+**Decision.** Apply the architect's fix-now row and take its non-lossy capture
+direction. R5 requires historical reconstruction. The earlier P31 counterargument
+stands. Canonical ordering preserves order within the supplied population, but a
+first matching key or last Map insertion may disappear if its own bill is dropped.
+A second host payment sharing an id can admit a foreign overlay even when every
+store row has a distinct id (VERIFICATION-7, finite map and interference example 1,
+combine.ts:333). A faithful per-kind store table prevents duplicate stored attempts
+but does not prove host identity or the other joins. These cases are derived, not
+claims about deployed data. The cache divergence cases remain independently owed.
+
+**Basis.** P31 remains partial about the outside producer. Neither the accepted
+input population nor any global identity lookup will change. Stop relying on
+non-interference of records removed by bill. Preserve all eight typed families as
+supplied, respecting optional absence, at the two existing points. Thus each
+hypothetical correction sees the same arguments as forward evaluation, including
+global lookup competitors. Replay of a later unit starts with its own actual state
+after prior changes, without re-executing the earlier writes. No collision-free
+provisional namespace becomes an assumption. The derived event filter survives:
+the only other claims candidatesOf sees are selected via views on a focal bill
+(owner.ts:88–100, V7 related-event argument). Use the union across both states
+for the other interpretations only. P29/V6 covers cached state stability and
+P30/V6 the typed census. No premise about a deployed record population is added.
+
+**Minimum data and alternatives.** The scope is the EngineState already passed
+for this email, bounded by the invocation, never a read of the user's store. The
+writer projects exactly the declared state containers, separate from the email
+and observation. It does not copy a DecideInput wholesale. Related-event filtering
+still limits other claims. This can store more on the device per proposal.
+A reachability filter would have to preserve duplicate first/last reads, historical
+absent keys, both allocation endpoints and hypothetical changes through every
+join in V7. No such filter is established. A new input refusal would shrink
+the existing population. Neither is used. No global identity redesign, second
+storage policy, new host requirement, or expansion of the engine's source reads.
+
+**Transfer.** C11 still owns X31, current F5 reconstruction, exact unit selection,
+all normal/tail paths, C18-11a–f with complete-state equality, both negative
+and positive decoder cases, every C3 permutation and the existing codec contract.
+New checks 11g–i cover P31 and the data cost. The old record-filter assumption
+is retired, not the unrelated-event control. T-X17 and the separate S6 obligation
+to supply only the appropriate per-invocation data and preserve its original
+identities remain external. The change is a mechanism revision within R5.
+Impact round c8 is due before the scoped gate. No new gate has passed.

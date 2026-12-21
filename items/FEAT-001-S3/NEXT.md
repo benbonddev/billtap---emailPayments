@@ -2,19 +2,19 @@
 
 ## Where work stopped
 
-Triage 11 returned on the C11 replay question. All c7 reports and V7 were folded before this review.
+Triage 11 applied. C11 retains the complete supplied state at each replay instant. Only related-event interpretations are filtered.
 
 Fix Slice 1 is closed. Fix Slice 2 needs amendment and fresh review. Slices 3 and 4 remain unbuilt. The superseded approval cannot clear implementation. Read OWNER-2026-12-20.md and fix-C18/BUDGET.md.
 
 ## Next action
 
-Apply Triage 11 to the pending C11 amendment. Send changes to impact research before the scoped gate, closer and freeze.
+Run the c8 missions, then their single automatic follow-up pass. Reconcile each result before the scoped approach gate and fresh closer.
 
 ## In flight
 
-Dispatch 143 returned and is preserved verbatim. Its fold is pending. No application changes.
+144 writes c8 missions for the changed C11 entry. Impact 8/10. No owner question.
 
-Deep dispatches 143/154. S3 review 18/31. Source 7fede5571de0c24d696acc5c96f7fd839d2dc526. No candidate implementation tested. NOT READY.
+Deep dispatches 144/154. S3 review 18/31. Source 7fede5571de0c24d696acc5c96f7fd839d2dc526. No candidate implementation tested. NOT READY.
 
 ## Existing closing obligations
 

@@ -7,15 +7,15 @@ Earlier extensions D-004, D-008 and D-015 remain history. No consumed counter re
 | Counter | Used / current state | Previous effective limit | Current limit |
 | --- | ---: | ---: | ---: |
 | Problem research rounds per question set | Preserve each published set's history; later set records unavailable | 3 | 7 |
-| Impact rounds per candidate | 7 (c7 and its follow-ups folded) | 6 | 10 |
+| Impact rounds per candidate | 8 (c7 folded, c8 started) | 6 | 10 |
 | Scoped re-gates after the first gate | 0 | 2 | 6 |
 | Deep review cycles per lineage | 7 | 18 | 22 |
 | Review returns across lineages | 7 | 36 | 40 |
-| Dispatches across roles and re-entries | 143 | 150 | 154 |
+| Dispatches across roles and re-entries | 144 | 150 | 154 |
 | Outer S3 code review cycles | 18 | 27 | 31 |
 
-Current role totals: plan1 16; plan2 95; verify 7; investigate 6; gate 1;
-red-team 1; closer 5; architect 12. Sum: 143. Next new dispatch: 144.
+Current role totals: plan1 17; plan2 95; verify 7; investigate 6; gate 1;
+red-team 1; closer 5; architect 12. Sum: 144. Next new dispatch: 145.
 
 The last published orientation only counted 100 dispatches and impact c1-c5. The
 later session's conversation record reports completed consumption through dispatch
@@ -125,3 +125,5 @@ still applies; stop when clear, never use the ceiling as a quota.
 - 143 returned triaged on 0989391. Complete return in SCOPE.md under Triage 11, with RESULT in the dispatch folder. No review cycle or gate consumed.
 
 Coordinator record for 143: dispatched via spawn_agent with model gpt-6.1-sol, reasoning_effort xhigh, fork_turns none, role architect, on the unchanged input packet. The child reported no independent runtime identifier. No substitution requested. The earlier 142 charge remains.
+
+- 144: plan1 change, c8 C11 population only, gpt-6.2-astra high. Triage 11 applied. Impact 8/10.
