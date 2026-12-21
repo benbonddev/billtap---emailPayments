@@ -27,9 +27,9 @@ gates:
   authorized_by: AUTHORITY.md
   record: fix-C18/APPROVAL.yaml, 07_CYCLES/C8.closer.md and 08_HANDOFF.md. Conditional authority under the standing mandate.
 - gate: scenarios-C18
-  result: pending
-  cleared_commit: null
-  record: Supplemental scenario derivations for the amended handoff.
+  result: passed
+  cleared_commit: 76ea52b883ce9511019a8b69f2922330e680498d
+  record: S-69 through S-77, independent blind work and comparisons for C18-2, C18-3 and C18-4 under scenarios/.
 - gate: code-review-S3
   result: pending
   cleared_commit: null
@@ -40,8 +40,8 @@ gates:
   cleared_commit: null
   record: null
 unfinished:
-- path: scenarios/
-  lacks: "Review all comparisons and capture the governing corrections."
+- path: build/C18-S2-AMENDMENT.md
+  lacks: "Complete Slice 2 implementation, before/after evidence and review."
 - path: build/
-  lacks: "Amend Slice 2 and run remaining review, build and verification steps."
+  lacks: "Slices 3 and 4, integrated review, outer S3 review and verification."
 exceptions: []

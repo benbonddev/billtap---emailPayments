@@ -2,15 +2,15 @@
 
 ## Where work stopped
 
-All independent comparisons are saved. The S-75 to S-77 review records corrected cases and qualifying conditions.
+The C18 supplemental scenario gate passed on 76ea52b. See scenarios/C18-ACCEPTED.md and the three comparing reviews. Original S-01–68 are preserved.
 
 ## Next action
 
-Check all resolutions against the design and rulings and record the final scenario gate before releasing Slice 2.
+Implement the Slice 2 amendment under the frozen handoff, then verify and checkpoint for its fresh independent code review.
 
 ## In flight
 
-No independent reviewer in flight. Developer read-only intake holds, no source changes yet.
+Developer C18-2 on gpt-6.2-astra xhigh, review next 2/14. The original Slice 1 remains closed. Slices 3 and 4 remain to build. See build/EXECUTION-MAP.md once started. The pre-amendment baseline passes 793 tests.
 
 C18 design C8 is review-cleared at cd1d046 under the standing mandate. Use fix-C18/APPROVAL.yaml and 08_HANDOFF.md. Read OWNER-2026-12-20.md and fix-C18/BUDGET.md. Deep consumption 150/154 if reopened. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 

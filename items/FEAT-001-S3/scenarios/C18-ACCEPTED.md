@@ -1,0 +1,71 @@
+# Accepted C18 scenario corrections
+
+The three comparisons govern wherever the draft or blind working differs.
+Keep those originals unchanged so a disagreement can be reproduced. All examples
+and identifiers are synthetic. No result is taken from the engine. The source for
+all C18 case names is the frozen fix-C18/08_HANDOFF.md at 3a94376. D-012 to
+D-014, the product specs and the S3 design notes supply the independent rules.
+
+| Repair slice | Cases | Blind working committed | Final comparison |
+| --- | --- | --- | --- |
+| 2 | S-69 to S-71 | 0924812 | REVIEW-C18-2.md at 2dbcb40 |
+| 3 | S-72 to S-74 | f7b7284 | REVIEW-C18-3.md at 0924812 |
+| 4 | S-75 to S-77 | dcb1335 | REVIEW-C18-4.md at 76ea52b |
+
+## Slice 2
+
+- S-69. C18-3d gives the statement balance priority over due when a minimum is
+  absent. Use 50000 cents for T1 and the supplied 2500 minimum for T2. C18-3q
+  permits receipt display fallback even for ambiguous ownership (R4). The
+  displayed 50000 and its locator do not supply a paid amount. Use the comparison's
+  explicit placeholder meanings for F3/F5/F8 and its zero and identifier controls.
+- S-70. Keep exact diagnostics in a deterministic order, with no invented tie
+  policy. Add the comparing review's three-event control so reordering the other
+  events genuinely changes their input order. Keep the accepted signer domain.
+- S-71. C18-11a requires both claims in the same event. Keep B/1, the generic
+  statement and the locator receipt in one interpretation of event 0. The
+  selection view is false and the evaluation view true. Require Auto and exact
+  identity on reconstruction. The original two-event input is a different
+  control, Ask with no basis and no distinct selection snapshot. Apply the
+  explicit per-invocation identities and dated add-back in the comparison.
+  Capture costs and transport bytes remain executable measurements in 11i.
+
+## Slice 3
+
+- S-72. Combined balances decide which cycles are open (notes §4 and A29(4)).
+  C1 as written settles O, so a Nov 10 receipt in later N's window asks on N
+  with the earlier attempt on O. Preserve both keys. Add the comparison's C1
+  control moving the sole allocation to N to exercise the required attachment.
+  I has no paid operand and only N open. It asks on N without writing money.
+- S-73. Apply the full tier and failure-date comparison and the F5/H2 unmatched
+  receipt controls. Treat the constructed clock cases as pure input snapshots.
+  For a chronological history set the injected decision clock after the last
+  relevant observation and stored audit instant. Preserve the original effective
+  dates. No new filtering rule is warranted.
+- S-74. C18-7b requires one selectable key and one occurrence when two
+  interpretations offer the same choice. For P4/P5 use A30/A31 and project
+  both keys even if the first named ID sorts differently from the first date.
+  P6 pins deduplication and coverage, without inventing a new host identity rule.
+
+## Slice 4
+
+- S-75. Use the final amounts, metadata and E/F replacement controls in the
+  comparison. A newer amountless statement can advance the window date without
+  replacing the balance (A27). No same-date tie beyond D-013 is decided here.
+- S-76. Use the qualified zero and counted-payment controls in both orders.
+  Due on or after selects the actual own-cycle candidate (A9). With no live
+  hold there is no hold-end write (A13). D-014 uses remaining rather than a
+  settled flag. Retain C18-10d/e/f as written, including the different
+  sent-only orders. Do not transform a sent date into an explicit payment date.
+- S-77. Use the comparison's inclusive union endpoints, rivals and ordinary
+  scheduled route. Exclusion from the extended route alone never suppresses an
+  ordinary match. The settled-floor result is 15000 remaining and 5000 counted
+  under DD-45. Follow the comparison's typed basis, locator and validity
+  requirements. For issued stamps, use increasing sequence numbers when issue
+  dates change. Preserve every stale or mismatched control.
+
+These corrections change test stimuli and expected observations within the
+frozen contract. They leave no financial decision pending for the selected
+cases. T-X15 and wider T-X16, producer identity assumptions, card transport and
+native capacity remain at the boundaries already recorded. Passing this gate
+does not prove the code. Keep S-01 through S-68 and the original C18 cases.
