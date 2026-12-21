@@ -48,8 +48,8 @@ gates:
   cleared_commit: null
   record: null
 unfinished:
-- path: build/C18-S4-REPORT.md
-  lacks: "S-14 focused proof and validation after repair 3."
+- path: build/C18-S3-REPORT.md
+  lacks: "C7a/b build, census, acceptance and review 2/14."
 - path: build/
-  lacks: "Repair 3 update and both independent reviews, integrated and outer reviews and verification."
+  lacks: "Repair 4 proof and review, integrated, outer and verification."
 exceptions: []

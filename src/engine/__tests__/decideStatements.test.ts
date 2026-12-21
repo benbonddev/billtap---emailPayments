@@ -2,6 +2,9 @@
 // expected value comes from the settled `items/FEAT-001-S3/scenarios/S-nn.md`; inputs are as each
 // `S-nn.inputs.md` states them.
 
+import { combinedOf } from '../combine';
+import { windowOpens } from '../relate';
+import { applyChanges } from '../state';
 import type { DecisionProposal } from '../types';
 import {
   alloc, at, attempt, bill, binding, changesOf, claim, cycle, effectsOf, ev, expectAcceptedSigner, expectCard, expectChangeKinds, expectDecision,
@@ -83,20 +86,64 @@ const templateStatement = (date: string, amounts: Parameters<typeof claim>[1]) =
 });
 
 describe('[logic] S-14 CYC-29: an explicit $0.00 past due settles an earlier open cycle', () => {
-  it('[S-14][CYC-29][MN-01] the October 1 statement closes September as settled per statement, with no payment', () => {
-    const p = only(run(templateStatement('2026-10-01', [tpl(10000, 'due', 'D1', 'loc-due'), tpl(0, 'past_due', 'D1', 'loc-pastdue')])));
+  it('[S-14][CYC-29][MN-01][C18-10t] the October 1 statement retains August’s zero and closes September with no payment', () => {
+    // S-14-C18 keeps the original inputs. REVIEW-C18-S-14-C18 fixes the proposal and applied records.
+    const AUG = 'bill-A@2026-08-07';
+    const statementDate = '2026-10-01';
+    const original = templateStatement(statementDate, [tpl(10000, 'due', 'D1', 'loc-due'), tpl(0, 'past_due', 'D1', 'loc-pastdue')]);
+    const p = only(run(original));
     expectDecision(p, { eventKey: '0:statement', outcome: 'statement', result: 'applied', ruleId: 'R7.statement' });
     expect(p.owner).toEqual(ownerOne('bnd-A1', OCT15));
+    expect({ billId: p.billId, occurrence: p.occurrence }).toEqual({ billId: 'bill-A', occurrence: OCT15 });
+    expect(p.inputs.facts).toMatchObject({ role: 'statement', trust: 'verified_accepted' });
     expect(p.templateDigest).toBe('D1');
     expectAcceptedSigner(p);
-    expectChangeKinds(p, ['set_closure', 'apply_statement', 'update_binding']);
-    expect(theChange(p, 'set_closure')).toMatchObject({ occurrence: SEP, closedBy: 'settled_per_statement' });
-    expect(theChange(p, 'apply_statement')).toMatchObject({
-      occurrence: OCT15, statementDate: '2026-10-01', expected: { amountCents: 10000, basis: 'statement' },
+    expectChangeKinds(p, ['set_balance_assertion', 'set_closure', 'apply_statement', 'update_binding']);
+    expect(theChange(p, 'set_balance_assertion')).toStrictEqual({
+      kind: 'set_balance_assertion', occurrence: AUG, amountCents: 0, statementDate,
     });
-    expect(theChange(p, 'update_binding')).toMatchObject({ bindingId: 'bnd-A1', set: { statementSeen: true } });
+    expect(theChange(p, 'set_closure')).toStrictEqual({
+      kind: 'set_closure', occurrence: SEP, closedBy: 'settled_per_statement', asOf: statementDate,
+    });
+    expect(theChange(p, 'apply_statement')).toStrictEqual({
+      kind: 'apply_statement', occurrence: OCT15, statementDate, expected: { amountCents: 10000, basis: 'statement' },
+    });
+    expect(theChange(p, 'update_binding')).toStrictEqual({
+      kind: 'update_binding', bindingId: 'bnd-A1', set: { statementSeen: true },
+    });
     expect(p.effects).toEqual([]);
     expect(p.cards).toEqual([]);
+
+    const applied = applyChanges(original, p.changes, 0);
+    // September's trial zero authorizes the closure. Only August stores a balance assertion.
+    const records = applied.cycles.map(({ cycleRevision, planRevision, planDigest, ...record }) => record)
+      .sort((a, b) => a.occurrence.localeCompare(b.occurrence));
+    const base = { billId: 'bill-A', closedRedacted: false };
+    expect(records).toStrictEqual([
+      { ...base, occurrence: AUG, dueDate: '2026-08-07', balanceAssertion: { amountCents: 0, statementDate, decisionId: null } },
+      { ...base, occurrence: SEP, dueDate: '2026-09-07', closedBy: 'settled_per_statement', closedAsOf: statementDate },
+      { ...base, occurrence: OCT15, dueDate: '2026-10-15', statementDate, expected: { amountCents: 10000, basis: 'statement', decisionId: null } },
+    ]);
+    expect(applied.bindings).toEqual([{ ...templateBinding, statementSeen: true }]);
+    expect(applied.host).toEqual([templateBillA]);
+    expect(applied.attempts).toEqual([]);
+    expect(applied.allocations).toEqual([]);
+    expect(applied.overlays).toEqual([]);
+    expect(applied.pending).toEqual([]);
+
+    expect(combinedOf(AUG, applied)).toMatchObject({
+      remainingCents: 0, totalsCents: 10000, settled: true, basis: 'balance', notYetScheduledCents: 0,
+      countedPayments: [{ side: 'billtap', id: 'p-aug', amountCents: 10000, paidOn: '2026-08-05' }],
+    });
+    expect(combinedOf(SEP, applied)).toMatchObject({
+      remainingCents: 0, totalsCents: 0, settled: true, basis: 'closed', notYetScheduledCents: 0, countedPayments: [],
+    });
+    expect(combinedOf(OCT15, applied)).toMatchObject({
+      remainingCents: 10000, totalsCents: 0, settled: false, basis: 'expected', notYetScheduledCents: 10000, countedPayments: [],
+    });
+    const host = only(applied.host);
+    expect(windowOpens(applied, host, only(host.occurrences.filter((o) => o.key === SEP)))).toBe('2026-08-17');
+    expect(windowOpens(applied, host, only(host.occurrences.filter((o) => o.key === OCT15)))).toBe(statementDate);
   });
 });
 

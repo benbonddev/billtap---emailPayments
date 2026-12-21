@@ -38,3 +38,11 @@ src/engine/owner.ts — Select the full receipt or credit match group before det
 | src/engine/owner.ts | Use that endpoint for current-revision payment-dated failure/return amount matches on actual transfers. |
 
 Synthetic S-75, S-76 with the approved supplement, and S-77 run through the pure engine and its existing Decision transport and replay. See C18-S4-REPORT.md for the original and candidate observations, preserved controls and validation. The configured parent checkpoint, independent review and integration were not performed by the developer.
+
+### C11 S-14 reconciliation
+
+On the original three host occurrences, the reconciled synthetic S-14 checks the full four-change multiset and the fields retained by the in-memory application. Only August stores a dated balance. September carries the dated closure and October carries its own statement. The combined reader reports remaining/spending of 0/10000, 0/0 and 10000/0 cents. The original owner, signer, digest, rule, result and empty effects and cards remain asserted. The C11 addendum in C18-S4-REPORT.md records the authority, isolated comparisons and preservation runs. Production and fixture inputs remained unchanged.
+
+### Not performed in this dispatch
+
+Renewed repair 3 implementation/proof is a separate assignment. Full repair 4 validation, kit reviews, findings records, gate disposition, checkpoint and authenticated publication belong to the coordinator and remain pending. No full package test run or integration was performed by the developer.

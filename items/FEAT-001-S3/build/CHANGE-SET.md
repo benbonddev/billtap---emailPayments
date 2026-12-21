@@ -46,3 +46,7 @@ The local snapshots of all ten paths at f91b06b and 80584e8, including explicit 
 | items/FEAT-001-S3/build/EXECUTION-MAP.md, CONTRACT-LEDGER.md, DEVIATIONS.md, CHANGE-SET.md, implementation/WORK-REPORT.md | Extend the running repair records. |
 
 The original and entry files, explicit absences, candidate patch and checksums are retained under .work/c18-s4.
+
+### C11 S-14 reconciliation
+
+Modified `src/engine/__tests__/decideStatements.test.ts` to check C18-10t on the original S-14 inputs. Added exact per-target checks, applied record and combined-view assertions, and the consumer opening dates. This dispatch also updated this change set, C18-S4-REPORT.md, EXECUTION-MAP.md, CONTRACT-LEDGER.md, DEVIATIONS.md and implementation/WORK-REPORT.md. There are seven tracked modifications, with no production, dependency or scenario changes, additions, deletions or renames. The dispatch snapshots, exact patch, proof logs and preserved-file hashes are under `.work/c18-c11-s14/`.

@@ -1,6 +1,6 @@
 # C18 repair Slice 4
 
-## Authority and grounding
+## Authority and grounding at first repair 4 entry
 
 Scope is the new repository's pure engine. DF-01 (2026-12-07): The new emailPayments repository has not saved payment-decision records outside repository tests. This fact does not cover the earlier BillTap implementation, its users or data.
 
@@ -51,6 +51,40 @@ The combined candidate S-75–77 run passed all 131 tests. The same final test f
 
 The separate historical preservation run found a conflict on synthetic S-14. Its Oct01 statement still closes the open September occurrence and sets October's own 10000 expected amount. The earlier August host occurrence is settled by one 10000 transfer on Aug05, with no email CycleState, closure, redaction or prior dated figure. C10b admits this host occurrence for evidence and adds 0@Oct01. S-14's existing hand-worked case explicitly expects August untouched. Its existing test therefore fails on one extra set_balance_assertion. The earlier-open September closure, both spending figures and October statement remain correct. The approved repair handoff's preservation requirement for S-14 and its enumeration of C10b guards were referred to the coordinator before changing any existing expectation or implementation. Neither absence of CycleState nor age of the host transfer is an enumerated C10b exclusion.
 
-## Not performed
+## Not performed at first repair 4 handoff
 
 The coordinator owns the official full repeat, checkpoint, fresh blind review and gate disposition. The next Slice 4 review is 1 of 14, with outer S3 at 18 of 31. Design adjudication of the S-14 preservation conflict is pending. No developer Git writes, delegation, external source reads, host integration or real payment data were used.
+
+## C11 addendum — S-14 preservation after adjudication
+
+The independent C11 review at `0d39ef26946f81de022817ab8f2b109625f733e8` cleared the revised design. The freeze at `92065ac72f84a6ff60f836ed02186da366fc4559` carries the matching review and freeze copies, SHA-256 `e6da61753d866af26f6beb5c54936aa24df20047c72e9d63c79094a1c19754bc`. The review-cleared APPROVAL.yaml and DESIGN.md agree on `d658235f7cdb4001717cffe3093d19e4938798be1926fac9ddc817267becb0e4`. The standing mandate conditionally authorizes this build. The entry tree at `27e608b65823e1a2122306a15f5a40392b99ad81` has the same source as the first repair 4 candidate at `2c14f48eaf09eae9b39b6f4dfc52393a62337a0d`.
+
+C18-10t and B7 replace the historical August no-write assertion and the corresponding exact count. The writer's synthetic inputs and hand calculation at 3eceec1, blind calculation at 035a696 and their corrections in REVIEW-C18-S-14-C18.md establish the expected results independently of the implementation. C18-ACCEPTED.md records the accepted comparison at 27e608b. The original fixture, both calculations and the historical S-14 files were preserved.
+
+The revised test runs the existing templateStatement input through decide, then applies its only proposal in memory. It checks the original owner, binding revision, event, rule, result, template digest and signer, the accepted trust, and empty cards and effects. It checks the four complete change payloads as a multiset, allowing independent writes in any order. The binding records statementSeen. Each cycle's applied fields and combined result are checked separately.
+
+| Synthetic occurrence | Stored evidence after application | Remaining / counted spending (cents) | Combined result |
+| --- | --- | --- | --- |
+| August 7 | New cycle carries only the 0 balance dated October 1. No own statement, closure or hold. | 0 / 10000 | Settled on balance basis. The counted row is the existing August 5 payment p-aug. |
+| September 7 | Closure settled_per_statement as of October 1. The trial zero that permitted closure leaves no separate assertion. No hold exists to end. | 0 / 0 | Settled on closure basis. The fallback opening remains August 17. |
+| October 15 | Own statement dated October 1 with 10000 expected on statement basis. No separate dated balance, minimum or closure. | 10000 / 0 | Open on expected basis. The window opens October 1. |
+
+The exact change count and applied records exclude any other write, including a no-op hold end. Attempts, allocations, pending and overlays stay empty. The existing synthetic host input remains the source of the sole counted payment. The tested consumer is the pure engine's in-memory state and combined view. Host application and store-assigned revisions are outside this proof.
+
+### Focused developer proof
+
+All commands used locked Jest 29.7.0, `--runInBand` and the shared Node compile cache. The historical and reconciled S-14 filters each ran one test, with the eleven other tests in that file excluded. In the isolated baseline trees, only the test file was overlaid; the production source, Jest/Babel configuration and package lock came from the named commit.
+
+| Run | Observed result |
+| --- | --- |
+| Historical S-14 on the pre-edit 27e608b tree | Failed. The fourth change was set_balance_assertion. |
+| Reconciled S-14 on original run source f91b06b and repair 4 entry a59f85b | Failed on each, at the missing set_balance_assertion. Both older sources return the three historical kinds. |
+| Reconciled S-14 on the retained repair 4 production | Passed. The fourth change contains exactly the August zero on October 1. The applied records, payment and combined amounts match the table. |
+| Candidate decideStatements, combined (including S-42), reviewCycle13 and reviewCycle16 | 133 of 133 passed in four suites. |
+| Candidate reviewCycle18, synthetic S-75–77 including S-76 controls | 131 of 131 selected cases passed. The 198 unselected cases were outside this run. |
+
+The fresh evidence directory `.work/c18-c11-s14/` holds the original run, repair entry, pre-edit and result manifests, exact patch, candidate copies and log for each run. The historical test's extra change and the old sources' missing change were observed at assertions. No production edits were required.
+
+### Not performed in the C11 addendum
+
+Repair 3's renewed C11 proof and repair 4's full review remain pending. The developer performed no full package validation, independent kit review, coordinator return recording, gate disposition, checkpoint or publication. The coordinator owns those steps. Repair 4's next review remains 1 of 14 and outer S3 remains at 18 of 31.
