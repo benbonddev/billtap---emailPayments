@@ -27,9 +27,9 @@ gates:
   authorized_by: AUTHORITY.md
   record: fix-C18/APPROVAL.yaml, independent C11 closer and identical freeze copy. Supersedes C8.
 - gate: scenarios-C18
-  result: pending
-  cleared_commit: null
-  record: Records through 18b19aa retained. S-14-C18 and S-78 require independent derivation and review.
+  result: passed
+  cleared_commit: fcc11e6bb64ea8781f362247f0df6c0f743f0f7f
+  record: All previous accepted controls through 18b19aa with C11 addenda in scenarios/C18-ACCEPTED.md, REVIEW-C18-S-14-C18.md and REVIEW-C18-S-78.md. Reviewed inputs and blind workings at fcc11e6.
 - gate: code-review-C18-S2
   result: passed
   cleared_commit: 1e2e58c5121b3f3ef80e67114d3b14fa1adac86a
@@ -48,8 +48,8 @@ gates:
   cleared_commit: null
   record: null
 unfinished:
-- path: scenarios/
-  lacks: "Comparison and acceptance, S-14-C18 and S-78."
+- path: build/C18-S4-REPORT.md
+  lacks: "S-14 focused proof and validation after repair 3."
 - path: build/
-  lacks: "Test reconciliation, repair 3 update, repair 4 proof, integrated review, outer review and verification."
+  lacks: "Repair 3 update and both independent reviews, integrated and outer reviews and verification."
 exceptions: []
