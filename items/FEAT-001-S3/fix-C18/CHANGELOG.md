@@ -332,3 +332,5 @@ The M03-F1-F1 observation requires an application implementation outside the cur
 D-010 transcribed gate 159 verbatim. Its synthetic probe demonstrates the cross-key overlay target. This is a technical omission in R4 and the existing C7 question producer, not a product decision or an application implementation request. Gate (d) returns to fold. No approval. The second nonconvergence trigger is once per lineage and already occurred. Triage 12 keeps complete occurrence coverage in scope. New footprint: keys reachable via an existing paired host entry even without a payment reference on the question. C7a obligations transfer. Impact research must reach the entire pairing relation and the corresponding occurrence readers before re-gating.
 
 c10 missions grouped as returned, without regrouping or conclusions. All five directions assigned. The question and evidence roots remain separate.
+
+P33 answered. A stored payment ID can reach a host occurrence outside every allocation. Inference is occurrence-scoped. Overlay projection uses the ID across the supplied rows. Await the full c10 writer and consumer checks before revising the rule.

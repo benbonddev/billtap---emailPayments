@@ -195,3 +195,5 @@ C9 external is the ninth review return. Re-entry 2 uses the same lineage. The ad
 162: c10 group 1, fresh gpt-6.1-sol high.
 
 163: c10 group 2, fresh gpt-6.1-sol high.
+
+161 returned, verdict: answered. P33 in verification 9. No clearance inferred.

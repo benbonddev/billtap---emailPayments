@@ -2,15 +2,15 @@
 
 ## Where work stopped
 
-C7b impact missions recorded.
+P33 answered at 7fede55.
 
 ## Next action
 
-Save all c10 groups and P33, run the automatic follow-up round if needed, then reconcile all pairing cases.
+Receive both c10 groups. Check follow-up files before the consolidated fold.
 
 ## In flight
 
-Independent assignments 161–163. No source change. No new review until the evidence is reconciled.
+Researchers 162 and 163. No implementation authorized by this checkpoint.
 
 C18 re-entry 2 is open. Do not implement a superseded handoff. Read OWNER-2026-12-20.md, fix-C18/00_ORIENT.md, BUDGET.md and the latest gate records. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 
