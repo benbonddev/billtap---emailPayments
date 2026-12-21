@@ -2,15 +2,15 @@
 
 ## Where work stopped
 
-S-14-C18 synthetic draft recorded. Independent blind working pending.
+S-14-C18 blind calculation recorded. Comparison may proceed after verification.
 
 ## Next action
 
-Commit blind work before the matching comparison.
+Read the differences and settle every issue on the governing record.
 
 ## In flight
 
-Independent reviewer receives S-14-C18 inputs alone. The other scenario remains on its separate track.
+Reviewer for S-14-C18 may now compare the writer and document all differences. The other scenario remains on its separate track.
 
 C18 design C11 is review-cleared at 0d39ef2 under the standing mandate. Use fix-C18/APPROVAL.yaml and 08_HANDOFF.md. Read OWNER-2026-12-20.md and fix-C18/BUDGET.md. Deep consumption 166/166 if reopened. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 
