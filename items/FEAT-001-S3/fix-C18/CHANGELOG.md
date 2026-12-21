@@ -322,3 +322,5 @@ Triage 12 preserved at the resource stop. No scope reduction, clearance or new b
 C7a newly relies on the correspondence between question references, their state prefix and the allocation population touched by corrections. Verify that correspondence independently as P32. Existing P09, P18 and P19 name output membership, available references and revision effects separately. No change to existing premise dispositions.
 
 Verification 8 returned P32 answered. The flagged long slash-separated field inventory is a schema description. The report contains module source references and synthetic test descriptions only. Fold with complete c9 evidence.
+
+M04–05 received, supporting the prefix, lifecycle and revision inventory. The worked example is a repository test. c9 groups 1 and 3 have no follow-up missions. Dispatch M03-F1 verbatim on the permitted roots, with no expansion into the excluded host.

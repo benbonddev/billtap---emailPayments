@@ -1,3 +1,3 @@
 verdict: needs-impact
 
-P32 report received. Complete c9, then compare it against C7a.
+All three c9 groups received. M03-F1, the single automatic follow-up, is pending.

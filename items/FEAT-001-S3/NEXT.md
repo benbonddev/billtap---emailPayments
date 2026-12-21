@@ -2,15 +2,15 @@
 
 ## Where work stopped
 
-P32 verification received. No new question recorded.
+c9 groups 1–3 and verification 8 saved.
 
 ## Next action
 
-Preserve c9 group 3, then send automatic follow-ups before the fold.
+Save the independent M03-F1 follow-up and fold c9 against P32 and the prior controls.
 
 ## In flight
 
-156 c9 group 3 in progress. No source edits.
+158 on the application consumer boundary only. No source edits.
 
 C18 re-entry 2 is open. Do not implement a superseded handoff. Read OWNER-2026-12-20.md, fix-C18/00_ORIENT.md, BUDGET.md and the latest gate records. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 
