@@ -1,1 +1,1 @@
-NOT READY. Resource stop. Independent stop triage 12 pending. c9 incomplete.
+NOT READY. Resource exhausted. See STOP-12.md and the verbatim Triage 12 return. No implementation authority.

@@ -2,15 +2,15 @@
 
 ## Where work stopped
 
-Both available c9 reports preserved. No change to engine or tests. Ordinary allowance exhausted.
+Resource stop, 154 ordinary dispatches plus the permitted single stop triage 155. The independent assessment keeps C7a in scope. The engine at 2c14f48 is a preserved candidate with one historical test failing.
 
 ## Next action
 
-Save and report the one stop triage. Do not send further research under the exhausted allowance.
+Read DC-6 and fix-C18/STOP-12.md. If the total is extended, carry forward 155 and start at dispatch 156, c9 group 3, M04/M05. Keep group 2’s absent S6 handler explicit. Fold only on the complete applicable evidence. No older approval is active.
 
 ## In flight
 
-155 independent stop triage only. c9 group 3 still unsent. No implementation authorized.
+No worker in flight. No other counter has been reset. No change to the original S-14 expectation or the candidate after adjudication.
 
 C18 re-entry 2 is open. Do not implement a superseded handoff. Read OWNER-2026-12-20.md, fix-C18/00_ORIENT.md, BUDGET.md and the latest gate records. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 
@@ -51,6 +51,16 @@ C18 re-entry 2 is open. Do not implement a superseded handoff. Read OWNER-2026-1
   - Triage 10 X17: S6 must issue and dispatch actual format/rules/calendar versions, preserve decision IDs/values, prove same-version writer/codec replay and unavailable-version handling before issuance. These and C6's malformed-evidence/event-index diagnostics remain unbuilt S6 obligations.
 
 ## Decision cards
+
+### DC-6: Design work allowance for the split-payment correction
+
+The owner increased the total to 154. The final two normal assignments covered question creation and consumers. The single stop assessment, number 155, confirmed that the correction belongs in this repair. All 35 items remain obligations, including preserving work already implemented. This is not a list of 35 new defects. See fix-C18/STOP-12.md.
+
+- Recommended: raise only the total dispatch limit from 154 to 166. Count the assessment, leaving up to 11 more assignments. Complete the third evidence group, required follow-up and independent checks. Stop as soon as the design clears. No reset of review, impact, scope or implementation limits.
+- Smaller extension: raise only the total to 158, leaving three assignments. This may require another stop before clearance.
+- Keep the existing limit: park the design with its current evidence. A narrower handoff can document the unresolved case, but cannot claim the engine is approved or remove the requirement.
+
+No product decision or access to the earlier BillTap implementation is needed.
 
 ### DC-4: Additional impact/resource allowance
 

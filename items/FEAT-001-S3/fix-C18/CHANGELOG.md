@@ -314,3 +314,5 @@ c9 group 2 received. Preserved M03 and M03-F1 verbatim. The latter names an unbu
 The first two c9 groups are saved without folding the incomplete round. Ordinary dispatches exhausted. Next is the single resource-stop triage on the complete open set and change inventory. The remaining group must be independently researched before folding the split coverage amendment.
 
 Publication check: c9 reports are module code observations and synthetic example data only. The split amounts in group 1 are illustrative typed states or traced to repository tests. No real messages, financial records, secrets or host source. No exclusions.
+
+Triage 12 preserved at the resource stop. No scope reduction, clearance or new budget is inferred. 08_HANDOFF.superseded-2.md and APPROVAL.superseded-2.yaml stay withdrawn. No new implementation, no change to the historical S-14 test. See STOP-12.md for the full stop report and ../NEXT.md DC-6 for the pending resource decision.

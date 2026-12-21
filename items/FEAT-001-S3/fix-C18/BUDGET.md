@@ -165,3 +165,5 @@ C9 external is the ninth review return. Re-entry 2 uses the same lineage. The ad
 153 returned, verdict: complete. Original c9 group 1 impact report and follow-up preserved. No budget reset.
 
 155: independent stop triage 12, gpt-6.1-sol xhigh, single exception to the 154-dispatch allowance. The 155th dispatch remains counted in any continuation. No retry or further research under this allowance.
+
+155 returned under the stop-only exception. Requested through spawn_agent with gpt-6.1-sol, xhigh and fork_turns=none, separate from the designer. Runtime model identifier not independently reported by the child. No substitution. Verbatim disposition in SCOPE.md Triage 12 and the two files under dispatch/155-architect-stop-12/out. No additional work commissioned.
