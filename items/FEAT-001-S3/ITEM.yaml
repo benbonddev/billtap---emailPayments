@@ -44,10 +44,8 @@ gates:
   cleared_commit: null
   record: null
 unfinished:
-- path: scenarios/
-  lacks: "Supplemental working and blind review then comparison for S-72 to S-74."
-- path: build/C18-S3-REPORT.md
-  lacks: "Complete proof, validation and review under the reconciled scenario set."
+- path: scenarios/REVIEW-C18-3-SUPPLEMENT.md
+  lacks: "Comparison, coordinator disposition and supplementary gate."
 - path: build/
-  lacks: "Repair 4, integrated and outer reviews and verification."
+  lacks: "Complete review of repairs 3 and 4, integrated and outer reviews and verification."
 exceptions: []

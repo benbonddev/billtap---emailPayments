@@ -2,15 +2,15 @@
 
 ## Where work stopped
 
-Repair 3 grounding identified disputed stimulus assumptions. The prior clearance on repair 2 is unchanged.
+Independent stimulus workings preserved before comparison. The original S-73 F2 two-role case was included in both calculations.
 
 ## Next action
 
-Obtain the blind hand working, save it, compare independently against the writer and resolve the supplement.
+Compare the two independent sets, then resolve and record only contract-supported expectations.
 
 ## In flight
 
-Fresh scenario writer and blind reviewer active for the supplement. Developer works only on uncontested cases in parallel. Implementation in progress is outside this checkpoint.
+The comparing reviewer receives the prior blind file and writer return. No amended expectations adopted yet. Unaffected repair 3 work continues.
 
 C18 design C8 is review-cleared at cd1d046 under the standing mandate. Use fix-C18/APPROVAL.yaml and 08_HANDOFF.md. Read OWNER-2026-12-20.md and fix-C18/BUDGET.md. Deep consumption 150/154 if reopened. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 
