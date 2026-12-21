@@ -2,19 +2,19 @@
 
 ## Where work stopped
 
-Triage 11 applied. C11 retains the complete supplied state at each replay instant. Only related-event interpretations are filtered.
+Triage 11 applied. C11 retains the supplied states. The c8 mission set is saved.
 
 Fix Slice 1 is closed. Fix Slice 2 needs amendment and fresh review. Slices 3 and 4 remain unbuilt. The superseded approval cannot clear implementation. Read OWNER-2026-12-20.md and fix-C18/BUDGET.md.
 
 ## Next action
 
-Run the c8 missions, then their single automatic follow-up pass. Reconcile each result before the scoped approach gate and fresh closer.
+Save the four independent research groups verbatim and run their nonempty follow-ups once. Reconcile c8 before scoped gate and closer.
 
 ## In flight
 
-144 writes c8 missions for the changed C11 entry. Impact 8/10. No owner question.
+C8: 145 group 1, 146 group 2, 147 group 3 and 148 group 4 assigned. No owner question.
 
-Deep dispatches 144/154. S3 review 18/31. Source 7fede5571de0c24d696acc5c96f7fd839d2dc526. No candidate implementation tested. NOT READY.
+Deep dispatches 148/154. S3 review 18/31. Source 7fede5571de0c24d696acc5c96f7fd839d2dc526. No candidate implementation tested. NOT READY.
 
 ## Existing closing obligations
 

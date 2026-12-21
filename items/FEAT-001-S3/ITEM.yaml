@@ -31,8 +31,8 @@ gates:
   cleared_commit: null
   record: null
 unfinished:
-- path: fix-C18/CHANGE.md
-  lacks: 'C11 impact round c8 and its follow-up.'
+- path: fix-C18/questions/MISSIONS-c8.md
+  lacks: 'Four initial reports and any automatic follow-ups, then fold.'
 - path: fix-C18/DESIGN.md
-  lacks: 'Resolve c8, scoped gate, independent closer and freeze.'
+  lacks: 'Impact, scoped gate, fresh review and freeze.'
 exceptions: []
