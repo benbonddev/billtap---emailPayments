@@ -36,3 +36,11 @@ C18-S3-CHALLENGE-2 resolved through 115ada5 and the independent S-78-T compariso
 Repair 3 review 2/14 assigned to this candidate. Earlier rounds preserved. Only the blind, three-file code handoff goes to the fresh reviewer. No clearance until disposition and a candidate comparison.
 
 - S3 review 2 returned on f4aef300b0bf35a34f745e987e4ddb710334be52. See C18-S3-REVIEW-2.md. F1 investigation and developer disposition pending. The isolated repeat in a clean dependency install uses the f4aef30 archive, with hashes matching the working tree. It does not attest to any later source change.
+
+### Repair 3 review 2, F1 confirmed and owed
+
+The reviewer later collected the focused command in the original session. Three suites passed, 414 tests. The reviewer’s synthetic two-row probe exposed behavior the tests did not assert. See C18-S3-DISPOSITION-2.md. The source has not changed since f4aef30.
+
+A fresh investigator (C18-3-2-F1) independently reproduced two copies of one payment and no financial changes on a failed-payment question. The investigator identified the same identity projection on the receipt path. The developer also exercised both questions after two schedule replacements onto one successor. The financial rows represent two real parts of the synthetic transfer, and both must survive. The selectable references denote one payment.
+
+Coordinator ruling under the original assignment in 08_HANDOFF.md lines 132–135, C7 and product documents 01, 03 and 07. This is a P2, in scope for the current repair. The explicit host list and option uniqueness clause does not itself mention attempts. The rule follows from selecting a payment, the named question builders, and the requirement to fix the same class at its root. Keep all distinct actual identities and their first order, including same-value different payments. No consolidation of financial rows, no change to resolver inputs or coverage, no conversion from a rendered reference to a new identity. Test both producers and distinguish repeated references from distinct choices. This is a bounded projection refinement. No design decision, permission or authority changes. Review 2 does not clear the repair. Review 3/14 follows code and proof.

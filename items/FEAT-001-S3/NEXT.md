@@ -2,15 +2,15 @@
 
 ## Where work stopped
 
-C18 S3 review 2 received at f4aef300.
+Review 2 found a duplicate payment choice, confirmed on both failure and receipt questions.
 
 ## Next action
 
-Disposition the return before any affected edits or clearance. Keep the candidate at the recorded commit for comparison.
+Correct the shared payment display projection. Reproduce on f4aef30, keep all distinct identities and financial rows, recheck C7a/b, verify the candidate and send fresh review 3/14.
 
 ## In flight
 
-Fresh investigation of F1 and developer triage under the existing implementation assignment. Source unchanged by this checkpoint.
+Same developer, F1 scoped correction. No code in this checkpoint.
 
 C18 design C11 is review-cleared at 0d39ef2 under the standing mandate. Use fix-C18/APPROVAL.yaml and 08_HANDOFF.md. Read OWNER-2026-12-20.md and fix-C18/BUDGET.md. Deep consumption 166/166 if reopened. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 

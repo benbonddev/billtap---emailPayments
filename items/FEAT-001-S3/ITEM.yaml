@@ -48,8 +48,6 @@ gates:
   cleared_commit: null
   record: null
 unfinished:
-- path: build/C18-S3-REVIEW-2.md
-  lacks: "Developer disposition and clearance, or evidence for the next correction."
 - path: build/
-  lacks: "Remaining repair and integrated review, outer review and verification."
+  lacks: "Review 2 F1 correction and verification, repair 3 review 3, repair 4 and integrated review, outer S3 review and verification."
 exceptions: []
