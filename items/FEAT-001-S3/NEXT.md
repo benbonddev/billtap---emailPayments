@@ -2,7 +2,7 @@
 
 ## Where work stopped
 
-S-78-T blind calculation recorded. Comparison may proceed after verification.
+S-78-T blind calculation recorded at 8c32301e. The separate writer’s answers are saved with this checkpoint for comparison.
 
 ## Next action
 
