@@ -2,15 +2,15 @@
 
 ## Where work stopped
 
-Repair 4 revalidation complete on the shared implementation.
+C18 S4 review 1 received at 5dd68780.
 
 ## Next action
 
-Capture the repair 4 return verbatim and disposition it against the reviewed source.
+Disposition the return before any affected edits or clearance. Keep the candidate at the recorded commit for comparison.
 
 ## In flight
 
-Fresh gpt-6.1-sol high. Repair 4 review 1/14.
+Independent P1 investigation, existing developer and fresh design adjudicator. Source unchanged by this checkpoint.
 
 C18 design C11 is review-cleared at 0d39ef2 under the standing mandate. Use fix-C18/APPROVAL.yaml and 08_HANDOFF.md. Read OWNER-2026-12-20.md and fix-C18/BUDGET.md. Deep consumption 166/166 if reopened. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 
