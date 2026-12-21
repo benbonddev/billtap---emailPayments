@@ -320,3 +320,5 @@ Triage 12 preserved at the resource stop. No scope reduction, clearance or new b
 2026-12-21. Verified published stop record 92ced64 and tree 1d75543d2c49956051915166c11e0b264d3c686a. DC-6 answered, no other authority change. Reserve dispatch 156 for c9 group 3 after this checkpoint is pushed and verified. Triage 12 remains in force.
 
 C7a newly relies on the correspondence between question references, their state prefix and the allocation population touched by corrections. Verify that correspondence independently as P32. Existing P09, P18 and P19 name output membership, available references and revision effects separately. No change to existing premise dispositions.
+
+Verification 8 returned P32 answered. The flagged long slash-separated field inventory is a schema description. The report contains module source references and synthetic test descriptions only. Fold with complete c9 evidence.

@@ -2,15 +2,15 @@
 
 ## Where work stopped
 
-Verified DC-6 checkpoint 6f2880a on GitHub. c9 group 3 and P32 in progress.
+P32 verification received. No new question recorded.
 
 ## Next action
 
-Save independent returns and assign c9 follow-up groups. Compare P32 against the proposed C7a before any scoped gate or review.
+Preserve c9 group 3, then send automatic follow-ups before the fold.
 
 ## In flight
 
-156 c9 group 3 and 157 verification 8. Source and original tests unchanged.
+156 c9 group 3 in progress. No source edits.
 
 C18 re-entry 2 is open. Do not implement a superseded handoff. Read OWNER-2026-12-20.md, fix-C18/00_ORIENT.md, BUDGET.md and the latest gate records. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 

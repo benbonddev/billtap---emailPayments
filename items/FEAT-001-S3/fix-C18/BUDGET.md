@@ -173,3 +173,5 @@ C9 external is the ninth review return. Re-entry 2 uses the same lineage. The ad
 156: Reserved c9 group 3 M04/M05, gpt-6.1-sol high. Send after verified publication.
 
 157: fresh gpt-6.1-sol high, P32 only. Verification 8 in parallel with c9 group 3.
+
+157 returned, verdict: answered. P32 saved in VERIFICATION-8.md. No fresh clearance inferred.

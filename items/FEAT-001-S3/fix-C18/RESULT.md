@@ -1,4 +1,3 @@
 verdict: needs-impact
-PREMISES: P32
 
-C7a c9 group 3 and verification 8. No design or implementation clearance.
+P32 report received. Complete c9, then compare it against C7a.

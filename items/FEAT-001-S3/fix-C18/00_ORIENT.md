@@ -16,8 +16,8 @@
 - workspace: `items/FEAT-001-S3/fix-C18/` (the caller's mount); current e1 roots per `CONTEXT.md`, historical roots in `SOURCE.md`
 - dispatches: plan1 18 · plan2 102 · verify 8 · investigate 6 · gate 2 · red-team 1 · closer 7 · architect 13 · total 157 (prior consumption recovered from the session record; original later outputs unavailable).
 
-- stage: DC-6 checkpoint 6f2880a verified. c9 group 3 and verification 8 assigned.
-- next: Save 156 and 157. Send automatic follow-ups to c9 before folding.
+- stage: P32 verification received. No new question recorded.
+- next: Preserve c9 group 3, then send automatic follow-ups before the fold.
 - ready: no
 - transcribed under D-010 so far: every p1/p1f report but p1f-g2; triages 1 and 2; c1 groups A, C, D, E, F (B extracted
   by script); c1f groups A-D, G; c2 groups 1-4; c3 groups 1, 5, 6 (2 from the runtime's saved copy); c4 groups 1, 3, 4, 5 (2 wrote its own files); c5 groups 1, 3, 4, 5, 7 (6 wrote its own files; 2 from the runtime's saved copy); v1 groups 1-5, 7 (6 wrote its own files)
