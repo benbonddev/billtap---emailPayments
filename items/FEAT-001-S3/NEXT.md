@@ -2,15 +2,15 @@
 
 ## Where work stopped
 
-S-76 supplemental comparison returned against c52d48e.
+The S-76 comparison is settled. Repair 4 development and validation are in progress.
 
 ## Next action
 
-Fold the controlling statement and old-open rulings and record the supplementary scenario clearance.
+Complete the statement, zero-retention and correction proof. Checkpoint the tested candidate before blind code review.
 
 ## In flight
 
-Repair 4 work in progress outside this record. The scenario comparison is saved before folding.
+Repair 4 developer and coordinator repeats. No source saved by this scenario checkpoint.
 
 C18 design C8 is review-cleared at cd1d046 under the standing mandate. Use fix-C18/APPROVAL.yaml and 08_HANDOFF.md. Read OWNER-2026-12-20.md and fix-C18/BUDGET.md. Deep consumption 150/154 if reopened. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 

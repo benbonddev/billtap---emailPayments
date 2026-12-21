@@ -118,3 +118,12 @@ The older scenario drafts, original comparison, paired supplemental working, sep
 The two S-76 inputs under review are open-redacted and no-explicit-date. Distinguish the earlier open path from new payment-settled evidence, and the date of the statement from the date of a correction. All other decisions stand. A fresh writer and independent reviewer handle the new working.
 
 The writer added a separate T-sent-older-basis input to the supplement after 540ae65. Both independent calculations cover it. No other input changed. The independent sets were saved together before comparison.
+
+## Repair 4 supplemental dispositions
+
+Accept REVIEW-C18-4-SUPPLEMENT.md at 18b19aa947b06298dff3900031813a811af52da3, covering all 33 synthetic supplemental inputs. The following readings supersede the contrary S-76 draft and comparison entries.
+
+- A20 defines a statement or sent date as the effective balance date. Only the explicit zero amount is required to come from the qualified past-due field. An October 20 sent date in the qualified row retains zero on the earlier payment-settled cycle. A due date alone cannot do that. The separate rule about the date of a correction is unchanged.
+- The open-redacted K has a flagged noncounting payment. It starts open at 15000 remaining. The existing earlier-open path tests zero remaining on the hypothetical dated basis. The resulting statement closure leaves zero owed and zero counted. No new evidence-only authority is introduced on redacted cycles. Keep statement-balance targets, canceled and closed cases on their separate paths.
+- The row called undated with dateMeaning sent and November 3 effective date closes as of November 3 after the November 2 return. The distinct due-only control without a prior basis is the undated preservation case. With an older dated basis A27 still protects it. With October 28 evidence the later return adds 10000 back. Preserve the separate T-X15 and T-X16 limitations.
+- Use the comparing review's minimum-due, window, qualification, ordering, hold, aggregate and card distinctions. The two independent sets are retained unchanged at c52d48e. No financial outcome remains unsettled for these cases.
