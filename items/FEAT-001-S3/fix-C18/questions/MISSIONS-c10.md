@@ -1,0 +1,21 @@
+# Payment attempt identity and question occurrence coverage
+
+Trace how a named payment attempt relates to host entries and supplied occurrences at the moment the pure engine produces a decision question. Follow the question through its consumers to the staleness decision and the effects of an answer under DD-23.
+
+## Group 1 · Transfer identity in evaluation state
+
+**M01 · B (contract).** Enumerate the engine representations of attempt ID, host payment ID, stored `linkedPaymentId`, placement, occurrence key, question payment list, last-held key and unreversed allocation. Document their producers, optionality, identity domains and checks. Give a field-to-source table with path:line citations, including whether one host payment can appear in several supplied occurrences. This determines which records can refer to one transfer.
+
+**M02 · I (joint consistency).** Trace how correction pairs an attempt with host entries across placements, including how it treats stored links, absent links, unmatched entries and multiple candidates. Identify which predicates and tie rules apply at each placement, what information an explicitly named payment supplies, and what happens when a stored identity and other evidence disagree. Give cited branch conditions and examples of reachable combinations, distinguishing identification from operations that create links or payment identities. This establishes which records the correction path treats as related.
+
+**M03 · H (producer execution model).** Trace evaluation from the input snapshot through ordered proposals, overlay updates, correction and question production. For each read of links, placement, allocation or host entries, identify the version read, and document replay or interruption boundaries. Show a cited execution trace involving an earlier proposal and a later question, or the invariant ruling that sequence out. This identifies which occurrence and identity facts can be visible together.
+
+## Group 2 · Question production and consumption
+
+**M04 · D (outcome writers).** Find every producer or transformer that can set the occurrence keys of a decision question, starting at the observable card and working back through each question kind. Trace unit or anchor, offered placement choices, named attempts, last-held and unreversed allocation keys, explicitly named payments and supplied host occurrence listings wherever they enter or leave the set. Return a cited per-producer table covering non-picker and actual placement picker branches, order, duplicate handling, competing writers and which payment identities or choices each emits. This establishes how the final key list and choices acquire their values.
+
+**M05 · A (path trace).** Follow every dependency on question occurrence keys through comparisons, persistence, presentation, stale-card handling, answer execution and financial writes to each final consumer or the documented external boundary. Trace empty, single, duplicate, reordered and distinct multi-key lists, including a host key different from the anchor and allocations, one identity on multiple keys, and an absent host match. Determine what each dependent does with those values and which fields govern priority, authority, matching, payment IDs, options, amounts, actions, effects, timestamp and shape. Supply a cited consumer-by-value matrix and evidence for what an answer can affect on each key, covering offered and unoffered picker occurrences. This identifies which user-visible or financial outcomes can vary with the keys.
+
+**M06 · G (already-issued state).** Trace a question from issue through a subsequent evaluation or answer after its associations or occurrence state have changed. Document the behavior for older and newly issued key lists, including serialization, version checks, retry, replacement and retirement where applicable. Cite each supported state transition and distinguish a producible older card from evidence of an issued population. This determines which version of the keys governs an outstanding answer.
+
+Start with M01 and M04. Their field and producer inventories identify the branches and readers for the remaining traces. For each mission, distinguish specified, built and reachable behavior, cite source lines and tests, and end with the coverage actually examined.

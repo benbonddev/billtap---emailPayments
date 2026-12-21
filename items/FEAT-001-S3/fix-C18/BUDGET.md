@@ -11,11 +11,11 @@ Earlier extensions D-004, D-008 and D-015 remain history. No consumed counter re
 | Scoped re-gates after the first gate | 2 | 2 | 6 |
 | Deep review cycles per lineage | 10 | 18 | 22 |
 | Review returns across lineages | 10 | 36 | 40 |
-| Dispatches across roles and re-entries | 161 | 154 | 166 |
+| Dispatches across roles and re-entries | 163 | 154 | 166 |
 | Outer S3 code review cycles | 18 | 27 | 31 |
 
-Current role totals: plan1 19; plan2 103; verify 9; investigate 6; gate 3;
-red-team 1; closer 7; architect 13. Sum: 161. Next new dispatch: 162.
+Current role totals: plan1 19; plan2 105; verify 9; investigate 6; gate 3;
+red-team 1; closer 7; architect 13. Sum: 163. Next new dispatch: 164.
 
 The last published orientation only counted 100 dispatches and impact c1-c5. The
 later session's conversation record reports completed consumption through dispatch
@@ -189,3 +189,9 @@ C9 external is the ninth review return. Re-entry 2 uses the same lineage. The ad
 160: c10 group design, change preset. Fresh gpt-6.2-astra high. Impact round 10 of 10. C7b only.
 
 161: independent premise check P33, verification 9, gpt-6.1-sol high.
+
+160 returned complete. 2 separate groups, one researcher per group. P33 tracked separately.
+
+162: c10 group 1, fresh gpt-6.1-sol high.
+
+163: c10 group 2, fresh gpt-6.1-sol high.

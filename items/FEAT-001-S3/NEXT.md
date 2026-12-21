@@ -2,15 +2,15 @@
 
 ## Where work stopped
 
-Scope gate 159 found a paired host entry outside the named attempt’s allocations.
+C7b impact missions recorded.
 
 ## Next action
 
-Save missions, run each impact group independently, compare P33, re-gate and obtain independent closing review.
+Save all c10 groups and P33, run the automatic follow-up round if needed, then reconcile all pairing cases.
 
 ## In flight
 
-160 mission writer and 161 premise verifier. No code changes.
+Independent assignments 161–163. No source change. No new review until the evidence is reconciled.
 
 C18 re-entry 2 is open. Do not implement a superseded handoff. Read OWNER-2026-12-20.md, fix-C18/00_ORIENT.md, BUDGET.md and the latest gate records. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 
