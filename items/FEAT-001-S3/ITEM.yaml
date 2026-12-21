@@ -41,7 +41,7 @@ gates:
   record: null
 unfinished:
 - path: scenarios/
-  lacks: "Finish and reconcile supplemental scenarios before changing code."
+  lacks: "Independent blind reviews, comparisons and reconciliation of S-69–77."
 - path: build/
   lacks: "Amend Slice 2, review, build 3 and 4, review and verify."
 exceptions: []
