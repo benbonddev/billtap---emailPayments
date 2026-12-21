@@ -8,11 +8,11 @@ Fix Slice 1 is closed. Fix Slice 2 needs amendment and fresh review. Slices 3 an
 
 ## Next action
 
-Complete all four c8 groups and run the nonempty follow-ups once. Then apply their evidence before the scoped gate and closer.
+All four reports returned complete. No nonempty follow-ups. Reconcile c8 before the scoped gate and closer.
 
 ## In flight
 
-Initial assignments 145–148. Saved reports: c8-g3, c8-g4. Check BUDGET.md for further assignments. No owner question.
+Initial assignments 145–148. Saved reports: c8-g1, c8-g2, c8-g3, c8-g4. Check BUDGET.md for further assignments. No owner question.
 
 Deep dispatches 148/154. S3 review 18/31. Source 7fede5571de0c24d696acc5c96f7fd839d2dc526. No candidate implementation tested. NOT READY.
 
