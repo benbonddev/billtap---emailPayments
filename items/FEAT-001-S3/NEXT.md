@@ -2,15 +2,15 @@
 
 ## Where work stopped
 
-The payment choice fix passed validation.
+C18 S3 review 3 received at baa5d7c9.
 
 ## Next action
 
-Capture repair 3 review 3 verbatim, disposition against the frozen obligations and match the reviewed bytes before closing.
+Disposition the return before any affected edits or clearance. Keep the candidate at the recorded commit for comparison.
 
 ## In flight
 
-Fresh gpt-6.1-sol high, kit review, repair 3 round 3/14.
+Developer triage under the existing implementation assignment. Source unchanged by this checkpoint.
 
 C18 design C11 is review-cleared at 0d39ef2 under the standing mandate. Use fix-C18/APPROVAL.yaml and 08_HANDOFF.md. Read OWNER-2026-12-20.md and fix-C18/BUDGET.md. Deep consumption 166/166 if reopened. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 
