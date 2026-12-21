@@ -213,3 +213,5 @@ C9 external is the ninth review return. Re-entry 2 uses the same lineage. The ad
 166: fresh C11 closer gpt-6.1-sol xhigh. Review 11/22, return 11/40 reserved without refund. sha256:d658235f7cdb4001717cffe3093d19e4938798be1926fac9ddc817267becb0e4. Basis in dispatch/166-closer-c11/REVIEW.yaml.
 
 No ordinary dispatch after 166 without further authority. The number 167 is reserved solely for a required stop assessment. A clean return can be folded and frozen without another design assignment.
+
+166: C11 returned on 0d39ef26946f81de022817ab8f2b109625f733e8. D-010 verbatim transcription in 07_CYCLES/C11.closer.md. Review copy and source basis unchanged. 11 returns consumed. Fold pending.

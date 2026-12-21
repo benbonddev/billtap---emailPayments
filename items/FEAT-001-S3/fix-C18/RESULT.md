@@ -1,3 +1,1 @@
-verdict: amended
-
-C9-1 and C10-1 plus gate 159 folded. Re-gate 165 fits-as-is. C11 closing review required.
+166: C11 returned on 0d39ef26946f81de022817ab8f2b109625f733e8. D-010 verbatim transcription in 07_CYCLES/C11.closer.md. Review copy and source basis unchanged. 11 returns consumed. Fold pending.
