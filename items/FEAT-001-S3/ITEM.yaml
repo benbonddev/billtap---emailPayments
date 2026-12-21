@@ -45,7 +45,7 @@ gates:
   record: null
 unfinished:
 - path: build/C18-S3-REVIEW-1.md
-  lacks: "Blind review and developer disposition."
+  lacks: "Developer disposition and clearance, or evidence for the next correction."
 - path: build/
-  lacks: "Repair 4, integrated and outer reviews and verification."
+  lacks: "Remaining repair and integrated review, outer review and verification."
 exceptions: []
