@@ -32,7 +32,7 @@ gates:
   record: null
 unfinished:
 - path: fix-C18/questions/MISSIONS-c8.md
-  lacks: 'Four initial reports and any automatic follow-ups, then fold.'
+  lacks: 'Finish the c8 pass and reconcile all results.'
 - path: fix-C18/DESIGN.md
-  lacks: 'Impact, scoped gate, fresh review and freeze.'
+  lacks: 'Scoped gate, fresh review and freeze.'
 exceptions: []
