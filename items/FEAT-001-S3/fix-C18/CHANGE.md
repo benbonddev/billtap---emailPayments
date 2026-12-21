@@ -1,4 +1,6 @@
-# Change set: ninth targeted impact round candidate
+# Change set: tenth impact round candidate
+
+Only C7b is new for c10. Preserve the following c9 history.
 
 Only C7a below is new for c9. The previous entries are retained as c8 history.
 
@@ -169,3 +171,12 @@ implementation. The projection uses existing attempt/record references, allocati
 fields and occurrence keys, including ended states. Check how those fields,
 the ownership/option computation, current and later observers, and revision
 effects relate through each allocation and payment transition.
+
+## C7b. Host entry occurrence coverage for a named payment attempt (new this round)
+
+- Where: pure engine decision question occurrence projection. No new payment matching policy.
+- Before: a non-picker question lists the unit, the named attempts' last-held and unreversed allocation keys and keys of explicitly named host payments in the current evaluation state. Compare actual producers at 7fede55.
+- After: resolve the host entry identity of each named attempt according to the existing correction pairing relation. Include a stored linkedPaymentId independently of the attempt's placement or the question's payments list. Where no explicit link exists, account for host entries identified by actual pairing, using the existing pairing rules at the applicable placement. Project every supplied occurrence listing such a host identity. Sort and deduplicate the combined occurrence keys. An absent host match adds no fabricated key.
+- Newly emitted: distinct occurrence keys for host entries associated with the same transfer on a different key from the anchor or allocation set. Use evaluation state after the earlier proposals. Preserve the original C7a union, named identities and financial meaning. Do not expose an extra payment choice, create a pairing or mint a payment identity in order to expand coverage.
+- Relies on: engine payment/attempt/host identities, placement and pairing predicates, allocation and link states and the correction and overlay rules.
+- Must keep true: “A card's staleness covers every cycle its answer can act on (DD-23).” Actual placement pickers retain only offered choices. No change to priority, authority, matching, payment IDs, options, amounts, actions, effects, financial writes, timestamp or shape.

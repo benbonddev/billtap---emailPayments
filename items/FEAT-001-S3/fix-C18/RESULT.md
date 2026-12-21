@@ -1,3 +1,4 @@
-verdict: needs-gate
+verdict: needs-impact
+PREMISES: P33
 
-C7a changes the projection rule for a single named attempt with multiple allocations. No approval.
+Technical gate (d), C7b in R4. Complete the assigned c10 before re-gating.

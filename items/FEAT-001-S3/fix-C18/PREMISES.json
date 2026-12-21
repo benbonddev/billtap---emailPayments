@@ -127,6 +127,10 @@
     {
       "id": "P32",
       "question": "How does an engine payment question identify an attempt and its allocations at the point of decision, including references to records created earlier in the same call? For each correction, cancellation, receipt and credit path, which allocation records are read or altered and what identifies their occurrence keys? Enumerate the exact state used for card construction and correction writes, including reversal, suspension, merger, overlapping marks, retained keys absent from the host, repeated keys, placement choices and the handling of record references at each boundary. Distinguish the admission rules in typed inputs, engine changes, generic records and implemented question-answer consumers. Which claims about those paths would depend on an unimplemented adapter?"
+    },
+    {
+      "id": "P33",
+      "question": "Which user-payment identities can the engine read, associate, update or cause to affect a host occurrence in connection with one email payment attempt? Trace explicit and inferred relationships, selection by occurrence and by bill, absence, repeated IDs and keys and the actual ordering and state inputs at each correction and projection boundary. Which associations and occurrence effects follow from today's code and which would require external guarantees?"
     }
   ]
 }

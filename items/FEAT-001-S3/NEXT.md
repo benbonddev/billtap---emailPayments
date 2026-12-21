@@ -2,15 +2,15 @@
 
 ## Where work stopped
 
-C7a impact and P32 folded. C10-1 amendment prepared.
+Scope gate 159 found a paired host entry outside the named attempt’s allocations.
 
 ## Next action
 
-Record independent architecture review, resolve any issues, then render for the mandatory fresh closing review.
+Save missions, run each impact group independently, compare P33, re-gate and obtain independent closing review.
 
 ## In flight
 
-Scoped gate 159. No implementation work.
+160 mission writer and 161 premise verifier. No code changes.
 
 C18 re-entry 2 is open. Do not implement a superseded handoff. Read OWNER-2026-12-20.md, fix-C18/00_ORIENT.md, BUDGET.md and the latest gate records. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 

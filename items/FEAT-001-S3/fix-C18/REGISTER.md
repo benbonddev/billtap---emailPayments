@@ -591,3 +591,7 @@ Verbatim raise: RAISE-C9-1.md, identical to 07_CYCLES/C9.external.md. Re-entry 2
 ### C10-1 disposition after Triage 12
 
 Confirmed, owed R4. Triage 12 C7/C7a/F4/C10-1 and c9 G1–G3 with V8 distinguish a whole-attempt correction from placement of one payment. M03-F1 leaves application execution out of the observed claim. C18-7g–7j plus 7a–7f replace the narrow proof in Slice 3. The correction covers the question's occurrence list only. S6 authority, persistence and answer guards remain separate. The prior S-74 concrete assertions transfer, plus a new independently derived split supplement S-78. Closure state: owed by repair 3. C9-1 remains owed by repair 4.
+
+## Gate 159, missing elements 1 and 2
+
+Text verbatim in 05_GATE.md and RETURN.md (gate d). Truth: accepted. The question’s explicit host payment list alone does not identify payment targets reached via an attempt. The confirmed discriminator is the gate's cross-key pair. Relationship: P-4, R4, Triage 12 F4/C7, within the existing question producer. Closure state: owed, repair 3. C7b must cover paired host occurrences without adding action authority and must add an independent discriminating proof. Escape: plan · the evidence was there but not integrated · compare every correction write identity including overlay targets against the question set, with an outside-allocation-key control. S6 issuance remains separate.
