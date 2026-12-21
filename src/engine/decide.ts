@@ -606,13 +606,14 @@ export function decideUnit(given: Unit, state: EngineState, env: DecideEnv, _ind
 /** A question about payments covers its unit and every cycle an answer may affect (DD-23).
  * A placement picker instead covers precisely its offered choices. */
 function paymentCard(card: CardSpec, res: CandidateResolution, state: EngineState, attemptIds?: readonly string[]): CardSpec {
-  const displayedAttempts = attemptIds === undefined ? {} : { attempts: attemptIds.map(refTo) };
+  const namedAttempts = new Set(attemptIds);
+  const displayedAttempts = attemptIds === undefined ? {} : { attempts: Array.from(namedAttempts, refTo) };
   if (res.cycles !== undefined) return { ...card, ...displayedAttempts };
   const occurrences = new Set(card.occurrences);
   const paymentIds = new Set(card.payments);
   // This map belongs to this question's evaluation state. Earlier units may change its partners.
   const pairs = new Map<OccurrenceKey, Map<string, string> | undefined>();
-  for (const id of new Set(attemptIds)) {
+  for (const id of namedAttempts) {
     const allocations = state.allocations.filter((a) => a.attemptId === id);
     const holder = lastHeldOf(allocations);
     if (holder !== undefined) occurrences.add(holder.occurrence);

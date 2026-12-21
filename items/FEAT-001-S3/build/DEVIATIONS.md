@@ -19,3 +19,7 @@ S-14's exact original no-write obligation on the already payment-settled August 
 ### Reopened repair 3 under C11
 
 No deviation from the frozen C7a/C7b contract. The pre-edit G-T, K, J and L scenario discrepancies returned to the independent scenario gate. C18-S3-ADJ-1.md preserved the design, and REVIEW-C18-S-78-T.md settled the observable outcomes. L stays an unmatched negative, P supplies a distinct supported positive. The same-observation/two-event and separate-observation/two-call proofs preserve their distinct references and context. The already-displaced input suppresses a second picker, while the existing in-window P8/S-62 positive exercises the real displacement picker. Neither case exercises later S6 issuance. No correction classifier, matching policy, allocation rule, monetary permission or schema changed.
+
+### Repair 3 review 2 follow-up
+
+F1/P2 was reproduced by both independent inquiry and developer proof. The coordinator authorized the bounded projection change at 13e12f9. It resolves duplicate representations of one payment under the existing C7 choice contract. No new design deviation, financial permission, data repair, schema revision or out-of-scope ticket arose.

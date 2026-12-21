@@ -36,3 +36,7 @@ The independent C11 review at 0d39ef2 and freeze at 92065ac settled the challeng
 Grounding at f3eb17e found two omissions. A 6000/4000 split returned only its holder. A stored link to a different host occurrence and inferred links on secondary allocations could also lose a key. Separate pre-edit correction probes identified conflicts with the prior scenario comparison. C18-S3-CHALLENGE-2.md and C18-S3-ADJ-1.md record the finding and design disposition. The independently compared S-78-T at 9e0aeab settles G, J, K, KX and the negative L and positive P prefixes. The production source at both grounding points is identical.
 
 Reopened repair 3 developer proof is recorded in C18-S3-REPORT.md. Coordinator validation and review 2 of 14 remain pending. Repair 4's full review and outer S3 cycle 18 of 31 remain open.
+
+## Repair 3 review 2 follow-up at 13e12f9
+
+The coordinator accepted F1/P2 after the independent investigation and C18-S3-DISPOSITION-2.md. The successor in the DD-09 two-predecessor case carries both parts of a single transfer. Both the closed-cycle unmatched failure and differing receipt listed the email transfer twice. The correction is confined to question reference construction. C18-S3-REPORT.md records the discriminating cases and projection census. Next independent repair 3 review is 3 of 14 on the checkpointed candidate. Repair 4 full review and the outer S3 gate remain open.

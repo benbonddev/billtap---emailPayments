@@ -61,3 +61,13 @@ Modified `src/engine/__tests__/decideStatements.test.ts` to check C18-10t on the
 | items/FEAT-001-S3/build/EXECUTION-MAP.md, CONTRACT-LEDGER.md, implementation/WORK-REPORT.md, DEVIATIONS.md and CHANGE-SET.md | Update the existing records for the reopened repair. |
 
 The developer's added C18-S3-CHALLENGE-2.md was already checkpointed at 4c2bd85 before this candidate. The authorizing scenario and adjudication records belong to the coordinator. No production or test file was added, deleted or renamed. The patch, original/pre-edit/candidate snapshots, checksums and disposable proof are under .work/c18-c11-s78.
+
+### Repair 3 review 2 correction
+
+| Modified path | Purpose |
+| --- | --- |
+| src/engine/decide.ts | Reuse one ordered set of actual attempt IDs to build displayed references and calculate coverage. |
+| src/engine/__tests__/reviewCycle18.test.ts | Append seven synthetic controls for two-to-one lineage, named choices, raw order, separate domains, payment-row locality and financial preservation. |
+| items/FEAT-001-S3/build/C18-S3-REPORT.md, EXECUTION-MAP.md, CONTRACT-LEDGER.md, implementation/WORK-REPORT.md, DEVIATIONS.md and CHANGE-SET.md | Record review 2's bounded correction, counter, preservation evidence and focused proof. |
+
+The reviewed f4aef30 source is byte-identical to that at 13e12f9 before the correction. The F1 probe, independent disposition and coordinator ruling remain at their earlier checkpoints. Fresh before/after manifests and the exact patch are retained under .work/c18-r3-f1.

@@ -54,3 +54,9 @@ A Review, Reconcile or receipt/refund Ask now retains the full sorted set of aff
 ### Not performed in the reopened repair 3 dispatch
 
 The coordinator owns ordinary package-wide validation, independent kit reviews, return and gate recording, checkpoint/push and integration. Repair 3 review 2 and repair 4 full review remain pending. S6 action issuance, stale-answer checks and financial action execution are future obligations. Developer checks used synthetic module data only.
+
+### Repair 3 review 2 follow-up
+
+C18-S3-DISPOSITION-2.md reproduced both allocation-derived paths. The ruled C7 correction now projects a repeated actual attempt identity once on a question, in original first-encounter order. The entered amounts still come from every accepted allocation and the counted money is unchanged. The follow-up in C18-S3-REPORT.md records test evidence, candidate limits and preservation of previous work.
+
+The developer did not perform package-wide validation, kit reviews, return or gate recording, Git checkpoint or authenticated publication. The coordinator owns those steps. Pure-engine proof does not exercise S6 token issuance, stale answers or action execution.

@@ -99,3 +99,27 @@ The instrumented engine census passed 794 tests in 27 suites. The 25 suites that
 ### Reopened repair 3 boundaries and next review
 
 The 267 other engine source, test and accepted-scenario paths in the preservation manifest matched their re-entry hashes. The exact candidate patch, source/test patch, supporting manifests, pre-edit probes, paired focused Jest results and independent census stay under .work/c18-c11-s78. The developer did not run the official uninstrumented full package validation, perform or record kit reviews, checkpoint or publish the candidate, or exercise S6 issuance, stale-answer checking or action execution. Coordinator validation, repair 3 review 2 of 14 and repair 4's first full review remain pending. The outer S3 review remains at 18 of 31.
+
+## Repair 3 review 2, F1 email choice identity
+
+The reviewed f4aef300b0bf35a34f745e987e4ddb710334be52 and the authorized follow-up entry 13e12f91d391b01e59867da2182a32c578af6f2b contain the same production and test bytes. The frozen C11 design is unchanged. Product 01's payment wording, 03's distinct attempt/allocation records and 07's action payloads ground the coordinator's bounded C7 ruling in C18-REVIEWS.md. The direct and lineage probes, investigator and implementation dispositions remain separate historical evidence.
+
+The existing Reconcile fallback and receipt-held-payment paths both enumerate amount-bearing allocation records. On a single successor, each can produce two identical underlying IDs. In paymentCard a single Set now records the received original IDs in encounter order. The Set supplies both displayed references and C7a/b coverage. The distinction between undefined and an explicit empty attempt list survives. Resolver state, the v2 inputs, the complete financial pair maps and the card's host-payment field are intact. The unchanged payment_row producer still refers to its own local allocation. The existing earlier-unit local payment, real pickers, cross-bill and prefix regressions remain in place.
+
+| Synthetic control | Required candidate observations |
+| --- | --- |
+| Displace the Oct 18 and Oct 21 predecessors onto the Oct 20 successor | The two moves carry both allocations, 6000 and 4000. The C2 holder is part-1, and the successor counts 10000 with zero remaining. Both source allocation IDs are preserved. |
+| Unmatched verified 5000-cent failure on that closed successor | R6.failed.reconcile names a1 once, offers didnt_go_through/reject and emits only medium payment_needs_review on the successor. |
+| Differing 5000-cent receipt on the same successor | R9.ask with other_accepted names a1 once, offers same_payment/separate_payment, and emits no effect. Both questions leave the two financial parts intact. |
+| Multiple identities | Earlier z precedes later a1. The split a1 appears once, and a 1200-cent host entry also called a1 remains separately named. All three payments count 21200. Two same-date 5000-cent transfers a1/a2 remain two choices at 10000 counted. |
+| Single active part, reversed secondary, unsigned failure, new local and numbered failure | A single active allocation names its attempt once whether its counted amount is 10000 or 6000. The unsigned unmatched Review preserves an empty list. The Auto row names local 0. The trusted exact-number Reopen fails a1 once, reverses both stored allocation IDs and returns the successor to 10000 remaining. |
+
+Each new case exercises complete proposal reconstruction using JSON and the generic Decision codec on the stored v2 inputs and verdict. The existing permutation harness preserves identity under reordered supplied inputs and checks the public replay triple. This refines choice projection and confers no permission to act on the affected cycles.
+
+### F1 follow-up verification
+
+The same seven test bodies on the f4aef30 production source yielded three failures and four preservation passes. Both lineage questions and the mixed-identity case failed exclusively on one extra a1 reference. All seven passed on the uninstrumented candidate. Both TypeScript configurations passed.
+
+A separate disposable census applied the earlier independent holder, allocation, pairing, host membership and real-picker checks. It additionally reconstructed the expected ordered attempt references from each named question's original IDs or, for an unmatched Reconcile, its accepted financial rows. An earlier occurrence of the same raw ID suppresses only later occurrences of that ID. The census included identity-preserving permutations and replay. Its 57 focused passing tests produced 1327 returned proposals, 1030 cards, 948 observed lists of named attempts including empty lists, and 43 evaluations in which the raw list repeated an identity. There were zero ordered-choice or occurrence-set disagreements. This is a focused census of the F1, S-78 and picker cases. The earlier engine-wide census is preserved above.
+
+The source/test patch SHA-256 is 6d01af802c70ebfa01c52269d414394b1883e0ed41600b22f36b9fab5077f43b. All 267 other protected source, test and scenario paths matched their re-entry hashes. Exact snapshots, patches, paired Jest output, per-case results, the disposable census and manifests are under .work/c18-r3-f1. The developer did not run the full package suite, issue S6 answers, perform kit reviews, record gate returns, checkpoint or publish. Independent coordinator validation, repair 3 review 3 of 14 and repair 4's first full review remain pending. Outer S3 remains at 18 of 31.

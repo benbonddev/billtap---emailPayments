@@ -49,5 +49,5 @@ gates:
   record: null
 unfinished:
 - path: build/
-  lacks: "Review 2 F1 correction and verification, repair 3 review 3, repair 4 and integrated review, outer S3 review and verification."
+  lacks: "Repair 3 review, repair 4 proof and review, integrated and outer reviews and verification."
 exceptions: []
