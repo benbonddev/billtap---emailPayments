@@ -18,13 +18,13 @@ card remains. Save every new return verbatim before folding. Source remains
 
 ## In flight
 
-Architect 142 (Triage 11) is weighing C11's record projection on new V7/P31 evidence.
+Architect 143 (Triage 11, fresh after 142 returned no files) is weighing C11's record projection on new V7/P31 evidence.
 All seven initial c7 reports, four automatic follow-ups and V7 are saved and folded
 in DIAGNOSIS §§32–33. Related-event filtering is closed; record filtering depends on
 identity/coherence conditions not established by the accepted-input contracts.
 No capture revision or new input refusal is presumed. No owner question is pending.
 
-Impact 7/10; deep dispatches 142/154; next 143; outer S3 review 18/31; fix-slice ceiling
+Impact 7/10; deep dispatches 143/154; next 144; outer S3 review 18/31; fix-slice ceiling
 14. Apply the scope result, research any changed mechanism, then scoped gate and fresh
 closer/freeze. Scenario amendments and the existing fix-slice build follow clearance.
 No candidate implementation has been tested. NOT READY.

@@ -11,11 +11,11 @@ Earlier extensions D-004, D-008 and D-015 remain history. No consumed counter re
 | Scoped re-gates after the first gate | 0 | 2 | 6 |
 | Deep review cycles per lineage | 7 | 18 | 22 |
 | Review returns across lineages | 7 | 36 | 40 |
-| Dispatches across roles and re-entries | 142 | 150 | 154 |
+| Dispatches across roles and re-entries | 143 | 150 | 154 |
 | Outer S3 code review cycles | 18 | 27 | 31 |
 
 Current role totals: plan1 16; plan2 95; verify 7; investigate 6; gate 1;
-red-team 1; closer 5; architect 11. Sum: 142. Next new dispatch: 143.
+red-team 1; closer 5; architect 12. Sum: 143. Next new dispatch: 144.
 
 The last published orientation only counted 100 dispatches and impact c1-c5. The
 later session's conversation record reports completed consumption through dispatch
@@ -114,3 +114,10 @@ still applies; stop when clear, never use the ceiling as a quota.
 - 141/V7 returned incomplete with P31 partial: finite lookup/event projection map answered; external identity/coherence guarantees unresolved. Saved verbatim before fold; no execution. New evidence must be applied before gate.
 
 - 142: architect triage 11, C11 on new V7/P31 evidence, gpt-6.1-sol xhigh. c7 folded; no capture revision or gate clearance presumed.
+
+- 142 returned no files in its original output directory and has no published result.
+  Its dispatch remains charged. The seventh research round stays complete.
+- 143: fresh gpt-6.1-sol xhigh architect, Triage 11 on the same C11/V7 evidence at
+  0989391. The restored packet matches all 88 committed REPORT, IMPACT and VERIFICATION
+  inputs and the five governing design and scope files byte for byte. Source is 7fede55.
+  Only this new return may settle the interrupted question.
