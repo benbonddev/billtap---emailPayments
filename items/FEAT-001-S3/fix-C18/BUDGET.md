@@ -141,3 +141,5 @@ Coordinator record for 143: dispatched via spawn_agent with model gpt-6.1-sol, r
 - 149 returned fits-as-is on 1640f4d. D-010 parent-side verbatim capture. Its own date is UTC, and its gate_round 1 is preserved verbatim. This is the lineage’s second gate and first scoped re-gate. The ledger’s final row is owed implementation proof.
 
 - 150: C8 fresh closer, gpt-6.1-sol xhigh. Review 8/22, reserving return 8/40 with no refund. sha256:3846af334270726113fab6d0ff2883b359a278d411258105719a764ca2dab556. Receipt and source basis in dispatch/150-closer-c8/REVIEW.yaml.
+
+- 150: C8 returned good-as-is on cd1d046. Verbatim D-010 capture in 07_CYCLES/C8.closer.md. Eight returns consumed. Prior review and source hashes verified. No implementation clearance inferred from this return alone.

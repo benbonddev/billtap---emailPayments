@@ -2,17 +2,17 @@
 
 ## Where work stopped
 
-The amended plan is ready for independent design review C8.
+C8 returned Good as is. The verdict is saved, pending fold and freeze checks.
 
 Fix Slice 1 is closed. Fix Slice 2 needs amendment and fresh review. Slices 3 and 4 remain unbuilt. The superseded approval cannot clear implementation. Read OWNER-2026-12-20.md and fix-C18/BUDGET.md.
 
 ## Next action
 
-Save the complete return verbatim. Check digest and route the review before any freeze.
+Fold the independent review, recheck source, render and compare exact bytes before issuing review clearance.
 
 ## In flight
 
-Dispatch 150, closer C8, gpt-6.1-sol xhigh. Copy SHA-256 0420ff31367332bd1c0757aed7123e227c78df4af6eb5e0ebfaa7539864b5969. See dispatch/150-closer-c8/REVIEW.yaml. Check any returned file before re-dispatch.
+No worker in flight. The review was of cd1d046, copy 0420ff31 and design 3846af33. The old approval remains superseded.
 
 Deep dispatches 150/154. S3 review 18/31. Source 7fede5571de0c24d696acc5c96f7fd839d2dc526. No candidate implementation tested. NOT READY.
 

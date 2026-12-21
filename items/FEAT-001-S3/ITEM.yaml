@@ -31,8 +31,6 @@ gates:
   cleared_commit: null
   record: null
 unfinished:
-- path: fix-C18/07_CYCLES/C8.closer.md
-  lacks: 'Independent verdict and fold.'
-- path: fix-C18/DESIGN.md
-  lacks: 'Design freeze and implementation proof remain open.'
+- path: fix-C18/APPROVAL.yaml
+  lacks: 'Fold C8, compare review render and source, then freeze.'
 exceptions: []
