@@ -40,8 +40,8 @@ gates:
   cleared_commit: null
   record: null
 unfinished:
+- path: scenarios/
+  lacks: "Apply the supplemental date disposition."
 - path: build/C18-S2-AMENDMENT.md
-  lacks: "Complete Slice 2 implementation, before/after evidence and review."
-- path: build/
-  lacks: "Slices 3 and 4, integrated review, outer S3 review and verification."
+  lacks: "Finish proof and fresh review 2/14, then Slices 3 and 4."
 exceptions: []
