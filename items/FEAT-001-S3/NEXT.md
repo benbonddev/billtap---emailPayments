@@ -2,17 +2,17 @@
 
 ## Where work stopped
 
-The c8 impact fold is complete. Scoped gate 149 is due on the revised approach.
+The scoped approach gate returned fits-as-is. The full verdict is saved.
 
 Fix Slice 1 is closed. Fix Slice 2 needs amendment and fresh review. Slices 3 and 4 remain unbuilt. The superseded approval cannot clear implementation. Read OWNER-2026-12-20.md and fix-C18/BUDGET.md.
 
 ## Next action
 
-Save the gate response verbatim before folding it. Route by letter under deep.
+Reconcile the gate and recheck all four slices. Render the amended handoff for a fresh independent closer.
 
 ## In flight
 
-149, scoped gate 1 of 6. See fix-C18/dispatch/149-gate/DISPATCH.md. If interrupted check the saved response before re-dispatch.
+No worker in flight. Gate 149 cleared architectural fit only.
 
 Deep dispatches 149/154. S3 review 18/31. Source 7fede5571de0c24d696acc5c96f7fd839d2dc526. No candidate implementation tested. NOT READY.
 

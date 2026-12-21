@@ -137,3 +137,5 @@ Coordinator record for 143: dispatched via spawn_agent with model gpt-6.1-sol, r
 - 145 verdict: complete, 146 verdict: complete. Saved verbatim with follow-up files. No design or implementation clearance.
 
 - All four c8 groups complete. The automatic pass had zero missions. 149: first scoped re-gate, gpt-6.1-sol xhigh. Prior verdict archived intact as 05_GATE-1.md.
+
+- 149 returned fits-as-is on 1640f4d. D-010 parent-side verbatim capture. Its own date is UTC, and its gate_round 1 is preserved verbatim. This is the lineage’s second gate and first scoped re-gate. The ledger’s final row is owed implementation proof.

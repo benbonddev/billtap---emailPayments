@@ -31,8 +31,6 @@ gates:
   cleared_commit: null
   record: null
 unfinished:
-- path: fix-C18/05_GATE.md
-  lacks: 'Scoped approach verdict.'
 - path: fix-C18/DESIGN.md
-  lacks: 'Fold the gate and obtain fresh review before freeze.'
+  lacks: 'Fold gate 149, run plan checks, render for independent review.'
 exceptions: []
