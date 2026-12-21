@@ -2,15 +2,15 @@
 
 ## Where work stopped
 
-The C8 handoff is frozen. The receipt, failure-date, credit and occurrence projection examples are drafted.
+S-72–74 have independent blind working. Card, host-tie and observation-time questions are awaiting comparison.
 
 ## Next action
 
-Work S-72–74 blindly from their inputs. Commit blind working before comparison. Save the other two writer groups and run the same sequence.
+Compare C18-3 after the blind work is committed. Save the remaining writer groups before their own fresh reviews.
 
 ## In flight
 
-S-72–74 first independent review. S-69–71 and S-75–77 are being written. Check for outputs before reissuing. No candidate code has been built.
+C18-3 blind work secured. Check remaining S-69–71 and S-75–77, then their independent reviews. No build yet.
 
 C18 design C8 is review-cleared at cd1d046 under the standing mandate. Use fix-C18/APPROVAL.yaml and 08_HANDOFF.md. Read OWNER-2026-12-20.md and fix-C18/BUDGET.md. Deep consumption 150/154 if reopened. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 
