@@ -2,15 +2,15 @@
 
 ## Where work stopped
 
-Independent adjudication confirms C11. Scenario correction underway.
+S-78-T synthetic inputs recorded. Independent blind working pending.
 
 ## Next action
 
-Review S-78-T trusted variants and J-no-attempt independently, including a working positive prefix. Commit blind working before comparison.
+Commit blind work before the matching comparison.
 
 ## In flight
 
-Scenario writer preparing corrected inputs and derivation. Developer holding tracked files fixed, no engine change yet.
+Writer completing hand calculations. Independent reviewer receives S-78-T inputs alone. Challenge 2 is open. No implementation edit until the independent disposition.
 
 C18 design C11 is review-cleared at 0d39ef2 under the standing mandate. Use fix-C18/APPROVAL.yaml and 08_HANDOFF.md. Read OWNER-2026-12-20.md and fix-C18/BUDGET.md. Deep consumption 166/166 if reopened. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 

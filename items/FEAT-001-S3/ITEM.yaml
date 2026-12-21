@@ -49,7 +49,7 @@ gates:
   record: null
 unfinished:
 - path: scenarios/
-  lacks: "S-78-T writer, blind working and acceptance."
+  lacks: "S-78 trusted correction comparison and disposition."
 - path: build/
-  lacks: "Repair 3 implementation and all outstanding reviews and verification."
+  lacks: "Repair 3 update, repair 4 proof, integrated review, outer review and verification."
 exceptions: []
