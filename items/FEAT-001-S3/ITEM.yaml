@@ -41,7 +41,7 @@ gates:
   record: null
 unfinished:
 - path: scenarios/
-  lacks: "Review corrections against the governing rules and close each C18 scenario."
+  lacks: "Finish comparisons and review every correction."
 - path: build/
-  lacks: "Amend Slice 2, review, build 3 and 4, review and verify."
+  lacks: "Amend Slice 2, run fresh reviews, complete 3 and 4 and verify."
 exceptions: []

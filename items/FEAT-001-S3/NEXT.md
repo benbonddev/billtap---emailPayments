@@ -2,15 +2,15 @@
 
 ## Where work stopped
 
-C8 is frozen. Blind workings on S-69 through S-77 are saved independently of the writer answers.
+C18-2 and C18-3 comparisons saved, including corrections to receipt ownership and the replay stimulus.
 
 ## Next action
 
-Compare the blind work to the writers and validate all test data and derivations before implementation. Check and explain each correction.
+Finish C18-4, then reconcile all three groups and issue the exact build inputs for the Slice 2 amendment.
 
 ## In flight
 
-C18-3 comparison saved. C18-2 and C18-4 comparisons in progress. Check for REVIEW-C18-{2,3,4}.md on resumption. The published independent work cannot be edited to match the expected results.
+C18-4 comparison. Slice 2 developer read-only intake verified the frozen digest and working set at e740ce1. No source edits authorized yet.
 
 C18 design C8 is review-cleared at cd1d046 under the standing mandate. Use fix-C18/APPROVAL.yaml and 08_HANDOFF.md. Read OWNER-2026-12-20.md and fix-C18/BUDGET.md. Deep consumption 150/154 if reopened. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 
