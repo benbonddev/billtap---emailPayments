@@ -1,6 +1,6 @@
 # C18 actual contract ledger
 
-The original allocation/lineage contract and historical C3/C8 implementation are recorded in C18-S1-REPORT.md and C18-S2-REPORT.md. The latter describes the superseded version 1 context and its original amount/ordering limits. The following contracts apply to the current uncommitted Slice 2 amendment.
+The original allocation/lineage contract and historical C3/C8 implementation are recorded in C18-S1-REPORT.md and C18-S2-REPORT.md. The latter describes the superseded version 1 context and its original amount/ordering limits. The following contracts were verified and cleared by independent code review 2 on 1e2e58c5121b3f3ef80e67114d3b14fa1adac86a. The design remains review-cleared, with conditional implementation authorization under AUTHORITY.md. C18-S2-VALIDATION.md and C18-S2-DISPOSITION-2.md record validation and closure.
 
 | Surface and owner | Current contract | Consumers and proof |
 | --- | --- | --- |

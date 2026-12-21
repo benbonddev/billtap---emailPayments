@@ -30,6 +30,10 @@ gates:
   result: passed
   cleared_commit: 298a3e93181e9170d39e2f6e4c1adf4986e5b5c7
   record: S-69 through S-77, independent blind work and comparisons for C18-2, C18-3 and C18-4 under scenarios/.
+- gate: code-review-C18-S2
+  result: passed
+  cleared_commit: 1e2e58c5121b3f3ef80e67114d3b14fa1adac86a
+  record: build/C18-S2-REVIEW-2.md and build/C18-S2-DISPOSITION-2.md.
 - gate: code-review-S3
   result: pending
   cleared_commit: null
@@ -40,8 +44,8 @@ gates:
   cleared_commit: null
   record: null
 unfinished:
-- path: build/C18-S2-REVIEW-2.md
-  lacks: "Developer disposition and clearance, or evidence for the next correction."
+- path: build/C18-S3-REPORT.md
+  lacks: "Build, prove and review the next repair."
 - path: build/
-  lacks: "Remaining repair and integrated review, outer review and verification."
+  lacks: "Remaining repairs, integrated and outer reviews, then verification."
 exceptions: []
