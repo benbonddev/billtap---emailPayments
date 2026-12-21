@@ -1,4 +1,6 @@
-# Change set: eighth targeted impact round candidate
+# Change set: ninth targeted impact round candidate
+
+Only C7a below is new for c9. The previous entries are retained as c8 history.
 
 Comparison source: 7fede5571de0c24d696acc5c96f7fd839d2dc526. C1/C2/C8 are built
 and carried unchanged. C7/C9 and the earlier statement guard remain unfinished carried
@@ -143,3 +145,27 @@ figure rules. Their unchanged obligations remain in their original owning slices
 - Must remain: forward decision behavior, all normal/leftover and owner-unit classes,
   cache candidate/primary/refinement semantics, pair identities, C3 ordering/purity and
   evidence sequences, no stored facts/outer owner used to manufacture the answer.
+
+## C7a. Non-picker question coverage for split attempts (new, impact round c9)
+
+At the pure decision engine's question builders and shared payment-card projection,
+a card carries the unit occurrence, a last-held key per named attempt and the host
+keys for named user payments, sorted and deduplicated. This describes the previous
+C7 proposal. At 7fede55 compare the actual producers as well. The new delta is
+to union into each non-picker payment question's occurrence set, for every attempt
+it names, every distinct occurrence of an allocation for that attempt with no
+reversal instant. Keep the existing last-held key even for an ended history. Base
+the projection on the same state and identities the decision uses, including the
+prefix of changes already applied for this input. Do not substitute an allocation
+amount for the attempt amount, or an occurrence list for the choice list.
+
+The question can now list multiple cycles for one attempt, including a key with
+no current host row. Include correction Review and Reconcile with any named
+attempts. Preserve membership, owner and placement anchor, options, candidates,
+order rules, actions, financial writes, effects and picker exclusions. A question
+with several possible corrections is not a cycle picker. No change to payment rows,
+the chosen-option pickers, persistence format, clocks, stamp format or action
+implementation. The projection uses existing attempt/record references, allocation
+fields and occurrence keys, including ended states. Check how those fields,
+the ownership/option computation, current and later observers, and revision
+effects relate through each allocation and payment transition.

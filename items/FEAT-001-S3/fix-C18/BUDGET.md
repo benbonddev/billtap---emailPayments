@@ -7,15 +7,15 @@ Earlier extensions D-004, D-008 and D-015 remain history. No consumed counter re
 | Counter | Used / current state | Previous effective limit | Current limit |
 | --- | ---: | ---: | ---: |
 | Problem research rounds per question set | Preserve each published set's history; later set records unavailable | 3 | 7 |
-| Impact rounds per candidate | 8 (c8 folded, no follow-up missions) | 6 | 10 |
+| Impact rounds per candidate | 9 (c9, C7a) | 6 | 10 |
 | Scoped re-gates after the first gate | 1 | 2 | 6 |
 | Deep review cycles per lineage | 10 | 18 | 22 |
 | Review returns across lineages | 10 | 36 | 40 |
-| Dispatches across roles and re-entries | 151 | 150 | 154 |
+| Dispatches across roles and re-entries | 152 | 150 | 154 |
 | Outer S3 code review cycles | 18 | 27 | 31 |
 
-Current role totals: plan1 17; plan2 99; verify 7; investigate 6; gate 2;
-red-team 1; closer 7; architect 12. Sum: 151. Next new dispatch: 152.
+Current role totals: plan1 18; plan2 99; verify 7; investigate 6; gate 2;
+red-team 1; closer 7; architect 12. Sum: 152. Next new dispatch: 153.
 
 The last published orientation only counted 100 dispatches and impact c1-c5. The
 later session's conversation record reports completed consumption through dispatch
@@ -151,3 +151,5 @@ C9 external is the ninth review return. Re-entry 2 uses the same lineage. The ad
 151: fresh C10 closer gpt-6.1-sol xhigh. Review 10/22, return 10/40 reserved without refund. sha256:0eba76b94ed23e9c6c1b6e931639b35c61afd81b76094cdbdef259d55380eea8. Basis in dispatch/151-closer-c10/REVIEW.yaml.
 
 151: C10 returned good with targeted amendments at 0b814459ab0509c47960f7b465b292234c5071a3. D-010 verbatim transcription in 07_CYCLES/C10.closer.md. Basis and review copy hash unchanged. 10 returns consumed.
+
+152: c9 impact mission writer, fresh gpt-6.2-astra high. C7a only. C10-1 G4, 9/10 impact rounds.

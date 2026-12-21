@@ -2,15 +2,15 @@
 
 ## Where work stopped
 
-C10 review received on 0b81445.
+C10 required a targeted correction to split-payment question coverage. Prior repair 3 review kept as history.
 
 ## Next action
 
-Fold the fresh review and check its basis before any further action.
+Collect c9 impact missions for C7a then run independent groups. A fresh closer is still required.
 
 ## In flight
 
-No worker in flight. No change to production or historical S-14.
+Dispatch 152, mission writer. 152/154 deep dispatches. No S-14 or production edits authorized yet.
 
 C18 re-entry 2 is open. Do not implement a superseded handoff. Read OWNER-2026-12-20.md, fix-C18/00_ORIENT.md, BUDGET.md and the latest gate records. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 

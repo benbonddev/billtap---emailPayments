@@ -24,7 +24,7 @@ gates:
 - gate: design-C18
   result: pending
   cleared_commit: null
-  record: External C9 review in fix-C18/07_CYCLES/C9.external.md. C8 withdrawn, fresh closer required.
+  record: C8 withdrawn. C9-1 folded. C10-1 split coverage keeps design open for c9 impact research.
 - gate: scenarios-C18
   result: pending
   cleared_commit: null
@@ -34,9 +34,9 @@ gates:
   cleared_commit: 1e2e58c5121b3f3ef80e67114d3b14fa1adac86a
   record: build/C18-S2-REVIEW-2.md and build/C18-S2-DISPOSITION-2.md.
 - gate: code-review-C18-S3
-  result: passed
-  cleared_commit: b8f1d77cb6c28b68f07880a65f42e2fbe97c5d81
-  record: build/C18-S3-REVIEW-1.md and build/C18-S3-DISPOSITION-1.md.
+  result: pending
+  cleared_commit: null
+  record: C10-1 reopens split coverage. Review 1 at b8f1d77 and its disposition remain history. Next 2/14.
 - gate: code-review-S3
   result: pending
   cleared_commit: null
@@ -48,9 +48,9 @@ gates:
   record: null
 unfinished:
 - path: fix-C18/
-  lacks: "C10 disposition and new freeze."
+  lacks: "C7a impact and C10-1 correction, independent review and freeze."
 - path: scenarios/
-  lacks: "Independently derive and review S-14-C18."
+  lacks: "Amended coverage, including S-14-C18, needs independent work."
 - path: build/
-  lacks: "Repair 4, integration and outer reviews and verification."
+  lacks: "Repair 3 supplemental proof and review, repair 4, integrated and outer reviews, verification."
 exceptions: []

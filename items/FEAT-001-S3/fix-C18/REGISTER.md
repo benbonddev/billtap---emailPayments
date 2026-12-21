@@ -571,3 +571,19 @@ Verbatim raise: RAISE-C9-1.md, identical to 07_CYCLES/C9.external.md. Re-entry 2
 - Relationship: directly owed by the existing C10b evidence-only change, a listed assertion and consumer. G2, bounded omission in acceptance. No new mechanism, premise or scope exception.
 - Closure: correction in B7, C18-10c/10t and Slice 4. Preserve three original changes and all financial and nonfinancial controls, add the exact dated zero for August and verify applied state. Owed in repair 4 through the independent scenario and test gates. No waiver or claim of implementation clearance.
 - Escape: plan · the evidence was there but not integrated · compare every newly required write with exact proposal multisets and explicit no-change assertions as well as reported totals.
+
+## C10-1 — C7 and split payment questions
+
+**Material finding — Medium / contract-tightening**  
+**Area:** Slice 3, C7 card occurrence coverage  
+**verdict-class:** `minor-local`
+
+- **Verified:** C7 includes only the **last-held occurrence** of each named attempt (`C10.handoff.md:1011–1012`). `lastHeldAllocation` returns one allocation even when several are live (`ep-src/src/engine/allocation.ts:29–60`). The allocation contract permits multiple live allocations whose sum does not exceed the payment (`context/specs/BillTap-Email-Payment-Detection/03-Decisions-and-scheduling.md:16`).
+- **Verified:** A correction affects the whole attempt and reverses every unreversed allocation (`ep-src/src/engine/decide.ts:374–385`). Question cards—including `failure_unverified` and `which_payment_failed`—compare occurrence stamps, without the payment-row/picker attempt-revision fallback (`items/FEAT-001/design/08_HANDOFF.md:342–346`).
+- **Inferred consequence:** For one accepted $100 attempt allocated $50 to OCT and $50 to NOV, a failure Review card naming that attempt gains only whichever cycle `lastHeldAllocation` selects. Its answer can reverse allocations on both cycles. A subsequent change confined to the omitted cycle therefore escapes the planned card coverage. This leaves R4/F4 unresolved for the accepted split-payment representation; the excluded split-picker amount and scheduled-visibility tickets do not cover this case.
+- **Proposed amendment:** Keep C7’s owner and picker exception, but derive a non-picker card’s occurrence coverage from every allocation occurrence its answer can affect, retaining last-held coverage where appropriate for ended attempts. Add a split-attempt regression for Review/Reconcile: both affected cycles must appear once, independently of allocation order and IDs. Preserve C18-7e/7f’s picker exclusions.
+
+- Truth: accepted for the missing cycle in the proposed C7 union against R4. The unguarded answer is a conditional consequence. No implemented S6 answer or actual stale payment is claimed. The fix suggestion needs impact research.
+- Relationship: owed P-4/F4, R4, previous C7 fix-now scope. Separate from residual picker amounts, refund answer authority and S6 stamp issuance.
+- Closure state: owed. G4 C7a, repair 3 must reopen for the affected work and be proved and reviewed again, retaining its prior counter. Original 7a–7f and group, identity, replay and no-write controls survive.
+- Escape: plan · the evidence was there but not integrated · cross every question's projected occurrences with each named attempt's allocation write set, independently of anchor and option assertions.

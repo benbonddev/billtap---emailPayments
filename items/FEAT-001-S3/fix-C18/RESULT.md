@@ -1,1 +1,3 @@
-C10 response saved before disposition. C8 superseded, implementation paused.
+verdict: needs-impact
+
+C10-1, C7a. Map actual allocation write sets to question coverage. No approval.
