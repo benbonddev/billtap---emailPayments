@@ -2,15 +2,15 @@
 
 ## Where work stopped
 
-C18 repair 3 closed on b8f1d77cb. Repair 4 is next.
+Repair 4 grounding identified two disputed S-76 qualification assumptions. Prior repairs remain cleared.
 
 ## Next action
 
-Ground and build fix-C18/08_HANDOFF.md Slice 4. Apply the accepted corrections for S-75 through S-77. Save proof, repeat validation and checkpoint before independent review.
+Save both independent workings on the additional cases, compare them and settle the governing cases before final proof.
 
 ## In flight
 
-Developer assigned only repair 4. Preserve the original f91b06b run baseline, and use the just-cleared candidate for pre-edit comparisons. No review yet for this repair.
+Fresh scenario writer and blind reviewer for S-76. Other repair 4 work continues outside this checkpoint.
 
 C18 design C8 is review-cleared at cd1d046 under the standing mandate. Use fix-C18/APPROVAL.yaml and 08_HANDOFF.md. Read OWNER-2026-12-20.md and fix-C18/BUDGET.md. Deep consumption 150/154 if reopened. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 

@@ -112,3 +112,7 @@ Use REVIEW-C18-3-SUPPLEMENT.md and S-72-H1F.md with the paired working at 8dc437
 - Displacement. P8's already-marked record produces no new picker. DD-09 and A6 require the initial live, unmarked missing key, due today or later in the read window. The picker shows only O and N. Keep the past-due, already-marked and first-call controls separately.
 
 The older scenario drafts, original comparison, paired supplemental working, separately derived H1-F calculations and final comparison remain intact. The independent roles agree on the controlling inputs. The earlier conditional N fallback for A/B is superseded by the singular assignment above. No caller-facing choice remains open in this supplement.
+
+## Repair 4 stimulus review opened
+
+The two S-76 inputs under review are open-redacted and no-explicit-date. Distinguish the earlier open path from new payment-settled evidence, and the date of the statement from the date of a correction. All other decisions stand. A fresh writer and independent reviewer handle the new working.
