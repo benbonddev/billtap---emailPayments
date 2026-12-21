@@ -2,24 +2,17 @@
 
 ## Where work stopped
 
-Fix-C18 re-entry 1 is review-cleared. C8 passed on cd1d046 and the final handoff
-body matches the reviewed copy. Use fix-C18/APPROVAL.yaml and 08_HANDOFF.md.
-Authority is conditional under AUTHORITY.md. The existing engine passes 793
-baseline tests. No amendment code has been written or verified.
+The C8 handoff is frozen. The receipt, failure-date, credit and occurrence projection examples are drafted.
 
 ## Next action
 
-Supplement the passed S-01 through S-68 with the amended cases, independently
-derive expectations and commit the blinded workings before comparison. Keep
-all existing approved cases. Then amend repair Slice 2, preserving Slice 1.
+Work S-72–74 blindly from their inputs. Commit blind working before comparison. Save the other two writer groups and run the same sequence.
 
 ## In flight
 
-Scenario writers for the amended outcomes. Check the scenarios directory before
-reissuing any work. See OWNER-2026-12-20.md and fix-C18/BUDGET.md. Only the
-item branch is authorized. Deep frozen at 150/154. Fix Slice 2 review 2/14 is
-next. Fix Slices 3 and 4 remain unbuilt. Outer S3 review 18/31 is pending.
-S3 is NOT READY for delivery.
+S-72–74 first independent review. S-69–71 and S-75–77 are being written. Check for outputs before reissuing. No candidate code has been built.
+
+C18 design C8 is review-cleared at cd1d046 under the standing mandate. Use fix-C18/APPROVAL.yaml and 08_HANDOFF.md. Read OWNER-2026-12-20.md and fix-C18/BUDGET.md. Deep consumption 150/154 if reopened. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 
 ## Existing closing obligations
 

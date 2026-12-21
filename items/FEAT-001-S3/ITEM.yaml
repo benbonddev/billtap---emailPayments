@@ -41,7 +41,7 @@ gates:
   record: null
 unfinished:
 - path: scenarios/
-  lacks: Supplemental hand-derived scenarios and independent blind working for C18 Slices 2–4.
+  lacks: "S-69–77 require independent blind checks and comparison."
 - path: build/
-  lacks: Amend Slice 2 with fresh review, build and review Slices 3 and 4, resume outer S3 review and verify.
+  lacks: "Amend Slice 2, review, build 3 and 4, review and verify."
 exceptions: []
