@@ -41,7 +41,7 @@ gates:
   record: null
 unfinished:
 - path: scenarios/
-  lacks: "Independent blind reviews, comparisons and reconciliation of S-69–77."
+  lacks: "All three groups still require reconciliation."
 - path: build/
-  lacks: "Amend Slice 2, review, build 3 and 4, review and verify."
+  lacks: "Amend Slice 2 and run the remaining build, review and verification steps."
 exceptions: []

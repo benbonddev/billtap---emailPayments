@@ -2,15 +2,15 @@
 
 ## Where work stopped
 
-All nine supplementary scenarios are drafted. C18-3 blind working was saved at f7b7284.
+C18-2 blind working and C18-3 comparison received. See REVIEW-C18-3.md for corrections needing reconciliation.
 
 ## Next action
 
-Independently review S-69–71 and S-75–77 using only inputs. Save blind responses before comparison. Reconcile every correction before code.
+Compare S-69–71 with the committed blind work. Save S-75–77 blind results before their comparison. Reconcile discrepancies from all three.
 
 ## In flight
 
-C18-3 comparison. Fresh C18-2 and C18-4 blind passes. Check for returned files under scenarios/ on resumption. No amended source built.
+C18-2 comparison and C18-4 blind review. No amended source edits authorized yet.
 
 C18 design C8 is review-cleared at cd1d046 under the standing mandate. Use fix-C18/APPROVAL.yaml and 08_HANDOFF.md. Read OWNER-2026-12-20.md and fix-C18/BUDGET.md. Deep consumption 150/154 if reopened. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 
