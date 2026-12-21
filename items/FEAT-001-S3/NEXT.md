@@ -2,15 +2,15 @@
 
 ## Where work stopped
 
-Independent adjudication found contradictory obligations in C18 repair 4. The C8 handoff and approval are withdrawn.
+C9-1 folded G2. The C10 review copy names the precise assertion in S-14 that C10b changes.
 
 ## Next action
 
-Fold external C9-1 per deep. A fresh rendered closing review is mandatory. Reconcile S-14 through independent scenarios before any implementation change.
+Capture independent C10 verdict verbatim, then fold and check the freeze.
 
 ## In flight
 
-No workers in flight. Keep the candidate at 2c14f48 and the unchanged S-14 test as evidence. No review budget reset.
+C10 closer 151 reserved. Candidate source and the old test remain untouched.
 
 C18 re-entry 2 is open. Do not implement a superseded handoff. Read OWNER-2026-12-20.md, fix-C18/00_ORIENT.md, BUDGET.md and the latest gate records. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 

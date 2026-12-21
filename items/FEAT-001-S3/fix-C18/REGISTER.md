@@ -562,3 +562,12 @@ R-F5 remains owed/preserved as the built C8 fresh guard and C11 valid reconstruc
 X17 is other-layer, still owed and unbuilt at S6; no supportive closure is claimed
 for a protection not yet implemented. Its owning obligations are retained in NEXT
 and DESIGN B3/Non-goals for the S3 contract handoff.
+
+## C9-1 — exact preservation of synthetic S-14
+
+Verbatim raise: RAISE-C9-1.md, identical to 07_CYCLES/C9.external.md. Re-entry 2, P-8 / C10b.
+
+- Truth: accepted. C8 B7 and Slice 4 preserve S-14's three-change multiset, while C10b requires a fourth write. The adjudicator verified the collision, not a wrong financial total, and proposed no new rule.
+- Relationship: directly owed by the existing C10b evidence-only change, a listed assertion and consumer. G2, bounded omission in acceptance. No new mechanism, premise or scope exception.
+- Closure: correction in B7, C18-10c/10t and Slice 4. Preserve three original changes and all financial and nonfinancial controls, add the exact dated zero for August and verify applied state. Owed in repair 4 through the independent scenario and test gates. No waiver or claim of implementation clearance.
+- Escape: plan · the evidence was there but not integrated · compare every newly required write with exact proposal multisets and explicit no-change assertions as well as reported totals.

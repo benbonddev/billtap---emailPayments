@@ -48,9 +48,9 @@ gates:
   record: null
 unfinished:
 - path: fix-C18/
-  lacks: "Reconcile the competing S-14 preservation and C10b obligations, review and freeze."
+  lacks: "Independent C10 review and freeze."
 - path: scenarios/
-  lacks: "Adjudicate the changed assertion independently."
+  lacks: "Independently derive and review S-14-C18."
 - path: build/
-  lacks: "Repair 4, integration and outer S3 review and verification."
+  lacks: "Repair 4, integration and outer reviews and verification."
 exceptions: []

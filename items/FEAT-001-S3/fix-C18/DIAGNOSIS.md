@@ -1639,3 +1639,7 @@ conditional build authority. The owner did not review this amendment.
 
 No question received the formal settled disposition. Ordinary design choices and
 the scoped recommendations remain documented in the approach and scope ledger.
+
+## Re-entry 2, C9-1 contradiction before disposition
+
+C10b expressly requires an evidence-only write for the synthetic S-14 August occurrence. The exact multiset in the preserved example and the phrase “August untouched” rule it out. Both claims cannot hold. Unchanged money and unchanged state are different obligations. D-014 and the earlier-cycle evidence mechanism require the state change. An age cap or a requirement that CycleState already exist would invent a restriction. The correction endpoint in C10a does not govern evidence retention. This is a conflict within acceptance for P-8, not a new explanation of the defect.
