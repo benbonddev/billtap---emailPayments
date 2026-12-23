@@ -11,11 +11,11 @@ Earlier extensions D-004, D-008 and D-015 remain history. No consumed counter re
 | Scoped re-gates after the first gate | 3 | 2 | 6 |
 | Deep review cycles per lineage | 12 | 18 | 22 |
 | Review returns across lineages | 12 | 36 | 40 |
-| Dispatches across roles and re-entries | 167 | 166 | 191 |
+| Dispatches across roles and re-entries | 168 | 166 | 191 |
 | Outer S3 code review cycles | 18 | 27 | 31 |
 
-Current role totals: plan1 19; plan2 106; verify 9; investigate 6; gate 4;
-red-team 1; closer 8; architect 14. Sum: 167. Next new dispatch: 168.
+Current role totals: plan1 20; plan2 106; verify 9; investigate 6; gate 4;
+red-team 1; closer 8; architect 14. Sum: 168. Next new dispatch: 169.
 
 The last published orientation only counted 100 dispatches and impact c1-c5. The
 later session's conversation record reports completed consumption through dispatch
@@ -225,3 +225,5 @@ C12 external, re-entry 3. The build adjudication is also the external return. Ch
 167: Triage 13 returned triaged. All 37 rows are fix-now, including preserving earlier valid results. The two-return P1 is owed within C10a and repair 4. STOP-13.md preserves the assessment. 167 charged against the 166 ceiling under its single stop exception. Impact 10/10. DC-7 pending. No assignment 168 authorized.
 
 2026-12-22. The owner chose DC-7's larger extension: 191 total counting 167, impact rounds 14. No other limit moves and nothing resets. See ../OWNER-2026-12-22.md. Runtime is now Claude, bound by roles/claude.yaml.
+
+168: Problem questions on RAISE-C12-1.md, round v12, plan1-turn-into-questions-fix. opus high, fresh Claude subagent.

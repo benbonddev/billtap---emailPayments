@@ -14,7 +14,7 @@
   their `out/` report files; the coordinator transcribed them (D-010). A replacement session checks its own tooling
   and records actual models/independence from the preserved `roles/<runtime>.yaml` bindings.
 - workspace: `items/FEAT-001-S3/fix-C18/` (the caller's mount); current e1 roots per `CONTEXT.md`, historical roots in `SOURCE.md`
-- dispatches: plan1 19 · plan2 106 · verify 9 · investigate 6 · gate 4 · red-team 1 · closer 8 · architect 14 · total 167 (prior consumption recovered from the session record; original later outputs unavailable).
+- dispatches: plan1 20 · plan2 106 · verify 9 · investigate 6 · gate 4 · red-team 1 · closer 8 · architect 14 · total 168 (prior consumption recovered from the session record; original later outputs unavailable).
 
 - stage: Re-entry 3 resumed under DC-7. Design C12-1 remains open.
 - next: assignment 168, problem questions on RAISE-C12-1.md (round v12). Preserve the C11 superseded pair, prior counts and the synthetic evidence.

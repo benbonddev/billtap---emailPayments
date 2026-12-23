@@ -318,3 +318,8 @@ The owner, shown DC-7's three options, replied verbatim:
 > i'm for larger extension, would you be able to resume design and dev work? which process did it follow?
 
 Total assignments 191 counting 167, impact rounds 14. No other limit, scope, gate or publication boundary changes.
+
+## Active application root, 2026-12-22
+
+- `/home/claude/ep-src` at `baa5d7c9a2d40520cb320217923307745d285579`, detached and clean, limited to `src/`, `context/`, `scripts/` and the build configuration. It holds the built repairs 1 to 4. `src/` and `context/` are identical at the current item-branch head. It replaces 7fede55 as the research source from round v12.
+- Governing references: `/home/claude/ep-ref`, the three f91b06b copies with the hashes recorded above, and `D-014.md` from decisions/DECISIONS.md.
