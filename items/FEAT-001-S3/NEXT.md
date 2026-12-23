@@ -10,7 +10,7 @@ DC-7 is answered (OWNER-2026-12-22.md). Continue in the same design lineage on t
 
 ## In flight
 
-None yet. Assignment 168 is next: problem questions on RAISE-C12-1.md. Assignments 167/191, impact 10/14. The source remains identical to baa5d7c. No host or main change.
+Research round v12 on RAISE-C12-1.md: assignments 169 to 172, groups 1 to 4 of questions/MISSIONS-v12.md. Assignments 172/191, impact 10/14. The source remains identical to baa5d7c. No host or main change.
 
 C18 re-entry 3 is open. Do not implement a superseded handoff. Read OWNER-2026-12-20.md, OWNER-2026-12-21.md, OWNER-2026-12-22.md, fix-C18/00_ORIENT.md, BUDGET.md and the latest gate records. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 

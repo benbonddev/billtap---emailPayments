@@ -11,11 +11,11 @@ Earlier extensions D-004, D-008 and D-015 remain history. No consumed counter re
 | Scoped re-gates after the first gate | 3 | 2 | 6 |
 | Deep review cycles per lineage | 12 | 18 | 22 |
 | Review returns across lineages | 12 | 36 | 40 |
-| Dispatches across roles and re-entries | 168 | 166 | 191 |
+| Dispatches across roles and re-entries | 172 | 166 | 191 |
 | Outer S3 code review cycles | 18 | 27 | 31 |
 
-Current role totals: plan1 20; plan2 106; verify 9; investigate 6; gate 4;
-red-team 1; closer 8; architect 14. Sum: 168. Next new dispatch: 169.
+Current role totals: plan1 20; plan2 110; verify 9; investigate 6; gate 4;
+red-team 1; closer 8; architect 14. Sum: 172. Next new dispatch: 173.
 
 The last published orientation only counted 100 dispatches and impact c1-c5. The
 later session's conversation record reports completed consumption through dispatch
@@ -227,3 +227,13 @@ C12 external, re-entry 3. The build adjudication is also the external return. Ch
 2026-12-22. The owner chose DC-7's larger extension: 191 total counting 167, impact rounds 14. No other limit moves and nothing resets. See ../OWNER-2026-12-22.md. Runtime is now Claude, bound by roles/claude.yaml.
 
 168: Problem questions on RAISE-C12-1.md, round v12, plan1-turn-into-questions-fix. opus high, fresh Claude subagent.
+
+169: Research round v12 group 1, plan2-research-questions-fix. sonnet high, fresh Claude subagent.
+
+170: Research round v12 group 2, plan2-research-questions-fix. sonnet high, fresh Claude subagent.
+
+171: Research round v12 group 3, plan2-research-questions-fix. sonnet high, fresh Claude subagent.
+
+172: Research round v12 group 4, plan2-research-questions-fix. sonnet high, fresh Claude subagent.
+
+168 returned complete: 14 missions in four groups, saved verbatim. Question set v12, round 1/7.
