@@ -10,7 +10,7 @@ DC-7 is answered (OWNER-2026-12-22.md). Continue in the same design lineage on t
 
 ## In flight
 
-Round v12 is folded in DIAGNOSIS.md §43. New candidate C10c in CHANGE.md. Out: 173 impact questions c11, 174 premises P34 to P37, 175 the v12 follow-ups, 176 scope triage 14 on C10c and X33. Assignments 176/191, impact 11/14. The source remains identical to baa5d7c. No host or main change.
+Round v12 is folded in DIAGNOSIS.md §43. New candidate C10c in CHANGE.md. Out: 173 impact questions c11, 174 premises P34 to P37, 175 the v12 follow-ups, 176 scope triage 14 on C10c and X33. 173 returned. Out too: 177 to 180, c11 groups 1 to 4. Assignments 180/191, impact 11/14. The source remains identical to baa5d7c. No host or main change.
 
 C18 re-entry 3 is open. Do not implement a superseded handoff. Read OWNER-2026-12-20.md, OWNER-2026-12-21.md, OWNER-2026-12-22.md, fix-C18/00_ORIENT.md, BUDGET.md and the latest gate records. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 
