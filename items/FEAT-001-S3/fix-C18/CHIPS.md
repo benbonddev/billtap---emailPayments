@@ -426,3 +426,7 @@ All four are pre-existing at baa5d7c and before C10a, and are named in C10d as o
 - Questions for the owner before its design: is a watch read from payments as they were paid, and may an applied alert be decided again when a payment is recorded (DD-26 says never).
 - Direction: decide the correction against a state that holds the payment, not by reproducing a receipt's effects in a date test. One family with X38 to X41.
 - Cases: C18-10w's pinned pairs, and the sent-dated and cancelled forms gates 182 and 183 ran.
+- After Triage 17, further forms of the same defect: a payment recorded after the correction or read only as evidence; a next statement read before the correction, on a cycle a later payment settled; a statement dated after the due-derived opening. If DC-8 drops the floor, payment-dated returns on the ordinary end belong here too.
+
+## X43. An earlier sender's return beside a current receipt silences the receipt (P2)
+- Observed (Triage 17, at f91b06b and baa5d7c): in one email, an earlier revision's return dated inside the ordinary watch makes the current revision's receipt "kept as evidence", while the return itself has no owner. Nothing is recorded or asked. Older than this repair. Beside T-X30. The mechanism 185-2 adds would also serve it.

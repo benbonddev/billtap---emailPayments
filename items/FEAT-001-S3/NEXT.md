@@ -2,17 +2,15 @@
 
 ## Where work stopped
 
-NOT READY. C12-1 P1, re-entry 3. Three of four C18 repairs have cleared individually. The first review of repair 4 found a confirmed delivery-order defect in C10a.
+NOT READY. C12-1, re-entry 3. Three of four C18 repairs are cleared. Repair 4's design is stopped at its re-gate limit with one owner decision, DC-8. No source has changed since baa5d7c.
 
 ## Next action
 
-DC-7 is answered (OWNER-2026-12-22.md). Continue in the same design lineage on the same item branch with problem questions on RAISE-C12-1.md and a fresh independent closer after the fold. Resume the build only after fresh clearance and the independent scenario comparison. Read fix-C18/STOP-13.md and build/C18-S4-DISPOSITION-1.md. Do not implement from the superseded approval.
+DC-8 below needs the owner's answer. Record it and the counters in Git first. Then follow "Ready to run after DC-8" in fix-C18/STOP-14.md, in the same lineage. Do not implement from a superseded handoff, or from DESIGN.md as it stands: it still describes the "keep" form and gate 185 did not clear it.
 
 ## In flight
 
-C12-1 is folded in DIAGNOSIS.md §§43 and 44. The design now has C10c (reach read from payments as they were paid) and C10d (one end date whichever email is read first), in CHANGE.md, APPROACH.md and DESIGN.md. Triages 14 and 15 are folded. Gates 182 and 183 returned incomplete and are folded (§§45, 46). Triage 16 narrowed the repair to C10a's own end (§47); the older defect is ticket X42, a P1. Gate 185 returned incomplete (§48) and the re-gates are spent, 6/6. Out: 186, the one stop assessment. Then a decision card for the owner. Next: a fresh closer on a rendered copy. Nothing is approved and no source has changed. Assignments 186/191, impact 11/14. The source remains identical to baa5d7c. No host or main change.
-
-C18 re-entry 3 is open. Do not implement a superseded handoff. Read OWNER-2026-12-20.md, OWNER-2026-12-21.md, OWNER-2026-12-22.md, fix-C18/00_ORIENT.md, BUDGET.md and the latest gate records. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
+None. The one permitted stop assessment, 186, returned. Assignments 186/191, re-gates 6/6, impact 11/14. Publish only to the item branch. Read OWNER-2026-12-20.md, OWNER-2026-12-21.md, OWNER-2026-12-22.md, fix-C18/STOP-14.md, 00_ORIENT.md, BUDGET.md and DIAGNOSIS.md sections 43 to 48.
 
 ## Existing closing obligations
 
@@ -51,6 +49,19 @@ C18 re-entry 3 is open. Do not implement a superseded handoff. Read OWNER-2026-1
   - Triage 10 X17: S6 must issue and dispatch actual format/rules/calendar versions, preserve decision IDs/values, prove same-version writer/codec replay and unavailable-version handling before issuance. These and C6's malformed-evidence/event-index diagnostics remain unbuilt S6 obligations.
 
 ## Decision cards
+
+### DC-8: The payment floor in a return's matching window, and the gate limit
+
+When a return notice has no confirmation number, BillTap ties it to a payment by amount, inside a window after that payment. Repair 4 made two changes to that window. A statement can no longer shorten it, which D-014 needs. It was also stretched to the day after the latest payment on the same bill cycle: the payment floor.
+
+Example: October owes $200. $100 paid Oct 10, $50 paid Nov 1. The $100 is returned Nov 2, the $50 on Nov 3. Truly owed: $200.
+
+- **Drop the floor (recommended).** October shows $100 owed in all 24 reading orders, with a payment-failed alert, as before this repair. Always the same answer, and wrong for a return this late. A return by Oct 25 is handled correctly in every order. The late case moves to X42.
+- **Keep the floor.** $200 in 10 orders and $100 in 14. Right more often and never worse than dropping it, but the answer depends on which email is read first. The owner would be accepting an exception to "Arrival order never decides what happened to the money" (03:21) that this repair introduces.
+
+Either way the re-gate limit has to rise to finish: from 6 to 8, and total assignments from 191 to 196. 186 are used. The remaining design work is one gate and one closing review; the rest is margin. No other limit changes.
+
+X42 is a separate P1, older than this repair: other late corrections can also leave a returned payment counted, by reading order. It is ticketed for the queue. Its design will need the owner's answer to whether an alert already raised may be decided again when a payment arrives later. It blocks nothing here.
 
 ### DC-7: Allow a bounded design correction for the two-return P1
 

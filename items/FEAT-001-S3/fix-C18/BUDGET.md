@@ -277,3 +277,5 @@ c11: impact round 11 of 14, C10c only.
 
 186: Stop triage 17, re-gates exhausted 6/6, project-architect (triage). The one dispatch a stop allows. fable xhigh, fresh Claude subagent.
 185 returned (d) incomplete, two elements, 05_GATE-7.md, D-010 transcription. Re-gates 6/6: resource stop. 186 is the sole stop assessment.
+
+186: Triage 17 returned triaged. C10a's floor and C10c are `owner`; everything else keeps its owner. No assignment 187 or further re-gate without the owner. DC-8.

@@ -2235,3 +2235,201 @@ tree:
         sha256: 818c7d54a9f043d1ce7e57f312ca27316fd459a8e419f8de5aa8e777ae6fa4f5
 # Heads and digests were rechecked before return and had not moved.
 ```
+
+## Triage 17
+
+### Direction
+
+**Smallest coherent repair.** Take the payment floor out of C10a. The floor is C10a's third step: raise the correction end to the day after the latest payment counted on the cycle (`relate.ts:139-143`; `DESIGN.md:788-790`). Without it, the correction end is the later of the ordinary end and an end worked from the payment's own date and the next due date. That still repairs X27's named case (paid Oct 10, next statement Oct 20, returned Oct 25). C10c then has nothing to read and leaves the change set. C10d stays, with the stored reader's sender condition carried into the same-email reader (185-2). How a window reads the other payments on a cycle becomes X42's whole subject, for every correction and every reader.
+
+Whether to take that form or keep the floor is the owner's, on the one card below. Each form leaves something already promised unmet, so I recommend one and do not hand the choice back as a technical one. Nothing else in this return is the owner's: no other row is `owner` or `settled`.
+
+**One misreading behind C12-1, C10c and gate 7's first element.** The floor treats "the latest payment on the cycle" as a date that is there to read when a correction is decided. It is a fact about other payments, and each of them can have ended, can be recorded later, or can be read only as evidence and never recorded. The repair has answered these one at a time: no settled test (C10a), then ended payments read as paid (C10c). Gate 7 found the two that are left. They have no answer of that kind, because a payment with no record cannot be read at all. The engine decides a correction once (DD-26). So an end that reads other payments can differ by delivery order however it reads them. Only two forms cannot: an end that reads no other payment, and deciding the correction again when a payment is recorded. The second changes DD-26 and is X42's second question.
+
+**The rule at its scope.** This repair owns the statement side of a correction's end: a statement read first never pulls the end below the opening worked from the next due date. X42 owns the payment side: how a window reads the previous cycle's paid mark (03:140), in every reader, for every kind of correction.
+
+**What the runs here show.** One probe file, unchanged, on four trees: `f91b06b` (before the repair), `baa5d7c` (built), a throwaway copy of `baa5d7c` without the floor's four lines, and that copy with `watchedAt` choosing its end as `resolveCorrection` does. One bill; October owes the amount named and is due Oct 15; November is due Nov 15. Payments are $100 of Oct 10 and $50 of Nov 1; returns are payment-dated, $100 effective Nov 2 and $50 effective Nov 3 unless a row says otherwise. Figures are what October still owes, in cents, for the two deliveries or states compared.
+
+| History | `f91b06b` | `baa5d7c` | No floor |
+|---|---|---|---|
+| C12-1: both payments stored, both returned, either order; October owes 20000, November's statement (Oct 20) stored | 10000, 10000 | 20000, 10000 | 10000, 10000 |
+| The same cycle with only the $100 returned, read before or after the $50 payment is recorded | 5000, 5000 | 5000, 15000 | 5000, 5000 |
+| The same two returns, with the $50 payment's return read before its receipt, so the receipt is kept as evidence; against the receipt recorded first | 10000, 10000 | 10000, 20000 | 10000, 10000 |
+| October owes 15000 and the $50 payment settles it; the $100 return read with the statement not yet stored, or stored | 10000, 0 | 10000, 10000 | 10000, 0 |
+| X27's named case: one $100 payment, returned Oct 25; statement not yet stored, or stored | 10000, 0 | 10000, 10000 | 10000, 10000 |
+| X35: one receipt and its return of Oct 25, three readings, statement stored | 0, 0, 0 | 10000, 0, 0 | 10000, 0, 0; with one end for the three readers, 10000 in all three |
+| October owes 15000, no statement, both returned, either order (X42's defect) | 15000, 5000 | 15000, 5000 | 15000, 5000 |
+
+Read down the last column: without the floor, every row equals `f91b06b` except the two this repair exists for, X27's named case and X35. The built floor repairs the fourth row and makes the first three depend on order, where they did not before. Of the 801 engine tests, the copy without the floor fails three, the S-77 rows `floor-open`, `floor-settled` and `floor-pair`; with one end for the three readers it fails those and `reviewCycle18.test.ts:2530` in mode `same-email`, the exception already declared.
+
+**Corrections to my earlier rows.**
+- Triage 13 required "both payments ended, 20000 owed" for C12-1 and rejected "uniform rejection of the accepted S-77 match". Triage 16 kept the floor read as paid and rejected dropping it. Both assumed the floor could be made free of delivery order. Gate 7's element 1 shows it cannot, and the second and third rows above reproduce its two classes on the built engine.
+- Triage 16 inferred that what remained was "order against a user's answer or a host change, not between two emails the engine records by itself" (S16-P7, not run). The third row is two emails: a return read before its own receipt leaves no payment record, so the floor never sees that payment.
+- Triage 16 said that dropping the floor "reopens X27" on a cycle a later payment settled. That is true (fourth row). It is why the choice goes to the owner and not back to the designer.
+
+**Beyond the listed ids.**
+- **An older gap beside 185-2.** In one email, an earlier revision's return dated inside the ordinary watch already makes the current revision's receipt "kept as evidence", while the return itself is decided `R6.no_owner`. Nothing is recorded and nothing is asked. It is the same at `f91b06b` and `baa5d7c` (run here, return dated Oct 24). It is not this repair's. Chip it, P2, beside T-X30; the mechanism 185-2 needs would also serve it, but closing it changes a result this repair does not own.
+- **With the floor out, the repair changes nothing where November has no stored statement.** There the correction end equals the ordinary end (derived, S17-P3; observed in the rows above). The claim, the impact research on the revised entry and C18-10aa's generator can all be bounded by that: generate C10a's class with a stored statement, or the generator pins X42's differences.
+- **The S-77 supplement** then replaces three more rows (`floor-open`, `floor-settled`, `floor-pair`), derived independently before the tests change, as for the same-email row.
+- **Two sentences to correct in APPROACH.md,** from gate 7's notes. "An untied return on an open cycle leaves no record" is true of the engine's own writes; `reportedFailures` is how S6 is to carry it to a later receipt (`types.ts:61-67`), and S6 is unbuilt. And "Outside it" should say that November's statement date is an input to the end, so a statement dated after the due-derived opening can still lengthen a watch by being read first. That is older than the repair and belongs with X42.
+- **B2 at S3's close** follows the card: C10a's end and its one function for three readers in either case; the floor and its as-paid reading only if the owner keeps them.
+
+| Item | Disposition | Reason and evidence | Follow-up | decided-by |
+|---|---|---|---|---|
+| C12-1 | `fix-now` | **Stands: the raise's defect is that delivery order decides, and this repair made it.** Run here, first row above: both orders leave 10000 owed at `f91b06b`, and 20000 or 10000 at `baa5d7c`, with or without November's statement. 03:21 forbids it. No later layer recovers an untied return: its alert is applied and never decided again (DD-26, `08_HANDOFF.md:418-427`; REPORT-v12-g3 M11.5). **New since Triage 16:** gate 7's element 1 and RAISE-185-1. C10c makes these two orders agree only while both payments are stored. With the $50 payment recorded after the $100 return, or read only as evidence, the built engine leaves 5000 or 15000, and 10000 or 20000 (second and third rows). C10c reads nothing there, because no ended record exists for it to read as paid (derived from `CHANGE.md:190`; gate 7 and RAISE-185-1 each report $100 owed in 14 of the 24 orders with C10c and C10d applied). **What I withdraw is Triage 13's figure,** not the obligation. What is owed is that the orders agree. | The design owns it. The figure the orders agree on follows the card. **Floor dropped:** the end for the Oct 10 mark is Oct 25, the later of Oct 24 (the statement's Oct 20 against the 14-day minimum) and Nov 15 less 21 days. The Nov 2 return is past it in every order: the $50 payment ends (or, read only as evidence, is never recorded), the $100 payment stands, 10000 is owed, and the return alerts. With the $100 return effective Oct 25, both end and 20000 is owed in every order. **Floor kept:** 20000 while both payments are stored, and the other orders as the limit the owner accepted. **Proof in either case** covers gate 7's two classes: the other payment recorded after the correction, and read only as evidence, in separate emails and in one. C18-10u to 10y and 10aa are worked again from the rule chosen. This row clears no gate. | architect-recommendation |
+| X35 | `fix-now` | **Stands, through C10d, whichever way the floor goes.** Run here, sixth row above: the three readings leave 0, 0, 0 at `f91b06b`, 10000, 0, 0 at `baa5d7c`, and 10000 in all three once `watchedAt` chooses its end as `resolveCorrection` does. A return dated Oct 24 leaves 10000 and one dated Oct 26 leaves 0 in every reading on every tree. Gate 7 found the same on its own prototype (ledger rows 2 and 3), and RAISE-185-1's last two histories agree in every order under both forms of the floor. Nothing new stands against it. | The design owns it. Proof: C18-10z, as Triage 16 said. C18-10z2 rests on an end of Nov 2 that the floor supplied; work it again from the rule chosen. This row clears no gate. | architect-recommendation |
+| C10a, its payment floor (RAISE-185-1) | `owner` | **With the floor, order decides, whatever the floor reads.** Second and third rows above, at `baa5d7c`: the same emails leave 5000 or 15000, and 10000 or 20000. At `f91b06b` each pair agreed. Read as paid (C10c), the floor still cannot see a payment recorded later or never recorded. An accepted exception to 03:21 that this repair itself creates narrows R2, and only the owner can accept one. **Without the floor, one case the build repairs is given back.** Fourth row: on a cycle a later payment settled, a Nov 2 return ties when November's statement is not yet stored and does not once it is, at `f91b06b` and on the copy without the floor; the build ties in both. That is X27's class in the one sub-case where the reach came from the paid mark. D-014 says such a payment "is owed whichever order the statement and the failure are read in" (`D-014.md:13-14`), and Triage 4's X27 row sends "a weaker reading of D-014" to its owner. **What the floor is not needed for:** X27's named case (fifth row), every history with no stored statement (identical to `f91b06b`), and 798 of the 801 engine tests. **Not a technical choice,** because each form leaves an explicit commitment unmet in a state supported operations produce, and choosing either on my word would overrule my own rows of Triages 13 and 16. **Not `unreachable`:** the engine's own entry points produce both sides from inputs its types admit; DF-01 covers held data only. **No cheaper layer:** the comparison is inside the engine, and nothing decides an applied alert again. | The decision card below. Recommended: drop the floor. | owner-pending |
+| C10c | `owner` | **It exists only to serve the floor, so the same card decides it.** On the evidence since Triage 16 it settles the orders in which the other payment is stored and has ended: gates 5, 6 and 7 each found both orders of two stored returns agreeing, and RAISE-185-1 reports 0 of 12000 generated cases differing against 271 as built. It settles none in which that payment has no record (C12-1's row). No gate faulted how it derives the as-paid state. | No second question: the card's answer applies. **Floor dropped:** C10c leaves `CHANGE.md` and Slice 4. Its as-paid reading goes on file with X42 as the candidate answer to that ticket's first question, with VERIFICATION-10 P34 to P36 as its research. **Floor kept:** Triage 16's narrowed row stands, with gate 7's proof cases and the accepted limit stated beside the guarantee. | owner-pending |
+| C10d | `fix-now` | **Stands as Triage 16 narrowed it, with one condition added (185-2).** Gate 7: "C10d fully repairs the single receipt and return" and "The S-77 exception is accurate and properly narrow". What gate 7 found wrong is not the function. It is the guarantee's sentence that neither another payment's end nor whether a receipt is stored moves the end (`DESIGN.md:831`; ledger row 6), which is false while the floor reads stored payments, and the missing sender in the same-email reader (ledger rows 8 and 9). Run here: with one end for the three readers, the only engine test that changes beyond the floor's rows is `reviewCycle18.test.ts:2530`, mode `same-email` (797 of 801 pass). | The design owns it. **Restate the guarantee to the card's answer.** With the floor dropped: for a payment-dated failure or return from the current sender, the three readers use the same due-derived end, a function of the mark, the cadence and the next due date; where the next cycle has a stored statement date, the whole end is the same in all three; with none, the end is the ordinary end, with X42's differences. **Controls that must equal `baa5d7c` in every reading:** sent-dated returns, cancellations, an earlier sender on the stored path, the scheduled route, credits. **With the floor dropped, every result with no stored statement must also equal `f91b06b`.** Changed test: `:2530`, mode `same-email`. This row clears no gate. | architect-recommendation |
+| 185-2 (05_GATE-7.md, Missing Element 2) | `fix-now` | **C10d extends a rule to another reader without the condition the first reader holds.** The stored reader gives the correction end only to the current sender (`owner.ts:626-628, 642`) and returns nothing for an earlier one (`owner.ts:697`). The same-email reader takes failures from `emailClaims`, which `candidatesOf` builds from every revision of the bill's bindings and without the revision (`owner.ts:92-97, 308-314`). Run here on the copy with one end for the three readers: an earlier revision's return dated Oct 25 makes the current revision's Oct 10 receipt `R9.kept_as_evidence`, where `baa5d7c` records it (`R9.auto`). The return itself is `R6.no_owner`. So a verified receipt goes unrecorded and unasked on the word of a claim that owns nothing, against 03:133. The owner's instruction covers it: "carry over every condition the original path holds and test the extension's negative cases" (`SOURCE.md:9-13`). **Not `unreachable`:** the engine's input type admits one email with events under two revisions, and nothing in `src` refuses it. **Not `other-layer`:** S6 is unbuilt, so an obligation there protects nothing yet, and the engine holds the revision at the line where it drops it. `reportedFailures` is different: that record has no revision, and B3's obligation on S6 stays the answer there. | The design owns it, inside C10d. Yours to decide how the reader learns the sender; `Candidate.emailClaims` is built in memory on each call, so carrying the revision changes no record. **Proof that would detect failure:** one email with a revision-0 return and a revision-1 receipt, the return dated each side of the ordinary end and of the correction end. Between the two ends the receipt's result must equal its result in the same email without the return (03:133: an earlier sender's claim corrects only its own payments). The same return from revision 1 ties (10000 owed). Inside the ordinary end the present result is pinned under its chip, as C18-10f pins T-X16's. This row clears no gate. | architect-recommendation |
+| X42 | `ticket` | **Real, a P1, and not this repair's.** The ordinary end reads the state at the moment a correction is decided, and the engine at `f91b06b` already did: last row above, 15000 or 5000 by order on all three trees; and with October owing 15000 and no statement, the $100 return read before or after the $50 payment is recorded leaves October settled at 0 or owing 10000 on all three trees. No finding of cycle 18, ruling or raise names the ordinary end (Triage 16, S16-P4). Repairing it in one reader makes new differences (gates 5 and 6). Its root is storage and re-decision, which need two answers from the owner. **Counter-case:** a reachable P1 stays in S3's engine. It does, as before the repair, and this row does not put it aside. | Non-goals, with the ticket below filed in `CHIPS.md`. In this workspace it becomes a bug item for the queue pass, where a reachable P1 inside the module's scope is queued and only the owner puts it aside. | architect-recommendation |
+
+For the owner at this stop. Settled without the owner in this triage: none. One card. X42's two questions travel with its ticket and block nothing here.
+
+## Decision card
+
+**FEAT-001-S3 · fix-C18 · C10a's payment floor**
+
+**Stage: repair design, re-entry 3 (C12-1) — stopped at the re-gate limit, 6 of 6. NOT READY**
+
+**Status: Decision needed**
+
+When a return notice carries no confirmation number, BillTap ties it to a payment by amount only inside a window after that payment. This repair made the next statement unable to shorten that window, which D-014 needs. It also stretched the window to the day after the latest payment on the same cycle. That second step is the payment floor, and it is the element gate 7 marked blocking. With it, the same emails read in a different order can leave different amounts owed, and no way of reading the other payments removes that, because a payment not yet recorded cannot be read.
+
+Example: October owes $200. $100 paid Oct 10, $50 paid Nov 1. The $100 is returned Nov 2 and the $50 on Nov 3.
+
+- **Drop:** the window uses only the payment's own date and the next due date. The Nov 2 return is past it, so BillTap alerts and October shows $100 owed, in every reading order, as before this repair. The case D-014 was written for (returned Oct 25) still ties in every reading run. Given back: on a cycle a later payment settled, a statement read first still stops that Nov 2 return from tying, as before this repair. That gap goes to X42, the open P1 ticket on how windows read other payments. Three S-77 test rows are withdrawn with the floor.
+- **Keep,** reading ended payments as paid: the Nov 2 return ties when the $50 payment was already recorded, and October shows $200. It does not tie when that payment was recorded later, or when its receipt was read after its own return: $200 in 10 reading orders and $100 in 14, by gate 7's count and the coordinator's. You would be accepting, as a recorded limit of this repair, an exception to "arrival order never decides what happened to the money" (03:21) that the repair itself creates.
+
+Either answer needs more re-gates and assignments to finish; the stop report gives the counters.
+
+**If you do nothing:** the run stays stopped and S3 stays open. The built code (`baa5d7c`) keeps both defects this re-entry is for: two returns that leave $200 or $100 owed by reading order (C12-1), and a receipt and its return that leave $100 or $0 owed by reading order (X35).
+
+[Design, this dispatch's copy](/home/claude/s3/items/FEAT-001-S3/fix-C18/dispatch/186-architect-stop-14/in/DESIGN.md) · [Details](/home/claude/s3/items/FEAT-001-S3/fix-C18/dispatch/186-architect-stop-14/out/SCOPE.md)
+
+**Recommended: Drop — it is the only form that adds no dependence on reading order, it keeps the case D-014 names, and it removes the mechanism behind C12-1 and the last gate return.**
+
+**Drop** · **Keep** · **Review**
+
+### Drafted ticket, X42
+
+**A watch's end is read from the state at the moment a correction is decided.** `watchEndsFor` takes the next window's opening from the next cycle's stored statement date, or else from the previous cycle's current `settled` state and counted payments (`relate.ts:80-96, 114-118`). A correction is decided once (DD-26). So the same verified emails can leave a returned payment counted or ended by reading order:
+
+- (a) Another payment on the cycle ended, or the cycle stopped being settled, before the correction is read. Triage 16's runs; here, October owing 15000 with no statement: 15000 or 5000.
+- (b) The payment that would lengthen the window is recorded after the correction, or is read only as evidence and never recorded. Here, October owing 15000 with no statement: settled at 0 or 10000 owed in the first case, 5000 or 15000 in the second.
+- (c) The receipt of the corrected payment itself is not yet stored, so the end lacks that receipt's own settling effect (Triage 16, S16-P1).
+- (d) A statement for the next cycle read before the correction removes the paid-mark term. Here: 10000 owed, or settled at 0. The built floor repairs this for stored payments; with the floor dropped it is as at `f91b06b`.
+- (e) A statement dated after the due-derived opening lengthens a watch, so reading it before or after a correction can differ (derived from `relate.ts:81-82`; gate 7's second note).
+
+It applies to every correction on the ordinary end: returns dated only by when they were sent, cancellations of accepted payments, an earlier sender's corrections, and, with the floor dropped, payment-dated returns wherever the ordinary end is the later one (RAISE-185-1: 216 of 12000 generated cases with stored payments and no next statement). Severity P1: a false "paid" after a verified return. Reachable by supported operations; no saved decision holds it (DF-01, 2026-12-07). Older than fix-C18: the same end states at `f91b06b`. Owners: S3's engine, with S6.
+
+Two questions for the owner before its design. First, is a window read from payments as they were paid? C10c's reading is on file as the candidate, and it answers (a) only. Second, may a verified correction that tied to nothing be decided again when a payment is recorded? DD-26 says an applied alert never is, and (b) needs it. Direction: decide the correction against a state that holds the payment, once, for this ticket and X38 to X41. Cases: C18-10w; the sent-dated and cancelled rows of 10x, 10z2 and 10z3; the runs in this triage's evidence folder.
+
+### Decision records
+
+**C12-1.** Keep C12-1 in Slice 4 as owed: the raise's two deliveries, and gate 7's two further classes, give one result. Rule and scope: on C10a's end, no delivery order of the same verified corrections and receipts changes the money · rationale: order-free at `f91b06b` and order-dependent at `baa5d7c`, so the repair made it; 03:21; no later layer decides an untied return again · alternatives rejected: Triage 13's fixed figure of 20000 (it rests on a floor that cannot be made free of order); a ticket (the repair's own regression) · decided-by: architect-recommendation · premises: [S13-P1, S16-P2, S17-P1, S17-P4].
+
+**X35.** Keep X35 in Slice 4, repaired by C10d, as Triages 15 and 16 recorded · rationale: unchanged, and confirmed on a copy with one end for the three readers · alternatives rejected: as Triage 15 · decided-by: architect-recommendation · premises: [S15-P1, S15-P2, S15-P3, S17-P6].
+
+**The payment floor, and C10c with it.** Put to the owner: drop C10a's payment floor (recommended), or keep it read as paid with the remaining order dependence accepted as this repair's recorded limit. Rule and scope if dropped: C10a's end reads no other payment; the paid-mark term of a window is X42's · rationale: with the floor, order decides in two classes no reading reaches; without it, the engine equals `f91b06b` except in the two cases this repair exists for, and one sub-case of X27's class is given back; each form leaves an explicit commitment unmet (03:21 newly, or D-014's order clause in the paid-mark sub-case as before the repair) · alternatives rejected: handing it back as a technical choice (Triage 4's X27 row sends a weaker reading of D-014 to its owner, an accepted exception to 03:21 is a narrowing, and either would overrule Triages 13 and 16 on my own word); the floor behind a settled test (derived, not run: it equals the ordinary end without a statement, so it would carry X42's dependence into histories with a stored statement, where `f91b06b` had none); deciding the correction again inside this repair (changes DD-26; X42's second question); `unreachable` (supported operations produce both sides) · decided-by: owner-pending · premises: [S17-P1, S17-P2, S17-P3, S17-P4, S17-P5, S17-P8].
+
+**C10d and 185-2.** Keep C10d in Slice 4 as narrowed, and carry the stored reader's sender condition into the same-email reader. Rule and scope: a failure reaches a payment by one end whether the payment is stored or read from a receipt, and an earlier sender's claim never moves another sender's receipt further than it does today; it covers `resolveCorrection`, `namesReceived` and the reported-failure branch of `resolveReceived` · rationale: A23 (3), 03:133, and the owner's instruction on extending a rule; the extension without the condition widens a silent drop of a verified receipt · alternatives rejected: an S6 obligation for the same-email case (unbuilt, and the engine holds the fact); `unreachable` (the input type admits it); closing the older gap inside the ordinary watch here (a result this repair does not own; chipped) · decided-by: architect-recommendation · premises: [S15-P3, S16-P5, S17-P6, S17-P7].
+
+**X42.** Ticket X42, with the text above · rationale: the same end states at `f91b06b`; no finding, ruling or raise names the ordinary end; its root needs two owner answers · alternatives rejected: `fix-now` (Triage 14's width, withdrawn in Triage 16 on gates 5 and 6); `unreachable` (supported operations produce it); `owner` now (its questions block nothing in this repair, and the queue pass raises them with the bug item) · decided-by: architect-recommendation · premises: [S16-P2, S16-P4, S17-P1, S17-P5].
+
+### Premises
+
+**S17-P1: verified (observed, run at two revisions).** Probe rows A1, A2 and A3. At `f91b06b`, with November's statement stored: A1 leaves 10000 in both orders (20000 cycle) and 5000 in both (15000 cycle); A2 leaves 5000 in both, and settled at 0 in both; A3 leaves 10000 in both, and 5000 in both. At `baa5d7c`: A1 20000 or 10000, and 15000 or 5000; A2 5000 or 15000, and settled at 0 or 10000 owed; A3 10000 or 20000, and 5000 or 15000, the receipt decided `R9.kept_as_evidence` with no attempt stored. With no statement stored, the 20000 cycle shows the same splits at `baa5d7c` and none at `f91b06b`; the 15000 cycle differs by order at both (A1 15000 or 5000; A2 settled at 0, or 10000; A3 5000 or 15000).
+
+**S17-P2: verified (observed, run on a throwaway copy).** With `relate.ts:140-143` removed and nothing else changed, every probe row equals `f91b06b` except the Oct 25 return with the statement stored (rows C and X, receipt first), which ties. `npx jest src/engine`: 798 of 801 pass; the three failures are `floor-open`, `floor-settled` and `floor-pair` (`reviewCycle18.test.ts:2444-2453`). Unchanged `baa5d7c`: 801 of 801.
+
+**S17-P3: verified (source; derived for the class).** Without the loop, `correctionWatchEnd` returns the later of `boundedWatchEnd(mark, windowOpens(next))` and `boundedWatchEnd(mark, provisionalOpening(next))` (`relate.ts:127-146`). The second term reads the mark, the cadence and the next due date. With no statement date on the next cycle, `windowOpens` starts from the same provisional opening and only raises it (`relate.ts:83-95`), so the first term is never earlier and the end is the ordinary end. With a statement date, `windowOpens` returns it and reads no payment (`relate.ts:81-82`). IMPACT-c11-g1 M02 gives the same formulas.
+
+**S17-P4: derived from the change text; counts reported, not run here.** C10c's as-paid state changes only attempts with lifecycle `failed` or `cancelled`, their last-held reversed allocations, and `failed` overlays (`CHANGE.md:190`). In A2's first order the $50 payment is not in the state when the return is decided; in A3 it never is. So the as-paid state equals the current state there. Gate 7 (its own prototype) and RAISE-185-1 (the coordinator's) each report $200 in 10 orders and $100 in 14 for the first history. No C10c candidate was built here.
+
+**S17-P5: verified (observed, run).** Probe row B: October owes 15000 and both payments are stored. A $100 return effective Nov 2 with November's statement not stored ties on all four trees (10000 owed). With it stored, it ties at `baa5d7c` only; at `f91b06b` and without the floor the cycle stays settled at 0 and the return alerts. Effective Nov 3 it ties nowhere.
+
+**S17-P6: verified (observed, run on a throwaway copy).** With `watchedAt` taking the correction claim and choosing `correctionWatchEnd` for a payment-dated `failed` or `returned` claim (no sender condition, because that reader holds no sender; `CHANGE.md:200-202`): row X leaves 10000 in all three readings for Oct 25, and the Oct 24 and Oct 26 controls are unchanged. `npx jest src/engine`: 797 of 801, adding `:2530` mode `same-email`. Row E: a revision-0 return dated Oct 25 with a revision-1 receipt gives `R6.no_owner` and `R9.kept_as_evidence`, 10000 owed, nothing stored; unchanged `baa5d7c` gives `R6.no_owner` and `R9.auto`.
+
+**S17-P7: verified (source and run).** `candidatesOf` sets `earlier` from the interpretation's revision (`owner.ts:92`) and builds `emailClaims` from other events' interpretations of any binding on the bill, with no revision kept (`owner.ts:93-97`). `reportedFailuresOf` reads them (`owner.ts:311`). Row E, return dated Oct 24: `R6.no_owner` and `R9.kept_as_evidence` at `f91b06b` and `baa5d7c` alike.
+
+**S17-P8: verified authority.** 03:21, 03:133, 03:140, 03:155, 03:157 and rule 6 with the Alert and Reconcile rows (03:46-53, 66, 69); NOTES windows and A23 (3) (`S3-DESIGN-NOTES.md:266-269, 666-668`); `D-014.md:10-17`; DD-26 (`08_HANDOFF.md:418-427`); the owner's instruction (`SOURCE.md:9-13`) and his words on design gaps (`SOURCE.md:304`); Triage 4's and Triage 10's X27 rows (`SCOPE.md:464, 930`). No ruling in `SOURCE.md` names the floor. No permitted text describes a correction end or says which state a watch is read from (IMPACT-c11-g4 M16.1). An owner ruling that already chose between 03:21 and the floor would make the card unnecessary; none was found.
+
+### Evidence, reach and limits
+
+- **What ran.** Four throwaway trees under `/tmp/t17`: `cur` (`git archive HEAD` of `src`, `scripts` and the build files from `/home/claude/ep-src`, then `npm ci --ignore-scripts`), `old` (`git archive f91b06b` of `src` and the build files; the lock files are identical, and it uses the same `node_modules`), `f0` (`cur` without `relate.ts:140-143`), `f0d` (`f0` with `watchedAt` changed as S17-P6 says). One probe file, `npx jest src/probe/t17.test.ts`, on each; it prints and asserts no expected value. `npx jest src/engine` on `cur`, `f0` and `f0d`. Sources, diffs and raw outputs are in `out/evidence/`. The two changed copies are evidence of what the stated rules produce, not proposed code. `/home/claude/ep-src` was not written.
+- **Reach.** Observed on one fixed monthly bill, one binding, email payments, the dates listed. A stored statement is supplied as cycle state, as S-77 does, not read as an email. A payment "recorded" after an asking receipt is a stored attempt added to the state, because no handler for a card answer exists. S17-P3 is derived from the whole of the date functions and covers the class. Not run: host-entry and paired forms; non-monthly cadence; the 24-order and 12000-case sweeps (reported by gate 7 and the coordinator); any C10c candidate; the store, records and scripts suites.
+- **Packet coverage.** Read in full: `DISPATCH.md`, `TRIAGE.md`, `CONTEXT.md`, `SOURCE.md`, `CHANGE.md`, `APPROACH.md`, the three raises, the three gate responses. Read in the parts that bear on these ids: `DESIGN.md` (1-262, 630-709, 777-838, 952-991), `SCOPE.md` (Triage 4's direction and its X27 row, its other rows in part; Triage 10's X27 row; Triage 13's direction and table, Triages 14, 15 and 16 through their records), IMPACT-c11-g1 (M02, M03 from S13 on, discoveries), IMPACT-c11-g4 (M16.1 to M16.4, discoveries, limits), REPORT-v12-g3 (M11.4 to M11.7), VERIFICATION-10 (P36). Every other report was searched for `correctionWatchEnd`, floor wording and `emailClaims`, and not read further. That is short of a full read of the packet. No research report weighs an end without the floor. Gate 7 and RAISE-185-1 are the only sources for it, beside one line in Triage 16 that rejected it unrun.
+- **Not available here.** `S-77.md` and `S-77.inputs.md`; gate 7's prototype and sweeps; the coordinator's `evidence/v12/arrival-orders.cjs`. The rows rest on those results as reported and on the runs here.
+- **Disclosures.** Listing the dispatch folder showed the names of other dispatch folders, and listing `/tmp` showed the names of earlier scratch folders; none was opened. In `/home/claude/ep-src`: `git cat-file -t`, `git log --oneline` on `relate.ts`, `git archive` and `git rev-parse`. In `/home/claude/s3`: `git rev-parse HEAD`, a `git status` limited to this dispatch and the methods files, and at the final recheck one `git status` that was not limited and listed the names of twenty untracked files under `items/`; none was opened. No `items/` content outside this dispatch was read.
+- **Independence.** The packet does not say which model wrote C10c or C10d, so independence from the designer's model cannot be stated from here. This triage revises rows of Triages 13, 14 and 16, which the same runtime model wrote.
+
+### Provenance
+
+```yaml
+status: complete
+consult_mode: delegated
+model: claude-fable-5-2
+requested_model: fable
+requested_effort: xhigh
+model_note: runtime model as reported to this session; the effort setting cannot be confirmed from inside the session
+tree:
+  - repository: /home/claude/ep-src
+    head: "HEAD baa5d7c9a2d40520cb320217923307745d285579"
+    uncommitted_paths_read: []
+    # clean at start and at return; blobs read: src/engine/relate.ts 5aa07250, owner.ts 646ec8f9, combine.ts 3e996f01,
+    # rules.ts d8e489c1, types.ts d2289206, __tests__/reviewCycle18.test.ts c5d3495d, __tests__/fixturesA.ts 3192abc0,
+    # context/specs/BillTap-Email-Payment-Detection/03-Decisions-and-scheduling.md 3f7b6dd5
+    # also read by git archive only: src at f91b06bc17197723cd85dcfa5470a7666c38262e
+  - repository: /home/claude/s3
+    head: "HEAD 946b38d3cc1f19e0cfc1090c5fa47456ca7b7f54"
+    uncommitted_paths_read:   # working-tree, uncommitted: the dispatch's in/ folder is untracked
+      - path: items/FEAT-001-S3/fix-C18/dispatch/186-architect-stop-14/in/TRIAGE.md
+        sha256: b78b5ffcacea7a7c575a98c382b3d5e58f235d842e1f3b8b7cbd6b86e566b21e
+      - path: items/FEAT-001-S3/fix-C18/dispatch/186-architect-stop-14/in/CONTEXT.md
+        sha256: f598457fd97e328bf7884aa6e022ebea66c487da98fac73d2f4334224827ac4c
+      - path: items/FEAT-001-S3/fix-C18/dispatch/186-architect-stop-14/in/SOURCE.md
+        sha256: f60409b13aa338bdcaf9c617a9db1d1b7bc9cc5f471dc34bea017b1b61ceabf6
+      - path: items/FEAT-001-S3/fix-C18/dispatch/186-architect-stop-14/in/CHANGE.md
+        sha256: 8c4462b14fe187c2f30f64317f8df605996f9dfb870a63cc20de33fb6bcb3f2c
+      - path: items/FEAT-001-S3/fix-C18/dispatch/186-architect-stop-14/in/APPROACH.md
+        sha256: 96d4497dfedc20aea8dbf58b8d17e72e6dfdc0ed34cf98d99467fac1dbac5ec7
+      - path: items/FEAT-001-S3/fix-C18/dispatch/186-architect-stop-14/in/DESIGN.md
+        sha256: 779d894585454518c06bf49b1f18cd0d15ad8424e2d850c1c97109e779f48fb6
+      - path: items/FEAT-001-S3/fix-C18/dispatch/186-architect-stop-14/in/SCOPE.md
+        sha256: f93473161fdc58b25a08018e04dfc0ca37d3bb4b5598edac3adc437a99ab41e1
+      - path: items/FEAT-001-S3/fix-C18/dispatch/186-architect-stop-14/in/05_GATE-5.md
+        sha256: e026c81720eccf8c50cfb85106ac2a583ba6b9abda8b41dde5ef535b347e5493
+      - path: items/FEAT-001-S3/fix-C18/dispatch/186-architect-stop-14/in/05_GATE-6.md
+        sha256: 25e4eb27461bd2b6253176099f231704a76cea2e700358c8f9fa7dac35725144
+      - path: items/FEAT-001-S3/fix-C18/dispatch/186-architect-stop-14/in/05_GATE-7.md
+        sha256: e1d0adb3f7698d24e7a154df299dd41d968f36b2044636f42d8b420f81ae16bf
+      - path: items/FEAT-001-S3/fix-C18/dispatch/186-architect-stop-14/in/RAISE-185-1.md
+        sha256: d77bbb3e900e4db74190ff9d7afefcdd070f075725a21ccc3c889d75330d9381
+      - path: items/FEAT-001-S3/fix-C18/dispatch/186-architect-stop-14/in/RAISE-C12-1.md
+        sha256: e5d98335aee3517c34a3861fb7aa5a8468278541fd43ee7c4c6c2612b0529048
+      - path: items/FEAT-001-S3/fix-C18/dispatch/186-architect-stop-14/in/RAISE-X35.md
+        sha256: ed9ad83d7fc0cf30d8e1ac610b7c7ff8e85916888e40db2183e156524e0f6c1f
+      - path: items/FEAT-001-S3/fix-C18/dispatch/186-architect-stop-14/in/research/IMPACT-c11-g1.md
+        sha256: 29e777edfa277666a6db409351b5930622bdd55a7fbfa14927a96d40e345e818
+      - path: items/FEAT-001-S3/fix-C18/dispatch/186-architect-stop-14/in/research/IMPACT-c11-g4.md
+        sha256: 6140d8e68de37b3a289d0815412b0ba6c02734016dee0cf3c5211ec84fb91560
+      - path: items/FEAT-001-S3/fix-C18/dispatch/186-architect-stop-14/in/research/REPORT-v12-g3.md
+        sha256: e6cb3c6b3dec9e743153dfb098774b1867f7a574ca08a3cd3b09fc9a249cf5d4
+      - path: items/FEAT-001-S3/fix-C18/dispatch/186-architect-stop-14/in/research/VERIFICATION-10.md
+        sha256: eace1c07154da04be671e9c599eae179620fc3f4095a002e9ea19ba86106abba
+    # read at this HEAD, tracked and unmodified: items/FEAT-001-S3/fix-C18/dispatch/186-architect-stop-14/DISPATCH.md
+    # (sha256 07e485a06d5207ec9a1e7daa35b734d759542bfc0c4bdcbf5578cc50345437d4); methods/agent-os/kit/skills/
+    # project-architect/SKILL.md, _shared/scope-triage.md, _shared/fix-design-contract.md, _shared/fix-deep-orchestration.md,
+    # _shared/finding-disposition-covenant.md, and kit/templates/decision-card.md
+  - repository: /home/claude/ep-ref   # fixed copies, not a Git repository
+    head: "Git unavailable"
+    uncommitted_paths_read:
+      - path: 08_HANDOFF.md
+        sha256: 8d879455896dc7c65c4d17e1f9339bfd7473627a3122a8552c21d2d954c168e1
+      - path: S3-DESIGN-NOTES.md
+        sha256: 818c7d54a9f043d1ce7e57f312ca27316fd459a8e419f8de5aa8e777ae6fa4f5
+      - path: D-014.md
+        sha256: 38d711df74d91b3b7aafc14250c47435afd6ed96db34d84886c5925996733513
+# Heads and digests were rechecked before return and had not moved.
+```

@@ -630,3 +630,9 @@ RAISE-X33.md verbatim. Truth: confirmed on a constructed state. Relationship: un
 
 - 182-1 to 182-4 (05_GATE-5.md) and 183-M1 to M3 (05_GATE-6.md): truth confirmed for each form then proposed. 182-1, 182-3 and 182-4 are met by C10d as narrowed. 182-2 and 183-M1 no longer arise: the end they concern is unchanged (Triage 16). 183-M2 is X39 and 183-M3 is X41.
 - X42, the ordinary end: confirmed at f91b06b and baa5d7c. Relationship: unrelated to this repair, boundary Triage 16's C10c row. Closure: ticket, P1, chipped.
+
+## Gate raises 185
+
+- 185-1, the payment floor depends on which payments are stored: confirmed by the coordinator's run. Owed under R2; the form is the owner's, DC-8. Open.
+- 185-2, a same-email failure loses its sender's revision: confirmed. Owed by C10d. Open.
+- C10c's closure depends on DC-8. X35 stays owed by C10d.
