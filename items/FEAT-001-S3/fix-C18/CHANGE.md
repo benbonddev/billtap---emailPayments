@@ -1,6 +1,6 @@
-# Change set: eleventh impact round candidate
+# Change set: twelfth impact round candidate
 
-Only C10c and C10d, the last entries, are new for c11. Comparison source for both: baa5d7c9a2d40520cb320217923307745d285579, where every other entry is built. The earlier entries are retained as history.
+Only C10a-2 and C10d, the last two entries, are new for c12. Comparison source for both: baa5d7c9a2d40520cb320217923307745d285579, where every other entry is built. The earlier entries are retained as history. C10c, the as-paid reading c11 covered, is withdrawn (OWNER-2026-12-23.md); C10a's entry below is amended by C10a-2.
 
 Only C7b was new for c10. Preserve the following c9 history.
 
@@ -183,21 +183,21 @@ effects relate through each allocation and payment transition.
 - Relies on: engine payment/attempt/host identities, placement and pairing predicates, allocation and link states and the correction and overlay rules.
 - Must keep true: “A card's staleness covers every cycle its answer can act on (DD-23).” Actual placement pickers retain only offered choices. No change to priority, authority, matching, payment IDs, options, amounts, actions, effects, financial writes, timestamp or shape.
 
-## C10c. The state the correction end's floor is read from (c11, narrowed after Triage 16)
+## C10a-2. The correction end reads no other payment (new for c12)
 
-- Where: `src/engine/relate.ts`, `correctionWatchEnd`; a private pure derivation of `EngineState` used only there.
-- Before: the provisional opening is raised to the day after the latest paid date among the cycle's payments that count now. Payments already failed or cancelled do not count.
-- After: the same step reads the cycle's counted payments from an *as-paid* state derived from the current one: an attempt with lifecycle `failed` or `cancelled` whose source is not `scheduled` is `accepted` with no `endedOn`; its allocations whose `reversedAt` is that of the allocation that last held it have none; an overlay with status `failed` is `confirmed` with no `failedOn`, keeping its amount and date; every other record is unchanged. With no ended payment the two states are the same.
-- Unchanged: the ordinary part of the same function, `watchEnds`, `watchEndsFor`, `windowOpens`, and every other reader of the state.
-- Newly allowed: a payment-dated failure or return from the current sender can tie by amount to a payment it would have missed because another payment on the cycle had ended. Nothing is newly refused, stored or emitted.
-- Relies on: ended attempts, reversed allocations and failed overlays keeping their amounts, dates and marks; later decisions carrying later instants.
-- Must keep true: "Arrival order never decides what happened to the money." "The watch lasts until the later of the next cycle's window opening and 14 days after the mark, but never more than 35 days." "Failed is final."
+- Where: `src/engine/relate.ts`, `correctionWatchEnd`.
+- Before: the end is the later of the ordinary end and an end worked from the next cycle's due date. That second opening is raised to the day after the latest paid date among the cycle's payments that count now.
+- After: the second opening is not raised. It is the next due date less 21 days (monthly) or less round(0.7 * cycleDays). The end stays the later of the two, each never before 14 days after the mark and never past 35. With no bill, key or next cycle it stays 35 days after the mark.
+- Unchanged: `watchEnds`, `watchEndsFor`, `windowOpens`, and the claims that use the correction end.
+- Newly refused: a payment-dated failure or return from the current sender no longer ties by amount to a payment it reached only because a later payment sits on the same cycle.
+- Must keep true: "Arrival order never decides what happened to the money." A statement read first never shortens the correction end below the due-derived one (D-014). "The watch lasts until the later of the next cycle's window opening and 14 days after the mark, but never more than 35 days."
 
-## C10d. One function for a correction's end date (c11, narrowed after Triage 16)
+## C10d. One function for a correction's end date, and the sender it needs (c11, amended for c12)
 
-- Where: `src/engine/owner.ts`: the choice inside `resolveCorrection`, and `watchedAt`, read by `namesReceived` and by the reported-failure branch of `resolveReceived`.
-- Before: `resolveCorrection` compares a payment-dated `failed` or `returned` claim from the current sender with `correctionWatchEnd`. `watchedAt` compares every claim with `watchEndsFor`.
-- After: one function makes that choice for both. `watchedAt` receives the correction claim. A cancellation, a sent-dated claim and every other date meaning keep `watchEndsFor`. The cycle of a receipt is still the one its date is assigned to. The allowance for a failure dated up to 5 days before the receipt is unchanged.
-- Newly allowed: between the ordinary and the correction end, such a claim and a receipt in one email are read as one transfer; a receipt read after such a reported failure relates to it instead of being recorded as a new payment. Nothing new is stored.
-- Relies on: `reportedFailures` carrying the claim's kind, date and `dateMeaning`, and never holding a correction from an earlier sender that tied to none of its payments.
-- Must keep true: NOTES A23 (3), one watch rule whichever is read first. "Arrival order never decides what happened to the money."
+- Where: `src/engine/owner.ts`: the choice inside `resolveCorrection`; `watchedAt`, read by `namesReceived` and by the reported-failure branch of `resolveReceived`; `Candidate.emailClaims`, built in `candidatesOf`. `src/engine/decide.ts`: the other reader of `emailClaims`, in `scheduledFacts`.
+- Before: `resolveCorrection` compares a payment-dated `failed` or `returned` claim from the current sender with `correctionWatchEnd`. `watchedAt` compares every claim with `watchEndsFor`. `emailClaims` is a list of claims from the email's other events for the bill, without the binding revision each came from.
+- After: one function makes the choice for all three. `watchedAt` receives the correction claim, and whether an earlier sender gave the correction **or the receipt**. If either did, it uses the ordinary end. `emailClaims` holds each claim with a flag saying whether its interpretation names an earlier revision of its binding, worked by the rule a candidate's own `earlier` uses. A failure from `reportedFailures` counts as the current sender's. The readers that do not need the flag read the claim alone.
+- Unchanged: a cancellation, a sent-dated claim and every other date meaning keep `watchEndsFor`. The cycle of a receipt is still the one its date is assigned to. The allowance for a failure dated up to 5 days before the receipt is unchanged. Matching by confirmation number reads neither end nor sender.
+- Newly allowed: between the ordinary and the correction end, a current sender's payment-dated failure or return and a current sender's receipt in one email are read as one transfer; a current sender's receipt read after such a reported failure relates to it instead of being recorded as a new payment. Nothing new is stored, and no decision context gains a field.
+- Relies on: `reportedFailures` carrying the claim's kind, date and `dateMeaning`, and never holding a correction from an earlier sender that tied to none of its payments; an interpretation's binding id and revision being present on every event.
+- Must keep true: NOTES A23 (3), one watch rule whichever is read first. 03:133, an earlier sender corrects only its own payments. "Arrival order never decides what happened to the money." A verified failure that BillTap cannot tie still alerts.
