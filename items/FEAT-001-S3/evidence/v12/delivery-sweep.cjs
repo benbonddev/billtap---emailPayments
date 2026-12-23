@@ -1,0 +1,17 @@
+// Synthetic. Every delivery order of two receipts and their payment-dated returns (distinct amounts), the next cycles' statements stored.
+// A receipt that asks is recorded on October, as if the user tapped Record. Money must not differ by order.
+const fs=require('fs'),path=require('path');const root=path.resolve(process.argv[2]),N=+process.argv[3];let seed=+(process.argv[4]||1);const SM=process.argv[5]||'stmt';const ts=require(path.resolve(root,'node_modules/typescript'));
+require.extensions['.ts']=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText,f);global.afterEach=()=>{};
+const S=x=>require(path.join(root,'src/engine',x+'.ts'));const f=S('__tests__/fixturesA'),{decide}=S('decide'),{applyChanges}=S('state'),{combinedOf}=S('combine');
+const R=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff},ri=(a,b)=>a+Math.floor(R()*(b-a+1)),pick=a=>a[ri(0,a.length-1)];
+const d0=Date.UTC(2026,8,20),day=n=>new Date(d0+n*864e5).toISOString().slice(0,10);const perms=a=>a.length<2?[a]:a.flatMap((x,i)=>perms([...a.slice(0,i),...a.slice(i+1)]).map(p=>[x,...p]));
+const keys=['2026-10-15','2026-11-15','2026-12-15'].map(d=>'bill-A@'+d),[K,L,M]=keys;const out={cases:0,div:0},ex={};
+for(let c=0;c<N;c++){const a=ri(5,25),b=a+ri(0,25),owed=pick([20000,18000,30000]);const s1=day(ri(20,35)),s2=day(ri(50,66));
+ const claims=[f.claim('received',[f.loc(10000,'paid','paid')],day(a)),f.claim('received',[f.loc(5000,'paid','paid')],day(b)),f.claim(pick(['returned','failed']),[f.loc(10000,'paid','paid')],day(a+ri(0,38))),f.claim(pick(['returned','failed']),[f.loc(5000,'paid','paid')],day(b+ri(0,38)))];
+ const base=f.input({bills:[f.bill({billId:'bill-A',occurrences:keys.map(k=>f.openOcc('bill-A',k.slice(7),owed))})],bindings:[f.binding({statementSeen:true,amountLocator:'paid'})],cycles:[f.cycle(K),f.cycle(L,SM==='stmt'?{statementDate:s1}:{}),f.cycle(M,SM==='stmt'?{statementDate:s2}:{})],verdict:f.verified(f.at('2027-01-10'),'acmepower.example'),now:f.at('2027-01-10'),events:[]});
+ const rs=perms([0,1,2,3]).map(o=>{let st=base,rep=[],rules=[];o.forEach((ix,s)=>{const cl=claims[ix],now=f.at('2027-01-10',`15:0${s}:00.000`);const i={...base,...st,now:{device:now,anchored:{at:now,source:'google_date',skewMs:0}},observation:{id:'o'+ix,location:'inbox',verdict:f.verified(now,'acmepower.example')},events:[f.ev(0,f.interp('bnd-A1',[cl]))],...(rep.length?{reportedFailures:rep}:{})};
+  const p=decide(i);rules.push(p[0].ruleId+'/'+(p[0].inputs.facts.link??p[0].inputs.facts.relation??''));st=applyChanges(i,p.flatMap(q=>q.changes),0);if(p[0].inputs.facts.link==='none')rep=[...rep,{billId:'bill-A',claim:cl,observationId:'o'+ix}];
+  if(p[0].outcome==='ask'&&cl.kind==='received'){const id='u'+ix,k=(p[0].occurrence??K);st={...st,attempts:[...st.attempts,f.attempt({id,effectiveDate:cl.effectiveDate,amountCents:cl.amounts[0].amountCents,source:'recorded'})],allocations:[...st.allocations,f.alloc('al'+id,id,k,cl.amounts[0].amountCents)]}}});
+  return {o:o.join(''),m:JSON.stringify(keys.map(k=>combinedOf(k,st).remainingCents)),rules}});
+ out.cases++;if(new Set(rs.map(r=>r.m)).size>1){out.div++;ex.x??=[];if(ex.x.length<3)ex.x.push({owed,s1,d:claims.map(x=>x.kind+' '+x.effectiveDate),g:Object.entries(rs.reduce((g,r)=>((g[r.m]??=[]).push(r.o),g),{})).map(([k,v])=>[k,v.length,v[0]])})}}
+console.log(path.basename(root),SM,JSON.stringify(out),'\n  ',(ex.x||[]).map(x=>JSON.stringify(x)).join('\n   '));

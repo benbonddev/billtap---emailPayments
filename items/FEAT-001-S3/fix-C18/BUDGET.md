@@ -11,11 +11,11 @@ Earlier extensions D-004, D-008 and D-015 remain history. No consumed counter re
 | Scoped re-gates after the first gate | 6 | 6 | 8 |
 | Deep review cycles per lineage | 12 | 18 | 22 |
 | Review returns across lineages | 12 | 36 | 40 |
-| Dispatches across roles and re-entries | 187 | 191 | 196 |
+| Dispatches across roles and re-entries | 189 | 191 | 196 |
 | Outer S3 code review cycles | 18 | 27 | 31 |
 
-Current role totals: plan1 22; plan2 115; verify 10; investigate 6; gate 7;
-red-team 1; closer 8; architect 18. Sum: 187. Next new dispatch: 188.
+Current role totals: plan1 22; plan2 117; verify 10; investigate 6; gate 7;
+red-team 1; closer 8; architect 18. Sum: 189. Next new dispatch: 190.
 
 The last published orientation only counted 100 dispatches and impact c1-c5. The
 later session's conversation record reports completed consumption through dispatch
@@ -285,3 +285,7 @@ c11: impact round 11 of 14, C10c only.
 Scoped re-gates 6 to 8, 6 used. Assignments 191 to 196, 186 used. Every other limit unchanged. DC-8 answered: drop the payment floor.
 
 187: Impact questions on CHANGE.md, C10a-2 and C10d only, round c12, plan1-turn-into-questions-fix (change). opus high, fresh Claude subagent.
+
+188: Impact round c12 group 1, plan2-research-questions-fix. sonnet high, fresh Claude subagent.
+
+189: Impact round c12 group 2, plan2-research-questions-fix. sonnet high, fresh Claude subagent.
