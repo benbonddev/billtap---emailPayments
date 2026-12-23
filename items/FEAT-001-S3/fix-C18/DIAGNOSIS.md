@@ -1802,3 +1802,14 @@ Applied in full. The two incomplete gates had one cause, which §43 introduced: 
 Designer's checks on a throwaway build of this form: 800 of 801 engine tests, the exception being the declared S-77 row; no difference in 24000 orders of two or three payment-dated returns with distinct or equal amounts (271 and 387 at baa5d7c); in 24000 receipt-and-return cases only X40's 39 remain; and over 36000 mixed cases of every kind, no case that agrees at baa5d7c differs. That comparison ran the two sweeps in `../evidence/v12/` on both builds with the same seeds and compared case numbers.
 
 Impact coverage: every read this form keeps was in round c11. No new round. The gate is still required, because the cleared approach excluded reported failures and same-email receipts.
+
+## 48. Gate 185: incomplete, and the re-gate limit is spent
+
+Element 1 is accepted. The correction end's floor depends on which other payments are stored, and §47's guarantee is false on that point. C10c repairs one way a stored payment leaves the floor (its end) and not the ways it was never in it (kept as evidence, or not read yet). RAISE-185-1.md holds the figures. The dependence arrived with C10a's floor.
+
+The floor cannot be both right and order-free as a date test. With it, a late return reaches its payment in some orders. Without it, the same late return misses in every order, as before C10a. The way out of the choice is to decide the correction again, or against a state that holds the payment, which is X42's question to the owner (DD-26).
+
+Element 2 is accepted: a correction from an earlier sender in the same email needs its revision carried in `emailClaims`. Bounded, inside `owner.ts`, no stored shape.
+
+The scoped re-gates are 6 of 6, so no gate can clear a revised approach without the owner. Resource stop. No source has changed.
+

@@ -1,0 +1,118 @@
+diff -ru a/src/engine/owner.ts v5/src/engine/owner.ts
+--- a/src/engine/owner.ts	2026-12-23 01:46:59.895355695 +0000
++++ b/src/engine/owner.ts	2026-12-23 04:05:58.452743163 +0000
+@@ -297,7 +297,7 @@
+   const a = claimAmount(correction, bill)?.amountCents;
+   const b = amountOf(receipt, ['paid'])?.amountCents;
+   // The failure follows the reported payment within its watch period, as for a stored payment (cycle 9, P2).
+-  return a !== undefined && a === b && watchedAt(state, bill, receipt.effectiveDate, correction.effectiveDate);
++  return a !== undefined && a === b && watchedAt(state, bill, receipt.effectiveDate, correction);
+ }
+ 
+ /**
+@@ -323,12 +323,23 @@
+ }
+ 
+ /**
+- * Whether a payment dated `paid` is still watched at `at` (03 "Watch period and corrections"): on or after it, and no
+- * later than its watch's end on the cycle a payment of that date belongs to (A21, A23).
++ * The watch end a correction gets, by its kind, its date and its sender. One choice for every reader that ties a
++ * failure to a payment by amount: a stored payment, a receipt in the same email, and a receipt read after the failure
++ * (A23 (3): the order the two are read in decides nothing).
+  */
+-function watchedAt(state: EngineState, bill: HostBill, paid: CivilDate, at: CivilDate): boolean {
++function endFor(correction: ClaimView, earlier: boolean): typeof watchEndsFor {
++  return !earlier && (correction.kind === 'failed' || correction.kind === 'returned') && correction.dateMeaning === 'payment'
++    ? correctionWatchEnd : watchEndsFor;
++}
++
++/**
++ * Whether a correction reaches a payment dated `paid` that is not stored (03 "Watch period and corrections"): on or
++ * after it, and no later than its watch's end on the cycle a payment of that date belongs to (A21, A23). The correction
++ * is the current sender's: an earlier sender's that ties to none of its payments has no owner and is not supplied.
++ */
++function watchedAt(state: EngineState, bill: HostBill, paid: CivilDate, correction: ClaimView): boolean {
+   const key = assignReceipt(state, bill, paid)?.occurrence ?? homeCycle(state, bill, paid) ?? undefined;
+-  return paid <= at && at <= watchEndsFor(state, bill, key, paid);
++  return paid <= correction.effectiveDate && correction.effectiveDate <= endFor(correction, false)(state, bill, key, paid);
+ }
+ 
+ /** When a user's entry failed (a failed overlay, or its linked or paired email payment ended): the date, else null. */
+@@ -475,7 +486,7 @@
+     (claim.confirmationNumber !== undefined && f.confirmationNumber === claim.confirmationNumber) ||
+     (amount !== undefined && claimAmount(f, cand.bill)?.amountCents === amount &&
+       !(claim.confirmationNumber !== undefined && f.confirmationNumber !== undefined) &&
+-      (watchedAt(state, cand.bill, claim.effectiveDate, f.effectiveDate) ||
++      (watchedAt(state, cand.bill, claim.effectiveDate, f) ||
+         (claim.effectiveDate > f.effectiveDate && claim.effectiveDate <= addDays(f.effectiveDate, 5)))));
+   if (failed.length > 0 || reported.length > 0) {
+     const relation = failedRelation([...failed.map((a) => a.endedOn), ...reported.map((f) => f.effectiveDate)]);
+@@ -639,8 +650,7 @@
+     // An accepted payment, the email's or the user's, is one the failure follows within that payment's watch period
+     // (03 "Watch period and corrections": the watch after a paid mark is when a failure is tied to it; A21). A
+     // scheduled one may be cancelled or fail before its date (05 ROLE-09; cycle 5), so within 35 days either side.
+-    const endpoint = !cand.earlier && (claim.kind === 'failed' || claim.kind === 'returned') && claim.dateMeaning === 'payment'
+-      ? correctionWatchEnd : watchEndsFor;
++    const endpoint = endFor(claim, cand.earlier);
+     const watched = (mark: CivilDate, key: OccurrenceKey | undefined): boolean =>
+       mark <= claim.effectiveDate && claim.effectiveDate <= endpoint(state, cand.bill, key, mark);
+     // A payment that has already failed or been cancelled is matched as it was before it ended, so a second notice of
+diff -ru a/src/engine/relate.ts v5/src/engine/relate.ts
+--- a/src/engine/relate.ts	2026-12-23 01:46:59.895355695 +0000
++++ b/src/engine/relate.ts	2026-12-23 04:05:58.452292146 +0000
+@@ -130,14 +130,52 @@
+   return later < cap ? later : cap;
+ }
+ 
+-/** Explicit current-revision corrections of money that went out can also use the provisional
+- * opening. A statement can move the ordinary opening; it never shortens that correction range. */
++/**
++ * The state with every payment that went out read as it was paid: a later failure, return or cancellation ends a
++ * payment, it does not unmake the day the payment was marked paid. An ended attempt (never a `scheduled` one, which
++ * never went out) is accepted again with the allocations its end reversed; a failed entry stands with the amount and
++ * date the user gave it. A reading for one comparison, never stored.
++ */
++function asPaid(state: EngineState): EngineState {
++  const endedAt = new Map<string, string | undefined>();
++  for (const a of state.attempts) {
++    if ((a.lifecycle === 'failed' || a.lifecycle === 'cancelled') && a.source !== 'scheduled') {
++      endedAt.set(a.id, lastHeldAllocation(state, a.id)?.reversedAt);
++    }
++  }
++  if (endedAt.size === 0 && !state.overlays.some((o) => o.status === 'failed')) return state;
++  return {
++    ...state,
++    attempts: state.attempts.map((a) => {
++      if (!endedAt.has(a.id)) return a;
++      const { endedOn: _endedOn, ...paid } = a;
++      return { ...paid, lifecycle: 'accepted' as const };
++    }),
++    allocations: state.allocations.map((a) => {
++      if (a.reversedAt === undefined || a.reversedAt !== endedAt.get(a.attemptId)) return a;
++      const { reversedAt: _reversedAt, ...held } = a;
++      return held;
++    }),
++    overlays: state.overlays.map((o) => {
++      if (o.status !== 'failed') return o;
++      const { failedOn: _failedOn, ...standing } = o;
++      return { ...standing, status: 'confirmed' as const };
++    }),
++  };
++}
++
++/**
++ * How late a payment-dated failure or return from the current sender reaches a payment marked paid on `mark`: the
++ * ordinary watch end, or the end the provisional next opening gives when that is later. A statement can move the
++ * ordinary opening; it never shortens this range. The provisional opening follows the cycle's latest paid mark, read
++ * as paid, so neither another payment's end nor whether this one is stored yet moves the date (C12-1, X35).
++ */
+ export function correctionWatchEnd(state: EngineState, bill: HostBill | undefined, key: OccurrenceKey | undefined, mark: CivilDate): CivilDate {
+   const next = nextWatchOccurrence(bill, key);
+   if (bill === undefined || key === undefined || next === undefined) return addDays(mark, 35);
+   const ordinary = boundedWatchEnd(mark, windowOpens(state, bill, next));
+   let opening = provisionalOpening(bill, next.dueDate);
+-  for (const payment of combinedOf(key, state)?.countedPayments ?? []) {
++  for (const payment of combinedOf(key, asPaid(state))?.countedPayments ?? []) {
+     const dayAfter = addDays(payment.paidOn, 1);
+     if (dayAfter > opening) opening = dayAfter;
+   }
