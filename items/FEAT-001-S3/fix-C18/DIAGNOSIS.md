@@ -1765,3 +1765,13 @@ Triage 15 applied: C10d is fix-now in C10a and Slice 4. Direction taken in full:
 
 V10's eleven unasked questions: 1 is C11's selection snapshot. 2 and 3 are X33. 4 is read 9. 5 is C10a's disclaimer. 6 is §44's outside rows. 7 is C7b. 8 and 9 are S6 (T-X11). 10 is existing behavior, R6.already_ended. 11 is existing finality. None carries a decision.
 
+## 45. Gate 182: incomplete, four elements
+
+The direction and the owner stand. All four elements are accepted. The evidence was the gate's own prototypes, checked by the designer's sweep of one receipt and its correction in three readings after another payment's history (`../evidence/v12/receipt-return-sweep.cjs`, 8000 cases): 30 cases differ at baa5d7c, 61 with the end read from the as-paid state without the receipt, none with the receipt included.
+
+1. *As-paid at the fourth read.* The design said it; the approach did not. Both now name it.
+2. *The receipt itself.* New, and a member of §43's class that both research rounds missed: a stored payment counts toward the settlement that moves the ordinary end, an unread one does not. C10d now reads the end with the receipt in the state.
+3. *Sender of a reported failure.* The narrowed input contract replaces the revision field Triage 15's Direction suggested. It rests on 03:133 and needs no shape change. An untied earlier-sender correction already has no owner in the engine.
+4. *S-77's exclusion.* Declared in the approach, as the design already did.
+
+No new impact round: element 2 changes only what one comparison at a site c11 G3 (D5, D7, D11) and G4 (M13) covered reads. The added payment reaches no other reader, because the derived state is local to `watchedAt`. The design's inventory, pairs and slice are unchanged.

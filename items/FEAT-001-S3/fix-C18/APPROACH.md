@@ -23,19 +23,30 @@ the receipt is read first, and $0 when the return is read first or shares the em
 
 **Approach.** Owner of both: `src/engine/owner.ts`, the reach computation.
 - C10c. Compute reach from an as-paid reading of the state: a payment that went out and later failed or was cancelled
-  is read as it was before that correction. Three reads use it: the earlier sender's filter, the end date of the amount
-  route, and the cycle that end date is computed for. Nothing else does, and nothing is stored.
-- C10d. State once which end date a correction gets, by its kind, date meaning and sender, and use it also where a
-  receipt meets a failure already read or read beside it.
+  is read as it was before that correction. In `resolveCorrection` three reads use it: the earlier sender's filter, the
+  end date of the amount route, and the cycle that end date is computed for.
+- C10d. State once which end date a correction gets, by its kind, date meaning and sender. `watchedAt` uses it where a
+  receipt meets a failure already read or read beside it. `watchedAt` is the fourth and last as-paid read. It reads the
+  end with the receipt itself in the as-paid state, as an accepted payment on the cycle its date is assigned to in the
+  current state, because a stored payment is there already and can settle the cycle that moves the ordinary end. The
+  addition serves that comparison only. No record, identity or allocation is created, stored or shown.
+- Nothing else reads the as-paid state, and nothing is stored.
+- **Earlier sender.** `ReportedFailure` names no sender revision, and its shape stays. An earlier sender corrects only
+  payments recorded under it (03:133), so its correction that ties to none has no owner and says nothing about another
+  sender's receipt. Recorded obligation on S6: `reportedFailures` never holds one.
+- **Declared exception.** The accepted scenario S-77 excludes a same-email receipt and a reported failure from the later
+  end (`S-77.md:98`, `S-77.inputs.md:16`), and `reviewCycle18.test.ts:2530`, mode `same-email`, pins it. A23 (3) and
+  03:21 govern. That one expectation is replaced through a new scenario supplement, derived and reviewed independently
+  before the test changes. Every other S-77 row stands.
 
 Necessity: the read has to change where the end date is computed. Keeping the current state there and repairing later
 needs a re-decision path that does not exist, and an untied return leaves no record to repair from. Changing the date
 functions themselves would move receipt placement, notices and credits.
 
-**Blast summary.** Moved: the two date-end reads above. Unmoved, by impact round c11: money, coverage, closure and
+**Blast summary.** Moved: the four date-end reads above, and the one S-77 expectation declared. Unmoved, by impact round c11: money, coverage, closure and
 add-back, identifier and cancellation precedence, pairing, receipt placement, credits, displacement, cards, record
-shapes. Competing pairs: two corrections (same result in both orders); a receipt and its correction (same money in three
-readings); a correction and the receipt of a third payment (the stated limit, orders may differ). The store, replay and
+shapes. Competing pairs: two corrections (same result in both orders); a receipt and its own correction (same money in three
+readings, for every kind and date meaning, also when another payment has ended); a correction and the receipt of a third payment (the stated limit, orders may differ). The store, replay and
 crash behavior are unchanged: the reading is derived from whichever state the resolver is given, so a replay derives the
 same one. New cases introduced: a correction ties to a payment it would have missed after another one ended; a receipt
 between the two ends relates to a known failure instead of being recorded as paid.
@@ -47,7 +58,13 @@ A stored deadline adds a durable field and keeps what was known when written.
 **Premises.** P34 to P37 answered (`VERIFICATION-10`). B3 (later decisions carry later instants) is an S6 obligation
 already recorded; the as-paid reading depends on it as C2's last-held rule does. Open: none.
 
-**Proof.** C18-10u to C18-10aa in DESIGN.md, with expected results derived independently of the code.
+**Reach of the claims.** Order independence is specified for payments held on one cycle at a time. One payment held on
+two cycles at once has no producer and is excluded, with that limit recorded. The designer's sweeps are observations on
+throwaway prototypes, not proof.
+
+**Proof.** C18-10u to C18-10aa in DESIGN.md, with expected results derived independently of the code. The receipt cases
+cover a payment-dated return, a sent-dated return and a cancellation, also after another payment (host entry or email
+payment) has ended, in all three readings. The earlier sender is covered in both orders of two stored payments.
 
 ## Source and authority
 

@@ -8,14 +8,14 @@ Earlier extensions D-004, D-008 and D-015 remain history. No consumed counter re
 | --- | ---: | ---: | ---: |
 | Problem research rounds per question set | Preserve each published set's history; later set records unavailable | 3 | 7 |
 | Impact rounds per candidate | 11 (c11, C10c) | 10 | 14 |
-| Scoped re-gates after the first gate | 4 | 2 | 6 |
+| Scoped re-gates after the first gate | 5 | 2 | 6 |
 | Deep review cycles per lineage | 12 | 18 | 22 |
 | Review returns across lineages | 12 | 36 | 40 |
-| Dispatches across roles and re-entries | 182 | 166 | 191 |
+| Dispatches across roles and re-entries | 183 | 166 | 191 |
 | Outer S3 code review cycles | 18 | 27 | 31 |
 
-Current role totals: plan1 21; plan2 115; verify 10; investigate 6; gate 5;
-red-team 1; closer 8; architect 16. Sum: 182. Next new dispatch: 183.
+Current role totals: plan1 21; plan2 115; verify 10; investigate 6; gate 6;
+red-team 1; closer 8; architect 16. Sum: 183. Next new dispatch: 184.
 
 The last published orientation only counted 100 dispatches and impact c1-c5. The
 later session's conversation record reports completed consumption through dispatch
@@ -264,3 +264,6 @@ c11: impact round 11 of 14, C10c only.
 
 182: Scoped re-gate 4/6 on APPROACH.md, C10c and C10d, vet2-gate. opus high, fresh Claude subagent.
 181 returned triaged, folded as Triage 15.
+
+183: Scoped re-gate 5/6 on the revised APPROACH.md, vet2-gate. opus high, fresh Claude subagent.
+182 returned (d) incomplete, four elements, 05_GATE-5.md. D-010 coordinator transcription of the hand-back; the caller-notes list is condensed to one paragraph per list. All four folded in DIAGNOSIS §45.
