@@ -1,89 +1,167 @@
 diff -ru /home/claude/ep-src/src/engine/decide.ts src/engine/decide.ts
 --- /home/claude/ep-src/src/engine/decide.ts	2026-12-23 01:48:49.380642391 +0000
-+++ src/engine/decide.ts	2026-12-23 22:27:38.563626461 +0000
-@@ -346,7 +346,7 @@
-   // 03 "Still current": no failure or cancellation anywhere in the email names this payment for this bill (cycle 3, P1).
-   // So does one read earlier that tied to no payment (03: "Arrival order never decides what happened to the money"; A21).
-   const earlier = (state.reportedFailures ?? []).filter((r) => r.billId === res.cand.view.billId).map((r) => r.claim);
--  const cancelled = [...res.cand.claims, ...res.cand.emailClaims, ...earlier].some((c) =>
-+  const cancelled = [...res.cand.claims, ...res.cand.emailClaims.map((e) => e.claim), ...earlier].some((c) =>
-     (c.kind === 'cancelled' || c.kind === 'failed' || c.kind === 'returned') && c !== claim && namesScheduled(c, claim, res.cand.bill));
-   return {
-     ...common, role: 'scheduled', relation: res.scheduledRelation ?? 'new', source: sourceOf(amount, res.cand, env),
-diff -ru /home/claude/ep-src/src/engine/owner.ts src/engine/owner.ts
---- /home/claude/ep-src/src/engine/owner.ts	2026-12-23 01:48:49.380642391 +0000
-+++ src/engine/owner.ts	2026-12-23 22:31:35.058804890 +0000
-@@ -16,12 +16,18 @@
-   samePaymentAsAttempt, watchEnds, watchEndsFor, windowOpens, entriesInOrder } from './relate';
- import type { BindingRevisionView, ClaimView, EngineEvent, EngineState } from './types';
++++ src/engine/decide.ts	2026-12-23 22:57:25.945653400 +0000
+@@ -13,7 +13,7 @@
+   ClaimFacts, CommonFacts, CorrectionFacts, CreditFacts, Mail, OwnerCount, PastDueFacts, ReceivedFacts, ScheduledFacts,
+   Source, StatementFacts, Trust,
+ } from './facts';
+-import type { Candidate, CandidateResolution, EventOwner } from './owner';
++import type { ActsOn, Candidate, CandidateResolution, EventOwner } from './owner';
+ import {
+   SEVERAL_PRECEDENCE, entryEnded, namesScheduled, optionsOf, pastDueCycle, primaryClaim, resolveCandidateFor, resolveEvent,
+   withoutPayment,
+@@ -173,8 +173,9 @@
+   let state = stateOf(input);
+   // Order every unit by 03's kind order, from owners resolved against the email's starting state.
+   const sentAt = env.observation.sentAt;
++  const acts = actsOn(env);
+   const provisional = input.events.flatMap((event) =>
+-    unitsOf(event, resolveEvent({ event, state, calendar: env.calendar, email: env.events, ...(sentAt !== undefined ? { sentAt } : {}) })));
++    unitsOf(event, resolveEvent({ event, state, calendar: env.calendar, email: env.events, acts, ...(sentAt !== undefined ? { sentAt } : {}) })));
+   provisional.sort(compareUnits);
+   const proposals: DecisionProposal[] = [];
+   const resolved = new Map<number, { units: Unit[]; selectionState: EngineState }>();
+@@ -189,7 +190,7 @@
+   for (const p of provisional) {
+     let cached = resolved.get(p.event.eventIndex);
+     if (cached === undefined) {
+-      const owner = resolveEvent({ event: p.event, state, calendar: env.calendar, email: env.events, ...(sentAt !== undefined ? { sentAt } : {}) });
++      const owner = resolveEvent({ event: p.event, state, calendar: env.calendar, email: env.events, acts, ...(sentAt !== undefined ? { sentAt } : {}) });
+       cached = { units: unitsOf(p.event, owner), selectionState: state };
+       resolved.set(p.event.eventIndex, cached);
+     }
+@@ -224,6 +225,12 @@
+   return env.observation.location;
+ }
  
-+/** A claim another event of the same email gives for a bill, and whether an earlier sender of its binding gave it. */
-+export interface EmailClaim {
-+  readonly claim: ClaimView;
-+  readonly earlier: boolean;
++/** What 03's rules 1 to 5 let the engine act on in this email: the folder, signature and probation tests they apply. */
++export function actsOn(env: DecideEnv): ActsOn {
++  return (view, kind) => mailOf(env) === 'inbox' && trustOf(env.observation.verdict, [view]) === 'verified_accepted' &&
++    (kind === 'received' || !view.probation);
 +}
 +
- export interface Candidate {
-   readonly view: BindingRevisionView;
-   /** The revision the interpretation names (it may be earlier than the view's, when only the current view is known). */
+ function isUncertain(state: EngineState, bill: HostBill, key: OccurrenceKey | null): boolean {
+   if (!bill.captureComplete) return true;
+   const occ = key === null ? undefined : bill.occurrences.find((o) => o.key === key);
+diff -ru /home/claude/ep-src/src/engine/owner.ts src/engine/owner.ts
+--- /home/claude/ep-src/src/engine/owner.ts	2026-12-23 01:48:49.380642391 +0000
++++ src/engine/owner.ts	2026-12-23 22:54:12.117625089 +0000
+@@ -22,6 +22,11 @@
    readonly revision: number;
    /** The claims other events of the same email give for this candidate's bill (cycle 3, P1). */
--  readonly emailClaims: readonly ClaimView[];
-+  readonly emailClaims: readonly EmailClaim[];
+   readonly emailClaims: readonly ClaimView[];
++  /**
++   * The email's claims the engine acts on for this bill, each event read alone. Only two such claims explain each other
++   * up to a correction's own end (A23 (3); cycle 18).
++   */
++  readonly acted: ReadonlySet<ClaimView>;
    readonly earlier: boolean;
    readonly claims: readonly ClaimView[];
    readonly bill: HostBill;
-@@ -73,6 +79,17 @@
+@@ -56,6 +61,9 @@
+   | { readonly kind: 'several'; readonly list: readonly CandidateResolution[] }
+   | { readonly kind: 'none'; readonly cands: readonly Candidate[]; readonly bound: boolean };
+ 
++/** Whether 03's rules 1 to 5 let the engine act on a claim read under a binding view: its folder, signature and sender. */
++export type ActsOn = (view: BindingRevisionView, kind: Claim['kind']) => boolean;
++
+ export interface OwnerInput {
+   readonly event: EngineEvent;
+   readonly state: EngineState;
+@@ -64,6 +72,8 @@
+   readonly email?: readonly EngineEvent[];
+   /** When the email was sent, when known: a notice older than the one a schedule rests on never changes it (A22). */
+   readonly sentAt?: Instant;
++  /** What the email's folder and verdict let the engine act on; without it, no claim explains another past the ordinary end. */
++  readonly acts?: ActsOn;
+ }
+ 
+ /** The reading an event with no single owner is decided as: the most cautious first (S3 notes, section 4). */
+@@ -73,13 +83,12 @@
  
  const bound = (v: BindingRevisionView): boolean => v.status === 'active' || v.status === 'broken';
  
-+/** The binding revision an interpretation names, else the binding's current one. */
-+function viewOf(binding: EngineEvent['interpretations'][number]['binding'], state: EngineState): BindingRevisionView | undefined {
-+  return state.bindings.find((b) => b.bindingId === binding.bindingId && b.revision === binding.revision) ??
-+    state.bindings.find((b) => b.bindingId === binding.bindingId && b.current);
-+}
+-/** The event's bound candidates, sorted by (billId, bindingId, revision), with the suffix rule applied. */
+-export function candidatesOf(
+-  event: EngineEvent, state: EngineState, email: readonly EngineEvent[] = [], sentAt?: Instant,
+-): { cands: Candidate[]; anyBound: boolean } {
+-  const allClaims = event.interpretations.flatMap((i) => i.claims);
+-  const suffix = billerSuffix(allClaims);
+-  const cands: Candidate[] = [];
++type Reading = Omit<Candidate, 'emailClaims' | 'acted' | 'sentAt'>;
 +
-+/** Whether a claim comes from an earlier sender of its binding (03 "An earlier sender"). */
-+function isEarlier(binding: EngineEvent['interpretations'][number]['binding'], view: BindingRevisionView): boolean {
-+  return binding.revision < view.revision || (view.revision === binding.revision && !view.current);
-+}
-+
- /** The event's bound candidates, sorted by (billId, bindingId, revision), with the suffix rule applied. */
- export function candidatesOf(
-   event: EngineEvent, state: EngineState, email: readonly EngineEvent[] = [], sentAt?: Instant,
-@@ -82,19 +99,22 @@
-   const cands: Candidate[] = [];
++/** An event's readings under a bound sender whose account suffix fits, one per interpretation, sorted. */
++function readingsOf(event: EngineEvent, state: EngineState): { readings: Reading[]; anyBound: boolean } {
++  const suffix = billerSuffix(event.interpretations.flatMap((i) => i.claims));
++  const readings: Reading[] = [];
    let anyBound = false;
    for (const interp of event.interpretations) {
--    const view = state.bindings.find((b) => b.bindingId === interp.binding.bindingId && b.revision === interp.binding.revision) ??
--      state.bindings.find((b) => b.bindingId === interp.binding.bindingId && b.current);
-+    const view = viewOf(interp.binding, state);
-     if (view === undefined || !bound(view)) continue;
-     anyBound = true;
-     if (ruledOut(view, suffix)) continue;
+     const view = state.bindings.find((b) => b.bindingId === interp.binding.bindingId && b.revision === interp.binding.revision) ??
+@@ -90,17 +99,43 @@
      const bill = state.host.find((b) => b.billId === view.billId);
      if (bill === undefined) continue;
--    const earlier = interp.binding.revision < view.revision || (view.revision === interp.binding.revision && !view.current);
-+    const earlier = isEarlier(interp.binding, view);
-     const emailClaims = email
-       .filter((e) => e.eventIndex !== event.eventIndex)
+     const earlier = interp.binding.revision < view.revision || (view.revision === interp.binding.revision && !view.current);
+-    const emailClaims = email
+-      .filter((e) => e.eventIndex !== event.eventIndex)
++    readings.push({ view, revision: interp.binding.revision, earlier, claims: interp.claims, bill });
++  }
++  readings.sort((a, b) => cmp(a.view.billId, b.view.billId) || cmp(a.view.bindingId, b.view.bindingId) || a.view.revision - b.view.revision);
++  return { readings, anyBound };
++}
++
++/** The event's bound candidates, sorted by (billId, bindingId, revision), with the suffix rule applied. */
++export function candidatesOf(
++  event: EngineEvent, state: EngineState, email: readonly EngineEvent[] = [], sentAt?: Instant, acts: ActsOn = () => false,
++): { cands: Candidate[]; anyBound: boolean } {
++  const { readings, anyBound } = readingsOf(event, state);
++  const others = email.filter((e) => e.eventIndex !== event.eventIndex);
++  const cands = readings.map((reading): Candidate => {
++    const billId = reading.view.billId;
++    const emailClaims = others
        .flatMap((e) => e.interpretations)
-       .filter((i) => state.bindings.some((b) => b.bindingId === i.binding.bindingId && b.billId === view.billId))
--      .flatMap((i) => i.claims);
-+      .flatMap((i) => {
-+        const named = viewOf(i.binding, state);
-+        const by = named !== undefined && isEarlier(i.binding, named);
-+        return i.claims.map((claim) => ({ claim, earlier: by }));
-+      });
-     cands.push({ view, revision: interp.binding.revision, earlier, claims: interp.claims, emailClaims, bill, ...(sentAt !== undefined ? { sentAt } : {}) });
-   }
-   cands.sort((a, b) => cmp(a.view.billId, b.view.billId) || cmp(a.view.bindingId, b.view.bindingId) || a.view.revision - b.view.revision);
-@@ -290,14 +310,14 @@
+-      .filter((i) => state.bindings.some((b) => b.bindingId === i.binding.bindingId && b.billId === view.billId))
++      .filter((i) => state.bindings.some((b) => b.bindingId === i.binding.bindingId && b.billId === billId))
+       .flatMap((i) => i.claims);
+-    cands.push({ view, revision: interp.binding.revision, earlier, claims: interp.claims, emailClaims, bill, ...(sentAt !== undefined ? { sentAt } : {}) });
+-  }
+-  cands.sort((a, b) => cmp(a.view.billId, b.view.billId) || cmp(a.view.bindingId, b.view.bindingId) || a.view.revision - b.view.revision);
++    return { ...reading, emailClaims, acted: actedClaims(billId, [event, ...others], state, acts), ...(sentAt !== undefined ? { sentAt } : {}) };
++  });
+   return { cands, anyBound };
+ }
+ 
++/**
++ * The claims the engine acts on for a bill, each event read alone: its one reading is the bill's current sender's, and
++ * `acts` lets the claim through.
++ */
++function actedClaims(billId: string, events: readonly EngineEvent[], state: EngineState, acts: ActsOn): ReadonlySet<ClaimView> {
++  const acted = new Set<ClaimView>();
++  for (const event of events) {
++    const [only, second] = readingsOf(event, state).readings;
++    if (only === undefined || second !== undefined || only.earlier || only.view.billId !== billId) continue;
++    for (const claim of only.claims) if (acts(only.view, claim.kind)) acted.add(claim);
++  }
++  return acted;
++}
++
+ function cmp(a: string, b: string): number {
+   return a < b ? -1 : a > b ? 1 : 0;
+ }
+@@ -130,7 +165,7 @@
+ }
+ 
+ export function resolveEvent(input: OwnerInput): EventOwner {
+-  const { cands, anyBound } = candidatesOf(input.event, input.state, input.email ?? [], input.sentAt);
++  const { cands, anyBound } = candidatesOf(input.event, input.state, input.email ?? [], input.sentAt, input.acts);
+   const list: CandidateResolution[] = [];
+   for (const cand of cands) {
+     const r = resolveCandidate(cand, input.state, input.calendar);
+@@ -290,14 +325,14 @@
   * confirmation number, or, with no conflicting one, the same amount, the failure following the receipt within that
   * payment's watch period (03 "A failure tied to a payment", "Watch period").
   */
 -export function namesReceived(correction: ClaimView, receipt: ClaimView, state: EngineState, bill: HostBill): boolean {
-+export function namesReceived(correction: ClaimView, receipt: ClaimView, state: EngineState, bill: HostBill, earlier: boolean): boolean {
++export function namesReceived(correction: ClaimView, receipt: ClaimView, state: EngineState, bill: HostBill, acted: boolean): boolean {
    if (correction.confirmationNumber !== undefined && receipt.confirmationNumber !== undefined) {
      return correction.confirmationNumber === receipt.confirmationNumber;
    }
@@ -91,66 +169,67 @@ diff -ru /home/claude/ep-src/src/engine/owner.ts src/engine/owner.ts
    const b = amountOf(receipt, ['paid'])?.amountCents;
    // The failure follows the reported payment within its watch period, as for a stored payment (cycle 9, P2).
 -  return a !== undefined && a === b && watchedAt(state, bill, receipt.effectiveDate, correction.effectiveDate);
-+  return a !== undefined && a === b && watchedAt(state, bill, receipt.effectiveDate, correction, earlier);
++  return a !== undefined && a === b && watchedAt(state, bill, receipt.effectiveDate, correction, acted);
  }
  
  /**
-@@ -305,11 +325,12 @@
+@@ -305,12 +340,12 @@
   * those read earlier that tied to no payment (`EngineState.reportedFailures`). 03 "Payment attempt": one transfer,
   * which several claims can describe; "Arrival order never decides what happened to the money".
   */
 -function reportedFailuresOf(cand: Candidate, state: EngineState): ClaimView[] {
 -  const isFailure = (c: ClaimView): boolean => c.kind === 'failed' || c.kind === 'returned' || c.kind === 'cancelled';
-+function reportedFailuresOf(cand: Candidate, state: EngineState): EmailClaim[] {
-+  const isFailure = ({ claim: c }: EmailClaim): boolean => c.kind === 'failed' || c.kind === 'returned' || c.kind === 'cancelled';
++function reportedFailuresOf(cand: Candidate, state: EngineState): { claim: ClaimView; acted: boolean }[] {
    return [
 -    ...[...cand.claims, ...cand.emailClaims].filter(isFailure),
 -    ...(state.reportedFailures ?? []).filter((r) => r.billId === cand.view.billId).map((r) => r.claim).filter(isFailure),
-+    ...[...cand.claims.map((claim) => ({ claim, earlier: cand.earlier })), ...cand.emailClaims].filter(isFailure),
-+    // One an earlier sender reported that tied to none of its payments has no owner and is never supplied here.
-+    ...(state.reportedFailures ?? []).filter((r) => r.billId === cand.view.billId).map((r) => ({ claim: r.claim, earlier: false })).filter(isFailure),
-   ];
+-  ];
++    ...[...cand.claims, ...cand.emailClaims].map((claim) => ({ claim, acted: cand.acted.has(claim) })),
++    // One read earlier is supplied only when the engine acted on it (`EngineState.reportedFailures`).
++    ...(state.reportedFailures ?? []).filter((r) => r.billId === cand.view.billId).map((r) => ({ claim: r.claim, acted: true })),
++  ].filter(({ claim: c }) => c.kind === 'failed' || c.kind === 'returned' || c.kind === 'cancelled');
  }
  
-@@ -323,12 +344,23 @@
+ /**
+@@ -323,12 +358,23 @@
  }
  
  /**
 - * Whether a payment dated `paid` is still watched at `at` (03 "Watch period and corrections"): on or after it, and no
 - * later than its watch's end on the cycle a payment of that date belongs to (A21, A23).
-+ * The watch end a correction gets, by its kind, its date and its sender. One choice for every reader that ties a
-+ * failure to a payment by amount: a stored payment, a receipt in the same email, and a receipt read after the failure
-+ * (A23 (3): the order the two are read in decides nothing).
++ * The watch end a correction reaches a payment by (03 "Watch period"). One choice for every reader that ties a failure to
++ * a payment by amount: a stored payment, a receipt in the same email, and a receipt read after the failure (A23 (3): the
++ * order the two are read in decides nothing). `acted`: the current sender's, and one the engine acts on.
 + */
-+function endFor(correction: ClaimView, earlier: boolean): typeof watchEndsFor {
-+  return !earlier && (correction.kind === 'failed' || correction.kind === 'returned') && correction.dateMeaning === 'payment'
++function endFor(correction: ClaimView, acted: boolean): typeof watchEndsFor {
++  return acted && (correction.kind === 'failed' || correction.kind === 'returned') && correction.dateMeaning === 'payment'
 +    ? correctionWatchEnd : watchEndsFor;
 +}
 +
 +/**
-+ * Whether a correction reaches a payment dated `paid` that is not stored (03 "Watch period and corrections"): on or
-+ * after it, and no later than its watch's end on the cycle a payment of that date belongs to (A21, A23). `earlier`: an
-+ * earlier sender gave the correction or the receipt, so the ordinary end applies.
++ * Whether a correction reaches the payment a receipt reports (03 "Watch period and corrections"): on or after it, and no
++ * later than its watch's end on the cycle a payment of that date belongs to (A21, A23). `acted`: the engine acts on both.
++ * When it would not act on one, that one never silences the other past the ordinary end.
   */
 -function watchedAt(state: EngineState, bill: HostBill, paid: CivilDate, at: CivilDate): boolean {
-+function watchedAt(state: EngineState, bill: HostBill, paid: CivilDate, correction: ClaimView, earlier: boolean): boolean {
++function watchedAt(state: EngineState, bill: HostBill, paid: CivilDate, correction: ClaimView, acted: boolean): boolean {
    const key = assignReceipt(state, bill, paid)?.occurrence ?? homeCycle(state, bill, paid) ?? undefined;
 -  return paid <= at && at <= watchEndsFor(state, bill, key, paid);
-+  return paid <= correction.effectiveDate && correction.effectiveDate <= endFor(correction, earlier)(state, bill, key, paid);
++  return paid <= correction.effectiveDate && correction.effectiveDate <= endFor(correction, acted)(state, bill, key, paid);
  }
  
  /** When a user's entry failed (a failed overlay, or its linked or paired email payment ended): the date, else null. */
-@@ -471,14 +503,14 @@
+@@ -471,14 +517,14 @@
    }
    // A reported failure contributes its date but never an invented payment identity. The number
    // route is independent of amount and watches; two numbered claims cannot use the amount route.
 -  const reported = reportedFailuresOf(cand, state).filter((f) =>
-+  const reported = reportedFailuresOf(cand, state).filter(({ claim: f, earlier }) =>
++  const reported = reportedFailuresOf(cand, state).filter(({ claim: f, acted }) =>
      (claim.confirmationNumber !== undefined && f.confirmationNumber === claim.confirmationNumber) ||
      (amount !== undefined && claimAmount(f, cand.bill)?.amountCents === amount &&
        !(claim.confirmationNumber !== undefined && f.confirmationNumber !== undefined) &&
 -      (watchedAt(state, cand.bill, claim.effectiveDate, f.effectiveDate) ||
-+      (watchedAt(state, cand.bill, claim.effectiveDate, f, earlier || cand.earlier) ||
++      (watchedAt(state, cand.bill, claim.effectiveDate, f, acted && cand.acted.has(claim)) ||
          (claim.effectiveDate > f.effectiveDate && claim.effectiveDate <= addDays(f.effectiveDate, 5)))));
    if (failed.length > 0 || reported.length > 0) {
 -    const relation = failedRelation([...failed.map((a) => a.endedOn), ...reported.map((f) => f.effectiveDate)]);
@@ -158,24 +237,22 @@ diff -ru /home/claude/ep-src/src/engine/owner.ts src/engine/owner.ts
      if (failed.length > 0) return group(failed, relation);
      const occurrence = assignReceipt(state, cand.bill, claim.effectiveDate)?.occurrence ?? homeCycle(state, cand.bill, claim.effectiveDate);
      return occurrence === null ? null : { cand, owner: ownerOf(cand, occurrence, false), occurrence, early: false, relation, attemptIds: [] };
-@@ -639,8 +671,7 @@
+@@ -639,8 +685,7 @@
      // An accepted payment, the email's or the user's, is one the failure follows within that payment's watch period
      // (03 "Watch period and corrections": the watch after a paid mark is when a failure is tied to it; A21). A
      // scheduled one may be cancelled or fail before its date (05 ROLE-09; cycle 5), so within 35 days either side.
 -    const endpoint = !cand.earlier && (claim.kind === 'failed' || claim.kind === 'returned') && claim.dateMeaning === 'payment'
 -      ? correctionWatchEnd : watchEndsFor;
-+    const endpoint = endFor(claim, cand.earlier);
++    const endpoint = endFor(claim, !cand.earlier);
      const watched = (mark: CivilDate, key: OccurrenceKey | undefined): boolean =>
        mark <= claim.effectiveDate && claim.effectiveDate <= endpoint(state, cand.bill, key, mark);
      // A payment that has already failed or been cancelled is matched as it was before it ended, so a second notice of
-@@ -696,8 +727,8 @@
-   }
+@@ -697,7 +742,7 @@
    if (cand.earlier) return null;   // an earlier sender only corrects its own payments (03 "An earlier sender")
    // A payment this same email reports, scheduled (cycle 3, P1) or received (A21), is the one it fails or cancels.
--  const here = [...cand.claims, ...cand.emailClaims].some((c) =>
+   const here = [...cand.claims, ...cand.emailClaims].some((c) =>
 -    c !== claim && ((c.kind === 'scheduled' && namesScheduled(claim, c, cand.bill)) || (c.kind === 'received' && namesReceived(claim, c, state, cand.bill))));
-+  const here = [...cand.claims.map((c) => ({ claim: c, earlier: cand.earlier })), ...cand.emailClaims].some(({ claim: c, earlier }) =>
-+    c !== claim && ((c.kind === 'scheduled' && namesScheduled(claim, c, cand.bill)) || (c.kind === 'received' && namesReceived(claim, c, state, cand.bill, earlier))));
++    c !== claim && ((c.kind === 'scheduled' && namesScheduled(claim, c, cand.bill)) || (c.kind === 'received' && namesReceived(claim, c, state, cand.bill, cand.acted.has(claim) && cand.acted.has(c)))));
    if (here) {
      const where = newPaymentCycle(state, cand.bill, claim.effectiveDate)?.occurrence ?? homeCycle(state, cand.bill, claim.effectiveDate);
      if (where === null) return null;
@@ -207,3 +284,24 @@ diff -ru /home/claude/ep-src/src/engine/relate.ts src/engine/relate.ts
    return ordinary > provisional ? ordinary : provisional;
  }
  
+diff -ru /home/claude/ep-src/src/engine/replay.ts src/engine/replay.ts
+--- /home/claude/ep-src/src/engine/replay.ts	2026-12-23 01:48:49.380642391 +0000
++++ src/engine/replay.ts	2026-12-23 22:52:24.389817713 +0000
+@@ -6,7 +6,7 @@
+ import { bankingCalendar } from '../core/bankingCalendar';
+ import { canonicalContext, canonicalEvents, canonicalVerdict } from './canonical';
+ import type { DecideEnv } from './decide';
+-import { decideUnit, refuseMalformed, unitsOf } from './decide';
++import { actsOn, decideUnit, refuseMalformed, unitsOf } from './decide';
+ import type { OutcomeFacts } from './facts';
+ import { checkFacts } from './facts';
+ import { KIND_RANK } from './claimOrder';
+@@ -52,7 +52,7 @@
+   const event = { eventIndex: ctx.eventIndex, interpretations: ctx.interpretations };
+   const sentAt = ctx.observation.sentAt;
+   const selection = ctx.selectionState ?? ctx.state;
+-  const owner = resolveEvent({ event, state: selection, calendar: env.calendar, email: env.events, ...(sentAt !== undefined ? { sentAt } : {}) });
++  const owner = resolveEvent({ event, state: selection, calendar: env.calendar, email: env.events, acts: actsOn(env), ...(sentAt !== undefined ? { sentAt } : {}) });
+   const matches = unitsOf(event, owner).filter((u) => u.eventKey === ctx.eventKey && (u.claim?.kind ?? null) === ctx.claimKind);
+   const unit = matches[0];
+   if (matches.length !== 1 || unit === undefined) throw new Error('replay: the stored inputs do not give the decision they were recorded for');

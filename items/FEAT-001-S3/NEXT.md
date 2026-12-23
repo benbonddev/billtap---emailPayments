@@ -6,11 +6,11 @@ NOT READY. C12-1, re-entry 3. Three of four C18 repairs are cleared. The owner a
 
 ## Next action
 
-Take C10a's payment floor and C10c out of CHANGE.md, APPROACH.md and DESIGN.md, add 185-2 to C10d, and rework cases C18-10u to 10aa from the rule that is left. Then the gate, closer C13, freeze, and the scenario supplement for S-77. Do not implement from a superseded handoff.
+Fold the verdict of gate 190 (re-gate 7/8). If it fits, render C13, send a fresh closer, then freeze. Then the scenario supplement (four S-77 rows and the new cases), the repair 4 build, and code review 2/14. Do not implement from a superseded handoff.
 
 ## In flight
 
-None. Assignments 186/196, re-gates 6/8, impact 11/14. Publish only to the item branch. Read OWNER-2026-12-20.md to OWNER-2026-12-23.md, fix-C18/STOP-14.md, 00_ORIENT.md, BUDGET.md and DIAGNOSIS.md sections 43 to 48.
+Gate 190. Assignments 190/196, re-gates 7/8, impact 12/14. Publish only to the item branch. Read OWNER-2026-12-20.md to OWNER-2026-12-23.md, fix-C18/00_ORIENT.md, BUDGET.md, and DIAGNOSIS.md sections 48 to 50.
 
 ## Existing closing obligations
 

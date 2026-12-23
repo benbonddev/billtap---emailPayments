@@ -644,3 +644,5 @@ RAISE-X33.md verbatim. Truth: confirmed on a constructed state. Relationship: un
 - C12-1: owed (R2). The fixed figure of 20000 is withdrawn (Triage 17); the figure every order gives is 10000 for the raise's dates.
 - C10c: withdrawn with the floor, `supportive`. Its reading and P34 to P36 go to X42.
 - X42: ticket, P1, next piece of work, a condition of release (owner). X43: ticket, P2, two forms.
+- 185-2 and c12 M06/M09: met by one rule, C10d's test for claims the engine acts on. Owed, C18-10z3. The earlier-revision flag is withdrawn.
+- X44 to X48 (c12): confirmed, older than this repair, unrelated. Tickets, chipped.

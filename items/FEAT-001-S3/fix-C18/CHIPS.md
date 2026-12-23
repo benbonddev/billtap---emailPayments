@@ -430,5 +430,21 @@ All four are pre-existing at baa5d7c and before C10a, and are named in C10d as o
 - After Triage 17, further forms of the same defect: a payment recorded after the correction or read only as evidence; a next statement read before the correction, on a cycle a later payment settled; a statement dated after the due-derived opening. If DC-8 drops the floor, payment-dated returns on the ordinary end belong here too.
 
 ## X43. An earlier sender's return beside a current receipt silences the receipt (P2)
+- Widened by impact round c12: the same from a paused sender, one whose account suffix the event rules out, one on probation, an unsigned email, an unaccepted signer and an event naming two bills. A third reader has it too: a sibling cancellation from an earlier sender makes a current scheduled notice "not current" (`decide.ts:349`). C10d's test for a claim the engine acts on would serve all of them.
 - Second form, found while folding 185-2, at f91b06b and baa5d7c: in one email, a current sender's return dated inside the ordinary end beside an *earlier* sender's receipt gives `R6.same_email` and `R4.earlier_sender`. Nothing is recorded and nobody is alerted that a payment failed. Read alone, the return alerts. C10d does not widen it (C18-10z3).
 - Observed (Triage 17, at f91b06b and baa5d7c): in one email, an earlier revision's return dated inside the ordinary watch makes the current revision's receipt "kept as evidence", while the return itself has no owner. Nothing is recorded or asked. Older than this repair. Beside T-X30. The mechanism 185-2 adds would also serve it.
+
+## X44. An attempt names its sender's revision but not its binding (P2)
+- Observed (c12 M07): `PaymentAttempt` holds `bindingRevision` and no binding id. With two bindings on one bill, an earlier revision-1 return under one reopened a payment recorded at revision 1 under the other. 03:133 limits an earlier sender to its own payments. Older than this repair. Owner: records and S3, before S6 stores attempts.
+
+## X45. A reschedule notice under a known failure leaves the payment on no cycle (P2)
+- Observed (c12 M08): when a supplied failure names the scheduled payment, a notice that reschedules it gives `R8.notice` with `reschedule_attempt` and `reverse_allocation` and no new allocation (`decide.ts:960-975`). The attempt stays `scheduled` and unallocated. Beside T-X11 and X23.
+
+## X46. A confirmed user payment does not end the cycle's hold (P2)
+- Observed in source (c12 M10): `R9.user_payment` emits no `end_hold`, where `R9.auto` does. Which holds can exist there is not established (F3).
+
+## X47. A failure read as a record and one read as a report use different date windows (P2)
+- Observed (c12 M10): a stored failed payment meets a receipt within 5 days of the payment's date; a reported failure meets it by the watch's end, or up to 5 days after the failure. A receipt can be recorded against one and asked about against the other. Family of X38 to X42.
+
+## X48. One return can both reopen an older payment and stop a new receipt (P2)
+- Observed (c12 M09): a stored $100 payment of Sep 20, then one email with a $100 receipt of Oct 1 and a $100 return of Oct 3. The return reopens September and the receipt is also kept as evidence against it, so both cycles owe. Receipt first in separate emails: the receipt records and the return asks. No false "paid". Family of X42.

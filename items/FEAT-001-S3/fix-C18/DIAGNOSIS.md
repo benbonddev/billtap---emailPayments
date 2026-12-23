@@ -1824,3 +1824,17 @@ The owner chose Drop on 2026-12-23, with X42 as the next piece of work and a con
 Designer's checks on a throwaway build (`../evidence/v12/candidate-no-floor.patch`), observations and not proof. 1,124 of 1,128 tests pass, the four being the S-77 rows the design declares; both type checks pass. `case-figures.cjs` compares the hand-worked figures of C18-10u to 10z2 with the build: no difference (33 before this repair). `delivery-sweep.cjs`: 600 generated histories of two receipts and their returns in all 24 orders, none differs with later statements stored (20 differ with the floor read as paid). Stored payments with later statements stored, 8,000 histories in every order of their corrections: none differs in money (255 at baa5d7c). With no later statement, 8,000 histories: every end state equals the one before this repair. `earlier-sender.cjs`: C18-10z3's rows.
 
 Impact round c12 covers C10a-2 and C10d as amended.
+
+## 50. Impact round c12 folded
+
+M01 to M11 answered (`research/IMPACT-c12-g1.md`, `-g2.md`). The formulas, the readers of `emailClaims` (three) and of the end dates, the phases and the replay path match the design. Three results changed or sharpened it.
+
+- **M06, M09.** `emailClaims` filters by bill only. A return from a paused sender, or one whose account number the event rules out, already stops a receipt in the same email. So the sender flag of §49 was too narrow: the later end would have widened those silences and four more the designer then ran (probation, unsigned, an unaccepted signer, an event naming two bills), and the mirror cases, spam among them. §49's flag is withdrawn. C10d now asks one question of both claims: would the engine act on it, read alone? It answers with the tests the engine already applies (`trustOf`, `mailOf`, `candidatesOf`), not with a list.
+- **M08.** Nothing in `src/` produces `reportedFailures`, and its contract said only "verified" and "tied to no known payment". B3 now names the decisions that may supply it.
+- **M04 E and G, M01's table.** They confirm the two directions of the floor and of a next statement. Both stay with X42.
+
+Outside this repair, each older than it: T-X30 again (an earlier sender's past due, M07), X17 again (an older build's context replays differently, M11), and X44 to X48. The follow-up missions FU-1 to FU-3 and F1 to F4 ask only about those. None is on this change's path, so none was run.
+
+Checks on a throwaway build of the revised form (`../evidence/v12/candidate-no-floor.patch`), observations and not proof: 1,124 of 1,128 tests, the four declared S-77 rows apart; both type checks; `case-figures.cjs` no difference; the sweeps of §49 unchanged; `earlier-sender.cjs`, 17 sender combinations at three dates: for a return between the ends, all three readings leave the same money in every combination, and against baa5d7c only the combinations the engine acts on change.
+
+No new impact round. The rule reads four existing functions, and c12 covered every caller of them on this path, the phases and replay.
