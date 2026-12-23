@@ -45,7 +45,7 @@ When a return notice has no confirmation number, BillTap ties it to a payment by
 
 Example: October owes $200. $100 paid Oct 10, $50 paid Nov 1. The $100 is returned Nov 2, the $50 on Nov 3. Truly owed: $200.
 
-- **Drop the floor (recommended).** October shows $100 owed in all 24 reading orders, with a payment-failed alert, as before this repair. Always the same answer, and wrong for a return this late. A return by Oct 25 is handled correctly in every order. The late case moves to X42.
+- **Drop the floor (recommended).** October shows $100 owed in all 24 reading orders, with a payment-failed alert, as before this repair. Always the same answer, and wrong for a return this late. A return by Oct 25 is handled correctly in every order. One order difference that repair 4 had closed comes back, as it was before: when the $50 payment settles October (owed $150) and only the $100 is returned Nov 2, October shows $100 owed if the return is read before November's statement and $0 if after. The late cases move to X42.
 - **Keep the floor.** $200 in 10 orders and $100 in 14. Right more often and never worse than dropping it, but the answer depends on which email is read first. The owner would be accepting an exception to "Arrival order never decides what happened to the money" (03:21) that this repair introduces.
 
 Either way the re-gate limit has to rise to finish: from 6 to 8, and total assignments from 191 to 196. 186 are used. The remaining design work is one gate and one closing review; the rest is margin. No other limit changes.
