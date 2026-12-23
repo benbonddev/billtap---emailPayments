@@ -310,3 +310,11 @@ The owner was asked to raise only the total design dispatch limit from 154 to 16
 > Yes, make sure resume checkpoint is saved to git before you resume, if already done so, go ahead
 
 The remote item ref, Git tree and resume record at 92ced6436b5a51ab59f1a4d6e7d67292791026ea were verified against the local checkpoint before resuming. The prior stop assessment is charged as 155. Up to 11 further assignments are available. This changes no other limit, scope, gate or publication boundary. Publish this decision and verify the new checkpoint before sending the next assignment.
+
+## DC-7, owner authorization, 2026-12-22
+
+The owner, shown DC-7's three options, replied verbatim:
+
+> i'm for larger extension, would you be able to resume design and dev work? which process did it follow?
+
+Total assignments 191 counting 167, impact rounds 14. No other limit, scope, gate or publication boundary changes.

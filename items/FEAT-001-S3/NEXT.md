@@ -6,13 +6,13 @@ NOT READY. C12-1 P1, re-entry 3. Three of four C18 repairs have cleared individu
 
 ## Next action
 
-DC-7 below needs owner direction. Verify this branch and the saved decision record before resumption. After a grant, record the answer and counters in Git first. Continue in the same design lineage on the same item branch with problem questions on RAISE-C12-1.md and a fresh independent closer after the fold. Resume the build only after fresh clearance and the independent scenario comparison. Read fix-C18/STOP-13.md and build/C18-S4-DISPOSITION-1.md. Do not implement from the superseded approval.
+DC-7 is answered (OWNER-2026-12-22.md). Continue in the same design lineage on the same item branch with problem questions on RAISE-C12-1.md and a fresh independent closer after the fold. Resume the build only after fresh clearance and the independent scenario comparison. Read fix-C18/STOP-13.md and build/C18-S4-DISPOSITION-1.md. Do not implement from the superseded approval.
 
 ## In flight
 
-None. The one permitted assessment, 167, returned. Impact 10/10. The source remains identical to baa5d7c. No host or main change.
+None yet. Assignment 168 is next: problem questions on RAISE-C12-1.md. Assignments 167/191, impact 10/14. The source remains identical to baa5d7c. No host or main change.
 
-C18 re-entry 3 is open. Do not implement a superseded handoff. Read OWNER-2026-12-20.md, OWNER-2026-12-21.md, fix-C18/00_ORIENT.md, BUDGET.md and the latest gate records. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
+C18 re-entry 3 is open. Do not implement a superseded handoff. Read OWNER-2026-12-20.md, OWNER-2026-12-21.md, OWNER-2026-12-22.md, fix-C18/00_ORIENT.md, BUDGET.md and the latest gate records. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 
 ## Existing closing obligations
 
@@ -53,6 +53,10 @@ C18 re-entry 3 is open. Do not implement a superseded handoff. Read OWNER-2026-1
 ## Decision cards
 
 ### DC-7: Allow a bounded design correction for the two-return P1
+
+Answered: 2026-12-22: "i'm for larger extension, would you be able to resume design and dev work? which process did it follow?"
+
+Applied in OWNER-2026-12-22.md. The larger extension: total 191 including 167, impact 14. Other limits unchanged.
 
 The design reached the agreed 166 assignments and all 10 impact rounds. Assignment 167 is the single required stop assessment and counts toward the total. No further design assignment is authorized. The existing rule can leave $100 owing on a synthetic $200 cycle after both payments were returned. See fix-C18/STOP-13.md for the assessment.
 

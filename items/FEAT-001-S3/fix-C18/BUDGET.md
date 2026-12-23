@@ -1,17 +1,17 @@
 # fix-C18 resource record
 
-Current authority: `../OWNER-2026-12-21.md` for total dispatches and `../OWNER-2026-12-20.md` for all other limits. The owner increased all applicable
+Current authority: `../OWNER-2026-12-22.md` for total dispatches and impact rounds, and `../OWNER-2026-12-20.md` for all other limits. The owner increased all applicable
 resource/review limits by four and authorized the seventh targeted impact round.
 Earlier extensions D-004, D-008 and D-015 remain history. No consumed counter resets.
 
 | Counter | Used / current state | Previous effective limit | Current limit |
 | --- | ---: | ---: | ---: |
 | Problem research rounds per question set | Preserve each published set's history; later set records unavailable | 3 | 7 |
-| Impact rounds per candidate | 10 (c10, C7b) | 6 | 10 |
+| Impact rounds per candidate | 10 (c10, C7b) | 10 | 14 |
 | Scoped re-gates after the first gate | 3 | 2 | 6 |
 | Deep review cycles per lineage | 12 | 18 | 22 |
 | Review returns across lineages | 12 | 36 | 40 |
-| Dispatches across roles and re-entries | 167 | 154 | 166 |
+| Dispatches across roles and re-entries | 167 | 166 | 191 |
 | Outer S3 code review cycles | 18 | 27 | 31 |
 
 Current role totals: plan1 19; plan2 106; verify 9; investigate 6; gate 4;
@@ -223,3 +223,5 @@ C12 external, re-entry 3. The build adjudication is also the external return. Ch
 167: sole stop assessment, fresh gpt-6.1-sol xhigh. Triage 13 on every change and outstanding coverage, with new gate, C7b, C12 and review evidence. Stop exception only. No dispatch 168 or new impact round without additional authority.
 
 167: Triage 13 returned triaged. All 37 rows are fix-now, including preserving earlier valid results. The two-return P1 is owed within C10a and repair 4. STOP-13.md preserves the assessment. 167 charged against the 166 ceiling under its single stop exception. Impact 10/10. DC-7 pending. No assignment 168 authorized.
+
+2026-12-22. The owner chose DC-7's larger extension: 191 total counting 167, impact rounds 14. No other limit moves and nothing resets. See ../OWNER-2026-12-22.md. Runtime is now Claude, bound by roles/claude.yaml.

@@ -3,7 +3,7 @@
 - variant: deep
 - mode: autonomous-park
 - rung: heavy (money, ordering and persisted decisions: the engine decides what is owed and what a decision record holds)
-- resource policy: owner 2026-12-20 raises every applicable limit by 4; current values and provenance in BUDGET.md: problem rounds per question set 7; impact rounds 10; re-gates 6; review cycles 22; review returns 40; dispatches 166 under the owner’s 2026-12-21 answer to DC-6.
+- resource policy: owner 2026-12-20 raises every applicable limit by 4; current values and provenance in BUDGET.md: problem rounds per question set 7; impact rounds 10; re-gates 6; review cycles 22; review returns 40; impact rounds now 14 and dispatches 191 under the owner’s 2026-12-22 answer to DC-7.
 - isolation: procedural
 - historical models (roles/claude.yaml, previous session): designer = Opus, `claude-opus-5-5`; mission writer opus high; researcher
   sonnet high; premise verifier opus high; closure investigator sonnet high; gate, red-team, closer opus high;
@@ -16,8 +16,8 @@
 - workspace: `items/FEAT-001-S3/fix-C18/` (the caller's mount); current e1 roots per `CONTEXT.md`, historical roots in `SOURCE.md`
 - dispatches: plan1 19 · plan2 106 · verify 9 · investigate 6 · gate 4 · red-team 1 · closer 8 · architect 14 · total 167 (prior consumption recovered from the session record; original later outputs unavailable).
 
-- stage: Re-entry 3, resource stop after Triage 13. Design C12-1 remains open.
-- next: DC-7 in ../NEXT.md. Obtain owner authority before assignment 168. Preserve the C11 superseded pair, prior counts and the synthetic evidence.
+- stage: Re-entry 3 resumed under DC-7. Design C12-1 remains open.
+- next: assignment 168, problem questions on RAISE-C12-1.md (round v12). Preserve the C11 superseded pair, prior counts and the synthetic evidence.
 - ready: no
 - transcribed under D-010 so far: every p1/p1f report but p1f-g2; triages 1 and 2; c1 groups A, C, D, E, F (B extracted
   by script); c1f groups A-D, G; c2 groups 1-4; c3 groups 1, 5, 6 (2 from the runtime's saved copy); c4 groups 1, 3, 4, 5 (2 wrote its own files); c5 groups 1, 3, 4, 5, 7 (6 wrote its own files; 2 from the runtime's saved copy); v1 groups 1-5, 7 (6 wrote its own files)
@@ -60,3 +60,10 @@ D-010: the C10 closer return is transcribed verbatim, including its two Markdown
 165 returned on 972d52207c60941ce160635c3cd1126d68674425. Scoped re-gate 3/6, fits-as-is. D-010 verbatim coordinator transcription. APPROACH.md SHA-256 6c2935105506946c7f533323d29dd3f5f57c3e7509196749aef2567918467c8c. No design approval at this step.
 
 166: C11 returned on 0d39ef26946f81de022817ab8f2b109625f733e8. D-010 verbatim transcription in 07_CYCLES/C11.closer.md. Review copy and source basis unchanged. 11 returns consumed. Fold pending.
+
+## Current runtime, 2026-12-22
+
+- coordinator/designer: Claude Opus 5.6, main session, variant deep. Bindings: roles/claude.yaml.
+- mission writer and premise verifier opus high; researcher sonnet high; gate, closer and adjudicator opus high; architect fable, as the file directs when the coordinator runs on opus.
+- judge-independence: same-model. The owner's file pins the judges to opus, the designer's model, and only the owner changes it. Report this with every clearance.
+- isolation: procedural. Earlier design artifacts were written by a different model family; the C12-1 amendment is this session's.
