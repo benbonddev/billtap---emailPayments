@@ -625,3 +625,8 @@ RAISE-X35.md verbatim.
 ## X33 — a returned payment held on two cycles
 
 RAISE-X33.md verbatim. Truth: confirmed on a constructed state. Relationship: unrelated, boundary Triage 14. Closure: inapplicable, `supportive`, examined: SCOPE 14 @ baa5d7c. Non-goals.
+
+## Gate raises 182 and 183, and X42
+
+- 182-1 to 182-4 (05_GATE-5.md) and 183-M1 to M3 (05_GATE-6.md): truth confirmed for each form then proposed. 182-1, 182-3 and 182-4 are met by C10d as narrowed. 182-2 and 183-M1 no longer arise: the end they concern is unchanged (Triage 16). 183-M2 is X39 and 183-M3 is X41.
+- X42, the ordinary end: confirmed at f91b06b and baa5d7c. Relationship: unrelated to this repair, boundary Triage 16's C10c row. Closure: ticket, P1, chipped.

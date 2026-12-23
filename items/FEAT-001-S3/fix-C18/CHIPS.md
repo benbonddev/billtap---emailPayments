@@ -416,4 +416,13 @@ Scope basis: Triage 10 at 7fede55; not implementation or queue clearance. The mo
 - Observed (gate 183, M3): $100 scheduled Oct 10, receipt Oct 10, return Oct 27. Receipt first, the accepted payment's watch has ended and $0 is owed. Return first, the scheduled payment's 35 days hold and $100 is owed.
 - Expected: unexamined. NOTES A19 (1) and A23 (2) state the 35 days; A23 (3) states one rule for both orders.
 
-All four are pre-existing at baa5d7c and before C10a, and are named as limits in C10d.
+All four are pre-existing at baa5d7c and before C10a, and are named in C10d as outside it.
+
+## X42. The ordinary watch end follows other payments' state (P1)
+- Observed (Triage 16, run at f91b06b and at baa5d7c with the same results; `research/REPORT-v12-g2.md` run E): `watchEndsFor` takes the next window's opening from the previous cycle's current settled state and counted payments. (a) A sent-dated return, a cancellation of an accepted payment, or any correction from an earlier sender misses its payment once another payment on the cycle has ended or the cycle is no longer settled. $100 paid Oct 10 and $50 paid Nov 1 on a $100 cycle, corrected effective Nov 2 and Nov 3: $100 owed in one order; in the other the cycle is settled with the returned $100 still counted. (b) Read for a receipt not yet stored, the same end lacks the receipt's own settling effect, so a receipt and its correction can differ by reading order.
+- Expected: 03:21. A false "paid" after a verified return.
+- Severity: P1. Older than fix-C18. Reachable by supported operations. No saved decision holds it (DF-01, 2026-12-07).
+- Owners: S3's engine, with S6. Not put aside: a bug item for the queue pass, and only the owner puts a reachable P1 aside.
+- Questions for the owner before its design: is a watch read from payments as they were paid, and may an applied alert be decided again when a payment is recorded (DD-26 says never).
+- Direction: decide the correction against a state that holds the payment, not by reproducing a receipt's effects in a date test. One family with X38 to X41.
+- Cases: C18-10w's pinned pairs, and the sent-dated and cancelled forms gates 182 and 183 ran.

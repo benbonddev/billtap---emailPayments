@@ -1787,3 +1787,18 @@ Direction and placement stand again.
 Before returning to a gate, the designer widened the receipt sweep to a third payment, a manual entry of the same transfer, and an expected amount, balance or closure on the cycle. On a prototype with M1 included, 12000 fixed and 12000 variable cases leave 99 and 58 differences, all on a cycle with a dated balance: sent-dated returns that ask (T-X16), and a missing add-back (X40). Without a dated balance none remain. The same prototype keeps 800 of 801 engine tests, the exception being the S-77 row the design declares.
 
 What this says about the method: both gates found inputs the end date depends on that no question had listed (the receipt itself, the amount it fixes). The rule is now stated by what it must equal, the state recording the receipt would leave, instead of by a list of its parts.
+
+## 47. Triage 16, not converging: the repair narrowed
+
+Applied in full. The two incomplete gates had one cause, which §43 introduced: C10c was extended from C10a's end to the ordinary end. The ordinary end reads whether the cycle is settled. A stored receipt helps settle it, so the receipt side had to imitate storing a receipt, and each gate found another part of the imitation. C10a's end reads dates only and has no such part.
+
+§43 was right that the ordinary end has the same shape of defect and wrong that it is this repair's. It gives the same end states at f91b06b, before any of fix-C18. It is X42, a P1 ticket.
+
+- C10c is now the floor of `correctionWatchEnd` alone. The earlier sender's filter and the ordinary end return to the current state.
+- C10d is now one function for three readers. The receipt added to the state and the settled amount (§§45, 46) are withdrawn with their reason.
+- Departure from the triage's row, with its reason: the cycle the end is computed for stays on the current state. It differs only for a payment held on two cycles (X33) or for allocations sharing one reversal instant, which B3 excludes.
+- B3's re-decision obligation is withdrawn (DD-26) and moved to X42 as a question.
+
+Designer's checks on a throwaway build of this form: 800 of 801 engine tests, the exception being the declared S-77 row; no difference in 24000 orders of two or three payment-dated returns with distinct or equal amounts (271 and 387 at baa5d7c); in 24000 receipt-and-return cases only X40's 39 remain; and over 36000 mixed cases of every kind, no case that agrees at baa5d7c differs. That comparison ran the two sweeps in `../evidence/v12/` on both builds with the same seeds and compared case numbers.
+
+Impact coverage: every read this form keeps was in round c11. No new round. The gate is still required, because the cleared approach excluded reported failures and same-email receipts.

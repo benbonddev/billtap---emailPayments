@@ -10,7 +10,7 @@ DC-7 is answered (OWNER-2026-12-22.md). Continue in the same design lineage on t
 
 ## In flight
 
-C12-1 is folded in DIAGNOSIS.md §§43 and 44. The design now has C10c (reach read from payments as they were paid) and C10d (one end date whichever email is read first), in CHANGE.md, APPROACH.md and DESIGN.md. Triages 14 and 15 are folded. Gates 182 and 183 returned incomplete and are folded (§§45, 46). Out: 184, scope triage 16 (not converging). Next: the last scoped re-gate, 6/6. Next: a fresh closer on a rendered copy. Nothing is approved and no source has changed. Assignments 184/191, impact 11/14. The source remains identical to baa5d7c. No host or main change.
+C12-1 is folded in DIAGNOSIS.md §§43 and 44. The design now has C10c (reach read from payments as they were paid) and C10d (one end date whichever email is read first), in CHANGE.md, APPROACH.md and DESIGN.md. Triages 14 and 15 are folded. Gates 182 and 183 returned incomplete and are folded (§§45, 46). Triage 16 narrowed the repair to C10a's own end (§47); the older defect is ticket X42, a P1. Out: 185, the last scoped re-gate, 6/6. Next: a fresh closer on a rendered copy. Nothing is approved and no source has changed. Assignments 185/191, impact 11/14. The source remains identical to baa5d7c. No host or main change.
 
 C18 re-entry 3 is open. Do not implement a superseded handoff. Read OWNER-2026-12-20.md, OWNER-2026-12-21.md, OWNER-2026-12-22.md, fix-C18/00_ORIENT.md, BUDGET.md and the latest gate records. Publish only to the item branch. Outer S3 review 18/31 remains pending. NOT READY.
 

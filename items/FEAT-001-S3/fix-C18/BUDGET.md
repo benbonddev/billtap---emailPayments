@@ -8,14 +8,14 @@ Earlier extensions D-004, D-008 and D-015 remain history. No consumed counter re
 | --- | ---: | ---: | ---: |
 | Problem research rounds per question set | Preserve each published set's history; later set records unavailable | 3 | 7 |
 | Impact rounds per candidate | 11 (c11, C10c) | 10 | 14 |
-| Scoped re-gates after the first gate | 5 | 2 | 6 |
+| Scoped re-gates after the first gate | 6 | 2 | 6 |
 | Deep review cycles per lineage | 12 | 18 | 22 |
 | Review returns across lineages | 12 | 36 | 40 |
-| Dispatches across roles and re-entries | 184 | 166 | 191 |
+| Dispatches across roles and re-entries | 185 | 166 | 191 |
 | Outer S3 code review cycles | 18 | 27 | 31 |
 
-Current role totals: plan1 21; plan2 115; verify 10; investigate 6; gate 6;
-red-team 1; closer 8; architect 17. Sum: 184. Next new dispatch: 185.
+Current role totals: plan1 21; plan2 115; verify 10; investigate 6; gate 7;
+red-team 1; closer 8; architect 17. Sum: 185. Next new dispatch: 186.
 
 The last published orientation only counted 100 dispatches and impact c1-c5. The
 later session's conversation record reports completed consumption through dispatch
@@ -271,3 +271,6 @@ c11: impact round 11 of 14, C10c only.
 183 returned (d) incomplete, three elements, 05_GATE-6.md, D-010 coordinator transcription. Folded in DIAGNOSIS §46. Gates 159, 182 and 183 returned other than (a). No saved triage carries the not-converging trigger, which was due after 182. It is sent now, before the last gate.
 
 184: Scope triage 16, not converging, project-architect (triage). fable xhigh, fresh Claude subagent.
+
+185: Scoped re-gate 6/6, the last allowed, on the narrowed APPROACH.md, vet2-gate. opus high, fresh Claude subagent.
+184 returned triaged, folded as Triage 16 (DIAGNOSIS §47).

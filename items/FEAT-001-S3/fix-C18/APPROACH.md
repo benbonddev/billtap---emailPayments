@@ -13,77 +13,68 @@ watched until the later of the next cycle's window opening and 14 days after its
 a failure ties by amount when exactly one payment fits. NOTES A23 (3): a failure and a receipt tie by the rule a stored
 payment gets, whichever is read first.
 
-**Problem 1.** Reach is computed from payments that still count (`relate.ts:80-98, 135-146`; `combine.ts:125-134`).
-Ending one payment shortens another's reach. $100 paid Oct 10 and $50 paid Nov 1, returned effective Nov 2 and Nov 3,
-leave $200 owed in one order and $100 in the other. The same happens to an earlier sender's returns, to sent-dated
-returns and to cancellations, which use the ordinary end.
+**Problem 1 (C12-1).** C10a, which this repair added, lets a payment-dated failure or return from the current sender reach
+a payment until a *correction end*. Its floor reads the cycle's payments that still count (`relate.ts:135-146`;
+`combine.ts:125-134`). Ending one payment therefore shortens another's reach. $100 paid Oct 10 and $50 paid Nov 1 on a
+$200 cycle, returned effective Nov 2 and Nov 3, leave $200 owed in one order and $100 in the other.
 
-**Problem 2.** C10a gave the later end to a stored payment only. One $100 receipt and its return leave $100 owed when
+**Problem 2 (X35).** C10a gave that end to a stored payment only. One $100 receipt and its return leave $100 owed when
 the receipt is read first, and $0 when the return is read first or shares the email. Before C10a all three agreed.
 
-**Approach.** Owner of both: `src/engine/owner.ts`, the reach computation.
-- C10c. Compute reach from an as-paid reading of the state: a payment that went out and later failed or was cancelled
-  is read as it was before that correction. In `resolveCorrection` three reads use it: the earlier sender's filter, the
-  end date of the amount route, and the cycle that end date is computed for.
-- C10d. State once which end date a correction gets, by its kind, date meaning and sender. `watchedAt` uses it where a
-  receipt meets a failure already read or read beside it. `watchedAt` is the fourth and last as-paid read. It reads the
-  end with the receipt itself in the as-paid state, as an accepted payment on the cycle its date is assigned to in the
-  current state, because a stored payment is there already and can settle the cycle that moves the ordinary end. Where
-  Auto would also close a variable bill at the paid amount, the reading carries that amount, by Auto's own test
-  (`variableSettlement`), stated once for both. The additions serve that comparison only. No record, identity,
-  allocation or amount is created, stored or shown.
-- **Guarantee.** For a receipt the engine records by itself, as a new payment or as the user's own entry, the three
-  readings (receipt first, correction first, one email) agree on whether the correction reaches the payment, and so on
-  whether it counts as paid.
-- **Limits.** All exist at baa5d7c and before C10a. None is widened. Each is ticketed.
-  1. Several open cycles could own the receipt: the engine asks and records nothing (`owner.ts:551`; 03:142). S6 decides
-     the answer with what is known then.
-  2. A receipt of a payment already scheduled: a scheduled payment is reached within 35 days either side (NOTES A19 (1),
-     A23 (2)), an accepted one within its watch.
-  3. A cycle resting on a dated balance: a sent-dated return past it asks (03:161), and a receipt kept as evidence
-     stores no payment, so the balance gets no add-back for one returned later.
-  4. A variable bill: a stored receipt fixes the bill's amount and survives the return, one kept as evidence does not.
-     The cycle is unpaid either way, and the figure owed differs.
-  5. A correction read before the receipt of a different payment that would have lengthened the window.
+**Approach.**
+- C10c, in `src/engine/relate.ts`. The floor of `correctionWatchEnd` reads the cycle's counted payments *as they were
+  paid*: a payment that went out and later failed or was cancelled is read as it was before that correction. The reading
+  is derived inside that computation, has no other reader, and is never stored.
+- C10d, in `src/engine/owner.ts`. One function chooses a correction's end by its kind, date meaning and sender: the
+  correction end for a payment-dated failure or return from the current sender, otherwise the ordinary end. The three
+  readers that tie a failure to a payment by amount use it: `resolveCorrection` for a stored payment, and `watchedAt` for
+  a receipt in the same email and for a receipt read after the failure.
 
-  Their authority: 03:21 has no exception, so 1 and 3 to 5 are known departures from its letter, and no ruling grants
-  them. Their remedy is the superseding decision that new evidence produces (04:206-208). S6 owns it, and no code here
-  has it. They are recorded as S6 obligations and listed for the owner at S3's close, as D-012 to D-014 are.
-- Nothing else reads the as-paid state, and nothing is stored.
-- **Earlier sender.** `ReportedFailure` names no sender revision, and its shape stays. An earlier sender corrects only
-  payments recorded under it (03:133), so its correction that ties to none has no owner and says nothing about another
-  sender's receipt. Recorded obligation on S6: `reportedFailures` never holds one.
-- **Declared exception.** The accepted scenario S-77 excludes a same-email receipt and a reported failure from the later
-  end (`S-77.md:98`, `S-77.inputs.md:16`), and `reviewCycle18.test.ts:2530`, mode `same-email`, pins it. A23 (3) and
-  03:21 govern. The general exclusion of a reported failure (`S-77.md:107`) goes with it. That one expectation is replaced through a new scenario supplement, derived and reviewed independently
-  before the test changes. Every other S-77 row stands.
+**Guarantee.** For a payment-dated failure or return from the current sender, the three readers compute the same end date
+for the same mark and cycle. The end reads the mark, the next cycle's due and statement dates, and the paid dates on the
+cycle. Another payment's end, whether the receipt is stored, and whether the cycle is settled do not move it. It is a
+guarantee about the date, not about every figure a stored receipt and one kept as evidence leave.
 
-Necessity: the read has to change where the end date is computed. Keeping the current state there and repairing later
-needs a re-decision path that does not exist, and an untied return leaves no record to repair from. Changing the date
-functions themselves would move receipt placement, notices and credits.
+**Outside it, unchanged.** Every other correction (sent-dated, cancelled, any other date meaning, an earlier sender)
+keeps the ordinary end on the current state in every reader. That end has an order defect of the same shape, older than
+this repair: the same end states at f91b06b and baa5d7c. It is ticketed as X42, a P1, for the module's queue, with two
+questions for the owner. It is not claimed as an accepted exception to 03:21. The older differences X38 to X41 (a
+variable bill's amount, several open cycles, a dated balance's add-back, a known scheduled payment) are ticketed beside
+it. C10a already declines a payment not yet known.
 
-**Blast summary.** Moved: the four date-end reads above, and the one S-77 expectation declared. Unmoved, by impact round c11: money, coverage, closure and
-add-back, identifier and cancellation precedence, pairing, receipt placement, credits, displacement, cards, record
-shapes. Competing pairs: two corrections (same result in both orders); a receipt and its own correction (the guarantee above, for
-every kind and date meaning, also when another payment has ended); a correction and the receipt of a third payment (limit 5, orders may differ). The store, replay and
-crash behavior are unchanged: the reading is derived from whichever state the resolver is given, so a replay derives the
-same one. New cases introduced: a correction ties to a payment it would have missed after another one ended; a receipt
-between the two ends relates to a known failure instead of being recorded as paid.
+**Necessity.** The end has to be right when the correction is decided: an untied return on an open cycle leaves no
+record, and DD-26 never decides an applied alert again. Moving the ordinary end too was tried and withdrawn. It reads
+whether the cycle is settled, which a stored receipt helps decide, so the receipt side would have to imitate recording a
+receipt, and it would set a new reading of 03:140 for every watch.
 
-**Alternatives rejected.** A floor from all paid dates in C10a alone leaves the ordinary end order-dependent. Counting
-payments as of the correction's date cannot know an earlier failure read later. A flat 35 days contradicts 03:155.
-A stored deadline adds a durable field and keeps what was known when written.
+**Earlier sender.** `ReportedFailure` names no sender revision, and its shape stays. An earlier sender corrects only
+payments recorded under it (03:133), so its correction that ties to none has no owner and says nothing about another
+sender's receipt. Recorded obligation on S6: `reportedFailures` never holds one.
+
+**Declared exception.** The accepted scenario S-77 excludes a same-email receipt and a reported failure from the later
+end (`S-77.md:98`, `:107`; `S-77.inputs.md:16`), and `reviewCycle18.test.ts:2530`, mode `same-email`, pins it. NOTES
+A23 (3) and 03:21 govern. For payment-dated failures and returns only, that expectation is replaced through a new
+scenario supplement, derived and reviewed independently before the test changes. Every other S-77 row stands.
+
+**Blast summary.** Moved: `correctionWatchEnd`'s floor, and the end `watchedAt` compares with for the claims above.
+Unmoved, by impact round c11: the ordinary end, money, coverage, closure and add-back, identifier and cancellation
+precedence, pairing, receipt placement, credits, displacement, cards, record shapes. Competing pairs: two payment-dated
+returns (same result in both orders); a receipt and its payment-dated return (same end date in three readings). The
+store, replay and crash behavior are unchanged: the reading is derived from whichever state the resolver is given, so a
+replay derives the same one. New cases introduced: a return ties to a payment it would have missed after another one
+ended; a receipt between the two ends relates to a known failure instead of being recorded as paid.
+
+**Alternatives rejected.** Counting payments as of the correction's date cannot know an earlier failure read later. A
+flat 35 days contradicts 03:155. A stored deadline adds a durable field and keeps what was known when written. Dropping
+C10a loses the single-return match the owner's scope requires (X27, D-014).
 
 **Premises.** P34 to P37 answered (`VERIFICATION-10`). B3 (later decisions carry later instants) is an S6 obligation
 already recorded; the as-paid reading depends on it as C2's last-held rule does. Open: none.
 
-**Reach of the claims.** Order independence is specified for payments held on one cycle at a time. One payment held on
-two cycles at once has no producer and is excluded, with that limit recorded. The designer's sweeps are observations on
-throwaway prototypes, not proof.
-
-**Proof.** C18-10u to C18-10aa in DESIGN.md, with expected results derived independently of the code. The receipt cases
-cover a payment-dated return, a sent-dated return and a cancellation, also after another payment (host entry or email
-payment) has ended, and on a variable bill, in all three readings. The earlier sender is covered in both orders of two stored payments.
+**Proof.** C18-10u to C18-10aa in DESIGN.md, with expected results derived independently of the code: both orders of two
+returns, every order of three, the dates on each side of the end, what is and is not restored, the three readings of one
+receipt and its return with and without another payment ended, generated orders, and the unchanged ordinary end pinned
+under X42. The designer's sweeps are observations on throwaway prototypes, not proof.
 
 ## Source and authority
 
@@ -191,7 +182,7 @@ is min(mark+35,max(mark+14,that opening)); correction end=max(W,provisional end)
 ordinary missing-context fallback. Only current-binding failed/returned explicitly
 dated payment, in the existing went-out/host amount routes, use it. One pool combines
 ordinary/extra matches; identifiers, pairs, rivals, trust, probation and finality remain.
-Cancellation, older binding revision and other meanings keep the ordinary end. C10d gives a receipt the same end.
+Cancellation, older binding revision and other meanings keep the ordinary end. C10d gives a receipt the same end for the same claims.
 
 Separately retain qualified dated zero for earlier payment-settled cycles without
 expanding old-open closure permission. The new path requires counted payment(s), no
