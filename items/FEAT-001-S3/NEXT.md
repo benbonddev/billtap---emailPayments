@@ -2,17 +2,19 @@
 
 ## Where work stopped
 
-NOT READY. C12-1, re-entry 3. Three of four C18 repairs are cleared. Repair 4's design is stopped at its re-gate limit with one owner decision, DC-8. No source has changed since baa5d7c.
+NOT READY. C12-1, re-entry 3. Three of four C18 repairs are cleared. The owner answered DC-8 on 2026-12-23: drop the payment floor, finish repair 4, then build the recheck (X42) as the next piece, required before release. No source has changed since baa5d7c.
 
 ## Next action
 
-DC-8 below needs the owner's answer. Record it and the counters in Git first. Then follow "Ready to run after DC-8" in fix-C18/STOP-14.md, in the same lineage. Do not implement from a superseded handoff, or from DESIGN.md as it stands: it still describes the "keep" form and gate 185 did not clear it.
+Take C10a's payment floor and C10c out of CHANGE.md, APPROACH.md and DESIGN.md, add 185-2 to C10d, and rework cases C18-10u to 10aa from the rule that is left. Then the gate, closer C13, freeze, and the scenario supplement for S-77. Do not implement from a superseded handoff.
 
 ## In flight
 
-None. The one permitted stop assessment, 186, returned. Assignments 186/191, re-gates 6/6, impact 11/14. Publish only to the item branch. Read OWNER-2026-12-20.md, OWNER-2026-12-21.md, OWNER-2026-12-22.md, fix-C18/STOP-14.md, 00_ORIENT.md, BUDGET.md and DIAGNOSIS.md sections 43 to 48.
+None. Assignments 186/196, re-gates 6/8, impact 11/14. Publish only to the item branch. Read OWNER-2026-12-20.md to OWNER-2026-12-23.md, fix-C18/STOP-14.md, 00_ORIENT.md, BUDGET.md and DIAGNOSIS.md sections 43 to 48.
 
 ## Existing closing obligations
+
+- **X42 is the next piece of work after repair 4 and is required before release** (owner, 2026-12-23). S3 may close with it open only as a queued P1 that blocks release; nobody may put it aside. File its bug item at the merge, with SCOPE.md Triage 17's drafted ticket and both questions; the owner has answered the second in principle.
 
 - C18 repair 3 cleared on baa5d7c after its third review. Recheck any obligations affected by the C10a correction. The separate S6 answer check in build/C18-S3-DISPOSITION-1.md remains due, including off-allocation paired entries and old question tokens. With one accepted payment split across O and N, issue and reload the refund question, change only N, and execute each answer. Verify write scope, revision guards, re-decision, money and reminders for exact-number and watch-based matching. Never allow an answer to mutate an unguarded cycle.
 
@@ -51,6 +53,8 @@ None. The one permitted stop assessment, 186, returned. Assignments 186/191, re-
 ## Decision cards
 
 ### DC-8: The payment floor in a return's matching window, and the gate limit
+
+**Answered 2026-12-23: Drop, with X42 next and required before release, and the allowance granted.** OWNER-2026-12-23.md. The card as shown:
 
 When a return notice has no confirmation number, BillTap ties it to a payment by amount, inside a window after that payment. Repair 4 made two changes to that window. A statement can no longer shorten it, which D-014 needs. It was also stretched to the day after the latest payment on the same bill cycle: the payment floor.
 

@@ -1,5 +1,7 @@
 # C18 resource stop after gate 185
 
+**Lifted 2026-12-23** by OWNER-2026-12-23.md: Drop; re-gates 8, assignments 196.
+
 **NOT READY.** Re-entry 3. No approved design. No source has changed since baa5d7c. The stop is **resource exhausted**: scoped re-gates 6 of 6. It carries one owner decision, DC-8.
 
 ## What was settled in this session

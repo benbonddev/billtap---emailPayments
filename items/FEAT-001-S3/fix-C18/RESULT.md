@@ -1,1 +1,1 @@
-NOT READY. Re-entry 3, C12-1 and X35. Resource stop: scoped re-gates 6/6. DC-8 pending. See STOP-14.md and ../NEXT.md.
+NOT READY. Re-entry 3, C12-1 and X35. DC-8 answered 2026-12-23: drop the payment floor. Design being folded for its gate.

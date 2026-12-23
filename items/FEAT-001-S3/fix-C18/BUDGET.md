@@ -279,3 +279,7 @@ c11: impact round 11 of 14, C10c only.
 185 returned (d) incomplete, two elements, 05_GATE-7.md, D-010 transcription. Re-gates 6/6: resource stop. 186 is the sole stop assessment.
 
 186: Triage 17 returned triaged. C10a's floor and C10c are `owner`; everything else keeps its owner. No assignment 187 or further re-gate without the owner. DC-8.
+
+## Owner allowance, 2026-12-23 (OWNER-2026-12-23.md, DC-8)
+
+Scoped re-gates 6 to 8, 6 used. Assignments 191 to 196, 186 used. Every other limit unchanged. DC-8 answered: drop the payment floor.

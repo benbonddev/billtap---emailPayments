@@ -319,6 +319,14 @@ The owner, shown DC-7's three options, replied verbatim:
 
 Total assignments 191 counting 167, impact rounds 14. No other limit, scope, gate or publication boundary changes.
 
+## DC-8, owner authorization, 2026-12-23
+
+Asked "Should I go with the two steps, and raise the limits to 8 design reviews and 196 agent assignments to finish the first one?", the owner replied verbatim:
+
+> lets go with your recommendaiton
+
+The two steps, as shown to the owner: take the payment floor out and finish repair 4; then build the recheck (X42) as the next piece, required before release. Record: ../OWNER-2026-12-23.md.
+
 ## Active application root, 2026-12-22
 
 - `/home/claude/ep-src` at `baa5d7c9a2d40520cb320217923307745d285579`, detached and clean, limited to `src/`, `context/`, `scripts/` and the build configuration. It holds the built repairs 1 to 4. `src/` and `context/` are identical at the current item-branch head. It replaces 7fede55 as the research source from round v12.
