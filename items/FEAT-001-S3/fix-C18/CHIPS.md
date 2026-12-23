@@ -400,3 +400,20 @@ Scope basis: Triage 10 at 7fede55; not implementation or queue clearance. The mo
 - Observed (`research/REPORT-v12f.md`, P6): three scheduled notices for one payment end at $80 or $100 by arrival order, because a notice that restates the schedule leaves `noticeSentAt` at the older time.
 - Expected: 03:21, NOTES A22.
 - Why chipped: pre-existing, scheduled payments only, outside the correction and statement rules this repair changes.
+
+## X38. A variable bill's amount depends on whether its returned receipt was stored
+- Observed (gate 183, M1): $160 host amount, $100 receipt later returned. Read first, the receipt fixes the bill at $100 and that survives the return. Kept as evidence, it does not, and the host's $160 stands. Unpaid either way.
+- Expected: unexamined. Whether a returned payment's assumed amount should survive its return.
+
+## X39. A receipt that several open cycles could own ignores a known return after the user answers
+- Observed (gate 183, M2): the question carries no known failure, and picking a cycle would record a payment already returned. T-X13 and S6's answer handling.
+
+## X40. A payment kept as evidence never adds back to a dated balance
+- Observed (designer's sweep): $100 paid Oct 5, a balance of $100 as of Oct 14 that already reflects it, returned Oct 18. Receipt first, $200 is owed. Return first or in one email, $100. The cycle is unpaid either way, but the figure is too low.
+- Expected: 03:161 adds the amount back. Needs a stored ended payment, or an add-back from evidence.
+
+## X41. A scheduled payment and its receipt reach a correction differently
+- Observed (gate 183, M3): $100 scheduled Oct 10, receipt Oct 10, return Oct 27. Receipt first, the accepted payment's watch has ended and $0 is owed. Return first, the scheduled payment's 35 days hold and $100 is owed.
+- Expected: unexamined. NOTES A19 (1) and A23 (2) state the 35 days; A23 (3) states one rule for both orders.
+
+All four are pre-existing at baa5d7c and before C10a, and are named as limits in C10d.

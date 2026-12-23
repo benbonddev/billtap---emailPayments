@@ -1984,8 +1984,6 @@ tree:
 
 ## Triage 15
 
-## Triage 15
-
 ### Direction
 
 **Smallest coherent repair.** Keep C10d inside C10a and Slice 4, beside C10c. It changes one function, `watchedAt` (`owner.ts:329-332`), which has two callers: a failure and a receipt in one email (`namesReceived`, `owner.ts:300`) and a receipt read after a failure that tied to nothing (`owner.ts:478`). Nothing else in the four slices moves. The credit watch stays as it is.

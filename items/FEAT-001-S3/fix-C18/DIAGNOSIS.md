@@ -1775,3 +1775,15 @@ The direction and the owner stand. All four elements are accepted. The evidence 
 4. *S-77's exclusion.* Declared in the approach, as the design already did.
 
 No new impact round: element 2 changes only what one comparison at a site c11 G3 (D5, D7, D11) and G4 (M13) covered reads. The added payment reaches no other reader, because the derived state is local to `watchedAt`. The design's inventory, pairs and slice are unchanged.
+
+## 46. Gate 183: incomplete, three elements
+
+Direction and placement stand again.
+
+- **M1, accepted.** The receipt's reading left out the amount Auto writes on a variable bill, so C10c moved one reading and not the others. C10d now carries it, by one shared test. The figure owed still differs, because a stored receipt fixes the amount: X38, a stated limit.
+- **M2 and M3, accepted as limits.** Both exist before C10a. The claim "every kind and date meaning" is replaced by a guarantee with a stated scope.
+- **Notes, accepted.** The third-payment limit has no ruling. It is now stated as a departure whose remedy is S6's superseding decision (04:206-208), listed for the owner. The supplement also supersedes S-77.md:107.
+
+Before returning to a gate, the designer widened the receipt sweep to a third payment, a manual entry of the same transfer, and an expected amount, balance or closure on the cycle. On a prototype with M1 included, 12000 fixed and 12000 variable cases leave 99 and 58 differences, all on a cycle with a dated balance: sent-dated returns that ask (T-X16), and a missing add-back (X40). Without a dated balance none remain. The same prototype keeps 800 of 801 engine tests, the exception being the S-77 row the design declares.
+
+What this says about the method: both gates found inputs the end date depends on that no question had listed (the receipt itself, the amount it fixes). The rule is now stated by what it must equal, the state recording the receipt would leave, instead of by a list of its parts.
