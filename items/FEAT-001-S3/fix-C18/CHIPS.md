@@ -391,3 +391,12 @@ Scope basis: Triage 10 at 7fede55; not implementation or queue clearance. The mo
 - Expected: unexamined. One transfer should be matched by either half's date, or by a stated date.
 - Why chipped: pre-existing, no automatic money change, no dependence on delivery order.
 
+## X36. A host row removed after its payment failed drops the add-back
+- Observed (`research/IMPACT-c11-g2.md`, `-g3.md`): under a dated balance, a linked and ended host entry adds its amount back. When a later host read no longer lists the row, the cycle shows 0 remaining instead of $100.
+- Expected: unexamined. Needs the host's contract for removed and moved rows (H-03).
+- Why chipped: pre-existing, needs a changed host read, no correction matching involved.
+
+## X37. A restating scheduled notice does not refresh the notice time
+- Observed (`research/REPORT-v12f.md`, P6): three scheduled notices for one payment end at $80 or $100 by arrival order, because a notice that restates the schedule leaves `noticeSentAt` at the older time.
+- Expected: 03:21, NOTES A22.
+- Why chipped: pre-existing, scheduled payments only, outside the correction and statement rules this repair changes.

@@ -2,6 +2,53 @@
 
 verdict: needs-gate
 
+## Delta for this gate: C12-1, re-entry 3
+
+Repository: `/home/claude/ep-src` at baa5d7c9a2d40520cb320217923307745d285579 holds the built repairs, including C10a.
+The rest of this document is the approach already cleared; its source references are to 7fede55 and earlier.
+
+**Required behavior.** R2, from 03:21: arrival order never decides what happened to the money. 03:155: a payment is
+watched until the later of the next cycle's window opening and 14 days after its paid mark, never more than 35 days.
+03:140: that window opens the day after the previous cycle's paid mark when that is later. 03:157: failed is final, and
+a failure ties by amount when exactly one payment fits. NOTES A23 (3): a failure and a receipt tie by the rule a stored
+payment gets, whichever is read first.
+
+**Problem 1.** Reach is computed from payments that still count (`relate.ts:80-98, 135-146`; `combine.ts:125-134`).
+Ending one payment shortens another's reach. $100 paid Oct 10 and $50 paid Nov 1, returned effective Nov 2 and Nov 3,
+leave $200 owed in one order and $100 in the other. The same happens to an earlier sender's returns, to sent-dated
+returns and to cancellations, which use the ordinary end.
+
+**Problem 2.** C10a gave the later end to a stored payment only. One $100 receipt and its return leave $100 owed when
+the receipt is read first, and $0 when the return is read first or shares the email. Before C10a all three agreed.
+
+**Approach.** Owner of both: `src/engine/owner.ts`, the reach computation.
+- C10c. Compute reach from an as-paid reading of the state: a payment that went out and later failed or was cancelled
+  is read as it was before that correction. Three reads use it: the earlier sender's filter, the end date of the amount
+  route, and the cycle that end date is computed for. Nothing else does, and nothing is stored.
+- C10d. State once which end date a correction gets, by its kind, date meaning and sender, and use it also where a
+  receipt meets a failure already read or read beside it.
+
+Necessity: the read has to change where the end date is computed. Keeping the current state there and repairing later
+needs a re-decision path that does not exist, and an untied return leaves no record to repair from. Changing the date
+functions themselves would move receipt placement, notices and credits.
+
+**Blast summary.** Moved: the two date-end reads above. Unmoved, by impact round c11: money, coverage, closure and
+add-back, identifier and cancellation precedence, pairing, receipt placement, credits, displacement, cards, record
+shapes. Competing pairs: two corrections (same result in both orders); a receipt and its correction (same money in three
+readings); a correction and the receipt of a third payment (the stated limit, orders may differ). The store, replay and
+crash behavior are unchanged: the reading is derived from whichever state the resolver is given, so a replay derives the
+same one. New cases introduced: a correction ties to a payment it would have missed after another one ended; a receipt
+between the two ends relates to a known failure instead of being recorded as paid.
+
+**Alternatives rejected.** A floor from all paid dates in C10a alone leaves the ordinary end order-dependent. Counting
+payments as of the correction's date cannot know an earlier failure read later. A flat 35 days contradicts 03:155.
+A stored deadline adds a durable field and keeps what was known when written.
+
+**Premises.** P34 to P37 answered (`VERIFICATION-10`). B3 (later decisions carry later instants) is an S6 obligation
+already recorded; the as-paid reading depends on it as C2's last-held rule does. Open: none.
+
+**Proof.** C18-10u to C18-10aa in DESIGN.md, with expected results derived independently of the code.
+
 ## Source and authority
 
 Active source is `/workspace/scratch/628c0886f810/emailpayments-resume-src` at
@@ -103,12 +150,12 @@ before a dated zero closure; an after-cutoff return therefore remains owed.
 
 C10 adds a **correction-specific** endpoint. Ordinary W is unchanged. On the immediate
 next supplied occurrence use due minus 21 monthly/rounded 70% otherwise, raised to the
-day after K's latest counted payment with no settled predicate. The provisional end
+day after K's latest counted payment with no settled predicate, read as paid (C10c). The provisional end
 is min(mark+35,max(mark+14,that opening)); correction end=max(W,provisional end), with
 ordinary missing-context fallback. Only current-binding failed/returned explicitly
 dated payment, in the existing went-out/host amount routes, use it. One pool combines
 ordinary/extra matches; identifiers, pairs, rivals, trust, probation and finality remain.
-Cancellation, older binding revision, other meanings/routes and ordinary windows stay.
+Cancellation, older binding revision and other meanings keep the ordinary end. C10d gives a receipt the same end.
 
 Separately retain qualified dated zero for earlier payment-settled cycles without
 expanding old-open closure permission. The new path requires counted payment(s), no

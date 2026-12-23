@@ -1741,3 +1741,25 @@ So C12-1 is one member of a class: **the reach of one correction depends on whic
 | P35 | the reading undoes exactly what a correction wrote, and nothing a move or reschedule wrote |
 | P36 | the changed reads are the only ones where another payment's end alters a correction's reach |
 | P37 | the first correction on a state without ended payments is unchanged |
+
+## 44. Round c11, V10, the v12 follow-up and Triage 14
+
+Applied first: Triage 14. C10c is fix-now in C10a and Slice 4. X33 is unreachable: `exposure: none held (DF-01, 2026-12-07)`, severity it would have P1, Non-goals, with one line added to T-X11 and to the CONTRACTS obligations. Direction taken in full: the rule's wording; the limit that reach does not depend on endings but does depend on which payments are known; the credit watch left on the current state; C10c listed with B2 at close. Read 4 (inferred pairs) is dropped on its counsel. The sweep without it shows no money difference in 24000 distinct and equal-amount cases, and its two negative cases show harm.
+
+| Evidence | Disposition |
+| --- | --- |
+| V10 P34, P35, IMPACT-c11-g2 M05 to M08: an ended attempt keeps amount, date, source, keys and marks. The correction gives all it reverses one instant, but an earlier reschedule can share or hold the latest instant | holds, with a boundary. A reschedule only reverses while the source is `scheduled`. An attempt it leaves unplaced that is then cancelled keeps source `scheduled` and is not restored. One upgraded by a receipt gets a new live allocation, whose reversal is the later one under B3. A shared instant within one call needs a schedule and a correction of one attempt in one email in the tail position (V10 P35), and the attempt is then still source `scheduled`. |
+| V10 P36: nine reads change when another payment ends | 3, 4 and 7 (the end dates, including a suspended payment that unblocks settling) are mechanism, C10c. 5 (the key) is C10c. 6 is dropped as above; it differs only for a split payment (X33). 1 and 2 are identifier and cancellation precedence, R3 and NOTES A21, kept. 8 is the same-email receipt's placement, outside: the receipt's cycle is a new payment's (03:142). 9 is the cycle reported when nothing ties: no money, kept. |
+| V10 P37 and IMPACT-c11-g4 M16: no test ties one payment by amount while another is ended | the new acceptance cases supply it. No existing expectation moves under C10c. |
+| IMPACT-c11-g3 D11 and M13: a receipt read after its return uses a shorter end than the return read after its receipt | **mechanism. New C10d.** This repair's own C10a broke the parity NOTES A23 (3) states, so the obligation is the repair's. Sent to triage because the frozen text excludes it. |
+| IMPACT-c11-g4 M13 sets 1 to 3: equal payments whose receipts arrive after corrections are asked about, or tied to another equal payment | outside: which payments are known (Triage 14's limit), receipt placement and equal-amount ambiguity. No writer of a later re-decision exists here (S6). |
+| IMPACT-c11-g3 1b, g2: a host row removed after its payment failed loses the add-back | outside: a changed host read, pre-existing. X36 ticket. |
+| IMPACT-c11-g1 M01 and REPORT-v12-g1 S1: a paired entry hides from a correction its twin cannot take | X34 ticket, unchanged by C10c or C10d. |
+| REPORT-v12f P6: a restating notice does not refresh `noticeSentAt`, so three notices end at $80 or $100 by order | outside this repair (schedules). X37 ticket. |
+| REPORT-v12f P7: overlay ids sort as text, `:10` before `:9` | outside: two overlays with corrected amounts have no producer here. Added to T-X11's id obligations for S6. |
+| M14 and M15: replay recomputes, no rules version; owner cached earlier than facts | holds. X17 at S6. C10c and C10d read whichever state `resolveCorrection` and `resolveReceived` are given, so replay reads the same one. |
+
+Compared with §43's inventory, impact research alone found D11, read 7 and the restating notice. The c11 FOLLOWUP files repeat the v12 follow-ups' questions about unbuilt writers, which REPORT-v12f answered as stated absences or left to S6. No second pass is sent.
+
+V10's eleven unasked questions: 1 is C11's selection snapshot. 2 and 3 are X33. 4 is read 9. 5 is C10a's disclaimer. 6 is §44's outside rows. 7 is C7b. 8 and 9 are S6 (T-X11). 10 is existing behavior, R6.already_ended. 11 is existing finality. None carries a decision.
+

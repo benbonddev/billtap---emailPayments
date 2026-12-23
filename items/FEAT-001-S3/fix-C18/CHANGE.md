@@ -1,6 +1,6 @@
 # Change set: eleventh impact round candidate
 
-Only C10c, the last entry, is new for c11. Comparison source for C10c: baa5d7c9a2d40520cb320217923307745d285579, where every other entry is built. The earlier entries are retained as history.
+Only C10c and C10d, the last entries, are new for c11. Comparison source for both: baa5d7c9a2d40520cb320217923307745d285579, where every other entry is built. The earlier entries are retained as history.
 
 Only C7b was new for c10. Preserve the following c9 history.
 
@@ -186,14 +186,23 @@ effects relate through each allocation and payment transition.
 ## C10c. The state a correction's reach is read from (new this round)
 
 - Where: `src/engine/owner.ts`, `resolveCorrection`; a new pure derivation of `EngineState` used only there.
-- Before: `resolveCorrection` reads the current state for four things. (1) The earlier-revision filter, `watchEnds(state, attempt)`. (2) The end date for went-out attempts and host entries on the amount route, `correctionWatchEnd` or `watchEndsFor`. (3) The occurrence key of a went-out attempt given to that end date, from its last-held allocation. (4) The inferred pairs (`emailHeldByBilltap`) whose host entries are left out of the amount route. Payments already failed or cancelled do not count in (1) and (2), and their pairs are not inferred in (4).
-- After: those four reads use an *as-paid* state derived from the current one:
+- Before: `resolveCorrection` reads the current state for three things that set how far a correction reaches. (1) The earlier-revision filter, `watchEnds(state, attempt)`. (2) The end date for went-out attempts and host entries on the amount route, `correctionWatchEnd` or `watchEndsFor`. (3) The occurrence key of a went-out attempt given to that end date, from its last-held allocation. Payments already failed or cancelled do not count in (1) and (2).
+- After: those three reads use an *as-paid* state derived from the current one:
   - an attempt with lifecycle `failed` or `cancelled` whose source is not `scheduled` is read as `accepted` with no `endedOn`;
   - that attempt's allocations whose `reversedAt` equals the latest `reversedAt` among its allocations are read without `reversedAt`. Any `suspendedAt` or `mergedAt` stays, and allocations reversed earlier stay reversed;
   - an overlay with status `failed` is read as `confirmed` with no `failedOn`, keeping its amount and date;
   - every other record is read unchanged: withdrawn attempts, scheduled and ended-scheduled attempts, cycle records, balance assertions, closures, redaction flags, host rows, links.
   With no ended payment the as-paid state is the current state. The formulas of `windowOpens`, `watchEnds`, `watchEndsFor` and `correctionWatchEnd` do not change.
-- Everything else in `resolveCorrection` reads the current state: the candidate pool, lifecycle classes, identifier matching, amounts and dates of the target, the returned occurrence and owner, the same-email relation, and the cycle given to a correction that ties to nothing. So do facts, rules, coverage, changes, cards, receipts, scheduled notices, credits, statements, displacement and the combined view.
-- Newly allowed: a correction can tie by amount to a payment whose end date is later under the as-paid state than under the current one. Newly refused: a host entry can stay excluded as one half of an inferred pair after the other half ended. Nothing new is stored or emitted.
+- Everything else in `resolveCorrection` reads the current state: the candidate pool, lifecycle classes, identifier matching, amounts and dates of the target, the explicit and inferred pairs that exclude a host entry, the returned occurrence and owner, the same-email relation, and the cycle given to a correction that ties to nothing. So do facts, rules, coverage, changes, cards, receipts, scheduled notices, credits, statements, displacement and the combined view.
+- Newly allowed: a correction can tie by amount to a payment whose end date is later under the as-paid state than under the current one. Nothing is newly refused. Nothing new is stored or emitted.
 - Relies on: ended attempts, reversed allocations and failed overlays keeping their amounts, dates and marks; one correction giving every allocation it reverses the same instant; later decisions carrying later instants.
 - Must keep true: "Arrival order never decides what happened to the money." "The watch lasts until the later of the next cycle's window opening and 14 days after the mark, but never more than 35 days." "Failed is final." A correction ties by amount "when exactly one accepted payment fits".
+
+## C10d. One end date for a correction and a payment, whichever is read first (new this round)
+
+- Where: `src/engine/owner.ts`, `watchedAt`, read by `namesReceived` (a correction and a receipt in one email) and by the reported-failure branch of `resolveReceived` (a receipt read after a failure that tied to nothing).
+- Before: `watchedAt` compares the correction's date with the ordinary end, `watchEndsFor`. `resolveCorrection` compares the same date with `correctionWatchEnd` when the claim is `failed` or `returned`, its `dateMeaning` is `payment` and its sender is current. So a stored payment is reached later than the same payment read from a receipt.
+- After: `watchedAt` receives the correction claim and picks the end by the same condition, from the as-paid state of C10c. A cancellation, a sent-dated claim and every other date meaning keep the ordinary end. The cycle whose window bounds it is still the one the receipt's date is assigned to, read from the current state. The separate allowance for a failure dated up to 5 days before the receipt is unchanged.
+- Newly allowed: between the ordinary and the correction end, a failure and a receipt in one email are read as one transfer (`R6.same_email`, and the receipt relates to the failed payment); a receipt read after such a reported failure relates to it instead of being recorded as a new payment. Nothing new is stored.
+- Relies on: `reportedFailures` carrying the claim's kind, date and `dateMeaning`. The record does not name the sender's revision, so a failure an earlier sender reported is compared with the correction end too.
+- Must keep true: "A failure is tied to a receipt by the watch-period rule a stored payment gets, so the order the two are read in decides nothing" (NOTES A23 (3)). "Arrival order never decides what happened to the money."

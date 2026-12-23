@@ -2,7 +2,7 @@
 // delivery order, one decision per correction with increasing instants. Reports cases whose final money differs.
 // From the module root with dependencies installed: node items/FEAT-001-S3/evidence/v12/order-sweep.cjs . 4000 distinct 7
 // Modes: distinct amounts, equal amounts, split allocations. Order independence is observed, not proved.
-const fs=require('fs'),path=require('path');const root=process.argv[2],N=+process.argv[3],mode=process.argv[4]||'distinct';
+const fs=require('fs'),path=require('path');const root=path.resolve(process.argv[2]),N=+process.argv[3],mode=process.argv[4]||'distinct';
 const ts=require(path.resolve(root,'node_modules/typescript'));
 require.extensions['.ts']=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText,f);
 global.afterEach=()=>{};const S=x=>require(path.join(root,'src/engine',x+'.ts'));

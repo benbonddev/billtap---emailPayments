@@ -2,7 +2,7 @@
 
 ## Overview
 
-Candidate amendment for re-entry 1. Recovery-r1, effective scope triages 4/10/11, c7 and current-source P01–P31 comparisons are folded. C11 no longer depends on deleting foreign records safely. Its capture delta has completed c8 impact research. A fresh review of this candidate remains pending. The superseded approval is not implementation authority.
+Candidate amendment for re-entry 3 (C12-1). Repairs 1 to 3 are built and cleared at baa5d7c. Slice 4 is built except for C10c and C10d, which replace C10a's reading of counted payments. A fresh review of this candidate remains pending. The superseded approvals are not implementation authority.
 
 Six findings of a blind review of the pure decision engine (`src/engine`, commit `f91b06b`) are folded at their root,
 with the defect classes they belong to:
@@ -29,7 +29,7 @@ this repair is ticketed.
 
 ## Scope
 
-In scope: C1–C11 in the existing four slices, under effective triages 4/10/11. Their scope is established; the new mechanisms still require design clearance.
+In scope: C1–C11, with C10c and C10d in Slice 4, in the existing four slices, under effective triages 4, 10 to 15. Their scope is established; the new mechanisms still require design clearance.
 
 - Slice 1: C2 (one allocation-state rule, one last-held rule) and C1 (the lineage move carries every allocation).
 - Slice 2: C3 (one canonical order; readers that choose say what they prefer; one rule for a claim's amount) and C8
@@ -77,6 +77,11 @@ chip, with its ticket. None is done here, and none may be done here under this d
 - T-X28: priority of a reported failure against live/withdrawn/numbered attempts: ticket; preserve its existing tier while C5 collects every member within the tier (Triage 4).
 - T-X29: positive past_due evidence ignored while later payments cover it; independent positive-balance admission/retention repair, P2, separate engine work then S6 preservation (Triage 10). Any demonstrated higher-severity history is investigated at that severity.
 - T-X30: earlier-revision past_due can reach a cycle without its existing-payment authority; independent owner/facts/rules repair under 03:133, P2, with S6 binding-revision contract (Triage 10).
+
+- X33: a returned payment held on two cycles at once lifts only one cycle's closure: excluded, no supported operation creates two unreversed allocations for one payment (Triage 14). **exposure: none held (DF-01, 2026-12-07)**. Severity it would have: P1. T-X11 and the CONTRACTS obligations carry the limit: nothing may place one payment on two cycles at once until a correction of it un-closes, adds back and decides coverage per cycle.
+- X34: a pair hides a host entry whose own date fits a correction its email half cannot take: ticket.
+- X36: a host row removed after its payment failed drops the add-back: ticket, with H-03.
+- X37: a restating scheduled notice does not refresh the notice time: ticket.
 
 X27 is **in scope**, C10/Slice 4, under D-014 and Triage 4. A statement-first correction
 that misses its payment or loses the dated zero evidence cannot be left for closing
@@ -646,6 +651,9 @@ c7f A F02; it does not prove the missing producer's digest or transaction mappin
 | Zero closure of D | Positive statement of D | D-013 lifts to positive balance | Built reverse may close zero | Either prefix observable | Preserve explicit T-X15 difference; no false universal arrival-order claim |
 | Dated zero statement | Return dated only by sent time | Return reconciles | Statement after return retains zero plus add-back without that question | Either prefix observable | T-X16 outside; preserve C18-10f difference |
 | Older zero closure D0 and post-D0 payment | Return after D and later zero statement D | Return then statement lifts older closure and exposes add-back | Statement then return reopens under later date | Prefix can be closed | Slice 4 C18-10g; final figure agrees |
+| Correction of payment A | Correction of payment B, same bill | B's reach is computed with A as paid | A's reach is computed with B as paid | Prefix carries one ended payment; a retry of either is `R6.already_ended` | Slice 4 C18-10u–10y/10aa. Same final payments and money in both orders |
+| Receipt of a payment | Correction of that payment | Stored payment, reached to the correction end | Correction ties to nothing; the receipt reads it as a reported failure to the same end. In one email both read the same end | Prefix after the correction alone is an alert with no record; S6 must supply `reportedFailures` | Slice 4 C18-10z |
+| Correction of a payment | Receipt of another payment that lengthens the window | Correction may tie to nothing | Correction may tie | Either prefix stands | Stated limit of C10c. No promise of agreement, no re-decision here |
 | Lineage move | Return/correction on moved payment | Last-held key and all marks/figure travel; return reads successor | Return marks/figure then move preserves them | Moved or ended supplied prefix | Built Slice 1 C18-1a–1c; target-field conflicts T-X2 separate |
 | Receipt | Withdrawal/Undo | Existing receipt result then later withdrawal | Withdrawn input makes receipt ask rather than recreate | Withdrawal writer is future S6, not engine proof | Preserve C4 stages/C18-4a–4g; S6 action obligations remain |
 | Receipt | Failure/report evidence | Receipt evaluated before new evidence may record or ask; later failure applies its own rule | Later receipt reads all fitting dates and asks or keeps evidence by C5 | Different valid as-of prefix | C18-5a–5g; do not promise equal intermediate decisions; same-email rank retained |
@@ -679,7 +687,7 @@ independent reports. V7 identifies cross-bill reads. Retain their full invocatio
 | Receipt relationship/group for one interpretation | create/reschedule/attach/status/reverse/suspend/move, host/pending/report inputs, T0–T5, facts/rules/card builders (C M07–10) | Changed C4/C5/C7/C7a/C7b, Slice 3 4a–4g/5a–5g/7a–7l; every group member/date retained. Existing no-owner/global guards, sole scheduled placement and kept-evidence empty effects preserved. |
 | Credit group for one interpretation | Accepted lifecycle, numbers, amounts, watch/last-held changes and host/home alternatives (D M11–13) | Changed C6/C7, Slice 3 6a–6i/7c; exact group first, all IDs before anchor. Cross-binding neutralization, paired-host separation and no writes preserved. |
 | Remaining/settlement/balance date for one occurrence | Attempts/allocations, overlays/host payments, apply_statement, assertions/closures, unclose/pastDue, lineage, hold/end_hold (B M06, E M16, F M17–19) | Changed C9/C10, Slice 4 9a–9h/10a–10g/10o–10s; existing arithmetic consumed with new eligible evidence. Positive covered figure and earlier-revision past_due remain T-X29/T-X30. |
-| Correction payment pool and date eligibility | Exact IDs, corrected host amount/date, ordinary watch, statement/settlement/counting/host changes (E M14–16) | Changed C10a only, Slice 4 10b/o/p/r/s; one pool, pairing and authority preserved. Ordinary credit/report/receipt/schedule/older-revision/cancel watches fenced from new helper. |
+| Correction payment pool and date eligibility | Exact IDs, corrected host amount/date, ordinary watch, statement/settlement/counting/host changes (E M14–16; c11 G1 M01–M04, G3 M10–M11; V10 P36) | Changed C10a, C10c, C10d, Slice 4 10b/o/p/r/s/u–z/aa; one pool, pairing and authority preserved. C10c covers both senders and every kind. C10d covers a same-email receipt and a reported failure. Credit, receipt placement and schedule windows keep the current state and the ordinary end. |
 | Allocation location and ended row for one transfer | Lineage/re-key, reversal, suspension, scheduled move, paired/withdrawn representation (A M02, C M10, D M13) | Carried built C1/C2, Slice 1 1a–1e/2a–2e; later slices preserve them. Target fields/pending lineage and scheduled-suspension visibility stay T-X2/T-X11. |
 | Card target set for one question | Single/multiple receipt, correction, credit, several-owner and placement builders (C M08, D M12) | Changed C7/C7a/C7b, Slice 3 7a–7l plus group cases. Picker keys equal offered keys. Action transport, persisted member recovery and stale-answer handling are owed at S6, currently excluded from built behavior. |
 | Serialized record / supplied identity / revision | Generic schema/codec/store transaction/effects and ID allocation (c7f A F02/F03) | Preserved interface and sequence semantics, no store edits. Engine raw-context/codec checks Slice 2 prove only that boundary. External contentDigest, renaming, restore and commit mapping remain unbuilt S6 obligations. |
@@ -776,7 +784,8 @@ absent, return W, preserving its 35-day fallback. Otherwise compute:
 - lead = 21 calendar days for monthly; otherwise round(0.7 * cycleDays);
 - provisional opening = next.dueDate minus lead;
 - if K's combined result has counted payments, raise that opening to the day after
-  its latest counted paid date when later; **do not require K to be settled**;
+  its latest counted paid date when later, read from the as-paid state below; **do not
+  require K to be settled**;
 - provisional end = min(m + 35 days, max(m + 14 days, provisional opening));
 - correction end = max(W, provisional end).
 
@@ -785,7 +794,8 @@ Use this endpoint only for **current binding revision**, kind failed/returned,
 amount/date routes of `resolveCorrection`. A mark must still be on/before the claim's
 explicit date; both ends are inclusive. Accepted attempts and ended non-scheduled-source
 attempts are the existing went-out class. Do not extend scheduled/never-out matching,
-cancellation, same-email hypothetical receipts, credit or reported-failure watches.
+cancellation or credit watches. C10d gives a same-email receipt and a reported failure
+the same end a stored payment gets.
 Earlier revisions retain their ordinary prefilter and ordinary amount watch. Exact
 identifiers retain their existing precedence and conditions; no new identifier bound.
 
@@ -800,6 +810,23 @@ does not promise invariance under arbitrary schedule/host/payment changes.
 This technical proposal fills D-014's earlier-cycle matching gap. It is not an owner-
 selected algorithm or a recovered D-016 ruling. Its choice and alternatives are recorded
 by the current designer after scope triage and brought forward at S3 acceptance.
+
+**Reach is read from payments as they were paid (C10c, C12-1).** A correction that ends one payment must not change which other payment a later correction reaches. `resolveCorrection` therefore computes reach from an *as-paid* reading of its state, a pure derivation that stores nothing:
+
+- an attempt with lifecycle `failed` or `cancelled` and a source other than `scheduled` is read as `accepted`, without `endedOn`;
+- its allocations whose `reversedAt` equals the latest `reversedAt` among that attempt's allocations are read without `reversedAt`. `suspendedAt` and `mergedAt` stay. Allocations reversed earlier stay reversed;
+- a `failed` overlay is read as `confirmed`, without `failedOn`, with its amount and date;
+- every other record is read as stored, including withdrawn, scheduled and ended-scheduled attempts, closures, balance assertions, redaction flags, links and host rows.
+
+With no ended payment, the reading is the state itself. Exactly three reads use it: the earlier sender's filter (`watchEnds`), the end date of the amount route for went-out attempts and host entries (`correctionWatchEnd` or `watchEndsFor`), and the occurrence key given to that end date. The four date formulas do not change; they receive the as-paid state. So the rule covers every reach this resolver computes: both senders, every kind and both end dates.
+
+Everything else reads the current state: the candidate pool and its lifecycle classes, identifiers and their precedence, amounts and marks, the pairs that exclude a host entry, the owner and occurrence returned, the cycle reported when nothing ties, facts, rules, coverage, money, closures, add-back, cards, receipts' placement, notices, credits and displacement. The credit watch stays on the current state on purpose: it decides whether to ask, not what is owed.
+
+*Limit.* Reach does not depend on which payments have ended. It still depends on which payments are known: a correction read before another payment's receipt, when that payment would have lengthened the window, ties to nothing and alerts. The engine has no later re-decision, and this repair adds none.
+
+*Why this reading.* 03:140 and 03:155 run windows and watches from a paid mark. A failure is dated and final, and does not unmake the day the payment was marked paid. NOTES A22 already matches the ended target "as it was before it ended". Counting only payments that stood on the correction's effective date fails when the other payment's earlier failure is read later, because the first decision cannot know it. A flat 35 days contradicts 03:155. A stored deadline would keep whatever was known when it was written. Reach only widens, inside the unchanged 35-day cap.
+
+**One end date in every reading order (C10d).** C10a gave a stored payment a later end than the same payment read from a receipt, which broke NOTES A23 (3): with one $100 receipt and its return, October owed $100 when the receipt came first and $0 when the return came first or shared the email. `watchedAt`, read by `namesReceived` and by the reported-failure branch of `resolveReceived`, now takes the correction claim and chooses its end by the condition `resolveCorrection` uses, from the as-paid state: the correction end for a payment-dated `failed` or `returned` claim, otherwise the ordinary end. One function states that choice for all three readers. The cycle bounding a receipt that is not stored is still the one its date is assigned to in the current state, and the allowance for a failure up to 5 days before a receipt is unchanged. A reported failure does not name its sender's revision, so one from an earlier sender is compared with the correction end. That can only keep a receipt as evidence or ask about it, never record a payment.
 
 #### C10b. Dated-zero retention without new settlement authority (Slice 4)
 
@@ -929,6 +956,13 @@ semantically different answers; no expected result comes from running the engine
 | C18-10q eligibility controls; Slice 4 | No-return payment-settled retains zero without closure, card, monitoring or hold changes. Before/on/after cutoff, newer figure, equal conflict, user Skip, canceled, open/closed-redacted, statement-closed, stale/digest/locator/agreement/uncertainty and missing-date controls exercise every new-path condition. statement_balance target preserves its existing card-only/open eligibility and gains no settled-cycle write. |
 | C18-10r endpoint and rival pool; Slice 4 | Pin ordinary W, provisional endpoint and union with literal dates: mark Oct10, next due Nov15 gives provisional Oct25; next statement Oct20 gives ordinary Oct24; Oct25 matches, Oct26 does not unless ordinary W is later. Include mark start, day before, inclusive 14/35 limits, cap+1, monthly/nonmonthly rounding, missing key/bill/next and supplied canceled next. Add two distinct fitting payments across ordinary/extra ranges: reconcile names both; explicit identifier still selects its named live payment. |
 | C18-10s scope and lifecycle; Slice 4 | Earlier binding revision, cancelled, scheduled/never-out and non-payment date meanings keep ordinary behavior. Untrusted/probationary cases never apply added automatic corrections; conflicting number excludes. A later already-ended notice remains evidence-only when it still matches. Counted-date floor applies with/without settlement and does not double-count pairs. Both replay and current decide see the same retained matching inputs. |
+| C18-10u two returns, both orders; Slice 4 | K due Oct15 owed 20000, $100 paid Oct10 and $50 paid Nov1, next due Nov15 with a statement dated Oct20. Returns: $100 effective Nov2, $50 effective Nov3. In both orders both payments end and K owes 20000, as host entries, email payments, linked and inferred pairs (also a pair whose halves are dated up to 5 days apart), and with an exact number. |
+| C18-10v dates around the shared floor; Slice 4 | From 10u, both orders: the $50 return effective Nov2 or Nov1, or the $100 return effective Oct25 or Oct26, end both, 20000. The $100 return effective Nov3 is past its end (Nov2): it ties to nothing and K owes 10000 in both orders. The end never passes 35 days after the mark. |
+| C18-10w the ordinary end; Slice 4 | $100 paid Oct10 and $50 paid Nov1 on a cycle whose whole amount is 10000, no statement on the next cycle. Two returns effective Nov2 and Nov3 from an earlier sender, two dated only by when they were sent, and two cancellations of the accepted payments: both payments end and K owes 10000 in both orders. |
+| C18-10x three payments; Slice 4 | K due Nov6, next due Dec6: $100 paid Oct10, $50 paid Nov1, $30 paid Nov20. Returns effective Nov2, Nov18, Nov21. K owed 20000: all end and 20000 in all six delivery orders and all six index orders of one email. Expected 18000, payment-dated and sent-dated: 18000 in all twelve. |
+| C18-10y what is and is not restored; Slice 4 | A user-corrected date still counts after that entry fails. An ended `scheduled` payment and a withdrawn one never lengthen a watch. A payment suspended when it ended is read as suspended. An earlier rescheduled allocation stays reversed. Two fitting payments still Reconcile. A repeated notice stays `R6.already_ended`. An unlinked host entry is excluded by a pair only as the current state says. With no ended payment every S-77 row and tie is unchanged. Inputs are not mutated, and each decision replays from its own context. |
+| C18-10z one receipt and its return, three readings; Slice 4 | K due Oct15 owed 10000, next statement Oct20. Receipt $100 dated Oct10, return dated Oct25, no number. Receipt first, return first (then supplied as a reported failure) and both in one email: K owes 10000, and at most one attempt is stored, ended. Dated Oct26 the return ties to nothing in any reading and K owes 0. A sent-dated or cancelled notice keeps the ordinary end, Oct24, in all three. A return dated up to 5 days before the receipt keeps its present result. |
+| C18-10aa generated orders; Slice 4 | A seeded generator builds two or three payments of distinct amounts on three cycles, as host, email, linked and inferred forms, with optional statement, expected amount, balance and closure, and one correction each of any kind and date meaning. Every delivery order gives the same remaining, settled state, totals and ended payments. It fails at baa5d7c. |
 | C18-10t synthetic S-14, original inputs unchanged, Slice 4 | The verified October 1 statement yields exactly four changes. August 7 has a counted payment and no prior CycleState. Record only its zero balance dated 2026-10-01, without closure or hold action. Close September 7 as `settled_per_statement` as of that date, apply the October 15 statement dated October 1 with expected 10000 cents on statement basis, and mark the binding statementSeen. Keep the owner, signer, digest, outcome, rule and empty cards/effects. After applying, August uses the dated balance with 0 remaining and 10000 counted, settled. September has 0 remaining and 0 counted, settled. October has 10000 remaining and 0 counted, open. No new payment or allocation. |
 | C18-11a cached view; Slice 2 | Use recovery-r1 G4 M11's valid generic statement then locator receipt for a variable bill: initial statementSeen=false, range whole-bill, lastPaid=10000. Original later receipt is Auto/in_range_on; JSON/record-round-trip replay must reproduce its outcome/rule/facts and original selection, retaining false selection view and true evaluation view. A qualifying statement-backed amount is the negative control. |
 | C18-11b first actual main resolution; Slice 2 | G4 M09's earlier event changes the next event from provisional A+B owner to single A. Capture the post-earlier-event actual selection, not initial state. Exact key is 1:scheduled; replay owns A. |
@@ -1107,8 +1141,13 @@ is not asserted by passing pure-engine tests.
 - P-8 (D-014): a $0.00 statement read after a return it predates closes the cycle (settled), while read before it the
   return reopens the cycle (owes): reading order decides (Q-A, observed; the earlier-cycle variant too). NOTES A30 (1):
   a statement's closure is a $0.00 balance as of its date.
+- P-9 (C12-1, X35): how far a correction reaches is computed from payments that still count (`relate.ts:80-98`,
+  `:135-146` at baa5d7c), so one applied correction shortens another's reach, and the same two returns leave 20000 or
+  10000 owed by delivery order. C10a's later end also applies only to a stored payment, so one receipt and its return
+  leave 10000 or 0 owed by reading order.
 
 **Change.**
+- C10c/C10d in Re-entry contracts (C12-1, Triages 14 and 15): one pure as-paid derivation, read by three reads of `resolveCorrection`; and one choice of end date shared by `resolveCorrection` and `watchedAt`. No other file's behavior changes.
 - C10a/C10b in Re-entry contracts are required under Triage 10 for correction-only endpoint and evidence retention independent of closure permission. C18-10b is strengthened and C18-10o–10s are added. C18-10t applies C10b to an existing preservation case.
 - C9 in `statementChanges`: (a) when the statement writes `expected` with a statement date and the stored assertion is
   dated earlier, it also emits `set_balance_assertion` (its amount, its date); (b) when it emits `clear_closure` of a
@@ -1141,8 +1180,13 @@ is not asserted by passing pure-engine tests.
 - Shipped after Slices 1 to 3, the change set is complete; shipped earlier, nothing in Slices 1 to 3 depends on it.
 
 **Acceptance.**
-- C18-9a to C18-9h, C18-10a to C18-10g (including the strengthened 10b), and C18-10o to C18-10s, in `reviewCycle18.test.ts`, each in both reading orders where a pair is
+- C18-9a to C18-9h, C18-10a to C18-10g (including the strengthened 10b), C18-10o to C18-10s, and C18-10u to C18-10aa, in `reviewCycle18.test.ts`, each in both reading orders where a pair is
   named, with figures worked from 03:161, MN-62 and the rulings; commands as above.
+- C18-10u to 10aa catch these wrong repairs: a floor from kept paid dates that leaves the ordinary end alone (10w, the
+  sent-dated half of 10x); payments counted as of the correction's date (10v); a flat 35 days (10v's Nov3, 10z's Oct26);
+  restoring every reversed allocation or a scheduled payment (10y); extending only the stored-payment route (10z).
+- S-77's row `same-email-hypothetical` states C10a's old exclusion. Its expectation changes only for the relation of the
+  two claims in that email, through a new independently derived and reviewed supplement. Amend only that test case.
 - C18-10t in the named S-14 test catches both dropping the zero evidence and converting it into a second closure.
 - Wrong repairs these catch: deleting the assertion instead of replacing it (C18-9b reads settled); leaving the
   same-date clause as D-012 wrote it (C18-9f stays settled); dropping a statement's own expected amount and minimum due
@@ -1193,6 +1237,10 @@ Each reads a changed surface; the evidence shows nothing it relies on changes.
 
 ## Residual Risks Accepted
 
+- A correction read before the receipt of a different payment that would have lengthened its window ties to nothing
+  (C10c's limit). The cycle named by such an alert can differ by order; no money does.
+- C10c and C10d are proposed readings of "paid mark" and NOTES A23 (3), listed with C10a for the owner at S3's close (B2).
+- A decision stored before this change would replay with the new reach. DF-01 (2026-12-07): none is stored. X17 owns versions at S6.
 - Two reading-order pairs still differ, each ticketed: a return dated only by its sent time read before a dated $0.00
   statement (T-X16), and a $0.00 statement of a date read after an amount due of that date (T-X15).
 - C2 relies on S6 giving each committed decision an instant later than every stored one (B3); until S6 exists, the
@@ -1226,4 +1274,6 @@ gate's verdict is `05_GATE.md`; the scope triages are `SCOPE.md`; the rulings ar
 | Q-A (settle 1) | impact research | observed | owed (R8, D-014) | P-8 | 4 | owed: C18-10a to C18-10g and C18-10o to C18-10s |
 | C7-1, C7-2 | independent external review | confirmed | owed (R2, R3) | P-2 | 2 | purpose-specific amounts and full membership order, C18-3a–3t and 11f |
 | X31 | recovery-r1 G4 | confirmed | owed (R5) | P-5 | 2 | exact cached-unit replay, C18-11a–11i |
+| C12-1 | external review C12, round v12 | confirmed, expanded to the class | owed (R2) | P-9 | 4 | owed: C18-10u to C18-10y and C18-10aa |
+| X35 | impact round c11 | confirmed, introduced by C10a | owed (R2) | P-9 | 4 | owed: C18-10z |
 | X27, X32 | Triage 4, recovery-r1 G1/G2 | confirmed | owed (R8) | P-8 | 4 | match endpoint and retention, C18-10b/10o–10s |

@@ -612,3 +612,16 @@ Verbatim external review in 07_CYCLES/C12.external.md and RAISE-C12-1.md. P1, C1
 - Truth: confirmed and wider. `DIAGNOSIS.md` §43: the class is every state read that lets one applied correction move another's reach. Members beyond the raise: sent-dated, cancelled and earlier-revision corrections through the ordinary watch, split attempts and inferred pairs.
 - Closure state: owed by repair 4 through C10c.
 - Escape: diagnose · an observed example was promoted to a class · the one-return acceptance cases were read as proof of a stable endpoint. Method change: every proposed rule that reads a projection is run over every order of the writers of that projection before review.
+
+## X35 — receipt and return reading order under C10a
+
+RAISE-X35.md verbatim.
+
+- Truth: confirmed at baa5d7c by three deliveries of one receipt and its return. The pre-C10a engine agreed in all three.
+- Relationship: owed under R2 and NOTES A23 (3). Introduced by C10a, repair 4.
+- Closure state: owed by C10d, C18-10z, subject to triage 15.
+- Escape: impact research · the evidence was there but not integrated · C10a's exclusion list was carried from its own text and never compared with the sites that share the rule. Method change: a rule that moves one of several sites deciding one fact lists every site and its order pair.
+
+## X33 — a returned payment held on two cycles
+
+RAISE-X33.md verbatim. Truth: confirmed on a constructed state. Relationship: unrelated, boundary Triage 14. Closure: inapplicable, `supportive`, examined: SCOPE 14 @ baa5d7c. Non-goals.

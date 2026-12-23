@@ -11,11 +11,11 @@ Earlier extensions D-004, D-008 and D-015 remain history. No consumed counter re
 | Scoped re-gates after the first gate | 3 | 2 | 6 |
 | Deep review cycles per lineage | 12 | 18 | 22 |
 | Review returns across lineages | 12 | 36 | 40 |
-| Dispatches across roles and re-entries | 180 | 166 | 191 |
+| Dispatches across roles and re-entries | 181 | 166 | 191 |
 | Outer S3 code review cycles | 18 | 27 | 31 |
 
 Current role totals: plan1 21; plan2 115; verify 10; investigate 6; gate 4;
-red-team 1; closer 8; architect 15. Sum: 180. Next new dispatch: 181.
+red-team 1; closer 8; architect 16. Sum: 181. Next new dispatch: 182.
 
 The last published orientation only counted 100 dispatches and impact c1-c5. The
 later session's conversation record reports completed consumption through dispatch
@@ -257,3 +257,7 @@ c11: impact round 11 of 14, C10c only.
 179: Impact round c11 group 3, plan2-research-questions-fix. sonnet high, fresh Claude subagent.
 
 180: Impact round c11 group 4, plan2-research-questions-fix. sonnet high, fresh Claude subagent.
+
+181: Scope triage 15 on C10d, new evidence RAISE-X35, project-architect (triage). fable xhigh, fresh Claude subagent.
+
+173, 176, 177, 178 and 180 returned complete or triaged. 174 returned incomplete only for unasked questions, disposed in DIAGNOSIS §44. 175 and 179 returned partial for writers that no code here has. All saved verbatim.
