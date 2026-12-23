@@ -1761,5 +1761,7 @@ Applied first: Triage 14. C10c is fix-now in C10a and Slice 4. X33 is unreachabl
 
 Compared with §43's inventory, impact research alone found D11, read 7 and the restating notice. The c11 FOLLOWUP files repeat the v12 follow-ups' questions about unbuilt writers, which REPORT-v12f answered as stated absences or left to S6. No second pass is sent.
 
+Triage 15 applied: C10d is fix-now in C10a and Slice 4. Direction taken in full: the rule at its scope, the missing sender revision added to B3, the changed S-77 mode named, C10d listed with B2. It withdraws Triage 14's line about the same-email receipt watch, which decides money. C10d was not an entry when c11's missions were written. Its site, both callers and every other reader of the same fact are nevertheless in that round: G3 M10 to M12 (D3, D5, D7, D11, "no others" by Triage 15), G1 M02 (callers of the end dates) and G4 M13 (reading orders with reported failures). No footprint of C10d is outside those reports, so no further impact round is sent.
+
 V10's eleven unasked questions: 1 is C11's selection snapshot. 2 and 3 are X33. 4 is read 9. 5 is C10a's disclaimer. 6 is §44's outside rows. 7 is C7b. 8 and 9 are S6 (T-X11). 10 is existing behavior, R6.already_ended. 11 is existing finality. None carries a decision.
 

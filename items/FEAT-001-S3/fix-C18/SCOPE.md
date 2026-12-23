@@ -1981,3 +1981,122 @@ tree:
         sha256: 38d711df74d91b3b7aafc14250c47435afd6ed96db34d84886c5925996733513
 # Heads and digests were rechecked before return and had not moved.
 ```
+
+## Triage 15
+
+## Triage 15
+
+### Direction
+
+**Smallest coherent repair.** Keep C10d inside C10a and Slice 4, beside C10c. It changes one function, `watchedAt` (`owner.ts:329-332`), which has two callers: a failure and a receipt in one email (`namesReceived`, `owner.ts:300`) and a receipt read after a failure that tied to nothing (`owner.ts:478`). Nothing else in the four slices moves. The credit watch stays as it is.
+
+**The rule at its scope.** Whether a failure reaches a payment does not depend on whether BillTap read the payment's receipt before, with or after the failure. That is NOTES A23 (3), and it covers every reader that ties a failure to a payment by amount and date: `resolveCorrection` for a stored payment, `namesReceived`, and the reported-failure branch of `resolveReceived`. IMPACT-c11-g3 M11 lists them as D3, D5, D7 and D11, and there are no others. Say this once in the design, so that the next change to the stored reader's end date or state carries the other two with it.
+
+**One misreading behind X35.** C10a's text treated the two receipt-side watches as separate watch users, like the credit watch. They are the same tie, read in another order.
+
+**A correction to Triage 14.** Its Direction said the same-email receipt watch decides "whether a question is asked, not what is owed". That is wrong for `watchedAt`: it decides whether a receipt is recorded as a payment or kept as evidence, so it decides the money (X35, and the run below). I withdraw that line for `watchedAt`. It stands for the credit watch, which only asks or ignores and writes nothing (`DESIGN.md:747`).
+
+**Beyond the one id.**
+- **The reported record has no sender revision** (`types.ts:70-75`). On the stored path an earlier sender's failure gets the ordinary end and reaches only its own payments (`owner.ts:626-628, 642`). On the reported path the engine cannot tell, so C10d compares it with the correction end, as CHANGE.md says. This gap already exists inside the ordinary watch; C10d carries it out to the correction end (derived, not run). State it as a limit and add it to B3 for `context/CONTRACTS.md`: the record needs the sender's revision before the earlier-sender rule can apply. Do not widen C10d for it.
+- **With no reported failure supplied, the return-then-receipt order records the payment as paid whatever its date**, even inside the ordinary watch (run here). That is B3's existing obligation on S6, which is unbuilt. So the reported route's result is specified and built in the engine, and available only once S6 supplies the record. The same-email route is available today in one `decide` call.
+- **The accepted S-77 row** (`reviewCycle18.test.ts:2530`, mode `same-email`) pins the exclusion C10d removes. Its ledger assertion does not discriminate: that fixture owes 15000 either way. Name it as a changed test with the reason, and prove the money on X35's $100 form.
+- **List C10d with C10a and C10c in B2** for the owner at S3's close. No spec text describes the correction end at all (IMPACT-c11-g4 M16.1).
+- C10d adds one more reader to X17's version rule, as C10a and C10c did. Not a new item.
+
+| Item | Disposition | Reason and evidence | Follow-up | decided-by |
+|---|---|---|---|---|
+| C10d | `fix-now` | **Required behavior.** R2: arrival order never decides the money (03:21; principle 3; `DESIGN.md:199`). NOTES A23 (3) makes the receipt-side ties use "the watch-period rule a stored payment gets ... so the order the two are read in decides nothing" (`S3-DESIGN-NOTES.md:666-668`). X27, a statement read first that makes a return miss its payment, has been in scope since Triage 4 (`DESIGN.md:81-83`). The owner's instruction: "When a fold extends a rule to another path, carry over every condition the original path holds" (`SOURCE.md:9-13`). **What stays wrong without it, run here at `baa5d7c`.** October owes $100; receipt of $100 dated Oct 10; November statement dated Oct 20; return of $100 payment-dated Oct 25. Receipt then return: October owes 10000. Return then receipt (return supplied in `reportedFailures`): 0, settled, the payment `accepted`. Both in one email, as two events or one: 0, settled. With the statement as a third email, four of the six delivery orders owe 10000 and two (statement, return, receipt; return, statement, receipt) end settled at 0. That is a false "paid" after a verified return, the error principle 7 ranks worst. **This repair made the split.** At `8d54b33` (`2c14f48~1`, before C10a) the three deliveries agree at 0, and with the statement as an email two orders owe and four are paid. C10a repaired the two orders where the payment is stored first and left the two where the receipt is read last. So this is X27's own class half-repaired, and a preserved rule (A23 (3)) broken by this repair's change; it is not an independent defect to ticket. **The gap can be wide.** Statement Oct 12, payment Oct 1, return Oct 20: same split (ordinary end Oct 15, correction end Oct 25). **Reachable by supported operations.** The same-email route is one `decide` call in the built engine; spec 05 names emails that carry a return and a receipt (SEQ-40, 05:381). `reportedFailures` is a typed engine input with a stated contract (`types.ts:61-67`). So DF-01's empty population does not make it `unreachable`. **No cheaper layer.** The comparison is inside the engine (`owner.ts:331`), so S6 cannot correct it. An untied return on an open cycle is an alert with no card and no record, and applied decisions are never decided again (REPORT-v12-g3 M11.3 to M11.5; `08_HANDOFF.md:418-426`, DD-26). **Not `owner`.** Nothing is narrowed and no new policy is set: C10d applies A23 (3). The clause it reverses ("Do not extend ... same-email hypothetical receipts ... or reported-failure watches", `DESIGN.md:787-788`) is the designer's own technical text, not a ruling (`DESIGN.md:800-802`). A past gate does not close it. **Counter-case tested.** An unrelated failure of the same amount dated in the gap makes a good receipt "kept as evidence", a false "unpaid". The stored path gives the same result in the other order, the ordinary watch already works this way (A21 (2)), and the user recovers with one tap. A retry receipt dated after the failure still asks through the unchanged 5-day allowance. | The design owns it; it takes impact research as a changed entry under the orchestration's rules. This row clears no gate. **Proof that would detect failure**, each figure worked from the rule: X35's three deliveries all owe 10000 (Oct 25 is the inclusive correction end, Nov 15 less 21 days); the six orders with the statement as an email all owe 10000; the Oct 1 / Oct 12 / Oct 20 form owes 10000 in every delivery. **Controls that must not change** (all agree across deliveries today, run here): return Oct 24 owes 10000; return Oct 26 leaves 0; no November statement owes 10000; `failed` behaves as `returned`. **Negative cases carried from the stored path:** a cancellation and a sent-dated return keep the ordinary end (0 in every delivery today); the number route has no date bound; the 5-day allowance; a failure dated before the receipt; the 35-day cap; no next cycle or no key gives mark plus 35 on both ends; the floor from another counted payment on the cycle, read as paid (C10c); C5's every-fitting-date rule with one failure inside the ordinary watch and one in the gap. **Changed test:** `reviewCycle18.test.ts:2530`, mode `same-email`; mode `reported` has no receipt and stays. **Limits to state:** the sender-revision limit and the S6 supply obligation, as in Direction. **Yours to decide:** the mechanism, including reading the cycle from the current state and the end from the as-paid state. I see no case against it: the cycle is where this receipt would be placed if recorded now. | architect-recommendation |
+
+No row is `owner` or `settled`, so there is no decision card. C10d joins C10a and C10c in B2 for the owner at S3's close.
+
+### Decision record
+
+**C10d.** Keep C10d in C10a and Slice 4: `watchedAt` uses the end date `resolveCorrection` uses, under the same condition (current sender, `failed` or `returned`, `dateMeaning: payment`), from C10c's as-paid state. Rule and scope: a failure reaches a payment by one watch rule whether the payment is a stored record or a receipt read with or after the failure; it covers `resolveCorrection`, `namesReceived` and the reported-failure branch of `resolveReceived`, and no other reader · rationale: R2 and A23 (3) require it, X27's class is in scope, the money differs by delivery order at `baa5d7c` and did not at `8d54b33`, and no other layer can recover it · alternatives rejected: `ticket` (the split is this repair's own, inside R2 and X27); `other-layer` at S6 (the comparison is the engine's; nothing re-decides an applied alert); `unreachable` on DF-01 (supported operations produce it); `owner` (no narrowing, no new policy; the reversed clause is technical text); withdrawing C10a so the readers agree again (reopens X27's false "paid"); extending the credit watch too (it writes nothing) · decided-by: architect-recommendation · premises: [S15-P1, S15-P2, S15-P3, S15-P4, S15-P5, S15-P6].
+
+**S15-P1: verified (observed, run).** At `baa5d7c`: bill fixed, October due Oct 15 owing 10000, November due Nov 15 with `statementDate` Oct 20. Receipt 10000 dated Oct 10, return 10000 dated Oct 25, no numbers. Receipt then return: `R9.auto`, `R6.failed.reopen`, remaining 10000. Return then receipt with the return in `reportedFailures`: `R6.open.alert`, `R9.auto`, remaining 0, settled. One email (two events, or one event with both claims): `R6.open.alert`, `R9.auto`, remaining 0. Controls: return Oct 24 gives 10000 in all (`R9.kept_as_evidence`; `R6.same_email`); Oct 26 gives 0 in all; no November statement gives 10000 in all; cancelled and sent-dated give 0 in all; both numbered gives 10000 in all. Statement as a third email, return Oct 25: P,S,R / P,R,S / S,P,R / R,P,S owe 10000; S,R,P and R,S,P end at 0, settled.
+
+**S15-P2: verified (observed, run).** At `8d54b331` (`2c14f48~1`; `correctionWatchEnd` absent from `relate.ts` and `owner.ts`): the same three deliveries all end at 0. Six orders: P,R,S and R,P,S owe 10000; the other four end at 0. The Oct 24 and Oct 26 controls match `baa5d7c`.
+
+**S15-P3: verified (source; callers enumerated by search of `src/engine`).** `watchedAt` is called at `owner.ts:300` and `owner.ts:478` only, and uses `watchEndsFor` (`owner.ts:331`). `resolveCorrection` uses `correctionWatchEnd` for a current sender's `failed` or `returned` claim with `dateMeaning: payment` (`owner.ts:642-645`; `relate.ts:135-146`). `namesReceived` is reached only for a current sender (`owner.ts:697-700`). IMPACT-c11-g3 M11 (D7, D11 "Never C") and IMPACT-c11-g1 M02 report the same.
+
+**S15-P4: verified authority.** 03:21; 03:155-157; NOTES A21 (2) and A23 (3) (`S3-DESIGN-NOTES.md:639-642, 666-668`); `DESIGN.md:81-83, 199, 783-802`; `SOURCE.md:9-13`. The rulings in `SOURCE.md` (D-003 to D-015, DC-6, DC-7) say nothing on the receipt-side watches. An owner ruling keeping them on the ordinary end would reverse this row; none was found.
+
+**S15-P5: supported-inference (derived, not run).** `ReportedFailure` holds `billId`, `claim` and `observationId` (`types.ts:70-75`). An earlier sender's reported failure already ties to a current sender's receipt inside the ordinary watch, where the stored path would not tie (`owner.ts:626-628`). C10d moves that gap's end; it does not create it.
+
+**S15-P6: supported-inference.** No change kind records an unmatched correction, nothing outside `src/engine` imports the engine, and DD-26 re-decides only open decisions (REPORT-v12-g3 M11.3 to M11.5; IMPACT-c11-g3, boundary note and cross-mission 2 and 3; `08_HANDOFF.md:418-426`).
+
+### Evidence, reach and limits
+
+- **What ran.** Two disposable copies: `/tmp/t15probe` (`git archive HEAD` of `src` and the build files from `/home/claude/ep-src`, `npm ci --ignore-scripts`) and `/tmp/t15before` (`git archive 2c14f48~1` of `src` and the build files, the same `node_modules`). One probe file, `npx jest src/probe/x35.test.ts`, at each; it prints and asserts no expected value. Source and raw output are in `out/evidence/`. The pinned S-77 test at `:2530` was also run at `baa5d7c` and passes in both modes. No C10d candidate was built or run. `/home/claude/ep-src` was not written; its HEAD and clean status were rechecked before return.
+- **Reach.** Observed on one bill, one binding, monthly, the dates listed. The three-reader enumeration is by search. Not run: earlier-sender cases, non-monthly cadence, a second counted payment raising the floor, a user's entry in place of a receipt.
+- **Packet coverage.** Read in full: `DISPATCH.md`, `TRIAGE.md`, `CONTEXT.md`, `CHANGE.md`, `APPROACH.md`, `SOURCE.md`, both raises. Read in the parts that bear on C10d: `DESIGN.md` (1-260, 697-846), `SCOPE.md` (Triage 13 direction, table and records; Triage 14 whole; the X27 rows), IMPACT-c11-g3 (shapes, M11, M12, discoveries), IMPACT-c11-g4 (sections 0, M13.1-M13.4, M13.7-M13.11, M16, discoveries), IMPACT-c11-g1 (M02, discoveries), IMPACT-c11-g2 (reported failures, discoveries), VERIFICATION-10 (P36, P37), REPORT-v12-g3 (M11.3-M11.5). Every other report was searched for `watchedAt`, `namesReceived`, `reportedFailures`, same-email and `C10d`, and read only at the hits. That is short of a full read of the packet.
+- **A note on the raise.** It cites IMPACT-c11-g4 M13.4. The three-delivery result is in IMPACT-c11-g3 "Arrival order"; M13.4 is a wider set of orders with a replacement receipt. The designer's script `receipt-return-order.cjs` is not in the packet; this row rests on the run here.
+- **Disclosures.** A `git status` in `/home/claude/s3` listed five modified file names under `items/`; none was opened. `git log --oneline` was run on `src/engine/relate.ts` and `owner.ts` in `/home/claude/ep-src` to find the commit before C10a. No `items/` history or content outside this dispatch was read.
+- **Independence.** The packet does not say which model wrote C10d, so independence from the designer's model cannot be stated from here.
+
+### Provenance
+
+```yaml
+status: complete
+consult_mode: delegated
+model: claude-fable-5-2
+requested_model: fable
+requested_effort: xhigh
+model_note: runtime model as reported to this session; the effort setting cannot be confirmed from inside the session. The session was restarted once mid-run; heads and digests were rechecked after it.
+tree:
+  - repository: /home/claude/ep-src
+    head: "HEAD baa5d7c9a2d40520cb320217923307745d285579"
+    uncommitted_paths_read: []
+    # clean at start and at return; blobs read: src/engine/owner.ts 646ec8f9, relate.ts 5aa07250, types.ts d2289206,
+    # decide.ts db31d229, combine.ts 3e996f01, __tests__/reviewCycle18.test.ts c5d3495d,
+    # context/specs/BillTap-Email-Payment-Detection/03-Decisions-and-scheduling.md 3f7b6dd5
+    # also read by git archive only: src at 8d54b331f3874de889918daed0c28b3fb034756c (2c14f48~1)
+  - repository: /home/claude/s3
+    head: "HEAD fe98947f2ba901e98e60407381ea9dee204feea5"
+    uncommitted_paths_read:   # working-tree, uncommitted: the dispatch folder is untracked
+      - path: items/FEAT-001-S3/fix-C18/dispatch/181-architect-triage-15/DISPATCH.md
+        sha256: dfa74c8fc09d259e3cef175f3bb0350c349d547e36c5ac49d9285c952d8988ff
+      - path: items/FEAT-001-S3/fix-C18/dispatch/181-architect-triage-15/in/TRIAGE.md
+        sha256: c73b37eda1c370fe975792975869918a2336223fca6f805aac2a8c6a4b5f0998
+      - path: items/FEAT-001-S3/fix-C18/dispatch/181-architect-triage-15/in/CONTEXT.md
+        sha256: f598457fd97e328bf7884aa6e022ebea66c487da98fac73d2f4334224827ac4c
+      - path: items/FEAT-001-S3/fix-C18/dispatch/181-architect-triage-15/in/CHANGE.md
+        sha256: fbdabeeecb1f919c07c1fd1839953437db6d9e3ff44d65c36c2f978e92e5f636
+      - path: items/FEAT-001-S3/fix-C18/dispatch/181-architect-triage-15/in/APPROACH.md
+        sha256: 6c2935105506946c7f533323d29dd3f5f57c3e7509196749aef2567918467c8c
+      - path: items/FEAT-001-S3/fix-C18/dispatch/181-architect-triage-15/in/SOURCE.md
+        sha256: f60409b13aa338bdcaf9c617a9db1d1b7bc9cc5f471dc34bea017b1b61ceabf6
+      - path: items/FEAT-001-S3/fix-C18/dispatch/181-architect-triage-15/in/DESIGN.md
+        sha256: d658235f7cdb4001717cffe3093d19e4938798be1926fac9ddc817267becb0e4
+      - path: items/FEAT-001-S3/fix-C18/dispatch/181-architect-triage-15/in/SCOPE.md
+        sha256: d914d9b18a3d4406c04e163518d656629240569b8780953fafaa04b66db330e9
+      - path: items/FEAT-001-S3/fix-C18/dispatch/181-architect-triage-15/in/RAISE-X35.md
+        sha256: ed9ad83d7fc0cf30d8e1ac610b7c7ff8e85916888e40db2183e156524e0f6c1f
+      - path: items/FEAT-001-S3/fix-C18/dispatch/181-architect-triage-15/in/RAISE-C12-1.md
+        sha256: e5d98335aee3517c34a3861fb7aa5a8468278541fd43ee7c4c6c2612b0529048
+      - path: items/FEAT-001-S3/fix-C18/dispatch/181-architect-triage-15/in/research/IMPACT-c11-g1.md
+        sha256: 29e777edfa277666a6db409351b5930622bdd55a7fbfa14927a96d40e345e818
+      - path: items/FEAT-001-S3/fix-C18/dispatch/181-architect-triage-15/in/research/IMPACT-c11-g2.md
+        sha256: ba80de57b0a468e09232d21c128a338ddf443219708633705af9a27c34751e85
+      - path: items/FEAT-001-S3/fix-C18/dispatch/181-architect-triage-15/in/research/IMPACT-c11-g3.md
+        sha256: 2864958b4aec729c63eed3f7578c480caf1f075a2bb54479d9d046c456cc40e2
+      - path: items/FEAT-001-S3/fix-C18/dispatch/181-architect-triage-15/in/research/IMPACT-c11-g4.md
+        sha256: 6140d8e68de37b3a289d0815412b0ba6c02734016dee0cf3c5211ec84fb91560
+      - path: items/FEAT-001-S3/fix-C18/dispatch/181-architect-triage-15/in/research/VERIFICATION-10.md
+        sha256: eace1c07154da04be671e9c599eae179620fc3f4095a002e9ea19ba86106abba
+      - path: items/FEAT-001-S3/fix-C18/dispatch/181-architect-triage-15/in/research/REPORT-v12-g3.md
+        sha256: e6cb3c6b3dec9e743153dfb098774b1867f7a574ca08a3cd3b09fc9a249cf5d4
+    # clean at this HEAD: AGENTS.md, methods/agent-os/kit/skills/project-architect/SKILL.md,
+    # _shared/scope-triage.md, _shared/fix-design-contract.md, _shared/fix-deep-orchestration.md,
+    # _shared/finding-disposition-covenant.md
+  - repository: /home/claude/ep-ref   # fixed copies, not a Git repository
+    head: "Git unavailable"
+    uncommitted_paths_read:
+      - path: 08_HANDOFF.md
+        sha256: 8d879455896dc7c65c4d17e1f9339bfd7473627a3122a8552c21d2d954c168e1
+      - path: S3-DESIGN-NOTES.md
+        sha256: 818c7d54a9f043d1ce7e57f312ca27316fd459a8e419f8de5aa8e777ae6fa4f5
+      - path: D-014.md
+        sha256: 38d711df74d91b3b7aafc14250c47435afd6ed96db34d84886c5925996733513
+# Heads and digests were rechecked before return and had not moved.
+```
