@@ -1838,3 +1838,33 @@ Outside this repair, each older than it: T-X30 again (an earlier sender's past d
 Checks on a throwaway build of the revised form (`../evidence/v12/candidate-no-floor.patch`), observations and not proof: 1,124 of 1,128 tests, the four declared S-77 rows apart; both type checks; `case-figures.cjs` no difference; the sweeps of §49 unchanged; `earlier-sender.cjs`, 17 sender combinations at three dates: for a return between the ends, all three readings leave the same money in every combination, and against baa5d7c only the combinations the engine acts on change.
 
 No new impact round. The rule reads four existing functions, and c12 covered every caller of them on this path, the phases and replay.
+
+## 51. Gate 190: incomplete, two elements; and a correction to the sweeps
+
+Direction accepted again: "none of the rejected alternatives needs reopening". Both elements accepted. 05_GATE-8.md.
+
+- **Element 1, replay.** Reproduced: with §50's form, 3 of 360 decisions replay to another rule. The test asks whether an event, read alone, has one owner; `contextOf` stored the email's other events without their readings of other bills. Fold: a related event is stored whole. Shape, version and decoder stay. It changes one S-71 expectation, declared. Alternatives are in APPROACH.md.
+- **Element 2, the guarantee.** Reproduced (`../evidence/v12/receipt-cycle.cjs`): one order in six leaves November at $0, the same at f91b06b, baa5d7c and on the new form. The guarantee now says "a payment with a given mark on a given cycle", and the case joins X42.
+- **Notes.** The receipt's signer must be accepted, now said. The comment at `types.ts:61-67` is reworded in the build.
+
+**What the designer's own test then found.** A random test of one email under seven kinds of sender (`one-email-sweep.cjs`), checked first against known defects: it finds the replay defect when `contextOf` is as built, and the widened silences with §49's flag.
+- Counting an event's readings was too strict: a second reading that leads nowhere made a return "ambiguous". The test now asks `resolveEvent` itself.
+- One return could end an older stored payment and also stop a new receipt between the two ends. A correction now has to tie to no payment on record, which is B3's rule for `reportedFailures`. Inside the ordinary end this is X48.
+- The same for a receipt: a late copy of a recorded payment's receipt could end the alert of a return that comes after that payment's own end, while the payment stays counted. A receipt now has to be about no payment on record. The random test had not found this one; the designer built it from the rule's symmetry. Inside the ordinary end it is an older form of X43, and the worst of them.
+
+**Correction.** The generator in the earlier sweeps lost precision and repeated after 11,000 to 15,000 draws. One history takes dozens, so the counts in §§44 to 50 and RAISE-185-1 ("24000 orders", "12000 cases", "8,000 histories") are of a few hundred distinct histories run many times. The exhaustive runs do not use it: the 24-order table shown to the owner in DC-8, `case-figures.cjs` and `earlier-sender.cjs` stand. All scripts now use a full-period generator, and the reruns below replace the earlier counts.
+
+Reruns on the form folded here (`candidate-no-floor.patch`), observations and not proof:
+
+| Check | Before the repair | Built (baa5d7c) | This form |
+|---|---|---|---|
+| `floor-sweep`, later statements stored, distinct amounts, 4,000 | 0 differ by order | 163 | 0 |
+| The same, equal amounts | 4 | 135 | 1, which also differs before the repair |
+| `floor-sweep`, none stored, distinct and equal, 8,000 | 340 | 298 | 340, every end state equal to before the repair |
+| `delivery-sweep`, 1,500 histories in 24 orders, statements stored | not run | not run | 0 (43 with the floor read as paid) |
+| `receipt-return-sweep`, 8,000 | 34 | not run | 34, X40's |
+| `one-email-sweep`, 60,000 emails | not run | 0 replays differ | 0 replays differ; 0 results newly differ from both separate readings; 114 no longer do; 1,253 pairs changed, each to the money of a separate reading |
+| `case-figures` | 33 rows differ | not counted | 0 |
+| Test suite, 1,128 | not run | 1,128 pass | 1,119 pass; the nine are the four S-77 rows and S-71's five modes, all declared |
+
+No new impact round. Round c8 covered every producer and reader of the stored context, and c12 M06 and M11 every reader of `otherEvents` and of `emailClaims`. Kept whole, a related event adds readings that `emailClaims` filters out by bill, and that the malformed-evidence check already passed when the email was decided.

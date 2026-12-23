@@ -3,7 +3,7 @@
 const fs=require('fs'),path=require('path');const root=path.resolve(process.argv[2]),N=+process.argv[3];let seed=+(process.argv[4]||1);const SM=process.argv[5]||'stmt';const ts=require(path.resolve(root,'node_modules/typescript'));
 require.extensions['.ts']=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText,f);global.afterEach=()=>{};
 const S=x=>require(path.join(root,'src/engine',x+'.ts'));const f=S('__tests__/fixturesA'),{decide}=S('decide'),{applyChanges}=S('state'),{combinedOf}=S('combine');
-const R=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff},ri=(a,b)=>a+Math.floor(R()*(b-a+1)),pick=a=>a[ri(0,a.length-1)];
+const R=()=>{seed=(seed+0x6D2B79F5)|0;let t=Math.imul(seed^(seed>>>15),1|seed);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296},ri=(a,b)=>a+Math.floor(R()*(b-a+1)),pick=a=>a[ri(0,a.length-1)];
 const d0=Date.UTC(2026,8,20),day=n=>new Date(d0+n*864e5).toISOString().slice(0,10);const perms=a=>a.length<2?[a]:a.flatMap((x,i)=>perms([...a.slice(0,i),...a.slice(i+1)]).map(p=>[x,...p]));
 const keys=['2026-10-15','2026-11-15','2026-12-15'].map(d=>'bill-A@'+d),[K,L,M]=keys;const out={cases:0,div:0},ex={};
 for(let c=0;c<N;c++){const a=ri(5,25),b=a+ri(0,25),owed=pick([20000,18000,30000]);const s1=day(ri(20,35)),s2=day(ri(50,66));

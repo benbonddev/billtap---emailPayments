@@ -6,15 +6,15 @@ NOT READY. C12-1, re-entry 3. Three of four C18 repairs are cleared. The owner a
 
 ## Next action
 
-Fold the verdict of gate 190 (re-gate 7/8). If it fits, render C13, send a fresh closer, then freeze. Then the scenario supplement (four S-77 rows and the new cases), the repair 4 build, and code review 2/14. Do not implement from a superseded handoff.
+Fold the verdict of gate 191 (re-gate 8/8, the last allowed). If it fits, render C13, send a fresh closer, then freeze. Then the scenario supplement (four S-77 rows, one S-71 expectation and the new cases), the repair 4 build, and code review 2/14. Do not implement from a superseded handoff.
 
 ## In flight
 
-Gate 190. Assignments 190/196, re-gates 7/8, impact 12/14. Publish only to the item branch. Read OWNER-2026-12-20.md to OWNER-2026-12-23.md, fix-C18/00_ORIENT.md, BUDGET.md, and DIAGNOSIS.md sections 48 to 50.
+Gate 191. Assignments 191/196, re-gates 8/8, impact 12/14. Publish only to the item branch. Read OWNER-2026-12-20.md to OWNER-2026-12-23.md, fix-C18/00_ORIENT.md, BUDGET.md, and DIAGNOSIS.md sections 48 to 51.
 
 ## Existing closing obligations
 
-- **X42 is the next piece of work after repair 4 and is required before release** (owner, 2026-12-23). S3 may close with it open only as a queued P1 that blocks release; nobody may put it aside. File its bug item at the merge, with SCOPE.md Triage 17's drafted ticket and both questions; the owner has answered the second in principle.
+- **X42 is the next piece of work after repair 4 and is required before release** (owner, 2026-12-23). S3 may close with it open only as a queued P1 that blocks release; nobody may put it aside. File its bug item at the merge, with SCOPE.md Triage 17's drafted ticket and both questions; the owner has answered the second in principle. X43's fourth form (a late copy of a recorded payment's receipt silences that payment's late return) is a P1 of the same family: design it with X42.
 
 - C18 repair 3 cleared on baa5d7c after its third review. Recheck any obligations affected by the C10a correction. The separate S6 answer check in build/C18-S3-DISPOSITION-1.md remains due, including off-allocation paired entries and old question tokens. With one accepted payment split across O and N, issue and reload the refund question, change only N, and execute each answer. Verify write scope, revision guards, re-decision, money and reminders for exact-number and watch-based matching. Never allow an answer to mutate an unguarded cycle.
 

@@ -646,3 +646,5 @@ RAISE-X33.md verbatim. Truth: confirmed on a constructed state. Relationship: un
 - X42: ticket, P1, next piece of work, a condition of release (owner). X43: ticket, P2, two forms.
 - 185-2 and c12 M06/M09: met by one rule, C10d's test for claims the engine acts on. Owed, C18-10z3. The earlier-revision flag is withdrawn.
 - X44 to X48 (c12): confirmed, older than this repair, unrelated. Tickets, chipped.
+- 190-1, a stored decision cannot repeat the acted-on test: confirmed on the designer's build, owed by C11 as amended and C10d, C18-10z3 (5). 190-2, the guarantee's cycle: confirmed, older; the statement is corrected and the case is X42 (f).
+- One return for two payments between the ends, found by the designer: owed by C10d, C18-10z3 (7). Inside the ordinary end it is X48.

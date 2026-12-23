@@ -1,6 +1,6 @@
 diff -ru /home/claude/ep-src/src/engine/decide.ts src/engine/decide.ts
 --- /home/claude/ep-src/src/engine/decide.ts	2026-12-23 01:48:49.380642391 +0000
-+++ src/engine/decide.ts	2026-12-23 22:57:25.945653400 +0000
++++ src/engine/decide.ts	2026-12-23 23:04:17.366199181 +0000
 @@ -13,7 +13,7 @@
    ClaimFacts, CommonFacts, CorrectionFacts, CreditFacts, Mail, OwnerCount, PastDueFacts, ReceivedFacts, ScheduledFacts,
    Source, StatementFacts, Trust,
@@ -43,9 +43,19 @@ diff -ru /home/claude/ep-src/src/engine/decide.ts src/engine/decide.ts
  function isUncertain(state: EngineState, bill: HostBill, key: OccurrenceKey | null): boolean {
    if (!bill.captureComplete) return true;
    const occ = key === null ? undefined : bill.occurrences.find((o) => o.key === key);
+@@ -1144,8 +1151,7 @@
+     },
+     otherEvents: env.events
+       .filter((e) => e.eventIndex !== unit.event.eventIndex)
+-      .map((e) => ({ eventIndex: e.eventIndex, interpretations: e.interpretations.filter((i) => bindingIds.has(i.binding.bindingId)) }))
+-      .filter((e) => e.interpretations.length > 0),
++      .filter((e) => e.interpretations.some((i) => bindingIds.has(i.binding.bindingId))),
+     copyOf: env.copyOf,
+     freshness: env.freshness,
+     calendar: env.calendarClosures,
 diff -ru /home/claude/ep-src/src/engine/owner.ts src/engine/owner.ts
 --- /home/claude/ep-src/src/engine/owner.ts	2026-12-23 01:48:49.380642391 +0000
-+++ src/engine/owner.ts	2026-12-23 22:54:12.117625089 +0000
++++ src/engine/owner.ts	2026-12-23 23:29:22.198727273 +0000
 @@ -22,6 +22,11 @@
    readonly revision: number;
    /** The claims other events of the same email give for this candidate's bill (cycle 3, P1). */
@@ -77,69 +87,55 @@ diff -ru /home/claude/ep-src/src/engine/owner.ts src/engine/owner.ts
  }
  
  /** The reading an event with no single owner is decided as: the most cautious first (S3 notes, section 4). */
-@@ -73,13 +83,12 @@
- 
+@@ -74,9 +84,7 @@
  const bound = (v: BindingRevisionView): boolean => v.status === 'active' || v.status === 'broken';
  
--/** The event's bound candidates, sorted by (billId, bindingId, revision), with the suffix rule applied. */
+ /** The event's bound candidates, sorted by (billId, bindingId, revision), with the suffix rule applied. */
 -export function candidatesOf(
 -  event: EngineEvent, state: EngineState, email: readonly EngineEvent[] = [], sentAt?: Instant,
 -): { cands: Candidate[]; anyBound: boolean } {
--  const allClaims = event.interpretations.flatMap((i) => i.claims);
--  const suffix = billerSuffix(allClaims);
--  const cands: Candidate[] = [];
-+type Reading = Omit<Candidate, 'emailClaims' | 'acted' | 'sentAt'>;
-+
-+/** An event's readings under a bound sender whose account suffix fits, one per interpretation, sorted. */
-+function readingsOf(event: EngineEvent, state: EngineState): { readings: Reading[]; anyBound: boolean } {
-+  const suffix = billerSuffix(event.interpretations.flatMap((i) => i.claims));
-+  const readings: Reading[] = [];
-   let anyBound = false;
-   for (const interp of event.interpretations) {
-     const view = state.bindings.find((b) => b.bindingId === interp.binding.bindingId && b.revision === interp.binding.revision) ??
-@@ -90,17 +99,43 @@
++export function candidatesOf({ event, state, calendar, email = [], sentAt, acts }: OwnerInput): { cands: Candidate[]; anyBound: boolean } {
+   const allClaims = event.interpretations.flatMap((i) => i.claims);
+   const suffix = billerSuffix(allClaims);
+   const cands: Candidate[] = [];
+@@ -90,17 +98,41 @@
      const bill = state.host.find((b) => b.billId === view.billId);
      if (bill === undefined) continue;
      const earlier = interp.binding.revision < view.revision || (view.revision === interp.binding.revision && !view.current);
 -    const emailClaims = email
 -      .filter((e) => e.eventIndex !== event.eventIndex)
-+    readings.push({ view, revision: interp.binding.revision, earlier, claims: interp.claims, bill });
-+  }
-+  readings.sort((a, b) => cmp(a.view.billId, b.view.billId) || cmp(a.view.bindingId, b.view.bindingId) || a.view.revision - b.view.revision);
-+  return { readings, anyBound };
-+}
-+
-+/** The event's bound candidates, sorted by (billId, bindingId, revision), with the suffix rule applied. */
-+export function candidatesOf(
-+  event: EngineEvent, state: EngineState, email: readonly EngineEvent[] = [], sentAt?: Instant, acts: ActsOn = () => false,
-+): { cands: Candidate[]; anyBound: boolean } {
-+  const { readings, anyBound } = readingsOf(event, state);
-+  const others = email.filter((e) => e.eventIndex !== event.eventIndex);
-+  const cands = readings.map((reading): Candidate => {
-+    const billId = reading.view.billId;
++    const others = email.filter((e) => e.eventIndex !== event.eventIndex);
 +    const emailClaims = others
        .flatMap((e) => e.interpretations)
--      .filter((i) => state.bindings.some((b) => b.bindingId === i.binding.bindingId && b.billId === view.billId))
-+      .filter((i) => state.bindings.some((b) => b.bindingId === i.binding.bindingId && b.billId === billId))
+       .filter((i) => state.bindings.some((b) => b.bindingId === i.binding.bindingId && b.billId === view.billId))
        .flatMap((i) => i.claims);
 -    cands.push({ view, revision: interp.binding.revision, earlier, claims: interp.claims, emailClaims, bill, ...(sentAt !== undefined ? { sentAt } : {}) });
--  }
--  cands.sort((a, b) => cmp(a.view.billId, b.view.billId) || cmp(a.view.bindingId, b.view.bindingId) || a.view.revision - b.view.revision);
-+    return { ...reading, emailClaims, acted: actedClaims(billId, [event, ...others], state, acts), ...(sentAt !== undefined ? { sentAt } : {}) };
-+  });
++    const acted = acts === undefined ? NONE : actedClaims(view.billId, [event, ...others], state, calendar, acts);
++    cands.push({ view, revision: interp.binding.revision, earlier, claims: interp.claims, emailClaims, acted, bill, ...(sentAt !== undefined ? { sentAt } : {}) });
+   }
+   cands.sort((a, b) => cmp(a.view.billId, b.view.billId) || cmp(a.view.bindingId, b.view.bindingId) || a.view.revision - b.view.revision);
    return { cands, anyBound };
  }
  
++const NONE: ReadonlySet<ClaimView> = new Set();
++
++/** Receipts about a payment not on record: one to record, or to ask about beside another. */
++const UNRECORDED: readonly (ReceivedRelation | undefined)[] = ['new', 'user_payment_differs', 'other_accepted'];
++
 +/**
-+ * The claims the engine acts on for a bill, each event read alone: its one reading is the bill's current sender's, and
-+ * `acts` lets the claim through.
++ * The claims the engine acts on for a bill, each event read alone: its one owner is the bill's current sender, `acts`
++ * lets the claim through, and the claim is about no payment on record (one that is says nothing of another).
 + */
-+function actedClaims(billId: string, events: readonly EngineEvent[], state: EngineState, acts: ActsOn): ReadonlySet<ClaimView> {
++function actedClaims(billId: string, events: readonly EngineEvent[], state: EngineState, calendar: BankingCalendar, acts: ActsOn): ReadonlySet<ClaimView> {
 +  const acted = new Set<ClaimView>();
 +  for (const event of events) {
-+    const [only, second] = readingsOf(event, state).readings;
-+    if (only === undefined || second !== undefined || only.earlier || only.view.billId !== billId) continue;
-+    for (const claim of only.claims) if (acts(only.view, claim.kind)) acted.add(claim);
++    const owner = resolveEvent({ event, state, calendar });
++    if (owner.kind !== 'single' || owner.res.cand.earlier || owner.res.cand.view.billId !== billId) continue;
++    for (const claim of owner.res.cand.claims) {
++      if (!acts(owner.res.cand.view, claim.kind)) continue;
++      const res = resolveCandidateFor(owner.res.cand, claim, state, calendar);
++      if (claim.kind === 'received' ? UNRECORDED.includes(res?.relation) : res?.link === 'none') acted.add(claim);
++    }
 +  }
 +  return acted;
 +}
@@ -147,16 +143,16 @@ diff -ru /home/claude/ep-src/src/engine/owner.ts src/engine/owner.ts
  function cmp(a: string, b: string): number {
    return a < b ? -1 : a > b ? 1 : 0;
  }
-@@ -130,7 +165,7 @@
+@@ -130,7 +162,7 @@
  }
  
  export function resolveEvent(input: OwnerInput): EventOwner {
 -  const { cands, anyBound } = candidatesOf(input.event, input.state, input.email ?? [], input.sentAt);
-+  const { cands, anyBound } = candidatesOf(input.event, input.state, input.email ?? [], input.sentAt, input.acts);
++  const { cands, anyBound } = candidatesOf(input);
    const list: CandidateResolution[] = [];
    for (const cand of cands) {
      const r = resolveCandidate(cand, input.state, input.calendar);
-@@ -290,14 +325,14 @@
+@@ -290,14 +322,14 @@
   * confirmation number, or, with no conflicting one, the same amount, the failure following the receipt within that
   * payment's watch period (03 "A failure tied to a payment", "Watch period").
   */
@@ -173,7 +169,7 @@ diff -ru /home/claude/ep-src/src/engine/owner.ts src/engine/owner.ts
  }
  
  /**
-@@ -305,12 +340,12 @@
+@@ -305,12 +337,12 @@
   * those read earlier that tied to no payment (`EngineState.reportedFailures`). 03 "Payment attempt": one transfer,
   * which several claims can describe; "Arrival order never decides what happened to the money".
   */
@@ -191,7 +187,7 @@ diff -ru /home/claude/ep-src/src/engine/owner.ts src/engine/owner.ts
  }
  
  /**
-@@ -323,12 +358,23 @@
+@@ -323,12 +355,23 @@
  }
  
  /**
@@ -219,7 +215,7 @@ diff -ru /home/claude/ep-src/src/engine/owner.ts src/engine/owner.ts
  }
  
  /** When a user's entry failed (a failed overlay, or its linked or paired email payment ended): the date, else null. */
-@@ -471,14 +517,14 @@
+@@ -471,14 +514,14 @@
    }
    // A reported failure contributes its date but never an invented payment identity. The number
    // route is independent of amount and watches; two numbered claims cannot use the amount route.
@@ -237,7 +233,7 @@ diff -ru /home/claude/ep-src/src/engine/owner.ts src/engine/owner.ts
      if (failed.length > 0) return group(failed, relation);
      const occurrence = assignReceipt(state, cand.bill, claim.effectiveDate)?.occurrence ?? homeCycle(state, cand.bill, claim.effectiveDate);
      return occurrence === null ? null : { cand, owner: ownerOf(cand, occurrence, false), occurrence, early: false, relation, attemptIds: [] };
-@@ -639,8 +685,7 @@
+@@ -639,8 +682,7 @@
      // An accepted payment, the email's or the user's, is one the failure follows within that payment's watch period
      // (03 "Watch period and corrections": the watch after a paid mark is when a failure is tied to it; A21). A
      // scheduled one may be cancelled or fail before its date (05 ROLE-09; cycle 5), so within 35 days either side.
@@ -247,7 +243,7 @@ diff -ru /home/claude/ep-src/src/engine/owner.ts src/engine/owner.ts
      const watched = (mark: CivilDate, key: OccurrenceKey | undefined): boolean =>
        mark <= claim.effectiveDate && claim.effectiveDate <= endpoint(state, cand.bill, key, mark);
      // A payment that has already failed or been cancelled is matched as it was before it ended, so a second notice of
-@@ -697,7 +742,7 @@
+@@ -697,7 +739,7 @@
    if (cand.earlier) return null;   // an earlier sender only corrects its own payments (03 "An earlier sender")
    // A payment this same email reports, scheduled (cycle 3, P1) or received (A21), is the one it fails or cancels.
    const here = [...cand.claims, ...cand.emailClaims].some((c) =>

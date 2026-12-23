@@ -38,14 +38,29 @@ with $100 owed in every order, and that a bill can read $0 owed when $100 is.
 - One claim explains another only when the engine would act on both. The stored reader has the correction's own decision
   behind it: its sender, signature, folder and probation are judged before anything is written. The same-email reader has
   none of that, because `emailClaims` drops where a claim came from, and an email whose return and receipt explain each
-  other tells the user nothing. So `watchedAt` uses the correction end only when both claims pass the tests rules R1 to R5
-  and `candidatesOf` already apply, each event read alone. `Candidate.acted` holds the claims that pass; `decide` and
-  `replay` supply the verdict and folder through `OwnerInput.acts`. If either fails, the ordinary end applies, as today.
-- `reportedFailures` keeps its shape. S6 is obliged to supply only failures the engine acted on and tied to no payment.
+  other tells the user nothing. So `watchedAt` uses the correction end only when both claims are *acted on*, and the
+  ordinary end otherwise, as today. For each event of the email, read alone:
+  - `resolveEvent` gives one owner, and it is this bill's current sender;
+  - the email is in the inbox and its signature is accepted for that sender. This holds for the receipt as well as the
+    correction: one bill can have two bindings, and an unverified receipt must not silence a verified return;
+  - a correction's sender is not on probation;
+  - the claim is about no payment on record: a correction that ties to nothing, a receipt that would be recorded or asked
+    about. One that belongs to a recorded payment says nothing about another. Otherwise a return that ended an older
+    payment could also stop a new receipt, and a late copy of an old receipt could end the alert of a return.
+  `Candidate.acted` holds the claims that pass. `decide` and `replay` supply the verdict and folder through
+  `OwnerInput.acts`.
+- Replay repeats that test from stored facts. Whether an event has one owner depends on all its readings, those of other
+  bills included, and on the account numbers in them. The stored decision kept only the focal bills' readings of the
+  email's other events. It will keep a related event whole (`contextOf`), and still leave out events with no reading of a
+  focal bill. The state it stores already holds every binding and bill. Shape, version 2 and decoder do not change. No
+  decision is stored anywhere yet (DF-01).
+- `reportedFailures` keeps its shape. S6 is obliged to supply only failures the engine acted on and tied to no payment,
+  the same rule. The comment at `types.ts:61-67`, which says "verified", is reworded to it.
 
 **Guarantee.** Take payment-dated failures and returns, and receipts, that the engine acts on.
-- Where the next cycle has a stored statement date, the end depends on the mark, the cadence, the next due date and that
-  date only. The three readers use the same end, and no other payment moves it.
+- For a payment with a given mark on a given cycle, where the next cycle has a stored statement date, the end depends on
+  the mark, the cadence, the next due date and that date only. The three readers use the same end, and no other payment
+  moves it.
 - Where it has none, the correction end equals the ordinary end, because `windowOpens` starts from the same due-derived
   opening and only raises it. Every such result is the one from before this repair, with X42's order differences.
 - It is a guarantee about the date, not about every figure a stored receipt and one kept as evidence leave (X38 to X41).
@@ -56,7 +71,11 @@ with $100 owed in every order, and that a bill can read $0 owed when $100 is.
   otherwise. The built floor closed that one difference; it returns to what it was before this repair.
 - A statement dated after the due-derived opening lengthens the ordinary end, so reading it before or after a correction
   can differ. Older than this repair.
-All three are X42: a P1, the next piece of work, and a condition of release. X42 is not claimed as an accepted exception
+- A receipt not yet recorded is placed on the cycle its date is assigned to, which depends on which cycles are open. So
+  another payment can change its cycle, and with it the end. October owes $100 and November $80: a $100 receipt of Oct
+  10, an $80 receipt of Oct 21 and the $80 return of Nov 10 leave November owing $80 in five orders and $0 in one. The
+  same before this repair, at baa5d7c and after.
+All four are X42: a P1, the next piece of work, and a condition of release. X42 is not claimed as an accepted exception
 to 03:21.
 
 **Why both claims, and why this rule.** Gate 185 showed an earlier sender's return silencing a current receipt. Impact
@@ -64,21 +83,26 @@ round c12 showed the same from a paused sender and one with another account numb
 on probation, an unsigned email, a spam folder, an unaccepted signer and an event naming two bills; and the other way
 round, a receipt that is never recorded ending the alert of a real return (`R6.same_email`). Each separate-email reading
 gets these right. A list of exclusions would be the kind of imitation gates 182 and 183 sent back, so the rule is the one
-the separate readings already follow. Over 17 sender combinations, the one-email reading now leaves the same money as both
-separate readings for a return dated between the two ends (`../evidence/v12/earlier-sender.cjs`). Inside the ordinary end
-the older silences remain, before this repair as well: X43, P2.
+the separate readings already follow. Over 20 sender combinations, the one-email reading now leaves the same money as both
+separate readings for a return dated between the two ends, and all 360 decisions replay (`../evidence/v12/earlier-sender.cjs`).
+In 60,000 random emails under random senders, accounts, folders and signatures, no result newly differs from both separate readings, every
+decision replays, and supply order changes nothing (`one-email-sweep.cjs`). The same sweep finds the replay defect of gate
+190 when `contextOf` is left as built. Inside the ordinary end
+the older silences remain, before this repair as well: X43, ticketed, designed with X42 and before release.
 
-**Declared exception.** Four rows of the accepted scenario S-77 change. `floor-open`, `floor-settled` and `floor-pair`
+**Declared exceptions.** S-71 pins which readings of other events a stored decision keeps (`reviewCycle18.test.ts:1217`,
+five modes; `S-71.inputs.md:26-28`). Related events are now whole, so that one expectation changes. It follows from the
+replay promise (04:204-208) for the new test. Four rows of the accepted scenario S-77 change. `floor-open`, `floor-settled` and `floor-pair`
 (`reviewCycle18.test.ts:2444`) state the floor that comes out. The row at `:2530`, mode `same-email`, and the exclusion at
 `S-77.md:107` keep a same-email receipt from the later end; NOTES A23 (3) and 03:21 govern, for payment-dated failures and
-returns only. One new scenario supplement is derived and reviewed independently before any of these tests changes. Every
-other S-77 row stands.
+returns only. One new scenario supplement covers all five, derived and reviewed independently before any of these tests changes. Every
+other S-71 and S-77 row stands.
 
 **Blast summary.** Moved: `correctionWatchEnd`; the end `watchedAt` compares with, for the claims above; `Candidate` and
-`OwnerInput`, each with one more in-memory field, and the three `resolveEvent` calls that pass it. The public `resolveOwner`
-without it keeps the ordinary end. Unmoved: `emailClaims`, `windowOpens`, `watchEnds`, `watchEndsFor`, money, coverage, closure
-and add-back, identifiers, pairing, receipt placement, credits, displacement, cards, record shapes, decision contexts,
-replay. Newly refused: a tie that existed only because of a later payment on the cycle. Newly possible: a receipt between
+`OwnerInput`, each with one more in-memory field, and the three `resolveEvent` calls that pass it; the content of a stored
+decision's `otherEvents`. The public `resolveOwner` without the field keeps the ordinary end. Unmoved: `emailClaims`, `windowOpens`, `watchEnds`, `watchEndsFor`, money, coverage, closure
+and add-back, identifiers, pairing, receipt placement, credits, displacement, cards, record shapes, the context's shape,
+version and decoder. Replay code moves only by passing the field. Newly refused: a tie that existed only because of a later payment on the cycle. Newly possible: a receipt between
 the two ends relates to a known failure instead of being recorded as paid. IMPACT-c11 and IMPACT-c12 hold the evidence.
 
 **Alternatives rejected.**
@@ -90,7 +114,13 @@ the two ends relates to a known failure instead of being recorded as paid. IMPAC
 - Drop C10a whole: loses D-014's named case, which the owner's scope requires (X27).
 - A flat 35 days contradicts 03:155. A stored deadline adds a durable field and keeps what was known when written.
 - Leave the sender to S6: S6 is unbuilt, and the engine holds the fact at the line where it drops it.
-- A flag for earlier revisions only, as gate 185 named it: built and withdrawn. It let the six other cases above widen.
+- A flag for earlier revisions only, as gate 185 named it: built and withdrawn. It let the other cases above widen.
+- Counting an event's readings instead of resolving it: built and withdrawn. It rejects an event whose second reading leads
+  nowhere, and takes no account of what the event is about.
+- A test from the readings a decision already stores: an event naming two bills would look like one, and a receipt that only
+  asks "which bill" could end a real return's alert.
+- Storing the answer of the test beside each event: a new field, a new version, and a stored conclusion where C11 stores
+  what the conclusion was read from.
 - Leave one email on the ordinary end: one receipt and its return would leave $0 owed in one email and $100 apart (X35).
 
 **Premises.** P34 to P36 served C10c and are now X42's. P37 stands. Open: none.
@@ -98,7 +128,8 @@ the two ends relates to a known failure instead of being recorded as paid. IMPAC
 **Proof.** C18-10u to C18-10aa in DESIGN.md, with 10u2 and 10z3 new. Expected results are worked from the rules: both
 orders of two returns, all 24 delivery orders of two receipts and two returns, the other payment recorded after the
 correction and read only as evidence (separate emails and one), three payments, the dates each side of the end, the three
-readings of one receipt and its return with and without another payment, each sender combination in one email, generated orders, and
+readings of one receipt and its return with and without another payment, each sender combination in one email with every decision replayed from
+its stored form in both focal directions, generated orders, and
 the unchanged ordinary end pinned under X42. The designer's sweeps on throwaway builds are observations, not proof.
 
 ## Source and authority
