@@ -293,3 +293,5 @@ Scoped re-gates 6 to 8, 6 used. Assignments 191 to 196, 186 used. Every other li
 190: Scoped re-gate 7/8 on the revised APPROACH.md after DC-8, vet2-gate. opus high, fresh Claude subagent.
 
 191: Scoped re-gate 8/8, the last allowed, on APPROACH.md after gate 190, vet2-gate. opus high, fresh Claude subagent.
+
+Owner, 2026-12-23: opus in place of fable for every role. No fable dispatch from 192 on (OWNER-2026-12-23.md).

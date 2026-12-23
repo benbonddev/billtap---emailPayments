@@ -14,6 +14,8 @@ Gate 191. Assignments 191/196, re-gates 8/8, impact 12/14. Publish only to the i
 
 ## Existing closing obligations
 
+- At the merge, change the fable pins in `roles/claude.yaml` to opus (owner, 2026-12-23).
+
 - **X42 is the next piece of work after repair 4 and is required before release** (owner, 2026-12-23). S3 may close with it open only as a queued P1 that blocks release; nobody may put it aside. File its bug item at the merge, with SCOPE.md Triage 17's drafted ticket and both questions; the owner has answered the second in principle. X43's fourth form (a late copy of a recorded payment's receipt silences that payment's late return) is a P1 of the same family: design it with X42.
 
 - C18 repair 3 cleared on baa5d7c after its third review. Recheck any obligations affected by the C10a correction. The separate S6 answer check in build/C18-S3-DISPOSITION-1.md remains due, including off-allocation paired entries and old question tokens. With one accepted payment split across O and N, issue and reload the refund question, change only N, and execute each answer. Verify write scope, revision guards, re-decision, money and reminders for exact-number and watch-based matching. Never allow an answer to mutate an unguarded cycle.
