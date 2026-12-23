@@ -131,6 +131,22 @@
     {
       "id": "P33",
       "question": "Which user-payment identities can the engine read, associate, update or cause to affect a host occurrence in connection with one email payment attempt? Trace explicit and inferred relationships, selection by occurrence and by bill, absence, repeated IDs and keys and the actual ordering and state inputs at each correction and projection boundary. Which associations and occurrence effects follow from today's code and which would require external guarantees?"
+    },
+    {
+      "id": "P34",
+      "question": "At the pinned revision, after a failed, returned or cancelled claim has been applied to an email payment attempt, a user's host entry, a linked or inferred pair of both, and an attempt with allocations on two cycles, which amounts, paid dates, allocation keys, marks and links remain in EngineState, and which facts about the payment before the claim can no longer be told from those records? Include overlays that already carried a corrected amount or date, attempts with source scheduled, and attempts later withdrawn, merged, suspended or moved."
+    },
+    {
+      "id": "P35",
+      "question": "Which operations in the engine set reversedAt on an allocation, with what instant, and can one attempt hold allocations reversed by different operations or at different times? For each sequence the engine or its accepted inputs permit (reschedule, displacement, lineage move, correction, repeated correction, several claims or events in one call), what are the reversedAt values, and what is known about whether two operations can share an instant?"
+    },
+    {
+      "id": "P36",
+      "question": "In resolveCorrection and everything it calls, which reads of the state can return a different value because some other payment on the bill has been failed, returned or cancelled? For each, give the record read, the value before and after, and whether it changes which payment the claim ties to, whether several payments fit, or only the cycle reported when none fits."
+    },
+    {
+      "id": "P37",
+      "question": "For a claim decided on a state in which no attempt is failed or cancelled and no overlay is failed, which inputs decide its tie, and does any existing engine test decide a failed, returned or cancelled claim on a state that already holds an ended payment? List those tests with the ended payment, the claim's date and the asserted tie."
     }
   ]
 }

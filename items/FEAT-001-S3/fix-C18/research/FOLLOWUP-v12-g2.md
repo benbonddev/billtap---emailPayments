@@ -1,0 +1,6 @@
+# Follow-up missions (neutral; none were completed by this group)
+
+1. **Writers for payment states that readers handle.** `withdrawn`/`withdrawnBy`, `Allocation.mergedAt`, `closedBy: skipped`, `closedRedacted`, `openRedacted`, overlay `amountCents`/`effectiveDate`, `PendingManualPayment`, `manual` attempts, card answers (`app/types.ts:24-40, 188`) and `recordUserPayment` (`ports/host.ts:91`) have no writer in `src`. Establish, from the specs, contracts and any current BillTap behavior the context permits, what each writer is obliged to record, and which date bound inputs it would change.
+2. **Persistence of decisions and claims.** No producer of `Decision` or `Claim` records exists in `src`. Establish which layer is assigned to write `inputs`, `rulesVersion`, calendar version and computed deadlines (`context/CONTRACTS.md:81-82`), and what reads a stored decision after it is written.
+3. **Supply of `reportedFailures`.** Nothing in `src` builds it. Establish which records it is to be derived from, given that an unlinked correction writes no payment or cycle change, and what its 35-day limit is measured from (`engine/types.ts:61-70`).
+4. **Displacement without a cycle record.** `displace` iterates `input.cycles` only (`engine/displace.ts:56`). Establish whether any history can hold an allocation on an occurrence that has no cycle record.

@@ -1695,3 +1695,49 @@ The independent closer must assess the complete rendered candidate.
 ## 42. C11 fold and freeze
 
 C11 returned good-as-is. No material raise, closure check or new footprint. The checks of §41 stand. The source comparison covers the pinned application revision and all the parent design digests, and the same review rendering reproduced the exact closing bytes. The implementation handoff body matches. P01–P33 and the already recorded boundaries stand. No application behavior, S6 integration or deployed population inferred. No change to the previous list of questions settled without the owner in §37 or the owner decisions recorded since. The build must work against the actual item source and satisfy every acceptance check again, including the independent supplements.
+
+## 43. C12-1 re-grounded on round v12
+
+Sources: `research/REPORT-v12-g1.md` to `-g4.md` at baa5d7c, C12.external.md, Triage 13. Contradiction first: §§31 to 42 treated the date bounds a correction reads as facts of the schedule. They are not. They read the current projection of payments, and a correction changes that projection. The C10a contract is insufficient, and so is the unchanged "ordinary" watch beside it.
+
+**What goes wrong.** Three inputs of correction matching are recomputed from payments that still count:
+
+| Input | Changed by an earlier correction | Evidence |
+| --- | --- | --- |
+| C10a's floor, the latest counted paid date on K | the ended payment leaves the counted set | g1 M02, g2 M06 runs B and D; RAISE-C12-1 |
+| The ordinary opening of the next cycle, raised by K's latest paid date only while K is settled | the first correction unsettles K | g1 M01-S2, g2 M06 run E. This reaches sent-dated returns, cancellations and earlier-revision senders, which use only the ordinary watch |
+| The cycle an attempt's last allocation names, and the inferred host-email pairs that exclude a host entry | ending a split attempt changes the last-held key and dissolves a pair on a secondary cycle | g1 M01-S1 and M03; designer's sweep below |
+
+So C12-1 is one member of a class: **the reach of one correction depends on which other corrections were already applied**. RAISE's host example is the narrowest member.
+
+**What should happen, on whose authority.** 03:21, arrival order never decides what happened to the money. 03:140 and 03:155 raise the next window to the day after the previous cycle's *paid mark*, and run the watch from a *paid mark*. A failure is dated and final (03:16, 03:157), and it does not unmake the date on which the payment was marked paid. The texts give no rule for how two corrections interact (g4 M13, silences 1 and 2), and no text says a paid mark stops being one when its payment later fails.
+
+**What must change.** For deciding which payment a correction reaches, read each payment that went out as it was paid. This is the principle NOTES A22 already applies to the target ("matched as it was before it ended"). It now applies to the other payments the date bounds read.
+
+**What must be preserved.** The first correction on a state with no ended payment gives exactly today's result, so the accepted S-77 rows and the single-return case stand. Money, coverage, closure and add-back still read the current state.
+
+**Alternatives.**
+- *Floor from every retained paid date (C10a only).* Fixes the primary case. Leaves sent-dated, cancelled and earlier-revision corrections order-dependent (run E), and an inferred pair with two dates changes the floor when it ends.
+- *Payments counted as of the correction's effective date.* Fails when the other payment ended earlier but its return is read later (disposition's after-B-effective-end control): the first evaluation cannot know that end.
+- *Always allow 35 days.* Order-free, but contradicts the watch 03:155 states and the S-77 exclusions, and makes consecutive equal monthly payments rivals.
+- *Store a deadline.* A new durable field and version, and the value would still depend on what was known when it was written.
+- *Re-decide earlier corrections.* No such path exists (g2 M09), and it belongs to S6.
+
+**Designer's experiment, not a clearance.** A throwaway patch of the candidate in a disposable copy passed the 801 engine tests and gave one balance per case in the 20 saved histories: 20000 everywhere except the return after every endpoint, 10000 in both orders. A synthetic sweep (`../evidence/v12/order-sweep.cjs`) applied two or three corrections in every order. At baa5d7c 135 of 6000 distinct-amount cases ended with different money. With the candidate none of 24000 distinct-amount and none of 24000 equal-amount cases did. In 24000 split-allocation cases 60 still did, all with a statement closure (below). Observed, not enumerated.
+
+**Discoveries outside the mechanism.**
+- D1. When a split payment is returned, only the anchor cycle's closure is lifted. Its other cycle can stay closed as nothing due with money owed. Pre-existing, not a date bound, sent to triage as X33.
+- D2. A paired host entry is excluded from the amount route even when only its own date fits (g1 M01-S1). Same result in every order: a question or an alert, never a silent payment change. X34.
+- D3. A changed bound function under context version 2 replays an older stored decision differently (g2 M10). DF-01 (2026-12-07): none stored. This is Triage 10's X17 and stays with S6.
+- D4. `context/CONTRACTS.md` 81-82 says each decision stores the deadlines it computed. The engine stores inputs and recomputes. Reconcile at S3 close.
+
+**Follow-ups.** All four FOLLOWUP files ask about writers and persistence that no code here has. Sent once as one assignment with the four files as written, a recorded economy on the one-per-file rule.
+
+### Premises and the decisions they carry
+
+| Premise | Decision |
+| --- | --- |
+| P34 | the as-paid reading can be derived from retained records alone |
+| P35 | the reading undoes exactly what a correction wrote, and nothing a move or reschedule wrote |
+| P36 | the changed reads are the only ones where another payment's end alters a correction's reach |
+| P37 | the first correction on a state without ended payments is unchanged |

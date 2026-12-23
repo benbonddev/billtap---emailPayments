@@ -1,6 +1,8 @@
-# Change set: tenth impact round candidate
+# Change set: eleventh impact round candidate
 
-Only C7b is new for c10. Preserve the following c9 history.
+Only C10c, the last entry, is new for c11. Comparison source for C10c: baa5d7c9a2d40520cb320217923307745d285579, where every other entry is built. The earlier entries are retained as history.
+
+Only C7b was new for c10. Preserve the following c9 history.
 
 Only C7a below is new for c9. The previous entries are retained as c8 history.
 
@@ -180,3 +182,18 @@ effects relate through each allocation and payment transition.
 - Newly emitted: distinct occurrence keys for host entries associated with the same transfer on a different key from the anchor or allocation set. Use evaluation state after the earlier proposals. Preserve the original C7a union, named identities and financial meaning. Do not expose an extra payment choice, create a pairing or mint a payment identity in order to expand coverage.
 - Relies on: engine payment/attempt/host identities, placement and pairing predicates, allocation and link states and the correction and overlay rules.
 - Must keep true: “A card's staleness covers every cycle its answer can act on (DD-23).” Actual placement pickers retain only offered choices. No change to priority, authority, matching, payment IDs, options, amounts, actions, effects, financial writes, timestamp or shape.
+
+## C10c. The state a correction's reach is read from (new this round)
+
+- Where: `src/engine/owner.ts`, `resolveCorrection`; a new pure derivation of `EngineState` used only there.
+- Before: `resolveCorrection` reads the current state for four things. (1) The earlier-revision filter, `watchEnds(state, attempt)`. (2) The end date for went-out attempts and host entries on the amount route, `correctionWatchEnd` or `watchEndsFor`. (3) The occurrence key of a went-out attempt given to that end date, from its last-held allocation. (4) The inferred pairs (`emailHeldByBilltap`) whose host entries are left out of the amount route. Payments already failed or cancelled do not count in (1) and (2), and their pairs are not inferred in (4).
+- After: those four reads use an *as-paid* state derived from the current one:
+  - an attempt with lifecycle `failed` or `cancelled` whose source is not `scheduled` is read as `accepted` with no `endedOn`;
+  - that attempt's allocations whose `reversedAt` equals the latest `reversedAt` among its allocations are read without `reversedAt`. Any `suspendedAt` or `mergedAt` stays, and allocations reversed earlier stay reversed;
+  - an overlay with status `failed` is read as `confirmed` with no `failedOn`, keeping its amount and date;
+  - every other record is read unchanged: withdrawn attempts, scheduled and ended-scheduled attempts, cycle records, balance assertions, closures, redaction flags, host rows, links.
+  With no ended payment the as-paid state is the current state. The formulas of `windowOpens`, `watchEnds`, `watchEndsFor` and `correctionWatchEnd` do not change.
+- Everything else in `resolveCorrection` reads the current state: the candidate pool, lifecycle classes, identifier matching, amounts and dates of the target, the returned occurrence and owner, the same-email relation, and the cycle given to a correction that ties to nothing. So do facts, rules, coverage, changes, cards, receipts, scheduled notices, credits, statements, displacement and the combined view.
+- Newly allowed: a correction can tie by amount to a payment whose end date is later under the as-paid state than under the current one. Newly refused: a host entry can stay excluded as one half of an inferred pair after the other half ended. Nothing new is stored or emitted.
+- Relies on: ended attempts, reversed allocations and failed overlays keeping their amounts, dates and marks; one correction giving every allocation it reverses the same instant; later decisions carrying later instants.
+- Must keep true: "Arrival order never decides what happened to the money." "The watch lasts until the later of the next cycle's window opening and 14 days after the mark, but never more than 35 days." "Failed is final." A correction ties by amount "when exactly one accepted payment fits".

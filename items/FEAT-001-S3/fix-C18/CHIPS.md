@@ -379,3 +379,15 @@ Scope basis: Triage 10 at 7fede55; not implementation or queue clearance. The mo
 **T-X30 — Constrain earlier-revision past-due claims to their existing payment authority.** Owning work: S3 owner/facts/rules with S6 binding-revision read contract. Problem: an earlier sender's verified dated past-due claim can affect a later/unrelated cycle without a payment recorded under that revision or an applicable watch. Preserve 03:133 without treating account-level past-due as proof any payment failed. Define the revision/payment association and readable recoverable outcome, then pin old-revision/no-owned-payment, wrong revision, expired watch, current-revision control, and an actually owned earlier payment; cover standalone and statement/past-due companion events, different cycle, ambiguity, trust/probation and replay. Severity: P2 for the demonstrated authority/ownership violation; increase if a concrete higher-severity money history is established. File and queue separately from this repair; carry the restriction into S6's contract. No new refusal response is selected by this ticket.
 
 Scope basis: Triage 10 at 7fede55; not implementation or queue clearance. The module queue pass applies at the merge that files the bug items.
+
+## X33. A returned split payment reopens only one of its cycles
+- Observed at baa5d7c in a synthetic sweep, and from `correctionChanges` and the Reopen branch: an accepted payment allocated to K and L is returned. Every allocation is reversed, but only the anchor cycle's closure is lifted. K, closed `nothing_due` by a statement dated before the return, stays settled with nothing owed. Example: $100 paid Sep 30, split $50 to K (due Oct 15) and $50 to L; K closed as of Oct 17; returned Oct 19.
+- Expected: 03:161 and D-014 add the payment back to the earlier statement's balance.
+- Reach: observed on constructed states. No engine producer of a split allocation was found; the record contract permits one (03:18).
+- Sent to scope triage (C12-1 fold).
+
+## X34. A pair hides a host entry whose own date fits
+- Observed (`research/REPORT-v12-g1.md`, M01-S1): entry $100 paid Oct 1, its inferred email twin dated Oct 4, a failure dated Oct 2 with no number. The twin fails the date test and the entry is excluded as paired, so the claim ties to nothing. The user gets a question or an alert. The result does not depend on order.
+- Expected: unexamined. One transfer should be matched by either half's date, or by a stated date.
+- Why chipped: pre-existing, no automatic money change, no dependence on delivery order.
+

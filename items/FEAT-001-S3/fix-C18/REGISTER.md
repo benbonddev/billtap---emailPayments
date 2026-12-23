@@ -606,3 +606,9 @@ Verbatim external review in 07_CYCLES/C12.external.md and RAISE-C12-1.md. P1, C1
 - Relationship: owed under product 03, R2, the accepted S-77 counted-date floor and the current-revision amount routes of C10a. It affects repair 4. The exception for arbitrary changes to the host or schedule cannot settle a pure delivery permutation.
 - Closure: open. Re-ground the correction mechanism and its consumers. Preserve single-return admission, exact identity and authority boundaries. Compare final counted amounts and remaining money in both orders for host and email payments. Do not infer an answer from a proposed algorithm or from the failing program. The other observed timing controls require discriminating expectations.
 - Escape: the single-return and statement-pair tests did not vary delivery of two returns sharing the evidence that set the watch endpoint. Replay of one proposal cannot establish cross-delivery equivalence.
+
+### C12-1, after round v12
+
+- Truth: confirmed and wider. `DIAGNOSIS.md` §43: the class is every state read that lets one applied correction move another's reach. Members beyond the raise: sent-dated, cancelled and earlier-revision corrections through the ordinary watch, split attempts and inferred pairs.
+- Closure state: owed by repair 4 through C10c.
+- Escape: diagnose · an observed example was promoted to a class · the one-return acceptance cases were read as proof of a stable endpoint. Method change: every proposed rule that reads a projection is run over every order of the writers of that projection before review.

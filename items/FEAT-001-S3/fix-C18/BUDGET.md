@@ -7,15 +7,15 @@ Earlier extensions D-004, D-008 and D-015 remain history. No consumed counter re
 | Counter | Used / current state | Previous effective limit | Current limit |
 | --- | ---: | ---: | ---: |
 | Problem research rounds per question set | Preserve each published set's history; later set records unavailable | 3 | 7 |
-| Impact rounds per candidate | 10 (c10, C7b) | 10 | 14 |
+| Impact rounds per candidate | 11 (c11, C10c) | 10 | 14 |
 | Scoped re-gates after the first gate | 3 | 2 | 6 |
 | Deep review cycles per lineage | 12 | 18 | 22 |
 | Review returns across lineages | 12 | 36 | 40 |
-| Dispatches across roles and re-entries | 172 | 166 | 191 |
+| Dispatches across roles and re-entries | 176 | 166 | 191 |
 | Outer S3 code review cycles | 18 | 27 | 31 |
 
-Current role totals: plan1 20; plan2 110; verify 9; investigate 6; gate 4;
-red-team 1; closer 8; architect 14. Sum: 172. Next new dispatch: 173.
+Current role totals: plan1 21; plan2 111; verify 10; investigate 6; gate 4;
+red-team 1; closer 8; architect 15. Sum: 176. Next new dispatch: 177.
 
 The last published orientation only counted 100 dispatches and impact c1-c5. The
 later session's conversation record reports completed consumption through dispatch
@@ -237,3 +237,15 @@ C12 external, re-entry 3. The build adjudication is also the external return. Ch
 172: Research round v12 group 4, plan2-research-questions-fix. sonnet high, fresh Claude subagent.
 
 168 returned complete: 14 missions in four groups, saved verbatim. Question set v12, round 1/7.
+
+169, 170, 171 and 172 returned complete. Reports and follow-ups saved verbatim. The harness and M06 runner are kept in ../evidence/v12; the raw logs are regenerable and not committed.
+
+c11: impact round 11 of 14, C10c only.
+
+173: Impact questions on CHANGE.md, C10c only, round c11, plan1-turn-into-questions-fix (change). opus high, fresh Claude subagent.
+
+174: Premise check P34 to P37, verification 10, verify-premises-fix. opus high, fresh Claude subagent.
+
+175: Follow-up round v12f, the four FOLLOWUP-v12 files as written in one assignment, plan2-research-questions-fix. sonnet high, fresh Claude subagent.
+
+176: Scope triage 14 on C10c and X33, project-architect (triage). fable xhigh, fresh Claude subagent.
