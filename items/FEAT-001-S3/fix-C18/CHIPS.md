@@ -419,6 +419,7 @@ Scope basis: Triage 10 at 7fede55; not implementation or queue clearance. The mo
 All four are pre-existing at baa5d7c and before C10a, and are named in C10d as outside it.
 
 ## X42. The ordinary watch end follows other payments' state (P1)
+- **Owner, 2026-12-23: the next piece of work after this repair, and required before release.** Direction: when BillTap learns of another payment, it rechecks a bounce it could not tie. That amends DD-26, through the architecture's amendment path. The goal shown to the owner is the right balance in every reading order.
 - Observed (Triage 16, run at f91b06b and at baa5d7c with the same results; `research/REPORT-v12-g2.md` run E): `watchEndsFor` takes the next window's opening from the previous cycle's current settled state and counted payments. (a) A sent-dated return, a cancellation of an accepted payment, or any correction from an earlier sender misses its payment once another payment on the cycle has ended or the cycle is no longer settled. $100 paid Oct 10 and $50 paid Nov 1 on a $100 cycle, corrected effective Nov 2 and Nov 3: $100 owed in one order; in the other the cycle is settled with the returned $100 still counted. (b) Read for a receipt not yet stored, the same end lacks the receipt's own settling effect, so a receipt and its correction can differ by reading order.
 - Expected: 03:21. A false "paid" after a verified return.
 - Severity: P1. Older than fix-C18. Reachable by supported operations. No saved decision holds it (DF-01, 2026-12-07).
@@ -429,4 +430,5 @@ All four are pre-existing at baa5d7c and before C10a, and are named in C10d as o
 - After Triage 17, further forms of the same defect: a payment recorded after the correction or read only as evidence; a next statement read before the correction, on a cycle a later payment settled; a statement dated after the due-derived opening. If DC-8 drops the floor, payment-dated returns on the ordinary end belong here too.
 
 ## X43. An earlier sender's return beside a current receipt silences the receipt (P2)
+- Second form, found while folding 185-2, at f91b06b and baa5d7c: in one email, a current sender's return dated inside the ordinary end beside an *earlier* sender's receipt gives `R6.same_email` and `R4.earlier_sender`. Nothing is recorded and nobody is alerted that a payment failed. Read alone, the return alerts. C10d does not widen it (C18-10z3).
 - Observed (Triage 17, at f91b06b and baa5d7c): in one email, an earlier revision's return dated inside the ordinary watch makes the current revision's receipt "kept as evidence", while the return itself has no owner. Nothing is recorded or asked. Older than this repair. Beside T-X30. The mechanism 185-2 adds would also serve it.

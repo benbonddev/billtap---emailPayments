@@ -636,3 +636,11 @@ RAISE-X33.md verbatim. Truth: confirmed on a constructed state. Relationship: un
 - 185-1, the payment floor depends on which payments are stored: confirmed by the coordinator's run. Owed under R2; the form is the owner's, DC-8. Open.
 - 185-2, a same-email failure loses its sender's revision: confirmed. Owed by C10d. Open.
 - C10c's closure depends on DC-8. X35 stays owed by C10d.
+
+## After DC-8, 2026-12-23
+
+- 185-1: answered by removing the floor. Owed by C10a as amended, C18-10u, 10u2, 10v, 10x, 10y, 10aa.
+- 185-2: owed by C10d, C18-10z3 (1). Its mirror, a current return beside an earlier sender's receipt, found by the designer: owed by C10d, C18-10z3 (2).
+- C12-1: owed (R2). The fixed figure of 20000 is withdrawn (Triage 17); the figure every order gives is 10000 for the raise's dates.
+- C10c: withdrawn with the floor, `supportive`. Its reading and P34 to P36 go to X42.
+- X42: ticket, P1, next piece of work, a condition of release (owner). X43: ticket, P2, two forms.

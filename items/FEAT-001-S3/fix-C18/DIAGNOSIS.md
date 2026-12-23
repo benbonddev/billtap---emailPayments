@@ -1813,3 +1813,14 @@ Element 2 is accepted: a correction from an earlier sender in the same email nee
 
 The scoped re-gates are 6 of 6, so no gate can clear a revised approach without the owner. Resource stop. No source has changed.
 
+## 49. DC-8 answered: the payment floor comes out
+
+The owner chose Drop on 2026-12-23, with X42 as the next piece of work and a condition of release (../OWNER-2026-12-23.md). Triage 17's direction is applied: C10a's third step and C10c leave, C10d stays, 185-2 joins it.
+
+- **The floor.** `correctionWatchEnd` keeps the later of the ordinary end and the due-derived end. With no statement date on the next cycle the two are the same, so nothing there moves from before this repair. With one, the end reads no payment.
+- **185-2, and its mirror.** The condition carried from the stored reader is the correction's sender. Building it showed a second need: with a current return and an *earlier* sender's receipt in one email, the later end turned `R6.open.alert` into `R6.same_email`. The receipt is not recorded (`R4.earlier_sender`), so nobody would hear of the return. In separate emails the return alerts. So `watchedAt` keeps the ordinary end when either claim is an earlier sender's. No gate or report had named this side.
+- **C18-10w.** Its payment-dated pair with no November statement was this repair's under C10c. It is X42's again, and pinned.
+
+Designer's checks on a throwaway build (`../evidence/v12/candidate-no-floor.patch`), observations and not proof. 1,124 of 1,128 tests pass, the four being the S-77 rows the design declares; both type checks pass. `case-figures.cjs` compares the hand-worked figures of C18-10u to 10z2 with the build: no difference (33 before this repair). `delivery-sweep.cjs`: 600 generated histories of two receipts and their returns in all 24 orders, none differs with later statements stored (20 differ with the floor read as paid). Stored payments with later statements stored, 8,000 histories in every order of their corrections: none differs in money (255 at baa5d7c). With no later statement, 8,000 histories: every end state equals the one before this repair. `earlier-sender.cjs`: C18-10z3's rows.
+
+Impact round c12 covers C10a-2 and C10d as amended.
