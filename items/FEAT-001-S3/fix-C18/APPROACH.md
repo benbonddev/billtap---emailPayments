@@ -122,12 +122,13 @@ evidence, inside its ordinary end: $50 owed, against $0 when the receipt is read
 toward owing, never toward paid. It is X43's. Inside the ordinary end
 the older silences remain, before this repair as well: X43, ticketed, designed with X42 and before release.
 
-**Two limits on the later end in one email** (code review 2 of Slice 4; `../build/C18-S4-ADJ-3.md`). Between the two ends, one
-return could keep two different payments' receipts as evidence and lose its own alert, with nothing told to the user. So the
-correction end applies only when the receipts it fits are one payment, and ends an alert only when none of them is left
-asking. Otherwise the ordinary end applies, as today. This completes the rule gate 194 cleared: it narrows where the later
-end applies and adds no new tie. Over 20,000 random emails, each alert or question the repair still ends belongs to one
-payment and its own return (`silence-sweep.cjs`).
+**In one email the later end is for a lone pair** (code review 2 of Slice 4, closing review C15, REPORT-v14). Between the two
+ends, one return could keep two payments' receipts as evidence and lose its own alert, and a second receipt or correction
+could leave the returned payment recorded after the alert was given up. So the correction end applies in one email only when it
+gives the bill one correction and one receipt of its amount or number. Every other email is decided by the ordinary end, as
+before. This completes the rule gate 194 cleared: it narrows where the later end applies and adds no new tie. Over 120,000
+random mixed emails, each alert the repair ends has its receipt kept, no other email changes, and every decision replays
+(`lone-pair-sweep.cjs`). C10e adds one condition to the rule that keeps a receipt: a failed signature asks (MN-45).
 
 **Declared exceptions.** S-71 pins which readings of other events a stored decision keeps (`reviewCycle18.test.ts:1217`,
 five modes; `S-71.inputs.md:26-28`). Related events are now whole, so that one expectation changes. It follows from the
@@ -160,6 +161,8 @@ the two ends relates to a known failure instead of being recorded as paid. IMPAC
   asks "which bill" could end a real return's alert.
 - Storing the answer of the test beside each event: a new field, a new version, and a stored conclusion where C11 stores
   what the conclusion was read from.
+- Conditions on which receipts the correction fits (one payment; none left asking), the first form of the lone-pair rule:
+  built and withdrawn. C15 found three more cases it missed, and the sweep hundreds.
 - Mark a receipt matched only by a known failure as acted on (code review 2, F6): it would end an alert on the word of a
   receipt that was never placed.
 - Test every cycle a receipt could belong to (F1): it changes which cycle a receipt takes. X39, X42.

@@ -1929,3 +1929,17 @@ No P0 or P1, six P2. A fresh adjudicator ruled on the four that question the des
 Runs on the designer's trial build (`../evidence/v12/candidate-no-floor.patch`): all 1,313 built tests pass; `silence-sweep.cjs`, 20,000 random emails with one to three receipts and one or two returns: the built Slice 4 drops an alert or question in 6,465 against baa5d7c, this form in 4,924, each of them one payment and its own return, or a number that settles which. Every decision replays.
 
 Direction check: the cleared approach, same owner and mechanism. The conditions only return cases to the ordinary end. No new tie, no stored field. A bounded completion; no re-gate. No impact round: the readers, stages and replay path are those of REPORT-v13 M01 to M06, and the adjudicator ran the effects.
+
+## 58. Closing review C15 folded
+
+One High and two Medium findings, all on C10d (i) and (ii), researched as round v14 (REPORT-v14) on the built engine.
+
+- **C15-1.** The return's alert is given up before the receipts are decided (M01). Route A: a second receipt of the same payment, one day out of reach, is recorded, and nothing says that payment was returned. Route B: another failure reopens September after the alert is gone, the receipt's end shortens, and it asks. Both reproduced on the trial build, and gone with the lone-pair rule in every index order (`../evidence/v12/closer-15-rows.cjs`).
+- **C15-2, C15-3.** The same conditions misread two receipts of one number, and could not see a second receipt beside a supplied failure. Both now read as before this repair.
+- **The common cause.** The conditions tried to predict what the rest of the email would do. M11 lists six operations that can change what a waiting receipt resolves to. The lone-pair rule removes the prediction: where anything else in the email concerns that payment or another correction, the later end does not apply.
+- **The proof is of the promise.** `lone-pair-sweep.cjs`: 120,000 random emails over three cycles with stored payments, statements, past dues, scheduled notices, shared interpretations and a second reading. For the lone-pair rule, no alert ended without its receipt kept, no other email changed, every decision replayed. The built form broke the two properties 625 and 834 times in 60,000, the first repair 564 and 674.
+- **Cost.** Two receipts of one payment beside its return, in one email, go back to the ordinary end: the return alerts and a receipt may be recorded, as before this repair. One accepted row changes: S-80 `z-two-25`, where the second return in one email now alerts. Its money and the receipt do not change.
+- **V14-7, C10e.** REPORT-v14 found that `R9.kept_as_evidence` has no trust condition. MN-45 and NOTES A11 require a mismatched receipt to ask. C10d widened the silence, so it is owed here. One condition; no existing test changes.
+- **Not run: the follow-ups.** They ask about the parser, `act` and the ingest slice, which are unbuilt. B3 carries the obligations.
+
+Direction check: the cleared approach, same owner, narrower reach. C10e is a ruled behavior restored in one rule. A bounded completion; no re-gate, no impact round: M02, M03, M06, M11 and M13 enumerate the readers.

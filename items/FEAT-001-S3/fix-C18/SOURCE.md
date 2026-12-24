@@ -339,3 +339,7 @@ Record: ../OWNER-2026-12-23.md.
 
 - `/home/claude/ep-src` at `baa5d7c9a2d40520cb320217923307745d285579`, detached and clean, limited to `src/`, `context/`, `scripts/` and the build configuration. It holds the built repairs 1 to 4. `src/` and `context/` are identical at the current item-branch head. It replaces 7fede55 as the research source from round v12.
 - Governing references: `/home/claude/ep-ref`, the three f91b06b copies with the hashes recorded above, and `D-014.md` from decisions/DECISIONS.md.
+
+## Active application root, 2026-12-24
+
+- `/home/claude/ep-cur` at `f982b89` (full id in the commit graph), detached and clean, with the same path limits. It holds repair 4 as built at 9c23c4e and 2c2174b. It replaces `/home/claude/ep-src` as the research and review root from round v14. `/home/claude/ep-src` at baa5d7c stays as the state before C10d was built.

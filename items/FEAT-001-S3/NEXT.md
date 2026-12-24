@@ -6,11 +6,11 @@ NOT READY. C12-1, re-entry 3. Three of four C18 repairs are cleared. The owner a
 
 ## Next action
 
-Repair 4 is built (1313 tests pass). Code review 2/14 found no P0 or P1. Adjudication 3 ruled one narrow point of the design wrong: in one email, a return could hide two different payments of the same amount. C10d gained conditions (i) and (ii), and row C18-10z4 (DIAGNOSIS 57). Fold closing review C15 (dispatch 199). If clean, freeze, then scenario S-82 for 10z4 (writer, blind reviewer), the small build, and code review 3/14. Then the integrated review, outer cycle 19 and verification.
+Repair 4 is built (1313 tests pass). Code review 2/14 found no P0 or P1. Adjudication 3 ruled one narrow point of the design wrong, and closing review C15 found its first repair too narrow. C10d now gives the later end, within one email, only to a lone pair, and C10e stops a receipt with a failed signature from being silent (DIAGNOSIS 57, 58). Fold closing review C16 (dispatch 202). If clean, freeze against /home/claude/ep-cur at f982b89. Then scenario S-82 for row C18-10z4 and the one changed S-80 row z-two-25 (writer, blind reviewer), the small build, code review 3/14, the integrated review, outer cycle 19 and verification.
 
 ## In flight
 
-Closer C15 returned with one High and two Medium findings (07_CYCLES/C15.closer.md). Research round v14 (200, then 201) on f982b89 at /home/claude/ep-cur. The designer has a simpler rule ready: the later end applies in one email only to a lone pair, one correction and one receipt of its amount. Trial build and lone-pair-sweep.cjs. Assignments 200/208, re-gates 10/12, cycles 15/22, returns 15/40, repair 4 review 2/14, outer 18/31. Publish only to the item branch.
+Closer C16. Assignments 202/208, re-gates 10/12, cycles 16/22, returns 16/40, repair 4 review 2/14, outer 18/31. Publish only to the item branch.
 
 ## Existing closing obligations
 
