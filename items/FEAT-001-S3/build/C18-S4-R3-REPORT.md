@@ -170,3 +170,24 @@ Scratch left in `.work/r5/`: `base/` (pre-edit `src`), `mutate.py`, `mut.json` (
 - The one failing check was an uncommitted worker file under `fix-C18/dispatch/201-plan2-v14/out/evidence/`. It is moved to `.work/`. On this tree: 1431 tests in 35 suites pass, both type checks pass, `check: ok (160 source files)`.
 - Compared with the designer's throwaway build (`evidence/v12/candidate-lone-pair.patch`): 36,000 generated emails and all eleven fixed row scripts, no difference in any decision.
 - The nine rows worked by the developer, and C10e's row for the user's entry, go to an independent blind working.
+
+## After review 3
+
+Test-only, per `DISPATCH-2.md`. Only `src/engine/__tests__/reviewCycle18.test.ts` changed. No existing expected value changed.
+
+| Item | Done |
+| --- | --- |
+| 1. Row 10 | New test `[C18-10z4 (13)] S-82-EXTRA row 10`. It asserts the kind, actions, priority, `verified: false`, reason, `payments: [h0]`, no attempts, nothing recorded, the overlay unchanged, October owing 10000 and November 8000. It fails under wrong repairs `t1` and `t2` |
+| 2. Comments | The nine rows are cited as S-82-EXTRA rows 1 to 9. Rows 8 and 9 already asserted the alert and the `partial` question; the comment now says why the money alone is not enough |
+| 3. Refusal | `toThrow('repeated_key')` is back, with a comment that the reason code is the engine's own |
+| 4. Labels | `21-failed-id`, `-failed-noid`, `-returned-id` and `-returned-noid` name X43. X43 titles, and the X42 titles for which it is true, now say "present behavior as before this repair" |
+
+**Departure on item 4.** Seven pinned rows are labelled "X42, present behavior, changed by this repair" instead: `11`, `(20)`, `21-reported`, `23-never`, `23-later-23`, `23-later-25` and `23-same`. "As before this repair" would be false for them:
+- The handoff's Residual Risks lists these forms as worse than before this repair.
+- They fail when the later end is taken out (wrong repair `b`); the rows labelled "as before" do not.
+
+**Results.** `npm run typecheck` clean. `npx jest`: 1432 pass, 35 suites, none failing. `npm run check`: ok, 160 source files.
+
+**This supersedes, above:**
+- The one failing `check` test: the evidence file that caused it is no longer in the checkout.
+- The nine rows needing an independent check, and the missing test for C10e's user entry: both settled by S-82-EXTRA.

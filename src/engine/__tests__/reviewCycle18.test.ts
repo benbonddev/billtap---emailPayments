@@ -3449,7 +3449,7 @@ describe('[logic] synthetic S-79 receipts and returns from nothing stored, every
 
 describe('[logic] synthetic S-79 pinned known differences (C18-10w; X42 replaces these)', () => {
   const paid: Paid79[] = [{ id: 'p100', cents: 10000, on: oct(10), form: 'E' }, { id: 'p50', cents: 5000, on: nov(1), form: 'E' }];
-  it.each(['paid', 'sent', 'cancel', 'old'])('[C18-10w] w1-%s, present behavior under X42: with no November statement the reading order decides', (mode) => {
+  it.each(['paid', 'sent', 'cancel', 'old'])('[C18-10w] w1-%s, X42, present behavior as before this repair: with no November statement the reading order decides', (mode) => {
     const plain = world79(10000, [{ due: oct(15), paid }, { due: nov(15) }]), cur = plain.bindings[0]!, old = 'old79.example';
     const base: DecideInput = mode !== 'old' ? plain : { ...plain, bindings: [{ ...cur, current: false, senderDomain: old, signingDomains: [old] }, { ...cur, revision: 2 }],
       observation: { ...plain.observation, verdict: verified(at(OCT1), old) } };
@@ -3466,7 +3466,7 @@ describe('[logic] synthetic S-79 pinned known differences (C18-10w; X42 replaces
     if (mode !== 'old') expect(last.said.p100).toEqual(ALERT_L);   // the earlier sender's is not settled by the rules (REVIEW-A 4.1)
     expect([ledger4(last.w, K79), ledger4(last.w, L79), ended79(last.w)]).toEqual([[0, 10000, true], [10000, 0, false], ['p50 ' + nov(3)]]);
   });
-  it('[C18-10w] w2, present behavior under X42: a return read before and after November\'s statement', () => {
+  it('[C18-10w] w2, X42, present behavior as before this repair: a return read before and after November\'s statement', () => {
     const base = world79(15000, [{ due: oct(15), paid }, { due: nov(15) }]);
     const ret = ev(0, interp('b79', [back79(10000, nov(2))])), st = ev(0, interp('b79', [claim('statement', [loc(8000, 'due')], oct(20))]));
     for (const returnFirst of [true, false]) {
@@ -4026,7 +4026,7 @@ describe('[logic] synthetic S-81 claims the engine would not act on (C18-10z3)',
       expect([got.r.ruleId, got.x.ruleId, ledger4(got.w, K80)]).toEqual([R9.auto, rule, paid]);
     }
   });
-  it.each(returns)('[S-81 @10-24] X43, present behavior: $id in one email still keeps the receipt as evidence', ({ w, by, rule }) => {
+  it.each(returns)('[S-81 @10-24] X43, present behavior as before this repair: $id in one email still keeps the receipt as evidence', ({ w, by, rule }) => {
     for (const reading of ['OE01', 'OE10'] as const) {
       const got = pair80(world80(w), reading, { claim: R80() }, { claim: X80(oct(24)), by: by(X80(oct(24))) });
       expect([got.r.ruleId, got.x.ruleId, ledger4(got.w, K80), got.w.attempts]).toEqual([R9.kept, rule, open, []]);
@@ -4057,7 +4057,7 @@ describe('[logic] synthetic S-81 claims the engine would not act on (C18-10z3)',
       if (row.id === '02-otheracct') expect([got.r.occurrence, ledger4(got.w, M88)]).toEqual([M88, paid]);
     }
   });
-  it.each(receipts)('[S-81 @10-24] X43, present behavior: $id in one email still ends the alert', (row) => {
+  it.each(receipts)('[S-81 @10-24] X43, present behavior as before this repair: $id in one email still ends the alert', (row) => {
     const place = row.spam ? { location: 'spam' as const } : {};
     for (const reading of ['OE01', 'OE10'] as const) {
       const got = pair80(world81(row), reading, { claim: R80(), by: row.by(R80()), ...place }, { claim: X80(oct(24)), ...place });
@@ -4084,7 +4084,7 @@ describe('[logic] synthetic S-81 claims the engine would not act on (C18-10z3)',
       expect({ on, record, k: ledger4(got.w, K80) }).toEqual({ on, record, k: record === undefined || ends ? open : paid });
     }
   });
-  it('[S-81 @10-24] X43, present behavior: 02-unaccepted in one email', () => {
+  it('[S-81 @10-24] X43, present behavior as before this repair: 02-unaccepted in one email', () => {
     for (const reading of ['OE01', 'OE10'] as const) {
       const got = pair80(world80(unaccepted), reading, unacceptedReceipt, { claim: X80(oct(24)) });
       expect([got.r.ruleId, got.x.ruleId, ledger4(got.w, K80)]).toEqual([R9.kept, R6.same, open]);
@@ -4100,7 +4100,7 @@ describe('[logic] synthetic S-81 claims the engine would not act on (C18-10z3)',
       if (reading !== 'RF' || record === 'end') expect(ledger4(got.open, K80)).toEqual(open);
     }
   });
-  it('[S-81 @10-24] X43, present behavior: 03-unsigned in one email asks nothing', () => {
+  it('[S-81 @10-24] X43, present behavior as before this repair: 03-unsigned in one email asks nothing', () => {
     for (const reading of ['OE01', 'OE10'] as const) {
       const got = pair80(world80(), reading, { claim: R80(), verdict: unsigned }, { claim: X80(oct(24)), verdict: unsigned });
       expect([got.r.ruleId, got.x.ruleId, ledger4(got.w, K80)]).toEqual([R9.kept, 'R5.review', open]);
@@ -4186,7 +4186,8 @@ describe('[logic] synthetic S-81 claims the engine would not act on (C18-10z3)',
       expect(ended79(got.w)).toEqual(got.x.ruleId === R6.reopen ? [old + on] : []);
     }
     for (const reading of ['OE01', 'OE10'] as const) {
-      // X48 and X43, present behavior: within the ordinary end the return ends the old payment and stops the new receipt.
+      // X48 and X43, present behavior: the return ends the old payment, and within the ordinary end it also stops the new
+      // receipt, as before this repair.
       const got = pair80(base, reading, { claim: R80() }, { claim: X80(oct(24)) });
       expect([got.r.ruleId, told79(got.x), ledger4(got.w, K80), ended79(got.w)]).toEqual([R9.kept, [R6.reopen, K80], open, [old + oct(24)]]);
     }
@@ -4296,8 +4297,9 @@ describe('[logic] synthetic S-81 claims the engine would not act on (C18-10z3)',
       const { said, w: end } = letters80(w, oct(day), claims.map((c) => ({ events: [ev(0, by80(c))], sent: c.effectiveDate })));
       check(said.flat(), end, false);
     }
-    // Both receipts in one interpretation repeat a decision key: the seam refuses it (C8; C18-8a).
-    expect(() => decide(deepFreeze({ ...w, events: [ev(0, interp('b77', [r50, r, x]))] }))).toThrow();
+    // Both receipts in one interpretation repeat a decision key: the seam refuses it (C8; C18-8a). The scenario settles only
+    // the refusal; the reason code is the engine's own.
+    expect(() => decide(deepFreeze({ ...w, events: [ev(0, interp('b77', [r50, r, x]))] }))).toThrow('repeated_key');
   });
 
   const SEP19 = '2026-09-19', SEP20 = '2026-09-20';
@@ -4387,7 +4389,9 @@ const partial = 'R9.ask K:partial', another = 'R9.ask K:another_payment_email', 
 
 describe('[logic] synthetic S-82 only a lone pair takes the later end (C18-10z4)', () => {
   const both = (on: string, ...marks: [number, number]): Parts82 => ({ R1: R80(oct(marks[0])), R2: R80(oct(marks[1])), X: X80(on) });
-  const X42 = '; X42, present behavior', X43 = '; X43, present behavior';
+  // Pins of what stands, not of what is intended. X42_NEW marks the rows the later end of this repair changed (Residual Risks).
+  const X42 = '; X42, present behavior as before this repair', X43 = '; X43, present behavior as before this repair';
+  const X42_NEW = 'X42, present behavior, changed by this repair';
   interface Row82 { id: string; w?: DecideInput; parts: Parts82; want: Want82; k: Ledger82; paid?: string | RegExp; j?: Ledger82; o?: Mail82; note?: string }
   const none = (owed = 10000): Ledger82 => [owed, 0, false], settled: Ledger82 = [0, 10000, true];
   const oneOf = [autoK, another], evidence = [autoK, attach];
@@ -4412,7 +4416,8 @@ describe('[logic] synthetic S-82 only a lone pair takes the later end (C18-10z4)
     { id: '05@10-24', note: X43, w: world82(at20), parts: { F: F80(oct(7)), R: R80(), X: X80(oct(24)) }, want: { F: alertK, R: asks, X: same82 }, k: none() },
     { id: '06', w: world82({ statement: oct(19) }), parts: { R1: R80(oct(1)), R2: R80(oct(3)), F: F80(oct(2)), X: X80(oct(22)) }, want: { R1: R9.kept, R2: afterReturn, F: same82, X: alertL }, k: none() },
     { id: '07', w: world82({ owed: 20000, bindings: revision0 }), parts: { R1: R80(oct(1)), R2: { claim: R80(oct(8)), by: [by80(R80(oct(8)), 'b77', 0)] }, X: X80(oct(25)) }, want: { R1: partial, R2: 'R4.earlier_sender', X: alertL }, k: none(20000) },
-    // Not S-82 rows: 07 with the second receipt from a paused sender, or one its account number rules out (C10d: both count).
+    // S-82-EXTRA rows 8 and 9: 07 with the second receipt from a paused sender, or one its account number rules out. Both
+    // count. A lone pair would owe the same 20000, so the alert and the question are what tell the two apart.
     ...([['07 paused', { status: 'paused' }, 'R4.unbound'], ['07 ruled out', { accountSuffix: '1111' }, 'R9.no_owner']] as const).map(([id, over, rule]): Row82 => ({
       id, w: world82({ owed: 20000, bindings: [binding80(), binding80({ bindingId: 'b78', ...over })] }),
       parts: { R1: R80(oct(1)), R2: { claim: R80(oct(8)), by: [by80(R80(oct(8)), 'b78')] }, X: X80(oct(25)) }, want: { R1: partial, R2: rule, X: alertL }, k: none(20000),
@@ -4426,7 +4431,7 @@ describe('[logic] synthetic S-82 only a lone pair takes the later end (C18-10z4)
     { id: '09-f70', w: september, parts: { X: X80(oct(25)), F: F80(oct(5), C82('S0'), 7000), R: R80(oct(1)) }, want: { X: alertL, F: 'R6.failed.reopen J', R: 'R9.ask JK:two_cycles' }, k: none(), j: [7000, 0, false], paid: '7000 09-10 failed 10-05' },
     { id: '10', parts: { R1: R80(oct(1), C82('C1')), R2: R80(oct(8), C82('C1')), X: X80(oct(25)) }, want: { 'R1|R2': evidence, X: alertL }, k: settled, paid: /^10000 10-0[18] accepted$/ },
     // A failure read earlier is outside the lone-pair rule: it meets both receipts by Oct 25.
-    { id: '11', note: X42, w: { ...world82({ owed: 20000 }), reportedFailures: [{ billId: 'bill77', claim: X80(oct(20)), observationId: 'obs-earlier' }] }, parts: { R1: R80(oct(1)), R2: R80(oct(8)) }, o: { on: oct(21) }, want: { R1: R9.kept, R2: R9.kept }, k: none(20000) },
+    { id: '11', note: '; ' + X42_NEW, w: { ...world82({ owed: 20000 }), reportedFailures: [{ billId: 'bill77', claim: X80(oct(20)), observationId: 'obs-earlier' }] }, parts: { R1: R80(oct(1)), R2: R80(oct(8)) }, o: { on: oct(21) }, want: { R1: R9.kept, R2: R9.kept }, k: none(20000) },
     { id: '12', parts: { R: R80(), X1: X80(oct(20)), X2: X80(oct(25)) }, want: { R: R9.kept, X1: same82, X2: alertL }, k: none() },
     // A second receipt counts whatever its amount: only due, none, or another payment's.
     ...([['14-due', due], ['14-none', blank]] as const).flatMap(([id, second]): Row82[] => [
@@ -4453,7 +4458,7 @@ describe('[logic] synthetic S-82 only a lone pair takes the later end (C18-10z4)
     email82(world82(), { R1: R80(oct(1), C82('C1')), R2: R80(oct(8), C82('C1')), X: X80(oct(25)) }, {}, (_said, w) => expect(only(w.attempts).confirmationNumber).toBe('C1'));
   });
 
-  it('[C18-10z4 (20)] in separate emails, the return first: both receipts are kept; X42, present behavior', () => {
+  it(`[C18-10z4 (20)] in separate emails, the return first: both receipts are kept; ${X42_NEW}`, () => {
     for (const marks of orders79([1, 8])) {
       const { said, w } = letters80(world82({ owed: 20000 }), oct(20), [X80(oct(20)), ...marks.map((d) => R80(oct(d)))].map((c) => ({ events: [ev(0, by80(c))], sent: c.effectiveDate })));
       expectAlertL(only(said[0]!));
@@ -4488,6 +4493,18 @@ describe('[logic] synthetic S-82 only a lone pair takes the later end (C18-10z4)
     const base = returned(day, owed, stored);
     email82(base, { R: R80() }, { verdict: unsigned, on: oct(26) }, ({ R }, w) => {
       expect([told82(R!), ledger4(w, K80), w.attempts]).toEqual([R9.kept, none(), base.attempts]);
+    });
+  });
+  it('[C18-10z4 (13)] S-82-EXTRA row 10: the user\'s entry failed, and the card names it', () => {
+    // The entry of Oct 10 failed Oct 20 counts nothing, so October owes the whole 10000; the receipt is on or before the failure.
+    const base: DecideInput = { ...world82({ october0: row80(K80, 10000, [entry80('h0', 10000, oct(10), 'settled')]) }),
+      overlays: [{ id: 'o1', billId: 'bill77', paymentId: 'h0', status: 'failed', failedOn: oct(20), evidenceIds: ['seed-o1'], decisionId: null }] };
+    email82(base, { R: R80() }, { verdict: mismatch, on: oct(26) }, ({ R }, w) => {
+      expect([R!.ruleId, R!.outcome, R!.changes]).toEqual([R9.ask, 'ask', []]);
+      const card = only(R!.cards);
+      expect(card).toMatchObject({ kind: 'receipt_after_return', actions: ['record', 'reject'], priority: 'medium', verified: false, wording: { reasonCode: 'receipt_of_returned_payment' }, payments: ['h0'] });
+      expect(card.attempts ?? []).toEqual([]);
+      expect([ledger4(w, K80), ledger4(w, L80), w.attempts, w.allocations, w.overlays]).toEqual([none(), [8000, 0, false], [], [], base.overlays]);
     });
   });
   const alone = [20, 25].flatMap((day) => [
@@ -4583,7 +4600,7 @@ describe('[logic] synthetic S-82 only a lone pair takes the later end (C18-10z4)
       expect([ledger4(w, K80), payments82(w)]).toEqual([k, k === settled ? ['10000 10-10 accepted'] : []]);
     });
   });
-  // Not S-82 rows: worked from C10d's list of what two readings must agree in, one field at a time, both dated Oct 25. No
+  // S-82-EXTRA rows 1 to 7: C10d's list of what two readings must agree in, one field at a time, both dated Oct 25. No
   // lone pair, so Oct 24: the return is past it and alerts, no reading ties the receipt, and it is new for the whole 10000.
   it.each<[string, Partial<ClaimView>]>([
     ['kind', { kind: 'failed' }], ['dateMeaning', { dateMeaning: 'sent' }], ['cents', { amounts: [loc(5000, 'paid', 'loc-77')] }],
@@ -4610,7 +4627,8 @@ describe('[logic] synthetic S-82 only a lone pair takes the later end (C18-10z4)
     { id: 'returned-id', c: X80(oct(25), S82('S1')), n: N80(oct(25), S82('S1')) }, { id: 'returned-noid', c: X80(oct(25)), n: N80(oct(25)) },
     { id: 'control', c: X80(oct(25)), n: N80(nov(15), S82('S9')) },
   ];
-  it.each(scheduled)('[C18-10z4 (21)] 21-$id: a receipt, a correction and a notice', ({ id, c, n }) => {
+  // But for the control the receipt is recorded and the failure raises nothing: X43's ninth form.
+  it.each(scheduled.map((row) => ({ ...row, title: row.id + (row.id === 'control' ? '' : X43) })))('[C18-10z4 (21)] 21-$title', ({ id, c, n }) => {
     const pairStands = id === 'control';   // the next autopay is another payment: the return and the receipt are a lone pair
     for (const layout of [[['R'], ['C'], ['N']], [['R', 'C', 'N']]]) {
       email82(world82(), { R: R80(oct(8)), C: c, N: n }, { layout }, (said, w) => {
@@ -4625,7 +4643,7 @@ describe('[logic] synthetic S-82 only a lone pair takes the later end (C18-10z4)
       expect([ledger4(w, K80), payments82(w), ended79(w)]).toEqual([none(), ['10000 10-08 failed 10-25'], ['e100 ' + oct(25)]]);
     });
   });
-  it('[C18-10z4 (21)] 21-reported: read later, the receipt meets the scheduled payment\'s failure; X42, present behavior', () => {
+  it(`[C18-10z4 (21)] 21-reported: read later, the receipt meets the scheduled payment's failure; ${X42_NEW}`, () => {
     email82(world82(), { F: scheduled[0]!.c, N: scheduled[0]!.n }, {}, (said, w) => {
       expectTold82(said, { F: same82, N: 'R8.notice' });
       const second = read79(w, { id: 'obs-later', sent: oct(8), clock: at(oct(25), '16:00:00.000'), events: [ev(0, by80(R80(oct(8))))] });
@@ -4695,12 +4713,12 @@ describe('[logic] synthetic S-82 only a lone pair takes the later end (C18-10z4)
   // -------------------------------------------------------------------------------------------
   // Part 23: the payment a failure is about is not on record.
   const paid = (): DecideInput => settledBy('email', oct(8)), fail = F80(oct(25));
-  it.each([['23-never', null], ['23-later-23', N80(oct(23))], ['23-later-25', N80(oct(25))]] as const)('[C18-10z4 (23)] %s: the failure ends the payment on record; X42, present behavior', (_id, notice) => {
+  it.each([['23-never', null], ['23-later-23', N80(oct(23))], ['23-later-25', N80(oct(25))]] as const)(`[C18-10z4 (23)] %s: the failure ends the payment on record; ${X42_NEW}`, (_id, notice) => {
     const { said, w } = letters80(paid(), oct(25), [{ events: [ev(0, by80(fail))], sent: oct(25) }, ...(notice ? [{ events: [ev(0, by80(notice))], sent: oct(18) }] : [])]);
     expect(said.map((ps) => told82(only(ps)))).toEqual([reopenK, ...(notice ? ['R8.notice'] : [])]);
     expect([ledger4(w, K80), payments82(w)]).toEqual([none(), ['10000 10-08 failed 10-25']]);
   });
-  it('[C18-10z4 (23)] 23-same: beside a notice of another date and no ID; X42, present behavior', () => {
+  it(`[C18-10z4 (23)] 23-same: beside a notice of another date and no ID; ${X42_NEW}`, () => {
     for (const layout of [[['F'], ['N']], [['F', 'N']]]) {
       email82(paid(), { F: fail, N: N80(oct(23)) }, { layout }, (said, w) => {
         expectTold82(said, { F: reopenK, N: 'R8.notice' });

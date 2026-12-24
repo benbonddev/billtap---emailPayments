@@ -42,19 +42,19 @@ gates:
   cleared_commit: baa5d7c9a2d40520cb320217923307745d285579
   record: build/C18-S3-REVIEW-3.md and build/C18-S3-DISPOSITION-3.md, C11 re-entry.
 - gate: code-review-C18-S4
-  result: pending
-  cleared_commit: null
-  record: build/C18-S4-REVIEW-1.md F1 confirmed, design reopened by C18-S4-ADJ-2.md. Reviews 2/14 used. build/C18-S4-REVIEW-2.md, no P0 or P1. Next review 3/14 after the lone-pair rule and C10e are built.
+  result: passed
+  cleared_commit: f0685cc
+  record: Review 3/14 cleared, build/C18-S4-REVIEW-3.md, C18-S4-ADJ-4.md (the design holds on both findings) and C18-S4-DISPOSITION-3.md. Production code unchanged since f0685cc. Earlier reviews C18-S4-REVIEW-1.md and -2.md, adjudications 2 and 3.
 - gate: code-review-S3
   result: pending
   cleared_commit: null
   record: 'items/FEAT-001-S3/build/S3-REVIEW.md: 18 cycles used, none passing; ceiling now 31 under OWNER-2026-12-20.md.
-    C11 withdrawn after C12. Repair 4, integrated review, cycle 19 and verification remain due.'
+    C11 withdrawn after C12. Integrated review, cycle 19 and verification remain due.'
 - gate: verification
   result: pending
   cleared_commit: null
   record: null
 unfinished:
 - path: build/
-  lacks: "Repair 4 review 3/14, integrated review, outer cycle 19 and final verification."
+  lacks: "Integrated review, outer cycle 19 and final verification."
 exceptions: []
