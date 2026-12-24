@@ -81,3 +81,9 @@ Dispute ruled, the held-back rows added, 1313 tests in 35 suites. Repair 4 revie
 ### Repair 4's last two changes, 2026-12-24
 
 Built by a fresh developer subagent from the handoff frozen at C26, without sight of the designer's trial build (C18-S4-R3-REPORT.md). Coordinator validation: typecheck, 1431 tests in 35 suites and the check script pass. Compared with the trial build: no decision differs in 36,000 random emails or in the fixed probes. Repair 4 review 3/14 assigned to the src of this commit: a fresh two-commit export (base 2c2174b, the src review 2 read; candidate) with src, the specs, SCOPE and CONTRACTS, and the rendered minimal handoff. No item records.
+
+Repair 4 review 3/14 returned F1 and F2; adjudication 4 rules that the design holds on both; cleared by C18-S4-DISPOSITION-3.md. Validation at 9a63d7d: typecheck, 1432 tests in 35 suites, check ok.
+
+### Integrated review 1/15, 2026-12-24
+
+The whole C18 repair, base f91b06b, candidate 9a63d7d, on a two-commit export with src, the specs, SCOPE, CONTRACTS and scripts. `review-deep-inline`, the rendered minimal handoff. No item records.
