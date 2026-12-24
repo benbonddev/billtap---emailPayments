@@ -2030,3 +2030,14 @@ One Medium finding, no High.
 - *Class.* What can already own a correction when the later end would reach further: a receipt or a notice in its email, a scheduled payment on record, another paid payment (10r: asks). All four are now stated.
 
 No re-gate and no impact round.
+
+## 68. Closing review C24 folded after research v18
+
+One High finding and one Medium.
+
+- **C24-1, High.** The clause added for C23 let a scheduled payment dated up to 35 days before the claim win over a paid payment that also fits. A return that was the paid payment's then leaves it counted. REPORT-v18: 03:49 and 03:158 send a claim that could belong to more than one payment to the user, and no text exempts a scheduled one (M04); the only text that ties a failure to a scheduled payment without asking, A18 (2), requires a shared identifier or the same amount on the same date (M03, site 3); a scheduled payment never expires, so an unconfirmed one of weeks ago is always there to win (M05).
+- *Rule.* The scheduled payment counts when it is dated on the claim's date, or when it was ended on that date. Everything else that fits shares one pool and is asked about. Nothing else of C10a or C10d moves. This is a smaller clause than C23's fold.
+- *Checked.* `scheduled-on-record-rows.cjs`; `scheduled-on-record-sweep.cjs`, 20,000 cases: where the clause applies the result is f91b06b's, elsewhere it is the form's without any clause, and none falls silent. The engine's tests: 984 of 986, the two the plan names.
+- **C24-2, Medium.** The failure of a scheduled payment not yet on record reopens an older paid one. Confirmed at both revisions, with one more form: a notice of another date in the failure's own email. Pinned as X42's; Residual Risks now states three forms with one cause.
+
+No re-gate (completion of the cleared approach) and no impact round.

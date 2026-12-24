@@ -1,6 +1,6 @@
-diff -ru /home/claude/ep-cur/src/engine/decide.ts /tmp/v18/src/engine/decide.ts
+diff -ru /home/claude/ep-cur/src/engine/decide.ts /tmp/v19/src/engine/decide.ts
 --- /home/claude/ep-cur/src/engine/decide.ts	2026-12-24 04:13:15.704492499 +0000
-+++ /tmp/v18/src/engine/decide.ts	2026-12-24 12:16:58.110642969 +0000
++++ /tmp/v19/src/engine/decide.ts	2026-12-24 12:16:58.110642969 +0000
 @@ -15,7 +15,7 @@
  } from './facts';
  import type { Candidate, CandidateResolution, EventOwner, OwnerInput } from './owner';
@@ -58,9 +58,9 @@ diff -ru /home/claude/ep-cur/src/engine/decide.ts /tmp/v18/src/engine/decide.ts
      default:
        break;
    }
-diff -ru /home/claude/ep-cur/src/engine/owner.ts /tmp/v18/src/engine/owner.ts
+diff -ru /home/claude/ep-cur/src/engine/owner.ts /tmp/v19/src/engine/owner.ts
 --- /home/claude/ep-cur/src/engine/owner.ts	2026-12-24 04:13:15.708492500 +0000
-+++ /tmp/v18/src/engine/owner.ts	2026-12-24 12:47:04.720195748 +0000
++++ /tmp/v19/src/engine/owner.ts	2026-12-24 12:56:41.798561407 +0000
 @@ -9,7 +9,8 @@
  import type { Claim, OwnerResolution, PaymentAttempt } from '../records/records';
  import { correctionFor, cycleFacts, emailHeldByBilltap, overlayFor } from './combine';
@@ -184,10 +184,10 @@ diff -ru /home/claude/ep-cur/src/engine/owner.ts /tmp/v18/src/engine/owner.ts
      const neverOut = (a: PaymentAttempt): boolean => a.lifecycle === 'scheduled' || ((a.lifecycle === 'failed' || a.lifecycle === 'cancelled') && a.source === 'scheduled');
 +    const fits = (a: PaymentAttempt): boolean => amount !== undefined && a.amountCents === amount && !conflictingNumber(claim, a);
 +    // The failure of a scheduled payment, in this email or on record, is not carried past the ordinary end to another
-+    // payment (C10d): one on record whose date has come, or one this same failure has already ended.
-+    const scheduledDue = pool.some((a) => fits(a) && neverOut(a) && a.effectiveDate >= lookback && a.effectiveDate <= claim.effectiveDate &&
-+      (a.lifecycle === 'scheduled' || a.endedOn === claim.effectiveDate));
-+    const endpoint = correctionEndFor(claim, !cand.earlier && !scheduledDue && !ofScheduled(claim, [...cand.claims, ...cand.emailClaims], cand.bill));
++    // payment (C10d): one on record dated on the claim's date (A18's test in one email), or one this failure already ended.
++    const itsOwn = pool.some((a) => fits(a) && neverOut(a) &&
++      (a.lifecycle === 'scheduled' ? a.effectiveDate : a.endedOn) === claim.effectiveDate);
++    const endpoint = correctionEndFor(claim, !cand.earlier && !itsOwn && !ofScheduled(claim, [...cand.claims, ...cand.emailClaims], cand.bill));
 +    const watched = (mark: CivilDate, key: OccurrenceKey | undefined): boolean =>
 +      mark <= claim.effectiveDate && claim.effectiveDate <= endpoint(state, cand.bill, key, mark);
      linked = pool.filter((a) => {
@@ -209,9 +209,9 @@ diff -ru /home/claude/ep-cur/src/engine/owner.ts /tmp/v18/src/engine/owner.ts
    if (here) {
      const where = newPaymentCycle(state, cand.bill, claim.effectiveDate)?.occurrence ?? homeCycle(state, cand.bill, claim.effectiveDate);
      if (where === null) return null;
-diff -ru /home/claude/ep-cur/src/engine/replay.ts /tmp/v18/src/engine/replay.ts
+diff -ru /home/claude/ep-cur/src/engine/replay.ts /tmp/v19/src/engine/replay.ts
 --- /home/claude/ep-cur/src/engine/replay.ts	2026-12-24 04:13:15.708492500 +0000
-+++ /tmp/v18/src/engine/replay.ts	2026-12-24 12:16:58.111017183 +0000
++++ /tmp/v19/src/engine/replay.ts	2026-12-24 12:16:58.111017183 +0000
 @@ -6,7 +6,7 @@
  import { bankingCalendar } from '../core/bankingCalendar';
  import { canonicalContext, canonicalEvents, canonicalVerdict } from './canonical';
@@ -230,9 +230,9 @@ diff -ru /home/claude/ep-cur/src/engine/replay.ts /tmp/v18/src/engine/replay.ts
    const matches = unitsOf(event, owner).filter((u) => u.eventKey === ctx.eventKey && (u.claim?.kind ?? null) === ctx.claimKind);
    const unit = matches[0];
    if (matches.length !== 1 || unit === undefined) throw new Error('replay: the stored inputs do not give the decision they were recorded for');
-diff -ru /home/claude/ep-cur/src/engine/rules.ts /tmp/v18/src/engine/rules.ts
+diff -ru /home/claude/ep-cur/src/engine/rules.ts /tmp/v19/src/engine/rules.ts
 --- /home/claude/ep-cur/src/engine/rules.ts	2026-12-24 04:13:15.708492500 +0000
-+++ /tmp/v18/src/engine/rules.ts	2026-12-24 12:16:58.111066464 +0000
++++ /tmp/v19/src/engine/rules.ts	2026-12-24 12:16:58.111066464 +0000
 @@ -179,7 +179,7 @@
    },
    {

@@ -18,3 +18,5 @@ run('returned instead of failed',[R,P('returned','2026-10-25',{scheduleId:'S1'})
 run('control: the next autopay of Nov15',[R,P('returned','2026-10-25'),P('scheduled','2026-11-15',{scheduleId:'S9'})]);
 run('stored Oct8 payment; failure and notice of S1',[F,N],{stored:['2026-10-08']});run('stored Oct8 payment; return, next autopay',[P('returned','2026-10-25'),P('scheduled','2026-11-15',{scheduleId:'S9'})],{stored:['2026-10-08']});
 run('receipt after a supplied failure of S1',[R],{known:F});
+run('stored Oct8 payment; notice of Oct23 and failure of Oct25, no ids',[P('failed','2026-10-25'),P('scheduled','2026-10-23')],{stored:['2026-10-08']});run('receipt Oct8; notice of Oct23 and failure of Oct25, no ids',[R,P('failed','2026-10-25'),P('scheduled','2026-10-23')]);
+run('stored Oct8 payment; failure of Oct25 alone, the notice read later',[P('failed','2026-10-25')],{stored:['2026-10-08']});

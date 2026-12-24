@@ -665,3 +665,5 @@ RAISE-X33.md verbatim. Truth: confirmed on a constructed state. Relationship: un
 - C21-1 (07_CYCLES/C21.closer.md): confirmed by run (second-reading-rows.cjs). Owed: C10d's compared fields; C18-10z3 (4) with another locator; C18-10z4 (18) with a number in one reading only.
 - C22-1 (07_CYCLES/C22.closer.md): confirmed by run (scheduled-beside-rows.cjs). Owed: C10d's scheduled-payment condition in three readers; C18-10z4 (21); X42 (h); two Residual Risks.
 - C23-1 (07_CYCLES/C23.closer.md): confirmed by run (scheduled-on-record-rows.cjs), folded narrower than proposed for ended payments. Owed: C10d's condition on record; C18-10z4 (22); one Residual Risk.
+- C24-1, High (RAISE-C24-1; research/REPORT-v18.md M02, M04, M09, M10): confirmed. The C23 fold chose the scheduled payment where two fitted. Owed: C10d's condition, on the claim's own date; C18-10z4 (22).
+- C24-2 (RAISE-C24-2; REPORT-v18 M09, M11): confirmed by run, and one form wider: the notice in the failure's own email with another date. Owed: C18-10z4 (23), an Interleaving row, Residual Risks, X42 (i), (j).
