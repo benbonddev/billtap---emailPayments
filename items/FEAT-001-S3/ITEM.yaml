@@ -24,7 +24,7 @@ gates:
 - gate: design-C18
   result: pending
   cleared_commit: null
-  record: C14 freeze withdrawn after Slice 4 code review 2. Adjudication 3 (build/C18-S4-ADJ-3.md) ruled the design wrong on one point; C10d (i) and (ii) folded, closing review C15 next. Approach cleared at gate 194.
+  record: C14 freeze withdrawn after Slice 4 code review 2. Adjudication 3 (build/C18-S4-ADJ-3.md) ruled the design wrong on one point; Its repair went through closing reviews C15 to C18 and Triage 19 and is folded. Assignments spent; DC-10 open in NEXT.md. C19 copy rendered, not reviewed. Approach cleared at gate 194.
 - gate: scenarios-C18
   result: pending
   cleared_commit: null
@@ -44,7 +44,7 @@ gates:
 - gate: code-review-C18-S4
   result: pending
   cleared_commit: null
-  record: build/C18-S4-REVIEW-1.md F1 confirmed, design reopened by C18-S4-ADJ-2.md. Reviews 2/14 used. build/C18-S4-REVIEW-2.md, no P0 or P1. Next review 3/14 after C10d (i) and (ii).
+  record: build/C18-S4-REVIEW-1.md F1 confirmed, design reopened by C18-S4-ADJ-2.md. Reviews 2/14 used. build/C18-S4-REVIEW-2.md, no P0 or P1. Next review 3/14 after the lone-pair rule and C10e are built.
 - gate: code-review-S3
   result: pending
   cleared_commit: null
@@ -56,7 +56,7 @@ gates:
   record: null
 unfinished:
 - path: fix-C18/
-  lacks: "Closing review C15 and a new freeze for C10d (i) and (ii)."
+  lacks: "Closing review C19 and a new freeze, after DC-10."
 - path: build/
   lacks: "Repair 4 correction and review 2/14, affected comparisons, integrated review, outer cycle 19 and final verification."
 exceptions: []

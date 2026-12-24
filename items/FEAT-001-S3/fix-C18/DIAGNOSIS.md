@@ -1968,3 +1968,14 @@ One High finding, researched as round v16 (REPORT-v16). To answer C15-3 case A, 
 - What is left to build, against the built Slice 4: one count in `actedOn`, one trust condition in `rules.ts`, one card case in `decide.ts`.
 
 Direction check: narrower than the form C18 read, and nearer to the built code. A bounded completion; no re-gate, no impact round.
+
+## 62. Triage 19 folded
+
+The stop assessment built the two changes itself on f982b89 and ran them. It finds the present design answers every raise since the adjudication, with nothing to add to or drop from the mechanism. Its five edits are folded.
+
+- **A silent $0 the text denied.** "Never silent past the ordinary end" was wrong: two receipts have two ordinary ends. Run again here (`two-payments-one-return.cjs`, (3) with October owing 10000). The same before the repair. X43's eighth form, pinned.
+- **C10e's card** claimed a payment was returned when only an unacted claim of the same email said so. It now needs a payment held as returned (`failed-signature.cjs`).
+- **The two-payment form over several emails** is stated in full, with the two orders that read $0 until the question is answered. The owner is told.
+- Two built tests are named; exception E2 is narrowed.
+
+On the trial build with these edits: 984 of 986 engine tests, the two named. Direction check: wording, rows and one card condition. No re-gate, no impact round.

@@ -448,6 +448,8 @@ All four are pre-existing at baa5d7c and before C10a, and are named in C10d as o
 
 - **More rows (code review 2 of Slice 4, F2; adjudication 3).** Two different payments of one amount and one return, read in several emails. This repair made these worse between the two ends, where a statement is stored. October owes $200 or $100, November's statement Oct 12, receipts Oct 1 and Oct 8, returned Oct 18 to 25.
   - Return first, then each receipt: alert, both receipts kept, $200 owed. Before, one receipt asked.
+  - Both receipts first, then the return: "which payment" is asked and $0 shows until it is answered. Before, $100. True figure $100.
+  - Two receipts of one number (Oct 1 and Oct 8, C1) and an unnumbered return of Oct 25 in one email: the return alerts, $0 owed, $100 is true (C18-10z4 (10)).
   - {receipt, return} in one email, then the other receipt: nothing shown, $200 owed, or $100 where $0 is true.
   - Both receipts in one email after the return: as return first.
   - One email that is not a lone pair: a $100 receipt of Oct 10, its return of Oct 25 and an unrelated $40 cancellation. The return alerts, the receipt is recorded, $0 owed; $100 is true. As before this repair (C18-10z4 (15)).
@@ -461,6 +463,7 @@ All four are pre-existing at baa5d7c and before C10a, and are named in C10d as o
 - Fifth form, gate 193: October owes $50, a $100 payment of Oct 8 is stored, November's statement is Oct 20. One email holds a $100 receipt of Oct 21 and a $100 return of Oct 25. The return ends the stored payment and also keeps the new receipt as evidence: $50 owed, against $0 when the receipt is read first. C10a as built exposed it; before C10a the one email gave $0. Errs toward owing. With X48.
 - Sixth form, the designer's sweep: a claim the engine would not act on, dated up to 5 days before the receipt, makes a receipt ask that a known failure would have kept as evidence. The one-email result is unchanged by this repair.
 - Seventh form, code review 2 of Slice 4, F3: an earlier failure the engine does act on, up to 5 days before the receipt, makes the receipt ask while the receipt still ends the later return's alert. Failure Oct 7, receipt Oct 10, returned Oct 15, 20 or 24, statement Oct 20: the return is silent, and one tap records a returned payment. P1 where silent. Acceptance: a return is never `R6.same_email` beside a question about the same receipt. Past the ordinary end C10d's lone-pair rule already holds it.
+- Eighth form, Triage 19: one receipt ends the return's alert inside its own ordinary end while another receipt of the same payment, with an earlier end, is recorded. October owes $100, November's statement Oct 12, receipts Oct 3 and Oct 8, returned Oct 18 to 22, one email: $0 owed, no alert, no question, in every index order. Separate emails leave $100. The same at f91b06b and baa5d7c. The same with one shared number. **P1.** Acceptance: a return is never `R6.same_email` beside a question about, or a record of, the payment it returned.
 - Equal confirmation numbers skip the acted-on test altogether (F5, read in source, not run).
 
 ## X44. An attempt names its sender's revision but not its binding (P2)
@@ -487,8 +490,8 @@ All four are pre-existing at baa5d7c and before C10a, and are named in C10d as o
 ## X51. A second notice of a return kept only as a report alerts again (P3)
 - Observed (code review 2 of Slice 4, F6): a return of Oct 20 is read first; then one email holds the Oct 10 receipt and a second notice of Oct 25. The second notice alerts again. No money changes. With the payment stored it would be `R6.already_ended`. The same before this repair. Family of X40.
 
-## X52. Separate emails can record a returned payment a second time (P2)
-- Observed (REPORT-v14 M16): a receipt, its return, then a receipt of the same payment 6 or more days after the first, or with another number, records again by itself. October reads $0. By 03 "Same payment" the third email is another payment, so the engine cannot tell. Older than this repair. Beside X42.
+## X52. Withdrawn, no defect (Triage 19)
+- A receipt of the same amount 6 or more days after a returned payment, or with another number, is recorded as a new payment. 03:157 says so: "A receipt not tied to it is a new payment." Listed for the owner; asking there would be a change to 03.
 
 ## X53. A return already tied to a stored payment also keeps another receipt as evidence (P2)
-- Observed (REPORT-v14 M18, finding 5): inside the ordinary end every failure of the email is offered to the receipts, tied or not. X48's form in one email. With X43.
+- Observed (REPORT-v14 M18, finding 5): inside the ordinary end every failure of the email is offered to the receipts, tied or not. X48's form in one email. **Merged into X48** (Triage 19), designed with X43. Acceptance: a return that has ended one payment says nothing about another receipt.

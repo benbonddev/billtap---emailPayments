@@ -6,11 +6,13 @@ NOT READY. C12-1, re-entry 3. Three of four C18 repairs are cleared. The owner a
 
 ## Next action
 
-Repair 4 is built (1313 tests pass). Code review 2/14 found no P0 or P1. Adjudication 3 ruled one narrow point of the design wrong. Closing reviews C15, C16 and C17 tightened its repair: in one email, C10d gives the later end only when the email gives the bill exactly one receipt and one correction, and C10e stops a receipt with a failed signature from being silent (DIAGNOSIS 57 to 60). With a raised limit, dispatch a fresh closer on 07_CYCLES/C19.handoff.md. If clean, freeze against /home/claude/ep-cur at f982b89. Then scenario S-82 for row C18-10z4, and the two changed rows S-80 z-two-25 and S-81 13-25 (writer, blind reviewer), the small build, code review 3/14, the integrated review, outer cycle 19 and verification.
+**Stopped for the owner: DC-10 below.** The assignment limit is spent (fix-C18/STOP-16.md). Repair 4 is built and passes 1313 tests. Its design was reopened for one narrow point and corrected, and needs one clean closing review on fix-C18/07_CYCLES/C19.handoff.md.
+
+When DC-10 is answered: raise the limits in BUDGET.md and 00_ORIENT.md, record the answer in an OWNER file and SOURCE.md, and dispatch the closer. If clean, freeze against /home/claude/ep-cur at f982b89. Then scenario S-82 and the supplement for S-80 z-two-25 and S-81 13-25, the small build, code review 3/14, the integrated review, outer cycle 19 and verification.
 
 ## In flight
 
-Closer C18 returned one High finding, researched (v16) and folded (DIAGNOSIS 61). The assignment limit is spent, 208 of 208. The stop assessment 209 is running. The next closing review copy is ready at 07_CYCLES/C19.handoff.md and needs the owner to raise the limit. Re-gates 10/12, cycles 18/22, returns 18/40, repair 4 review 2/14, outer 18/31. Publish only to the item branch.
+Nothing. Assignments 209/208, re-gates 10/12, cycles 18/22, returns 18/40, repair 4 review 2/14, outer 18/31. Publish only to the item branch.
 
 ## Existing closing obligations
 
@@ -53,6 +55,18 @@ Closer C18 returned one High finding, researched (v16) and folded (DIAGNOSIS 61)
   - Triage 10 X17: S6 must issue and dispatch actual format/rules/calendar versions, preserve decision IDs/values, prove same-version writer/codec replay and unavailable-version handling before issuance. These and C6's malformed-evidence/event-index diagnostics remain unbuilt S6 obligations.
 
 ## Decision cards
+
+### DC-10: Limits to finish repair 4, and two more fixes required before release
+
+**Open.** The design assignments are spent, 208 of 208. The method allows one assessment after that (209), and it says the design now answers every open point.
+
+- **Raise the limits (recommended).** Assignments 208 to 220, deep review cycles 22 to 26. Planned use is one closing review. The rest covers another correction if that review finds one: each has cost three assignments. No other limit changes.
+- **Keep the limits.** Repair 4 stays on the branch, unfinished. As built, one email with a second copy of a receipt just outside the window can show a returned payment as paid with no alert (C15-1), so it cannot close.
+
+With it: X39 and X43 are P1, older than this repair, and the same kind of defect as X42. DC-8 made only X42 a condition of release. Recommended: put all three under it.
+
+What the owner should know about X42: two equal payments, one of them returned, in separate emails, with the next statement stored. October owes $200, paid Oct 1 and Oct 8, returned Oct 18 to 22, true figure $100. Before this repair, $100 in all six reading orders. After it, $100 in two, $200 in two, and $0 in two until a "which payment" question is answered.
+
 
 ### DC-9: More design reviews for repair 4, and what the late-return fix involves
 

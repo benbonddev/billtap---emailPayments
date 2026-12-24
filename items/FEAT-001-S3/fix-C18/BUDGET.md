@@ -339,3 +339,5 @@ Scoped re-gates 8 to 12, 8 used. Assignments 196 to 208, 192 used. Every other l
 208: Problem research on MISSIONS-v16, all five groups, round v16, plan2-research-questions-fix. sonnet high, fresh Claude subagent.
 
 209: Stop triage 19, assignments exhausted 208/208, project-architect (triage). The one dispatch a stop allows. opus xhigh, fresh Claude subagent.
+
+209 returned: Triage 19. Five edits, folded. Resource stop, STOP-16.md, DC-10.

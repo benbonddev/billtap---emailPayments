@@ -16,6 +16,7 @@ function one(label,owed,st,cl){const seen=new Map();for(const o of perms(cl)){co
 const O12='2026-10-12',O19='2026-10-19',O20='2026-10-20';
 for(const owed of [20000,10000])for(const d of [20,23,25])one(`(${owed===20000?1:2}) owed ${owed}, returned Oct${d}`,owed,O12,[r(1),r(8),x(d)]);
 for(const d of [20,25])one(`(3) one payment, returned Oct${d}`,20000,O12,[r(3),r(8),x(d)]);
+for(const d of [18,20,22,25])one(`(3) one payment, owed 10000, returned Oct${d}`,10000,O12,[r(3),r(8),x(d)]);
 one('(4) numbers, return unnumbered',20000,O12,[r(6,'C1'),r(8,'C2'),x(25)]);one('(4) numbers, return C1',20000,O12,[r(6,'C1'),r(8,'C2'),x(25,'C1')]);
 one('(5) returned Oct25',10000,O20,[y(7),r(10),x(25)]);one('(5) returned Oct24',10000,O20,[y(7),r(10),x(24)]);one('(6)',20000,O19,[r(1),r(3),y(2),x(22)]);one('(7)',20000,O12,[r(1),{...r(8),old:true},x(25)]);
 {let s=null,rep=[],rules=[];for(const q of [x(20),r(1),r(8)]){const i={...input(20000,O12,s,[q]),...(rep.length?{reportedFailures:rep}:{})},p=decide(i);rules.push(name(q)+' '+p.map(w=>w.ruleId).join('+'));s=applyChanges(i,p.flatMap(w=>w.changes),0);if(q.k!=='received')rep=[{billId:'bill-A',observationId:'o1',claim:claim(q)}]}console.log('(9) separate:',rules.join(' | '),'=> owes',combinedOf('bill-A@'+K,s).remainingCents)}

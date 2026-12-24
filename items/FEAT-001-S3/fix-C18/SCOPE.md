@@ -2564,3 +2564,138 @@ tree:
       - {path: D-014.md, sha256: 38d711df74d91b3b7aafc14250c47435afd6ed96db34d84886c5925996733513}
 # Heads and digests were rechecked before return and had not moved.
 ```
+
+---
+
+Returned by dispatch 209, opus xhigh, 2026-12-24. Verbatim.
+
+## Triage 19
+
+## Direction
+
+**Smallest coherent repair.** The one the plan now states: Slice 4 as built at `f982b89`, plus two small changes. One is C10d's lone-pair count. The other is C10e's trust condition and its card. I built both in a throwaway copy (about 20 lines in `owner.ts`, `rules.ts` and `decide.ts`). Add nothing more to the mechanism. Failures read in an earlier email already behave as the plan says, so C18-1 needs no code.
+
+**What the runs show.**
+- Typecheck is clean. 984 of 986 engine tests pass. The two failures are built expectations the rule changes (edit 1 below).
+- Every row of 10z4 that I ran gives the stated result in every index order: (1) to (10), (12), (14), (15), and (16) in part. (13) gives the stated card; (11) gives both receipts kept.
+- 40,000 seeded one-email cases, compared with the same build using only the ordinary end inside one email. The 32,567 emails that are not a lone pair are identical. Of 7,433 lone pairs, 108 change, and in all 108 the receipt is kept as evidence. No alert is dropped beside a question or a recorded payment. Every decision replays.
+
+**One concern behind nearly every raise since the adjudication.** All but C16-1 need an email that gives one bill more than one receipt, or more than one correction. The specs stop short of that. 02:239 says one email yields one payment claim in the current phase, with line-item layouts in Phase 2. The largest active scenario I found is SEQ-40: one return and one receipt. A lone pair is therefore as far as the active scenarios go, and each rule that tried to go further missed a case. X25 still holds the text question, so I do not call these emails `unreachable`.
+
+**The rule at its scope.** Inside one email, the later end is for a lone pair. Every other email gets its result from before this repair, right or wrong, and what is wrong there belongs to X42 or X43. A review that shows only that such an email keeps its old result repeats a stated limit. That works only if the limit is stated exactly, which edit 2 is for.
+
+**Edits I would make before the next closing review.** All are yours to decide.
+1. **Name the two built tests that change.** They are `reviewCycle18.test.ts:3931` (`z-two-25`, the one-email reading) and `:4271` (`13-25`). Rows 10z and 10z3 (13) already state the new results, but Slice 4 does not name the tests. Its own convention requires that, and S-80 and S-81 need the same supplement step as before.
+2. **Correct "never silent past the ordinary end"** in Residual Risks. Two receipts have two ordinary ends. October owes $100, November's statement is Oct 12, and one email holds receipts of Oct 3 and Oct 8 (one payment, 5 days apart) and a return of Oct 18 to 22. October reads **$0 settled, with no alert and no question**, in all six index orders. Separate emails leave $100. It is the same at `f91b06b` and `baa5d7c`; `f982b89` as built leaves $100. No ticket or row holds it: 10z4 (3) pins only October owing $200. File it as X43's eighth form and pin it.
+3. **C10e's card says too much inside one email.** A failed signature covers the whole email, so BillTap does not act on the return in it either. In all 63 such lone pairs of the sweep, that return was `R5.review`, `R6.no_owner` or `R4.unbound`. The new card still gives the reason `receipt_of_returned_payment`, naming no payment, when BillTap holds none as returned (principle 4). At Oct 25 the same email already gets the plain unverified question. I would use the new card only when the failure is on record or supplied, and pin the one-email form.
+4. **State C10e's price.** If the user taps Record on a mismatched receipt, October shows $100 when the receipt was read first and $0 when the return was. MN-45 requires the question, and B3 is what repairs the answer. Say so beside X39.
+5. **Optional: narrow exception E2** in `outcomeTable.test.ts:26-30` to exclude `mismatch`. With that change the outcome table fails on `f982b89` and passes with C10e, so it would catch a missing C10e by itself.
+
+**For the owner at this stop.**
+- **Settled without the owner:** X52, on 03:157.
+- **No row is `owner`, so there is no decision card.** The stop is a resource stop, and this triage cannot settle it.
+- **Less scope does not avoid the remaining work.** The built tree cannot close as it is: receipts of Sep 19 and Sep 24 with a return of Oct 25 in one email leave October at $0 with no alert (C15-1). The only smaller form keeps the ordinary end for every single email. It fails 39 built engine tests against 2, brings back X35's $0 for one receipt and its return in one email, and needs the same closing review.
+- **If the limit is raised, size it for all the steps left.** Those are the closing review, the scenario supplement and its review, the build and its code review. From the dispatch numbers in the packet, each closing review that returned a High finding has cost three assignments (inferred). I suggest 10 to 12 more. C18 is the eighteenth review cycle by its number, so check that ceiling too. The packet does not hold the budget record.
+- **Tell the owner one thing this repair makes worse until X42 is built.** Two equal payments in one month, one of them returned, in separate emails, with the next statement stored. October owes $200, paid Oct 1 and Oct 8, returned Oct 18 to 22, true figure $100. Before this repair: $100 in all six orders. After: $100 in two, $200 in two, and $0 in two until a "which payment" question is answered. This is what BillTap already did whenever no statement was stored. In exchange, one payment with two receipts now comes out right in all six orders, where it was wrong in four or in all six. I raise no card, because DC-8 already puts X42 before release with the right balance in every order as its goal. The packet does not show that the owner was told this form gets worse.
+- **X39 and X43 are also P1, and DC-8 names only X42.** I recommend putting both under the same release condition. That is the owner's to confirm, and it blocks nothing here.
+
+| Item | Disposition | Reason and evidence | Follow-up | decided-by |
+|---|---|---|---|---|
+| S4R2-F2 | `fix-now` | **The one-email form is this repair's own.** October owes $200, receipts Oct 1 and Oct 8. For returns of Oct 18 to 25, `f982b89` shows no alert and no question. `f91b06b` and `baa5d7c` asked or alerted. With the lone-pair rule, all six index orders equal the result before the repair. **Counter-case:** the separate-email form also got worse. It needs a record that a return already explained a receipt, which the engine does not keep, so it is X42's (Direction). | The design owns the one-email form through C10d. Proof: 10z4 (1) to (3). The separate-email form is pinned in 10z4 (11) and (18). Owed until built. This row clears no gate. | architect-recommendation |
+| C10d, the lone-pair rule | `fix-now` | **Stands as written, with no exceptions and no additions.** It is needed: without it C15-1, C17-1 and F2 are silent. It is enough for its scope: in the sweep, every alert it gives up has its receipt kept. A return and a receipt have nothing decided between them that could move the receipt. **Counter-case:** it gives back a right result the built tree has (Direction, edit 2). That result is the older one, and each rule that looked at amounts, dates or numbers to keep it missed a case (C15, C17). **Not `owner`:** it narrows C10d's own reach, not a requirement. No email ends worse than before the repair. | The design owns it. Proof: 10z, 10z2, 10z3 and 10z4. Make edits 1 and 2. Owed until built. This row clears no gate. | architect-recommendation |
+| C15-1 | `fix-now` | **Confirmed on the built tree, and answered.** Route A at `f982b89`, with October's own statement stored: $0 owed, no alert, in all six orders. With the rule, the return alerts in all six. Route B: the return of Oct 25 alerts in all six; at `f982b89` it is silent in three, by index order. **Counter-case:** October still reads $0 in route A. It does, with an alert, as before the repair; that figure is X42's. | The design owns it. Proof: 10z4 (8) and (9). Owed until built. This row clears no gate. | architect-recommendation |
+| C15-2 | `ticket` | **The definition it corrects is gone.** The rule no longer asks whether two receipts are one payment. What remains is a figure. Receipts of Oct 1 and Oct 8, both numbered C1, with a return of Oct 25 in one email: the return alerts and October reads $0. In separate emails it is $100 in all six orders. **Counter-case:** a returned payment reads as paid. It does, with an alert, exactly as at `f91b06b` and `baa5d7c`. | Add to X42's row "One email that is not a lone pair". Acceptance: $100 owed. Severity P1, as X42. Pinned in 10z4 (10). | architect-recommendation |
+| C15-3 | `ticket` | **Case B is answered** by the lone-pair rule: a second receipt of any standing means the ordinary end, 10z4 (7). **Case A is real and stays.** A return of Oct 20 is known, then one email holds receipts of Oct 1 and Oct 8: both are kept, $200 owed against a true $100, and nothing is asked. At `f91b06b` the Oct 1 receipt asked. **Counter-case:** the engine can see both receipts here. Counting them on this route is what C18-1 showed to be wrong, because it lets a second receipt restore a false "paid". Between the two errors, owing is the safe one (principle 7). | X42, in the row for both receipts in one email after the return. Acceptance: $100, and the user is told or asked. Severity P2. Pinned in 10z4 (11), and in Residual Risks for the owner. | architect-recommendation |
+| C16-1 | `fix-now` | **Answered in the text.** C10e now states the card, B3 covers ended payments on record, 10z4 (13) asserts the card, and "Verified Safe" names the rule change. Run here: a mismatched receipt after its stored payment failed gives one `receipt_after_return` card naming that payment, unverified, nothing recorded, $100 owed. With October owing $200 and the return supplied, it is the same card, not `partial`. | The design owns it through C10e. The one-email form is still open (edit 3). Owed until built. This row clears no gate. | architect-recommendation |
+| C16-2 | `ticket` | **The wrong sentence is corrected; the behavior is older.** The guarantee is now limited to separate emails and lone pairs, and Residual Risks, B2 and 10z4 (15) state the rest. Run here, with an unrelated $40 cancellation: both corrections alert, the receipt is recorded and October reads $0, the same as at `f91b06b`. **Counter-case:** a correction that ties to nothing cannot move the receipt, so the count could skip it. That exception would be one more judgment about which other claim matters, the kind that failed in C15 and C17. | X42, in the row "One email that is not a lone pair". Acceptance: $100 owed. Severity P1. | architect-recommendation |
+| C17-1 | `fix-now` | **Confirmed, and answered by counting every receipt.** Run here for (a), an amount due only and no amount, and (b), a $50 receipt sharing R1's number. The Oct 25 return alerts in every index order. At `f982b89` it is silent in all of them. The Oct 24 results are unchanged, and are X43's. | The design owns it. Proof: 10z4 (14), with its Oct 24 controls. Owed until built. This row clears no gate. | architect-recommendation |
+| C18-1 | `fix-now` | **The raise is right about the plan it read, and the present text answers it.** A failure read in an earlier email is outside the count. Run here with a second receipt of $40, with no amount, and from an earlier sender, both reading orders and both index orders: the $100 is never counted. REPORT-v16 M01 agrees on `f982b89`. At `baa5d7c` one order left $0. **Counter-case:** one supplied return can then explain several receipts. It can (C15-3), and it errs toward owing. | The design owns the text and the row. **No code changes for it:** the built route already behaves this way. Proof: 10z4 (16), as a guard that the count never reaches this route. This row clears no gate. | architect-recommendation |
+| C10e | `fix-now` | **Required by MN-45 and NOTES A11 (1), and this repair added silent cases.** A mismatched receipt of Oct 10 after a known return of Oct 25 asks at `f91b06b` and is kept in silence at `f982b89`. For Oct 20 it was already silent, and one condition in the rule serves both. **Not a new policy:** the contract already says such a receipt asks. **Counter-case:** it brings back a difference by reading order once the user answers (edit 4). For an unsigned receipt that settled the matter the other way (Triage 18), but MN-45 names a mismatch. | The design owns it. **Yours to decide:** the card inside one email (edit 3) and exception E2 (edit 5). Proof: 10z4 (13), plus the one-email form. The wording is S7's and is listed for the owner. Owed until built. This row clears no gate. | architect-recommendation |
+| X39 | `ticket` | **Real, P1, and not for this repair.** Three cycles open, receipt Oct 1, returned Oct 16, 20 or 25: return first or in one email, the return alerts, the receipt asks which month, and Record on October leaves $0. The failing readings are the same at `f91b06b`. The repair corrected the receipt-first reading where a statement is stored and the return is Oct 25. **Counter-case:** the engine could test every month the receipt might belong to. It would then keep the receipt without asking, on the strength of a month nobody chose. The month is known only at the answer, which S6 handles. | The ticket stands as widened, with X42 (f). B3 carries the obligation: the answer is decided with the failures then known, against the end of the month picked. Acceptance: October owes $100 in each case. The queue pass places it, and only the owner puts it aside. | architect-recommendation |
+| X42 | `ticket` | **Real, P1, and placed by the owner:** next after this repair and required before release. New evidence only widens it: the two-payment form in Direction, C15-2, C15-3 case A and C16-2. | Add those four with their acceptance figures. For the two-payment form, include the receipts-first orders, which read $0 until the question is answered. Acceptance stays the true figure in every order, not the presence of a recheck. It needs a record that a return already explained a receipt. | existing-decision(DC-8, `SOURCE.md`, 2026-12-23) |
+| X43 | `ticket` | **Real, P1 in its silent forms, and older than this repair.** The lone-pair rule widens none of them against `f91b06b`. **Counter-case:** why not cure them now, since the rule sits in the same function? Because that changes results inside the ordinary end, which no finding, ruling or raise names (Triage 18), and would reopen research on a rule that has just settled. | Add the **eighth form.** In one email, a return that one receipt reaches inside its ordinary end gives up its alert while another receipt of the same payment, with an earlier end, is recorded. Dates in edit 2; the same with one shared number. Widen the acceptance: a return is never `R6.same_email` beside a question about, **or a record of,** the payment it returned. Design it with X42. The queue pass places it, and only the owner puts it aside. | architect-recommendation |
+| X51 | `ticket` | **Real, P3.** Return of Oct 20 read first, then one email with the Oct 10 receipt and a second notice of Oct 25: a second high alert, $100 still owed. With the payment stored it is `R6.already_ended`. No money is wrong, and MN-03 forbids skipping a failure as a duplicate, so the alert breaks no rule. | File with X40, which has the same cause: a payment kept only as evidence leaves no ended record. Text as in `CHIPS.md`. | architect-recommendation |
+| X52 | `settled` | **The engine does what 03:157 says.** A later receipt is tied to a failed payment by its number or, with no conflicting number, by amount and a date within 5 days. "A receipt not tied to it is a new payment." Run here: receipt Oct 1, returned Oct 5, receipt of Oct 6 asks, and of Oct 7 records. A receipt of Oct 2 with another number also records. **Counter-case:** 03:34 warns that some billers issue a new number when a payment posts. That line is about a cycle that already has an accepted payment, and here the payment has failed. | No repair and no bug item. Move it out of the tickets, and list it for the owner. Wanting a question here would be a change to 03. The reading-order difference beside it (return first keeps both receipts) is X42's two-payment form. | existing-decision(03:157, `03-Decisions-and-scheduling.md`) |
+| X53 | `ticket` | **Real, P2, and the same defect as X48.** A return that ties to a stored payment also keeps another receipt in the same email as evidence. Run here: $100 of Oct 8 stored, one email with a receipt of Oct 20 and a return of Oct 22. October reopens, the receipt is kept and nothing is asked. Return first in separate emails, the receipt asks. The output is the same at `f91b06b`. For a return of Oct 25 the repair exposed it, which is X43's fifth form. It errs toward owing. | Merge X53 into X48 as one ticket, designed with X43. Acceptance: a return that has ended one payment says nothing about another receipt. | architect-recommendation |
+
+### Decision records
+
+- **S4R2-F2, C10d, C15-1, C17-1, C18-1.** Keep the lone-pair rule as written, and keep failures read earlier outside it. Rationale: it removes every silent case this repair made in one email, and changes nothing else. Alternatives rejected: conditions on which receipts matter (each missed a case); the ordinary end for every single email (X35 returns); counting receipts for a supplied failure (C18-1). decided-by: architect-recommendation. Premises: [S19-P1, S19-P2, S19-P3].
+- **C10e, C16-1.** A receipt whose signature failed asks, wherever a failure would have kept it. Rationale: MN-45, A11 (1). Alternatives rejected: asking only between the two ends (leaves the older silence for the same rule); the amount-based card when a payment is on record as returned (hides the return, C16-1). decided-by: architect-recommendation. Premises: [S19-P4].
+- **C15-2, C15-3, C16-2, X42.** One ticket, accepted on figures. Alternatives rejected: `fix-now` (needs new state or a further exception); `unreachable` (the input type admits these emails, and X25 is open); `owner` (nothing required is dropped, and DC-8 holds release). decided-by: X42 existing-decision(DC-8), the rest architect-recommendation. Premises: [S19-P2, S19-P5, S19-P6].
+- **X39, X43, X51, X53.** Tickets, as in the table. Alternatives rejected: `fix-now` for X39 (the month is not known until the answer) and for X43 (changes results inside the ordinary end). decided-by: architect-recommendation. Premises: [S19-P3, S19-P7].
+- **X52.** No defect against 03:157. Alternative rejected: a ticket to ask (a change to the spec, not a repair). decided-by: existing-decision(03:157). Premises: [S19-P8].
+
+### Premises
+
+- **S19-P1: verified (observed, run).** The two changes built on `f982b89`: typecheck clean, 984 of 986 engine tests pass, and the failures are `:3931` at Oct 25 and `:4271` at Oct 25. Unchanged `f982b89`: 1313 of 1313 across the repository.
+- **S19-P2: verified (observed, run).** The one-email and separate-email results quoted above, on `f91b06b`, `baa5d7c`, `f982b89` and the copy.
+- **S19-P3: verified (observed, run).** The 40,000-case sweep. It covers one email of two to four claims, two bindings and an earlier revision, stored payments, numbers, missing amounts, and unsigned or mismatched mail.
+- **S19-P4: verified (observed, run).** The mismatched-receipt results and cards. In the sweep, all 63 lone pairs that differ from `f982b89` are mismatched receipts beside a return BillTap does not act on.
+- **S19-P5: verified (observed, run).** The two-payment and one-payment tables, with each receipt question answered as it arrives. "Record" is a payment added by the probe, because no answer handler exists.
+- **S19-P6: supported-inference.** No active scenario has more than one receipt, or more than one correction, for one bill in one email. I searched 05's scenario rows by wording and did not read every row. One that does would weaken the scope argument in Direction, not the rows.
+- **S19-P7: verified (observed, run).** X39, X51 and X53 on the same four trees.
+- **S19-P8: verified (source and run).** 03:157 read at `f982b89`, and the four X52 histories.
+
+### Evidence, reach and limits
+
+- **What ran.** Throwaway trees in `/tmp/t19`, from `git archive` of `f91b06b`, `baa5d7c` and `f982b89`, plus two built copies. `cand` has both planned changes. `ord` is `cand` with the ordinary end for every single email. `npm ci --ignore-scripts`; the lock files at `f91b06b` and `f982b89` are identical, and all trees share one install. The probes print and assert no expected figure. The built copies show what the stated rules give; they are not proposed code. `/home/claude/ep-cur` was not written.
+- **Saved in `out/evidence/`.** The probe files, both diffs, the outputs per tree, the sweep analysis and its summary.
+- **Reach.** Observed on one monthly bill, email payments and the dates listed. Known failures were supplied by B3's rule, without its 35-day limit. Not run: host entries, paired payments, other cadences, two bills in one email, random orders over several emails, 10z4 (17) as its own row, and C16-2's form with a second receipt of the same payment. The store and scripts suites were not run on the copies.
+- **Packet coverage.** Read whole or nearly so: the dispatch, `TRIAGE.md`, `CONTEXT.md`, `SOURCE.md`, `CHANGE.md`, all five raises, the adjudication, the review and the C16 closer. Read in part: `CHIPS.md` (X24 to X28, X33 to X53), `APPROACH.md` (the delta), `DESIGN.md` (overview to non-goals, basis, C10a to C10e, cases 10u to 10aa, Slice 4, risks and matrix), Triages 16 to 18, and the reports (v16 most, v14 and v15 the parts on these items, v13 headings only). That is short of the full read the preset asks for.
+- **Not available here.** S-71, S-77, S-80 and S-81, the owner's record of 2026-12-23, the budget, and the closing reviews C15, C17 and C18 beyond their raises.
+- **Disclosures.** I read `AUTHORITY.md` for the deployment facts and the mandate. It also records the coordinator's reading that review budgets are the coordinator's to set, while the method gives a raised ceiling to the human and DC-6 to DC-9 went to the owner. I leave that to the coordinator. Listing the dispatch folder showed other dispatches' names; none was opened.
+- **Independence.** This run is on Opus. The packet does not say which model wrote the present C10d and C10e, so independence from it cannot be stated. The code review and Triage 18 were also Opus.
+
+### Provenance
+
+```yaml
+status: complete
+consult_mode: delegated
+model: claude-opus-5-6
+requested_model: opus
+requested_effort: xhigh
+model_note: runtime model as reported to this session; the effort setting cannot be confirmed from inside the session
+tree:
+  - repository: /home/claude/ep-cur
+    head: "HEAD f982b898c2077fac6a09f3163da507efb5014435"
+    uncommitted_paths_read: []
+    # clean at start and at return; blobs read: src/engine/owner.ts a4e30fec, relate.ts e4fc1ae4, decide.ts 74738b6f,
+    # rules.ts d8e489c1, replay.ts ba5ddc3a, types.ts 14f81d58, __tests__/reviewCycle18.test.ts fa2b43eb,
+    # __tests__/outcomeTable.test.ts 36386e0f, __tests__/fixturesA.ts 3192abc0, and under
+    # context/specs/BillTap-Email-Payment-Detection: 02 13cbfd11, 03 3f7b6dd5, 05 9db8d7b2
+    # also run from git archive: src at f91b06bc17197723cd85dcfa5470a7666c38262e and baa5d7c9a2d40520cb320217923307745d285579
+  - repository: /home/claude/s3
+    head: "HEAD 637ef8cbb3c1301644693a9d7c80fc0e91135939"
+    uncommitted_paths_read:   # working-tree, uncommitted: the dispatch's in/ folder is untracked
+      # all under items/FEAT-001-S3/fix-C18/dispatch/209-architect-stop-16/
+      - {path: in/APPROACH.md, sha256: 77bc85d58055e84d4ff8dd406773f5af13a0abb022a711976f032febcc1a11be}
+      - {path: in/C16.closer.md, sha256: 593aafd4b7fdea86c6e0610fc1427235c2b8d133a3f8e0dbf54dc546fdad48ee}
+      - {path: in/C18-S4-ADJ-3.md, sha256: 2ede477a8594b18e90a07d2c32b58e62aed2aca54a2f53f5f6624821dbfa861e}
+      - {path: in/C18-S4-REVIEW-2.md, sha256: b8907b50db5cc2e1e0146668193ac659f211331d4e448eba98fc0011985bf8f8}
+      - {path: in/CHANGE.md, sha256: ab858de69cebb7155b0e1523991537109994d5aa652e90ad01c03ec6587b103c}
+      - {path: in/CHIPS.md, sha256: eb6cc5098b004853321289b8331a2891ab8157890a6ba39d6b07610993d9c90f}
+      - {path: in/CONTEXT.md, sha256: 18135bc42b3910a2642e0f4bb0ea2b4ec4370b5980940e66126fdbc1217ad67b}
+      - {path: in/DESIGN.md, sha256: c46486cef0f613231faf3e39061cb5b14495545653889185557fd5f0b18f4bd8}
+      - {path: in/RAISE-C15-1.md, sha256: 8edd4925415a3b052b82c19569ea62df4af4f8028450cd70b6c3fbc5ffa8e998}
+      - {path: in/RAISE-C15-2.md, sha256: b15445365183c040db8c8de3f28aab4b60c54d3d4e09d98d6867c216f9e68cdf}
+      - {path: in/RAISE-C15-3.md, sha256: cac15ee37d8eaaa3757c03f7c8b69787fb57ef44718536a21df3ef7b3d596afc}
+      - {path: in/RAISE-C17-1.md, sha256: cde0981c1c2bffa697812d966f92e2712053a21eb874ebaf3288b7f8a3cd4fb6}
+      - {path: in/RAISE-C18-1.md, sha256: 7253ec6f79500fb36323675d022532cf01b482713e864861256837d9d6ec6290}
+      - {path: in/SCOPE.md, sha256: 5ba56e42adc1a1cbf004fc9aec1497e14ead1de8950b2170f46100d5e0f5189d}
+      - {path: in/SOURCE.md, sha256: 14ffadef8d25cfd43c6b875ed0832e1a346c05da9a77afe19c43f055501b9e5e}
+      - {path: in/TRIAGE.md, sha256: 1890e9a9b8ed777a4fb3529733b0e604092dc7139ccb26d233d05548b5d2cf76}
+      - {path: in/research/REPORT-v13.md, sha256: 62ef7551806635b6be8338cfeff0cbb7b0d103c24dba1bd189033f7f494e97ad}
+      - {path: in/research/REPORT-v14.md, sha256: 6b24292dc0e1f9df480ffdc70d60360a55609661d4ccb779a4d3a3025d6124ff}
+      - {path: in/research/REPORT-v15.md, sha256: 70389710dee17a400cddba6a20c87107af2bbcba301f8323da34abf212964e73}
+      - {path: in/research/REPORT-v16.md, sha256: c200f294ae4ae776016afe4afb47c44be793392dddaceeb1936eb33c20dd0517}
+    # read at this HEAD, tracked and unmodified: the dispatch's DISPATCH.md, AUTHORITY.md, and under methods/agent-os/kit:
+    # skills/project-architect/SKILL.md, skills/_shared/scope-triage.md, fix-design-contract.md, fix-deep-orchestration.md,
+    # finding-disposition-covenant.md, templates/decision-card.md
+  - repository: /home/claude/ep-ref   # fixed copies, not a Git repository
+    head: "Git unavailable"
+    uncommitted_paths_read:
+      - {path: S3-DESIGN-NOTES.md, sha256: 818c7d54a9f043d1ce7e57f312ca27316fd459a8e419f8de5aa8e777ae6fa4f5}
+      - {path: D-014.md, sha256: 38d711df74d91b3b7aafc14250c47435afd6ed96db34d84886c5925996733513}
+# Heads and digests were rechecked before return and had not moved.
+```

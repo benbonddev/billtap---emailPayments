@@ -1,21 +1,33 @@
 diff -ru /home/claude/ep-cur/src/engine/decide.ts /tmp/v13/src/engine/decide.ts
 --- /home/claude/ep-cur/src/engine/decide.ts	2026-12-24 04:13:15.704492499 +0000
-+++ /tmp/v13/src/engine/decide.ts	2026-12-24 05:31:39.299359572 +0000
-@@ -931,6 +931,10 @@
++++ /tmp/v13/src/engine/decide.ts	2026-12-24 06:15:18.692550152 +0000
+@@ -931,6 +931,13 @@
      case 'failed_after':
        card('receipt_after_return', ['record', 'reject'], 'receipt_after_return', res.attemptIds);
        return;
 +    case 'failed_on_or_before':
-+      // Only a receipt whose signature failed asks here (MN-45): the question names the payment that was returned.
-+      card('receipt_after_return', ['record', 'reject'], 'receipt_of_returned_payment', res.attemptIds);
-+      return;
++      // Only a receipt whose signature failed asks here (MN-45). Where BillTap holds the payment as returned, say so.
++      if (res.attemptIds.length > 0 || res.paymentId !== undefined || res.knownReturn === true) {
++        card('receipt_after_return', ['record', 'reject'], 'receipt_of_returned_payment', res.attemptIds);
++        return;
++      }
++      break;
      default:
        break;
    }
 diff -ru /home/claude/ep-cur/src/engine/owner.ts /tmp/v13/src/engine/owner.ts
 --- /home/claude/ep-cur/src/engine/owner.ts	2026-12-24 04:13:15.708492500 +0000
-+++ /tmp/v13/src/engine/owner.ts	2026-12-24 05:31:39.339444629 +0000
-@@ -82,23 +82,27 @@
++++ /tmp/v13/src/engine/owner.ts	2026-12-24 06:15:18.691571609 +0000
+@@ -53,6 +53,8 @@
+   readonly reschedules?: string;
+   /** A receipt that fits no payment on record: it reached placement, whatever that cycle holds (in memory only; C10d). */
+   readonly unrecorded?: true;
++  /** A failure read in an earlier email explains this receipt (in memory only; C10e). */
++  readonly knownReturn?: true;
+ }
+ 
+ export type EventOwner =
+@@ -82,23 +84,27 @@
  
  const bound = (v: BindingRevisionView): boolean => v.status === 'active' || v.status === 'broken';
  
@@ -50,6 +62,28 @@ diff -ru /home/claude/ep-cur/src/engine/owner.ts /tmp/v13/src/engine/owner.ts
    });
  }
  
+@@ -339,10 +345,10 @@
+  * which several claims can describe; "Arrival order never decides what happened to the money". Each with whether the
+  * engine acts on it (C10d); one read earlier is in the set only when it did.
+  */
+-function reportedFailuresOf(cand: Candidate, state: EngineState): { claim: ClaimView; acted: boolean }[] {
++function reportedFailuresOf(cand: Candidate, state: EngineState): { claim: ClaimView; acted: boolean; earlier?: boolean }[] {
+   return [
+     ...[...cand.claims, ...cand.emailClaims].map((claim) => ({ claim, acted: cand.acted.has(claim) })),
+-    ...(state.reportedFailures ?? []).filter((r) => r.billId === cand.view.billId).map((r) => ({ claim: r.claim, acted: true })),
++    ...(state.reportedFailures ?? []).filter((r) => r.billId === cand.view.billId).map((r) => ({ claim: r.claim, acted: true, earlier: true })),
+   ].filter(({ claim: c }) => c.kind === 'failed' || c.kind === 'returned' || c.kind === 'cancelled');
+ }
+ 
+@@ -516,7 +522,7 @@
+     const relation = failedRelation([...failed.map((a) => a.endedOn), ...reported.map((f) => f.claim.effectiveDate)]);
+     if (failed.length > 0) return group(failed, relation);
+     const occurrence = assignReceipt(state, cand.bill, claim.effectiveDate)?.occurrence ?? homeCycle(state, cand.bill, claim.effectiveDate);
+-    return occurrence === null ? null : { cand, owner: ownerOf(cand, occurrence, false), occurrence, early: false, relation, attemptIds: [] };
++    return occurrence === null ? null : { cand, owner: ownerOf(cand, occurrence, false), occurrence, early: false, relation, attemptIds: [], ...(reported.some((r) => r.earlier === true) ? { knownReturn: true as const } : {}) };
+   }
+   // 4. The user's own entries. A receipt of equal amount within 5 days of an entry is about it on whatever cycle,
+   // confirmed already or not (03 "How emails relate"; SEQ-10; cycle 1, P1); an entry that failed (its overlay, or its
 diff -ru /home/claude/ep-cur/src/engine/rules.ts /tmp/v13/src/engine/rules.ts
 --- /home/claude/ep-cur/src/engine/rules.ts	2026-12-24 04:13:15.708492500 +0000
 +++ /tmp/v13/src/engine/rules.ts	2026-12-24 05:31:39.302015241 +0000
