@@ -1,6 +1,6 @@
-diff -ru /home/claude/ep-cur/src/engine/decide.ts /tmp/v16/src/engine/decide.ts
+diff -ru /home/claude/ep-cur/src/engine/decide.ts /tmp/v17/src/engine/decide.ts
 --- /home/claude/ep-cur/src/engine/decide.ts	2026-12-24 04:13:15.704492499 +0000
-+++ /tmp/v16/src/engine/decide.ts	2026-12-24 12:16:58.110642969 +0000
++++ /tmp/v17/src/engine/decide.ts	2026-12-24 12:16:58.110642969 +0000
 @@ -15,7 +15,7 @@
  } from './facts';
  import type { Candidate, CandidateResolution, EventOwner, OwnerInput } from './owner';
@@ -58,9 +58,9 @@ diff -ru /home/claude/ep-cur/src/engine/decide.ts /tmp/v16/src/engine/decide.ts
      default:
        break;
    }
-diff -ru /home/claude/ep-cur/src/engine/owner.ts /tmp/v16/src/engine/owner.ts
+diff -ru /home/claude/ep-cur/src/engine/owner.ts /tmp/v17/src/engine/owner.ts
 --- /home/claude/ep-cur/src/engine/owner.ts	2026-12-24 04:13:15.708492500 +0000
-+++ /tmp/v16/src/engine/owner.ts	2026-12-24 12:26:43.401920199 +0000
++++ /tmp/v17/src/engine/owner.ts	2026-12-24 12:37:08.508714308 +0000
 @@ -9,7 +9,8 @@
  import type { Claim, OwnerResolution, PaymentAttempt } from '../records/records';
  import { correctionFor, cycleFacts, emailHeldByBilltap, overlayFor } from './combine';
@@ -89,7 +89,7 @@ diff -ru /home/claude/ep-cur/src/engine/owner.ts /tmp/v16/src/engine/owner.ts
  }
  
  /** The reading an event with no single owner is decided as: the most cautious first (S3 notes, section 4). */
-@@ -82,27 +87,56 @@
+@@ -82,26 +87,55 @@
  
  const bound = (v: BindingRevisionView): boolean => v.status === 'active' || v.status === 'broken';
  
@@ -110,17 +110,17 @@ diff -ru /home/claude/ep-cur/src/engine/owner.ts /tmp/v16/src/engine/owner.ts
 +  ]);
 +}
 +
-+/** What the email says of one bill in the kinds asked for. Readings of an event that agree in every field count once. */
-+function sayings(events: readonly EngineEvent[], billId: BillId, state: EngineState, of: (c: ClaimView) => boolean): number {
-+  const said = new Set<string>();
-+  for (const e of events) {
-+    for (const i of e.interpretations) {
-+      if (!state.bindings.some((b) => b.bindingId === i.binding.bindingId && b.billId === billId)) continue;
-+      for (const c of i.claims) if (of(c)) said.add(`${e.eventIndex}:${reading(c)}`);
-+    }
-+  }
-+  return said.size;
-+}
++/** The claims any binding of the bill reads in an event. */
++const claimsFor = (e: EngineEvent, billId: BillId, state: EngineState): readonly ClaimView[] => e.interpretations
++  .filter((i) => state.bindings.some((b) => b.bindingId === i.binding.bindingId && b.billId === billId)).flatMap((i) => i.claims);
++
++/** What the email says of one bill in the kinds asked for. Readings of an event that agree in what they say count once. */
++const sayings = (events: readonly EngineEvent[], billId: BillId, state: EngineState, of: (c: ClaimView) => boolean): number =>
++  new Set(events.flatMap((e) => claimsFor(e, billId, state).filter(of).map((c) => `${e.eventIndex}:${reading(c)}`))).size;
++
++/** Whether a correction belongs to a payment these claims schedule: it then says nothing about another payment (C10d). */
++const ofScheduled = (correction: ClaimView, claims: readonly ClaimView[], bill: HostBill): boolean =>
++  claims.some((c) => c.kind === 'scheduled' && namesScheduled(correction, c, bill));
 +
  function actedOn({ event, state, calendar, email = [], acts }: OwnerInput): { billId: BillId; claim: ClaimView }[] {
    if (acts === undefined) return [];
@@ -137,7 +137,7 @@ diff -ru /home/claude/ep-cur/src/engine/owner.ts /tmp/v16/src/engine/owner.ts
 +    const billId = cand.view.billId;
      return cand.claims.filter((claim) => {
        if (!acts(cand.view, claim.kind)) return false;
-+      if (isFailure(claim) && !lone(cand.view.billId)) return false;
++      if (isFailure(claim) && (!lone(billId) || ofScheduled(claim, events.flatMap((x) => claimsFor(x, billId, state)), cand.bill))) return false;
        const alone = resolveCandidateFor({ ...cand, claims: [claim] }, claim, state, calendar);
        return alone?.link === 'none' || alone?.unrecorded === true;
 -    }).map((claim) => ({ billId: cand.view.billId, claim }));
@@ -145,14 +145,13 @@ diff -ru /home/claude/ep-cur/src/engine/owner.ts /tmp/v16/src/engine/owner.ts
    });
  }
  
- /** The event's bound candidates, sorted by (billId, bindingId, revision), with the suffix rule applied. */
 +/** A candidate cached for its event, with the acted-on claims worked again against the state a later claim is decided in (C10d). */
 +export const withActed = (cand: Candidate, input: OwnerInput): Candidate =>
 +  ({ ...cand, acted: new Set(actedOn(input).filter((a) => a.billId === cand.view.billId).map((a) => a.claim)) });
 +
+ /** The event's bound candidates, sorted by (billId, bindingId, revision), with the suffix rule applied. */
  export function candidatesOf(input: OwnerInput): { cands: Candidate[]; anyBound: boolean } {
    const { event, state, email = [], sentAt } = input;
-   const acted = actedOn(input);
 @@ -126,7 +160,7 @@
        .flatMap((i) => i.claims);
      cands.push({
@@ -171,9 +170,31 @@ diff -ru /home/claude/ep-cur/src/engine/owner.ts /tmp/v16/src/engine/owner.ts
      ...(state.reportedFailures ?? []).filter((r) => r.billId === cand.view.billId).map((r) => ({ claim: r.claim, acted: true })),
    ].filter(({ claim: c }) => c.kind === 'failed' || c.kind === 'returned' || c.kind === 'cancelled');
  }
-diff -ru /home/claude/ep-cur/src/engine/replay.ts /tmp/v16/src/engine/replay.ts
+@@ -674,7 +708,7 @@
+     // An accepted payment, the email's or the user's, is one the failure follows within that payment's watch period
+     // (03 "Watch period and corrections": the watch after a paid mark is when a failure is tied to it; A21). A
+     // scheduled one may be cancelled or fail before its date (05 ROLE-09; cycle 5), so within 35 days either side.
+-    const endpoint = correctionEndFor(claim, !cand.earlier);
++    const endpoint = correctionEndFor(claim, !cand.earlier && !ofScheduled(claim, [...cand.claims, ...cand.emailClaims], cand.bill));
+     const watched = (mark: CivilDate, key: OccurrenceKey | undefined): boolean =>
+       mark <= claim.effectiveDate && claim.effectiveDate <= endpoint(state, cand.bill, key, mark);
+     // A payment that has already failed or been cancelled is matched as it was before it ended, so a second notice of
+@@ -730,9 +764,9 @@
+   }
+   if (cand.earlier) return null;   // an earlier sender only corrects its own payments (03 "An earlier sender")
+   // A payment this same email reports, scheduled (cycle 3, P1) or received (A21), is the one it fails or cancels.
+-  const here = [...cand.claims, ...cand.emailClaims].some((c) =>
+-    c !== claim && ((c.kind === 'scheduled' && namesScheduled(claim, c, cand.bill)) ||
+-      (c.kind === 'received' && namesReceived(claim, c, state, cand.bill, cand.acted.has(claim) && cand.acted.has(c)))));
++  const claims = [...cand.claims, ...cand.emailClaims];
++  const here = ofScheduled(claim, claims, cand.bill) || claims.some((c) =>
++    c.kind === 'received' && namesReceived(claim, c, state, cand.bill, cand.acted.has(claim) && cand.acted.has(c)));
+   if (here) {
+     const where = newPaymentCycle(state, cand.bill, claim.effectiveDate)?.occurrence ?? homeCycle(state, cand.bill, claim.effectiveDate);
+     if (where === null) return null;
+diff -ru /home/claude/ep-cur/src/engine/replay.ts /tmp/v17/src/engine/replay.ts
 --- /home/claude/ep-cur/src/engine/replay.ts	2026-12-24 04:13:15.708492500 +0000
-+++ /tmp/v16/src/engine/replay.ts	2026-12-24 12:16:58.111017183 +0000
++++ /tmp/v17/src/engine/replay.ts	2026-12-24 12:16:58.111017183 +0000
 @@ -6,7 +6,7 @@
  import { bankingCalendar } from '../core/bankingCalendar';
  import { canonicalContext, canonicalEvents, canonicalVerdict } from './canonical';
@@ -192,9 +213,9 @@ diff -ru /home/claude/ep-cur/src/engine/replay.ts /tmp/v16/src/engine/replay.ts
    const matches = unitsOf(event, owner).filter((u) => u.eventKey === ctx.eventKey && (u.claim?.kind ?? null) === ctx.claimKind);
    const unit = matches[0];
    if (matches.length !== 1 || unit === undefined) throw new Error('replay: the stored inputs do not give the decision they were recorded for');
-diff -ru /home/claude/ep-cur/src/engine/rules.ts /tmp/v16/src/engine/rules.ts
+diff -ru /home/claude/ep-cur/src/engine/rules.ts /tmp/v17/src/engine/rules.ts
 --- /home/claude/ep-cur/src/engine/rules.ts	2026-12-24 04:13:15.708492500 +0000
-+++ /tmp/v16/src/engine/rules.ts	2026-12-24 12:16:58.111066464 +0000
++++ /tmp/v17/src/engine/rules.ts	2026-12-24 12:16:58.111066464 +0000
 @@ -179,7 +179,7 @@
    },
    {

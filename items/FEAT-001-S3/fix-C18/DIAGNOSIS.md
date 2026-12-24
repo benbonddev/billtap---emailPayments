@@ -2008,3 +2008,14 @@ One Medium finding, no High.
 - **C21-1.** "Agree in everything read" could be taken to include the locator and template digest, which belong to one revision (02:55). Confirmed by run: `second-reading-rows.cjs` on a form comparing whole claims gives October 0 owed when an earlier revision reads the same return by another locator, and 10000 on the form comparing what the email says. C10d now lists the fields. With 35 in 100 notices read twice, `lone-pair-sweep.cjs` breaks neither property in 28,000 emails.
 
 No re-gate and no impact round.
+
+## 66. Closing review C22 folded
+
+One Medium finding, no High.
+
+- **C22-1.** "Acted on" sets the correction's siblings aside, so it did not see that the same email schedules the payment that failed. The failure was explained by the notice, and then also explained away a receipt of another payment. Confirmed by run: October $100 owed for a paid $100, nothing shown; the ordinary end records it. The stored-payment reader had the same fault: the failure ended the stored October payment.
+- *Rule.* A correction that belongs to a payment its own email schedules keeps the ordinary end in all three readers that see the email. This is the rule C10d already has for a correction of a stored payment.
+- *Checked.* With half the emails given a notice, `lone-pair-sweep.cjs` (`NOTICES=1`) finds 1,058 emails changed that should not be on the form C22 read, and none on this one, in 28,000.
+- *Left.* Across emails (X42 (h)), and a retry notice that reads as the returned payment itself (X43).
+
+No re-gate and no impact round.

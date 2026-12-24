@@ -2,6 +2,8 @@
 // amounts, returns, failures, cancellations, statements, past-due and scheduled notices, one or two readings per event,
 // several claims in one interpretation. Two engines: before the repair's same-email change, and after.
 // With ENTRIES=1 the user's own payments are on the cycles too, and the claims are grouped into events at random.
+// With NOTICES=1 half the emails also hold a scheduled notice, most of them of the payment the correction is about; such a
+// correction is no pair with the receipt (closing review C22).
 // (A) Where the later end ends an alert the first engine raised, the receipt of that amount is kept as evidence and the
 //     email holds one correction and one receipt (STRICT=1), or one receipt of that amount. (B) Any other email is decided as the first engine does,
 //     but for corrections of stored payments. (C) Every decision replays; index order of events changes nothing for a pair.
@@ -15,6 +17,7 @@ const out={cases:0,pairs:0,changed:0,ended:0,badA:0,badB:0,replayDiff:0,storedOn
 for(let c=0;c<N;c++){
  const amt=()=>ch(.8)?10000:pick([7000,10000]);const kinds=['received','returned'];const extra=pick([0,0,1,1,2,3]);for(let i=0;i<extra;i++)kinds.push(pick(['received','received','returned','failed','cancelled','statement','statement','past_due','scheduled']));
  const cl=kinds.map(k=>({k,a:k==='statement'||k==='past_due'?pick([0,7000,10000]):amt(),d:k==='received'?(ch(.75)?ri(29,42):ri(17,45)):k==='statement'||k==='past_due'?ri(42,56):k==='scheduled'?ri(30,60):ch(.75)?ri(49,56):ri(30,57),n:ch(.2)?pick(['C1','C1','C2']):null,due:k==='received'&&ch(.08)?pick(['due','none']):null,m:ch(.92)?'payment':'sent',s:ch(+process.env.SECOND||.06)?pick(['old','both','alt','alt','meta','conf']):'cur',w:ri(-14,14),v:ch(.8)})).sort(()=>R()-.5);
+ if(process.env.NOTICES){for(const x of cl)if(x.k==='scheduled')x.s='cur';const p=cl.find(x=>corr(x.k));if(ch(.5))cl.splice(ri(0,cl.length),0,{k:'scheduled',a:ch(.9)?p.a:7000,d:ch(.8)?p.d:ri(40,60),n:p.n&&ch(.7)?p.n:null,due:null,m:'payment',s:'cur',w:0,v:true})}
  const owed=[pick([7000,10000,20000]),pick([10000,10000,20000,17000]),20000],stm=[ch(.3)?ri(8,14):null,ch(.4)?ri(38,46):null,ch(.88)?ri(42,52):null];
  const stored=Array.from({length:pick([0,0,1,1,2])},(_,j)=>({id:'e'+j,a:amt(),d:ri(5,45),cy:ri(0,1),src:ch(.85)?'recorded':'scheduled',n:ch(.15)?pick(['C1','C2']):undefined}));const join=ch(.3);const groups=process.env.ENTRIES?cl.map(()=>ri(0,2)):null;const ent=process.env.ENTRIES?Array.from({length:pick([0,1,1,2])},(_,j)=>({id:'h'+j,a:amt(),d:ri(5,48),cy:ri(0,1),settled:ch(.6)})):[];const rep=ch(.12)?{k:pick(['returned','failed']),a:10000,d:ri(35,56)}:null;
  const run=e=>{const {f}=e;const at=f.at('2026-10-30');const b=f.binding({statementSeen:true,amountLocator:'paid',revision:2}),old={...b,revision:1,current:false};
@@ -29,7 +32,7 @@ for(let c=0;c<N;c++){
   if(e===E[1])for(const q of p){let r;try{r=e.replay(JSON.parse(JSON.stringify(i.observation.verdict)),JSON.parse(JSON.stringify(q.inputs)))}catch(z){r={ruleId:'THROW'}}if(r.ruleId!==q.ruleId||r.outcome!==q.outcome||JSON.stringify(r.facts)!==JSON.stringify(q.inputs.facts))out.replayDiff++}
   return {ev,p,sig:JSON.stringify(p.map(q=>[q.subject.eventKey,q.ruleId,q.outcome,q.changes,q.occurrence]))}};
  const [a,z]=E.map(run);out.cases++;if(a.err||z.err){if((a.err||'')!==(z.err||''))out.badB++;continue}
- const nc=cl.filter(x=>corr(x.k)).length,pay=cl.find(x=>corr(x.k));const pair=nc===1&&!(process.env.STRICT&&cl.some(x=>['alt','conf'].includes(x.s)&&(x.k==='received'||corr(x.k))))&&cl.filter(x=>x.k==='received'&&(process.env.STRICT||x.a===pay.a||(x.n&&x.n===pay.n))).length===1;if(pair)out.pairs++;
+ const nc=cl.filter(x=>corr(x.k)).length,pay=cl.find(x=>corr(x.k));const named=process.env.NOTICES&&pay&&cl.some(x=>x.k==='scheduled'&&(x.n&&pay.n?x.n===pay.n:x.a===pay.a&&x.d===pay.d));if(named)out.named=(out.named||0)+1;const pair=nc===1&&!named&&!(process.env.STRICT&&cl.some(x=>['alt','conf'].includes(x.s)&&(x.k==='received'||corr(x.k))))&&cl.filter(x=>x.k==='received'&&(process.env.STRICT||x.a===pay.a||(x.n&&x.n===pay.n))).length===1;if(pair)out.pairs++;
  if(a.sig===z.sig)continue;out.changed++;
  // A stored payment is reached by the correction end on both sides of the same-email change only when it is in both builds.
  const get=(r,k)=>r.p.filter(q=>q.subject.eventKey.split(':')[1]===k);
