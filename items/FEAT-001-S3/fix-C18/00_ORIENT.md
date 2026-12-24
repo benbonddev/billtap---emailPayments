@@ -14,10 +14,10 @@
   their `out/` report files; the coordinator transcribed them (D-010). A replacement session checks its own tooling
   and records actual models/independence from the preserved `roles/<runtime>.yaml` bindings.
 - workspace: `items/FEAT-001-S3/fix-C18/` (the caller's mount); current e1 roots per `CONTEXT.md`, historical roots in `SOURCE.md`
-- dispatches: plan1 28 · plan2 123 · verify 10 · investigate 6 · gate 11 · red-team 1 · closer 21 · architect 21 · total 221 (prior consumption recovered from the session record; original later outputs unavailable).
+- dispatches: plan1 28 · plan2 123 · verify 10 · investigate 6 · gate 11 · red-team 1 · closer 22 · architect 21 · total 222 (prior consumption recovered from the session record; original later outputs unavailable).
 
-- stage: Re-entry 3. Approach cleared (gate 194). Closing review C25 dispatched (220). Assignments 220/220, cycles 25/26, returns 25/40.
-- next: Fold C25. If clean, freeze.
+- stage: Re-entry 3. Approach cleared (gate 194). Closing review C26 dispatched (222). Assignments 222/231, cycles 26/29, returns 26/40.
+- next: Fold C26. If clean, freeze.
 - ready: no
 - transcribed under D-010 so far: every p1/p1f report but p1f-g2; triages 1 and 2; c1 groups A, C, D, E, F (B extracted
   by script); c1f groups A-D, G; c2 groups 1-4; c3 groups 1, 5, 6 (2 from the runtime's saved copy); c4 groups 1, 3, 4, 5 (2 wrote its own files); c5 groups 1, 3, 4, 5, 7 (6 wrote its own files; 2 from the runtime's saved copy); v1 groups 1-5, 7 (6 wrote its own files)

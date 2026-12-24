@@ -6,11 +6,11 @@ NOT READY. C12-1, re-entry 3. Three of four C18 repairs are cleared. Repair 4 is
 
 ## Next action
 
-DC-10 is answered (OWNER-2026-12-24.md). **DC-11, asked of the owner 2026-12-24:** raise assignments to 231 and deep review cycles to 29? If yes: record it, render and send closing review C26 (/home/claude/closer.sh 222 26). If clean, freeze against /home/claude/ep-cur at f982b89. Then scenario S-82 and the supplement for S-80 z-two-25 and S-81 13-25 (writer, blind reviewer), the small build (lone-pair count, C10e and its card), code review 3/14, the integrated review, outer cycle 19 and verification.
+DC-10 and DC-11 are answered (OWNER-2026-12-24.md). Fold closing review C26 (dispatch 222, fix-C18/07_CYCLES/C26.handoff.md). If clean, freeze against /home/claude/ep-cur at f982b89. Then scenario S-82 and the supplement for S-80 z-two-25 and S-81 13-25 (writer, blind reviewer), the small build (lone-pair count, C10e and its card), code review 3/14, the integrated review, outer cycle 19 and verification.
 
 ## In flight
 
-Nothing is running. Resource stop (fix-C18/STOP-17.md): assignments 221/220 (221 is the stop triage). C25 and Triage 20 are folded (DIAGNOSIS 69). Re-gates 10/12, cycles 25/26, returns 25/40, repair 4 review 2/14, outer 18/31. Publish only to the item branch. Read OWNER-2026-12-20.md to OWNER-2026-12-24.md.
+Closer C26 (dispatch 222), on the design after C25 and Triage 20 (DIAGNOSIS 69). Assignments 222/231, re-gates 10/12, cycles 26/29, returns 26/40, repair 4 review 2/14, outer 18/31. Publish only to the item branch. Read OWNER-2026-12-20.md to OWNER-2026-12-24.md.
 
 ## Existing closing obligations
 

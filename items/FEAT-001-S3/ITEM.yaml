@@ -56,7 +56,7 @@ gates:
   record: null
 unfinished:
 - path: fix-C18/
-  lacks: "Closing review C19 and a new freeze, after DC-10."
+  lacks: "A clean closing review (C26 dispatched) and a new freeze, after DC-11."
 - path: build/
   lacks: "Repair 4 correction and review 2/14, affected comparisons, integrated review, outer cycle 19 and final verification."
 exceptions: []
