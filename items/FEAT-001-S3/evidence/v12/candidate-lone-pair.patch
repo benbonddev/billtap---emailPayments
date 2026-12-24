@@ -1,6 +1,6 @@
-diff -ru /home/claude/ep-cur/src/engine/decide.ts /tmp/v14/src/engine/decide.ts
+diff -ru /home/claude/ep-cur/src/engine/decide.ts /tmp/v15/src/engine/decide.ts
 --- /home/claude/ep-cur/src/engine/decide.ts	2026-12-24 04:13:15.704492499 +0000
-+++ /tmp/v14/src/engine/decide.ts	2026-12-24 11:22:35.708409269 +0000
++++ /tmp/v15/src/engine/decide.ts	2026-12-24 12:16:58.110642969 +0000
 @@ -15,7 +15,7 @@
  } from './facts';
  import type { Candidate, CandidateResolution, EventOwner, OwnerInput } from './owner';
@@ -58,10 +58,20 @@ diff -ru /home/claude/ep-cur/src/engine/decide.ts /tmp/v14/src/engine/decide.ts
      default:
        break;
    }
-diff -ru /home/claude/ep-cur/src/engine/owner.ts /tmp/v14/src/engine/owner.ts
+diff -ru /home/claude/ep-cur/src/engine/owner.ts /tmp/v15/src/engine/owner.ts
 --- /home/claude/ep-cur/src/engine/owner.ts	2026-12-24 04:13:15.708492500 +0000
-+++ /tmp/v14/src/engine/owner.ts	2026-12-24 11:22:35.707353095 +0000
-@@ -24,6 +24,8 @@
++++ /tmp/v15/src/engine/owner.ts	2026-12-24 12:18:00.507739120 +0000
+@@ -9,7 +9,8 @@
+ import type { Claim, OwnerResolution, PaymentAttempt } from '../records/records';
+ import { correctionFor, cycleFacts, emailHeldByBilltap, overlayFor } from './combine';
+ import type { ReceivedRelation } from './facts';
+-import { canonicalEvents, canonicalState } from './canonical';
++import { stableStringify } from '../core/digest';
++import { canonicalClaim, canonicalEvents, canonicalState } from './canonical';
+ import { KIND_RANK } from './claimOrder';
+ import {
+   allocationState, amountOf, billerSuffix, claimAmount, conflictingNumber, correctionEndFor, isOpen, occurrenceOfAttempt, occurrencesInOrder, ruledOut,
+@@ -24,6 +25,8 @@
    readonly emailClaims: readonly ClaimView[];
    /** The claims of the whole email about this bill that the engine acts on, by identity (`actedOn`; C10d). */
    readonly acted: ReadonlySet<ClaimView>;
@@ -70,7 +80,7 @@ diff -ru /home/claude/ep-cur/src/engine/owner.ts /tmp/v14/src/engine/owner.ts
    readonly earlier: boolean;
    readonly claims: readonly ClaimView[];
    readonly bill: HostBill;
-@@ -73,6 +75,8 @@
+@@ -73,6 +76,8 @@
     * Without it no claim of the email is acted on, and two claims of one email meet by the ordinary end.
     */
    readonly acts?: (view: BindingRevisionView, kind: Claim['kind']) => boolean;
@@ -79,7 +89,7 @@ diff -ru /home/claude/ep-cur/src/engine/owner.ts /tmp/v14/src/engine/owner.ts
  }
  
  /** The reading an event with no single owner is decided as: the most cautious first (S3 notes, section 4). */
-@@ -82,27 +86,35 @@
+@@ -82,27 +87,46 @@
  
  const bound = (v: BindingRevisionView): boolean => v.status === 'active' || v.status === 'broken';
  
@@ -90,14 +100,26 @@ diff -ru /home/claude/ep-cur/src/engine/owner.ts /tmp/v14/src/engine/owner.ts
 - */
 +const isFailure = (c: ClaimView): boolean => c.kind === 'failed' || c.kind === 'returned' || c.kind === 'cancelled';
 +
-+const claimsFor = (e: EngineEvent, billId: BillId, state: EngineState): ClaimView[] => e.interpretations
-+  .filter((i) => state.bindings.some((b) => b.bindingId === i.binding.bindingId && b.billId === billId)).flatMap((i) => i.claims);
++/** What the email says of one bill in the kinds asked for. Readings of an event that agree in every field count once. */
++function sayings(events: readonly EngineEvent[], billId: BillId, state: EngineState, of: (c: ClaimView) => boolean): number {
++  const said = new Set<string>();
++  for (const e of events) {
++    for (const i of e.interpretations) {
++      if (!state.bindings.some((b) => b.bindingId === i.binding.bindingId && b.billId === billId)) continue;
++      for (const c of i.claims) if (of(c)) said.add(`${e.eventIndex}:${stableStringify(canonicalClaim(c))}`);
++    }
++  }
++  return said.size;
++}
 +
  function actedOn({ event, state, calendar, email = [], acts }: OwnerInput): { billId: BillId; claim: ClaimView }[] {
    if (acts === undefined) return [];
    // The event's own claims, not the email list's copy of them: they are matched by identity, and replay rebuilds both.
 -  return [event, ...email.filter((e) => e.eventIndex !== event.eventIndex)].flatMap((e) => {
 +  const events = [event, ...email.filter((e) => e.eventIndex !== event.eventIndex)];
++  // The later end is for a lone pair: one receipt and one failure, return or cancellation for the bill, whatever they say.
++  const lone = (billId: BillId): boolean =>
++    sayings(events, billId, state, isFailure) === 1 && sayings(events, billId, state, (c) => c.kind === 'received') === 1;
 +  return events.flatMap((e) => {
      const owner = resolveEvent({ event: e, state, calendar });
      if (owner.kind !== 'single' || owner.res.cand.earlier) return [];
@@ -105,8 +127,7 @@ diff -ru /home/claude/ep-cur/src/engine/owner.ts /tmp/v14/src/engine/owner.ts
 +    const billId = cand.view.billId;
      return cand.claims.filter((claim) => {
        if (!acts(cand.view, claim.kind)) return false;
-+      if (isFailure(claim) && (cand.claims.some((c) => c !== claim && isFailure(c)) ||
-+        events.some((o) => o !== e && claimsFor(o, billId, state).some(isFailure)) || events.filter((o) => claimsFor(o, billId, state).some((c) => c.kind === 'received')).length > 1)) return false;
++      if (isFailure(claim) && !lone(cand.view.billId)) return false;
        const alone = resolveCandidateFor({ ...cand, claims: [claim] }, claim, state, calendar);
        return alone?.link === 'none' || alone?.unrecorded === true;
 -    }).map((claim) => ({ billId: cand.view.billId, claim }));
@@ -122,7 +143,7 @@ diff -ru /home/claude/ep-cur/src/engine/owner.ts /tmp/v14/src/engine/owner.ts
  export function candidatesOf(input: OwnerInput): { cands: Candidate[]; anyBound: boolean } {
    const { event, state, email = [], sentAt } = input;
    const acted = actedOn(input);
-@@ -126,7 +138,7 @@
+@@ -126,7 +150,7 @@
        .flatMap((i) => i.claims);
      cands.push({
        view, revision: interp.binding.revision, earlier, claims: interp.claims, emailClaims, bill,
@@ -131,7 +152,7 @@ diff -ru /home/claude/ep-cur/src/engine/owner.ts /tmp/v14/src/engine/owner.ts
      });
    }
    cands.sort((a, b) => cmp(a.view.billId, b.view.billId) || cmp(a.view.bindingId, b.view.bindingId) || a.view.revision - b.view.revision);
-@@ -341,7 +353,7 @@
+@@ -341,7 +365,7 @@
   */
  function reportedFailuresOf(cand: Candidate, state: EngineState): { claim: ClaimView; acted: boolean }[] {
    return [
@@ -140,9 +161,9 @@ diff -ru /home/claude/ep-cur/src/engine/owner.ts /tmp/v14/src/engine/owner.ts
      ...(state.reportedFailures ?? []).filter((r) => r.billId === cand.view.billId).map((r) => ({ claim: r.claim, acted: true })),
    ].filter(({ claim: c }) => c.kind === 'failed' || c.kind === 'returned' || c.kind === 'cancelled');
  }
-diff -ru /home/claude/ep-cur/src/engine/replay.ts /tmp/v14/src/engine/replay.ts
+diff -ru /home/claude/ep-cur/src/engine/replay.ts /tmp/v15/src/engine/replay.ts
 --- /home/claude/ep-cur/src/engine/replay.ts	2026-12-24 04:13:15.708492500 +0000
-+++ /tmp/v14/src/engine/replay.ts	2026-12-24 11:22:35.708988023 +0000
++++ /tmp/v15/src/engine/replay.ts	2026-12-24 12:16:58.111017183 +0000
 @@ -6,7 +6,7 @@
  import { bankingCalendar } from '../core/bankingCalendar';
  import { canonicalContext, canonicalEvents, canonicalVerdict } from './canonical';
@@ -161,9 +182,9 @@ diff -ru /home/claude/ep-cur/src/engine/replay.ts /tmp/v14/src/engine/replay.ts
    const matches = unitsOf(event, owner).filter((u) => u.eventKey === ctx.eventKey && (u.claim?.kind ?? null) === ctx.claimKind);
    const unit = matches[0];
    if (matches.length !== 1 || unit === undefined) throw new Error('replay: the stored inputs do not give the decision they were recorded for');
-diff -ru /home/claude/ep-cur/src/engine/rules.ts /tmp/v14/src/engine/rules.ts
+diff -ru /home/claude/ep-cur/src/engine/rules.ts /tmp/v15/src/engine/rules.ts
 --- /home/claude/ep-cur/src/engine/rules.ts	2026-12-24 04:13:15.708492500 +0000
-+++ /tmp/v14/src/engine/rules.ts	2026-12-24 11:22:35.646990146 +0000
++++ /tmp/v15/src/engine/rules.ts	2026-12-24 12:16:58.111066464 +0000
 @@ -179,7 +179,7 @@
    },
    {

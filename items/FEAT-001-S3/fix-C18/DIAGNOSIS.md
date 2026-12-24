@@ -1991,3 +1991,12 @@ One High and one Medium finding, both reproduced (`../evidence/v12/closer-19-row
 
 Direction check: the same rule, applied at one moment instead of two. A bounded completion; no re-gate. No impact round: M01 to M05 enumerate the readers of the kept candidate and M10 to M12 those of the email's claims.
 - **Also swept:** 25,000 emails with the user's own payments on the cycles and claims grouped into events at random: no violation. REPORT-v17 is partial only where no code exists yet to apply a card's answer (M13, M14); B3 holds that.
+
+## 64. Closing review C20 folded
+
+Two Medium findings, no High.
+
+- **C20-1.** The count took one event as one correction even when two bindings of the bill read it differently, while the receipt meets every reading. Now readings count apart unless they agree in full. `lone-pair-sweep.cjs` draws second readings that differ in date or amount (`SECOND=.3`): in 28,000 emails the form C20 read breaks the two properties 34 and 39 times, this form never. `04-second`, whose readings agree, still passes.
+- **C20-2.** A sentence of 10z4 (13) contradicted 10z3 (3). Corrected.
+
+No re-gate and no impact round.
