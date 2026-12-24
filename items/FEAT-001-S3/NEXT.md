@@ -6,11 +6,11 @@ NOT READY. C12-1, re-entry 3. Three of four C18 repairs are cleared. Repair 4 is
 
 ## Next action
 
-DC-10 and DC-11 are answered (OWNER-2026-12-24.md). Repairs 1 to 4 are built and cleared. Integrated review 1/15 and adjudication 5 reopened the design for one contract, C12 in a new Slice 5 (DIAGNOSIS 70, D-016): a $0.00 balance on a cycle paid beyond its amount. Impact round c13 is folded (DIAGNOSIS 71). Gate 225 returned three gaps, folded (DIAGNOSIS 72). Gate 226 (12/12, the last re-gate) returned two gaps, folded (DIAGNOSIS 73). Resource stop, STOP-18: re-gates 12/12. The one stop triage (227, SCOPE.md Triage 21) took two changes to one clause, folded and run (DIAGNOSIS 74). Next: DC-12, waiting for the owner. After a yes: a scoped re-gate on APPROACH.md's C12 delta, closing review C27, freeze, scenario S-83 for C18-12 (1) to (23) (writer, blind reviewer), build, code review, integrated review 2/15. Then, before outer cycle 19: X28 as widened (P1) and X55 (P2), both older and both to be fixed inside S3, with X56 (P2) ranked beside X55. Then outer cycle 19 and verification. Source root for this round: /home/claude/ep-c12 at 9a63d7d; the trial build is /tmp/v25 (evidence/v12/candidate-c12.patch).
+DC-10 and DC-11 are answered (OWNER-2026-12-24.md). Repairs 1 to 4 are built and cleared. Integrated review 1/15 and adjudication 5 reopened the design for one contract, C12 in a new Slice 5 (DIAGNOSIS 70, D-016): a $0.00 balance on a cycle paid beyond its amount. Impact round c13 is folded (DIAGNOSIS 71). Gate 225 returned three gaps, folded (DIAGNOSIS 72). Gate 226 (12/12, the last re-gate) returned two gaps, folded (DIAGNOSIS 73). Resource stop, STOP-18: re-gates 12/12. The one stop triage (227, SCOPE.md Triage 21) took two changes to one clause, folded and run (DIAGNOSIS 74). DC-12 is answered (OWNER-2026-12-24.md, third instruction). Next: a scoped re-gate on APPROACH.md's C12 delta (dispatch 228, running), closing review C27, freeze, scenario S-83 for C18-12 (1) to (23) (writer, blind reviewer), build, code review, integrated review 2/15. Then, before outer cycle 19: X28 as widened (P1) and X55 (P2), both older and both to be fixed inside S3, with X56 (P2) ranked beside X55. Then outer cycle 19 and verification. Source root for this round: /home/claude/ep-c12 at 9a63d7d; the trial build is /tmp/v25 (evidence/v12/candidate-c12.patch).
 
 ## In flight
 
-Nothing running. Stopped on DC-12. Assignments 227/231, re-gates 12/12, cycles 26/29, returns 26/40, repair 4 review 3/14, outer 18/31. Publish only to the item branch. Read OWNER-2026-12-20.md to OWNER-2026-12-24.md.
+Scoped re-gate 13/16 (dispatch 228). Assignments 228/245, re-gates 13/16, impact rounds 13/16, cycles 26/33, returns 26/40, repair 4 review 3/14, outer 18/31. Publish only to the item branch. Read OWNER-2026-12-20.md to OWNER-2026-12-24.md.
 
 ## Existing closing obligations
 
@@ -59,7 +59,9 @@ Nothing running. Stopped on DC-12. Assignments 227/231, re-gates 12/12, cycles 2
 
 ### DC-12: Limits to finish the $0.00 rule and the two older bugs
 
-**Open, 2026-12-24.** Scoped re-gates are spent, 12 of 12 (fix-C18/STOP-18.md). Assignments 227/231, impact rounds 13/14, deep review cycles 26/29.
+**Answered 2026-12-24: yes** (OWNER-2026-12-24.md, third instruction). The card as shown:
+
+Scoped re-gates are spent, 12 of 12 (fix-C18/STOP-18.md). Assignments 227/231, impact rounds 13/14, deep review cycles 26/29.
 
 - **Raise (recommended).** Scoped re-gates 12 to 16, impact rounds 14 to 16, assignments 231 to 245, deep review cycles 29 to 33. Planned use: one gate and one closing review for C12 (2 assignments); for X28, X55 and X56 together, an impact round, a gate and a closing review (4 to 6); the rest is margin for corrections.
 - **Raise for C12 only.** Re-gates to 14. X28 is a P1 that must close inside S3, so the question comes back then.

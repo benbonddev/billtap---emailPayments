@@ -1,5 +1,7 @@
 # C18 resource stop after scoped re-gate 12
 
+**Lifted 2026-12-24** by OWNER-2026-12-24.md, DC-12: re-gates 16, impact rounds 16, assignments 245, deep review cycles 33.
+
 **NOT READY.** Re-entry 3. The stop is **resource exhausted**: scoped re-gates, 12 of 12. Repair 4 is built and cleared at 9a63d7d. Its integrated review reopened the design for one contract, C12 (D-016), which is designed, tried on a throwaway build, and not cleared.
 
 ## Since STOP-17

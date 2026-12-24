@@ -1,21 +1,21 @@
 # fix-C18 resource record
 
-Current authority: `../OWNER-2026-12-24.md` (DC-11) for total dispatches and deep review cycles, `../OWNER-2026-12-22.md` for impact rounds, and `../OWNER-2026-12-20.md` for all other limits. The owner increased all applicable
+Current authority: `../OWNER-2026-12-24.md` (DC-12) for total dispatches, deep review cycles, scoped re-gates and impact rounds, and `../OWNER-2026-12-20.md` for all other limits. The owner increased all applicable
 resource/review limits by four and authorized the seventh targeted impact round.
 Earlier extensions D-004, D-008 and D-015 remain history. No consumed counter resets.
 
 | Counter | Used / current state | Previous effective limit | Current limit |
 | --- | ---: | ---: | ---: |
 | Problem research rounds per question set | Preserve each published set's history; later set records unavailable | 3 | 7 |
-| Impact rounds per candidate | 13 (c13, C12) | 14 | 14 |
-| Scoped re-gates after the first gate | 12 | 8 | 12 |
-| Deep review cycles per lineage | 26 | 26 | 29 |
+| Impact rounds per candidate | 13 (c13, C12) | 14 | 16 |
+| Scoped re-gates after the first gate | 13 | 12 | 16 |
+| Deep review cycles per lineage | 26 | 29 | 33 |
 | Review returns across lineages | 26 | 36 | 40 |
-| Dispatches across roles and re-entries | 227 | 220 | 231 |
+| Dispatches across roles and re-entries | 228 | 231 | 245 |
 | Outer S3 code review cycles | 18 | 27 | 31 |
 
-Current role totals: plan1 29; plan2 124; verify 10; investigate 6; gate 13;
-red-team 1; closer 22; architect 22. Sum: 227. Next new dispatch: 228.
+Current role totals: plan1 29; plan2 124; verify 10; investigate 6; gate 14;
+red-team 1; closer 22; architect 22. Sum: 228. Next new dispatch: 229.
 
 The last published orientation only counted 100 dispatches and impact c1-c5. The
 later session's conversation record reports completed consumption through dispatch
@@ -381,3 +381,5 @@ DC-11, 2026-12-24: assignments 220 to 231, 221 used; deep review cycles 26 to 29
 226: Scoped re-gate 12/12 on APPROACH.md, the C12 delta after gate 225, vet2-gate. opus high, fresh Claude subagent.
 
 227: Stop triage 21, scoped re-gates exhausted 12/12, project-architect (triage). The one dispatch a stop allows. opus xhigh, fresh Claude subagent.
+
+228: Scoped re-gate 13/16 on APPROACH.md, the C12 delta after Triage 21, vet2-gate. opus high, fresh Claude subagent.
