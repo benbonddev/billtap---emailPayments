@@ -6,11 +6,11 @@ NOT READY. C12-1, re-entry 3. Three of four C18 repairs are cleared. Repair 4 is
 
 ## Next action
 
-DC-10 and DC-11 are answered (OWNER-2026-12-24.md). The design is frozen (fix-C18/APPROVAL.yaml, digest 3af79c86). Repair 4's last two changes are built (build/C18-S4-R3-REPORT.md). Code review 3/14 cleared (build/C18-S4-DISPOSITION-3.md; adjudication 4). Now the integrated review, outer cycle 19 and verification.
+DC-10 and DC-11 are answered (OWNER-2026-12-24.md). The design is frozen (fix-C18/APPROVAL.yaml, digest 3af79c86). Repair 4's last two changes are built (build/C18-S4-R3-REPORT.md). Code review 3/14 cleared (build/C18-S4-DISPOSITION-3.md; adjudication 4). Integrated review 1/15 returned four findings, two P1 (build/C18-INTEGRATED-REVIEW-1.md). An adjudicator rules (brief /home/claude/adj5). Fold its ruling: a design amendment needs a fresh closing review (assignments 222/231, cycles 26/29). Then a clean integrated review, outer cycle 19 and verification.
 
 ## In flight
 
-Integrated (terminal) review 1/15 of the whole C18 repair, on an export at /home/claude/rvi (base f91b06b). Assignments 222/231, re-gates 10/12, cycles 26/29, returns 26/40, repair 4 review 3/14, outer 18/31. Publish only to the item branch. Read OWNER-2026-12-20.md to OWNER-2026-12-24.md.
+Adjudication 5 of integrated review 1's findings. Assignments 222/231, re-gates 10/12, cycles 26/29, returns 26/40, repair 4 review 3/14, outer 18/31. Publish only to the item branch. Read OWNER-2026-12-20.md to OWNER-2026-12-24.md.
 
 ## Existing closing obligations
 
