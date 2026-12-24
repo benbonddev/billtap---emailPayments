@@ -11,11 +11,11 @@ Earlier extensions D-004, D-008 and D-015 remain history. No consumed counter re
 | Scoped re-gates after the first gate | 10 | 8 | 12 |
 | Deep review cycles per lineage | 13 | 18 | 22 |
 | Review returns across lineages | 13 | 36 | 40 |
-| Dispatches across roles and re-entries | 195 | 196 | 208 |
+| Dispatches across roles and re-entries | 196 | 196 | 208 |
 | Outer S3 code review cycles | 18 | 27 | 31 |
 
-Current role totals: plan1 22; plan2 117; verify 10; investigate 6; gate 11;
-red-team 1; closer 9; architect 19. Sum: 195. Next new dispatch: 196.
+Current role totals: plan1 23; plan2 117; verify 10; investigate 6; gate 11;
+red-team 1; closer 9; architect 19. Sum: 196. Next new dispatch: 197.
 
 The last published orientation only counted 100 dispatches and impact c1-c5. The
 later session's conversation record reports completed consumption through dispatch
@@ -311,3 +311,5 @@ Scoped re-gates 8 to 12, 8 used. Assignments 196 to 208, 192 used. Every other l
 194: cleared, (a) fits-as-is. Its worker disclosed that a Git command in a scratch copy staged five files in the registered root's index through the shared pointer file, then reset it. Verified by the coordinator: HEAD baa5d7c, nothing staged or changed, every file under src equal to the commit. DISPATCH-CONTEXT now says to remove the pointer from copies.
 
 195: Closing review C13 of 07_CYCLES/C13.handoff.md, fix-plan-review-red. opus high, fresh Claude subagent.
+
+196: Problem questions on RAISE-C13-1 and RAISE-C13-2, round v13, plan1-turn-into-questions-fix (problem). opus high, fresh Claude subagent.
