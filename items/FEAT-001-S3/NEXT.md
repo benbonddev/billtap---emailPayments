@@ -2,21 +2,21 @@
 
 ## Where work stopped
 
-NOT READY. C12-1, re-entry 3. Three of four C18 repairs are cleared. The owner answered DC-8 on 2026-12-23: drop the payment floor, finish repair 4, then build the recheck (X42) as the next piece, required before release. No source has changed since baa5d7c.
+NOT READY. C12-1, re-entry 3. Three of four C18 repairs are cleared. Repair 4's design is folded through gate 191 and Triage 18, and is stopped at its re-gate limit, 8 of 8. No source has changed since baa5d7c.
 
 ## Next action
 
-Fold the verdict of gate 191 (re-gate 8/8, the last allowed). If it fits, render C13, send a fresh closer, then freeze. Then the scenario supplement (four S-77 rows, one S-71 expectation and the new cases), the repair 4 build, and code review 2/14. Do not implement from a superseded handoff.
+DC-9 below needs the owner's answer. Record it and the counters in Git first. Then follow "Ready to run after DC-9" in fix-C18/STOP-15.md. Do not implement from a superseded handoff, or from DESIGN.md before its closing review and freeze.
 
 ## In flight
 
-Gate 191. Assignments 191/196, re-gates 8/8, impact 12/14. Publish only to the item branch. Read OWNER-2026-12-20.md to OWNER-2026-12-23.md, fix-C18/00_ORIENT.md, BUDGET.md, and DIAGNOSIS.md sections 48 to 51.
+None. Assignments 192/196, re-gates 8/8, impact 12/14. Publish only to the item branch. Read OWNER-2026-12-20.md to OWNER-2026-12-23.md, fix-C18/STOP-15.md, 00_ORIENT.md, BUDGET.md, and DIAGNOSIS.md sections 48 to 53.
 
 ## Existing closing obligations
 
 - At the merge, change the fable pins in `roles/claude.yaml` to opus (owner, 2026-12-23).
 
-- **X42 is the next piece of work after repair 4 and is required before release** (owner, 2026-12-23). S3 may close with it open only as a queued P1 that blocks release; nobody may put it aside. File its bug item at the merge, with SCOPE.md Triage 17's drafted ticket and both questions; the owner has answered the second in principle. X43's fourth form (a late copy of a recorded payment's receipt silences that payment's late return) is a P1 of the same family: design it with X42.
+- **X42 is the next piece of work after repair 4 and is required before release** (owner, 2026-12-23). S3 may close with it open only as a queued P1 that blocks release; nobody may put it aside. File its bug item at the merge, with SCOPE.md Triage 17's drafted ticket and both questions; the owner has answered the second in principle. Its acceptance is the table in CHIPS.md X42, results and not the recheck. X43's fourth form (a late copy of a recorded payment's receipt silences that payment's late return) is a P1 of the same family: design it with X42.
 
 - C18 repair 3 cleared on baa5d7c after its third review. Recheck any obligations affected by the C10a correction. The separate S6 answer check in build/C18-S3-DISPOSITION-1.md remains due, including off-allocation paired entries and old question tokens. With one accepted payment split across O and N, issue and reload the refund question, change only N, and execute each answer. Verify write scope, revision guards, re-decision, money and reminders for exact-number and watch-based matching. Never allow an answer to mutate an unguarded cycle.
 
@@ -53,6 +53,17 @@ Gate 191. Assignments 191/196, re-gates 8/8, impact 12/14. Publish only to the i
   - Triage 10 X17: S6 must issue and dispatch actual format/rules/calendar versions, preserve decision IDs/values, prove same-version writer/codec replay and unavailable-version handling before issuance. These and C6's malformed-evidence/event-index diagnostics remain unbuilt S6 obligations.
 
 ## Decision cards
+
+### DC-9: More design reviews for repair 4, and what the late-return fix involves
+
+The re-gates are spent, 8 of 8, and 192 of 196 assignments. Repair 4's design is folded and its mechanism has no known defect: gate 191 found none, and the stop assessment asks for nothing to be added or dropped. Gate 191 returned it for one sentence about what the storage layer (S6) must supply. That sentence is corrected. The method needs one more gate before the closing review.
+
+- **Raise the limits (recommended).** Re-gates 8 to 12, assignments 196 to 208. Planned use is one gate and one closing review; the rest is margin, so that another small correction does not stop the run again. No other limit changes.
+- **Skip the extra gate.** Go straight to the closing review, with assignments raised the same way. Faster, and the closing review reads the whole design. The last three gates each found a real mistake.
+
+**Correction for the owner about X42.** The recheck was described as the way to the right balance in every reading order. Tried on a throwaway build, it fixes two of the five late cases. The example with $200 owed is not one of them. X42 also has to change how the watch window reads other payments, and add back a payment known only as evidence. It is still the next piece and still required before release, and is accepted on results. It is a larger piece of work than the owner was told.
+
+X43's worst form is a P1 of the same family (a late copy of a recorded payment's receipt can silence that payment's late return). The design proposes it with X42, before release. DC-8 named only X42.
 
 ### DC-8: The payment floor in a return's matching window, and the gate limit
 

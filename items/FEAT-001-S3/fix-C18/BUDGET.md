@@ -297,3 +297,5 @@ Scoped re-gates 6 to 8, 6 used. Assignments 191 to 196, 186 used. Every other li
 Owner, 2026-12-23: opus in place of fable for every role. No fable dispatch from 192 on (OWNER-2026-12-23.md).
 
 192: Stop triage 18, re-gates exhausted 8/8, project-architect (triage). The one dispatch a stop allows. opus xhigh, fresh Claude subagent.
+
+192: Triage 18 returned triaged. No assignment 193 or further re-gate without the owner. DC-9.

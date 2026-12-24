@@ -24,7 +24,7 @@ gates:
 - gate: design-C18
   result: pending
   cleared_commit: null
-  record: C11 withdrawn on external C12. Amended design incomplete at gates 182, 183 and 185; DC-8 answered 2026-12-23, drop the payment floor. OWNER-2026-12-23.md.
+  record: C11 withdrawn on external C12. Amended design incomplete at gates 182, 183, 185; DC-8 answered 2026-12-23, drop the payment floor; gates 190 and 191 incomplete and folded; re-gates 8/8. fix-C18/STOP-15.md, DC-9.
 - gate: scenarios-C18
   result: pending
   cleared_commit: null

@@ -649,3 +649,4 @@ RAISE-X33.md verbatim. Truth: confirmed on a constructed state. Relationship: un
 - 190-1, a stored decision cannot repeat the acted-on test: confirmed on the designer's build, owed by C11 as amended and C10d, C18-10z3 (5). 190-2, the guarantee's cycle: confirmed, older; the statement is corrected and the case is X42 (f).
 - One return for two payments between the ends, found by the designer: owed by C10d, C18-10z3 (7). Inside the ordinary end it is X48.
 - 191-M1, S6's set of known failures: confirmed, owed by B3 and C10d, C18-10z3 (9) and (10). 191-N1: owed, C18-10z3 (11). 191-N2: confirmed, older, X42 (g).
+- Triage 18's points 1 to 4: folded; owed by B3 and C10d, C18-10z3 (9) to (12). X42's acceptance is restated as results.

@@ -56,8 +56,8 @@ with $100 owed in every order, and that a bill can read $0 owed when $100 is.
   decision is stored anywhere yet (DF-01).
 - `reportedFailures` keeps its shape, and S6 is obliged to supply exactly this set, all of it and nothing else:
   > Every failure, return and cancellation read earlier for the candidate bills, within 35 days of its effective date, whose
-  > own decision had one owner, that bill's current sender; a signature accepted for that sender; a sender not on
-  > probation; and no payment on record that it tied to. It counts whether it was found in the inbox or in spam, and also
+  > own decision had one owner, that bill's current sender, who is still its current sender when the failure is supplied; a
+  > signature accepted for that sender; a sender not on probation; and no payment on record that it tied to. It counts whether it was found in the inbox or in spam, and also
   > when it was decided `R6.same_email`. Trash, copies and set-aside mail are excluded.
 
   It is not the same-email rule: a verified return found in spam counts (03:42), and one that shared an email with a
@@ -65,8 +65,12 @@ with $100 owed in every order, and that a bill can read $0 owed when $100 is.
   the obligation: a return in spam and its receipt in the inbox; an email with a receipt and its return, and a copy of the
   receipt in a second email. Each leaves $100 owed in both orders, for a return of Oct 20 and of Oct 25
   (`../evidence/v12/known-failures.cjs`).
-- A receipt read after such a failure must itself be acted on to be tied past the ordinary end. An unsigned one asks, as it
-  does when read first.
+  The set has two readers: a receipt's relation, and a scheduled notice's "still current" (`decide.ts:348-350`). One list
+  serves both. A cancellation outside the set (from a sender on probation, or in an event naming two bills) no longer makes
+  a later notice "not current"; the notice then gets the result it gets when it is read first.
+- Such a failure ties a receipt read after it up to the correction end whatever the receipt's own signature, as inside the
+  ordinary end today. The both-claims test is for one email, where a pair could lose an alert. This failure has had its own
+  decision and alert. If an unsigned receipt asked instead, $100 or $0 would be owed by reading order once the user answers.
 
 **Guarantee.** Take payment-dated failures and returns, and receipts, that the engine acts on.
 - For a payment with a given mark on a given cycle, where the next cycle has a stored statement date, the end depends on
@@ -89,7 +93,9 @@ with $100 owed in every order, and that a bill can read $0 owed when $100 is.
 - D-014's named case, with the receipt itself not yet read: the receipt of Oct 10, a $0.00 past-due statement of Oct 20 and
   the return of Oct 25 leave $100 owed when the receipt is read first and $0 in the other four orders. Before this repair,
   $0 in all six.
-All five are X42: a P1, the next piece of work, and a condition of release. X42 is not claimed as an accepted exception
+All five are X42: a P1, the next piece of work, and a condition of release. Deciding a return again when a payment is
+recorded settles the second and the fourth in the runs made so far. The first needs a window that reads the other payments,
+and the fifth an add-back for a payment kept only as evidence (X40). X42 is accepted on these results, not on the recheck. X42 is not claimed as an accepted exception
 to 03:21.
 
 **Why both claims, and why this rule.** Gate 185 showed an earlier sender's return silencing a current receipt. Impact

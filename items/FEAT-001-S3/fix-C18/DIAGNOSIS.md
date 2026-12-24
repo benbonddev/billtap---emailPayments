@@ -1879,3 +1879,11 @@ No new impact round. Round c8 covered every producer and reader of the stored co
 - **N3** is a note to the builder.
 
 A design not cleared needs a gate, and the scoped re-gates are 8 of 8. Resource stop. No source has changed.
+
+## 53. Triage 18 folded
+
+Every open row is `fix-now` and already in the candidate, or a ticket. No card. Its four points on the known-failures sentence are all accepted: B3's older clause is deleted; the sender must still be current when the failure is supplied; the scheduled notice is named as the second reader, with one row (C18-10z3 (12)); and a known failure ties a receipt whatever the receipt's signature, replacing §52's "asks", which left $0 or $100 by order once the user answered.
+
+Reruns on that form: 1,119 of 1,128 with the same nine declared; `case-figures`, `earlier-sender` (360 replays) and `known-failures` as stated; `delivery-sweep` none of 1,500; 60,000 one-email histories, no result newly differs, every decision replays.
+
+**What the owner was told about X42 was too simple.** The recheck was offered as the way to the right balance in every order. It settles two of the five cases. DC-8's own example, $200 truly owed, is not one of them: the recheck leaves $100, because the return is still outside the window. X42 also has to change how a window reads other payments, and take in X40. Its acceptance is stated as results. To be said to the owner with DC-9.

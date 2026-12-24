@@ -16,8 +16,8 @@
 - workspace: `items/FEAT-001-S3/fix-C18/` (the caller's mount); current e1 roots per `CONTEXT.md`, historical roots in `SOURCE.md`
 - dispatches: plan1 22 · plan2 117 · verify 10 · investigate 6 · gate 9 · red-team 1 · closer 8 · architect 19 · total 192 (prior consumption recovered from the session record; original later outputs unavailable).
 
-- stage: Re-entry 3. Gate 190 folded (§51). Scoped re-gate 8/8 dispatched (191), the last allowed. Assignments 191/196.
-- next: Fold gate 191. If it fits, render C13 and send a fresh closer. Then freeze. If not, a resource stop.
+- stage: Re-entry 3, resource stop after gate 191 and Triage 18, both folded. Re-gates 8/8, assignments 192/196.
+- next: DC-9 in ../NEXT.md. Then STOP-15.md, "Ready to run after DC-9".
 - ready: no
 - transcribed under D-010 so far: every p1/p1f report but p1f-g2; triages 1 and 2; c1 groups A, C, D, E, F (B extracted
   by script); c1f groups A-D, G; c2 groups 1-4; c3 groups 1, 5, 6 (2 from the runtime's saved copy); c4 groups 1, 3, 4, 5 (2 wrote its own files); c5 groups 1, 3, 4, 5, 7 (6 wrote its own files; 2 from the runtime's saved copy); v1 groups 1-5, 7 (6 wrote its own files)
