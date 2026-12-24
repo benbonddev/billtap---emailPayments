@@ -1,5 +1,7 @@
 # C18 resource stop after gate 191
 
+**Lifted 2026-12-23** by OWNER-2026-12-23.md, DC-9: re-gates 12, assignments 208.
+
 **NOT READY.** Re-entry 3. No approved design. No source has changed since baa5d7c. The stop is **resource exhausted**: scoped re-gates 8 of 8.
 
 ## What was settled since STOP-14

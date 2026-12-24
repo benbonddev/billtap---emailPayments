@@ -327,6 +327,14 @@ Asked "Should I go with the two steps, and raise the limits to 8 design reviews 
 
 The two steps, as shown to the owner: take the payment floor out and finish repair 4; then build the recheck (X42) as the next piece, required before release. Record: ../OWNER-2026-12-23.md.
 
+## DC-9, owner authorization, 2026-12-23
+
+Asked "Should I raise the limits to 12 design reviews and 208 agent assignments and carry on to the build?", the owner replied verbatim:
+
+> Go ahead and raise it
+
+Record: ../OWNER-2026-12-23.md.
+
 ## Active application root, 2026-12-22
 
 - `/home/claude/ep-src` at `baa5d7c9a2d40520cb320217923307745d285579`, detached and clean, limited to `src/`, `context/`, `scripts/` and the build configuration. It holds the built repairs 1 to 4. `src/` and `context/` are identical at the current item-branch head. It replaces 7fede55 as the research source from round v12.

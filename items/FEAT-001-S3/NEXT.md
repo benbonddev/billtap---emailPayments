@@ -2,15 +2,15 @@
 
 ## Where work stopped
 
-NOT READY. C12-1, re-entry 3. Three of four C18 repairs are cleared. Repair 4's design is folded through gate 191 and Triage 18, and is stopped at its re-gate limit, 8 of 8. No source has changed since baa5d7c.
+NOT READY. C12-1, re-entry 3. Three of four C18 repairs are cleared. The owner answered DC-9 on 2026-12-23: re-gates to 12, assignments to 208. Repair 4's design is folded through gate 191 and Triage 18. No source has changed since baa5d7c.
 
 ## Next action
 
-DC-9 below needs the owner's answer. Record it and the counters in Git first. Then follow "Ready to run after DC-9" in fix-C18/STOP-15.md. Do not implement from a superseded handoff, or from DESIGN.md before its closing review and freeze.
+Fold the verdict of gate 193 (re-gate 9/12). If it fits, render C13, send a fresh closer, then freeze. Then the scenario supplement (four S-77 rows, one S-71 expectation and the new cases), the repair 4 build, and code review 2/14. Do not implement from a superseded handoff.
 
 ## In flight
 
-None. Assignments 192/196, re-gates 8/8, impact 12/14. Publish only to the item branch. Read OWNER-2026-12-20.md to OWNER-2026-12-23.md, fix-C18/STOP-15.md, 00_ORIENT.md, BUDGET.md, and DIAGNOSIS.md sections 48 to 53.
+Gate 193. Assignments 193/208, re-gates 9/12, impact 12/14. Publish only to the item branch. Read OWNER-2026-12-20.md to OWNER-2026-12-23.md, fix-C18/STOP-15.md, 00_ORIENT.md, BUDGET.md, and DIAGNOSIS.md sections 48 to 53.
 
 ## Existing closing obligations
 
@@ -55,6 +55,8 @@ None. Assignments 192/196, re-gates 8/8, impact 12/14. Publish only to the item 
 ## Decision cards
 
 ### DC-9: More design reviews for repair 4, and what the late-return fix involves
+
+**Answered 2026-12-23: raise the limits.** OWNER-2026-12-23.md. The card as shown:
 
 The re-gates are spent, 8 of 8, and 192 of 196 assignments. Repair 4's design is folded and its mechanism has no known defect: gate 191 found none, and the stop assessment asks for nothing to be added or dropped. Gate 191 returned it for one sentence about what the storage layer (S6) must supply. That sentence is corrected. The method needs one more gate before the closing review.
 
