@@ -10,7 +10,7 @@ Repair 4 is built (1313 tests pass). Code review 2/14 found no P0 or P1. Adjudic
 
 ## In flight
 
-Closer C17 returned one High finding (07_CYCLES/C17.closer.md). Research round v15 (204, 205). The designer has the strict form ready: exactly one receipt and one correction for the bill, whatever their amounts. Assignments 204/208, re-gates 10/12, cycles 17/22, returns 17/40, repair 4 review 2/14, outer 18/31. Publish only to the item branch.
+Closer C17 returned one High finding (07_CYCLES/C17.closer.md). Research round v15 (204, 205). The designer has the strict form ready: exactly one receipt and one correction for the bill, whatever their amounts. Assignments 205/208, re-gates 10/12, cycles 17/22, returns 17/40, repair 4 review 2/14, outer 18/31. Publish only to the item branch.
 
 ## Existing closing obligations
 
