@@ -2058,3 +2058,10 @@ No re-gate (completion of the cleared approach) and no impact round.
 - *Checked.* 1432 tests pass unchanged. The adjudicator's sweeps: 19,192 runs with the amount known, 0 wrong, equal in every run to the credit form; the built engine 6,090 wrong. With a wrong amount on BillTap's side, 22 of 19,232 read paid; the built engine none; f91b06b 3,631.
 
 Next: impact round c13 on C12, a scoped re-gate, a fresh closing review.
+
+## 71. Impact round c13 folded
+
+- **M02** listed what BillTap's side gives for every host state. With `owedCents` 0, step 4 is 0, so the smaller of the two figures read $0 for a returned $100: a false "paid". The adjudicator's prototype had the same fault. An estimate has it too when two payments make up a bill above it. So the rule needs the cycle's amount to be *known*. The host read says so (`amount.kind`), and `combineFacts` sees only the occurrence, so one optional field carries it, on the facts and on the view BillTap's reader uses (DD-06).
+- **M09, M11** no reader depends on `remaining` equal to owed less counted; nothing stores the figure; the store's own "open" test reads closures and does not change.
+- **M06, M08** order differences listed are older and keep their tickets (X40, X42, X55). M08: a cycle closed by its own $0.00 statement, then a failure and the next statement's $0.00 past due, is $0 or $100 by order. Same cause as X55; added to it.
+- *Checked* on the amended form: 1432 tests; 19,192 runs with the amount known, 0 wrong; 19,232 with a wrong estimate on a bill that varies, identical to the engine as built, no false "paid".

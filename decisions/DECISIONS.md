@@ -316,7 +316,7 @@ as the triage of the open work the policy requires before a ceiling is raised. T
 the second is held for what that round's settle finds. If both are spent with a mechanism still changing, the run
 stops as the policy says and the stop goes to the owner.
 
-## D-016: A $0.00 balance never makes a cycle owe more than its own amount less the payments that stand (completes D-014; proposed rule)
+## D-016: A $0.00 balance never makes a cycle owe more than its own known amount less the payments that stand (completes D-014; proposed rule)
 - Decider: coordinator, under the owner's mandate (AUTHORITY.md: deviations for the better are recorded as rulings with their reason; specs govern behavior ahead of a ruling)
 - Authority: spec 05 MN-04 ("A late failure notice for one payment never reopens a bill that another payment covers"); 03's Correct row and outcome rule 6 (03:48, 03:68); 07 "The combined view", steps 4 and 5; 03:21; adjudication 5 of the cycle 18 fix's integrated review (`items/FEAT-001-S3/build/C18-ADJ-5.md`, F1), which ruled the fix's design wrong without it
 - Advice: the adjudicator ruled that MN-04 governs over 03:161 read literally, and prototyped a rule with the same results
@@ -326,7 +326,8 @@ stops as the policy says and the stop goes to the owner.
 - Supersedes: D-014's phrase "is owed whichever order", to this extent: such a payment is owed only as far as the payments that stand leave the cycle's amount uncovered. The rest of D-014 stands
 
 A biller prints $0.00 when nothing is due, and prints the same $0.00 when the cycle was overpaid. So where a cycle's
-balance figure is exactly $0.00, what it owes is the smaller of the balance with its add-backs and later payments (07
+balance figure is exactly $0.00 and its own amount is known (a statement's, the user's, or a fixed bill's), what it owes is the smaller of the balance with its add-backs and later payments (07
 step 5) and the cycle's own amount less the payments that stand (07 step 4). A balance above $0.00 is read as before.
-The rule trusts the amount BillTap has for the cycle: where that is below the real bill and the cycle was paid twice, the
-return of one payment can read paid with part still owed. This is a proposed rule, listed for the owner at S3's close.
+Where the amount is only an estimate or is missing, the balance with its add-backs stands and the cycle errs toward owing.
+The rule trusts a fixed bill's amount: where that is below the real bill and the cycle was paid twice, the return of one
+payment can read paid with part still owed. This is a proposed rule, listed for the owner at S3's close.

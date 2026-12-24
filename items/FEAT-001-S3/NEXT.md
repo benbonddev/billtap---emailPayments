@@ -6,11 +6,11 @@ NOT READY. C12-1, re-entry 3. Three of four C18 repairs are cleared. Repair 4 is
 
 ## Next action
 
-DC-10 and DC-11 are answered (OWNER-2026-12-24.md). Repairs 1 to 4 are built and cleared. Integrated review 1/15 and adjudication 5 reopened the design for one contract, C12 in a new Slice 5 (DIAGNOSIS 70, D-016): a $0.00 balance on a cycle paid beyond its amount. Next: impact round c13 (dispatch 223 plan1, 224 plan2) on CHANGE.md's C12, scoped re-gate 11/12 on APPROACH.md's delta (225), closing review C27, freeze, scenario S-83 for C18-12 (writer, blind reviewer), build, code review, integrated review 2/15. Then, before outer cycle 19: X28 as widened (P1) and X55 (P2), both older and both to be fixed inside S3. Then outer cycle 19 and verification. Source root for this round: /home/claude/ep-c12 at 9a63d7d; the trial build is /tmp/v22 (evidence/v12/candidate-c12.patch).
+DC-10 and DC-11 are answered (OWNER-2026-12-24.md). Repairs 1 to 4 are built and cleared. Integrated review 1/15 and adjudication 5 reopened the design for one contract, C12 in a new Slice 5 (DIAGNOSIS 70, D-016): a $0.00 balance on a cycle paid beyond its amount. Impact round c13 is folded (DIAGNOSIS 71). Next: scoped re-gate 11/12 on APPROACH.md's C12 delta (dispatch 225, running), closing review C27, freeze, scenario S-83 for C18-12 (writer, blind reviewer), build, code review, integrated review 2/15. Then, before outer cycle 19: X28 as widened (P1) and X55 (P2), both older and both to be fixed inside S3. Then outer cycle 19 and verification. Source root for this round: /home/claude/ep-c12 at 9a63d7d; the trial build is /tmp/v23 (evidence/v12/candidate-c12.patch).
 
 ## In flight
 
-Impact round c13 on C12. Assignments 222/231, re-gates 10/12, cycles 26/29, returns 26/40, repair 4 review 3/14, outer 18/31. Publish only to the item branch. Read OWNER-2026-12-20.md to OWNER-2026-12-24.md.
+Scoped re-gate on C12 (dispatch 225). Assignments 225/231, re-gates 11/12, cycles 26/29, returns 26/40, repair 4 review 3/14, outer 18/31. Publish only to the item branch. Read OWNER-2026-12-20.md to OWNER-2026-12-24.md.
 
 ## Existing closing obligations
 

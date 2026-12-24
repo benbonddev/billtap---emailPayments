@@ -517,4 +517,5 @@ All four are pre-existing at baa5d7c and before C10a, and are named in C10d as o
 
 ## X55. A cycle a statement closed keeps its first closing date (P2)
 - Found by the C18 repair's integrated review; adjudication 5, F3. $100 cycle, $60 paid. $0.00 past due on May 10 and again June 10. Return dated May 20, read last: $60 owed with a high alert; the other five orders $0, which is true (03:161, NOTES A30 (1)). The same at f91b06b. S-76 pins "existing closure/date stand" and needs a reviewed supplement (4 tests).
+- Same cause on a cycle closed by its own $0.00 statement (impact round c13, M08): $100 paid Oct 3 fails Oct 8; the cycle's own $0.00 of Oct 6, the next statement of Oct 25 with $0.00 past due. Failure read first: $0; statement first: $100. $0 is true.
 - To be fixed inside S3 (cycle 19). A prototype that tests the newer $0.00 as for an open cycle and moves the date corrects every order but breaks a case that is right today: closed May 10 with no payment known, $40 paid May 20, $0.00 again June 10, the $40 returned June 15: $0 is true. Carry that row.
