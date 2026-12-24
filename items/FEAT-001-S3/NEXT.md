@@ -6,11 +6,11 @@ NOT READY. C12-1, re-entry 3. Three of four C18 repairs are cleared. The owner a
 
 ## Next action
 
-Repair 4 is built and validated: 1313 tests in 35 suites, both type checks and the check script pass. The scenario dispute is ruled (scenarios/RULING-C18-R4-A.md and -B.md). Record code review 2/14 (build/C18-S4-REVIEW-2.md), triage it, then the integrated repair review, outer S3 cycle 19, and verification.
+Repair 4 is built and validated: 1313 tests in 35 suites, both type checks and the check script pass. The scenario dispute is ruled (scenarios/RULING-C18-R4-A.md and -B.md). Fold the adjudication, write the disposition of review 2, then the integrated repair review, outer S3 cycle 19, and verification.
 
 ## In flight
 
-Blind code review 2/14 of repair 4, opus high, on the src of this commit. Assignments 198/208, cycles 14/22, outer 18/31. Publish only to the item branch.
+Code review 2/14 returned (build/C18-S4-REVIEW-2.md): no P0 or P1, six P2. F4 is X42 and F5 is X43. A fresh adjudicator rules whether F1, F2, F3 and F6 challenge the design (build/C18-S4-ADJ-3.md). Assignments 198/208, cycles 14/22, outer 18/31. Publish only to the item branch.
 
 ## Existing closing obligations
 
