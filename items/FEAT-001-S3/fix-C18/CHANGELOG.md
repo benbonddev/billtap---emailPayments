@@ -392,3 +392,4 @@ C26, 2026-12-24: good as is, no finding. Frozen at sha256:3af79c86250f408d5bd5ad
 Integrated review 1 and adjudication 5, 2026-12-24 (§70): design reopened for C12 (Slice 5, D-016). Freeze 5 withdrawn. Escape: every case of C9, C10 and C10b had one payment on the cycle, so none paid it beyond its amount.
 Impact round c13 folded, 2026-12-24 (§71): C12 applies only where the cycle's amount is known.
 Gate 225 folded, 2026-12-24 (§72): "known amount" defined; one amount for the closure test and later reads; `unset` counts as fixed; the seam is a required field.
+Gate 226 folded, 2026-12-24 (§73): a late statement of the cycle's own keeps its amount; an assumed amount is not known. Escape: no sweep drew the cycle's own statement among the reordered emails, and the text called every order difference older without that case. `sweepo.js` draws it.

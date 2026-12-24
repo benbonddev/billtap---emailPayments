@@ -2072,3 +2072,12 @@ Next: impact round c13 on C12, a scoped re-gate, a fresh closing review.
 - **2.** `unset` is matched as fixed by 03:108, 07:343, BND-21 and the engine. The host reports it for every bill until H-06, so leaving it out would have left the defect where BillTap starts.
 - **3.** The optional field let BillTap's reader and the engine disagree without a sign. It is required now: three tests that build the facts by hand failed to compile until they named it.
 - *Checked:* the gate's table and the sweeps in APPROACH.md.
+
+## 73. Gate 226 folded (scoped re-gate 12/12: incomplete, direction right)
+
+- **1.** The rule reads the cycle's expected amount on the balance arm, which nothing did before. The engine drops that amount when the cycle's own statement is read after a newer balance (cycle 13, A27: such a statement changes nothing about the balance). So the money followed the reading order again. A27's reason is that an older statement must not settle or reopen a cycle. It does not need the amount dropped: the amount is what the bill was, not what is owed. The late statement now keeps it, with the minimum due that goes with it, and still changes no balance, closure or hold.
+- *An amount the user gave* is replaced, as it is when the statement is read first. An exception for it was tried and made an order difference of its own (`evidence/v12/c12/gate226.js`).
+- **2.** An amount assumed from the usual range is the first payment's figure. D-016 says an estimate errs toward owing, so it is passed over.
+- *Checked:* 1432 tests with their values unchanged; the sweeps in APPROACH.md with the own statement drawn: 715 order-dependent cases before, 0 after.
+
+The last allowed re-gate is spent. STOP-18.
