@@ -329,9 +329,20 @@ diff -ru a/src/engine/decide.ts src/engine/decide.ts
  function pastDueChanges(rule: OutcomeRule, claim: ClaimView, res: CandidateResolution, occ: OccurrenceKey | null, state: EngineState, out: Built): void {
    if (occ === null) return;
    const billId = res.cand.view.billId;
+diff -ru a/src/engine/displace.ts src/engine/displace.ts
+--- a/src/engine/displace.ts	2026-12-24 17:44:01.976172721 +0000
++++ b/src/engine/displace.ts	2026-12-24 22:03:52.637281971 +0000
+@@ -45,6 +45,7 @@
+ function holdsEmailState(cs: CycleState, allocations: readonly Allocation[]): boolean {
+   return allocations.some((a) => a.occurrence === cs.occurrence && live(a)) || cs.statementDate !== undefined ||
+     cs.minimumDue !== undefined || cs.expected !== undefined || cs.settledAmount !== undefined || cs.balanceAssertion !== undefined ||
++    cs.shownOwed !== undefined ||
+     cs.closedBy !== undefined || cs.holdEndsAt !== undefined || cs.backupReminderAt !== undefined;
+ }
+ 
 diff -ru a/src/engine/state.ts src/engine/state.ts
 --- a/src/engine/state.ts	2026-12-24 17:44:01.976172721 +0000
-+++ b/src/engine/state.ts	2026-12-24 21:35:46.967390159 +0000
++++ b/src/engine/state.ts	2026-12-24 21:52:35.985544430 +0000
 @@ -2,9 +2,9 @@
  // between an email's claims, so each claim is decided against the state the earlier ones leave
  // (03 "Outcomes"); S6 maps the same changes to record writes.
@@ -397,11 +408,12 @@ diff -ru a/src/engine/state.ts src/engine/state.ts
          });
          break;
        case 'set_balance_assertion':
-@@ -187,8 +207,12 @@
+@@ -187,10 +207,17 @@
          const from = cycles.find((cs) => cs.occurrence === c.from);
          if (from === undefined) break;
          updateCycle(c.to, (cs) => {
 +          const now = from.statementDate ?? cs.statementDate;
++          const shown = cs.shownOwed ?? [];
 +          redate(cs, cs.statementDate, now);
 +          const moved: Mutable<CycleState> = { ...from };
 +          redate(moved, from.statementDate, now);
@@ -410,7 +422,11 @@ diff -ru a/src/engine/state.ts src/engine/state.ts
 +            const value = moved[field];
              if (value !== undefined) (cs as Record<string, unknown>)[field] = value;
            }
++          // What the biller showed for either is shown for the one that replaces them (C12).
++          if (shown.length > 0) cs.shownOwed = owedOrder([...shown, ...(from.shownOwed ?? [])]);
          });
+         updateCycle(c.from, (cs) => {
+           for (const field of MOVED_FIELDS) delete (cs as Record<string, unknown>)[field];
 diff -ru a/src/engine/types.ts src/engine/types.ts
 --- a/src/engine/types.ts	2026-12-24 17:44:01.976172721 +0000
 +++ b/src/engine/types.ts	2026-12-24 21:39:15.236814585 +0000

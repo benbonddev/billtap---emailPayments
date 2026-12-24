@@ -526,8 +526,16 @@ All four are pre-existing at baa5d7c and before C10a, and are named in C10d as o
 - (b) The cycle's own $0.00 (Apr 25), then its own $90 (Apr 27), a payment of $100 (Apr 24) returned May 7. In order: $90 is kept as a balance and the return adds $100. The $90 read first: it is only the amount, and $90 is owed.
 - (c) The same as (b) with both statements of one date (round c14, run): the amount read first closes the cycle at the $0.00; the $0.00 first leaves $100 as a balance. With the payment returned later, $100 or $200 is owed on a $100 cycle.
 - (d) An undated $0.00 of the cycle's own beside a dated amount: read first it closes the cycle and the dated one lifts it with a balance; read last it does nothing (round c14, run).
+- Form (a) again in round c15 (H8): $20 past due of Oct 20, $30 paid Oct 25 and returned Nov 5: $20 or $100. Once C12 is built, the cycle keeps the notice's figure in every order, so the fix can read it.
 - Which figure is right is unexamined (03:161; 03 "Past due"). Older than the repair and not made worse by it. To be ranked with X55 before cycle 19.
 
 ## X57. Among amounts of one meaning, the first in text order speaks for the statement (P3)
 - Observed (impact round c14, M03, run): a statement showing a generic $100.00 and a labeled $120.00, both "due", takes the generic one, which may set nothing. `amountOf` takes the first in canonical JSON order (`relate.ts:184-190`, `canonical.ts:40-66`), so "100" comes before "90" too.
-- Expected: unexamined. A labeled amount is the better evidence (03:63). Errs toward setting nothing. Same at f91b06b.
+- Expected: unexamined. A labeled amount is the better evidence (03:63). Errs toward setting nothing. Same at f91b06b. Two past-due amounts in one claim are chosen the same way (round c15, M02): {90, 100} takes 100, {400, 50} takes 400, {600, 50} takes 50.
+
+## X58. A past-due notice two bills could own offers the wrong cycles (P2)
+- Observed (impact round c15, M03, run): two bills of one sender both read a $50 past due of Nov 1. The question offers bill A and bill B for Nov 7, the cycles a *statement* of that date would open, and not the October cycles the amount is past due on (`decide.ts:812`; `pastDueCycle` is used only with one owner).
+- Expected: 02:201, a past due counts for the previous cycle. Same at f91b06b. To be ranked with X55 and X56 before cycle 19.
+
+## X59. A past-due notice on a cycle whose details were removed raises a "reopened" card while $0 is owed (P3)
+- Observed (round c15, M01, run): `closedRedacted` stays, so the cycle still owes $0. No writer of it is built (FEAT-002). Goes with T-X2.

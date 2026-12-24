@@ -2116,3 +2116,9 @@ The last allowed re-gate is spent. STOP-18.
 - **Why it must be stored.** A $0.00 replaces a past-due balance, and a notice read late moves nothing. So each notice's figure and date go into a set on the cycle. What is stored is what the biller said, not a sum, so later payments and failures are still read right.
 - **One built expectation changes** (S-28): a notice that contradicts nothing now has one change, the record of its figure. The bill's state, cards and effects are as before.
 - *Checked:* the runs in APPROACH.md. The rows of Triage 21 that put $20 past due after $250 paid on a $150 bill now owe $150: the notice says more was due than the bill. The row is replaced by one without the notice.
+
+## 78. Impact round c15 folded
+
+- One reader took D-016's two sentences as a cap and a floor that can disagree. They are one formula: the $0.00 balance worked forward bounds from above, and what the payments and every shown figure leave owed bounds from below, never past it. D-016 now says so.
+- The "current sender" condition was wrong as written: a past due from an earlier sender is decided today as from the current one, and moves the balance. The set follows the same rules, so it holds exactly the notices that could move it.
+- *Checked again:* 1432 tests; the rest as in APPROACH.md.
