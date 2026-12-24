@@ -1,0 +1,17 @@
+// Synthetic. Closing review C19: (1) a statement and a receipt in one event, the return in another; (2) a failed signature
+// on an email with a receipt and its return, beside another payment or two open cycles.
+// node .../closer-19-rows.cjs <module root> [root with node_modules]
+const fs=require('fs'),path=require('path');const root=path.resolve(process.argv[2]);const ts=require(path.resolve(process.argv[3]||root,'node_modules/typescript'));
+require.extensions['.ts']=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText,f);global.afterEach=()=>{};
+const S=x=>require(path.join(root,'src/engine',x+'.ts'));const f=S('__tests__/fixturesA'),{decide}=S('decide'),{replay}=S('replay'),{applyChanges}=S('state'),{combinedOf}=S('combine');
+const at=f.at('2026-10-28'),b=f.binding({statementSeen:true,amountLocator:'paid'}),K=['2026-09-15','2026-10-15','2026-11-15'];console.log(path.basename(root));
+const P=(k,d)=>f.claim(k,[f.loc(10000,'paid','paid')],d,{dateMeaning:'payment'});const stmt=f.claim('statement',[f.loc(10000,'statement_balance','stmt')],'2026-09-20',{dateMeaning:'statement'});
+const pays=(...l)=>({attempts:l.map(([id,d,a])=>f.attempt({id,effectiveDate:d,amountCents:a,source:'recorded'})),allocations:l.map(([id,d,a,k])=>f.alloc('a'+id,id,'bill-A@'+k,a))});
+const run=(label,o,evs)=>{const i=f.input({bills:[f.bill({occurrences:o.keys.map((k,j)=>f.openOcc('bill-A',k,o.owed[j]))})],bindings:[b],cycles:o.keys.map((k,j)=>f.cycle('bill-A@'+k,o.st[j]?{statementDate:o.st[j]}:{})),...pays(...o.pays),verdict:o.failed?{...f.verified(at,'acmepower.example'),class:'failed',verifiedSigners:[],reasonCodes:['signature_mismatch']}:f.verified(at,'acmepower.example'),now:at,events:evs.map((c,j)=>f.ev(j,f.interp(b.bindingId,c)))});
+ const p=decide(i);let ok=true;for(const q of p){try{const r=replay(JSON.parse(JSON.stringify(i.observation.verdict)),JSON.parse(JSON.stringify(q.inputs)));if(r.ruleId!==q.ruleId||r.outcome!==q.outcome)ok=false}catch(e){ok=false}}
+ const s=applyChanges(i,p.flatMap(q=>q.changes),0);console.log('  '+label+': '+p.map(q=>q.subject.eventKey+' '+q.ruleId+(q.cards.length?' ['+q.cards.map(c=>c.kind+'/'+c.wording.reasonCode).join()+']':'')).join(' | ')+' => Oct owes '+combinedOf('bill-A@'+K[1],s).remainingCents+', replay '+ok)};
+const o1={keys:K,owed:[15000,10000,20000],st:[null,null,'2026-10-12'],pays:[['p1','2026-09-15',10000,K[0]],['p2','2026-10-15',5000,K[0]]]};const r1=P('received','2026-10-01'),x16=P('returned','2026-10-16');
+run('1 {statement, receipt} {return}',o1,[[stmt,r1],[x16]]);run('1 {return} {statement, receipt}',o1,[[x16],[stmt,r1]]);run('1 three events',o1,[[stmt],[r1],[x16]]);run('1 {statement, return} {receipt}',o1,[[stmt,x16],[r1]]);run('1 one interpretation',o1,[[stmt,r1,x16]]);
+const pair=[[P('received','2026-10-10')],[P('returned','2026-10-20')]];
+run('2 failed signature beside a $100 payment',{keys:K.slice(1),owed:[20000,20000],st:[null,'2026-10-12'],pays:[['p1','2026-10-01',10000,K[1]]],failed:true},pair);run('2 the receipt alone',{keys:K.slice(1),owed:[20000,20000],st:[null,'2026-10-12'],pays:[['p1','2026-10-01',10000,K[1]]],failed:true},pair.slice(0,1));
+run('2 failed signature, two open cycles',{keys:K,owed:[10000,10000,20000],st:[null,null,'2026-10-12'],pays:[],failed:true},pair);run('2 the receipt alone',{keys:K,owed:[10000,10000,20000],st:[null,null,'2026-10-12'],pays:[],failed:true},pair.slice(0,1));
