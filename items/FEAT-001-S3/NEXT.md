@@ -10,7 +10,7 @@ DC-10 is answered (OWNER-2026-12-24.md). Fold closing review C19 (dispatch 210, 
 
 ## In flight
 
-Closer C19 returned one High and one Medium finding (07_CYCLES/C19.closer.md). Both reproduced, corrections ready on a trial build. Research round v17 (211, 212). Assignments 211/220, re-gates 10/12, cycles 19/26, returns 19/40, repair 4 review 2/14, outer 18/31. Publish only to the item branch. Read OWNER-2026-12-20.md to OWNER-2026-12-24.md.
+Closer C19 returned one High and one Medium finding (07_CYCLES/C19.closer.md). Both reproduced, corrections ready on a trial build. Research round v17 (211, 212). Assignments 212/220, re-gates 10/12, cycles 19/26, returns 19/40, repair 4 review 2/14, outer 18/31. Publish only to the item branch. Read OWNER-2026-12-20.md to OWNER-2026-12-24.md.
 
 ## Existing closing obligations
 
