@@ -1916,3 +1916,16 @@ Reruns on this form: 1,119 of 1,128 with the same nine declared; both type check
 Direction check: the same approach gate 194 cleared, same owner, same mechanism. A bounded completion; no re-gate. The footprint (one in-memory marker, one argument) is inside M01, M05, M06 and M10; no impact round.
 
 Reruns on this form (`candidate-no-floor.patch`): 1,119 of 1,128 with the same nine declared; both type checks; `case-figures`, `earlier-sender` (360 replays), `known-failures`, `copy-and-return` and `gate-193-rows` as before; `delivery-sweep` none of 1,500; `one-email-sweep` 60,000, nothing this change moved leaves a separate reading.
+
+## 57. Code review 2 of Slice 4 folded
+
+No P0 or P1, six P2. A fresh adjudicator ruled on the four that question the design (`../build/C18-S4-ADJ-3.md`) and ran each on the engine before C10a, the base, the candidate and a trial repair.
+
+- **F2, the design was wrong, narrowly.** October owes $200, receipts of Oct 1 and Oct 8, one return of Oct 20, one email. The return fits both receipts by the correction end, so both were kept and the return was `R6.same_email`: $200 owed, nothing shown. Before, one receipt asked and the figure came right. C10d (i) is the adjudicator's rule.
+- **F3, one layout worse.** An earlier failure makes the receipt ask while the later return's alert is dropped. The adjudicator's rule tests the receipt that ends the alert. The designer's sweep found a form it misses: receipts of Oct 1 and Oct 3, failure of Oct 2, return of Oct 22. The Oct 1 receipt ends the alert while the Oct 3 receipt asks. C10d (ii) therefore reads every fitted receipt.
+- **F1, F6** hold as designed, and are older. X39 widened to P1; X51.
+- **What stays worse** is stated in Residual Risks and in X42's acceptance: the same two payments and one return over several emails.
+
+Runs on the designer's trial build (`../evidence/v12/candidate-no-floor.patch`): all 1,313 built tests pass; `silence-sweep.cjs`, 20,000 random emails with one to three receipts and one or two returns: the built Slice 4 drops an alert or question in 6,465 against baa5d7c, this form in 4,924, each of them one payment and its own return, or a number that settles which. Every decision replays.
+
+Direction check: the cleared approach, same owner and mechanism. The conditions only return cases to the ordinary end. No new tie, no stored field. A bounded completion; no re-gate. No impact round: the readers, stages and replay path are those of REPORT-v13 M01 to M06, and the adjudicator ran the effects.

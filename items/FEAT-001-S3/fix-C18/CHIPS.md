@@ -407,6 +407,7 @@ Scope basis: Triage 10 at 7fede55; not implementation or queue clearance. The mo
 
 ## X39. A receipt that several open cycles could own ignores a known return after the user answers
 - Observed (gate 183, M2): the question carries no known failure, and picking a cycle would record a payment already returned. T-X13 and S6's answer handling.
+- Widened by code review 2 of Slice 4, F1 (`../build/C18-S4-ADJ-3.md`): September, October and November open, receipt of Oct 1, returned Oct 16, 20 or 25, or receipt of Oct 10 returned Oct 25. Return first or in one email, the return alerts and the receipt asks which month; picking October leaves $0 owed for a returned payment. **P1**, before release, with X42 (f), the same cause. At the answer the failure's end is measured on the cycle the user picked. Acceptance: October owes $100 in each. The same before this repair.
 
 ## X40. A payment kept as evidence never adds back to a dated balance
 - Observed (designer's sweep): $100 paid Oct 5, a balance of $100 as of Oct 14 that already reflects it, returned Oct 18. Receipt first, $200 is owed. Return first or in one email, $100. The cycle is unpaid either way, but the figure is too low.
@@ -445,6 +446,12 @@ All four are pre-existing at baa5d7c and before C10a, and are named in C10d as o
   - Two equal payments, one return: October owes $200, November's statement Oct 20, $100 paid Oct 3 and $100 paid Oct 10, one $100 return of Oct 24. Before C10a, $100 in all six orders. After this repair, $0 with a "which payment" question in 2, $100 in 2 and $200 in 2, which is what every build gives with no statement stored. True figure: $100. One return is counted against two receipts read after it (X48's class).
   - Questions answered late: DC-8's example leaves $100 in every order when each receipt question is answered as it arrives. Answered only after all four emails, $50 in 12 orders and $100 in 12, on every build. (f)'s one $0 order also needs the second receipt's question to be unanswered when the return is read.
 
+- **More rows (code review 2 of Slice 4, F2; adjudication 3).** Two different payments of one amount and one return, read in several emails. This repair made these worse between the two ends, where a statement is stored. October owes $200 or $100, November's statement Oct 12, receipts Oct 1 and Oct 8, returned Oct 18 to 25.
+  - Return first, then each receipt: alert, both receipts kept, $200 owed. Before, one receipt asked.
+  - {receipt, return} in one email, then the other receipt: nothing shown, $200 owed, or $100 where $0 is true.
+  - Both receipts in one email after the return: as return first.
+  - Acceptance: the true figure, and the user is told or asked. Needs a record that a return already explained a receipt.
+
 ## X43. In one email, a claim the engine would not act on silences the other (P1 in its fourth form)
 - Fourth form, found after gate 190, at baa5d7c: a $100 payment of Sep 18 is on record; one email holds a $100 receipt of Sep 23 (a copy, within 5 days) and a $100 return of Oct 24, one day past that payment's end. The return gives `R6.same_email` and the receipt `R9.same_payment`: the returned payment stays counted and nobody is alerted. Read alone, the return alerts. A returned payment counted as paid with no alert is P1. Design it with X42, before release.
 - Widened by impact round c12: the same from a paused sender, one whose account suffix the event rules out, one on probation, an unsigned email, an unaccepted signer and an event naming two bills. A third reader has it too: a sibling cancellation from an earlier sender makes a current scheduled notice "not current" (`decide.ts:349`). C10d's test for a claim the engine acts on would serve all of them.
@@ -452,6 +459,8 @@ All four are pre-existing at baa5d7c and before C10a, and are named in C10d as o
 - Observed (Triage 17, at f91b06b and baa5d7c): in one email, an earlier revision's return dated inside the ordinary watch makes the current revision's receipt "kept as evidence", while the return itself has no owner. Nothing is recorded or asked. Older than this repair. Beside T-X30. The mechanism 185-2 adds would also serve it.
 - Fifth form, gate 193: October owes $50, a $100 payment of Oct 8 is stored, November's statement is Oct 20. One email holds a $100 receipt of Oct 21 and a $100 return of Oct 25. The return ends the stored payment and also keeps the new receipt as evidence: $50 owed, against $0 when the receipt is read first. C10a as built exposed it; before C10a the one email gave $0. Errs toward owing. With X48.
 - Sixth form, the designer's sweep: a claim the engine would not act on, dated up to 5 days before the receipt, makes a receipt ask that a known failure would have kept as evidence. The one-email result is unchanged by this repair.
+- Seventh form, code review 2 of Slice 4, F3: an earlier failure the engine does act on, up to 5 days before the receipt, makes the receipt ask while the receipt still ends the later return's alert. Failure Oct 7, receipt Oct 10, returned Oct 15, 20 or 24, statement Oct 20: the return is silent, and one tap records a returned payment. P1 where silent. Acceptance: a return is never `R6.same_email` beside a question about the same receipt. Past the ordinary end C10d (ii) already holds it.
+- Equal confirmation numbers skip the acted-on test altogether (F5, read in source, not run).
 
 ## X44. An attempt names its sender's revision but not its binding (P2)
 - Observed (c12 M07): `PaymentAttempt` holds `bindingRevision` and no binding id. With two bindings on one bill, an earlier revision-1 return under one reopened a payment recorded at revision 1 under the other. 03:133 limits an earlier sender to its own payments. Older than this repair. Owner: records and S3, before S6 stores attempts.
@@ -473,3 +482,6 @@ All four are pre-existing at baa5d7c and before C10a, and are named in C10d as o
 
 ## X50. A scheduled notice one day off a scheduled payment creates a second one (P2)
 - Observed (REPORT-v13 M10, G): a $100 payment is scheduled for Oct 10. A scheduled notice of $100 dated Oct 11, without a number, gives a second pending payment, where a receipt of Oct 11 confirms the first. Beside T-X3. Older than this repair.
+
+## X51. A second notice of a return kept only as a report alerts again (P3)
+- Observed (code review 2 of Slice 4, F6): a return of Oct 20 is read first; then one email holds the Oct 10 receipt and a second notice of Oct 25. The second notice alerts again. No money changes. With the payment stored it would be `R6.already_ended`. The same before this repair. Family of X40.

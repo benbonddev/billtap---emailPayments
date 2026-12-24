@@ -6,11 +6,11 @@ NOT READY. C12-1, re-entry 3. Three of four C18 repairs are cleared. The owner a
 
 ## Next action
 
-Repair 4 is built and validated: 1313 tests in 35 suites, both type checks and the check script pass. The scenario dispute is ruled (scenarios/RULING-C18-R4-A.md and -B.md). Fold the adjudication, write the disposition of review 2, then the integrated repair review, outer S3 cycle 19, and verification.
+Repair 4 is built (1313 tests pass). Code review 2/14 found no P0 or P1. Adjudication 3 ruled one narrow point of the design wrong: in one email, a return could hide two different payments of the same amount. C10d gained conditions (i) and (ii), and row C18-10z4 (DIAGNOSIS 57). Fold closing review C15 (dispatch 199). If clean, freeze, then scenario S-82 for 10z4 (writer, blind reviewer), the small build, and code review 3/14. Then the integrated review, outer cycle 19 and verification.
 
 ## In flight
 
-Code review 2/14 returned (build/C18-S4-REVIEW-2.md): no P0 or P1, six P2. F4 is X42 and F5 is X43. A fresh adjudicator rules whether F1, F2, F3 and F6 challenge the design (build/C18-S4-ADJ-3.md). Assignments 198/208, cycles 14/22, outer 18/31. Publish only to the item branch.
+Closer C15. Assignments 199/208, re-gates 10/12, cycles 15/22, returns 15/40, repair 4 review 2/14, outer 18/31. Publish only to the item branch.
 
 ## Existing closing obligations
 

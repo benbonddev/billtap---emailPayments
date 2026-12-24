@@ -22,13 +22,13 @@ gates:
   record: items/FEAT-001-S3/scenarios/REVIEW-A.md and REVIEW-B.md (blind working in REVIEW-BLIND-A.md and REVIEW-BLIND-B.md;
     written in two groups, S-01..S-39 and S-40..S-68; first passed at 473bfc3, re-passed after Dispute 1 in REVIEW-A.md)
 - gate: design-C18
-  result: passed
-  cleared_commit: 70e4bf3
-  record: Approach cleared at gate 194 (fix-C18/05_GATE.md). Independent C14 review good-as-is (fix-C18/07_CYCLES/C14.closer.md, dispatch 198). Frozen in fix-C18/APPROVAL.yaml and 08_HANDOFF.md. Judge independence same-model. DC-8 and DC-9 in OWNER-2026-12-23.md.
+  result: pending
+  cleared_commit: null
+  record: C14 freeze withdrawn after Slice 4 code review 2. Adjudication 3 (build/C18-S4-ADJ-3.md) ruled the design wrong on one point; C10d (i) and (ii) folded, closing review C15 next. Approach cleared at gate 194.
 - gate: scenarios-C18
-  result: passed
-  cleared_commit: a3f7e53
-  record: Prior comparisons preserved at 42b30d6. Repair 4 supplement written at bc16247, worked blind at a3f7e53, compared in scenarios/REVIEW-C18-R4-A.md and REVIEW-C18-R4-B.md. C18-ACCEPTED.md indexes the governing results.
+  result: pending
+  cleared_commit: null
+  record: Row C18-10z4 is owed. Passed for the rest at a3f7e53, with the rulings of 2026-12-24. Prior comparisons preserved at 42b30d6. Repair 4 supplement written at bc16247, worked blind at a3f7e53, compared in scenarios/REVIEW-C18-R4-A.md and REVIEW-C18-R4-B.md. C18-ACCEPTED.md indexes the governing results.
 - gate: code-review-C18-S1
   result: passed
   cleared_commit: 37088fa30704eef4f2546c80395f5820624e630d
@@ -44,7 +44,7 @@ gates:
 - gate: code-review-C18-S4
   result: pending
   cleared_commit: null
-  record: build/C18-S4-REVIEW-1.md F1 confirmed, design reopened by C18-S4-ADJ-2.md. Next review 2/14.
+  record: build/C18-S4-REVIEW-1.md F1 confirmed, design reopened by C18-S4-ADJ-2.md. Reviews 2/14 used. build/C18-S4-REVIEW-2.md, no P0 or P1. Next review 3/14 after C10d (i) and (ii).
 - gate: code-review-S3
   result: pending
   cleared_commit: null
@@ -55,6 +55,8 @@ gates:
   cleared_commit: null
   record: null
 unfinished:
+- path: fix-C18/
+  lacks: "Closing review C15 and a new freeze for C10d (i) and (ii)."
 - path: build/
   lacks: "Repair 4 correction and review 2/14, affected comparisons, integrated review, outer cycle 19 and final verification."
 exceptions: []
