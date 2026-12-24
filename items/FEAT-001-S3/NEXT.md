@@ -6,11 +6,11 @@ NOT READY. C12-1, re-entry 3. Three of four C18 repairs are cleared. The owner a
 
 ## Next action
 
-DC-10 is answered (OWNER-2026-12-24.md). Fold closing review C24 (dispatch 217, fix-C18/07_CYCLES/C24.handoff.md). If clean, freeze against /home/claude/ep-cur at f982b89. Then scenario S-82 and the supplement for S-80 z-two-25 and S-81 13-25 (writer, blind reviewer), the small build (lone-pair count, C10e and its card), code review 3/14, the integrated review, outer cycle 19 and verification.
+DC-10 is answered (OWNER-2026-12-24.md). Finish research v18 (dispatch/218-plan1-v18, then plan2 219), then fold closing review C24. If clean, freeze against /home/claude/ep-cur at f982b89. Then scenario S-82 and the supplement for S-80 z-two-25 and S-81 13-25 (writer, blind reviewer), the small build (lone-pair count, C10e and its card), code review 3/14, the integrated review, outer cycle 19 and verification.
 
 ## In flight
 
-Closer C24 (dispatch 217). C23 gave one Medium finding, folded (DIAGNOSIS 67). Assignments 217/220, re-gates 10/12, cycles 24/26, returns 24/40, repair 4 review 2/14, outer 18/31. Publish only to the item branch. Read OWNER-2026-12-20.md to OWNER-2026-12-24.md.
+Research v18 on RAISE-C24-1 (High) and RAISE-C24-2, plan1 (dispatch 218), then plan2 (219), fold, closer C25 (220, the last assignment). Closer C24 returned (217). C23 gave one Medium finding, folded (DIAGNOSIS 67). Assignments 218/220, re-gates 10/12, cycles 24/26, returns 24/40, repair 4 review 2/14, outer 18/31. Publish only to the item branch. Read OWNER-2026-12-20.md to OWNER-2026-12-24.md.
 
 ## Existing closing obligations
 
