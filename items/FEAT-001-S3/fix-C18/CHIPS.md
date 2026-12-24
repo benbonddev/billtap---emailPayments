@@ -22,6 +22,7 @@ under `research/` (`p1-gN` = `REPORT-p1-gN.md`, `p1f-gN` = `REPORT-p1f-gN.md`). 
   facts" (re-deciding is S6's `reevaluate`, NOTES section 7 item 19); 04 redaction is set only by Delete email data.
 - Acceptance: a successor holding a newer statement keeps it; a successor's redacted closure stays redacted; a moved
   hold is either ended or re-decided, per the design's answer.
+- Seen again by the C18 repair's integrated review (`../build/C18-ADJ-5.md`, F4): `closedRedacted` or `openRedacted` alone does not move. No writer exists before FEAT-002's data controls. Not to be fixed alone.
 
 ## X3. A scheduled notice matching several payments takes the first; an unallocated first match shadows an allocated one
 - Observed: `resolveScheduled` S0, S1, S2 and S3 take the first match by (`effectiveDate`, `id`) or (cycle, date, id),
@@ -367,6 +368,8 @@ Current effective disposition: **fix-now**, C10/Slice 4, Triage 4 reaffirmed by 
   failure), so it is not a false "paid" made by the receipt; found by closer C5's review.
 - Acceptance: a stated rank for a number-tied reported failure against the number match of ended attempts and the
   amount ties to live and undone ones, with cases in both reading orders.
+- **Widened to P1 by adjudication 5** (`../build/C18-ADJ-5.md`, F2), found by the C18 repair's integrated review. When the live payment is only *scheduled* (or assumed), the receipt turns it into a paid one, so the premise "is not a false paid" is wrong. $100 paid May 2, returned May 3, a $100 retry scheduled for May 4, a receipt of May 2 to 7 without a number: `R9.same_payment`, $0 owed, nothing shown. Also a *stored* failed payment and the user's failed entry; also when the receipt and the return share a number and the return was read before any payment was stored. The same at f91b06b. True figure $100. 03:29, 03:157.
+- **To be fixed inside S3, before outer cycle 19's reviewer runs.** Prototyped: ask whenever a failed payment also fits a receipt whose live match is only scheduled or assumed; no built test fails. Its design settles: the user's failed entry; a shared number with a reported return outranks an amount tie; the question mentions the return; the cost, a real retry receipt within 5 days of the first payment asks.
 
 ## X29. Triage 10 ticket draft
 
@@ -511,3 +514,7 @@ All four are pre-existing at baa5d7c and before C10a, and are named in C10d as o
 
 ## X54. Does an earlier revision's reading of the current sender's email own a new receipt? (P3)
 - Found by the comparison of S-82 (`../scenarios/REVIEW-C18-R4-C.md` 2.1). One receipt read by the current revision (Oct 10) and an earlier one (Oct 3): two owners, so BillTap asks. 03:125 and 03:133 bar an earlier *sender* from creating a payment and do not speak of a second reading. NOTES section 4 counts both. Older than this repair, and safe: it asks. Settle the text; if the earlier reading is dropped, the receipt is recorded.
+
+## X55. A cycle a statement closed keeps its first closing date (P2)
+- Found by the C18 repair's integrated review; adjudication 5, F3. $100 cycle, $60 paid. $0.00 past due on May 10 and again June 10. Return dated May 20, read last: $60 owed with a high alert; the other five orders $0, which is true (03:161, NOTES A30 (1)). The same at f91b06b. S-76 pins "existing closure/date stand" and needs a reviewed supplement (4 tests).
+- To be fixed inside S3 (cycle 19). A prototype that tests the newer $0.00 as for an open cycle and moves the date corrects every order but breaks a case that is right today: closed May 10 with no payment known, $40 paid May 20, $0.00 again June 10, the $40 returned June 15: $0 is true. Carry that row.

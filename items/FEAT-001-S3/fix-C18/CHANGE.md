@@ -206,3 +206,15 @@ effects relate through each allocation and payment transition.
 - Newly allowed: between the ordinary and the correction end, a payment-dated failure or return and a receipt in one email are read as one transfer; a receipt read after such a reported failure relates to it instead of being recorded as a new payment. Nothing new is stored but the other readings of a related event.
 - Relies on: `reportedFailures` holding exactly this set (gate 191): every failure, return and cancellation read earlier for the candidate bills, within 35 days of its effective date, whose own decision had one owner, that bill's current sender, who is still its current sender when the failure is supplied; a signature accepted for that sender; a sender not on probation; and no payment on record that it tied to. It counts whether it was found in the inbox or in spam, and also when it was decided `R6.same_email`. Trash, copies and set-aside mail are excluded; an interpretation's binding id and revision being present on every event; replay receiving the stored verdict.
 - Must keep true: NOTES A23 (3), one watch rule whichever is read first. 03:133, an earlier sender corrects only its own payments. "Arrival order never decides what happened to the money." A verified failure that BillTap cannot tie still alerts. A claim BillTap would not act on never silences another further than it does today.
+
+## C12. A $0.00 balance never makes a cycle owe more than its amount less the payments that stand (new for c13)
+
+Comparison source for this entry: 9a63d7d, where every other entry is built. Only this entry is new.
+
+- Where: `src/engine/combine.ts`, `combineFacts`, the arm for a cycle that rests on a statement's balance.
+- Before: remaining is the balance, plus each payment that took effect by the statement's date and failed after it, less each counted payment after it, never below 0.
+- After: the same, except when the balance is exactly $0.00. Then remaining is the smaller of that and what the cycle would owe with no balance figure: the expected amount, when there is one above $0.00, less every counted payment; otherwise BillTap's side less the counted email payments BillTap does not hold; never below 0.
+- Unchanged: a balance above $0.00, a closed cycle, a cycle with no balance; `basis`, `owedCents`, `countedPayments`, `flaggedPayments`, `totalsCents`; the settled test (remaining 0 and nothing flagged). No record, change kind, stored field, version, rule or card.
+- Newly allowed: a cycle with a $0.00 balance reads settled after one of its payments fails, when the payments that stand cover its amount. A $0.00 statement read after such a failure closes its own cycle.
+- Relies on: `billtapSide`; the expected amount; which payments count; the pairing of an email payment with BillTap's own.
+- Must keep true: "A late failure notice for one payment never reopens a bill that another payment covers" (05 MN-04). "When an earlier payment is returned, a return dated after the statement adds its amount back" (03:161), up to what is not covered. "Arrival order never decides what happened to the money." 07's example with $20 past due.

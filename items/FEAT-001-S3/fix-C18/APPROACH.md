@@ -1,8 +1,24 @@
 # APPROACH: FEAT-001-S3 cycle-18 repair, re-entry amendment
 
-verdict: cleared (gate 194)
+verdict: pending (scoped re-gate on C12; the rest cleared at gate 194)
 
-## Delta for this gate: C12-1, re-entry 3
+## Delta for this gate: a $0.00 balance on a cycle paid beyond its amount (C12)
+
+Repository: `/home/claude/ep-c12` at 9a63d7d, which holds the whole repair as built. Everything below the next heading is the approach already cleared (gate 194 for C10a and C10d).
+
+**Required behavior.** R9, from 05 MN-04: a late failure notice for one payment never reopens a bill that another payment covers; 03's Correct row (03:48, 03:68). R2, 03:21: arrival order never decides what happened to the money. 03:161 and 07 step 5: a payment that failed after a statement is added back to that statement's balance. 07 step 4: the expected amount, or BillTap's.
+
+**Problem.** C10b, which this repair added, writes a $0.00 balance on every earlier cycle that payments had settled, so that a later return is owed in every reading order. A $0.00 figure cannot show an overpayment. $100 bill, $100 paid Apr 28 and $100 paid May 6, $0.00 past due May 10, the first returned May 20: $100 owed in both orders, against a true $0. Before the repair: $0 in both. With two returns, $200 owed on a $100 bill. With the return read first, the statement opens the settled cycle with nothing shown. An independent adjudicator ruled that MN-04 governs here and that the design is wrong (`../build/C18-ADJ-5.md`, F1).
+
+**Approach.** In the one function that works out what a cycle owes (`combineFacts`), a balance of exactly $0.00 gives the smaller of two figures it can already work out: the balance with its add-back (07 step 5), and the cycle's amount less the payments that stand (07 step 4). Nothing else changes: no record, change, rule, card or stored shape.
+
+**Alternatives.** (a) Decide at the statement whether to keep the $0.00: depends on reading order, and cannot see a payment recorded later. (b) Take C10b out: gives back a false "paid" when a single payment is returned. (c) Store the overpayment with the balance: a new stored field, and wrong when a payment is recorded later.
+
+**Limits, stated.** It trusts BillTap's amount for the cycle; where that is too low the return can read paid, as before the repair.
+
+**Checks so far.** Throwaway build: every built test passes unchanged. The adjudicator's random histories, 1 to 3 payments and 1 or 2 returns in every order, own and earlier cycle, 19,192 runs with the bill's amount known: 0 wrong, 0 order-dependent; the engine as built, 6,090 wrong, all too high.
+
+## Earlier delta, cleared at gate 194: C12-1, re-entry 3
 
 Repository: `/home/claude/ep-src` at baa5d7c9a2d40520cb320217923307745d285579 holds the built repairs, including C10a.
 The rest of this document is the approach already cleared; its source references are to 7fede55 and earlier.

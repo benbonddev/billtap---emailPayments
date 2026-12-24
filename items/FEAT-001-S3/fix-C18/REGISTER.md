@@ -669,3 +669,5 @@ RAISE-X33.md verbatim. Truth: confirmed on a constructed state. Relationship: un
 - C24-2 (RAISE-C24-2; REPORT-v18 M09, M11): confirmed by run, and one form wider: the notice in the failure's own email with another date. Owed: C18-10z4 (23), an Interleaving row, Residual Risks, X42 (i), (j).
 - C25-1, High (RAISE-C25-1), with C23-1 and C24-1: settled by Triage 20 (03 Outcomes rule 6, 03:158). No condition for a scheduled payment in the stored-payment reader; no code owed there. Owed: C18-10z4 (21), (22), (23) as rewritten.
 - C22-1: its one-email form stands, C10d. Its stored form is withdrawn (Triage 20): it gave back a silent false "paid" on D-014's dates. X42 (i).
+- I1-1 (P1, `../build/C18-INTEGRATED-REVIEW-1.md`; adjudication 5): the design was wrong. Owed (R1, R2; 05 MN-04): C12, Slice 5, C18-12; D-016.
+- I1-2 (P1), I1-3 (P2), I1-4 (P3): the design holds. X28 widened to P1 and X55, both to be fixed inside S3 before cycle 19; T-X2 (b).

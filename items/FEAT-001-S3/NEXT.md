@@ -6,16 +6,17 @@ NOT READY. C12-1, re-entry 3. Three of four C18 repairs are cleared. Repair 4 is
 
 ## Next action
 
-DC-10 and DC-11 are answered (OWNER-2026-12-24.md). The design is frozen (fix-C18/APPROVAL.yaml, digest 3af79c86). Repair 4's last two changes are built (build/C18-S4-R3-REPORT.md). Code review 3/14 cleared (build/C18-S4-DISPOSITION-3.md; adjudication 4). Integrated review 1/15 returned four findings, two P1 (build/C18-INTEGRATED-REVIEW-1.md). An adjudicator rules (brief /home/claude/adj5). Fold its ruling: a design amendment needs a fresh closing review (assignments 222/231, cycles 26/29). Then a clean integrated review, outer cycle 19 and verification.
+DC-10 and DC-11 are answered (OWNER-2026-12-24.md). Repairs 1 to 4 are built and cleared. Integrated review 1/15 and adjudication 5 reopened the design for one contract, C12 in a new Slice 5 (DIAGNOSIS 70, D-016): a $0.00 balance on a cycle paid beyond its amount. Next: impact round c13 (dispatch 223 plan1, 224 plan2) on CHANGE.md's C12, scoped re-gate 11/12 on APPROACH.md's delta (225), closing review C27, freeze, scenario S-83 for C18-12 (writer, blind reviewer), build, code review, integrated review 2/15. Then, before outer cycle 19: X28 as widened (P1) and X55 (P2), both older and both to be fixed inside S3. Then outer cycle 19 and verification. Source root for this round: /home/claude/ep-c12 at 9a63d7d; the trial build is /tmp/v22 (evidence/v12/candidate-c12.patch).
 
 ## In flight
 
-Adjudication 5 of integrated review 1's findings. Assignments 222/231, re-gates 10/12, cycles 26/29, returns 26/40, repair 4 review 3/14, outer 18/31. Publish only to the item branch. Read OWNER-2026-12-20.md to OWNER-2026-12-24.md.
+Impact round c13 on C12. Assignments 222/231, re-gates 10/12, cycles 26/29, returns 26/40, repair 4 review 3/14, outer 18/31. Publish only to the item branch. Read OWNER-2026-12-20.md to OWNER-2026-12-24.md.
 
 ## Existing closing obligations
 
 - For the owner's list, beside B2: one email with a payment, its return and its retry can show the bill paid with nothing said, as before this repair, until X43 is built (adjudication 4).
 
+- D-016 is recorded in decisions/DECISIONS.md on this branch only. Carry it to main and render at the merge.
 - At the merge, change the fable pins in `roles/claude.yaml` to opus (owner, 2026-12-23).
 
 - **X42 is the next piece of work after repair 4 and is required before release** (owner, 2026-12-23). S3 may close with it open only as a queued P1 that blocks release; nobody may put it aside. File its bug item at the merge, with SCOPE.md Triage 17's drafted ticket and both questions; the owner has answered the second in principle. Its acceptance is the table in CHIPS.md X42, results and not the recheck. X43's fourth form (a late copy of a recorded payment's receipt silences that payment's late return) is a P1 of the same family: design it with X42.

@@ -22,9 +22,9 @@ gates:
   record: items/FEAT-001-S3/scenarios/REVIEW-A.md and REVIEW-B.md (blind working in REVIEW-BLIND-A.md and REVIEW-BLIND-B.md;
     written in two groups, S-01..S-39 and S-40..S-68; first passed at 473bfc3, re-passed after Dispute 1 in REVIEW-A.md)
 - gate: design-C18
-  result: passed
-  cleared_commit: be3b628
-  record: Approach cleared at gate 194. The C14 freeze was withdrawn after Slice 4 code review 2 (build/C18-S4-ADJ-3.md). Independent C26 review good-as-is (fix-C18/07_CYCLES/C26.closer.md, dispatch 222), after Triages 19 and 20. Frozen in fix-C18/APPROVAL.yaml and 08_HANDOFF.md. Judge independence same-model. DC-10 and DC-11 in OWNER-2026-12-24.md.
+  result: pending
+  cleared_commit: null
+  record: The C26 freeze is withdrawn for one contract. Integrated review 1 (build/C18-INTEGRATED-REVIEW-1.md) and adjudication 5 (build/C18-ADJ-5.md) ruled C10 and C10b wrong on a cycle paid beyond its amount. C12, Slice 5, D-016. Impact round c13, a scoped re-gate and a fresh closing review are due. Everything else in the design was cleared at C26.
 - gate: scenarios-C18
   result: passed
   cleared_commit: 591650f
@@ -55,6 +55,8 @@ gates:
   cleared_commit: null
   record: null
 unfinished:
+- path: fix-C18/
+  lacks: "C12: impact round, re-gate, closing review, freeze, scenario and build."
 - path: build/
   lacks: "Integrated review, outer cycle 19 and final verification."
 exceptions: []

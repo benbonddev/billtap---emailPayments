@@ -2049,3 +2049,12 @@ No re-gate (completion of the cleared approach) and no impact round.
 - *Also taken out:* C22's condition in the same reader for a schedule in the claim's own email. On D-014's dates, a return and its retry in one email left October at $0 with nothing shown when the statement was read first.
 - *What is left of C22 to C25 in the code:* one test in the acted-on set (C22-1's one-email form). `resolveCorrection` is as built.
 - *Checked* on that form: typecheck; 984 of 986 engine tests, the two the plan names; `lone-pair-sweep.cjs` 28,000, `split-email-sweep.cjs` 3,000: no violation; the fixed rows unchanged but for the scheduled ones above.
+
+## 70. Integrated review 1 and adjudication 5: a $0.00 balance on a cycle paid beyond its amount
+
+- **I1-1, P1, introduced by C10b.** The add-back is right for a balance that shows what is owed. $0.00 is the one figure that can hide an overpayment, because a biller prints nothing below it. The repair wrote it on cycles payments had already settled, so any second payment stopped counting.
+- *Which text governs:* 05 MN-04 and 03's Correct row, over 03:161 read literally. The adjudicator's reasons: they address the case; 03:161 speaks of a past-due amount, and the $0.00 on a paid cycle is this repair's own extension; the two agree once $0.00 is read as a floor.
+- *Rule.* The adjudicator prototyped a credit: what the payments standing on the statement's date paid beyond the cycle's amount, set against the add-back. Worked through, that equals the smaller of two figures the function already has: step 5, and step 4 less the counted payments. (With standing payments above the amount, add-back less credit less later payments is the amount less every counted payment.) So the rule needs no new sum, and it takes BillTap's own settle rules (DD-45) with it.
+- *Checked.* 1432 tests pass unchanged. The adjudicator's sweeps: 19,192 runs with the amount known, 0 wrong, equal in every run to the credit form; the built engine 6,090 wrong. With a wrong amount on BillTap's side, 22 of 19,232 read paid; the built engine none; f91b06b 3,631.
+
+Next: impact round c13 on C12, a scoped re-gate, a fresh closing review.

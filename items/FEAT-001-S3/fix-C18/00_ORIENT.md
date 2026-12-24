@@ -14,7 +14,7 @@
   their `out/` report files; the coordinator transcribed them (D-010). A replacement session checks its own tooling
   and records actual models/independence from the preserved `roles/<runtime>.yaml` bindings.
 - workspace: `items/FEAT-001-S3/fix-C18/` (the caller's mount); current e1 roots per `CONTEXT.md`, historical roots in `SOURCE.md`
-- dispatches: plan1 28 · plan2 123 · verify 10 · investigate 6 · gate 11 · red-team 1 · closer 22 · architect 21 · total 222 (prior consumption recovered from the session record; original later outputs unavailable).
+- dispatches: plan1 29 · plan2 123 · verify 10 · investigate 6 · gate 11 · red-team 1 · closer 22 · architect 21 · total 223 (prior consumption recovered from the session record; original later outputs unavailable).
 
 - stage: Frozen (APPROVAL.yaml, digest 3af79c86). Closing review C26 clean (222). Assignments 222/231, cycles 26/29, returns 26/40.
 - next: Scenarios S-82, S-80-C18, S-81-C18, then the build.

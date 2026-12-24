@@ -389,3 +389,4 @@ C24 folded, 2026-12-24 (§68): one High finding, researched in round v18, and on
 C25 and Triage 20 folded, 2026-12-24 (§69): the conditions C22 to C24 added to the stored-payment reader are out, and the reader stays as built at f982b89. Escape: C23 to C25 each repaired the condition instead of asking whether 03 allows one; 03's rule order answers it.
 
 C26, 2026-12-24: good as is, no finding. Frozen at sha256:3af79c86250f408d5bd5ad0a02285a55ab567c66399da27433d2ed39d229fc92 against f982b89 (APPROVAL.yaml, 08_HANDOFF.md).
+Integrated review 1 and adjudication 5, 2026-12-24 (§70): design reopened for C12 (Slice 5, D-016). Freeze 5 withdrawn. Escape: every case of C9, C10 and C10b had one payment on the cycle, so none paid it beyond its amount.

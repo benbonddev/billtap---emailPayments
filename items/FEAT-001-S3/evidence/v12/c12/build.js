@@ -1,0 +1,4 @@
+const fs=require('fs'),path=require('path');const babel=require('/home/claude/s3/node_modules/@babel/core');
+const v=process.argv[2];const src=`/tmp/adj5/${v}/src`,out=`/tmp/adj5/lib/${v}`;fs.rmSync(out,{recursive:true,force:true});
+(function w(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,e.name);if(e.isDirectory())w(p);else if(p.endsWith('.ts')&&!p.endsWith('.test.ts')){const o=path.join(out,path.relative(src,p)).replace(/\.ts$/,'.js');fs.mkdirSync(path.dirname(o),{recursive:true});
+const r=babel.transformSync(fs.readFileSync(p,'utf8'),{filename:p,cwd:`/tmp/adj5/${v}`,babelrc:false,configFile:false,presets:[['/home/claude/s3/node_modules/@babel/preset-env',{targets:{node:'current'}}],'/home/claude/s3/node_modules/@babel/preset-typescript']});fs.writeFileSync(o,r.code);}else if(p.endsWith('.json')){const o=path.join(out,path.relative(src,p));fs.mkdirSync(path.dirname(o),{recursive:true});fs.copyFileSync(p,o);}}})(src);

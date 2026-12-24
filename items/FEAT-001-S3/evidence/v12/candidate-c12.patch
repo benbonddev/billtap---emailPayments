@@ -1,0 +1,38 @@
+diff -ru /home/claude/s3/src/engine/combine.ts /tmp/v22/src/engine/combine.ts
+--- /home/claude/s3/src/engine/combine.ts	2026-12-23 01:46:59.895355695 +0000
++++ /tmp/v22/src/engine/combine.ts	2026-12-24 17:39:13.501941366 +0000
+@@ -145,6 +145,10 @@
+     };
+   }
+ 
++  // Step 4 less the counted payments: 07's arithmetic over an expected amount, or DD-38 and DD-45's, BillTap's side less
++  // the counted email payments BillTap does not hold.
++  const lessCounted = (expected: Cents | undefined): Cents => floor0(expected === undefined
++    ? billtapSide(host, f, billtap, billtapCounts) - sum(countedEmail) : expected - sum(countedPayments));
+   let remainingCents: Cents;
+   let basis: CombinedCycle['basis'];
+   if (f.balanceAsOf !== undefined) {
+@@ -158,15 +162,16 @@
+         e.endedOn !== null && e.endedOn > asOf).reduce((s, e) => s + e.amountCents, 0);
+     const after = countedPayments.filter((p) => p.paidOn > asOf);
+     remainingCents = floor0(f.balanceAsOf.amountCents + addBack - sum(after));
++    // A $0.00 balance cannot show that the cycle was overpaid, so what failed after it is owed only as far as the payments
++    // that stand leave the cycle's own amount uncovered (05 MN-04). An amount of $0.00 is this same figure, not the cycle's.
++    if (f.balanceAsOf.amountCents === 0) {
++      const own = f.expected?.amountCents;
++      remainingCents = Math.min(remainingCents, lessCounted(own === 0 ? undefined : own));
++    }
+     basis = 'balance';
+-  } else if (f.expected !== undefined) {
+-    // Step 4 with an expected amount: 07's arithmetic over counted amounts.
+-    remainingCents = floor0(f.expected.amountCents - sum(countedPayments));
+-    basis = 'expected';
+   } else {
+-    // DD-38, DD-45: BillTap's side less the counted email payments BillTap does not hold.
+-    remainingCents = floor0(billtapSide(host, f, billtap, billtapCounts) - sum(countedEmail));
+-    basis = 'billtap';
++    remainingCents = lessCounted(f.expected?.amountCents);
++    basis = f.expected !== undefined ? 'expected' : 'billtap';
+   }
+   const scheduledCents = f.scheduled?.amountCents ?? 0;
+   return {
