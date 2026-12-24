@@ -25,3 +25,11 @@
 ## Ready to run next
 
 One scoped re-gate on APPROACH.md's delta, then closing review C27. The trial build is `../evidence/v12/candidate-c12.patch`.
+
+## Assessment 236
+
+Verbatim in SCOPE.md, Triage 22. It ran on opus by the owner's instruction, the designer's model: architect-independence same-model. No row is the owner's. No mechanism is added; five corrections of wording are folded (DIAGNOSIS 81). X56 (a) and X60 are raised to P1 and join X28 before cycle 19. Its packet held SOURCE.md without DC-11 and DC-12; the limits in force are in ../OWNER-2026-12-24.md.
+
+## Settled without the owner
+
+D-016 as amended, with its limits and the alert a statement may raise; X55, X56 (b) to (d) and X58 for cycle 19. All listed for S3's close (B2). The stop itself is the owner's: DC-13.

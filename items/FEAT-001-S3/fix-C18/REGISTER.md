@@ -681,3 +681,4 @@ RAISE-X33.md verbatim. Truth: confirmed on a constructed state. Relationship: un
 - c15 (research/IMPACT-c15.md): M11 moves and M01's exits: folded in C12 and C12c. M18: the revision cost, stated. M13, M10: S6 obligations, B3. M09 H8: X56 (a). M03: X58, P2. M02: X57. M01, redacted: X59, P3. M09's reading of D-016 as two clauses that disagree: D-016 now states one formula. M06's split allocation: no producer builds one; left with X33's obligation.
 - 234-1, 234-2 and its notes (05_GATE-15.md): confirmed by run. Owed: C12 as changed; C18-12 (25), (27), (28). The restated remainder is a stated limit and X60.
 - 235-1, 235-2 and its notes (05_GATE-16.md): confirmed by run. Owed: C12 as changed; C18-12 (29) to (31). X55 gains a form.
+- Triage 22 (STOP-19): 234-1, 234-2, 235-1, 235-2, C12, C12b, C12c `fix-now`, answered by the text; wording folded. X28, X56 (a) and X60 P1, inside S3 before cycle 19's reviewer. X55, X56 (b) to (d) and X58 P2, cycle 19.

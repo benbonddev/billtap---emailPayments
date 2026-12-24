@@ -2139,3 +2139,10 @@ The last allowed re-gate is spent. STOP-18.
 - *Checked:* 1432 tests; the checker's own generator with a wider silence test; the runs in APPROACH.md.
 
 The re-gates are spent. STOP-19.
+
+## 81. Stop triage 22 folded
+
+- The assessor rebuilt the rule from the packet and drew 13,000 histories in six orders each. No new wrong figure, no order difference that was not there as built, no paid bill made to owe in silence. It asks for no mechanism.
+- Its five corrections are wording: the tie between two newer figures of one date, a return dated only by its email, C12c's "Unchanged", the new alert in the owner's list, and the X60 limit's "as before".
+- **X56 (a) and X60 are P1.** Both can show a paid bill with money owed, on ordinary emails, before and after this repair. Its lead for X56 (a): the newest dated figure is the balance, with or without a $0.00.
+- For the next gate: C12 owes the right figure by date wherever a notice showed the charge, no new order difference, and no silence. Anything else goes to X55, X56 or X60.

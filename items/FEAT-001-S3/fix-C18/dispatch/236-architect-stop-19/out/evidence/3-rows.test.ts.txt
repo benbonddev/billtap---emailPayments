@@ -1,0 +1,56 @@
+import { play, mk } from './zz.lib';
+import { attempt, alloc, at, binding, claim, ev, input, interp, loc, openOcc, bill, verified, tpl, gen } from './fixturesA';
+import { decide } from '../decide'; import { applyChanges } from '../state'; import { combinedOf } from '../combine';
+type E = any;
+const perms = (n: number): number[][] => { const out: number[][] = []; const go = (p: number[], r: number[]) => { if (!r.length) out.push(p); r.forEach((x, i) => go([...p, x], [...r.slice(0, i), ...r.slice(i + 1)])); }; go([], Array.from({ length: n }, (_, i) => i)); return out; };
+const all = (name: string, host: any, evs: E[], truth: number) => {
+  const c: Record<string, number> = {}; let sil = 0, sr = 0, n = 0;
+  for (const o of perms(evs.length)) {
+    if (evs.some((e, k) => e.t === 'ret' && o.indexOf(evs.findIndex((x: E) => x.t === 'pay' && x.id === e.id)) > o.indexOf(k))) continue;
+    const r = play(host, evs, o); c[r.owed] = (c[r.owed] ?? 0) + 1; sil += r.silent; sr += r.silentRaise; n++;
+  }
+  lines.push(`${name.padEnd(58)} true ${String(truth).padStart(6)}  orders ${n}  ${JSON.stringify(c)}  silent ${sil}/${sr}`);
+};
+const lines: string[] = [];
+const P = (id: number, d: number, amt: number) => ({ t: 'pay', id, d, amt }); const R = (id: number, d: number, amt: number) => ({ t: 'ret', id, d, amt });
+const O = (d: number, amt?: number) => ({ t: 'own', d, amt }); const Z = (d: number) => ({ t: 'zero', d }); const N = (d: number, amt: number) => ({ t: 'due', d, amt });
+// day 0 = Apr 1, K due day 30 (May 1)
+it('rows', () => {
+  const F = mk('fixed', 10000), V = mk('varies', 8000);
+  for (const [nm, h] of [['fixed', F], ['varies', V]] as const) {
+    for (const d of [9, 10, 11]) all(`234-1 ${nm} paid day ${d}, own stmt day 10`, h, [O(10, 10000), P(1, d, 10000), P(2, 18, 10000), Z(40), R(1, 44, 10000)], 0);
+    all(`MN-04 ${nm} (1)`, h, [O(5, 10000), P(1, 27, 10000), P(2, 35, 10000), Z(39), R(1, 49, 10000)], 0);
+    all(`single return ${nm}`, h, [O(5, 10000), P(1, 27, 10000), Z(39), R(1, 49, 10000)], 10000);
+    all(`231 07 example ${nm}`, h, [O(5, 10000), P(1, 20, 5000), P(2, 24, 5000), N(41, 2000), P(3, 43, 2000), Z(45), R(3, 48, 2000)], 2000);
+    all(`235-2 ${nm}`, h, [O(5, 10000), P(1, 20, 10000), Z(33), N(39, 3000), P(2, 41, 3000), R(2, 45, 3000)], 3000);
+  }
+  all('235-1', F, [O(5, 10000), P(1, 12, 5000), P(2, 19, 5000), N(33, 2000), P(3, 35, 2000), Z(43), R(3, 47, 2000), R(1, 48, 5000)].slice(1), 7000);
+  all('MN-04 varies, no own amount (limit)', V, [P(1, 27, 10000), P(2, 35, 10000), Z(39), R(1, 49, 10000)], 0);
+  all('$0.00 and $20 notice of one date (T-X15)', F, [P(1, 20, 10000), Z(40), N(40, 2000), P(2, 43, 2000), R(2, 46, 2000)], 2000);
+  all('two notices of one date 2000/3000', F, [P(1, 20, 10000), Z(38), N(40, 2000), N(40, 3000), P(2, 43, 3000), R(2, 46, 3000)], 3000);
+  all('X56a: $20 due, $60 paid & returned, no $0.00', F, [P(1, 10, 8000), N(33, 2000), P(2, 38, 6000), R(2, 39, 6000)], 2000);
+  all('X55 60 paid, $0.00 twice, returned between', F, [P(1, 20, 6000), Z(35), Z(70), R(1, 45, 6000)], 0);
+  all('X60 restated 40 (no $0.00)', F, [O(5, 10000), P(1, 10, 6000), O(14, 4000)], 4000);
+  all('X60 with $0.00', F, [O(5, 10000), P(1, 10, 6000), O(14, 4000), P(2, 17, 4000), Z(40), R(2, 43, 4000)], 4000);
+  all('hidden $30 fee paid & returned (limit)', F, [P(1, 20, 10000), P(2, 25, 3000), Z(40), R(2, 43, 3000)], 3000);
+  const show = (nm: string, h: any, evs: E[]) => { const r = play(h, evs, evs.map((_, i) => i)); lines.push('  ' + nm + ': ' + r.log.map((x: any) => x.join(' ')).join(' | ')); };
+  show('234-2 seq', F, [P(1, 9, 5000), P(2, 13, 5000), P(3, 37, 2000), Z(39), R(3, 43, 2000), N(36, 2000)]);
+  show('235-1 seq', F, [O(5, 10000), P(1, 12, 5000), P(2, 19, 5000), P(3, 35, 2000), Z(43), R(3, 47, 2000), R(1, 48, 5000), N(33, 2000), N(33, 2000)]);
+  show('X60 seq', F, [O(5, 10000), P(1, 10, 6000), O(14, 4000)]);
+  show('X60 repeated 100 after 100', F, [O(5, 10000), P(1, 10, 10000), O(14, 10000)]);
+  show('late amount', F, [P(1, 12, 10000), O(9, undefined), O(8, 12000)]);
+  show('late amount, $0.00 kept', V, [P(1, 12, 10000), P(2, 35, 10000), Z(39), R(1, 45, 10000), O(8, 12000)]);
+  // X28: paid May 2, returned May 3, retry scheduled May 4, receipt May 5 without a number
+  { const K = 'bill-A@2026-05-01'; let s: any = { bindings: [binding({ statementSeen: true } as any)], host: [F], cycles: [], overlays: [], pending: [],
+      attempts: [attempt({ id: 'a', amountCents: 10000, effectiveDate: '2026-05-02', lifecycle: 'failed', endedOn: '2026-05-03' }), attempt({ id: 'b', amountCents: 10000, effectiveDate: '2026-05-04', source: 'scheduled', lifecycle: 'scheduled' })],
+      allocations: [alloc('la', 'a', K, 10000, at('2026-05-03')), alloc('lb', 'b', K, 10000)] };
+    for (const d of ['2026-05-02', '2026-05-03', '2026-05-05', '2026-05-07']) { const i: any = { ...input({ bills: s.host, bindings: s.bindings, verdict: verified(at(d)), now: at(d), events: [ev(0, interp('bnd-A1', [claim('received', [loc(10000, 'paid')], d)]))] }), ...s };
+      const ps = decide(i); let t: any = s; ps.forEach((p, n) => { t = applyChanges(t, p.changes, n); }); lines.push(`  X28 receipt ${d}: ${ps.map((p) => p.ruleId + ' ' + JSON.stringify(p.effects.map((f) => f.event + ':' + f.priority)) + ' cards ' + p.cards.length)} owed ${combinedOf(K, t)!.remainingCents}`); } }
+  // X58: two bills, one past due
+  { const B = bill({ billId: 'bill-B', occurrences: [openOcc('bill-B', '2026-05-01', 10000), openOcc('bill-B', '2026-06-01', 10000)] }); const A = bill({ occurrences: [openOcc('bill-A', '2026-05-01', 10000), openOcc('bill-A', '2026-06-01', 10000)] });
+    const vs = [binding({ statementSeen: true } as any), binding({ bindingId: 'bnd-B1', billId: 'bill-B', statementSeen: true } as any)]; const c = claim('past_due', [loc(5000, 'past_due')], '2026-05-20');
+    const i: any = input({ bills: [A, B], bindings: vs, verdict: verified(at('2026-05-20')), now: at('2026-05-20'), events: [ev(0, interp('bnd-A1', [c]), interp('bnd-B1', [c]))] });
+    for (const p of decide(i)) lines.push(`  X58 ${p.ruleId} card ${JSON.stringify(p.cards.map((k) => k.occurrences))}`); }
+  // two bills, one owner control
+  console.log(lines.join('\n'));
+});

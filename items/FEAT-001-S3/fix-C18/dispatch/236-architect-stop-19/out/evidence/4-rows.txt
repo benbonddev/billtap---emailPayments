@@ -1,0 +1,144 @@
+=== new
+    234-1 fixed paid day 9, own stmt day 10                    true      0  orders 60  {"0":60}  silent 0/0
+    234-1 fixed paid day 10, own stmt day 10                   true      0  orders 60  {"0":60}  silent 0/0
+    234-1 fixed paid day 11, own stmt day 10                   true      0  orders 60  {"0":60}  silent 0/0
+    MN-04 fixed (1)                                            true      0  orders 60  {"0":60}  silent 0/0
+    single return fixed                                        true  10000  orders 12  {"10000":12}  silent 0/0
+    231 07 example fixed                                       true   2000  orders 2520  {"2000":2520}  silent 0/0
+    235-2 fixed                                                true   3000  orders 360  {"3000":360}  silent 0/0
+    234-1 varies paid day 9, own stmt day 10                   true      0  orders 60  {"0":60}  silent 0/0
+    234-1 varies paid day 10, own stmt day 10                  true      0  orders 60  {"0":60}  silent 0/0
+    234-1 varies paid day 11, own stmt day 10                  true      0  orders 60  {"0":60}  silent 0/0
+    MN-04 varies (1)                                           true      0  orders 60  {"0":60}  silent 0/0
+    single return varies                                       true  10000  orders 12  {"10000":12}  silent 0/0
+    231 07 example varies                                      true   2000  orders 2520  {"2000":2520}  silent 0/0
+    235-2 varies                                               true   3000  orders 360  {"3000":360}  silent 0/0
+    235-1                                                      true   7000  orders 1260  {"7000":1260}  silent 0/0
+    MN-04 varies, no own amount (limit)                        true      0  orders 12  {"10000":12}  silent 0/0
+    $0.00 and $20 notice of one date (T-X15)                   true   2000  orders 60  {"0":30,"2000":30}  silent 0/0
+    two notices of one date 2000/3000                          true   3000  orders 360  {"2000":150,"3000":210}  silent 0/0
+    X56a: $20 due, $60 paid & returned, no $0.00               true   2000  orders 12  {"2000":12}  silent 0/0
+    X55 60 paid, $0.00 twice, returned between                 true      0  orders 12  {"0":9,"6000":3}  silent 0/0
+    X60 restated 40 (no $0.00)                                 true   4000  orders 6  {"0":6}  silent 0/0
+    X60 with $0.00                                             true   4000  orders 360  {"0":360}  silent 0/0
+    hidden $30 fee paid & returned (limit)                     true   3000  orders 12  {"0":12}  silent 0/0
+      234-2 seq: pay 5000 | pay 0 | pay 0 | zero 2026-05-10 R7.statement 0  balance | ret 2026-05-14 R6.failed.correct 0 payment_corrected balance | due 2026-05-07 R6.past_due.reopen 2000 payment_reopened balance
+      235-1 seq: own 2026-04-06 R7.statement 10000  expected | pay 5000 | pay 0 | pay 0 | zero 2026-05-14 R7.statement 0  balance | ret 2026-05-18 R6.failed.correct 0 payment_corrected balance | ret 2026-05-19 R6.failed.reopen 5000 payment_reopened balance | due 2026-05-04 R6.open.alert 7000 payment_failed balance | due 2026-05-04 R6.not_contradicted 7000  balance
+      X60 seq: own 2026-04-06 R7.statement 10000  expected | pay 4000 | own 2026-04-15 R7.statement 0  expected
+      X60 repeated 100 after 100: own 2026-04-06 R7.statement 10000  expected | pay 0 | own 2026-04-15 R7.statement 0  expected
+      late amount: pay 0 | own 2026-04-10 R7.statement 0  billtap | own 2026-04-09 R7.statement 2000 payment_reopened expected
+      late amount, $0.00 kept: pay 0 | pay 0 | zero 2026-05-10 R7.statement 0  balance | ret 2026-05-16 R6.failed.reopen 10000 payment_reopened balance | own 2026-04-09 R7.statement 2000  balance
+      X28 receipt 2026-05-02: R9.same_payment ["payment_confirmed:silent"] cards 0 owed 0
+      X28 receipt 2026-05-03: R9.same_payment ["payment_confirmed:silent"] cards 0 owed 0
+      X28 receipt 2026-05-05: R9.same_payment ["payment_confirmed:silent"] cards 0 owed 0
+      X28 receipt 2026-05-07: R9.same_payment ["payment_confirmed:silent"] cards 0 owed 0
+      X58 R6.several card [["bill-A@2026-06-01","bill-B@2026-06-01"]]
+
+
+PASS src/engine/__tests__/rows.test.ts (7.492 s)
+  ✓ rows (6769 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       1 passed, 1 total
+Snapshots:   0 total
+Time:        7.549 s
+Ran all test suites matching /src\/engine\/__tests__\/rows.test.ts/i.
+=== built
+    234-1 fixed paid day 9, own stmt day 10                    true      0  orders 60  {"10000":60}  silent 15/0
+    234-1 fixed paid day 10, own stmt day 10                   true      0  orders 60  {"10000":60}  silent 15/0
+    234-1 fixed paid day 11, own stmt day 10                   true      0  orders 60  {"10000":60}  silent 15/0
+    MN-04 fixed (1)                                            true      0  orders 60  {"10000":60}  silent 15/0
+    single return fixed                                        true  10000  orders 12  {"10000":12}  silent 0/0
+    231 07 example fixed                                       true   2000  orders 2520  {"2000":2520}  silent 224/0
+    235-2 fixed                                                true   3000  orders 360  {"0":120,"3000":240}  silent 0/0
+    234-1 varies paid day 9, own stmt day 10                   true      0  orders 60  {"10000":60}  silent 15/0
+    234-1 varies paid day 10, own stmt day 10                  true      0  orders 60  {"10000":60}  silent 15/0
+    234-1 varies paid day 11, own stmt day 10                  true      0  orders 60  {"10000":60}  silent 15/0
+    MN-04 varies (1)                                           true      0  orders 60  {"10000":60}  silent 15/0
+    single return varies                                       true  10000  orders 12  {"10000":12}  silent 0/0
+    231 07 example varies                                      true   2000  orders 2520  {"2000":2520}  silent 224/0
+    235-2 varies                                               true   3000  orders 360  {"0":120,"3000":240}  silent 0/0
+    235-1                                                      true   7000  orders 1260  {"7000":1260}  silent 44/0
+    MN-04 varies, no own amount (limit)                        true      0  orders 12  {"10000":12}  silent 3/0
+    $0.00 and $20 notice of one date (T-X15)                   true   2000  orders 60  {"0":30,"2000":30}  silent 0/0
+    two notices of one date 2000/3000                          true   3000  orders 360  {"0":60,"2000":150,"3000":150}  silent 0/0
+    X56a: $20 due, $60 paid & returned, no $0.00               true   2000  orders 12  {"2000":12}  silent 0/0
+    X55 60 paid, $0.00 twice, returned between                 true      0  orders 12  {"0":9,"6000":3}  silent 0/0
+    X60 restated 40 (no $0.00)                                 true   4000  orders 6  {"0":6}  silent 0/0
+    X60 with $0.00                                             true   4000  orders 360  {"4000":360}  silent 72/0
+    hidden $30 fee paid & returned (limit)                     true   3000  orders 12  {"3000":12}  silent 3/0
+      234-2 seq: pay 5000 | pay 0 | pay 0 | zero 2026-05-10 R7.statement 0  balance | ret 2026-05-14 R6.failed.reopen 2000 payment_reopened balance | due 2026-05-07 R6.not_contradicted 2000  balance
+      235-1 seq: own 2026-04-06 R7.statement 10000  expected | pay 5000 | pay 0 | pay 0 | zero 2026-05-14 R7.statement 0  balance | ret 2026-05-18 R6.failed.reopen 2000 payment_reopened balance | ret 2026-05-19 R6.open.alert 7000 payment_failed balance | due 2026-05-04 R6.not_contradicted 7000  balance | due 2026-05-04 R6.not_contradicted 7000  balance
+      X60 seq: own 2026-04-06 R7.statement 10000  expected | pay 4000 | own 2026-04-15 R7.statement 0  expected
+      X60 repeated 100 after 100: own 2026-04-06 R7.statement 10000  expected | pay 0 | own 2026-04-15 R7.statement 0  expected
+      late amount: pay 0 | own 2026-04-10 R7.statement 0  billtap | own 2026-04-09 R7.statement 0  billtap
+      late amount, $0.00 kept: pay 0 | pay 0 | zero 2026-05-10 R7.statement 0  balance | ret 2026-05-16 R6.failed.reopen 10000 payment_reopened balance | own 2026-04-09 R7.statement 10000  balance
+      X28 receipt 2026-05-02: R9.same_payment ["payment_confirmed:silent"] cards 0 owed 0
+      X28 receipt 2026-05-03: R9.same_payment ["payment_confirmed:silent"] cards 0 owed 0
+      X28 receipt 2026-05-05: R9.same_payment ["payment_confirmed:silent"] cards 0 owed 0
+      X28 receipt 2026-05-07: R9.same_payment ["payment_confirmed:silent"] cards 0 owed 0
+      X58 R6.several card [["bill-A@2026-06-01","bill-B@2026-06-01"]]
+
+
+PASS src/engine/__tests__/rows.test.ts (5.962 s)
+  ✓ rows (5267 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       1 passed, 1 total
+Snapshots:   0 total
+Time:        6.019 s
+Ran all test suites matching /src\/engine\/__tests__\/rows.test.ts/i.
+=== old
+    234-1 fixed paid day 9, own stmt day 10                    true      0  orders 60  {"0":45,"10000":15}  silent 0/0
+    234-1 fixed paid day 10, own stmt day 10                   true      0  orders 60  {"0":45,"10000":15}  silent 0/0
+    234-1 fixed paid day 11, own stmt day 10                   true      0  orders 60  {"0":45,"10000":15}  silent 0/0
+    MN-04 fixed (1)                                            true      0  orders 60  {"0":45,"10000":15}  silent 0/0
+    single return fixed                                        true  10000  orders 12  {"0":4,"10000":8}  silent 0/0
+    231 07 example fixed                                       true   2000  orders 2520  {"0":896,"2000":1624}  silent 0/0
+    235-2 fixed                                                true   3000  orders 360  {"0":120,"3000":240}  silent 0/0
+    234-1 varies paid day 9, own stmt day 10                   true      0  orders 60  {"0":45,"10000":15}  silent 0/0
+    234-1 varies paid day 10, own stmt day 10                  true      0  orders 60  {"0":45,"10000":15}  silent 0/0
+    234-1 varies paid day 11, own stmt day 10                  true      0  orders 60  {"0":45,"10000":15}  silent 0/0
+    MN-04 varies (1)                                           true      0  orders 60  {"0":45,"10000":15}  silent 0/0
+    single return varies                                       true  10000  orders 12  {"0":4,"10000":8}  silent 0/0
+    231 07 example varies                                      true   2000  orders 2520  {"0":896,"2000":1624}  silent 0/0
+    235-2 varies                                               true   3000  orders 360  {"0":120,"3000":240}  silent 0/0
+    235-1                                                      true   7000  orders 1260  {"0":252,"5000":70,"7000":938}  silent 0/0
+    MN-04 varies, no own amount (limit)                        true      0  orders 12  {"0":9,"10000":3}  silent 0/0
+    $0.00 and $20 notice of one date (T-X15)                   true   2000  orders 60  {"0":30,"2000":30}  silent 0/0
+    two notices of one date 2000/3000                          true   3000  orders 360  {"0":60,"2000":150,"3000":150}  silent 0/0
+    X56a: $20 due, $60 paid & returned, no $0.00               true   2000  orders 12  {"2000":12}  silent 0/0
+    X55 60 paid, $0.00 twice, returned between                 true      0  orders 12  {"0":9,"6000":3}  silent 0/0
+    X60 restated 40 (no $0.00)                                 true   4000  orders 6  {"0":6}  silent 0/0
+    X60 with $0.00                                             true   4000  orders 360  {"0":216,"4000":144}  silent 0/0
+    hidden $30 fee paid & returned (limit)                     true   3000  orders 12  {"0":7,"3000":5}  silent 0/0
+      234-2 seq: pay 5000 | pay 0 | pay 0 | zero 2026-05-10 R7.statement 0  billtap | ret 2026-05-14 R6.failed.correct 0 payment_corrected billtap | due 2026-05-07 R6.past_due.reopen 2000 payment_reopened balance
+      235-1 seq: own 2026-04-06 R7.statement 10000  expected | pay 5000 | pay 0 | pay 0 | zero 2026-05-14 R7.statement 0  expected | ret 2026-05-18 R6.failed.correct 0 payment_corrected expected | ret 2026-05-19 R6.failed.reopen 5000 payment_reopened expected | due 2026-05-04 R6.open.alert 7000 payment_failed balance | due 2026-05-04 R6.open.alert 7000 payment_failed balance
+      X60 seq: own 2026-04-06 R7.statement 10000  expected | pay 4000 | own 2026-04-15 R7.statement 0  expected
+      X60 repeated 100 after 100: own 2026-04-06 R7.statement 10000  expected | pay 0 | own 2026-04-15 R7.statement 0  expected
+      late amount: pay 0 | own 2026-04-10 R7.statement 0  billtap | own 2026-04-09 R7.statement 0  billtap
+      late amount, $0.00 kept: pay 0 | pay 0 | zero 2026-05-10 R7.statement 0  billtap | ret 2026-05-16 R6.failed.correct 0 payment_corrected billtap | own 2026-04-09 R7.statement 2000  expected
+      X28 receipt 2026-05-02: R9.same_payment ["payment_confirmed:silent"] cards 0 owed 0
+      X28 receipt 2026-05-03: R9.same_payment ["payment_confirmed:silent"] cards 0 owed 0
+      X28 receipt 2026-05-05: R9.same_payment ["payment_confirmed:silent"] cards 0 owed 0
+      X28 receipt 2026-05-07: R9.same_payment ["payment_confirmed:silent"] cards 0 owed 0
+      X58 R6.several card [["bill-A@2026-06-01","bill-B@2026-06-01"]]
+
+
+PASS src/engine/__tests__/rows.test.ts
+  ✓ rows (2538 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       1 passed, 1 total
+Snapshots:   0 total
+Time:        3.17 s
+Ran all test suites matching /src\/engine\/__tests__\/rows.test.ts/i.
+=== extra rows (new)
+      X60 date order with zero: own 2026-04-06 R7.statement 10000  expected | pay 4000 | own 2026-04-15 R7.statement 0  expected | pay 0 | zero 2026-05-11 R7.statement 0  balance | ret 2026-05-14 R6.failed.correct 0 payment_corrected balance
+      newer notice then newer $0.00: pay 0 | zero 2026-05-04 R7.statement 0  balance | pay 0 | due 2026-05-10 R6.not_contradicted 0  balance | zero 2026-05-15 R7.statement 0  balance | ret 2026-05-16 R6.failed.reopen 3000 payment_reopened balance
+      two newer notices one date A: pay 0 | zero 2026-05-04 R7.statement 0  balance | pay 0 | due 2026-05-10 R6.not_contradicted 0  balance | due 2026-05-10 R6.not_contradicted 0  balance | ret 2026-05-16 R6.failed.reopen 3000 payment_reopened balance
+      two newer notices one date B: pay 0 | zero 2026-05-04 R7.statement 0  balance | due 2026-05-10 R6.past_due.reopen 3000 payment_reopened balance | due 2026-05-10 R6.open.alert 2000 payment_failed balance | pay 0 | ret 2026-05-16 R6.failed.reopen 2000 payment_reopened balance
+      sent-dated A: pay 0 | zero 2026-05-04 R7.statement 0  balance | due 2026-05-10 R6.past_due.reopen 13000 payment_reopened balance | pay 0 | ret 2026-05-07 R6.failed.correct 0 payment_corrected balance
+      sent-dated B: pay 0 | zero 2026-05-04 R7.statement 0  balance | pay 0 | due 2026-05-10 R6.not_contradicted 0  balance | ret 2026-05-07 R6.date_unknown 0 payment_needs_review balance
+      X56a orders {"0":["0213","2013","2103","2130"],"3500":["0123","0231","1023","1203","1230","2031","2301","2310"]}
+      X56a seq pay 0 | pay 0 | due 2026-05-10 R6.not_contradicted 0  billtap | ret 2026-05-16 R6.failed.correct 0 payment_corrected billtap

@@ -1,0 +1,247 @@
+diff -ru '--exclude=__tests__' built/src/engine/combine.ts new/src/engine/combine.ts
+--- a/src/engine/combine.ts	2026-12-24 23:22:11.679606645 +0000
++++ b/src/engine/combine.ts	2026-12-24 23:25:41.424303893 +0000
+@@ -31,6 +31,8 @@
+     readonly failedOn?: CivilDate;
+   }[];
+   readonly toCheck: readonly PaymentId[];
++  readonly amountKind?: 'fixed' | 'varies' | 'unset';
++  readonly shownOwed?: readonly { readonly amountCents: Cents; readonly statementDate: CivilDate }[];
+   readonly expected?: { readonly amountCents: Cents; readonly basis: 'statement' | 'minimum_due' | 'whole_bill' | 'assumed_from_range' };
+   readonly balanceAsOf?: { readonly amountCents: Cents; readonly asOf: CivilDate };
+   readonly closed?: { readonly reason: 'nothing_due' | 'settled_per_statement' | 'skipped' | 'details_removed' };
+@@ -145,11 +147,16 @@
+     };
+   }
+ 
++  if (process.env.V === 'general' && f.balanceAsOf?.amountCents !== 0) {
++    const last = (f.shownOwed ?? []).filter((x) => f.balanceAsOf === undefined || x.statementDate > f.balanceAsOf.asOf)
++      .sort((a, b) => (a.statementDate < b.statementDate ? -1 : a.statementDate > b.statementDate ? 1 : a.amountCents - b.amountCents)).pop();
++    if (last !== undefined) f = { ...f, balanceAsOf: { amountCents: last.amountCents, asOf: last.statementDate } };
++  }
+   let remainingCents: Cents;
+   let basis: CombinedCycle['basis'];
+   if (f.balanceAsOf !== undefined) {
+     // Step 5. The statement's balance, plus payments it reflected that failed after it, less counted payments after it.
+-    const asOf = f.balanceAsOf.asOf;
++    const step5 = (amountCents: Cents, asOf: CivilDate): Cents => {
+     const addBack =
+       // The entry as the user corrected it, as counted below (cycle 10).
+       billtap.filter((r) => r.failed && r.paidOn <= asOf && r.failedOn !== null && r.failedOn > asOf)
+@@ -157,7 +164,23 @@
+       f.emailPayments.filter((e) => e.status !== 'accepted' && e.linkedTo === undefined && e.paidOn <= asOf &&
+         e.endedOn !== null && e.endedOn > asOf).reduce((s, e) => s + e.amountCents, 0);
+     const after = countedPayments.filter((p) => p.paidOn > asOf);
+-    remainingCents = floor0(f.balanceAsOf.amountCents + addBack - sum(after));
++    return floor0(amountCents + addBack - sum(after)); };
++    remainingCents = step5(f.balanceAsOf.amountCents, f.balanceAsOf.asOf);
++    if (f.balanceAsOf.amountCents === 0) {
++      const asOf0 = f.balanceAsOf.asOf;
++      const shown = process.env.V === 'nofig' ? [] : f.shownOwed ?? [];
++      const newer = shown.filter((s) => s.statementDate > asOf0)
++        .sort((a, b) => (a.statementDate < b.statementDate ? -1 : a.statementDate > b.statementDate ? 1 : a.amountCents - b.amountCents));
++      const newest = newer[newer.length - 1];
++      const known = f.expected !== undefined && f.expected.amountCents > 0 && f.expected.basis !== 'assumed_from_range'
++        ? floor0(f.expected.amountCents - sum(countedPayments))
++        : f.amountKind !== undefined && f.amountKind !== 'varies' && host.owedCents > 0
++          ? floor0(billtapSide(host, f, billtap, billtapCounts) - sum(countedEmail)) : undefined;
++      if (newest !== undefined && process.env.V !== 'nonewer') remainingCents = step5(newest.amountCents, newest.statementDate);
++      else if (known !== undefined) {
++        remainingCents = Math.min(remainingCents, Math.max(known, ...shown.map((s) => step5(s.amountCents, s.statementDate))));
++      }
++    }
+     basis = 'balance';
+   } else if (f.expected !== undefined) {
+     // Step 4 with an expected amount: 07's arithmetic over counted amounts.
+@@ -348,6 +371,8 @@
+     emailPayments,
+     overlays,
+     toCheck: cs?.openRedacted?.paymentsToCheck ?? [],
++    amountKind: state.host.find((b) => b.billId === found?.billId)?.amount.kind ?? 'varies',
++    shownOwed: (cs as { shownOwed?: { amountCents: number; statementDate: string }[] } | undefined)?.shownOwed ?? [],
+     revision: cs?.cycleRevision ?? 0,
+   };
+   if (cs?.settledAmount !== undefined) {
+diff -ru '--exclude=__tests__' built/src/engine/decide.ts new/src/engine/decide.ts
+--- a/src/engine/decide.ts	2026-12-24 23:22:11.679622698 +0000
++++ b/src/engine/decide.ts	2026-12-24 23:25:41.426913308 +0000
+@@ -529,6 +529,26 @@
+   };
+ }
+ 
++const TEST_OFF = (): string => process.env.T22 ?? '';
++function noteOwed(claim: ClaimView, key: OccurrenceKey): Change[] {
++  const amount = amountOf(claim, ['past_due'])?.amountCents ?? 0;
++  const statementDate = statementDateOf(claim);
++  return amount > 0 && statementDate !== undefined ? [{ kind: 'note_owed', occurrence: key, amountCents: amount, statementDate } as any] : [];
++}
++/** Changes plus, when they leave a dated statement closure owing, the closure as its $0.00 balance. */
++function withClosureLifted(state: EngineState, key: OccurrenceKey, changes: Change[]): Change[] {
++  const s = applyChanges(state, changes, -1);
++  const lift = statementClosureAsBalance(s, key);
++  if (lift.length === 0) return changes;
++  return (combinedOf(key, applyChanges(s, lift, -1))?.remainingCents ?? 0) > 0 ? [...changes, ...lift] : changes;
++}
++function noteRaises(claim: ClaimView, key: OccurrenceKey, state: EngineState): boolean {
++  const note = noteOwed(claim, key);
++  if (note.length === 0) return false;
++  const s = applyChanges(state, withClosureLifted(state, key, note), -1);
++  return (combinedOf(key, s)?.remainingCents ?? 0) > (combinedOf(key, state)?.remainingCents ?? 0);
++}
++
+ function pastDueFacts(common: CommonFacts, claim: ClaimView, res: CandidateResolution, state: EngineState, unit: Unit): PastDueFacts {
+   const key = occurrenceForUnit(unit, res);
+   const amount = amountOf(claim, ['past_due'])?.amountCents ?? 0;
+@@ -544,7 +564,7 @@
+   if (statementDate !== undefined && olderThanBalance(state, key, statementDate)) {
+     return {
+       ...common, role: 'past_due', probation: res.cand.view.probation, cycle: isClosed(state, key) ? 'closed' : 'open',
+-      contradicts: false, dateKnown, paymentsHeld: counted.length > 0,
++      contradicts: noteRaises(claim, key, state), dateKnown, paymentsHeld: counted.length > 0,
+     };
+   }
+   // Only payments after the statement's date are outside its balance. With that date unreadable, none can be placed
+@@ -552,7 +572,7 @@
+   const after = statementDate === undefined ? 0 : counted.filter((p) => p.paidOn > statementDate).reduce((s, p) => s + p.amountCents, 0);
+   return {
+     ...common, role: 'past_due', probation: res.cand.view.probation, cycle: isClosed(state, key) ? 'closed' : 'open',
+-    contradicts: amount > after, dateKnown, paymentsHeld: counted.length > 0,
++    contradicts: amount > after || noteRaises(claim, key, state), dateKnown, paymentsHeld: counted.length > 0,
+   };
+ }
+ 
+@@ -712,6 +732,7 @@
+   const verified = verifiedOf(facts);
+   switch (rule.outcome) {
+     case 'ignore':
++      if (rule.ruleId === 'R6.not_contradicted' && unit.kind === 'past_due' && occ !== null) out.changes.push(...withClosureLifted(state, occ, noteOwed(claim, occ)));
+       if ((rule.ruleId === 'R8.same_payment' || rule.ruleId === 'R6.already_ended') && verified && res.attemptIds[0] !== undefined) {
+         out.changes.push({ kind: 'attach_evidence', attempt: refTo(res.attemptIds[0]), observationId: env.observation.id });
+       }
+@@ -1050,15 +1071,33 @@
+   // anything the cycle's balance already rests on, a newer past due included, so reading order never settles a cycle
+   // a newer statement says still owes (03 "Arrival order never decides what happened to the money"; cycle 13, A27).
+   const staleBalance = olderThanBalance(state, res.occurrence, statementDate);
+-  if (sets && chosen?.amountCents !== undefined && !staleBalance) {
++  const figures = cycleOf(state, res.occurrence) as any;
++  const dateOf = (x: any): string => (x.statementDate === undefined ? figures.statementDate ?? '' : x.statementDate ?? '');
++  const ranks = (x: any, cents: number): boolean => {
++    if (x === undefined) return true;
++    const d = statementDate ?? '';
++    return d > dateOf(x) || (d === dateOf(x) && cents > x.amountCents);
++  };
++  if (sets && chosen?.amountCents !== undefined && !(process.env.V === 'noorder' && staleBalance)) {
+     const basis = bill.cardTarget === 'minimum_due' && chosen.meaning === 'minimum_due' ? 'minimum_due' : 'statement';
+-    change.expected = { amountCents: chosen.amountCents, basis };
+-    if (minimum?.amountCents !== undefined && qualifies(minimum, res.cand)) change.minimumDueCents = minimum.amountCents;
++    const st = figures?.expected;
++    const write = chosen.amountCents > 0 ? st === undefined || st.amountCents === 0 || ranks(st, chosen.amountCents)
++      : !staleBalance && (st === undefined || st.amountCents === 0);
++    if (write) change.expected = { amountCents: chosen.amountCents, basis };
++    if (minimum?.amountCents !== undefined && qualifies(minimum, res.cand) && ranks(figures?.minimumDue, minimum.amountCents)) change.minimumDueCents = minimum.amountCents;
+   }
+   if (!olderStatement) out.changes.push(change);
++  else if (change.expected !== undefined || change.minimumDueCents !== undefined) {
++    delete change.statementDate;
++    out.changes.push(...withClosureLifted(state, res.occurrence, [{ ...change, figuresAsOf: statementDate ?? null } as any]));
++  }
++  if (!olderStatement && staleBalance && change.expected !== undefined) {
++    const all = withClosureLifted(state, res.occurrence, out.changes.slice());
++    out.changes.push(...all.slice(out.changes.length));
++  }
+   const cs = cycleOf(state, res.occurrence);
+   const assertion = cs?.balanceAssertion;
+-  const amount = change.expected?.amountCents;
++  const amount = sets && !staleBalance ? chosen?.amountCents : undefined;
+   // An equal-date, equal-figure repeat keeps the financial basis after a later return.
+   // The independent own statement date, expected amount and minimum still apply above.
+   const sameFigure = statementDate !== undefined && (statementClosure(cs) && cs?.closedAsOf === statementDate
+@@ -1073,7 +1112,7 @@
+   }
+   if (!res.cand.view.statementSeen) out.changes.push({ kind: 'update_binding', bindingId: res.cand.view.bindingId, set: { statementSeen: true } });
+   if (amount === 0 && !sameFigure) {
+-    out.changes.push(...zeroStatementChanges(state, res.occurrence, statementDate, 'nothing_due', replace));
++    out.changes.push(...zeroStatementChanges(applyChanges(state, out.changes, -1), res.occurrence, statementDate, 'nothing_due', replace));
+   }
+   // 03 "Old open cycles": an explicit $0.00 past due from an Auto-eligible template's past-due locator.
+   const zeroPastDue = claim.amounts.find((a) => a.meaning === 'past_due' && a.amountCents === 0 && a.currency === 'usd');
+@@ -1112,6 +1151,14 @@
+       }
+     }
+   }
++  const end = applyChanges(state, out.changes, -1);
++  for (const o of occurrencesInOrder(bill)) {
++    const was = combinedOf(o.key, state)?.remainingCents ?? 0;
++    const is = combinedOf(o.key, end)?.remainingCents ?? 0;
++    if (was > 0 || is === 0) continue;
++    if (o.key === res.occurrence && change.expected !== undefined && change.expected.amountCents > 0 && !staleBalance && !olderStatement) continue;
++    out.effects.push(monitoring('payment_reopened', 'high', billId, o.key));
++  }
+ }
+ 
+ function pastDueChanges(rule: OutcomeRule, claim: ClaimView, res: CandidateResolution, occ: OccurrenceKey | null, state: EngineState, out: Built): void {
+@@ -1120,8 +1167,13 @@
+   const amount = amountOf(claim, ['past_due'])?.amountCents ?? 0;
+   // A balance is asserted only as of a date the statement gives; a due date never stands for it (cycle 6, P1).
+   const statementDate = statementDateOf(claim);
+-  if (statementDate !== undefined) out.changes.push({ kind: 'set_balance_assertion', occurrence: occ, amountCents: amount, statementDate });
+-  if (rule.outcome === 'reopen' && cycleOf(state, occ)?.closedBy !== undefined) out.changes.push({ kind: 'clear_closure', occurrence: occ });   // the past due's own balance follows
++  const counted = combinedOf(occ, state)?.countedPayments ?? [];
++  const later = statementDate === undefined ? 0 : counted.filter((p) => p.paidOn > statementDate).reduce((s, p) => s + p.amountCents, 0);
++  const moves = statementDate === undefined || (!olderThanBalance(state, occ, statementDate) && amount > later);
++  if (statementDate !== undefined && moves) out.changes.push({ kind: 'set_balance_assertion', occurrence: occ, amountCents: amount, statementDate });
++  if (moves && rule.outcome === 'reopen' && cycleOf(state, occ)?.closedBy !== undefined) out.changes.push({ kind: 'clear_closure', occurrence: occ });
++  if (moves) out.changes.push(...noteOwed(claim, occ));
++  else out.changes.push(...withClosureLifted(state, occ, noteOwed(claim, occ)));   // the past due's own balance follows
+   out.changes.push(...endHold(state, occ));
+   if (rule.outcome === 'reopen') {
+     out.cards.push({
+diff -ru '--exclude=__tests__' built/src/engine/state.ts new/src/engine/state.ts
+--- a/src/engine/state.ts	2026-12-24 23:22:11.679751401 +0000
++++ b/src/engine/state.ts	2026-12-24 23:23:10.932997018 +0000
+@@ -26,7 +26,7 @@
+ 
+ /** The email-side fields of a cycle that a lineage move carries to the replacing occurrence (DD-09). */
+ const MOVED_FIELDS = [
+-  'statementDate', 'expected', 'minimumDue', 'settledAmount', 'closedBy', 'closedAsOf', 'balanceAssertion', 'closedRedacted',
++  'statementDate', 'expected', 'minimumDue', 'settledAmount', 'closedBy', 'closedAsOf', 'balanceAssertion', 'shownOwed', 'closedRedacted',
+   'openRedacted', 'holdEndsAt', 'backupReminderAt',
+ ] as const satisfies readonly (keyof CycleState)[];
+ 
+@@ -143,14 +143,32 @@
+         break;
+       case 'apply_statement':
+         updateCycle(c.occurrence, (cs) => {
+-          if (c.statementDate !== undefined) cs.statementDate = c.statementDate;
++          const x = cs as any; const ch = c as any;
++          if (c.statementDate !== undefined && c.statementDate !== cs.statementDate) {
++            for (const k of ['expected', 'minimumDue']) {
++              if (x[k] !== undefined && x[k].statementDate === undefined) x[k] = { ...x[k], statementDate: cs.statementDate ?? null };
++            }
++            cs.statementDate = c.statementDate;
++          }
++          const own = 'figuresAsOf' in ch ? { statementDate: ch.figuresAsOf } : {};
+           if (c.expected !== undefined) {
+-            cs.expected = { amountCents: c.expected.amountCents, basis: c.expected.basis, decisionId: null };
+-            delete cs.settledAmount;
++            x.expected = { amountCents: c.expected.amountCents, basis: c.expected.basis, decisionId: null, ...own };
++            if (c.expected.amountCents > 0) delete cs.settledAmount;
+           }
+-          if (c.minimumDueCents !== undefined) cs.minimumDue = { amountCents: c.minimumDueCents, decisionId: null };
++          if (c.minimumDueCents !== undefined) x.minimumDue = { amountCents: c.minimumDueCents, decisionId: null, ...own };
+         });
+         break;
++      case 'note_owed' as any: {
++        const n = c as any;
++        updateCycle(n.occurrence, (cs) => {
++          const x = cs as any; const list = x.shownOwed ?? [];
++          if (!list.some((s: any) => s.amountCents === n.amountCents && s.statementDate === n.statementDate)) {
++            x.shownOwed = [...list, { amountCents: n.amountCents, statementDate: n.statementDate }]
++              .sort((a: any, b: any) => (a.statementDate < b.statementDate ? -1 : a.statementDate > b.statementDate ? 1 : a.amountCents - b.amountCents));
++          }
++        });
++        break;
++      }
+       case 'set_balance_assertion':
+         updateCycle(c.occurrence, (cs) => {
+           cs.balanceAssertion = { amountCents: c.amountCents, statementDate: c.statementDate, decisionId: null };

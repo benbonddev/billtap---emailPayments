@@ -1,0 +1,65 @@
+# seed 1, 4000 histories x 6 orders; right/low/high by class and date order (date) or shuffled
+new silent 0 silentRaise 0 badReplay 0 orderDependentHistories 62
+┌─────────────────┬───────┬──────┬──────┬───────────┐
+│ (index)         │ right │ low  │ high │ zeroWrong │
+├─────────────────┼───────┼──────┼──────┼───────────┤
+│ hidden/date     │ 315   │ 392  │ 0    │ 101       │
+│ hidden/shuffled │ 1575  │ 1960 │ 0    │ 507       │
+│ none/date       │ 2021  │ 0    │ 0    │ 0         │
+│ none/shuffled   │ 10105 │ 0    │ 0    │ 0         │
+│ shown/date      │ 1272  │ 0    │ 0    │ 0         │
+│ shown/shuffled  │ 6264  │ 96   │ 0    │ 29        │
+└─────────────────┴───────┴──────┴──────┴───────────┘
+built silent 365 silentRaise 0 badReplay 0 orderDependentHistories 199
+┌─────────────────┬───────┬──────┬──────┬───────────┐
+│ (index)         │ right │ low  │ high │ zeroWrong │
+├─────────────────┼───────┼──────┼──────┼───────────┤
+│ hidden/date     │ 286   │ 296  │ 125  │ 56        │
+│ hidden/shuffled │ 1440  │ 1494 │ 601  │ 294       │
+│ none/date       │ 1767  │ 0    │ 254  │ 0         │
+│ none/shuffled   │ 8860  │ 0    │ 1245 │ 0         │
+│ shown/date      │ 1251  │ 0    │ 21   │ 0         │
+│ shown/shuffled  │ 6154  │ 97   │ 109  │ 29        │
+└─────────────────┴───────┴──────┴──────┴───────────┘
+old silent 0 silentRaise 0 badReplay 0 orderDependentHistories 557
+┌─────────────────┬───────┬──────┬──────┬───────────┐
+│ (index)         │ right │ low  │ high │ zeroWrong │
+├─────────────────┼───────┼──────┼──────┼───────────┤
+│ hidden/date     │ 316   │ 391  │ 0    │ 100       │
+│ hidden/shuffled │ 1527  │ 1771 │ 237  │ 509       │
+│ none/date       │ 2021  │ 0    │ 0    │ 0         │
+│ none/shuffled   │ 9417  │ 196  │ 492  │ 196       │
+│ shown/date      │ 1272  │ 0    │ 0    │ 0         │
+│ shown/shuffled  │ 6165  │ 155  │ 40   │ 75        │
+└─────────────────┴───────┴──────┴──────┴───────────┘
+
+# seed 7, 5000 histories x 6 orders, with user entries, cancellations and own statements with no amount
+old      right/low/high hidden/d 352/497/1  hidden/s 1693/2268/289  none/d 2388/0/0  none/s 11290/229/421  shown/d 1762/0/0  shown/s 8573/165/72 | orderDep 532 newVsBuilt 377 20,26,40,57 silent 0 0 replay 0 ignoredUp/Down 0 0
+built    right/low/high hidden/d 324/396/130  hidden/s 1617/1981/652  none/d 2188/0/200  none/s 10938/8/994  shown/d 1727/0/35  shown/s 8537/90/183 | orderDep 171 newVsBuilt 0  silent 302 0 replay 0 ignoredUp/Down 0 0
+stated   right/low/high hidden/d 352/498/0  hidden/s 1760/2490/0  none/d 2388/0/0  none/s 11940/0/0  shown/d 1762/0/0  shown/s 8728/82/0 | orderDep 50 newVsBuilt 0  silent 0 0 replay 0 ignoredUp/Down 0 0
+general  right/low/high hidden/d 352/498/0  hidden/s 1760/2490/0  none/d 2388/0/0  none/s 11940/0/0  shown/d 1762/0/0  shown/s 8810/0/0 | orderDep 0 newVsBuilt 0  silent 0 0 replay 0 ignoredUp/Down 0 178
+
+seed1 {
+  runs: 24000,
+  low: 96,
+  sameAsBuilt: 96,
+  with0: 0,
+  readsPaid: 29,
+  newOrderDep: 0
+}
+seed7 mix {
+  runs: 30000,
+  low: 82,
+  sameAsBuilt: 82,
+  with0: 0,
+  readsPaid: 27,
+  newOrderDep: 0
+}
+
+# seed 2, 4000 histories x 6 orders, with parts of the rule removed (recorded from the run above)
+built    hidden/d 293/303/133  hidden/s 1460/1513/672  none/d 1743/0/215  none/s 8717/0/1073  shown/d 1292/0/21  shown/s 6370/92/103 | orderDep 155 silent 319
+stated   hidden/d 321/408/0  hidden/s 1605/2040/0  none/d 1958/0/0  none/s 9790/0/0  shown/d 1313/0/0  shown/s 6484/81/0 | orderDep 50 newVsBuilt 0 silent 0
+nofig    shown/d 1293/20/0  shown/s 6373/192/0 (C12c out; other classes as stated)
+nonewer  shown/d 1313/0/0  shown/s 6473/92/0 (235-2's clause out)
+noorder  none/s 9571/0/219  hidden/s 1570/1940/135  shown/s 6470/81/14 | orderDep 181 newVsBuilt 100 (C12b's late write out)
+general  shown/s 6565/0/0 | orderDep 0 (the newest figure is the balance, with or without a $0.00)
