@@ -6,11 +6,11 @@ NOT READY. C12-1, re-entry 3. Three of four C18 repairs are cleared. Repair 4 is
 
 ## Next action
 
-DC-10 and DC-11 are answered (OWNER-2026-12-24.md). The design is frozen (fix-C18/APPROVAL.yaml, digest 3af79c86). Repair 4's last two changes are built (build/C18-S4-R3-REPORT.md). Fold code review 3/14 (build/C18-S4-REVIEW-3.md) and the blind working of ten extra rows (scenarios/REVIEW-C18-R4-C-EXTRA.md; add C10e's user-entry row as a test). Then the integrated review, outer cycle 19 and verification.
+DC-10 and DC-11 are answered (OWNER-2026-12-24.md). The design is frozen (fix-C18/APPROVAL.yaml, digest 3af79c86). Repair 4's last two changes are built (build/C18-S4-R3-REPORT.md). Code review 3/14 returned two findings (build/C18-S4-REVIEW-3.md), both the result from before this fix, and both stated in the design. An adjudicator rules (brief /home/claude/adj4). After the ruling: add C10e's user-entry row as a test (scenarios/REVIEW-C18-R4-C-EXTRA.md row 10) and restore `toThrow('repeated_key')` at reviewCycle18.test.ts:4300. Then the integrated review, outer cycle 19 and verification.
 
 ## In flight
 
-Code review 3/14 of repair 4 on an export at /home/claude/rv3, and the extra rows. Assignments 222/231, re-gates 10/12, cycles 26/29, returns 26/40, repair 4 review 3/14, outer 18/31. Publish only to the item branch. Read OWNER-2026-12-20.md to OWNER-2026-12-24.md.
+Adjudication 4 of code review 3's F1 and F2. Assignments 222/231, re-gates 10/12, cycles 26/29, returns 26/40, repair 4 review 3/14, outer 18/31. Publish only to the item branch. Read OWNER-2026-12-20.md to OWNER-2026-12-24.md.
 
 ## Existing closing obligations
 

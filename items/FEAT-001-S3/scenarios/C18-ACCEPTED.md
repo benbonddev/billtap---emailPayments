@@ -183,3 +183,5 @@ REVIEW-C18-R4-C.md, rulings RULING-C18-R4-C.md. The rulings govern, then the com
 - No money figure differs between the two workings but `18-receipt`'s, which is ruled: it asks.
 - S-81 `13-26` in one interpretation asserts the refusal, as `13-25` does.
 - Results that depend on which of two receipts is decided first are asserted only as section 4.2 of the comparison says.
+- Ten more rows (S-82-EXTRA.inputs.md), worked blind in REVIEW-C18-R4-C-EXTRA.md: the nine the developer worked from
+  C10d agree in every figure, rule and card; the tenth is C10e's card for the user's failed entry.
