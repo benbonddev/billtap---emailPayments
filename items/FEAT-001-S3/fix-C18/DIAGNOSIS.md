@@ -2081,3 +2081,11 @@ Next: impact round c13 on C12, a scoped re-gate, a fresh closing review.
 - *Checked:* 1432 tests with their values unchanged; the sweeps in APPROACH.md with the own statement drawn: 715 order-dependent cases before, 0 after.
 
 The last allowed re-gate is spent. STOP-18.
+
+## 74. Stop triage 21 folded
+
+- The assessor built the rule from the packet and found two histories where reading order still decided the money, and did not as built: a late own **$0.00** left out of the clause, and a closure tested on BillTap's lower amount before the cycle's own statement was read (one history read paid with $50 owed in 3 of 24 orders).
+- *The cause behind gates 225, 226 and this:* once the rule reads the cycle's amount, every place that writes, drops or replaces that amount decides money. The clause is now one sentence: the cycle's amount is what its newest own statement says, whenever that statement is read. Its $0.00 exception and the user exception are both gone.
+- *The second change* uses the one the engine already makes when a return reopens such a cycle. No new change kind.
+- *Not taken:* testing the closure on step 5 alone. It gives the same money, but leaves rows (15) and (16) settled and unclosed, and it was not run with the second change.
+- *Checked:* 1432 tests, values unchanged; 526,976 runs of the assessor's histories, no order-dependent case that is not so as built; the amount itself never depends on order; its four named histories, one figure each; my own sweeps unchanged. X56 records two older forms seen in the residue.

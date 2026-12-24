@@ -1,0 +1,240 @@
+== f91
+226-1 own late varies 8000 true 0 :: 0* open x6
+226-1 own late fixed 12000 true 0 :: 0* open x5 | 0* settled_per_statement x1
+226-1 own late fixed 10000 true 0 :: 0* open x6
+226-1 own late fixed 8000 true 0 :: 0* open x6
+226-1 low: B8000 T15000 100+50, 100 back, true 10000 :: 10000 open x3 | 0* settled_per_statement x3
+226-2 assumed 8000 +2000, 2000 back :: 0* open x2
+226-2 assumed 8000 +2000, 8000 back :: 6000 open x1 | 0* settled_per_statement x1
+note1 B8000 one 10000 back :: 8000 open x1 | 0* settled_per_statement x1
+C12 main two, one back :: 0* open x2
+C12 main varies no stmt :: 0* open x2
+C12 one, back :: 10000 open x1 | 0* settled_per_statement x1
+NEW own+own0+next0 varies 10000 pays 1 true 10000 :: 10000 open x8 | 0* settled_per_statement x8 | 0* nothing_due x8
+NEW own+own0+next0 varies 10000 pays 2 true 0 :: 10000 open x8 | 0* settled_per_statement x4 | 0* nothing_due x12
+NEW own+own0+next0 fixed 8000 pays 1 true 10000 :: 10000 open x8 | 0* settled_per_statement x8 | 0* nothing_due x8
+NEW own+own0+next0 fixed 8000 pays 2 true 0 :: 10000 open x8 | 0* settled_per_statement x4 | 0* nothing_due x12
+NEW own+own0+next0 fixed 12000 pays 1 true 10000 :: 10000 open x11 | 0* settled_per_statement x8 | 0* nothing_due x5
+NEW own+own0+next0 fixed 12000 pays 2 true 0 :: 10000 open x8 | 0* settled_per_statement x6 | 0* nothing_due x10
+NEW own+own0+next0 fixed 10000 pays 1 true 10000 :: 10000 open x8 | 0* settled_per_statement x8 | 0* nothing_due x8
+NEW own+own0+next0 fixed 10000 pays 2 true 0 :: 10000 open x8 | 0* settled_per_statement x4 | 0* nothing_due x12
+PD own late :: 17000 open x10 | 15000 open x4 | 0* settled_per_statement x10
+X55 60 paid, zeros May6 Jun10, back May9 true 0 :: 6000 open x1 | 0* settled_per_statement x5
+X55 own0 Apr25 next0 May6 back May4 true 0 :: 10000 open x2 | 0* settled_per_statement x2 | 0* nothing_due x2
+X55 carry row 40 paid between zeros, back after, true 0 :: 0* settled_per_statement x4 | 4000 open x2
+X28 receipt 05-02 retry scheduled :: R9.same_payment/auto owes 0
+X28 receipt 05-02 no retry :: R9.kept_as_evidence/ignore owes 10000
+X28 receipt 05-03 retry scheduled :: R9.same_payment/auto owes 0
+X28 receipt 05-03 no retry :: R9.kept_as_evidence/ignore owes 10000
+X28 receipt 05-05 retry scheduled :: R9.same_payment/auto owes 0
+X28 receipt 05-05 no retry :: R9.ask/ask+card owes 10000
+X28 receipt 05-07 retry scheduled :: R9.same_payment/auto owes 0
+X28 receipt 05-07 no retry :: R9.ask/ask+card owes 10000
+X28 receipt 05-02 receipt no. retry scheduled :: R9.same_payment/auto owes 0
+X28 receipt 05-02 receipt no. no retry :: R9.kept_as_evidence/ignore owes 10000
+X28 receipt 05-02 both numbered retry scheduled :: R9.kept_as_evidence/ignore owes 10000
+X28 receipt 05-02 both numbered no retry :: R9.kept_as_evidence/ignore owes 10000
+X28 receipt 05-02 reported only retry scheduled :: R9.same_payment/auto owes 0
+X28 receipt 05-02 reported only no retry :: R9.kept_as_evidence/ignore owes 10000
+X28 receipt 05-02 reported, both numbered retry scheduled :: R9.same_payment/auto owes 0
+X28 receipt 05-02 reported, both numbered no retry :: R9.kept_as_evidence/ignore owes 10000
+== built
+226-1 own late varies 8000 true 0 :: 10000 open x6
+226-1 own late fixed 12000 true 0 :: 10000 open x6
+226-1 own late fixed 10000 true 0 :: 10000 open x6
+226-1 own late fixed 8000 true 0 :: 10000 open x6
+226-1 low: B8000 T15000 100+50, 100 back, true 10000 :: 10000 open x6
+226-2 assumed 8000 +2000, 2000 back :: 2000 open x2
+226-2 assumed 8000 +2000, 8000 back :: 8000 open x2
+note1 B8000 one 10000 back :: 10000 open x2
+C12 main two, one back :: 10000 open x2
+C12 main varies no stmt :: 10000 open x2
+C12 one, back :: 10000 open x2
+NEW own+own0+next0 varies 10000 pays 1 true 10000 :: 10000 open x24
+NEW own+own0+next0 varies 10000 pays 2 true 0 :: 10000 open x24
+NEW own+own0+next0 fixed 8000 pays 1 true 10000 :: 10000 open x24
+NEW own+own0+next0 fixed 8000 pays 2 true 0 :: 10000 open x24
+NEW own+own0+next0 fixed 12000 pays 1 true 10000 :: 10000 open x24
+NEW own+own0+next0 fixed 12000 pays 2 true 0 :: 10000 open x24
+NEW own+own0+next0 fixed 10000 pays 1 true 10000 :: 10000 open x24
+NEW own+own0+next0 fixed 10000 pays 2 true 0 :: 10000 open x24
+PD own late :: 15000 open x24
+X55 60 paid, zeros May6 Jun10, back May9 true 0 :: 6000 open x1 | 0* settled_per_statement x5
+X55 own0 Apr25 next0 May6 back May4 true 0 :: 10000 open x1 | 0* settled_per_statement x3 | 0* open x2
+X55 carry row 40 paid between zeros, back after, true 0 :: 0* settled_per_statement x3 | 4000 open x3
+X28 receipt 05-02 retry scheduled :: R9.same_payment/auto owes 0
+X28 receipt 05-02 no retry :: R9.kept_as_evidence/ignore owes 10000
+X28 receipt 05-03 retry scheduled :: R9.same_payment/auto owes 0
+X28 receipt 05-03 no retry :: R9.kept_as_evidence/ignore owes 10000
+X28 receipt 05-05 retry scheduled :: R9.same_payment/auto owes 0
+X28 receipt 05-05 no retry :: R9.ask/ask+card owes 10000
+X28 receipt 05-07 retry scheduled :: R9.same_payment/auto owes 0
+X28 receipt 05-07 no retry :: R9.ask/ask+card owes 10000
+X28 receipt 05-02 receipt no. retry scheduled :: R9.same_payment/auto owes 0
+X28 receipt 05-02 receipt no. no retry :: R9.kept_as_evidence/ignore owes 10000
+X28 receipt 05-02 both numbered retry scheduled :: R9.kept_as_evidence/ignore owes 10000
+X28 receipt 05-02 both numbered no retry :: R9.kept_as_evidence/ignore owes 10000
+X28 receipt 05-02 reported only retry scheduled :: R9.same_payment/auto owes 0
+X28 receipt 05-02 reported only no retry :: R9.kept_as_evidence/ignore owes 10000
+X28 receipt 05-02 reported, both numbered retry scheduled :: R9.same_payment/auto owes 0
+X28 receipt 05-02 reported, both numbered no retry :: R9.kept_as_evidence/ignore owes 10000
+== rule
+226-1 own late varies 8000 true 0 :: 0* open x6
+226-1 own late fixed 12000 true 0 :: 0* open x6
+226-1 own late fixed 10000 true 0 :: 0* open x6
+226-1 own late fixed 8000 true 0 :: 0* open x6
+226-1 low: B8000 T15000 100+50, 100 back, true 10000 :: 10000 open x6
+226-2 assumed 8000 +2000, 2000 back :: 2000 open x2
+226-2 assumed 8000 +2000, 8000 back :: 8000 open x2
+note1 B8000 one 10000 back :: 8000 open x2
+C12 main two, one back :: 0* open x2
+C12 main varies no stmt :: 10000 open x2
+C12 one, back :: 10000 open x2
+NEW own+own0+next0 varies 10000 pays 1 true 10000 :: 10000 open x24
+NEW own+own0+next0 varies 10000 pays 2 true 0 :: 10000 open x16 | 0* open x8
+NEW own+own0+next0 fixed 8000 pays 1 true 10000 :: 8000 open x16 | 10000 open x8
+NEW own+own0+next0 fixed 8000 pays 2 true 0 :: 0* nothing_due x12 | 0* open x12
+NEW own+own0+next0 fixed 12000 pays 1 true 10000 :: 10000 open x24
+NEW own+own0+next0 fixed 12000 pays 2 true 0 :: 2000 open x16 | 0* open x8
+NEW own+own0+next0 fixed 10000 pays 1 true 10000 :: 10000 open x24
+NEW own+own0+next0 fixed 10000 pays 2 true 0 :: 0* nothing_due x12 | 0* open x12
+PD own late :: 5000 open x21 | 0* settled_per_statement x3
+X55 60 paid, zeros May6 Jun10, back May9 true 0 :: 6000 open x1 | 0* settled_per_statement x5
+X55 own0 Apr25 next0 May6 back May4 true 0 :: 10000 open x1 | 0* settled_per_statement x3 | 0* open x2
+X55 carry row 40 paid between zeros, back after, true 0 :: 0* settled_per_statement x3 | 4000 open x3
+X28 receipt 05-02 retry scheduled :: R9.same_payment/auto owes 0
+X28 receipt 05-02 no retry :: R9.kept_as_evidence/ignore owes 10000
+X28 receipt 05-03 retry scheduled :: R9.same_payment/auto owes 0
+X28 receipt 05-03 no retry :: R9.kept_as_evidence/ignore owes 10000
+X28 receipt 05-05 retry scheduled :: R9.same_payment/auto owes 0
+X28 receipt 05-05 no retry :: R9.ask/ask+card owes 10000
+X28 receipt 05-07 retry scheduled :: R9.same_payment/auto owes 0
+X28 receipt 05-07 no retry :: R9.ask/ask+card owes 10000
+X28 receipt 05-02 receipt no. retry scheduled :: R9.same_payment/auto owes 0
+X28 receipt 05-02 receipt no. no retry :: R9.kept_as_evidence/ignore owes 10000
+X28 receipt 05-02 both numbered retry scheduled :: R9.kept_as_evidence/ignore owes 10000
+X28 receipt 05-02 both numbered no retry :: R9.kept_as_evidence/ignore owes 10000
+X28 receipt 05-02 reported only retry scheduled :: R9.same_payment/auto owes 0
+X28 receipt 05-02 reported only no retry :: R9.auto/auto+card owes 0
+X28 receipt 05-02 reported, both numbered retry scheduled :: R9.same_payment/auto owes 0
+X28 receipt 05-02 reported, both numbered no retry :: R9.auto/auto+card owes 0
+== Z
+226-1 own late varies 8000 true 0 :: 0* open x6
+226-1 own late fixed 12000 true 0 :: 0* open x6
+226-1 own late fixed 10000 true 0 :: 0* open x6
+226-1 own late fixed 8000 true 0 :: 0* open x6
+226-1 low: B8000 T15000 100+50, 100 back, true 10000 :: 10000 open x6
+226-2 assumed 8000 +2000, 2000 back :: 2000 open x2
+226-2 assumed 8000 +2000, 8000 back :: 8000 open x2
+note1 B8000 one 10000 back :: 8000 open x2
+C12 main two, one back :: 0* open x2
+C12 main varies no stmt :: 10000 open x2
+C12 one, back :: 10000 open x2
+NEW own+own0+next0 varies 10000 pays 1 true 10000 :: 10000 open x24
+NEW own+own0+next0 varies 10000 pays 2 true 0 :: 10000 open x24
+NEW own+own0+next0 fixed 8000 pays 1 true 10000 :: 8000 open x24
+NEW own+own0+next0 fixed 8000 pays 2 true 0 :: 0* nothing_due x12 | 0* open x12
+NEW own+own0+next0 fixed 12000 pays 1 true 10000 :: 10000 open x24
+NEW own+own0+next0 fixed 12000 pays 2 true 0 :: 2000 open x24
+NEW own+own0+next0 fixed 10000 pays 1 true 10000 :: 10000 open x24
+NEW own+own0+next0 fixed 10000 pays 2 true 0 :: 0* nothing_due x12 | 0* open x12
+PD own late :: 5000 open x21 | 0* settled_per_statement x3
+X55 60 paid, zeros May6 Jun10, back May9 true 0 :: 6000 open x1 | 0* settled_per_statement x5
+X55 own0 Apr25 next0 May6 back May4 true 0 :: 10000 open x1 | 0* settled_per_statement x3 | 0* open x2
+X55 carry row 40 paid between zeros, back after, true 0 :: 0* settled_per_statement x3 | 4000 open x3
+X28 receipt 05-02 retry scheduled :: R9.same_payment/auto owes 0
+X28 receipt 05-02 no retry :: R9.kept_as_evidence/ignore owes 10000
+X28 receipt 05-03 retry scheduled :: R9.same_payment/auto owes 0
+X28 receipt 05-03 no retry :: R9.kept_as_evidence/ignore owes 10000
+X28 receipt 05-05 retry scheduled :: R9.same_payment/auto owes 0
+X28 receipt 05-05 no retry :: R9.ask/ask+card owes 10000
+X28 receipt 05-07 retry scheduled :: R9.same_payment/auto owes 0
+X28 receipt 05-07 no retry :: R9.ask/ask+card owes 10000
+X28 receipt 05-02 receipt no. retry scheduled :: R9.same_payment/auto owes 0
+X28 receipt 05-02 receipt no. no retry :: R9.kept_as_evidence/ignore owes 10000
+X28 receipt 05-02 both numbered retry scheduled :: R9.kept_as_evidence/ignore owes 10000
+X28 receipt 05-02 both numbered no retry :: R9.kept_as_evidence/ignore owes 10000
+X28 receipt 05-02 reported only retry scheduled :: R9.same_payment/auto owes 0
+X28 receipt 05-02 reported only no retry :: R9.auto/auto+card owes 0
+X28 receipt 05-02 reported, both numbered retry scheduled :: R9.same_payment/auto owes 0
+X28 receipt 05-02 reported, both numbered no retry :: R9.auto/auto+card owes 0
+== ZR
+226-1 own late varies 8000 true 0 :: 0* open x6
+226-1 own late fixed 12000 true 0 :: 0* open x6
+226-1 own late fixed 10000 true 0 :: 0* open x6
+226-1 own late fixed 8000 true 0 :: 0* open x6
+226-1 low: B8000 T15000 100+50, 100 back, true 10000 :: 10000 open x6
+226-2 assumed 8000 +2000, 2000 back :: 2000 open x2
+226-2 assumed 8000 +2000, 8000 back :: 8000 open x2
+note1 B8000 one 10000 back :: 8000 open x2
+C12 main two, one back :: 0* open x2
+C12 main varies no stmt :: 10000 open x2
+C12 one, back :: 10000 open x2
+NEW own+own0+next0 varies 10000 pays 1 true 10000 :: 10000 open x24
+NEW own+own0+next0 varies 10000 pays 2 true 0 :: 10000 open x24
+NEW own+own0+next0 fixed 8000 pays 1 true 10000 :: 8000 open x24
+NEW own+own0+next0 fixed 8000 pays 2 true 0 :: 0* nothing_due x12 | 0* open x12
+NEW own+own0+next0 fixed 12000 pays 1 true 10000 :: 10000 open x24
+NEW own+own0+next0 fixed 12000 pays 2 true 0 :: 2000 open x24
+NEW own+own0+next0 fixed 10000 pays 1 true 10000 :: 10000 open x24
+NEW own+own0+next0 fixed 10000 pays 2 true 0 :: 0* nothing_due x12 | 0* open x12
+PD own late :: 5000 open x24
+X55 60 paid, zeros May6 Jun10, back May9 true 0 :: 6000 open x1 | 0* settled_per_statement x5
+X55 own0 Apr25 next0 May6 back May4 true 0 :: 10000 open x1 | 0* settled_per_statement x3 | 0* open x2
+X55 carry row 40 paid between zeros, back after, true 0 :: 0* settled_per_statement x3 | 4000 open x3
+X28 receipt 05-02 retry scheduled :: R9.same_payment/auto owes 0
+X28 receipt 05-02 no retry :: R9.kept_as_evidence/ignore owes 10000
+X28 receipt 05-03 retry scheduled :: R9.same_payment/auto owes 0
+X28 receipt 05-03 no retry :: R9.kept_as_evidence/ignore owes 10000
+X28 receipt 05-05 retry scheduled :: R9.same_payment/auto owes 0
+X28 receipt 05-05 no retry :: R9.ask/ask+card owes 10000
+X28 receipt 05-07 retry scheduled :: R9.same_payment/auto owes 0
+X28 receipt 05-07 no retry :: R9.ask/ask+card owes 10000
+X28 receipt 05-02 receipt no. retry scheduled :: R9.same_payment/auto owes 0
+X28 receipt 05-02 receipt no. no retry :: R9.kept_as_evidence/ignore owes 10000
+X28 receipt 05-02 both numbered retry scheduled :: R9.kept_as_evidence/ignore owes 10000
+X28 receipt 05-02 both numbered no retry :: R9.kept_as_evidence/ignore owes 10000
+X28 receipt 05-02 reported only retry scheduled :: R9.same_payment/auto owes 0
+X28 receipt 05-02 reported only no retry :: R9.auto/auto+card owes 0
+X28 receipt 05-02 reported, both numbered retry scheduled :: R9.same_payment/auto owes 0
+X28 receipt 05-02 reported, both numbered no retry :: R9.auto/auto+card owes 0
+== ZX
+226-1 own late varies 8000 true 0 :: 0* open x6
+226-1 own late fixed 12000 true 0 :: 0* open x6
+226-1 own late fixed 10000 true 0 :: 0* open x6
+226-1 own late fixed 8000 true 0 :: 0* open x6
+226-1 low: B8000 T15000 100+50, 100 back, true 10000 :: 10000 open x6
+226-2 assumed 8000 +2000, 2000 back :: 2000 open x2
+226-2 assumed 8000 +2000, 8000 back :: 8000 open x2
+note1 B8000 one 10000 back :: 8000 open x2
+C12 main two, one back :: 0* open x2
+C12 main varies no stmt :: 10000 open x2
+C12 one, back :: 10000 open x2
+NEW own+own0+next0 varies 10000 pays 1 true 10000 :: 10000 open x24
+NEW own+own0+next0 varies 10000 pays 2 true 0 :: 10000 open x24
+NEW own+own0+next0 fixed 8000 pays 1 true 10000 :: 8000 open x24
+NEW own+own0+next0 fixed 8000 pays 2 true 0 :: 0* settled_per_statement x12 | 0* open x12
+NEW own+own0+next0 fixed 12000 pays 1 true 10000 :: 10000 open x24
+NEW own+own0+next0 fixed 12000 pays 2 true 0 :: 2000 open x24
+NEW own+own0+next0 fixed 10000 pays 1 true 10000 :: 10000 open x24
+NEW own+own0+next0 fixed 10000 pays 2 true 0 :: 0* settled_per_statement x12 | 0* open x12
+PD own late :: 5000 open x21 | 0* settled_per_statement x3
+X55 60 paid, zeros May6 Jun10, back May9 true 0 :: 0* settled_per_statement x6
+X55 own0 Apr25 next0 May6 back May4 true 0 :: 0* settled_per_statement x4 | 0* open x2
+X55 carry row 40 paid between zeros, back after, true 0 :: 4000 open x6
+X28 receipt 05-02 retry scheduled :: R9.same_payment/auto owes 0
+X28 receipt 05-02 no retry :: R9.kept_as_evidence/ignore owes 10000
+X28 receipt 05-03 retry scheduled :: R9.same_payment/auto owes 0
+X28 receipt 05-03 no retry :: R9.kept_as_evidence/ignore owes 10000
+X28 receipt 05-05 retry scheduled :: R9.same_payment/auto owes 0
+X28 receipt 05-05 no retry :: R9.ask/ask+card owes 10000
+X28 receipt 05-07 retry scheduled :: R9.same_payment/auto owes 0
+X28 receipt 05-07 no retry :: R9.ask/ask+card owes 10000
+X28 receipt 05-02 receipt no. retry scheduled :: R9.same_payment/auto owes 0
+X28 receipt 05-02 receipt no. no retry :: R9.kept_as_evidence/ignore owes 10000
+X28 receipt 05-02 both numbered retry scheduled :: R9.kept_as_evidence/ignore owes 10000
+X28 receipt 05-02 both numbered no retry :: R9.kept_as_evidence/ignore owes 10000
+X28 receipt 05-02 reported only retry scheduled :: R9.same_payment/auto owes 0
+X28 receipt 05-02 reported only no retry :: R9.auto/auto+card owes 0
+X28 receipt 05-02 reported, both numbered retry scheduled :: R9.same_payment/auto owes 0
+X28 receipt 05-02 reported, both numbered no retry :: R9.auto/auto+card owes 0

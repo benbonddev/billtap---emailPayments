@@ -126,7 +126,7 @@ diff -ru a/src/engine/combine.ts src/engine/combine.ts
    if (cs?.settledAmount !== undefined) {
 diff -ru a/src/engine/decide.ts src/engine/decide.ts
 --- a/src/engine/decide.ts	2026-12-24 17:44:01.976172721 +0000
-+++ b/src/engine/decide.ts	2026-12-24 18:45:42.533509126 +0000
++++ b/src/engine/decide.ts	2026-12-24 19:17:03.121917668 +0000
 @@ -1015,12 +1015,13 @@
   * owes nothing. Read without a dominating closure; only an older statement closure can be lifted. */
  function zeroStatementChanges(
@@ -148,8 +148,8 @@ diff -ru a/src/engine/decide.ts src/engine/decide.ts
    const staleBalance = olderThanBalance(state, res.occurrence, statementDate);
 -  if (sets && chosen?.amountCents !== undefined && !staleBalance) {
 +  // Older than the balance but the newest of the cycle's own statements read: the balance stands, and the statement still
-+  // says what the cycle's amount and minimum are, as when it is read first (C12). It lifts, closes and replaces nothing.
-+  const amountOnly = staleBalance && statementDate !== undefined && !olderStatement && (chosen?.amountCents ?? 0) > 0;
++  // says what the cycle's amount and minimum are, a $0.00 included, as when it is read first (C12).
++  const amountOnly = staleBalance && statementDate !== undefined && !olderStatement;
 +  if (sets && chosen?.amountCents !== undefined && (!staleBalance || amountOnly)) {
      const basis = bill.cardTarget === 'minimum_due' && chosen.meaning === 'minimum_due' ? 'minimum_due' : 'statement';
      change.expected = { amountCents: chosen.amountCents, basis };
@@ -163,8 +163,15 @@ diff -ru a/src/engine/decide.ts src/engine/decide.ts
    // An equal-date, equal-figure repeat keeps the financial basis after a later return.
    // The independent own statement date, expected amount and minimum still apply above.
    const sameFigure = statementDate !== undefined && (statementClosure(cs) && cs?.closedAsOf === statementDate
-@@ -1073,7 +1077,9 @@
+@@ -1071,9 +1075,16 @@
+       out.changes.push({ kind: 'set_balance_assertion', occurrence: res.occurrence, amountCents: amount, statementDate });
+     }
    }
++  // A closure that rested on a lower amount becomes the $0.00 balance it was when the amount it now has leaves it owing (C12).
++  if (amountOnly && change.expected !== undefined) {
++    const lift = statementClosureAsBalance(state, res.occurrence);
++    if ((combinedOf(res.occurrence, applyChanges(state, [change, ...lift], -1))?.remainingCents ?? 0) > 0) out.changes.push(...lift);
++  }
    if (!res.cand.view.statementSeen) out.changes.push({ kind: 'update_binding', bindingId: res.cand.view.bindingId, set: { statementSeen: true } });
    if (amount === 0 && !sameFigure) {
 -    out.changes.push(...zeroStatementChanges(state, res.occurrence, statementDate, 'nothing_due', replace));

@@ -1,0 +1,26 @@
+B dependent 467 of 3173 | dependent here not as built 0 | as built not here 0
+    {}
+R dependent 472 of 3173 | dependent here not as built 69 | as built not here 64
+    {'next0+own+own0': 40, 'next0+own0+ownB': 10, 'next0+own+own0+ownB': 10, 'next0+own0': 7, 'next0+own+pd': 2}
+Z dependent 370 of 3173 | dependent here not as built 2 | as built not here 99
+    {'next0+own+pd': 2}
+ZS dependent 370 of 3173 | dependent here not as built 2 | as built not here 99
+    {'next0+own+pd': 2}
+ZX dependent 36 of 3173 | dependent here not as built 2 | as built not here 433
+    {'next0+own+pd': 2}
+ZR dependent 368 of 3173 | dependent here not as built 0 | as built not here 99
+    {}
+ZRX dependent 34 of 3173 | dependent here not as built 0 | as built not here 433
+    {}
+== e1
+Tests:       1167 passed, 1167 total
+== e2
+Tests:       1167 passed, 1167 total
+== e3
+Tests:       1167 passed, 1167 total
+== e4
+  ● [logic] synthetic S-76 earlier-cycle zero, C18-10b/o/p/q › nothing-due-closed: preserve old open closure authority and separate payment-settled evidence
+  ● [logic] synthetic S-76 earlier-cycle zero, C18-10b/o/p/q › statement-closed: preserve old open closure authority and separate payment-settled evidence
+  ● [logic] synthetic S-76 supplementary earlier-cycle state and date controls › nothing-due: excluded and card-only controls
+  ● [logic] synthetic S-76 supplementary earlier-cycle state and date controls › statement-closed: excluded and card-only controls
+Tests:       4 failed, 1163 passed, 1167 total

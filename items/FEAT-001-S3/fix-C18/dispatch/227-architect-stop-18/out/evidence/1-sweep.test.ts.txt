@@ -1,0 +1,111 @@
+import { writeFileSync } from 'fs';
+import { decide } from '../decide';
+import { replay } from '../replay';
+import { applyChanges } from '../state';
+import { combinedOf } from '../combine';
+import { alloc, at, attempt, bill, binding, claim, cycle, ev, input, interp, loc, occ, openOcc, tpl, verified } from './fixturesA';
+import type { ClaimView, DecideInput, EngineState } from '../types';
+const M = (d: number) => '2026-05-' + String(d).padStart(2, '0');
+const K = 'b@2026-05-01', N = 'b@2026-06-01', J = 'b@2026-07-01';
+type P = { id: string; c: number; on: string; ret?: string; host?: boolean };
+type S = { pd?: [number, string]; own2?: [number, string];  kind: 'fixed' | 'varies' | 'unset'; B: number; T: number; own?: string; ownZero?: string; ps: P[]; zeros: string[]; target?: 'minimum_due'; user?: number; assumed?: number };
+let replays = 0, badReplay = 0;
+function start(s: S): DecideInput {
+  const hosts = s.ps.filter((p) => p.host).map((p) => ({ paymentId: p.id, amountCents: p.c, paidOn: p.on, intent: 'partial' as const }));
+  const k = occ('b', '2026-05-01', { owed: s.B, remaining: Math.max(0, s.B - hosts.reduce((a, p) => a + p.amountCents, 0)), payments: hosts });
+  let i = input({
+    bills: [bill({ billId: 'b', kind: s.kind, ...(s.target ? { cardTarget: s.target } : {}), occurrences: [k, openOcc('b', '2026-06-01', s.B), openOcc('b', '2026-07-01', s.B)] })],
+    bindings: [binding({ billId: 'b', bindingId: 'bn', accountId: 'ac', directoryEntryId: 'e', autoBasis: { templateId: 't', digest: 'dg' }, statementSeen: true, accountSuffix: '15' } as never)],
+    cycles: [cycle(K, s.user ? { settledAmount: { amountCents: s.user, basis: 'user', decisionId: 'x', replacedCents: s.B } } : s.assumed ? { settledAmount: { amountCents: s.assumed, basis: 'assumed_from_range', decisionId: 'x', replacedCents: s.B } } : {}), cycle(N), cycle(J)],
+    verdict: verified(at(M(30)), 'acmepower.example'), now: at(M(30)), events: [],
+  });
+  for (const p of s.ps) if (!p.host) i = { ...i, attempts: [...i.attempts, attempt({ billId: 'b', id: p.id, effectiveDate: p.on, amountCents: p.c, source: 'recorded', confirmationNumber: 'C' + p.id })], allocations: [...i.allocations, alloc('al' + p.id, p.id, K, p.c)] };
+  return i;
+}
+type E = { n: string; c: ClaimView };
+function emails(s: S): E[] {
+  const out: E[] = [];
+  const m = s.target === 'minimum_due' ? 'minimum_due' as const : 'due' as const;
+  if (s.own) out.push({ n: 'own', c: claim('statement', [tpl(s.T, m, 'dg', 'l1')], s.own) });
+  if (s.ownZero) out.push({ n: 'own0', c: claim('statement', [tpl(0, m, 'dg', 'l1')], s.ownZero) });
+  s.zeros.forEach((z, n) => out.push({ n: 'z' + n, c: claim('statement', [tpl(7777, m, 'dg', 'l1'), tpl(0, 'past_due', 'dg', 'l2')], z) }));
+  if (s.own2) out.push({ n: 'ownB', c: claim('statement', [tpl(s.own2[0], m, 'dg', 'l1')], s.own2[1]) });
+  if (s.pd) out.push({ n: 'pd', c: claim('past_due', [tpl(s.pd[0], 'past_due', 'dg', 'l2')], s.pd[1]) });
+  for (const p of s.ps) if (p.ret) out.push({ n: 'r' + p.id, c: claim('returned', [loc(p.c, 'paid')], p.ret, p.host ? {} : { conf: 'C' + p.id }) });
+  return out;
+}
+const perms = <T,>(x: T[]): T[][] => x.length < 2 ? [x] : x.flatMap((v, i) => perms([...x.slice(0, i), ...x.slice(i + 1)]).map((r) => [v, ...r]));
+function go(s: S, order: E[]) {
+  let i = start(s); const log: string[] = [];
+  order.forEach((e, n) => {
+    const stamp = at('2026-06-20', '15:' + String(n).padStart(2, '0') + ':00.000');
+    i = { ...i, observation: { ...i.observation, id: 'o' + n, sentAt: at(e.c.effectiveDate) } as never, now: { device: stamp, anchored: { at: stamp, source: 'google_date', skewMs: 0 } },
+      events: [ev(0, interp('bn', [{ ...e.c, identifiers: [{ meaning: 'biller_account', value: '15' }] }]))] };
+    const ps = decide(i); let st: EngineState = i;
+    ps.forEach((p, x) => { replays++; const r = replay(i.observation.verdict, JSON.parse(JSON.stringify(p.inputs))); if (r.outcome !== p.outcome || r.ruleId !== p.ruleId) badReplay++;
+      log.push(e.n + ':' + p.ruleId + (p.cards.length ? '+card' : '') + (p.effects.some((f) => f.priority === 'high') ? '!' : '')); st = applyChanges(st, p.changes, x); });
+    i = { ...i, bindings: st.bindings, cycles: st.cycles, attempts: st.attempts.map((a) => ({ ...a, id: a.id.replace(/^@/, 'o' + n + '-') })), allocations: st.allocations.map((a) => ({ ...a, id: a.id.replace(/^@/, 'o' + n + '-'), attemptId: a.attemptId.replace(/^@/, 'o' + n + '-') })), overlays: st.overlays.map((a) => ({ ...a, id: a.id.replace(/^@/, 'o' + n + '-') })) };
+  });
+  const c = combinedOf(K, i)!; const cs = i.cycles.find((x) => x.occurrence === K)!;
+  return { r: c.remainingCents, settled: c.settled, log: log.join(' '), exp: cs.expected?.amountCents, min: cs.minimumDue?.amountCents, bal: cs.balanceAssertion, closed: cs.closedBy };
+}
+function truth(s: S) {
+  const D = [...s.zeros, ...(s.ownZero ? [s.ownZero] : [])].sort().pop()!;
+  const sum = (x: P[]) => x.reduce((a, p) => a + p.c, 0);
+  const at0 = s.ps.filter((p) => p.on <= D && !(p.ret && p.ret <= D));
+  const unseen = Math.max(0, s.T - sum(at0));
+  return Math.max(0, s.T - unseen - sum(s.ps.filter((p) => !p.ret)));
+}
+const pats: [string, number[][]][] = [['T', [[1]]], ['TT', [[1, 1]]], ['T.5', [[1, 0.5]]], ['T1.5', [[1, 1.5]]], ['.6 1', [[0.6, 1]]], ['.6 .4', [[0.6, 0.4]]], ['.6', [[0.6]]], ['1.5', [[1.5]]], ['1 .5 .5', [[1, 0.5, 0.5]]]];
+function rnd() {
+  let x = 227; const r = (n: number) => { x = (Math.imul(x, 1103515245) + 12345) >>> 0; return (x >>> 8) % n; };
+  const pick = <T,>(a: T[]): T => a[r(a.length)]!;
+  const tally = new Map<string, number[]>(); const ex = new Map<string, string[]>(); let runs = 0; const dump: string[] = [];
+  for (let h = 0; h < Number(process.env.RANDOM_RUN); h++) {
+    const n = 1 + r(3); let nr = 0;
+    const ps: P[] = Array.from({ length: n }, (_, j) => ({ id: 'p' + j, c: pick([10000, 5000, 6000, 4000, 15000]) + j, on: pick(['2026-04-20', '2026-04-24', '2026-04-26', M(5), M(8)]), ...(r(3) && nr < 2 ? (nr++, { ret: pick([M(4), M(7), M(9), M(10)]) }) : {}) })).map((p) => p.ret && p.ret < p.on ? { ...p, ret: M(10) } : p);
+    if (!nr) continue;
+    const s: S = { kind: pick(['fixed', 'unset', 'varies']), B: pick([10000, 8000, 12000]), T: pick([10000, 15000]), ps, zeros: r(5) ? [M(6)] : [] };
+    if (r(3)) s.own = '2026-04-10'; if (r(3) === 0) s.ownZero = pick(['2026-04-25', '2026-04-28']);
+    if (r(5) === 0) s.own2 = [9000, pick(['2026-04-15', '2026-04-27'])];
+    if (r(5) === 0) s.pd = [2000, pick([M(3), M(8)])];
+    if (r(5) === 0) s.user = 9000; else if (s.kind === 'varies' && r(4) === 0) s.assumed = 8000;
+    if (r(4) === 0) s.target = 'minimum_due';
+    const e = emails(s); if (e.length > 5 || e.length < 2) continue;
+    const res = perms(e).map((o) => go(s, o)); runs += res.length;
+    const key = [s.zeros.length ? 'next0' : '', s.own ? 'own' : '', s.ownZero ? 'own0' : '', s.own2 ? 'ownB' : '', s.pd ? 'pd' : ''].filter(Boolean).join('+');
+    const v = tally.get(key) ?? [0, 0, 0]; tally.set(key, v); v[0]++; dump.push(h + '\t' + key + '\t' + [...new Set(res.map((q) => q.r))].sort((a, b) => a - b).join(',') + '\t' + JSON.stringify(s));
+    if (new Set(res.map((q) => q.r)).size > 1) { v[1]++; const l = ex.get(key) ?? []; ex.set(key, l); if (l.length < 2) l.push(JSON.stringify(s) + ' => ' + [...new Map(res.map((q) => [q.r, q.r + ' [' + q.log + ' exp ' + q.exp + ' bal ' + JSON.stringify(q.bal?.amountCents) + ' ' + (q.closed ?? 'open') + ']'])).values()].join(' | ')); }
+    if (new Set(res.map((q) => q.exp + '/' + q.min)).size > 1) v[2]++;
+  }
+  writeFileSync(process.env.OUT! + '.tsv', dump.join('\n'));
+  writeFileSync(process.env.OUT!, ['runs ' + runs + ' replays ' + replays + ' bad ' + badReplay, 'key histories orderdepMoney orderdepExpected', ...[...tally].sort().map(([k, v]) => k + ' ' + v.join(' ')), ...[...ex].flatMap(([k, l]) => l.map((y) => k + ' :: ' + y))].join('\n'));
+}
+it('sweep', () => {
+  const out: string[] = []; const T = 10000; if (process.env.RANDOM_RUN) return rnd();
+  const tally = new Map<string, number[]>(); const ex: string[] = [];
+  const seen = (key: string, s: S) => {
+    const res = perms(emails(s)).map((o) => go(s, o)); const t = truth(s);
+    const v = tally.get(key) ?? [0, 0, 0, 0, 0, 0]; tally.set(key, v);
+    v[0]++; v[1] += res.length; const dep = new Set(res.map((r) => r.r + '/' + r.settled + '/' + r.exp + '/' + r.min)).size > 1; const depM = new Set(res.map((r) => r.r)).size > 1;
+    if (depM) v[2]++; if (dep) v[5]++;
+    for (const r of res) { if (r.r > t) v[3]++; if (r.r < t) v[4]++; }
+    if (depM || res.some((r) => r.r < t)) if (ex.filter((e) => e.startsWith(key)).length < 4) ex.push(key + ' ' + JSON.stringify(s) + ' true ' + t + ' got ' + [...new Set(res.map((r) => r.r + ' [' + r.log + ' exp ' + r.exp + ' ' + (r.closed ?? 'open') + ']'))].join(' | '));
+  };
+  for (const kind of ['fixed', 'unset', 'varies'] as const) for (const B of [T, 8000, 12000]) for (const own of [undefined, '2026-04-10'])
+    for (const mode of ['earlier', 'own', 'own+earlier', 'two']) for (const [, ps] of pats) for (const form of ['email', 'host']) for (const target of [undefined, 'minimum_due' as const]) {
+      const am = ps[0]!; const n = am.length; if (target && form === 'host') continue;
+      const D = '2026-04-28'; const Z = M(6);
+      for (let mask = 1; mask < 1 << n; mask++) { if (mask === 7) continue;
+        const rets = mode === 'two' ? [M(10), M(7)] : [M(9), M(10)]; let q = 0;
+        const P0: P[] = am.map((a, j) => ({ id: 'p' + j, c: a * T, on: ['2026-04-20', '2026-04-24', '2026-04-26'][j]!, ...(form === 'host' ? { host: true } : {}), ...(mask >> j & 1 ? { ret: rets[q++] ?? M(22) } : {}) }));
+        if (form === 'host' && new Set(P0.map((p) => p.c)).size < P0.length) continue;
+        const s: S = { kind, B, T, ps: P0, zeros: mode === 'own' ? [] : mode === 'two' ? [Z, '2026-06-10'] : [Z], ...(own ? { own } : {}), ...(mode.startsWith('own') ? { ownZero: D } : {}), ...(target ? { target } : {}) };
+        seen([mode, kind === 'varies' ? 'varies' : 'fixed/unset', B === T ? 'B=T' : B < T ? 'B<T' : 'B>T', own ? 'stmt' : 'nostmt'].join(','), s);
+      }
+    }
+  out.push('key | cases runs orderdepMoney tooHigh tooLow orderdepAny');
+  for (const [k, v] of [...tally].sort()) out.push(k + ' | ' + v.join(' '));
+  out.push('replays ' + replays + ' bad ' + badReplay, ...ex);
+  writeFileSync(process.env.OUT!, out.join('\n'));
+}, 1200000);

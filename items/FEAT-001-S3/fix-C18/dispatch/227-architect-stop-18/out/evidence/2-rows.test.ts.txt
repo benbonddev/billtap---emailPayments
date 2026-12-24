@@ -1,0 +1,91 @@
+import { writeFileSync } from 'fs';
+import { decide } from '../decide';
+import { replay } from '../replay';
+import { applyChanges } from '../state';
+import { combinedOf } from '../combine';
+import { alloc, at, attempt, bill, binding, claim, cycle, ev, input, interp, loc, occ, openOcc, tpl, verified } from './fixturesA';
+import type { ClaimView, DecideInput, EngineState } from '../types';
+const M = (d: number) => '2026-05-' + String(d).padStart(2, '0');
+const K = 'b@2026-05-01', N = 'b@2026-06-01', J = 'b@2026-07-01';
+type P = { id: string; c: number; on: string; ret?: string; host?: boolean };
+type S = { pd?: [number, string]; own2?: [number, string];  kind: 'fixed' | 'varies' | 'unset'; B: number; T: number; own?: string; ownZero?: string; ps: P[]; zeros: string[]; target?: 'minimum_due'; user?: number; assumed?: number };
+let replays = 0, badReplay = 0;
+function start(s: S): DecideInput {
+  const hosts = s.ps.filter((p) => p.host).map((p) => ({ paymentId: p.id, amountCents: p.c, paidOn: p.on, intent: 'partial' as const }));
+  const k = occ('b', '2026-05-01', { owed: s.B, remaining: Math.max(0, s.B - hosts.reduce((a, p) => a + p.amountCents, 0)), payments: hosts });
+  let i = input({
+    bills: [bill({ billId: 'b', kind: s.kind, ...(s.target ? { cardTarget: s.target } : {}), occurrences: [k, openOcc('b', '2026-06-01', s.B), openOcc('b', '2026-07-01', s.B)] })],
+    bindings: [binding({ billId: 'b', bindingId: 'bn', accountId: 'ac', directoryEntryId: 'e', autoBasis: { templateId: 't', digest: 'dg' }, statementSeen: true, accountSuffix: '15' } as never)],
+    cycles: [cycle(K, s.user ? { settledAmount: { amountCents: s.user, basis: 'user', decisionId: 'x', replacedCents: s.B } } : s.assumed ? { settledAmount: { amountCents: s.assumed, basis: 'assumed_from_range', decisionId: 'x', replacedCents: s.B } } : {}), cycle(N), cycle(J)],
+    verdict: verified(at(M(30)), 'acmepower.example'), now: at(M(30)), events: [],
+  });
+  for (const p of s.ps) if (!p.host) i = { ...i, attempts: [...i.attempts, attempt({ billId: 'b', id: p.id, effectiveDate: p.on, amountCents: p.c, source: 'recorded', confirmationNumber: 'C' + p.id })], allocations: [...i.allocations, alloc('al' + p.id, p.id, K, p.c)] };
+  return i;
+}
+type E = { n: string; c: ClaimView };
+function emails(s: S): E[] {
+  const out: E[] = [];
+  const m = s.target === 'minimum_due' ? 'minimum_due' as const : 'due' as const;
+  if (s.own) out.push({ n: 'own', c: claim('statement', [tpl(s.T, m, 'dg', 'l1')], s.own) });
+  if (s.ownZero) out.push({ n: 'own0', c: claim('statement', [tpl(0, m, 'dg', 'l1')], s.ownZero) });
+  s.zeros.forEach((z, n) => out.push({ n: 'z' + n, c: claim('statement', [tpl(7777, m, 'dg', 'l1'), tpl(0, 'past_due', 'dg', 'l2')], z) }));
+  if (s.own2) out.push({ n: 'ownB', c: claim('statement', [tpl(s.own2[0], m, 'dg', 'l1')], s.own2[1]) });
+  if (s.pd) out.push({ n: 'pd', c: claim('past_due', [tpl(s.pd[0], 'past_due', 'dg', 'l2')], s.pd[1]) });
+  for (const p of s.ps) if (p.ret) out.push({ n: 'r' + p.id, c: claim('returned', [loc(p.c, 'paid')], p.ret, p.host ? {} : { conf: 'C' + p.id }) });
+  return out;
+}
+const perms = <T,>(x: T[]): T[][] => x.length < 2 ? [x] : x.flatMap((v, i) => perms([...x.slice(0, i), ...x.slice(i + 1)]).map((r) => [v, ...r]));
+function go(s: S, order: E[]) {
+  let i = start(s); const log: string[] = [];
+  order.forEach((e, n) => {
+    const stamp = at('2026-06-20', '15:' + String(n).padStart(2, '0') + ':00.000');
+    i = { ...i, observation: { ...i.observation, id: 'o' + n, sentAt: at(e.c.effectiveDate) } as never, now: { device: stamp, anchored: { at: stamp, source: 'google_date', skewMs: 0 } },
+      events: [ev(0, interp('bn', [{ ...e.c, identifiers: [{ meaning: 'biller_account', value: '15' }] }]))] };
+    const ps = decide(i); let st: EngineState = i;
+    ps.forEach((p, x) => { replays++; const r = replay(i.observation.verdict, JSON.parse(JSON.stringify(p.inputs))); if (r.outcome !== p.outcome || r.ruleId !== p.ruleId) badReplay++;
+      log.push(e.n + ':' + p.ruleId + (p.cards.length ? '+card' : '') + (p.effects.some((f) => f.priority === 'high') ? '!' : '')); st = applyChanges(st, p.changes, x); });
+    i = { ...i, bindings: st.bindings, cycles: st.cycles, attempts: st.attempts.map((a) => ({ ...a, id: a.id.replace(/^@/, 'o' + n + '-') })), allocations: st.allocations.map((a) => ({ ...a, id: a.id.replace(/^@/, 'o' + n + '-'), attemptId: a.attemptId.replace(/^@/, 'o' + n + '-') })), overlays: st.overlays.map((a) => ({ ...a, id: a.id.replace(/^@/, 'o' + n + '-') })) };
+  });
+  const c = combinedOf(K, i)!; const cs = i.cycles.find((x) => x.occurrence === K)!;
+  return { r: c.remainingCents, settled: c.settled, log: log.join(' '), exp: cs.expected?.amountCents, min: cs.minimumDue?.amountCents, bal: cs.balanceAssertion, closed: cs.closedBy };
+}
+function truth(s: S) {
+  const D = [...s.zeros, ...(s.ownZero ? [s.ownZero] : [])].sort().pop()!;
+  const sum = (x: P[]) => x.reduce((a, p) => a + p.c, 0);
+  const at0 = s.ps.filter((p) => p.on <= D && !(p.ret && p.ret <= D));
+  const unseen = Math.max(0, s.T - sum(at0));
+  return Math.max(0, s.T - unseen - sum(s.ps.filter((p) => !p.ret)));
+}
+const pats: [string, number[][]][] = [['T', [[1]]], ['TT', [[1, 1]]], ['T.5', [[1, 0.5]]], ['T1.5', [[1, 1.5]]], ['.6 1', [[0.6, 1]]], ['.6 .4', [[0.6, 0.4]]], ['.6', [[0.6]]], ['1.5', [[1.5]]], ['1 .5 .5', [[1, 0.5, 0.5]]]];
+
+const rows: string[] = [];
+const show = (n: string, s: S) => { const m = new Map<string, number>(); for (const o of perms(emails(s))) { const q = go(s, o); const k = q.r + (q.settled ? '*' : '') + ' ' + (q.closed ?? 'open'); m.set(k, (m.get(k) ?? 0) + 1); } rows.push(n + ' :: ' + [...m].map(([k, c]) => k + ' x' + c).join(' | ')); };
+const p = (id: string, c: number, on: string, ret?: string): P => ({ id, c, on, ...(ret ? { ret } : {}) });
+it('rows', () => {
+  const two = [p('a', 10000, '2026-04-20', M(9)), p('b', 10000, '2026-04-24')];
+  for (const [k, B] of [['varies', 8000], ['fixed', 12000], ['fixed', 10000], ['fixed', 8000]] as const) show('226-1 own late ' + k + ' ' + B + ' true 0', { kind: k, B, T: 10000, own: '2026-04-10', ps: two, zeros: [M(6)] });
+  show('226-1 low: B8000 T15000 100+50, 100 back, true 10000', { kind: 'fixed', B: 8000, T: 15000, own: '2026-04-10', ps: [p('a', 10000, '2026-04-20', M(9)), p('b', 5000, '2026-04-24')], zeros: [M(6)] });
+  show('226-2 assumed 8000 +2000, 2000 back', { kind: 'varies', B: 8000, T: 10000, assumed: 8000, ps: [p('a', 8000, '2026-04-20'), p('b', 2000, '2026-04-24', M(9))], zeros: [M(6)] });
+  show('226-2 assumed 8000 +2000, 8000 back', { kind: 'varies', B: 8000, T: 10000, assumed: 8000, ps: [p('a', 8000, '2026-04-20', M(9)), p('b', 2000, '2026-04-24')], zeros: [M(6)] });
+  show('note1 B8000 one 10000 back', { kind: 'fixed', B: 8000, T: 10000, ps: [p('a', 10000, '2026-04-20', M(9))], zeros: [M(6)] });
+  show('C12 main two, one back', { kind: 'fixed', B: 10000, T: 10000, ps: two, zeros: [M(6)] });
+  show('C12 main varies no stmt', { kind: 'varies', B: 10000, T: 10000, ps: two, zeros: [M(6)] });
+  show('C12 one, back', { kind: 'fixed', B: 10000, T: 10000, ps: [two[0]!], zeros: [M(6)] });
+  for (const [k, B] of [['varies', 10000], ['fixed', 8000], ['fixed', 12000], ['fixed', 10000]] as const) for (const n of [1, 2]) show('NEW own+own0+next0 ' + k + ' ' + B + ' pays ' + n + ' true ' + (n === 1 ? 10000 : 0), { kind: k, B, T: 10000, own: '2026-04-10', ownZero: '2026-04-28', ps: two.slice(0, n), zeros: [M(6)] });
+  show('PD own late', { kind: 'fixed', B: 8000, T: 15000, own: '2026-04-10', pd: [2000, M(3)], ps: [p('a', 10000, '2026-04-24'), p('b', 15000, '2026-04-26', M(9))], zeros: [M(6)] });
+  show('X55 60 paid, zeros May6 Jun10, back May9 true 0', { kind: 'fixed', B: 10000, T: 10000, ps: [p('a', 6000, '2026-04-20', M(9))], zeros: [M(6), '2026-06-10'] });
+  show('X55 own0 Apr25 next0 May6 back May4 true 0', { kind: 'fixed', B: 10000, T: 10000, ownZero: '2026-04-25', ps: [p('a', 10000, '2026-04-20', M(4))], zeros: [M(6)] });
+  show('X55 carry row 40 paid between zeros, back after, true 0', { kind: 'fixed', B: 10000, T: 10000, ps: [p('a', 4000, M(8), '2026-05-20')], zeros: [M(6), M(12)] });
+  // X28
+  for (const [lab, rc, fconf, rconf, reported] of [['05-02', M(2), undefined, undefined, 0], ['05-03', M(3), undefined, undefined, 0], ['05-05', M(5), undefined, undefined, 0], ['05-07', M(7), undefined, undefined, 0], ['05-02 receipt no.', M(2), undefined, 'C1', 0], ['05-02 both numbered', M(2), 'C1', 'C1', 0], ['05-02 reported only', M(2), undefined, undefined, 1], ['05-02 reported, both numbered', M(2), 'C1', 'C1', 1]] as const) for (const retry of [true, false]) {
+    const i = start({ kind: 'fixed', B: 10000, T: 10000, ps: [], zeros: [] });
+    const at2 = [...(reported ? [] : [attempt({ billId: 'b', id: 'A', amountCents: 10000, effectiveDate: M(2), lifecycle: 'failed', endedOn: M(3), ...(fconf ? { confirmationNumber: fconf } : {}) })]), ...(retry ? [attempt({ billId: 'b', id: 'R', amountCents: 10000, effectiveDate: M(4), source: 'scheduled', lifecycle: 'scheduled' })] : [])];
+    const stamp = at(M(10));
+    const q = { ...i, attempts: at2, allocations: at2.map((a) => alloc('al' + a.id, a.id, K, 10000, a.id === 'A' ? at(M(3)) : undefined)), now: { device: stamp, anchored: { at: stamp, source: 'google_date' as const, skewMs: 0 } },
+      ...(reported ? { reportedFailures: [{ billId: 'b', observationId: 'o-r', claim: claim('returned', [loc(10000, 'paid')], M(3), fconf ? { conf: fconf } : {}) }] } : {}),
+      events: [ev(0, interp('bn', [{ ...claim('received', [loc(10000, 'paid')], rc, rconf ? { conf: rconf } : {}), identifiers: [{ meaning: 'biller_account' as const, value: '15' }] }]))] } as never as DecideInput;
+    const ps = decide(q); let st: EngineState = q; ps.forEach((x, n) => { st = applyChanges(st, x.changes, n); });
+    const c = combinedOf(K, st)!; rows.push('X28 receipt ' + lab + (retry ? ' retry scheduled' : ' no retry') + ' :: ' + ps.map((x) => x.ruleId + '/' + x.outcome + (x.cards.length ? '+card' : '')).join(',') + ' owes ' + c.remainingCents);
+  }
+  writeFileSync(process.env.OUT!, rows.join('\n'));
+});

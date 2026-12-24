@@ -393,3 +393,4 @@ Integrated review 1 and adjudication 5, 2026-12-24 (§70): design reopened for C
 Impact round c13 folded, 2026-12-24 (§71): C12 applies only where the cycle's amount is known.
 Gate 225 folded, 2026-12-24 (§72): "known amount" defined; one amount for the closure test and later reads; `unset` counts as fixed; the seam is a required field.
 Gate 226 folded, 2026-12-24 (§73): a late statement of the cycle's own keeps its amount; an assumed amount is not known. Escape: no sweep drew the cycle's own statement among the reordered emails, and the text called every order difference older without that case. `sweepo.js` draws it.
+Triage 21 folded, 2026-12-24 (§74): the cycle's amount is what its newest own statement says, whenever read, $0.00 included; a closure on a lower amount becomes its balance. Escape: my sweep drew one own statement and no own $0.00 beside it.

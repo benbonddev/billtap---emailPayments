@@ -24,3 +24,11 @@
 ## Ready to run next
 
 One scoped re-gate on APPROACH.md's delta, then closing review C27. The trial build is `../evidence/v12/candidate-c12.patch`; its checks are in APPROACH.md.
+
+## Assessment 227
+
+Verbatim in SCOPE.md, Triage 21. It ran on opus by the owner's instruction, the designer's model: architect-independence same-model. No row is the owner's. C12 stays; its last clause took two changes, both folded and run (DIAGNOSIS 74). X28 (P1) and X55 (P2) stay inside S3, after C12. X56 (P2) is new. The stop itself is the owner's: DC-12.
+
+## Settled without the owner
+
+D-016 with its limits; X28, X55 and X56 kept for S3 before cycle 19; the closure test left as gate 225 asked. All listed for S3's close (B2).

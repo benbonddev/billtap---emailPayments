@@ -519,3 +519,9 @@ All four are pre-existing at baa5d7c and before C10a, and are named in C10d as o
 - Found by the C18 repair's integrated review; adjudication 5, F3. $100 cycle, $60 paid. $0.00 past due on May 10 and again June 10. Return dated May 20, read last: $60 owed with a high alert; the other five orders $0, which is true (03:161, NOTES A30 (1)). The same at f91b06b. S-76 pins "existing closure/date stand" and needs a reviewed supplement (4 tests).
 - Same cause on a cycle closed by its own $0.00 statement (impact round c13, M08): $100 paid Oct 3 fails Oct 8; the cycle's own $0.00 of Oct 6, the next statement of Oct 25 with $0.00 past due. Failure read first: $0; statement first: $100. $0 is true.
 - To be fixed inside S3 (cycle 19). A prototype that tests the newer $0.00 as for an open cycle and moves the date corrects every order but breaks a case that is right today: closed May 10 with no payment known, $40 paid May 20, $0.00 again June 10, the $40 returned June 15: $0 is true. Carry that row.
+
+## X56. A past-due notice, or a newer statement of the cycle's own, leaves a balance in one reading order only (P2)
+- Found by the assessor's histories run on C12's trial build; the same at 9a63d7d, before C12. Two forms.
+- (a) A past-due notice older than a payment that later returns. A $150 cycle, $20 past due on May 3, $60 paid May 8 and returned May 9. Notice read first: the payment answers it, no balance is kept, $150 owed. Return read first: a $20 balance, $20 owed. Near X40.
+- (b) The cycle's own $0.00 (Apr 25), then its own $90 (Apr 27), a payment of $100 (Apr 24) returned May 7. In order: $90 is kept as a balance and the return adds $100. The $90 read first: it is only the amount, and $90 is owed.
+- Which figure is right is unexamined (03:161; 03 "Past due"). Older than the repair and not made worse by it. To be ranked with X55 before cycle 19.
