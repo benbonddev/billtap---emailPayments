@@ -54,8 +54,19 @@ with $100 owed in every order, and that a bill can read $0 owed when $100 is.
   email's other events. It will keep a related event whole (`contextOf`), and still leave out events with no reading of a
   focal bill. The state it stores already holds every binding and bill. Shape, version 2 and decoder do not change. No
   decision is stored anywhere yet (DF-01).
-- `reportedFailures` keeps its shape. S6 is obliged to supply only failures the engine acted on and tied to no payment,
-  the same rule. The comment at `types.ts:61-67`, which says "verified", is reworded to it.
+- `reportedFailures` keeps its shape, and S6 is obliged to supply exactly this set, all of it and nothing else:
+  > Every failure, return and cancellation read earlier for the candidate bills, within 35 days of its effective date, whose
+  > own decision had one owner, that bill's current sender; a signature accepted for that sender; a sender not on
+  > probation; and no payment on record that it tied to. It counts whether it was found in the inbox or in spam, and also
+  > when it was decided `R6.same_email`. Trash, copies and set-aside mail are excluded.
+
+  It is not the same-email rule: a verified return found in spam counts (03:42), and one that shared an email with a
+  receipt still answers a later copy of that receipt. The comment at `types.ts:61-67` is reworded to it. Two rows go with
+  the obligation: a return in spam and its receipt in the inbox; an email with a receipt and its return, and a copy of the
+  receipt in a second email. Each leaves $100 owed in both orders, for a return of Oct 20 and of Oct 25
+  (`../evidence/v12/known-failures.cjs`).
+- A receipt read after such a failure must itself be acted on to be tied past the ordinary end. An unsigned one asks, as it
+  does when read first.
 
 **Guarantee.** Take payment-dated failures and returns, and receipts, that the engine acts on.
 - For a payment with a given mark on a given cycle, where the next cycle has a stored statement date, the end depends on
@@ -75,7 +86,10 @@ with $100 owed in every order, and that a bill can read $0 owed when $100 is.
   another payment can change its cycle, and with it the end. October owes $100 and November $80: a $100 receipt of Oct
   10, an $80 receipt of Oct 21 and the $80 return of Nov 10 leave November owing $80 in five orders and $0 in one. The
   same before this repair, at baa5d7c and after.
-All four are X42: a P1, the next piece of work, and a condition of release. X42 is not claimed as an accepted exception
+- D-014's named case, with the receipt itself not yet read: the receipt of Oct 10, a $0.00 past-due statement of Oct 20 and
+  the return of Oct 25 leave $100 owed when the receipt is read first and $0 in the other four orders. Before this repair,
+  $0 in all six.
+All five are X42: a P1, the next piece of work, and a condition of release. X42 is not claimed as an accepted exception
 to 03:21.
 
 **Why both claims, and why this rule.** Gate 185 showed an earlier sender's return silencing a current receipt. Impact

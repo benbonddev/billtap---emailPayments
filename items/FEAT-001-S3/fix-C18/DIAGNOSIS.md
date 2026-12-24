@@ -1868,3 +1868,14 @@ Reruns on the form folded here (`candidate-no-floor.patch`), observations and no
 | Test suite, 1,128 | not run | 1,128 pass | 1,119 pass; the nine are the four S-77 rows and S-71's five modes, all declared |
 
 No new impact round. Round c8 covered every producer and reader of the stored context, and c12 M06 and M11 every reader of `otherEvents` and of `emailClaims`. Kept whole, a related event adds readings that `emailClaims` filters out by bill, and that the malformed-evidence check already passed when the email was decided.
+
+## 52. Gate 191: incomplete, one element; the re-gate limit is spent
+
+"The engine mechanism fits, and I found no defect in it." 05_GATE-9.md. It built the delta itself, ran both negative controls and confirmed the nine declared rows.
+
+- **M1, accepted and folded.** §51's sentence on what S6 must supply ("only failures the engine acted on ... the same rule") was wrong under either reading. Reproduced with `../evidence/v12/known-failures.cjs`: supplying alerts from the inbox only loses a return found in spam; supplying alerts only loses one decided `R6.same_email`. Each then leaves $0 in one order. With the gate's exact set, $100 in both orders at both dates. Its wording is taken verbatim in APPROACH, CHANGE, DESIGN (C10d, B3) and the `types.ts` comment, with two acceptance rows (C18-10z3 (9), (10)).
+- **N1, folded.** The receipt read after a known failure must be acted on itself. Pinned, C18-10z3 (11).
+- **N2, recorded.** With the receipt unread, D-014's case reads $0 in four orders of six, and in all six before the repair. X42 (g), with X40. The guarantee does not cover it, and now says so by naming the mark and cycle of a payment.
+- **N3** is a note to the builder.
+
+A design not cleared needs a gate, and the scoped re-gates are 8 of 8. Resource stop. No source has changed.
