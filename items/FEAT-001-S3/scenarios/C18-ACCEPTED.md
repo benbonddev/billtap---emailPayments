@@ -167,3 +167,9 @@ comparisons REVIEW-C18-R4-A.md and REVIEW-C18-R4-B.md, which govern wherever the
   S-71-C18 also supersedes REVIEW-C18-2.md:50 and 69. The supplement's citations of S-77.inputs.md:10 and :16 were
   checked by the coordinator and are right.
 - Each comparison's "Not asserted" list binds the tests.
+- Dispute of 2026-12-24 (DISPUTE-C18-R4.md), ruled by both reviewers from the texts: with no statement date, a cycle
+  opens the day after the previous cycle's latest counted payment only when that cycle is settled. RULING-C18-R4-A.md
+  and RULING-C18-R4-B.md govern over the comparisons. They change S-79 aa3-B and four S-80 stems, and replace S-81 part
+  13's one-interpretation shape, which C8 refuses. NOTES "Windows" should state the condition at S3's close.
+- S-80.md and the writer's notes B were first committed at bc16247 from a copy taken before the writer's last edit. The
+  final files replace them here. The inputs were the same in both, and the reviewer compared against the final S-80.md.

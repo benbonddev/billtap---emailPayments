@@ -53,3 +53,5 @@ No money figure in the required table differs. Points where the working qualifie
 - 10z3 (10) "a copy of the receipt dated Oct11" is a second, separate receipt email (`copyOf null`), not a copy in the
   identity-key sense.
 - 10y: a scheduled or withdrawn $50 does not make a $100 receipt ask.
+- 10y with no statement and a counting $50: the November window opens Nov 2, so an untied return dated Oct 25 or 26
+  has October as its home cycle (alert, or `R6.failed.reconcile` when the $50 alone settles it).

@@ -3223,7 +3223,7 @@ describe('[logic] C7 email payment identities after many-to-one lineage', () => 
 
 // ---------------------------------------------------------------------------------------------
 // Slice 4, one end date for a correction (C10a, C10d). Synthetic S-79 to S-81 with the corrections and "Not asserted"
-// lists of REVIEW-C18-R4-A and REVIEW-C18-R4-B. Ledgers read [remaining, counted, settled] in cents.
+// lists of REVIEW-C18-R4-A and -B, as RULING-C18-R4-A and -B amend them. Ledgers read [remaining, counted, settled] in cents.
 
 interface Mail79 {
   readonly id: string;
@@ -3561,19 +3561,19 @@ describe('[logic] synthetic S-79 examples and generated orders (C18-10aa)', () =
     }
   });
   it.each([
-    // No statement on L. aa3-A: L opens Oct 25 (Nov 15 - 21), the $100's end. aa3-B: the $50 of Nov 1 ends Nov 15 (+14).
-    // aa3-B's figure for the $100's end, and its return of Nov 2, are not asserted: the scenario raises L's opening past a
-    // payment on a cycle still open, where the ordinary opening does so only once the payments settle the cycle.
+    // No statement on L, and K still owes in both, so its payments do not move L's opening: Oct 25 (Nov 15 - 21; RULING-A).
+    // The $100 of Oct 10 ends Oct 25, the $50 of Nov 1 ends Nov 15 (+14).
     ['aa3-A', 10000, oct(25), true, [15000, 0, false]], ['aa3-A', 10000, oct(26), false, [5000, 10000, false]],
-    ['aa3-B', 10000, nov(3), false, [5000, 15000, false]],
+    ['aa3-B', 10000, oct(25), true, [15000, 5000, false]], ['aa3-B', 10000, oct(26), false, [5000, 15000, false]],
+    ['aa3-B', 10000, nov(2), false, [5000, 15000, false]], ['aa3-B', 10000, nov(3), false, [5000, 15000, false]],
     ['aa3-B', 5000, nov(15), true, [10000, 10000, false]], ['aa3-B', 5000, nov(16), false, [5000, 15000, false]],
   ] as const)('[C18-10aa] %s with no statement: %i returned %s, tied=%s', (id, cents, on, tied, k) => {
     const two = id === 'aa3-B', owed = two ? 20000 : 15000;
     const paid: Paid79[] = [{ id: 'p100', cents: 10000, on: oct(10), form: 'H' }, ...(two ? [{ id: 'p50', cents: 5000, on: nov(1), form: 'H' as const }] : [])];
     const base = world79(owed, [{ due: oct(15), paid }, { due: nov(15) }]), b = base.host[0]!;
-    const [mark, end] = two ? [nov(1), nov(15)] : [oct(10), oct(25)];
-    expect([watchEndsFor(base, b, K79, mark), correctionWatchEnd(base, b, K79, mark)]).toEqual([end, end]);
-    expect(correctionWatchEnd(base, b, K79, oct(10))).toBe(watchEndsFor(base, b, K79, oct(10)));
+    for (const [mark, end] of [[oct(10), oct(25)], ...(two ? [[nov(1), nov(15)]] : [])] as [string, string][]) {
+      expect([mark, watchEndsFor(base, b, K79, mark), correctionWatchEnd(base, b, K79, mark)]).toEqual([mark, end, end]);
+    }
     const { w, said } = returns79(base, two ? nov(17) : oct(27), [{ id: 'r', claim: back79(cents, on) }]);
     expect(said.r).toEqual(tied ? ALERT_K : ALERT_L);
     expect([ledger4(w, K79), ledger4(w, L79)]).toEqual([k, [owed, 0, false]]);
@@ -3769,12 +3769,10 @@ describe('[logic] synthetic S-80 what the end reads (C18-10y)', () => {
   const counts = (state: Fifty80): boolean => state === 'entry' || state === 'email';
   /**
    * The dates tied and untied. With the statement the end is Oct 25 in every state. Without one L opens Oct 25, or Nov 2,
-   * the day after a counted $50 that leaves K settled. On a cycle the $50 leaves open the scenario reads Nov 2 as well; the
-   * dates that turn on it (Oct 26, Nov 2) are not asserted there.
+   * the day after a counted $50, only while K's payments settle it (RULING-B, point 1).
    */
   const dates = (state: Fifty80, statement: boolean, settled: boolean): [string, boolean][] => statement ? [[oct(25), true], [oct(26), false]]
-    : !counts(state) ? [[oct(25), true], [oct(26), false], [nov(2), false], [nov(3), false]]
-      : settled ? [[oct(25), true], [oct(26), true], [nov(2), true], [nov(3), false]] : [[oct(25), true], [nov(3), false]];
+    : [[oct(25), true], [oct(26), counts(state) && settled], [nov(2), counts(state) && settled], [nov(3), false]];
   const grid = states.flatMap((state) => [true, false].map((statement) => ({ state, statement, name: `${statement ? 'S' : 'N'}-${state}` })));
 
   it.each(grid)('[C18-10y] y-st-$name: a stored receipt, the cycle settled or not', ({ state, statement }) => {
@@ -3783,7 +3781,7 @@ describe('[logic] synthetic S-80 what the end reads (C18-10y)', () => {
       const base = email80(fifty80(state, statement, owed), 'e100', 10000, oct(10), { source: owed === 10000 ? 'reported' : 'recorded' });
       expect(ledger4(base, K80)).toEqual([settled ? 0 : 5000, 10000 + counted, settled]);
       if (statement) expect(correctionWatchEnd(base, base.host[0], K80, oct(10))).toBe(oct(25));
-      else expect(correctionWatchEnd(base, base.host[0], K80, oct(10))).toBe(watchEndsFor(base, base.host[0], K80, oct(10)));
+      else for (const end of [watchEndsFor, correctionWatchEnd]) expect(end(base, base.host[0], K80, oct(10))).toBe(counts(state) && settled ? nov(2) : oct(25));
       for (const [on, tied] of dates(state, statement, settled)) {
         const { said, w } = letters80(base, nov(4), [{ events: [ev(0, by80(X80(on)))], sent: on }]), p = only(only(said));
         if (tied) expect(told79(p)).toEqual([settled ? R6.reopen : R6.alert, K80]);
@@ -3801,9 +3799,8 @@ describe('[logic] synthetic S-80 what the end reads (C18-10y)', () => {
       for (const [on, tied] of dates(state, statement, owed === 5000)) for (const reading of ['XF', 'OE01', 'OE10'] as const) {
         const { r, x, open } = pair80(base, reading, { claim: R80() }, { claim: X80(on) }, { from: nov(4) });
         if (tied && reading !== 'XF') expect(x.ruleId).toBe(R6.same);
-        // Without a statement a settled K keeps L closed until Nov 2, so an earlier return's home is K, not the scenario's L:
-        // which cycle and rule it takes is not asserted there, only that it changes nothing.
-        else if (!statement && owed === 5000 && on < nov(2)) expect(x.changes).toEqual([]);
+        // K settled by the $50 keeps L closed until Nov 2: an earlier return's home is K, which is closed (RULING-B, point 2).
+        else if (!statement && owed === 5000 && on < nov(2)) expect([told79(x), x.changes]).toEqual([['R6.failed.reconcile', K80], []]);
         else expectAlertL(x);
         // Untied: a counted $50 makes the receipt ask; else 10000 is Auto and 15000 is a partial payment that asks.
         const auto = !tied && counted === 0 && owed === 10000;
@@ -4274,20 +4271,23 @@ describe('[logic] synthetic S-81 claims the engine would not act on (C18-10z3)',
   it.each([25, 26])('[C18-10z3 (13)] 13-%i: two receipts and the return of one', (day) => {
     const w = world80({ rows: [row80(K80, 5000), row80(L80, 10000)] }), r50 = R80(oct(10), {}, 5000), r = R80(), x = X80(oct(day)), tied = day === 25;
     const check = (ps: readonly DecisionProposal[], end: DecideInput, together: boolean): void => {
-      const rule = (kind: string, cents: number) => ps.find((p) => { const c = p.inputs.context.interpretations[0]!.claims[0]!; return c.kind === kind && c.amounts[0]!.amountCents === cents; })!.ruleId;
+      const rule = (kind: string, cents: number) => ps.find((p) => { const { claimKind, interpretations } = p.inputs.context;
+        return claimKind === kind && interpretations[0]!.claims.find((c) => c.kind === kind)!.amounts[0]!.amountCents === cents; })!.ruleId;
       expect([rule('returned', 10000), rule('received', 5000), rule('received', 10000)]).toEqual([tied && together ? R6.same : R6.alert, R9.auto, tied ? R9.kept : R9.ask]);
       expect([ledger4(end, K80), end.attempts.map((a) => a.amountCents)]).toEqual([[0, 5000, true], [5000]]);
     };
-    for (const claims of [[r50, r, x], [x, r, r50]]) {
-      const { said, w: end } = letters80(w, oct(day), [{ events: claims.map((c, n) => ev(n, by80(c))), sent: oct(day) }]);
+    // Three events; then the return and its own receipt in one interpretation, beside the other receipt's event (RULING-B).
+    const pair = interp('b77', [r, x]), singly = (claims: ClaimView[]) => claims.map((c, n) => ev(n, by80(c)));
+    for (const events of [singly([r50, r, x]), singly([x, r, r50]), [ev(0, pair), ev(1, by80(r50))], [ev(0, by80(r50)), ev(1, pair)]]) {
+      const { said, w: end } = letters80(w, oct(day), [{ events, sent: oct(day) }]);
       check(only(said), end, true);
     }
     for (const claims of [[x, r50, r], [x, r, r50]]) {
       const { said, w: end } = letters80(w, oct(day), claims.map((c) => ({ events: [ev(0, by80(c))], sent: c.effectiveDate })));
       check(said.flat(), end, false);
     }
-    // The third shape, both receipts in one interpretation, repeats a decision key: the seam refuses it (C8; C18-8a).
-    expect(() => decide({ ...w, events: [ev(0, interp('b77', [r50, r, x]))] })).toThrow('repeated_key');
+    // Both receipts in one interpretation repeat a decision key: the seam refuses it (C8; C18-8a).
+    expect(() => decide(deepFreeze({ ...w, events: [ev(0, interp('b77', [r50, r, x]))] }))).toThrow('repeated_key');
   });
 
   const SEP19 = '2026-09-19', SEP20 = '2026-09-20';

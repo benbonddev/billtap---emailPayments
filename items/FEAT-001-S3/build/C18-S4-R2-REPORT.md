@@ -101,3 +101,23 @@ The tests still assert that both ends are equal in these states, and every other
 - No scouts, investigator or consultant (no subagents allowed).
 - `implementation/WORK-REPORT.md` (the handoff's exit artifact): outside my write limits; this report stands in.
 - I did not open `context/specs/`, which the dispatch does not name. Dispute 1 may be settled there, in 03 "Check windows".
+
+## After the rulings
+
+This section replaces "Needs the coordinator", "Disputed figures" and "Cannot run as written" above. RULING-C18-R4-A and -B govern. Every ruled figure agrees with the run. Only `reviewCycle18.test.ts` changed; production code is as first reported.
+
+**Checks:** typecheck clean; `npx jest` 1313 passed in 35 suites (three new aa3-B runs; the other additions are inside existing tests); `npm run check` ok (136 files). No Git was run.
+
+| Ruled row | Now asserted in |
+| --- | --- |
+| aa3-B: $100 returned Oct 25, Oct 26, Nov 2, Nov 3; $50 returned Nov 15, Nov 16; both ends of both payments (Oct 25, Nov 15) | `[C18-10aa] aa3-B ...` (six runs) |
+| y-st-N-entry/email-20000 at all four dates | `[C18-10y] y-st-N-entry`, `y-st-N-email`; every N state now pins both ends as dates (Oct 25, or Nov 2 when the $50 and $100 settle October) |
+| y-un-N-entry/email-15000 at all four dates | `[C18-10y] y-un-N-entry`, `y-un-N-email` |
+| y-un-N-entry/email-5000 @10-25, @10-26, return first: `R6.failed.reconcile` on K, nothing changes | the same two tests |
+| S-81 part 13: the refusal on frozen input, and the replacement shape in both index orders | `[C18-10z3 (13)] 13-25`, `13-26` |
+
+The wrong repairs were not run again. The two caught by a single case are unchanged, as you asked.
+
+**For the record**
+- RULING-B point 2 says the writer's `S-80.md` already gives `R6.failed.reconcile` for y-un-N-*-5000, in a table "XF return's home and rule". The `S-80.md` in `items/FEAT-001-S3/scenarios/` has no such table; its A2 text says "XF: return → L alert" (line 52). The ruled result is not affected, but the ruling may have read another copy.
+- RULING-B also notes that y-repeat-50-N's second notice has the end Oct 25, not Nov 2. Its results are asserted, as before; that end date is not.
