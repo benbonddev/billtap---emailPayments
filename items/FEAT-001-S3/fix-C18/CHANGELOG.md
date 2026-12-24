@@ -370,3 +370,4 @@ Round c12 folded (§50). Eliminated: that an earlier revision is the only sender
 Gate 190 folded (§51). Eliminated: that the test for claims acted on moves no stored content. Footprint: `contextOf` keeps related events whole; the test resolves each event with `resolveEvent` and asks that a correction tie to nothing. One S-71 expectation joins the declared exceptions. The earlier sweeps' counts are corrected.
 The acted-on test made symmetric (§51): either claim that belongs to a payment on record speaks for that payment only. X43 raised to P1 for its fourth form.
 Gate 191 folded (§52). Eliminated: that the failures S6 supplies are the ones the same-email rule accepts. Footprint: the words of one S6 obligation and one comment; no engine code.
+Gate 193 folded (§54). Eliminated: that both sides of a pair need the same condition. Footprint: one condition removed from the receipt side.

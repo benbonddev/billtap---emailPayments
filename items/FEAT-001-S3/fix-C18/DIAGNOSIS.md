@@ -1887,3 +1887,13 @@ Every open row is `fix-now` and already in the candidate, or a ticket. No card. 
 Reruns on that form: 1,119 of 1,128 with the same nine declared; `case-figures`, `earlier-sender` (360 replays) and `known-failures` as stated; `delivery-sweep` none of 1,500; 60,000 one-email histories, no result newly differs, every decision replays.
 
 **What the owner was told about X42 was too simple.** The recheck was offered as the way to the right balance in every order. It settles two of the five cases. DC-8's own example, $200 truly owed, is not one of them: the recheck leaves $100, because the return is still outside the window. X42 also has to change how a window reads other payments, and take in X40. Its acceptance is stated as results. To be said to the owner with DC-9.
+
+## 54. Gate 193: incomplete, one element
+
+"I would not send any of this back", except one rule. 05_GATE-10.md.
+
+- **The receipt side, accepted.** The both-claims test exists because a pair can lose an alert, and only the correction side can. On the receipt side it made a receipt whose signer is not accepted ask, and a tap then recorded a returned payment: $0 in one email, $100 in both separate orders. The receipt side now needs the correction to be acted on, nothing more, which is also the rule for a failure read earlier. One condition fewer.
+- **Why the designer's test missed it.** `one-email-sweep.cjs` left questions unanswered. It now answers Record. On the form the gate read it finds 147 cases in 60,000; on this form, none that this change moved, in 100,000. Twenty-five results newly differ from the separate readings because the separate readings got right and the one-email result did not move (X43, sixth form).
+- **Note 1** (which asked-about receipts pass): stated, C18-10z3 (13). **Note 2** (an older stored payment on a cycle owing less): reproduced with `gate-193-rows.cjs`, X43's fifth form, stated as a limit. **Note 3**: the comment at `types.ts:269` is reworded in the build.
+
+Reruns on this form: 1,119 of 1,128 with the same nine declared; both type checks; the other scripts as in §§51 to 53.

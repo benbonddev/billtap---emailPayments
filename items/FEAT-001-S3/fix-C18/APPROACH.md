@@ -35,17 +35,24 @@ with $100 owed in every order, and that a bill can read $0 owed when $100 is.
   or return from the current sender, otherwise the ordinary end. The three readers that tie a failure to a payment by
   amount use it: `resolveCorrection` for a stored payment, and `watchedAt` for a receipt in the same email and for a
   receipt read after the failure.
-- One claim explains another only when the engine would act on both. The stored reader has the correction's own decision
+- In one email, a claim explains another only on the word of a claim the engine would act on, and an alert is given up only
+  when it would act on both. The stored reader has the correction's own decision
   behind it: its sender, signature, folder and probation are judged before anything is written. The same-email reader has
   none of that, because `emailClaims` drops where a claim came from, and an email whose return and receipt explain each
-  other tells the user nothing. So `watchedAt` uses the correction end only when both claims are *acted on*, and the
-  ordinary end otherwise, as today. For each event of the email, read alone:
+  other tells the user nothing. The two sides carry different risks:
+  - *A receipt explains a correction* (`namesReceived`, link `same_email`, which drops the alert) up to the correction end
+    only when **both** claims are *acted on*.
+  - *A correction explains a receipt* (the reported-failure branch of `resolveReceived`, which keeps the receipt as
+    evidence and leaves the correction's own decision alone) up to the correction end when **the correction** is acted on,
+    whatever the receipt's own standing. A failure read earlier does the same.
+
+  Otherwise the ordinary end applies, as today. *Acted on* means, for the claim's event read alone:
   - `resolveEvent` gives one owner, and it is this bill's current sender;
   - the email is in the inbox and its signature is accepted for that sender. This holds for the receipt as well as the
     correction: one bill can have two bindings, and an unverified receipt must not silence a verified return;
   - a correction's sender is not on probation;
   - the claim is about no payment on record: a correction that ties to nothing, a receipt that would be recorded or asked
-    about. One that belongs to a recorded payment says nothing about another. Otherwise a return that ended an older
+    about. A receipt asked about because its cycle holds a different payment passes. One that belongs to a recorded payment says nothing about another. Otherwise a return that ended an older
     payment could also stop a new receipt, and a late copy of an old receipt could end the alert of a return.
   `Candidate.acted` holds the claims that pass. `decide` and `replay` supply the verdict and folder through
   `OwnerInput.acts`.
@@ -61,7 +68,7 @@ with $100 owed in every order, and that a bill can read $0 owed when $100 is.
   > when it was decided `R6.same_email`. Trash, copies and set-aside mail are excluded.
 
   It is not the same-email rule: a verified return found in spam counts (03:42), and one that shared an email with a
-  receipt still answers a later copy of that receipt. The comment at `types.ts:61-67` is reworded to it. Two rows go with
+  receipt still answers a later copy of that receipt. The comment at `types.ts:61-67` is reworded to it, and the one at `types.ts:269` to related events kept whole. Two rows go with
   the obligation: a return in spam and its receipt in the inbox; an email with a receipt and its return, and a copy of the
   receipt in a second email. Each leaves $100 owed in both orders, for a return of Oct 20 and of Oct 25
   (`../evidence/v12/known-failures.cjs`).
@@ -69,8 +76,7 @@ with $100 owed in every order, and that a bill can read $0 owed when $100 is.
   serves both. A cancellation outside the set (from a sender on probation, or in an event naming two bills) no longer makes
   a later notice "not current"; the notice then gets the result it gets when it is read first.
 - Such a failure ties a receipt read after it up to the correction end whatever the receipt's own signature, as inside the
-  ordinary end today. The both-claims test is for one email, where a pair could lose an alert. This failure has had its own
-  decision and alert. If an unsigned receipt asked instead, $100 or $0 would be owed by reading order once the user answers.
+  ordinary end today: keeping the receipt silences nothing, and the failure's own decision stands. If an unsigned receipt asked instead, $100 or $0 would be owed by reading order once the user answers.
 
 **Guarantee.** Take payment-dated failures and returns, and receipts, that the engine acts on.
 - For a payment with a given mark on a given cycle, where the next cycle has a stored statement date, the end depends on
@@ -98,16 +104,21 @@ recorded is not enough for all of them: the first also needs a window that reads
 add-back for a payment kept only as evidence (X40). X42 is accepted on these results, not on the recheck. X42 is not claimed as an accepted exception
 to 03:21.
 
-**Why both claims, and why this rule.** Gate 185 showed an earlier sender's return silencing a current receipt. Impact
+**Why this rule.** Gate 185 showed an earlier sender's return silencing a current receipt. Impact
 round c12 showed the same from a paused sender and one with another account number, and the designer's runs from a sender
 on probation, an unsigned email, a spam folder, an unaccepted signer and an event naming two bills; and the other way
 round, a receipt that is never recorded ending the alert of a real return (`R6.same_email`). Each separate-email reading
 gets these right. A list of exclusions would be the kind of imitation gates 182 and 183 sent back, so the rule is the one
 the separate readings already follow. Over 20 sender combinations, the one-email reading now leaves the same money as both
 separate readings for a return dated between the two ends, and all 360 decisions replay (`../evidence/v12/earlier-sender.cjs`).
-In 60,000 random emails under random senders, accounts, folders and signatures, no result newly differs from both separate readings, every
-decision replays, and supply order changes nothing (`one-email-sweep.cjs`). The same sweep finds the replay defect of gate
-190 when `contextOf` is left as built. Inside the ordinary end
+In 100,000 random emails under random senders, accounts, folders and signatures, with every receipt question answered
+"Record", wherever this change moves the money of one email it lands on that of a separate reading, every decision replays,
+and supply order changes nothing (`one-email-sweep.cjs`). The same test finds gate 190's replay defect when `contextOf` is
+left as built, and gate 193's case when the receipt must be acted on too. Its cycles owe one payment's amount. On a cycle
+that owes less, a stored older payment can still differ: October owes $50, $100 of Oct 8 is stored, and one email holds a
+$100 receipt of Oct 21 and a $100 return of Oct 25. The return ends the stored payment and also keeps the new receipt as
+evidence, inside its ordinary end: $50 owed, against $0 when the receipt is read first. C10a, as built, exposed it. It errs
+toward owing, never toward paid. It is X43's. Inside the ordinary end
 the older silences remain, before this repair as well: X43, ticketed, designed with X42 and before release.
 
 **Declared exceptions.** S-71 pins which readings of other events a stored decision keeps (`reviewCycle18.test.ts:1217`,

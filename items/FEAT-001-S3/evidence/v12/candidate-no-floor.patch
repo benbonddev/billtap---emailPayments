@@ -55,7 +55,7 @@ diff -ru /home/claude/ep-src/src/engine/decide.ts src/engine/decide.ts
      calendar: env.calendarClosures,
 diff -ru /home/claude/ep-src/src/engine/owner.ts src/engine/owner.ts
 --- /home/claude/ep-src/src/engine/owner.ts	2026-12-23 01:48:49.380642391 +0000
-+++ src/engine/owner.ts	2026-12-24 00:12:46.099334049 +0000
++++ src/engine/owner.ts	2026-12-24 00:48:30.344943018 +0000
 @@ -22,6 +22,11 @@
    readonly revision: number;
    /** The claims other events of the same email give for this candidate's bill (cycle 3, P1). */
@@ -175,13 +175,13 @@ diff -ru /home/claude/ep-src/src/engine/owner.ts src/engine/owner.ts
   */
 -function reportedFailuresOf(cand: Candidate, state: EngineState): ClaimView[] {
 -  const isFailure = (c: ClaimView): boolean => c.kind === 'failed' || c.kind === 'returned' || c.kind === 'cancelled';
-+function reportedFailuresOf(cand: Candidate, receipt: ClaimView, state: EngineState): { claim: ClaimView; acted: boolean }[] {
++function reportedFailuresOf(cand: Candidate, state: EngineState): { claim: ClaimView; acted: boolean }[] {
++  // Whatever the receipt's own standing: keeping it as evidence silences nothing, and the failure's own decision stands.
    return [
 -    ...[...cand.claims, ...cand.emailClaims].filter(isFailure),
 -    ...(state.reportedFailures ?? []).filter((r) => r.billId === cand.view.billId).map((r) => r.claim).filter(isFailure),
 -  ];
-+    ...[...cand.claims, ...cand.emailClaims].map((claim) => ({ claim, acted: cand.acted.has(claim) && cand.acted.has(receipt) })),
-+    // One read earlier has had its own decision and alert, so it answers the receipt whatever the receipt's signature.
++    ...[...cand.claims, ...cand.emailClaims].map((claim) => ({ claim, acted: cand.acted.has(claim) })),
 +    ...(state.reportedFailures ?? []).filter((r) => r.billId === cand.view.billId).map((r) => ({ claim: r.claim, acted: true })),
 +  ].filter(({ claim: c }) => c.kind === 'failed' || c.kind === 'returned' || c.kind === 'cancelled');
  }
@@ -220,7 +220,7 @@ diff -ru /home/claude/ep-src/src/engine/owner.ts src/engine/owner.ts
    // A reported failure contributes its date but never an invented payment identity. The number
    // route is independent of amount and watches; two numbered claims cannot use the amount route.
 -  const reported = reportedFailuresOf(cand, state).filter((f) =>
-+  const reported = reportedFailuresOf(cand, claim, state).filter(({ claim: f, acted }) =>
++  const reported = reportedFailuresOf(cand, state).filter(({ claim: f, acted }) =>
      (claim.confirmationNumber !== undefined && f.confirmationNumber === claim.confirmationNumber) ||
      (amount !== undefined && claimAmount(f, cand.bill)?.amountCents === amount &&
        !(claim.confirmationNumber !== undefined && f.confirmationNumber !== undefined) &&
