@@ -1,6 +1,6 @@
-diff -ru /home/claude/ep-cur/src/engine/decide.ts /tmp/v17/src/engine/decide.ts
+diff -ru /home/claude/ep-cur/src/engine/decide.ts /tmp/v18/src/engine/decide.ts
 --- /home/claude/ep-cur/src/engine/decide.ts	2026-12-24 04:13:15.704492499 +0000
-+++ /tmp/v17/src/engine/decide.ts	2026-12-24 12:16:58.110642969 +0000
++++ /tmp/v18/src/engine/decide.ts	2026-12-24 12:16:58.110642969 +0000
 @@ -15,7 +15,7 @@
  } from './facts';
  import type { Candidate, CandidateResolution, EventOwner, OwnerInput } from './owner';
@@ -58,9 +58,9 @@ diff -ru /home/claude/ep-cur/src/engine/decide.ts /tmp/v17/src/engine/decide.ts
      default:
        break;
    }
-diff -ru /home/claude/ep-cur/src/engine/owner.ts /tmp/v17/src/engine/owner.ts
+diff -ru /home/claude/ep-cur/src/engine/owner.ts /tmp/v18/src/engine/owner.ts
 --- /home/claude/ep-cur/src/engine/owner.ts	2026-12-24 04:13:15.708492500 +0000
-+++ /tmp/v17/src/engine/owner.ts	2026-12-24 12:37:08.508714308 +0000
++++ /tmp/v18/src/engine/owner.ts	2026-12-24 12:47:04.720195748 +0000
 @@ -9,7 +9,8 @@
  import type { Claim, OwnerResolution, PaymentAttempt } from '../records/records';
  import { correctionFor, cycleFacts, emailHeldByBilltap, overlayFor } from './combine';
@@ -170,16 +170,33 @@ diff -ru /home/claude/ep-cur/src/engine/owner.ts /tmp/v17/src/engine/owner.ts
      ...(state.reportedFailures ?? []).filter((r) => r.billId === cand.view.billId).map((r) => ({ claim: r.claim, acted: true })),
    ].filter(({ claim: c }) => c.kind === 'failed' || c.kind === 'returned' || c.kind === 'cancelled');
  }
-@@ -674,7 +708,7 @@
+@@ -674,16 +708,21 @@
      // An accepted payment, the email's or the user's, is one the failure follows within that payment's watch period
      // (03 "Watch period and corrections": the watch after a paid mark is when a failure is tied to it; A21). A
      // scheduled one may be cancelled or fail before its date (05 ROLE-09; cycle 5), so within 35 days either side.
 -    const endpoint = correctionEndFor(claim, !cand.earlier);
-+    const endpoint = correctionEndFor(claim, !cand.earlier && !ofScheduled(claim, [...cand.claims, ...cand.emailClaims], cand.bill));
-     const watched = (mark: CivilDate, key: OccurrenceKey | undefined): boolean =>
-       mark <= claim.effectiveDate && claim.effectiveDate <= endpoint(state, cand.bill, key, mark);
+-    const watched = (mark: CivilDate, key: OccurrenceKey | undefined): boolean =>
+-      mark <= claim.effectiveDate && claim.effectiveDate <= endpoint(state, cand.bill, key, mark);
      // A payment that has already failed or been cancelled is matched as it was before it ended, so a second notice of
-@@ -730,9 +764,9 @@
+     // one failure reaches it and is kept as evidence (03 "Failed and cancelled are final"; A22): one that had gone out
+     // as a payment by its watch period, one that never went out (scheduled) within 35 days either side.
+     const wentOut = (a: PaymentAttempt): boolean => a.lifecycle === 'accepted' || ((a.lifecycle === 'failed' || a.lifecycle === 'cancelled') && a.source !== 'scheduled');
+     const neverOut = (a: PaymentAttempt): boolean => a.lifecycle === 'scheduled' || ((a.lifecycle === 'failed' || a.lifecycle === 'cancelled') && a.source === 'scheduled');
++    const fits = (a: PaymentAttempt): boolean => amount !== undefined && a.amountCents === amount && !conflictingNumber(claim, a);
++    // The failure of a scheduled payment, in this email or on record, is not carried past the ordinary end to another
++    // payment (C10d): one on record whose date has come, or one this same failure has already ended.
++    const scheduledDue = pool.some((a) => fits(a) && neverOut(a) && a.effectiveDate >= lookback && a.effectiveDate <= claim.effectiveDate &&
++      (a.lifecycle === 'scheduled' || a.endedOn === claim.effectiveDate));
++    const endpoint = correctionEndFor(claim, !cand.earlier && !scheduledDue && !ofScheduled(claim, [...cand.claims, ...cand.emailClaims], cand.bill));
++    const watched = (mark: CivilDate, key: OccurrenceKey | undefined): boolean =>
++      mark <= claim.effectiveDate && claim.effectiveDate <= endpoint(state, cand.bill, key, mark);
+     linked = pool.filter((a) => {
+-      if (amount === undefined || a.amountCents !== amount || conflictingNumber(claim, a)) return false;
++      if (!fits(a)) return false;
+       if (wentOut(a)) return watched(a.effectiveDate, occurrenceOfAttempt(state, a.id));
+       // Money that never went out cannot come back: a return ties only to a payment whose date has come (cycle 9, P1).
+       const latest = claim.kind === 'returned' ? claim.effectiveDate : addDays(claim.effectiveDate, 35);
+@@ -730,9 +769,9 @@
    }
    if (cand.earlier) return null;   // an earlier sender only corrects its own payments (03 "An earlier sender")
    // A payment this same email reports, scheduled (cycle 3, P1) or received (A21), is the one it fails or cancels.
@@ -192,9 +209,9 @@ diff -ru /home/claude/ep-cur/src/engine/owner.ts /tmp/v17/src/engine/owner.ts
    if (here) {
      const where = newPaymentCycle(state, cand.bill, claim.effectiveDate)?.occurrence ?? homeCycle(state, cand.bill, claim.effectiveDate);
      if (where === null) return null;
-diff -ru /home/claude/ep-cur/src/engine/replay.ts /tmp/v17/src/engine/replay.ts
+diff -ru /home/claude/ep-cur/src/engine/replay.ts /tmp/v18/src/engine/replay.ts
 --- /home/claude/ep-cur/src/engine/replay.ts	2026-12-24 04:13:15.708492500 +0000
-+++ /tmp/v17/src/engine/replay.ts	2026-12-24 12:16:58.111017183 +0000
++++ /tmp/v18/src/engine/replay.ts	2026-12-24 12:16:58.111017183 +0000
 @@ -6,7 +6,7 @@
  import { bankingCalendar } from '../core/bankingCalendar';
  import { canonicalContext, canonicalEvents, canonicalVerdict } from './canonical';
@@ -213,9 +230,9 @@ diff -ru /home/claude/ep-cur/src/engine/replay.ts /tmp/v17/src/engine/replay.ts
    const matches = unitsOf(event, owner).filter((u) => u.eventKey === ctx.eventKey && (u.claim?.kind ?? null) === ctx.claimKind);
    const unit = matches[0];
    if (matches.length !== 1 || unit === undefined) throw new Error('replay: the stored inputs do not give the decision they were recorded for');
-diff -ru /home/claude/ep-cur/src/engine/rules.ts /tmp/v17/src/engine/rules.ts
+diff -ru /home/claude/ep-cur/src/engine/rules.ts /tmp/v18/src/engine/rules.ts
 --- /home/claude/ep-cur/src/engine/rules.ts	2026-12-24 04:13:15.708492500 +0000
-+++ /tmp/v17/src/engine/rules.ts	2026-12-24 12:16:58.111066464 +0000
++++ /tmp/v18/src/engine/rules.ts	2026-12-24 12:16:58.111066464 +0000
 @@ -179,7 +179,7 @@
    },
    {

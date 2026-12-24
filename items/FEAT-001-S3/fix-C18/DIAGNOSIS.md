@@ -2019,3 +2019,14 @@ One Medium finding, no High.
 - *Left.* Across emails (X42 (h)), and a retry notice that reads as the returned payment itself (X43).
 
 No re-gate and no impact round.
+
+## 67. Closing review C23 folded
+
+One Medium finding, no High.
+
+- **C23-1.** C22's repair covered a schedule stated in the same email, not one on record. Confirmed by run: at f91b06b the failure of a scheduled $100 raises the alert; with the later end it asked, because a $100 payment of Oct 8 fitted too.
+- *Folded narrower than proposed.* The review would count every ended scheduled payment. Run, that keeps a real return of the Oct 8 payment in silence (`R6.already_ended`) whenever a scheduled payment failed in the 35 days before, as f91b06b does. Only one ended on the claim's own date counts, which is what a repeat notice carries. Otherwise BillTap asks.
+- *Checked.* `scheduled-on-record-sweep.cjs`, 20,000 cases against f91b06b: of 4,820 claims it ties to such a payment, 300 changed on the form C23 read and none on this one, and no return falls silent that the form C23 read asked about.
+- *Class.* What can already own a correction when the later end would reach further: a receipt or a notice in its email, a scheduled payment on record, another paid payment (10r: asks). All four are now stated.
+
+No re-gate and no impact round.

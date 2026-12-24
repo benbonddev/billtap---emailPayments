@@ -664,3 +664,4 @@ RAISE-X33.md verbatim. Truth: confirmed on a constructed state. Relationship: un
 - C20-1, C20-2 (07_CYCLES/C20.closer.md): confirmed; C20-1 by run (lone-pair-sweep.cjs with SECOND=.3). Owed: C10d's count over readings, C18-10z4 (18); C18-10z4 (13) corrected.
 - C21-1 (07_CYCLES/C21.closer.md): confirmed by run (second-reading-rows.cjs). Owed: C10d's compared fields; C18-10z3 (4) with another locator; C18-10z4 (18) with a number in one reading only.
 - C22-1 (07_CYCLES/C22.closer.md): confirmed by run (scheduled-beside-rows.cjs). Owed: C10d's scheduled-payment condition in three readers; C18-10z4 (21); X42 (h); two Residual Risks.
+- C23-1 (07_CYCLES/C23.closer.md): confirmed by run (scheduled-on-record-rows.cjs), folded narrower than proposed for ended payments. Owed: C10d's condition on record; C18-10z4 (22); one Residual Risk.
