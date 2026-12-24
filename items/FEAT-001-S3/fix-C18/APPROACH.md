@@ -125,8 +125,8 @@ the older silences remain, before this repair as well: X43, ticketed, designed w
 **In one email the later end is for a lone pair** (code review 2 of Slice 4, closing review C15, REPORT-v14). Between the two
 ends, one return could keep two payments' receipts as evidence and lose its own alert, and a second receipt or correction
 could leave the returned payment recorded after the alert was given up. So the correction end applies in one email only when it
-gives the bill one correction and one receipt of its amount or number. Every other email is decided by the ordinary end, as
-before. This completes the rule gate 194 cleared: it narrows where the later end applies and adds no new tie. Over 120,000
+gives the bill exactly one receipt and one correction, whatever their amounts. Every other email is decided by the ordinary
+end, as before. This completes the rule gate 194 cleared: it narrows where the later end applies and adds no new tie. Over 180,000
 random mixed emails, each alert the repair ends has its receipt kept, no other email changes, and every decision replays
 (`lone-pair-sweep.cjs`). C10e adds one condition to the rule that keeps a receipt: a failed signature asks (MN-45).
 
@@ -161,6 +161,8 @@ the two ends relates to a known failure instead of being recorded as paid. IMPAC
   asks "which bill" could end a real return's alert.
 - Storing the answer of the test beside each event: a new field, a new version, and a stored conclusion where C11 stores
   what the conclusion was read from.
+- A lone pair by amount and number (C17): a receipt with no paid amount, or one that lends its number to a payment, still
+  left a question beside a dropped alert.
 - Conditions on which receipts the correction fits (one payment; none left asking), the first form of the lone-pair rule:
   built and withdrawn. C15 found three more cases it missed, and the sweep hundreds.
 - Mark a receipt matched only by a known failure as acted on (code review 2, F6): it would end an alert on the word of a

@@ -1947,3 +1947,13 @@ Direction check: the cleared approach, same owner, narrower reach. C10e is a rul
 ## 59. Closing review C16 folded
 
 Two Medium findings, no High, folded without a research round. C16-1: the question C10e raises fell to the amount-based cards, which say nothing of the return. It now has the existing `receipt_after_return` card with its own reason, naming the ended payment (`../evidence/v12/failed-signature.cjs`). C16-2: the guarantee was stated wider than the lone-pair rule gives. The text is limited and the residue listed, with a pinned row. The closer's optional narrowing is declined. No re-gate and no impact round: one card case, text and rows.
+
+## 60. Closing review C17 folded
+
+One High finding, researched as round v15 (REPORT-v15). The lone-pair count left out receipts by their amount and number. A second receipt with no paid amount asks beside the dropped alert, and a $50 receipt that carries the pair's number makes the $100 receipt ask when it comes first. Both reproduced (`../evidence/v12/closer-15-rows.cjs`, C17-1).
+
+- **Third instance of one mistake.** Each form of the rule looked at the other claims and judged which could matter. The rule now judges nothing: one receipt and one correction for the bill, or the ordinary end.
+- **Proof of the promise again, on a harder population.** `lone-pair-sweep.cjs` now draws receipts with no paid amount and shares numbers often. The count by amount fails it; the count without exceptions has no violation in 180,000 emails, and every decision replays.
+- **Cost.** One more accepted row changes: C18-10z3 (13), S-81 `13-25`. The return now alerts and the $100 receipt asks, as before this repair. The money, 0 owed, does not change. With S-80 `z-two-25` that is two rows, both toward telling the user more.
+
+Direction check: narrower reach of the cleared approach. A bounded completion; no re-gate, no impact round.

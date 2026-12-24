@@ -6,11 +6,11 @@ NOT READY. C12-1, re-entry 3. Three of four C18 repairs are cleared. The owner a
 
 ## Next action
 
-Repair 4 is built (1313 tests pass). Code review 2/14 found no P0 or P1. Adjudication 3 ruled one narrow point of the design wrong, and closing review C15 found its first repair too narrow. C10d now gives the later end, within one email, only to a lone pair, and C10e stops a receipt with a failed signature from being silent (DIAGNOSIS 57, 58). Fold closing review C17 (dispatch 203). If clean, freeze against /home/claude/ep-cur at f982b89. Then scenario S-82 for row C18-10z4 and the one changed S-80 row z-two-25 (writer, blind reviewer), the small build, code review 3/14, the integrated review, outer cycle 19 and verification.
+Repair 4 is built (1313 tests pass). Code review 2/14 found no P0 or P1. Adjudication 3 ruled one narrow point of the design wrong. Closing reviews C15, C16 and C17 tightened its repair: in one email, C10d gives the later end only when the email gives the bill exactly one receipt and one correction, and C10e stops a receipt with a failed signature from being silent (DIAGNOSIS 57 to 60). Fold closing review C18 (dispatch 206, 07_CYCLES/C18.handoff.md). If clean, freeze against /home/claude/ep-cur at f982b89. Then scenario S-82 for row C18-10z4, and the two changed rows S-80 z-two-25 and S-81 13-25 (writer, blind reviewer), the small build, code review 3/14, the integrated review, outer cycle 19 and verification.
 
 ## In flight
 
-Closer C17 returned one High finding (07_CYCLES/C17.closer.md). Research round v15 (204, 205). The designer has the strict form ready: exactly one receipt and one correction for the bill, whatever their amounts. Assignments 205/208, re-gates 10/12, cycles 17/22, returns 17/40, repair 4 review 2/14, outer 18/31. Publish only to the item branch.
+Closer C18. Assignments 206/208: if it is not clean, the limit needs the owner. Re-gates 10/12, cycles 18/22, returns 18/40, repair 4 review 2/14, outer 18/31. Publish only to the item branch.
 
 ## Existing closing obligations
 

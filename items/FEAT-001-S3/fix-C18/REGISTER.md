@@ -657,3 +657,4 @@ RAISE-X33.md verbatim. Truth: confirmed on a constructed state. Relationship: un
 - C15-1 (High), C15-2, C15-3 (RAISE-C15-1 to -3): confirmed on the trial build of C10d (i) and (ii) and by REPORT-v14 (M14, M15, M16, M17, M18). Owed (R1, R2), C10d's lone-pair rule, C18-10z4 (1) to (12). The conditions (i) and (ii) are withdrawn.
 - V14-7 (REPORT-v14, finding 7), a mismatched receipt kept in silence: confirmed, older, widened by C10d. Owed (05 MN-45, NOTES A11), C10e, C18-10z4 (13).
 - C16-1, C16-2 (07_CYCLES/C16.closer.md): confirmed in source. Owed: C10e's card, B3's wording, C18-10z4 (13); C10d's guarantee, Residual Risks, B2, C18-10z4 (15). C16's optional narrowing is declined: it adds a second test to the count for a rare email, and X42 owns the figure.
+- C17-1 (High, RAISE-C17-1): confirmed on the trial build and by REPORT-v15. Owed (R1), C10d's lone-pair rule without exceptions, C18-10z4 (14); C18-10z3 (13) changes. The count by amount or number is withdrawn.
