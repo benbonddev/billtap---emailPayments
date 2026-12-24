@@ -6,11 +6,11 @@ NOT READY. C12-1, re-entry 3. Three of four C18 repairs are cleared. The owner a
 
 ## Next action
 
-Repair 4's design is frozen (fix-C18/APPROVAL.yaml, 08_HANDOFF.md, dispatch 198). Write and review the scenario supplement (S-77 and S-71 amendments and C18-10u to 10aa), then build C10a without its floor and C10d in src/engine, then code review 2/14. No src/ file has changed yet.
+The scenarios gate passed. A developer subagent is building repair 4's two changes (C10a without its floor, C10d) from fix-C18/08_HANDOFF.md and the S-79 to S-81, S-77-C18 and S-71-C18 results. Then coordinator validation, code review 2/14, the integrated review, outer cycle 19 and verification.
 
 ## In flight
 
-Scenario writer. Assignments 198/208, re-gates 10/12, cycles 14/22, returns 14/40, impact 12/14. Publish only to the item branch. Read OWNER-2026-12-20.md to OWNER-2026-12-23.md and fix-C18/08_HANDOFF.md Slice 4.
+Developer, one slice, working tree only. It never runs Git. If interrupted: `git diff -- src` shows its work, and /home/claude/build4/DISPATCH.md its brief. Assignments 198/208, cycles 14/22, repair 4 review 1/14, outer 18/31. Publish only to the item branch.
 
 ## Existing closing obligations
 

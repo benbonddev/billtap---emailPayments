@@ -152,3 +152,18 @@ C18-S3-ADJ-1 confirms the design. S-78-T.inputs.md and S-78-T.md, the independen
 - P is the distinct positive. Use the second binding's unique whole-transfer correction and overlay. The later credit uses p-later and covers O,N,Y instead of the control's O,N,X,Y. Preserve the exact cents and identities, unchanged choices and absent financial writes from the question. One observation can carry two events. Two observations require separate calls. Check reordered supply and both reconstruction layers for the same prefix. Action execution remains a later S6 check.
 
 For the proof use the comparison's action, effect, evidence, failure and reference distinctions. The historical v1 envelope wording in earlier material does not survive C11. Use v2, complete evaluation and required selection state and scoped otherEvents, with no unitOwner. Preserve the stored verdict and exact claim identity. The independent P bill's event does not become a same-bill sibling for the credit merely because a host payment ID is repeated. Reconstruct the whole question and the ordinary public replay triple, checking them separately. Future answer authority remains outside S3.
+
+## Repair 4 as amended (C10a without its payment floor, and C10d)
+
+S-79, S-80, S-81, S-77-C18 and S-71-C18, frozen handoff of 2026-12-24. Writer bc16247, blind working a3f7e53,
+comparisons REVIEW-C18-R4-A.md and REVIEW-C18-R4-B.md, which govern wherever they differ from the writer's files.
+
+- No money figure, end date or ended payment differs between the two workings or from the design's acceptance rows.
+- S-81 08-entry at Oct 25 is overruled: the receipt is kept as evidence when the return is known (A21 (2), A31 (2)).
+- 10aa part 2 compares counted transfers, not stored failures: a receipt read after its return stores no payment.
+- The Oct 24 one-email rows of S-81 are pinned as present behavior under X43 and X48. A run that differs on one
+  comes back for a ruling. The pin is not edited to match.
+- S-77-C18 also supersedes REVIEW-C18-4.md:75, 77 and 80-81, and the reason (not the result) at S-77.md:99.
+  S-71-C18 also supersedes REVIEW-C18-2.md:50 and 69. The supplement's citations of S-77.inputs.md:10 and :16 were
+  checked by the coordinator and are right.
+- Each comparison's "Not asserted" list binds the tests.
