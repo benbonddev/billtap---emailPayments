@@ -450,6 +450,7 @@ All four are pre-existing at baa5d7c and before C10a, and are named in C10d as o
   - Return first, then each receipt: alert, both receipts kept, $200 owed. Before, one receipt asked.
   - {receipt, return} in one email, then the other receipt: nothing shown, $200 owed, or $100 where $0 is true.
   - Both receipts in one email after the return: since C10d's lone-pair rule, as before this repair (one asks).
+  - One email that is not a lone pair: a $100 receipt of Oct 10, its return of Oct 25 and an unrelated $40 cancellation. The return alerts, the receipt is recorded, $0 owed; $100 is true. As before this repair (C18-10z4 (15)).
   - Acceptance: the true figure, and the user is told or asked. Needs a record that a return already explained a receipt.
 
 ## X43. In one email, a claim the engine would not act on silences the other (P1 in its fourth form)

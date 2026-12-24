@@ -1,6 +1,20 @@
-diff -ru /home/claude/ep-cur/src/engine/owner.ts /tmp/v11/src/engine/owner.ts
+diff -ru /home/claude/ep-cur/src/engine/decide.ts src/engine/decide.ts
+--- /home/claude/ep-cur/src/engine/decide.ts	2026-12-24 04:13:15.704492499 +0000
++++ src/engine/decide.ts	2026-12-24 04:50:11.323783518 +0000
+@@ -931,6 +931,10 @@
+     case 'failed_after':
+       card('receipt_after_return', ['record', 'reject'], 'receipt_after_return', res.attemptIds);
+       return;
++    case 'failed_on_or_before':
++      // Only a receipt whose signature failed asks here (MN-45): the question names the payment that was returned.
++      card('receipt_after_return', ['record', 'reject'], 'receipt_of_returned_payment', res.attemptIds);
++      return;
+     default:
+       break;
+   }
+diff -ru /home/claude/ep-cur/src/engine/owner.ts src/engine/owner.ts
 --- /home/claude/ep-cur/src/engine/owner.ts	2026-12-24 04:13:15.708492500 +0000
-+++ /tmp/v11/src/engine/owner.ts	2026-12-24 03:58:20.995218605 +0000
++++ src/engine/owner.ts	2026-12-24 03:58:20.995218605 +0000
 @@ -82,23 +82,36 @@
  
  const bound = (v: BindingRevisionView): boolean => v.status === 'active' || v.status === 'broken';
@@ -58,9 +72,9 @@ diff -ru /home/claude/ep-cur/src/engine/owner.ts /tmp/v11/src/engine/owner.ts
    ].filter(({ claim: c }) => c.kind === 'failed' || c.kind === 'returned' || c.kind === 'cancelled');
  }
  
-diff -ru /home/claude/ep-cur/src/engine/rules.ts /tmp/v11/src/engine/rules.ts
+diff -ru /home/claude/ep-cur/src/engine/rules.ts src/engine/rules.ts
 --- /home/claude/ep-cur/src/engine/rules.ts	2026-12-24 04:13:15.708492500 +0000
-+++ /tmp/v11/src/engine/rules.ts	2026-12-24 04:40:16.953576148 +0000
++++ src/engine/rules.ts	2026-12-24 04:40:16.953576148 +0000
 @@ -179,7 +179,7 @@
    },
    {

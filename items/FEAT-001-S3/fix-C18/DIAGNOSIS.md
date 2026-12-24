@@ -1943,3 +1943,7 @@ One High and two Medium findings, all on C10d (i) and (ii), researched as round 
 - **Not run: the follow-ups.** They ask about the parser, `act` and the ingest slice, which are unbuilt. B3 carries the obligations.
 
 Direction check: the cleared approach, same owner, narrower reach. C10e is a ruled behavior restored in one rule. A bounded completion; no re-gate, no impact round: M02, M03, M06, M11 and M13 enumerate the readers.
+
+## 59. Closing review C16 folded
+
+Two Medium findings, no High, folded without a research round. C16-1: the question C10e raises fell to the amount-based cards, which say nothing of the return. It now has the existing `receipt_after_return` card with its own reason, naming the ended payment (`../evidence/v12/failed-signature.cjs`). C16-2: the guarantee was stated wider than the lone-pair rule gives. The text is limited and the residue listed, with a pinned row. The closer's optional narrowing is declined. No re-gate and no impact round: one card case, text and rows.

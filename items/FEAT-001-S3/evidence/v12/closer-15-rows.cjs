@@ -15,3 +15,5 @@ show('C15-1 A, October window open by its statement',{st:{10:'09-12',11:'10-12'}
 show('C15-1 B, September settled by another payment that a failure ends',{sep:true,stored:7000,owed:7000,st:{11:'10-12'}},[q('returned','10-25'),{...q('failed','10-05','S0'),a:7000},q('received','10-01')],false);
 show('C15-2, two receipts of one number',{st:{11:'10-12'}},[q('received','10-01','C1'),q('received','10-08','C1'),q('returned','10-25')]);
 show('C15-3 A, the return known before one email with both receipts',{owed:20000,st:{11:'10-12'},rep:[q('returned','10-20')]},[q('received','10-01'),q('received','10-08')],false);
+show('C16-2, an unrelated $40 cancellation beside the pair',{st:{11:'10-20'}},[q('received','10-10'),q('returned','10-25'),{...q('cancelled','10-24'),a:4000}],false);
+show('C16-2, the pair alone',{st:{11:'10-20'}},[q('received','10-10'),q('returned','10-25')]);
