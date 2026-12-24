@@ -675,3 +675,4 @@ RAISE-X33.md verbatim. Truth: confirmed on a constructed state. Relationship: un
 - 225-1, 225-2, 225-3 (05_GATE-11.md): confirmed by run (evidence/v12/c12/gate13.js). Owed: C12's order for a known amount, the own statement's amount in the closure test, `unset` read as fixed, the required `amountKind`; C18-12 (17).
 - 226-1, 226-2 and notes 1, 2 (05_GATE-12.md): confirmed by run (evidence/v12/c12/sweepo.js: 715 order-dependent cases on the form it read, 0 on the form folded). Owed: the late own statement's amount and minimum, an assumed amount passed over; C18-12 (21) to (23).
 - Triage 21 (STOP-18): C12, 226-1, 226-2 and both notes `fix-now`, its two changes folded; owed C18-12 (21) as extended. X28 P1 and X55 P2 tickets inside S3. X56 new, P2.
+- 228-1, 228-2 and its notes (05_GATE-13.md): confirmed by run (evidence/v12/c12/gate228.js). Owed: C12's order over statements and the figures' date; C18-12 (17), (21) as changed; codec cases; impact round c14.

@@ -331,5 +331,6 @@ step 5) and the cycle's own amount less the payments that stand (07 step 4). A b
 Where the amount is only an estimate (BillTap's for a bill that varies, or one assumed from the usual range) or is missing, the balance with its add-backs stands and the cycle errs toward owing.
 The rule trusts BillTap's amount for a bill not marked as varying: where that is below the real bill, a returned payment is owed only up to
 BillTap's amount, and where the cycle was paid twice its return can read paid with part still owed. The cycle's
-amount is what its newest own statement says, whenever that statement is read, a $0.00 included. Read late, it changes no
-newer balance and closes nothing; a closure that rested on a lower amount becomes its $0.00 balance. This is a proposed rule, listed for the owner at S3's close.
+statement amount is the one given by the newest of its own statements that gives one above $0.00, whichever is read first;
+of one date, the larger. A $0.00 says what is still owed, not what the bill was. Read late, a statement changes no newer
+balance and closes nothing; a closure that rested on a lower amount becomes its $0.00 balance. This is a proposed rule, listed for the owner at S3's close.

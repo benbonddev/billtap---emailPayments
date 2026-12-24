@@ -2089,3 +2089,13 @@ The last allowed re-gate is spent. STOP-18.
 - *The second change* uses the one the engine already makes when a return reopens such a cycle. No new change kind.
 - *Not taken:* testing the closure on step 5 alone. It gives the same money, but leaves rows (15) and (16) settled and unclosed, and it was not run with the second change.
 - *Checked:* 1432 tests, values unchanged; 526,976 runs of the assessor's histories, no order-dependent case that is not so as built; the amount itself never depends on order; its four named histories, one figure each; my own sweeps unchanged. X56 records two older forms seen in the residue.
+
+## 75. Gate 228 folded (scoped re-gate 13/16: incomplete, direction right)
+
+- **What it found.** An own statement with a date and no usable amount bars an older one's amount. BillTap $80, a statement of $100, a later one with no amount: $20 owed or paid, by reading order.
+- **Why three folds each missed a case.** Each added a condition for the example in hand. The amount had no order of its own: its date was taken to be the cycle's statement date, which a statement without an amount also moves. The gate said a full rule needs the amount's date. It does.
+- **The rule now** is a maximum over the statements: amount above $0.00, then date, then size. A maximum has no reading order, whatever the number of statements, so the guarantee follows from the form and not from the cases tried.
+- **A $0.00 is not an amount.** It only says what is owed, and the balance already holds that. So it replaces neither a statement's amount nor the user's. Three limits stated before go away: a bill that varies whose own $0.00 replaced its amount, BillTap's figure above an earlier statement's, and the user's amount lost to a $0.00.
+- **Found by my own run while folding:** a $0.00 written without its balance read paid; one that removed the user's amount split by order. Both repaired.
+- **Cost.** One optional date on two figures, one on the change. Nothing is stored anywhere yet.
+- *Checked:* 1432 tests, values unchanged; the runs in APPROACH.md.

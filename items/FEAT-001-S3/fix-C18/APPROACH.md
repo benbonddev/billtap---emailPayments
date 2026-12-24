@@ -16,37 +16,48 @@ Repository: `/home/claude/ep-c12` at 9a63d7d, which holds the whole repair as bu
 2. *Otherwise, a bill not marked as varying* (`amount.kind` `fixed` or `unset`; 03:108, 07:343 and BND-21 match `unset` as fixed) *with `owedCents` above $0.00*. BillTap's side (`billtapSide`, DD-38 and DD-45, so a smaller payment the user marked as settling the bill settles it) less the counted email payments BillTap does not hold.
 3. *Otherwise it is not known*: a bill that varies, or `owedCents` of $0.00. Step 5 stands alone, as built.
 
-A statement's own $0.00 stored as the expected amount is that balance again, not the cycle's amount. It is passed over, to 2 or 3.
+An expected amount of $0.00 is passed over, to 2 or 3.
 
-*The closure test and later reads use one amount.* The cycle's own $0.00 statement replaces any earlier amount with 0. Its closure test runs on a throwaway state built before that write, so it would see the earlier amount and later reads would not. For the own cycle, that state now takes the statement's own `apply_statement` first. An earlier cycle's test needs nothing: the statement does not write its amount.
+*The cycle's amount* (gates 225, 226 and 228; Triage 21). As built, the amount depends on which of the cycle's own statements is read first, in three ways: one older than the balance drops its amount (`decide.ts:1052-1057`); one older than any own statement is dropped whole, although the newer may have given no amount (`decide.ts:1048, 1058`); and its own $0.00 replaces it. While a balance ignored the amount, that never reached a $0.00 cycle. This rule reads it there, so it needs one amount in every order:
 
-*The cycle's amount is what its newest own statement says, whenever that statement is read.* As built, a statement older than the cycle's balance writes its date and drops its amount (`decide.ts:1052-1057`). It now also writes its expected amount, $0.00 included, and its minimum due, when its date is readable, it is not older than the cycle's own stored statement, and every condition an amount needs today holds. The balance and any hold stay, and it closes nothing.
+> A cycle's statement amount is the one given by the newest of its own statements that gives one above $0.00.
 
-*A closure that rested on a lower amount.* When that late amount leaves a cycle owing that a dated statement had closed, the closure becomes its $0.00 balance, by the change a return already makes (`statementClosureAsBalance`, `decide.ts:486-489`). Otherwise it stays.
+- *One order over statements* (`givesFigure`): an amount above $0.00 before a $0.00; then the later statement date, a readable date before none; then, for one date, the larger. A statement writes its amount when it is not below the one stored. The largest of a set does not depend on the order it is read in, so neither does the amount, for any number of statements.
+- *A statement "gives" an amount* on every condition of today (`sets`: qualifying, agreeing, not uncertain, a fresh stamp for a template). One that gives none writes its date and opens the window, as built, and no longer stands in the way of another's amount.
+- *A $0.00 says what is still owed, not what the bill was.* The cycle's own $0.00 statement replaces no statement's amount and keeps the user's. It is written as the amount only with its balance or closure, and only where no statement gave one.
+- *The minimum due* follows the same order, on its own.
+- *Nothing else of a late statement counts.* It opens no window, moves no balance or hold, and closes nothing.
 
-So the amount is the same in every order. Its other readers (`owedCents`, `matchAmount`, `variableSettlement`, the minimum on a partial payment's card, `holdsEmailState`) read what they read when that statement comes first.
+*The date the order needs.* `CycleState.expected` and `CycleState.minimumDue` gain one optional `statementDate`: the date of the statement that gave the figure, present only when it is not the cycle's own `statementDate`; null when that statement had no readable date. A record without it reads as today: the figure is as of the cycle's statement date. `apply_statement` gains an optional `figuresAsOf`, the date of a statement read late, when it carries no `statementDate`. When the cycle's statement date changes, by a statement or by a move to a replacing occurrence (DD-09), a figure that stays takes the date it had (`redate`, `state.ts`). S6's writer does the same (B3). No record of either kind is stored anywhere yet (DF-01).
+
+*A closure that rested on a lower amount.* A dated closure a statement made was tested on the amount then known. When a late statement's amount leaves the cycle owing, the closure becomes the $0.00 balance of its date, by the change a return makes (`statementClosureAsBalance`, `unclose`). Otherwise it stays. No card or alert is added, as when that amount is read first.
+
+Its other readers (`owedCents`, `matchAmount`, `variableSettlement`, the minimum on a partial payment's card, `holdsEmailState`) read what they read when that statement comes first. On a cycle with no balance, where the amount alone decides, the same orders now agree too.
+
+*The closure test.* The own $0.00 statement's closure is tested on the state that statement leaves (gate 225).
 
 *The seam.* `combineFacts` sees an occurrence, not its bill. `EmailCycleFacts` and `EmailCycleView` gain one **required** field, `amountKind`, the host bill's `amount.kind`. The engine's `cycleFacts` fills it from the host read; S6's `cycleViews` fills it for BillTap's reader (`combineCycle`, DD-06) from the same host read as the occurrence, an obligation recorded in B3. Required, so that a view built without it does not compile.
 
-Nothing else changes: no record, change kind, rule, card or stored shape.
+Nothing else changes: no change kind, version, rule or card. The two optional dates are the only stored change.
 
-**Alternatives.** (a) Decide at the statement whether to keep the $0.00: depends on reading order, and cannot see a payment recorded later. (b) Take C10b out: gives back a false "paid" when a single payment is returned. (c) Store the overpayment with the balance: a new stored field, and wrong when a payment is recorded later.
+**Alternatives.** (a) Decide at the statement whether to keep the $0.00: depends on reading order, and cannot see a payment recorded later. (b) Take C10b out: gives back a false "paid" when a single payment is returned. (c) Store the overpayment with the balance: a new stored field, and wrong when a payment is recorded later. For the amount: (d) no stored date, filling only an empty amount: three own statements still end by order (gate 228). (e) A newer statement with no amount clears the older one's: one order, but a reminder in another layout wipes a known amount. (f) State it as a limit: a false "paid" by reading order.
 
 **Limits, stated.**
-- For a bill not marked as varying, with no expected amount above $0.00, it trusts BillTap's amount. Where that is too low, a returned payment is owed only up to it ($100 paid on a bill BillTap has at $80, returned: $80), and where the cycle was paid twice the return can read paid with part still owed. As before the repair where the statement is read first; with the return read first, the engine before the repair closed the $80 case at $0. Where it is too high, the cycle owes the difference: BillTap 10000, an earlier statement of 8000 replaced by the cycle's own $0.00, two payments of 8000, one returned: 2000.
-- A bill that varies, with no expected amount or whose own $0.00 statement replaced it, still owes a returned payment another one covers, as built, in both orders. Too much, never too little.
+- For a bill not marked as varying, with no expected amount above $0.00, it trusts BillTap's amount. Where that is too low, a returned payment is owed only up to it ($100 paid on a bill BillTap has at $80, returned: $80), and where the cycle was paid twice the return can read paid with part still owed. As before the repair where the statement is read first; with the return read first, the engine before the repair closed the $80 case at $0. Where it is too high, the cycle owes the difference.
+- Two own statements of one date with different amounts: the larger stands. Today the last read does.
+- A late own statement replaces an amount the user gave earlier, as any own statement does today, whatever its date.
+- A bill that varies, with no amount from a statement or the user, still owes a returned payment another one covers, as built, in both orders. Too much, never too little.
 - An earlier cycle whose `owedCents` is $0.00, with no expected amount, reads settled as soon as its payment fails, so when the return is read before the statement no balance is kept and it owes $0; statement first, it owes the return. As built, and not changed here.
 
-**Impact round c13** (`research/IMPACT-c13.md`). Its table of host amounts showed the first form of this rule reading $0 for an `owedCents` of 0. No reader of the figures sits outside `src/engine`; no figure is stored; a cycle settled under a retained balance is read as any settled one. The order differences it lists are older: X40, X42, X55. The rule's earlier forms added their own, all from the cycle's own statement read late (gate 226; the stop assessment, Triage 21), closed above.
+**Impact round c13** (`research/IMPACT-c13.md`). Its table of host amounts showed the first form of this rule reading $0 for an `owedCents` of 0. No reader of the figures sits outside `src/engine`; no figure is stored; a cycle settled under a retained balance is read as any settled one. The order differences it lists are older: X40, X42, X55. The rule's earlier forms added their own, all from the cycle's own statements (gates 226 and 228; the stop assessment, Triage 21). The order over statements replaces those case-by-case clauses.
+
+**Impact round c14**: dispatched on the changed part, the amount's order and its stored date.
 
 **Checks so far**, on a throwaway build of the rule as stated above (`evidence/v12/candidate-c12.patch`):
-- Every built test passes with its expected values unchanged. Three tests that build the facts by hand gain the required field.
-- Gate 225's own-cycle table, unchanged from the form it asked for: one figure per row in both orders.
-- Random histories, 1 to 3 payments, 1 or 2 returns, **and the cycle's own statement in two cases of three**, in every order, on the statement's own cycle and on an earlier one (`evidence/v12/c12/sweepo.js`). 131,556 runs over `fixed`, `unset` and `varies`, with BillTap's amount right and wrong: **0 order-dependent**. The form gate 226 read: 715 cases order-dependent.
-- The stop assessment's random histories, 20,000 draws of its own test (`dispatch/227-architect-stop-18/out/evidence/1-sweep.test.ts.txt`): one or two own statements, an own $0.00, a next $0.00, a past-due notice, returns, an amount the user gave or assumed, minimum-due targets. 15,785 histories, 526,976 runs. The cycle's amount never depends on order. The money does in 1,769, every one of them order-dependent as built too (2,223): X55, and past-due notices beside a returned later payment (X56). Every decision replays.
-- C18-12 (21)'s four histories in 24 orders each: one figure per history (`evidence/v12/c12/gate227.js`).
-- BillTap's amount right, `fixed` or `unset` (21,672 runs each, own and earlier): 0 wrong. A bill that varies: no figure below the true one and no false "paid"; on earlier cycles 732 of 21,926 too high, against 6,222 as built.
-- `fixed` or `unset` with a wrong BillTap amount, 22,180 runs each: 16 read paid with something owed and 2,236 read too little, the stated limit; none of either as built.
+- All 1432 built tests pass with their expected values unchanged. Three tests and one helper (`fixturesB.ts`) that build the facts by hand gain the required field.
+- Gate 228's cases and three more (`evidence/v12/c12/gate228.js`): one figure per case, the true one, in every order.
+- Random histories in every order (`histories.test.ts.txt`, the stop assessment's test, widened): up to three own statements above $0.00, one with no amount, one generic, one undated, an own $0.00, a next $0.00, a past-due notice, returns, an amount the user gave or assumed, minimum-due targets. 6,106 histories, 291,636 runs. The money depends on order in 588, all of them so as built, which has 825. What is left is X55 and X56, and comes with a past-due notice or an own $0.00. The same comparison found, and this form repairs, a $0.00 written without its balance and one that removed the user's amount.
+- Payment histories with 1 or 2 returns and an own statement (`sweepo.js`, 131,556 runs): 0 order-dependent. `fixed` or `unset` with BillTap's amount right: 0 wrong. A bill that varies: none too low, 1,760 of 43,852 too high (14,276 as built). `fixed` or `unset` with BillTap's amount wrong, 22,180 runs each: 4 read paid with something owed and 436 too low, the stated limit; none as built, which has 7,544 too high.
 
 ## Earlier delta, cleared at gate 194: C12-1, re-entry 3
 
