@@ -21,3 +21,7 @@
 | Outer S3 review | 18/31 |
 
 `../evidence/v12/candidate-lone-pair.patch` is the throwaway build the checks ran on, in the form C25 read.
+
+## Assessment 221
+
+Verbatim in SCOPE.md, Triage 20. It ran on opus by the owner's instruction, the designer's model: architect-independence same-model. No row is the owner's. It takes out what C23 to C25 returned on. Folded (DIAGNOSIS 69). The stop itself is the owner's: DC-11.

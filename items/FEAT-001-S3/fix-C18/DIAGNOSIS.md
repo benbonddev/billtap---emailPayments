@@ -2041,3 +2041,11 @@ One High finding and one Medium.
 - **C24-2, Medium.** The failure of a scheduled payment not yet on record reopens an older paid one. Confirmed at both revisions, with one more form: a notice of another date in the failure's own email. Pinned as X42's; Residual Risks now states three forms with one cause.
 
 No re-gate (completion of the cleared approach) and no impact round.
+
+## 69. Closing review C25 and Triage 20 folded
+
+- **C25-1, High**, confirmed by run: a cancelled autopay satisfied the clause C23 added, so a returned payment stayed counted, in silence when the claim said `failed`.
+- *The clause was wrong in kind, not in width.* Three reviews each found a case it missed, and C25's own amendment misses one more: an autopay fails and the older payment is returned on one day, in two emails. 03 tries its rules in order, and "could belong to more than one payment" (03:49) stands before "any of these on an open cycle" (03:52). So the question C23-1 objected to is what 03 prescribes. Triage 20 swept 1,840 pairs of histories: silent false "paid" results 192 with the clause, 96 as amended, 0 without; results that change with the next statement 252, 108, 0.
+- *Also taken out:* C22's condition in the same reader for a schedule in the claim's own email. On D-014's dates, a return and its retry in one email left October at $0 with nothing shown when the statement was read first.
+- *What is left of C22 to C25 in the code:* one test in the acted-on set (C22-1's one-email form). `resolveCorrection` is as built.
+- *Checked* on that form: typecheck; 984 of 986 engine tests, the two the plan names; `lone-pair-sweep.cjs` 28,000, `split-email-sweep.cjs` 3,000: no violation; the fixed rows unchanged but for the scheduled ones above.

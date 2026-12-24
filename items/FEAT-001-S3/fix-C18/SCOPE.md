@@ -2699,3 +2699,118 @@ tree:
       - {path: D-014.md, sha256: 38d711df74d91b3b7aafc14250c47435afd6ed96db34d84886c5925996733513}
 # Heads and digests were rechecked before return and had not moved.
 ```
+
+## Triage 20
+
+## Direction
+
+**Smallest coherent repair.** Leave the stored-payment reader (`resolveCorrection`) exactly as built at `f982b89`. Take out both conditions the plan adds to it: the clause for a scheduled payment on record (C23, C24, C25), and the condition for a schedule in the claim's own email (C22). A stored payment is then reached by the correction end, every payment that fits shares one pool, and more than one asks. What is left to build in Slice 4 is C10d inside one email (the lone pair, the acted-on set worked for each claim, and C22-1's test in that set) and C10e.
+
+**One concern behind C23-1, C24-1 and C25-1.** Each version of the clause picks the scheduled payment for the user when a paid one fits too, and each has missed a case. C25-1's own amendment misses one as well. On Oct 25 an autopay fails and the Oct 8 payment is returned, in two emails: the second is `R6.already_ended`, October reads $0, and nothing is shown. The specs already say what to do when two payments fit: ask.
+
+**The clause also undoes what C10a is for.** C10a exists so that a statement read first never shortens a payment's reach. The clause shortens it again, but only when November's statement is stored. I swept 1,840 pairs: one $100 payment of Oct 8, one $100 scheduled payment (live, failed or cancelled), and one unnumbered failure or return, each with and without the statement.
+
+| Form | Result changes with the statement | Nothing shown, October at $0, Oct 8 payment in reach |
+|---|---|---|
+| Before this repair (`f91b06b`) | 1,080 | 776 |
+| Clause as `DESIGN.md` states it | 252 (money in 48) | 192 |
+| Clause as C25-1 amends it | 108 | 96 |
+| No clause (`f982b89` as built) | **0** | **0** |
+
+Without the statement, `f91b06b` itself asks in C23-1's history. The alert the clause protects exists only in the days between the two ends, and only once the statement is stored.
+
+**The rule at its scope.** A failure or return with no shared number that fits more than one known payment asks, whether each is paid or scheduled, live or ended. A cancellation still prefers the scheduled payment, as today.
+
+**Text that changes with this** (all in `in/`, yours to word):
+- `DESIGN.md:798` (last clause), `:832` (from "A correction that belongs to a payment its own email schedules", for the stored reader only) and `:850`; `CHANGE.md:203`. `:839` stays: it is C22-1's same-email test.
+- `DESIGN.md:991` (10s): a scheduled payment's own match is unchanged, but a paid one is now its rival up to the correction end.
+- `DESIGN.md:1001`, row 10z4. In (21), the stored form reopens October with an alert. In (22), a scheduled payment of Oct 25 and its repeat notice give `R6.several`. In (23), the notice read first asks. Add the two-email same-day case above and C25-1's cancelled autopay in both orders.
+- The interleaving row at `:659`, the wrong-repairs list in Slice 4, and `:1292` to `:1294`.
+
+**X42 is wider than "recheck a bounce that tied to nothing".** None of (h), (i) and (j) is such a bounce. In (h) it was explained by its own email, in (i) it tied to the wrong payment, and in (j) it tied to one already ended. Deciding the failure again fixes (j) and leaves (h) and (i) unchanged (run here). (i) would need a payment marked failed to be restored, and 03:157 says failed is final. X42's design has to take that to the owner.
+
+**For the owner at this stop.**
+- **Settled without the owner:** the clause and C23-1, both on 03's outcome rule 6 and 03:158. No row is `owner`, so there is no decision card.
+- **The price, for the B2 list.** Past the paid payment's ordinary end, an autopay that fails on its own date now gives a medium-priority "which payment failed" question, not an immediate high alert. Until it is answered, the hold stays and the reminder comes at its backup time (for Oct 25, noon on Oct 29, with November due Nov 15). BillTap cannot assume that autopay paid while a failure is on file (03:62).
+- **A failed autopay whose notice BillTap never recorded reopens an older paid bill of the same amount.** October reads $100 owed when $0 is true, and the user is told. This repair adds it wherever the next statement is stored. It can happen with the emails read in the order sent (X42 (i)).
+- **The stop is a resource stop, which this triage cannot settle.** Less scope helps here: it removes the part the last three closing reviews returned on, and leaves the stored reader as code that is already built and reviewed. By number, C25 is the 25th of 26 review rounds, so check that ceiling too. Still to run are a closing review, the scenario supplement and its review, the build, and its code review. If the limit is raised, I suggest about 10 more assignments and 3 more review rounds (my estimate; the packet holds no budget record).
+
+| Item | Disposition | Reason and evidence | Follow-up | decided-by |
+|---|---|---|---|---|
+| C22-1 | `fix-now` | **The one-email form is this repair's own, and silent.** Run here: a receipt of Oct 8, a notice of Oct 25 and its failure in one email, by ID or by amount and date. `f982b89` keeps the receipt with nothing shown, $100 owed. `f91b06b` recorded it, $0. With the test in the acted-on set, $0 again. A next-autopay notice (Nov 15) still leaves a lone pair. **Its stored-payment part should not be taken as proposed:** it brings back a silent false "paid" on D-014's own dates (last row). **Counter-case:** a failure that shares a schedule ID with its own email's notice is about that schedule, and the built reader ends the Oct 8 payment for it. It does, with an alert. `f91b06b` does the same when the statement is not stored, or inside the ordinary end. | The design owns the one-email form, through C10d (`DESIGN.md:839`). Proof: 10z4 (21), without its stored form as now worded. File the stored form with X42 (i). `reportedFailures` stays as B3 states it; that part of the finding is X42 (h). Owed until built. This row clears no gate. | architect-recommendation |
+| C23-1 | `settled` | **The question is what 03 prescribes, so it is not the owner's to choose.** The finding rests on the Alert row. 03:39 has the rules tried in order, and rule 6 puts "could belong to more than one payment: Reconcile" (03:49) before "any of these on an open cycle: Alert" (03:52). A scheduled transfer is a payment attempt (03:15), and A19 (1) and A21 match failures to it. Run here: with no statement stored, and inside the ordinary end, `f91b06b` already gives `R6.several` for this history. **Counter-case:** a repeat notice of a failure already recorded now asks, where it was ignored. It does. The same stored facts also fit a real return of the Oct 8 payment, and 03 never lets a failure be skipped on a weak link (03:32). | No condition is owed. Add the changed results to B2 and Residual Risks, and correct 10s, as the finding asks if Reconcile stands. A shared number or schedule ID still ties to the scheduled payment alone when it is on record. | existing-decision(03 Outcomes rule 6 and 03:158, `03-Decisions-and-scheduling.md`) |
+| C24-1 | `fix-now` | **Right, and answered by having no clause.** Run here, autopay of Oct 23 or an unconfirmed one of Sep 22, claim of Oct 25: `R6.several` naming both, for an email payment and for the user's entry (entry form run for Oct 23). Its own amendment, limiting the clause to the claim's date, keeps the same fault on that date: a return of the Oct 8 payment marks a good autopay failed, and that autopay's later receipt is kept in silence. Without the clause the receipt confirms it. | The design owns it, by removing the clause. Proof: 10z4 (22) as changed in Direction. This row clears no gate. | architect-recommendation |
+| C24-2 | `ticket` | **The wrong sentence is corrected, and the behavior needs X42.** `DESIGN.md:1292` now lists three worse forms, and 10z4 (23) pins them. Run here: failure then notice leaves $100 owed on the plan and $0 at `f91b06b`. With no other payment on record the engine cannot tell whose failure it is, and 03:157 ties it to the one payment that fits. **Counter-case:** this repair makes it worse, so why not now? Because it needs a tie already made to be undone. It errs toward owing, and the user is told. | X42 (i) and (j). Reword `:1292` and the row at `:659`: with no clause, the notice read first asks, and $0 stands until the answer. | architect-recommendation |
+| C25-1 | `fix-now` | **Confirmed by run, and answered by having no clause.** Under the plan's text, cancellation then `returned` leaves October at $0 with an alert that names no payment. Cancellation then `failed` is `R6.already_ended`, silent. Without the clause: $100 owed in both orders for `returned`, and `R6.several` in both for `failed`. **Its amendment is not enough:** the sweep leaves 96 silent cases, all where a *failed* scheduled payment ended on the claim's date. That includes the same-day case in Direction, and a Nov 15 autopay that failed Oct 25 followed by an unnumbered `failed` claim. | The design owns it, by removing the clause. Keep its rows as proof, in both orders and both payment forms. This row clears no gate. | architect-recommendation |
+| C10d's clause for a scheduled payment on record | `settled` | **Without the clause, as `f982b89` does.** The question is whether to pick or to ask, and the contract answers it: 03:49, 03:69 and 03:158 ask when a failure could belong to more than one payment, and principles 5 and 7 say the same. The other two forms pick. They also break C10a's own rule and leave silent false "paid" results (Direction, table). **Strongest counter-case:** the everyday event is a failed autopay, and a question is a worse message than an alert. Yes, but no payment is changed on a guess, the reminder still comes, and the user can answer "None of these" (03:69). | Take the clause out of the design. No code is owed: the stored reader is already built this way. Checked on a copy with C10d's one-email rules and no clause: 984 of 986 engine tests pass, and the two failures are the ones Slice 4 already declares (`z-two-25`, `13-25`). | existing-decision(03 Outcomes rule 6 and 03:158; 00 principles 5 and 7) |
+| X42 (h) | `ticket` | **Real, made by this repair, and silent.** One email with a notice and its failure of Oct 25; the $100 receipt of Oct 8 read later is kept, $100 owed. `f91b06b`: $0. Inside the ordinary end it is older. **Counter-case:** a real receipt goes unrecorded with nothing shown. It errs toward owing, and the cure needs `ReportedFailure` to say whose payment failed, for a set S6 does not supply yet. | Keep in X42, P2. **Change the text:** with the stored reader as built, receipt first is also $100, with an alert. Goal unchanged: $0 in both orders. Deciding the failure again does not reach it (run). The receipt has to be reconsidered, and the record has to say the failure was explained by a schedule. | architect-recommendation |
+| X42 (i) | `ticket` | **Real, and made by this repair where the next statement is stored.** Without that statement `f91b06b` gives the same $100. **New evidence: it is not only reading order.** A notice sent before October is paid fits two open cycles, so it is `R8.notice` and nothing is recorded. Notice, receipt, statement, failure, read in the order sent, ends the Oct 8 payment, even when the failure carries the notice's own schedule ID. | Keep in X42, P2. **Add:** the early-notice history, with and without the shared ID; the failure and its notice in one email with the Oct 8 payment stored. **Change the goal:** wherever the notice was read, $0 or a question. Where no notice was ever read, 03:157 ties the failure to the one payment that fits; state that as a limit, not as X42's goal. The design must say whether a payment wrongly marked failed can be restored (03:157), and that is the owner's. | architect-recommendation |
+| X42 (j) | `ticket` | **Real, P1, and older.** Run here: with a scheduled payment of Sep 25 that failed Sep 25, a return of Oct 25 is `R6.already_ended`, then the Oct 8 receipt is recorded, $0 owed, nothing shown. The same at `f91b06b`, and for a return of Oct 20. **Counter-case:** a silent false "paid" is the worst result there is. It is, and the owner's release condition on X42 (DC-8) holds it. When the return is read, the ended payment is the only one known, so no rule here can see the other. | Keep in X42, P1. Goal as written: asked, or $100 owed, in both orders. Deciding the return again once the receipt is recorded gives `R6.several` (run), so the recheck must cover returns taken for a repeat notice, not only those that tied to nothing. | architect-recommendation |
+| X43, the residual "A return and a retry that read as one payment" | `fix-now` | **The part with the payment on record is D-014's, not X43's.** Run here on D-014's dates: $100 paid Oct 10, November's statement of Oct 20 read as an email, and one email with the return of Oct 25 and a retry (same date, or Oct 28 with one schedule ID). Under the plan, statement first gives `R6.same_email`, $0 owed, nothing shown; return first gives $100. `f982b89` as built gives $100 in both. D-014 requires the payment to be owed whichever is read first. So "the same as before this repair" is true and is not enough: the plan gives back a case the built tree repairs. **Counter-case:** dropping the condition ends an older payment when the email is really about a failed autopay (C22-1). That errs toward owing, with an alert; this one is a silent false "paid". Principle 7 ranks them. **The other part stays X43's:** the receipt, its return and the retry all in one email give $0 in silence, as at `f91b06b`. No payment is on record there. | The design owns the first part, by leaving the own-email condition out of the stored reader. **Yours to decide:** as built (my recommendation: no new code, and one result whichever is read first), or ask, which I also ran. Asking is right for both kinds of email but adds a path, and the statement's order still decides between a question and a reopening. **Reword the residual** to the one-email part, and add it to X43 as its ninth form, P1. Acceptance: a return is never silent beside a record of the payment it returned; asking is enough. For its design: money that has not gone out cannot come back (A23 (2)), so a return is weak evidence of a payment the same email still announces. Proof: D-014's dates, statement before and after, both retry forms, email payment and user's entry. Owed until the plan drops the condition. This row clears no gate. | architect-recommendation |
+
+### Decision records
+
+- **The clause, C23-1, C24-1, C25-1.** No clause in the stored reader. Rule and scope: an unnumbered failure or return that fits more than one payment on record asks. Rationale: 03 rule 6 in its order, 03:158, principles 5 and 7; no dependence on the statement's order. Alternatives rejected: the clause as stated (192 silent cases); C25-1's amendment (96); C24-1's amendment (keeps the same-date fault). decided-by: existing-decision(03 rule 6, 03:158) for the clause and C23-1, architect-recommendation for the rest. Premises: [S20-P1, S20-P2, S20-P3].
+- **C22-1 and the X43 residual.** Keep the own-email test for a receipt and a failure in one email; leave it out of the stored reader. Rationale: the first removes a silent wrong debt this repair made, and the second would restore a silent false "paid" against D-014. Alternatives rejected: one rule for all three readers (gives back D-014's case); no test anywhere (C22-1 stays). decided-by: architect-recommendation. Premises: [S20-P4, S20-P5].
+- **C24-2, X42 (h), (i), (j).** One ticket, accepted on figures. Alternatives rejected: `fix-now` (each needs an earlier decision or receipt reconsidered); `unreachable` (supported emails produce each); `owner` now (nothing required is dropped, and DC-8 holds release). decided-by: architect-recommendation. Premises: [S20-P6, S20-P7].
+
+### Premises
+
+- **S20-P1: verified (source).** 03:39, 03:47-52, 03:69, 03:157-158 and 00:70-72 at `f982b89`. 03:157 speaks of "one accepted payment". A strict reading would tie C23-1's failure to the Oct 8 payment, which is further from the clause than asking is.
+- **S20-P2: verified (observed, run).** The disputed histories in every order, on `f91b06b`, `f982b89` and the three forms (`out/evidence/1-` and `2-`).
+- **S20-P3: verified (observed, run).** The sweep (`5-sweep-summary.txt`). The scheduled dates are Sep 22 to Nov 15 and the claims Oct 20 to 26, with the Oct 8 payment as an email payment and as an entry. The third column counts claims dated on or before Oct 25.
+- **S20-P4: verified (observed, run).** C22-1's emails, and the own-email condition on, off and asking (`2-`, `3-`).
+- **S20-P5: verified (observed, run).** D-014's dates with the statement read as an email (`4-`). That statement carries a balance, not a $0.00 past due, so the $0.00 form is derived: the end reads only the statement's date (`relate.ts:80-96, 136-142`).
+- **S20-P6: verified (observed, run).** (h), (i) and (j) in every order, and each failure read once more at the end (`2-`, `4-`). Reading again imitates X42; it is not X42's design.
+- **S20-P7: verified (observed, run).** The early notice in the order sent, with and without a shared ID (`3-`, `4-`).
+
+### Evidence, reach and limits
+
+- **What ran.** Throwaway trees in `/tmp/t20`: `f91b06b`, `f982b89`, and one copy of `f982b89` with C10d's lone pair, C22-1's test and the per-claim acted-on set, switchable between the forms. C10e was not built, because no listed item turns on it. Every form gives 984 of 986 engine tests, with the same two declared failures; unchanged `f982b89` gives 986 of 986. Every decision in the probes replayed to its own rule. The copy shows what the stated rules give; it is not proposed code. `out/evidence/` holds the probe, the diff, the scripts and the outputs.
+- **Reach.** One fixed monthly bill, one sender, one amount, verified mail. Known failures were supplied by B3's rule. No answer to any question was simulated. Not run: other cadences, several bills, earlier senders, paired payments, and the store and scripts suites.
+- **Two payment claims in one email** are outside the current phase (02:239), and X25 still holds the scenarios that differ. C22-1 and the X43 residual both need such an email. I weighed them alike and do not call either `unreachable`.
+- **Packet coverage.** Read whole: the dispatch, `TRIAGE.md`, `CONTEXT.md`, `SOURCE.md`, `CHANGE.md`, `APPROACH.md` and all five raises. Read in part: `CHIPS.md` (X33 to X53), `DESIGN.md` (overview to basis, C10a, C10d, C10e, interleaving, rows 10r, 10s and 10z4, Slice 4 to the matrix), Triages 17 to 19, REPORT-v18 (most) and REPORT-v17 (headlines and discoveries). That is short of the full read the preset asks for.
+- **Disclosures.** I searched `AUTHORITY.md` for deployment facts and `roles/claude.yaml` for the independence rule. That file pins the architect to another model when the coordinator runs on Opus. This run was dispatched on Opus, and the packet does not name the coordinator's model, so independence cannot be stated. Listing `/tmp` and the Git status showed names from other work; none was opened.
+
+### Provenance
+
+```yaml
+status: complete
+consult_mode: delegated
+model: claude-opus-5-6
+requested_model: opus
+requested_effort: xhigh
+model_note: runtime model as reported to this session; the effort setting cannot be confirmed from inside the session
+tree:
+  - repository: /home/claude/ep-cur
+    head: "HEAD f982b898c2077fac6a09f3163da507efb5014435"
+    uncommitted_paths_read: []
+    # clean; blobs read: src/engine/owner.ts a4e30fec, relate.ts e4fc1ae4, decide.ts 74738b6f, rules.ts d8e489c1,
+    # types.ts 14f81d58, and under context/specs/BillTap-Email-Payment-Detection: 00 fcbc7129, 02 13cbfd11, 03 3f7b6dd5
+    # also run: the src copy of f91b06bc17197723cd85dcfa5470a7666c38262e at /home/claude/ep-f91
+  - repository: /home/claude/s3
+    head: "HEAD 4af2211eed31dbe45dad818cef678f7ce40ea8b0"
+    uncommitted_paths_read:   # working-tree, uncommitted; under items/FEAT-001-S3/fix-C18/dispatch/221-architect-stop-17/
+      - {path: in/APPROACH.md, sha256: 89a86d159ba4c3fe5089c91090e8d67d5427b27252fb60a040f1dd8419e4d9da}
+      - {path: in/C22.closer.md, sha256: dab1ddfc127d9cb96ab56fdbdd01e3e9741fc60550fb8930b7976a66ed1fa9a7}
+      - {path: in/C23.closer.md, sha256: 22e2b83dbacb42d928abfa684d097b4117693e87f8c3a390acc6189e94a1f5b4}
+      - {path: in/CHANGE.md, sha256: 9b02f8ac1fbc074959c7e3663f61c260cff75133564495c46778dbf9e59b7f89}
+      - {path: in/CHIPS.md, sha256: e1140a45ef6d618546f1f273acd64454cc51fe2b3b492d314e5cd01f569bb4f1}
+      - {path: in/CONTEXT.md, sha256: 660dba4e4da6fabcaed0164e532cc24a822436bc65293edd9e886b56fbcf5231}
+      - {path: in/DESIGN.md, sha256: a988922426990d5539c14264c8d4f047afe5feb652c927646d30e10da3bdccc3}
+      - {path: in/RAISE-C24-1.md, sha256: a97dae5b9fc048d5d72be115bf33cc3e9bdfd2af9a5eb737de3ac3f5289eeb52}
+      - {path: in/RAISE-C24-2.md, sha256: afe229d9d85679a3fe128575544de4e10956f5c94811c16799a1f81d9b9f4537}
+      - {path: in/RAISE-C25-1.md, sha256: fd6ef1f99134e61c63a92b9d0e2a229fff0f02081c4aeec513dfaac6fd301efb}
+      - {path: in/SCOPE.md, sha256: 536161f6fac3998561f6c31a4e28a2428304cf67b30243179663c5936b4d7a9e}
+      - {path: in/SOURCE.md, sha256: b72c51155af3ac55310a9734a811cb76941727cd1d397c24b5e2a886d02c2aef}
+      - {path: in/TRIAGE.md, sha256: 7b3321325ff88b45d07f8973836118eab02069f724720f7627623aecbc46568c}
+      - {path: in/research/REPORT-v17.md, sha256: 0fdde9399b1fc53eb8cf816a4dd97b5cbc9a5099d12d7fa0e8bfd648e34721c7}
+      - {path: in/research/REPORT-v18.md, sha256: f49943e897add6b6626490eba55abdd26308571fb1d557e31218f4f54db86081}
+  - repository: /home/claude/ep-ref   # fixed copies, not a Git repository
+    head: "Git unavailable"
+    uncommitted_paths_read:
+      - {path: S3-DESIGN-NOTES.md, sha256: 818c7d54a9f043d1ce7e57f312ca27316fd459a8e419f8de5aa8e777ae6fa4f5}
+      - {path: D-014.md, sha256: 38d711df74d91b3b7aafc14250c47435afd6ed96db34d84886c5925996733513}
+```
+
+Heads were rechecked before return, with the digests of DESIGN.md, CHANGE.md, TRIAGE.md, SOURCE.md and owner.ts; none had moved.

@@ -1,5 +1,5 @@
 // Synthetic. Closing review C23: the failure of a scheduled payment on record, beside an older payment of the same amount.
-// October due Oct15 (10000) paid Oct8; November due Nov15, statement Oct12. node .../scheduled-on-record-rows.cjs <module root> [root with node_modules]
+// Triage 20: no condition for a scheduled payment stands in the stored reader. October due Oct15 (10000) paid Oct8; November due Nov15, statement Oct12. node .../scheduled-on-record-rows.cjs <module root> [root with node_modules]
 const fs=require('fs'),path=require('path');const root=path.resolve(process.argv[2]);const ts=require(path.resolve(process.argv[3]||root,'node_modules/typescript'));
 require.extensions['.ts']=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText,f);global.afterEach=()=>{};
 const S=x=>require(path.join(root,'src/engine',x+'.ts'));const f=S('__tests__/fixturesA'),{decide}=S('decide'),{replay}=S('replay'),{applyChanges}=S('state'),{combinedOf}=S('combine');
