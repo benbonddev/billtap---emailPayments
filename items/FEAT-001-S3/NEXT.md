@@ -10,7 +10,7 @@ Repair 4 is built (1313 tests pass). Code review 2/14 found no P0 or P1. Adjudic
 
 ## In flight
 
-Closer C15. Assignments 199/208, re-gates 10/12, cycles 15/22, returns 15/40, repair 4 review 2/14, outer 18/31. Publish only to the item branch.
+Closer C15 returned with one High and two Medium findings (07_CYCLES/C15.closer.md). Research round v14 (200, then 201) on f982b89 at /home/claude/ep-cur. The designer has a simpler rule ready: the later end applies in one email only to a lone pair, one correction and one receipt of its amount. Trial build and lone-pair-sweep.cjs. Assignments 200/208, re-gates 10/12, cycles 15/22, returns 15/40, repair 4 review 2/14, outer 18/31. Publish only to the item branch.
 
 ## Existing closing obligations
 
