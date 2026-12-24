@@ -1,0 +1,18 @@
+dispatch: 215
+role: closer
+model: opus
+effort: high
+isolation: procedural
+judge_independence: same-model
+source_state:
+  application_root: /home/claude/ep-cur
+  head: f982b898c2077fac6a09f3163da507efb5014435
+  paths: {}
+  design_copies:
+    08_HANDOFF.md: 8d879455896dc7c65c4d17e1f9339bfd7473627a3122a8552c21d2d954c168e1
+    04_DECISIONS.md: 00d86b5124b80f10e8ece5f1efac2cd35e37dc72c214f4200e774fb6b41e98df
+    S3-DESIGN-NOTES.md: 818c7d54a9f043d1ce7e57f312ca27316fd459a8e419f8de5aa8e777ae6fa4f5
+    D-014.md: 38d711df74d91b3b7aafc14250c47435afd6ed96db34d84886c5925996733513
+review_copy: 07_CYCLES/C22.handoff.md
+review_copy_sha256: e06565795c882857ca267037bc289c83a5d0d3d7ab75be154f3eeb7e67c90b54
+design_digest: sha256:8ccb3d9c59fb0f1db8dbf5c5a6d6a8a9fd252402c0484ecdf90bbded0ad0d9e2

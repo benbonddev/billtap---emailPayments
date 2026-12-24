@@ -2000,3 +2000,11 @@ Two Medium findings, no High.
 - **C20-2.** A sentence of 10z4 (13) contradicted 10z3 (3). Corrected.
 
 No re-gate and no impact round.
+
+## 65. Closing review C21 folded
+
+One Medium finding, no High.
+
+- **C21-1.** "Agree in everything read" could be taken to include the locator and template digest, which belong to one revision (02:55). Confirmed by run: `second-reading-rows.cjs` on a form comparing whole claims gives October 0 owed when an earlier revision reads the same return by another locator, and 10000 on the form comparing what the email says. C10d now lists the fields. With 35 in 100 notices read twice, `lone-pair-sweep.cjs` breaks neither property in 28,000 emails.
+
+No re-gate and no impact round.

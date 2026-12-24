@@ -662,3 +662,4 @@ RAISE-X33.md verbatim. Truth: confirmed on a constructed state. Relationship: un
 - Triage 19 (SCOPE.md): every raise since the adjudication is answered by the present design or ticketed. X52 closed `supportive`, settled on 03:157. X53 merged into X48. X43 gains its eighth form, X42 the figures of C15-2, C15-3 case A, C16-2 and the two-payment form.
 - C19-1 (High), C19-2 (Medium) (RAISE-C19-1, -2): confirmed by run (closer-19-rows.cjs, layout-sweep.cjs) and by REPORT-v17. Owed (R1, R2; MN-45, 03:34), C10d's per-claim set, C10e's set-aside, C18-10z4 (13), (17).
 - C20-1, C20-2 (07_CYCLES/C20.closer.md): confirmed; C20-1 by run (lone-pair-sweep.cjs with SECOND=.3). Owed: C10d's count over readings, C18-10z4 (18); C18-10z4 (13) corrected.
+- C21-1 (07_CYCLES/C21.closer.md): confirmed by run (second-reading-rows.cjs). Owed: C10d's compared fields; C18-10z3 (4) with another locator; C18-10z4 (18) with a number in one reading only.
