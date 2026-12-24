@@ -1,5 +1,7 @@
 # C18 resource stop after closing review C18
 
+**Lifted 2026-12-24** by OWNER-2026-12-24.md, DC-10: assignments 220, deep review cycles 26.
+
 **NOT READY.** Re-entry 3. The stop is **resource exhausted**: assignments in total, 208 of 208, and 209 for the one stop assessment. Repair 4 is built on the item branch at 2c2174b. Its approved design was withdrawn for one narrow point, and the corrected design has not had a clean closing review.
 
 ## What was settled since STOP-15

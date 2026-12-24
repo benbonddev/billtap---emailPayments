@@ -406,6 +406,7 @@ Scope basis: Triage 10 at 7fede55; not implementation or queue clearance. The mo
 - Expected: unexamined. Whether a returned payment's assumed amount should survive its return.
 
 ## X39. A receipt that several open cycles could own ignores a known return after the user answers
+- **Owner, 2026-12-24 (DC-10): required before release.**
 - Observed (gate 183, M2): the question carries no known failure, and picking a cycle would record a payment already returned. T-X13 and S6's answer handling.
 - Widened by code review 2 of Slice 4, F1 (`../build/C18-S4-ADJ-3.md`): September, October and November open, receipt of Oct 1, returned Oct 16, 20 or 25, or receipt of Oct 10 returned Oct 25. Return first or in one email, the return alerts and the receipt asks which month; picking October leaves $0 owed for a returned payment. **P1**, before release, with X42 (f), the same cause. At the answer the failure's end is measured on the cycle the user picked. Acceptance: October owes $100 in each. The same before this repair.
 
@@ -456,6 +457,7 @@ All four are pre-existing at baa5d7c and before C10a, and are named in C10d as o
   - Acceptance: the true figure, and the user is told or asked. Needs a record that a return already explained a receipt.
 
 ## X43. In one email, a claim the engine would not act on silences the other (P1 in its fourth form)
+- **Owner, 2026-12-24 (DC-10): required before release.**
 - Fourth form, found after gate 190, at baa5d7c: a $100 payment of Sep 18 is on record; one email holds a $100 receipt of Sep 23 (a copy, within 5 days) and a $100 return of Oct 24, one day past that payment's end. The return gives `R6.same_email` and the receipt `R9.same_payment`: the returned payment stays counted and nobody is alerted. Read alone, the return alerts. A returned payment counted as paid with no alert is P1. Design it with X42, before release.
 - Widened by impact round c12: the same from a paused sender, one whose account suffix the event rules out, one on probation, an unsigned email, an unaccepted signer and an event naming two bills. A third reader has it too: a sibling cancellation from an earlier sender makes a current scheduled notice "not current" (`decide.ts:349`). C10d's test for a claim the engine acts on would serve all of them.
 - Second form, found while folding 185-2, at f91b06b and baa5d7c: in one email, a current sender's return dated inside the ordinary end beside an *earlier* sender's receipt gives `R6.same_email` and `R4.earlier_sender`. Nothing is recorded and nobody is alerted that a payment failed. Read alone, the return alerts. C10d does not widen it (C18-10z3).

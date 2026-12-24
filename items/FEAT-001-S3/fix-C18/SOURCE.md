@@ -343,3 +343,9 @@ Record: ../OWNER-2026-12-23.md.
 ## Active application root, 2026-12-24
 
 - `/home/claude/ep-cur` at `f982b89` (full id in the commit graph), detached and clean, with the same path limits. It holds repair 4 as built at 9c23c4e and 2c2174b. It replaces `/home/claude/ep-src` as the research and review root from round v14. `/home/claude/ep-src` at baa5d7c stays as the state before C10d was built.
+
+## Owner, 2026-12-24, DC-10
+
+> Yes
+
+To: raise the limits to 220 assignments and 26 review rounds, and make X39 and X43 required before release. Record: ../OWNER-2026-12-24.md.

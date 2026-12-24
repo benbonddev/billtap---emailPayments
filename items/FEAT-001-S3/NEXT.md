@@ -6,13 +6,11 @@ NOT READY. C12-1, re-entry 3. Three of four C18 repairs are cleared. The owner a
 
 ## Next action
 
-**Stopped for the owner: DC-10 below.** The assignment limit is spent (fix-C18/STOP-16.md). Repair 4 is built and passes 1313 tests. Its design was reopened for one narrow point and corrected, and needs one clean closing review on fix-C18/07_CYCLES/C19.handoff.md.
-
-When DC-10 is answered: raise the limits in BUDGET.md and 00_ORIENT.md, record the answer in an OWNER file and SOURCE.md, and dispatch the closer. If clean, freeze against /home/claude/ep-cur at f982b89. Then scenario S-82 and the supplement for S-80 z-two-25 and S-81 13-25, the small build, code review 3/14, the integrated review, outer cycle 19 and verification.
+DC-10 is answered (OWNER-2026-12-24.md). Fold closing review C19 (dispatch 210, fix-C18/07_CYCLES/C19.handoff.md). If clean, freeze against /home/claude/ep-cur at f982b89. Then scenario S-82 and the supplement for S-80 z-two-25 and S-81 13-25 (writer, blind reviewer), the small build (lone-pair count, C10e and its card), code review 3/14, the integrated review, outer cycle 19 and verification.
 
 ## In flight
 
-Nothing. Assignments 209/208, re-gates 10/12, cycles 18/22, returns 18/40, repair 4 review 2/14, outer 18/31. Publish only to the item branch.
+Closer C19. Assignments 210/220, re-gates 10/12, cycles 19/26, returns 19/40, repair 4 review 2/14, outer 18/31. Publish only to the item branch. Read OWNER-2026-12-20.md to OWNER-2026-12-24.md.
 
 ## Existing closing obligations
 
@@ -58,7 +56,7 @@ Nothing. Assignments 209/208, re-gates 10/12, cycles 18/22, returns 18/40, repai
 
 ### DC-10: Limits to finish repair 4, and two more fixes required before release
 
-**Open.** The design assignments are spent, 208 of 208. The method allows one assessment after that (209), and it says the design now answers every open point.
+**Answered 2026-12-24: yes to both** (OWNER-2026-12-24.md). The design assignments are spent, 208 of 208. The method allows one assessment after that (209), and it says the design now answers every open point.
 
 - **Raise the limits (recommended).** Assignments 208 to 220, deep review cycles 22 to 26. Planned use is one closing review. The rest covers another correction if that review finds one: each has cost three assignments. No other limit changes.
 - **Keep the limits.** Repair 4 stays on the branch, unfinished. As built, one email with a second copy of a receipt just outside the window can show a returned payment as paid with no alert (C15-1), so it cannot close.
