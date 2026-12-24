@@ -651,3 +651,4 @@ RAISE-X33.md verbatim. Truth: confirmed on a constructed state. Relationship: un
 - 191-M1, S6's set of known failures: confirmed, owed by B3 and C10d, C18-10z3 (9) and (10). 191-N1: owed, C18-10z3 (11). 191-N2: confirmed, older, X42 (g).
 - Triage 18's points 1 to 4: folded; owed by B3 and C10d, C18-10z3 (9) to (12). X42's acceptance is restated as results.
 - 193-1, the receipt side of the one-email rule: confirmed, owed by C10d, C18-10z3 (2). Notes 1 and 3 folded, (13). Note 2: X43, fifth form.
+- Gate 194 cleared the approach. Notes 1 and 2 to X42's acceptance; note 3 to B3.

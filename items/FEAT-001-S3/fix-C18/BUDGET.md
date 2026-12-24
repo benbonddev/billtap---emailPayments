@@ -9,13 +9,13 @@ Earlier extensions D-004, D-008 and D-015 remain history. No consumed counter re
 | Problem research rounds per question set | Preserve each published set's history; later set records unavailable | 3 | 7 |
 | Impact rounds per candidate | 12 (c12, C10a-2 and C10d) | 14 | 14 |
 | Scoped re-gates after the first gate | 10 | 8 | 12 |
-| Deep review cycles per lineage | 12 | 18 | 22 |
-| Review returns across lineages | 12 | 36 | 40 |
-| Dispatches across roles and re-entries | 194 | 196 | 208 |
+| Deep review cycles per lineage | 13 | 18 | 22 |
+| Review returns across lineages | 13 | 36 | 40 |
+| Dispatches across roles and re-entries | 195 | 196 | 208 |
 | Outer S3 code review cycles | 18 | 27 | 31 |
 
 Current role totals: plan1 22; plan2 117; verify 10; investigate 6; gate 11;
-red-team 1; closer 8; architect 19. Sum: 194. Next new dispatch: 195.
+red-team 1; closer 9; architect 19. Sum: 195. Next new dispatch: 196.
 
 The last published orientation only counted 100 dispatches and impact c1-c5. The
 later session's conversation record reports completed consumption through dispatch
@@ -307,3 +307,7 @@ Scoped re-gates 8 to 12, 8 used. Assignments 196 to 208, 192 used. Every other l
 193: Scoped re-gate 9/12 on APPROACH.md after gate 191 and Triage 18, vet2-gate. opus high, fresh Claude subagent.
 
 194: Scoped re-gate 10/12 on APPROACH.md after gate 193, vet2-gate. opus high, fresh Claude subagent.
+
+194: cleared, (a) fits-as-is. Its worker disclosed that a Git command in a scratch copy staged five files in the registered root's index through the shared pointer file, then reset it. Verified by the coordinator: HEAD baa5d7c, nothing staged or changed, every file under src equal to the commit. DISPATCH-CONTEXT now says to remove the pointer from copies.
+
+195: Closing review C13 of 07_CYCLES/C13.handoff.md, fix-plan-review-red. opus high, fresh Claude subagent.

@@ -18,4 +18,4 @@
 
 ## Command grant and writes
 
-A disposable copy at a path of your own under `/tmp` may be made of the application root to reproduce behavior with `npm ci --ignore-scripts`, `npx jest <file>`, `npm run typecheck`, or a small script calling the engine. Leave the registered roots and their Git state untouched. The mission writer investigates nothing. Write only this dispatch's `out/` files. Never stage, commit or push. Do not dispatch other agents. Isolation is procedural.
+A disposable copy at a path of your own under `/tmp` may be made of the application root to reproduce behavior with `npm ci --ignore-scripts`, `npx jest <file>`, `npm run typecheck`, or a small script calling the engine. Leave the registered roots and their Git state untouched. The application root's `.git` is a pointer file: remove it from any copy before running Git there, or the copy changes the root's index. The mission writer investigates nothing. Write only this dispatch's `out/` files. Never stage, commit or push. Do not dispatch other agents. Isolation is procedural.

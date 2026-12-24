@@ -441,6 +441,9 @@ All four are pre-existing at baa5d7c and before C10a, and are named in C10d as o
   | (g), D-014 with the receipt unread | 10000 in 2, 0 in 4 | unchanged |
 
   The third and fourth also need the first question, how a window reads other payments. The fifth needs X40's add-back. Each row's acceptance is the true figure in every order.
+- **Two more rows for the same acceptance (gate 194, notes 1 and 2).**
+  - Two equal payments, one return: October owes $200, November's statement Oct 20, $100 paid Oct 3 and $100 paid Oct 10, one $100 return of Oct 24. Before C10a, $100 in all six orders. After this repair, $0 with a "which payment" question in 2, $100 in 2 and $200 in 2, which is what every build gives with no statement stored. True figure: $100. One return is counted against two receipts read after it (X48's class).
+  - Questions answered late: DC-8's example leaves $100 in every order when each receipt question is answered as it arrives. Answered only after all four emails, $50 in 12 orders and $100 in 12, on every build. (f)'s one $0 order also needs the second receipt's question to be unanswered when the return is read.
 
 ## X43. In one email, a claim the engine would not act on silences the other (P1 in its fourth form)
 - Fourth form, found after gate 190, at baa5d7c: a $100 payment of Sep 18 is on record; one email holds a $100 receipt of Sep 23 (a copy, within 5 days) and a $100 return of Oct 24, one day past that payment's end. The return gives `R6.same_email` and the receipt `R9.same_payment`: the returned payment stays counted and nobody is alerted. Read alone, the return alerts. A returned payment counted as paid with no alert is P1. Design it with X42, before release.

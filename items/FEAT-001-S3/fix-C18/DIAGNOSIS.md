@@ -1897,3 +1897,7 @@ Reruns on that form: 1,119 of 1,128 with the same nine declared; `case-figures`,
 - **Note 1** (which asked-about receipts pass): stated, C18-10z3 (13). **Note 2** (an older stored payment on a cycle owing less): reproduced with `gate-193-rows.cjs`, X43's fifth form, stated as a limit. **Note 3**: the comment at `types.ts:269` is reworded in the build.
 
 Reruns on this form: 1,119 of 1,128 with the same nine declared; both type checks; the other scripts as in §§51 to 53.
+
+## 55. Gate 194: cleared
+
+"(a) fits-as-is. No architectural adjustment is needed." 05_GATE.md, on APPROACH.md as dispatched. Its three notes are carried and change no rule: the equal-payments case and the late-answer condition join X42's acceptance; S6 passes `acts` to `resolveOwner` or does not compare its answer (B3). DC-8's figures assume each receipt question is answered as it arrives; to be said to the owner.

@@ -6,11 +6,11 @@ NOT READY. C12-1, re-entry 3. Three of four C18 repairs are cleared. The owner a
 
 ## Next action
 
-Fold the verdict of gate 194 (re-gate 10/12). If it fits, render C13, send a fresh closer, then freeze. Then the scenario supplement (four S-77 rows, one S-71 expectation and the new cases), the repair 4 build, and code review 2/14. Do not implement from a superseded handoff.
+Gate 194 cleared the approach. Fold closing review C13 (dispatch 195, fix-C18/07_CYCLES/). If it is clean, run the closure checks that are due and freeze. Then the scenario supplement (four S-77 rows, one S-71 expectation and the new cases), the repair 4 build, and code review 2/14. Do not implement from a superseded handoff.
 
 ## In flight
 
-Gate 194. Assignments 194/208, re-gates 10/12, impact 12/14. Publish only to the item branch. Read OWNER-2026-12-20.md to OWNER-2026-12-23.md, fix-C18/STOP-15.md, 00_ORIENT.md, BUDGET.md, and DIAGNOSIS.md sections 48 to 54.
+Closer C13. Assignments 195/208, re-gates 10/12, cycles 13/22, returns 13/40, impact 12/14. Publish only to the item branch. Read OWNER-2026-12-20.md to OWNER-2026-12-23.md, fix-C18/00_ORIENT.md, BUDGET.md, and DIAGNOSIS.md sections 48 to 55.
 
 ## Existing closing obligations
 
