@@ -6,11 +6,11 @@ NOT READY. C12-1, re-entry 3. Three of four C18 repairs are cleared. The owner a
 
 ## Next action
 
-Repair 4 is built (1313 tests pass). Code review 2/14 found no P0 or P1. Adjudication 3 ruled one narrow point of the design wrong. Closing reviews C15, C16 and C17 tightened its repair: in one email, C10d gives the later end only when the email gives the bill exactly one receipt and one correction, and C10e stops a receipt with a failed signature from being silent (DIAGNOSIS 57 to 60). Fold closing review C18 (dispatch 206, 07_CYCLES/C18.handoff.md). If clean, freeze against /home/claude/ep-cur at f982b89. Then scenario S-82 for row C18-10z4, and the two changed rows S-80 z-two-25 and S-81 13-25 (writer, blind reviewer), the small build, code review 3/14, the integrated review, outer cycle 19 and verification.
+Repair 4 is built (1313 tests pass). Code review 2/14 found no P0 or P1. Adjudication 3 ruled one narrow point of the design wrong. Closing reviews C15, C16 and C17 tightened its repair: in one email, C10d gives the later end only when the email gives the bill exactly one receipt and one correction, and C10e stops a receipt with a failed signature from being silent (DIAGNOSIS 57 to 60). With a raised limit, dispatch a fresh closer on 07_CYCLES/C19.handoff.md. If clean, freeze against /home/claude/ep-cur at f982b89. Then scenario S-82 for row C18-10z4, and the two changed rows S-80 z-two-25 and S-81 13-25 (writer, blind reviewer), the small build, code review 3/14, the integrated review, outer cycle 19 and verification.
 
 ## In flight
 
-Closer C18 returned one High finding: the one-receipt test must not apply to a failure read earlier (07_CYCLES/C18.closer.md). Research round v16 is 207 and 208, the last two assignments. The next closing review needs the owner to raise the limit. Assignments 208/208, spent. Re-gates 10/12, cycles 18/22, returns 18/40, repair 4 review 2/14, outer 18/31. Publish only to the item branch.
+Closer C18 returned one High finding, researched (v16) and folded (DIAGNOSIS 61). The assignment limit is spent, 208 of 208. The stop assessment 209 is running. The next closing review copy is ready at 07_CYCLES/C19.handoff.md and needs the owner to raise the limit. Re-gates 10/12, cycles 18/22, returns 18/40, repair 4 review 2/14, outer 18/31. Publish only to the item branch.
 
 ## Existing closing obligations
 

@@ -1957,3 +1957,14 @@ One High finding, researched as round v15 (REPORT-v15). The lone-pair count left
 - **Cost.** One more accepted row changes: C18-10z3 (13), S-81 `13-25`. The return now alerts and the $100 receipt asks, as before this repair. The money, 0 owed, does not change. With S-80 `z-two-25` that is two rows, both toward telling the user more.
 
 Direction check: narrower reach of the cleared approach. A bounded completion; no re-gate, no impact round.
+
+## 61. Closing review C18 folded
+
+One High finding, researched as round v16 (REPORT-v16). To answer C15-3 case A, the fold of C15 put the receipt count on failures read in an earlier email as well. There it undid X35: a $100 receipt sharing its email with a $40 receipt was recorded when the return came first, and not when it came last.
+
+- **The rule has one reason, a dropped alert.** A failure read earlier has had its alert. So the count does not apply to it, and the built code already says so.
+- **Proof.** `split-email-sweep.cjs`: one return, its receipt and one or two others, split over two or three emails in seven ways. In 12,000 cases the returned payment is counted in some orders and not in others 4,343 times before this repair and as often with the count, and never with this form. `lone-pair-sweep.cjs` holds as in §60. Every decision replays.
+- **C15-3 case A** goes to X42 with its several-email form: two different payments, one return already known, both receipts kept. It errs toward owing, the alert was raised, and it is now the same however the receipts are delivered.
+- What is left to build, against the built Slice 4: one count in `actedOn`, one trust condition in `rules.ts`, one card case in `decide.ts`.
+
+Direction check: narrower than the form C18 read, and nearer to the built code. A bounded completion; no re-gate, no impact round.

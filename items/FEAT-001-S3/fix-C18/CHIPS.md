@@ -449,7 +449,7 @@ All four are pre-existing at baa5d7c and before C10a, and are named in C10d as o
 - **More rows (code review 2 of Slice 4, F2; adjudication 3).** Two different payments of one amount and one return, read in several emails. This repair made these worse between the two ends, where a statement is stored. October owes $200 or $100, November's statement Oct 12, receipts Oct 1 and Oct 8, returned Oct 18 to 25.
   - Return first, then each receipt: alert, both receipts kept, $200 owed. Before, one receipt asked.
   - {receipt, return} in one email, then the other receipt: nothing shown, $200 owed, or $100 where $0 is true.
-  - Both receipts in one email after the return: since C10d's lone-pair rule, as before this repair (one asks).
+  - Both receipts in one email after the return: as return first.
   - One email that is not a lone pair: a $100 receipt of Oct 10, its return of Oct 25 and an unrelated $40 cancellation. The return alerts, the receipt is recorded, $0 owed; $100 is true. As before this repair (C18-10z4 (15)).
   - Acceptance: the true figure, and the user is told or asked. Needs a record that a return already explained a receipt.
 

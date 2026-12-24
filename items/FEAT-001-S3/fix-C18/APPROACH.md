@@ -126,7 +126,7 @@ the older silences remain, before this repair as well: X43, ticketed, designed w
 ends, one return could keep two payments' receipts as evidence and lose its own alert, and a second receipt or correction
 could leave the returned payment recorded after the alert was given up. So the correction end applies in one email only when it
 gives the bill exactly one receipt and one correction, whatever their amounts. Every other email is decided by the ordinary
-end, as before. This completes the rule gate 194 cleared: it narrows where the later end applies and adds no new tie. Over 180,000
+end, as before. A failure read in an earlier email has had its alert, so it always uses the correction end. This completes the rule gate 194 cleared: it narrows where the later end applies and adds no new tie. Over 180,000
 random mixed emails, each alert the repair ends has its receipt kept, no other email changes, and every decision replays
 (`lone-pair-sweep.cjs`). C10e adds one condition to the rule that keeps a receipt: a failed signature asks (MN-45).
 

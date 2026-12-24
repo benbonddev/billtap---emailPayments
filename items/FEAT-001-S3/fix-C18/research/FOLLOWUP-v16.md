@@ -1,0 +1,6 @@
+# FOLLOWUP (neutral missions outside the sixteen; none of the sixteen is left partial)
+
+1. **B (contract).** Document which `EngineEvent` / interpretation sets a producer must emit for one email: one event per what, which binding revisions get an interpretation (including paused, earlier, and suffix-ruled-out ones), and whether one email can carry several receipts for one bill. No producer exists under `src/` at `f982b89`; `04_DECISIONS.md` DD-24/DD-47, `spec/02` lines 119 and 239 and the handoff are places to begin.
+2. **F (container lifecycle).** Document what the governing texts require of the caller that retains and supplies `reportedFailures`: derivation from proposals, retention, expiry, duplicates, removal on user answers or data deletion. Only `types.ts:61-78` and the design notes were seen to mention it.
+3. **D (outcome writers).** For each card a receipt or a return can raise (`another_payment_email`, `partial`, `receipt_after_return`, `two_bills`, `two_cycles`, `which_payment_failed`, `failure_unverified`), establish what the governing texts say each answer writes. No code applies an answer.
+4. **A (path trace).** Trace how a scheduled notice relates to a failure in the same email, a carried return and a failed stored payment, for both reading orders. This report covered only the "still current" test (`decide.ts:355-360`).
