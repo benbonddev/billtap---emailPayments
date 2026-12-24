@@ -173,3 +173,13 @@ comparisons REVIEW-C18-R4-A.md and REVIEW-C18-R4-B.md, which govern wherever the
   13's one-interpretation shape, which C8 refuses. NOTES "Windows" should state the condition at S3's close.
 - S-80.md and the writer's notes B were first committed at bc16247 from a copy taken before the writer's last edit. The
   final files replace them here. The inputs were the same in both, and the reviewer compared against the final S-80.md.
+
+## Repair 4's last two changes (the lone pair and the failed signature)
+
+S-82 (C18-10z4), S-80-C18 (`z-two-25` in one email) and S-81-C18 (`13-25`, the locator rows), frozen handoff of
+2026-12-24, digest 3af79c86. Writer d8a2e66, blind working REVIEW-C18-R4-C.blind.md at 591650f, comparison
+REVIEW-C18-R4-C.md, rulings RULING-C18-R4-C.md. The rulings govern, then the comparison, then the writer's files.
+
+- No money figure differs between the two workings but `18-receipt`'s, which is ruled: it asks.
+- S-81 `13-26` in one interpretation asserts the refusal, as `13-25` does.
+- Results that depend on which of two receipts is decided first are asserted only as section 4.2 of the comparison says.

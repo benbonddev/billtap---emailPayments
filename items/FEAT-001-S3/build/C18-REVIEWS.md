@@ -77,3 +77,7 @@ C18-S4-REVIEW-1.md raised an order-dependent financial result. C18-S4-INV-1.md, 
 Built by a fresh developer subagent from the frozen handoff, without sight of the designer's trial build. Coordinator validation: typecheck, 1310 tests in 35 suites and the check script pass. The coordinator then compared the build with the trial build: identical decisions on 60,000 random emails and 40,000 random alert cases, and on every fixed probe in evidence/v12. Two scenario points are disputed. Review 2/14 follows their ruling.
 
 Dispute ruled, the held-back rows added, 1313 tests in 35 suites. Repair 4 review 2/14 assigned to the src of this commit. The reviewer sees a fresh two-commit export (base baa5d7c, candidate) with src, the specs, SCOPE and CONTRACTS, and the rendered minimal handoff. No item records.
+
+### Repair 4's last two changes, 2026-12-24
+
+Built by a fresh developer subagent from the handoff frozen at C26, without sight of the designer's trial build (C18-S4-R3-REPORT.md). Coordinator validation: typecheck, 1431 tests in 35 suites and the check script pass. Compared with the trial build: no decision differs in 36,000 random emails or in the fixed probes. Repair 4 review 3/14 assigned to the src of this commit: a fresh two-commit export (base 2c2174b, the src review 2 read; candidate) with src, the specs, SCOPE and CONTRACTS, and the rendered minimal handoff. No item records.
