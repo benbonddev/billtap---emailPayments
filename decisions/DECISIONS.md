@@ -334,7 +334,9 @@ BillTap's amount, and where the cycle was paid twice its return can read paid wi
 statement amount is the one given by the newest of its own statements that gives one above $0.00, whichever is read first;
 of one date, the larger. A $0.00 says what is still owed, not what the bill was. Read late, a statement changes no newer
 balance and closes nothing; a closure that rested on a lower amount becomes its $0.00 balance. The amount is not always all
-that is owed: a late charge comes after it. So each figure the biller showed for the
-cycle, a verified past-due amount or the statement's amount, is also worked forward from its own date (03:161, 07 step 5).
+that is owed: a late charge comes after it. So each verified past-due amount
+the biller showed for the cycle is also worked forward from its own date (03:161, 07 step 5).
 In one line: owed = the smaller of the $0.00 worked forward, and the larger of (the amount less the payments that stand) and
-(each shown figure worked forward). This is a proposed rule, listed for the owner at S3's close.
+(each shown figure worked forward). A claim
+that takes a cycle from paid to owing is never silent: a past-due notice reopens it, and a statement that does so by a $0.00
+or by an amount read late raises `payment_reopened`, which 03 lists for the Reopen outcome only. This is a proposed rule, listed for the owner at S3's close.

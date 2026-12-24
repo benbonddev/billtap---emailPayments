@@ -398,3 +398,4 @@ Gate 228 folded, 2026-12-24 (§75): the amount has an order over statements and 
 Impact round c14 folded, 2026-12-24 (§76): a repeat writes nothing; the minimum due keeps a real $0.00; the user's amount and the absent date stated.
 Gate 231 folded, 2026-12-24 (§77): what a verified past-due notice showed is kept on the cycle and bounds the $0.00 rule from below. Escape: every check against a true amount had a cycle that owed its amount and no more.
 Impact round c15 folded, 2026-12-24 (§78): the sets join on a move; a cycle holding only the set moves; which notices are kept is stated by the rules that decide them.
+Gate 234 folded, 2026-12-24 (§79): the statement's amount is no longer a figure shown; a paid bill never starts to owe in silence. Escape: no check had a payment on its statement's date, and no sweep counted what the user is told.

@@ -539,3 +539,9 @@ All four are pre-existing at baa5d7c and before C10a, and are named in C10d as o
 
 ## X59. A past-due notice on a cycle whose details were removed raises a "reopened" card while $0 is owed (P3)
 - Observed (round c15, M01, run): `closedRedacted` stays, so the cycle still owes $0. No writer of it is built (FEAT-002). Goes with T-X2.
+
+## X60. A statement that restates what is left reads as paid (P1 candidate; to be triaged before cycle 19)
+- Observed (gates 231 and 234, run): a $100 statement, $60 paid, then a newer own statement of $40. BillTap takes $40 as the cycle's whole amount and subtracts the $60: $0, paid, with $40 owed. Same at f91b06b and 9a63d7d.
+- Text: 03:108 makes a verified statement's amount the expected amount, and 07 step 4 subtracts every counted payment. 03:161 treats only a past-due amount as a balance of its date. No text says what a second own statement's amount means after a payment.
+- Why not in C12: reading the amount as a balance of its date repairs this and breaks a payment dated on its statement's date (gate 234, element 1). It needs a rule that tells a restated remainder from a repeated bill.
+- Acceptance: the case above, $40; a repeated $100 after $100 paid; a corrected $80 with nothing paid; a payment on the statement's own date.

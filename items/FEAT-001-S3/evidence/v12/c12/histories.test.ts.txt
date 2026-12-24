@@ -9,7 +9,7 @@ const M = (d: number) => '2026-05-' + String(d).padStart(2, '0');
 const K = 'b@2026-05-01', N = 'b@2026-06-01', J = 'b@2026-07-01';
 type P = { id: string; c: number; on: string; ret?: string; host?: boolean };
 type S = { none?: string; undated?: number; gen?: [number, string]; pd?: [number, string]; own2?: [number, string];  kind: 'fixed' | 'varies' | 'unset'; B: number; T: number; own?: string; ownZero?: string; ps: P[]; zeros: string[]; target?: 'minimum_due'; user?: number; assumed?: number };
-let replays = 0, badReplay = 0;
+let replays = 0, badReplay = 0; const silent = new Map<string, number>(); const silentEx: string[] = [];
 function start(s: S): DecideInput {
   const hosts = s.ps.filter((p) => p.host).map((p) => ({ paymentId: p.id, amountCents: p.c, paidOn: p.on, intent: 'partial' as const }));
   const k = occ('b', '2026-05-01', { owed: s.B, remaining: Math.max(0, s.B - hosts.reduce((a, p) => a + p.amountCents, 0)), payments: hosts });
@@ -44,10 +44,11 @@ function go(s: S, order: E[]) {
     const stamp = at('2026-06-20', '15:' + String(n).padStart(2, '0') + ':00.000');
     i = { ...i, observation: { ...i.observation, id: 'o' + n, sentAt: at(e.c.effectiveDate) } as never, now: { device: stamp, anchored: { at: stamp, source: 'google_date', skewMs: 0 } },
       events: [ev(0, interp('bn', [{ ...e.c, identifiers: [{ meaning: 'biller_account', value: '15' }] }]))] };
-    const ps = decide(i); let st: EngineState = i;
+    const was = combinedOf(K, i)!.settled; const ps = decide(i); let st: EngineState = i;
     ps.forEach((p, x) => { replays++; const r = replay(i.observation.verdict, JSON.parse(JSON.stringify(p.inputs))); if (r.outcome !== p.outcome || r.ruleId !== p.ruleId) badReplay++;
       log.push(e.n + ':' + p.ruleId + (p.cards.length ? '+card' : '') + (p.effects.some((f) => f.priority === 'high') ? '!' : '')); st = applyChanges(st, p.changes, x); });
     i = { ...i, bindings: st.bindings, cycles: st.cycles, attempts: st.attempts.map((a) => ({ ...a, id: a.id.replace(/^@/, 'o' + n + '-') })), allocations: st.allocations.map((a) => ({ ...a, id: a.id.replace(/^@/, 'o' + n + '-'), attemptId: a.attemptId.replace(/^@/, 'o' + n + '-') })), overlays: st.overlays.map((a) => ({ ...a, id: a.id.replace(/^@/, 'o' + n + '-') })) };
+    if (was && combinedOf(K, i)!.remainingCents > 0 && !ps.some((p) => p.cards.length > 0 || p.effects.some((f) => f.priority === 'high'))) { const own = ['own', 'ownB', 'gen', 'undated'].includes(e.n); silent.set(own ? 'own amount' : e.n, (silent.get(own ? 'own amount' : e.n) ?? 0) + 1); if (!own && silentEx.length < 4) silentEx.push(JSON.stringify(s) + ' ' + log.join(' ')); }
   });
   const c = combinedOf(K, i)!; const cs = i.cycles.find((x) => x.occurrence === K)!;
   return { r: c.remainingCents, settled: c.settled, log: log.join(' '), exp: cs.expected?.amountCents, min: cs.minimumDue?.amountCents, bal: cs.balanceAssertion, closed: cs.closedBy };
@@ -83,7 +84,7 @@ function rnd() {
     if (new Set(res.map((q) => (q.exp || undefined) + '/' + q.min)).size > 1) v[2]++;
   }
   writeFileSync(process.env.OUT! + '.tsv', dump.join('\n'));
-  writeFileSync(process.env.OUT!, ['runs ' + runs + ' replays ' + replays + ' bad ' + badReplay, 'key histories orderdepMoney orderdepExpected', ...[...tally].sort().map(([k, v]) => k + ' ' + v.join(' ')), ...[...ex].flatMap(([k, l]) => l.map((y) => k + ' :: ' + y))].join('\n'));
+  writeFileSync(process.env.OUT!, ['runs ' + runs + ' replays ' + replays + ' bad ' + badReplay + ' silent ' + JSON.stringify([...silent]) + ' ' + silentEx.join(' ## '), 'key histories orderdepMoney orderdepExpected', ...[...tally].sort().map(([k, v]) => k + ' ' + v.join(' ')), ...[...ex].flatMap(([k, l]) => l.map((y) => k + ' :: ' + y))].join('\n'));
 }
 it('sweep', () => {
   const out: string[] = []; const T = 10000; if (process.env.RANDOM_RUN) return rnd();

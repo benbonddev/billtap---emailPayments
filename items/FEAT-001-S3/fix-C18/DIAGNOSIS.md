@@ -2122,3 +2122,10 @@ The last allowed re-gate is spent. STOP-18.
 - One reader took D-016's two sentences as a cap and a floor that can disagree. They are one formula: the $0.00 balance worked forward bounds from above, and what the payments and every shown figure leave owed bounds from below, never past it. D-016 now says so.
 - The "current sender" condition was wrong as written: a past due from an earlier sender is decided today as from the current one, and moves the balance. The set follows the same rules, so it holds exactly the notices that could move it.
 - *Checked again:* 1432 tests; the rest as in APPROACH.md.
+
+## 79. Gate 234 folded (scoped re-gate 15/16: incomplete, direction right)
+
+- **1.** The statement's amount was read twice in one formula: less every payment that stands, and as a balance of its own date. The two disagree only for a payment on or before that date, and the larger won. It was added for the restated remainder (gate 231's finding 2, not blocking). It is out. That case is a limit now, and X60: its root is that the $40 statement alone already reads as paid.
+- **2.** The late notice reopened a paid bill under an "ignored" decision. The fold looks at the class, not the case: any claim but a cycle's own new amount that takes a cycle from paid to owing now tells the user. That also ends the silent order of the integrated review's first finding on a bill that varies, which the money rule does not reach.
+- *Found by my own run while folding:* a notice later payments answered, but which showed an older charge, still reopened in silence; and moving the balance for it made two histories depend on order. It alerts and moves no balance.
+- *Checked:* 1432 tests; the runs in APPROACH.md.
