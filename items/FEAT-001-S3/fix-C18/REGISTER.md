@@ -672,3 +672,4 @@ RAISE-X33.md verbatim. Truth: confirmed on a constructed state. Relationship: un
 - I1-1 (P1, `../build/C18-INTEGRATED-REVIEW-1.md`; adjudication 5): the design was wrong. Owed (R1, R2; 05 MN-04): C12, Slice 5, C18-12; D-016.
 - I1-2 (P1), I1-3 (P2), I1-4 (P3): the design holds. X28 widened to P1 and X55, both to be fixed inside S3 before cycle 19; T-X2 (b).
 - c13 (research/IMPACT-c13.md): M02, a bill with no amount or an estimate: the rule's first form read a false "paid". Owed: C12's "known amount", C18-12 (17). M08's F-closed split is X55's cause seen from the own cycle; added there. M13 is partial (the test list by file); accepted, since the whole suite passes unchanged on the trial build.
+- 225-1, 225-2, 225-3 (05_GATE-11.md): confirmed by run (evidence/v12/c12/gate13.js). Owed: C12's order for a known amount, the own statement's amount in the closure test, `unset` read as fixed, the required `amountKind`; C18-12 (17).

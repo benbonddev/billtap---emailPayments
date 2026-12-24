@@ -10,15 +10,33 @@ Repository: `/home/claude/ep-c12` at 9a63d7d, which holds the whole repair as bu
 
 **Problem.** C10b, which this repair added, writes a $0.00 balance on every earlier cycle that payments had settled, so that a later return is owed in every reading order. A $0.00 figure cannot show an overpayment. $100 bill, $100 paid Apr 28 and $100 paid May 6, $0.00 past due May 10, the first returned May 20: $100 owed in both orders, against a true $0. Before the repair: $0 in both. With two returns, $200 owed on a $100 bill. With the return read first, the statement opens the settled cycle with nothing shown. An independent adjudicator ruled that MN-04 governs here and that the design is wrong (`../build/C18-ADJ-5.md`, F1).
 
-**Approach.** In the one function that works out what a cycle owes (`combineFacts`), a balance of exactly $0.00 gives the smaller of two figures it can already work out: the balance with its add-back (07 step 5), and the cycle's amount less the payments that stand (07 step 4). It does so only where the cycle's own amount is known: a statement's, the user's, or a fixed bill's. For a bill that varies BillTap's figure is an estimate, and one with no amount has none, so there the balance with its add-back stands and the cycle errs toward owing. The function learns that a bill is fixed from one optional field on its input, filled from the host read. No record, change, rule, card or stored shape changes.
+**Approach.** In the one function that works out what a cycle owes (`combineFacts`), a balance of exactly $0.00 gives the smaller of two figures it can already work out: the balance with its add-backs less later payments (07 step 5), and what the cycle would owe with no balance figure (07 step 4 less the counted payments). The second is used only where the cycle's own amount is *known*, read in this order:
+
+1. *An expected amount above $0.00*: a statement's, a minimum due, the user's whole bill, or the usual range set as the whole bill. The expected amount less every counted payment.
+2. *Otherwise, a bill not marked as varying* (`amount.kind` `fixed` or `unset`; 03:108, 07:343 and BND-21 match `unset` as fixed) *with `owedCents` above $0.00*. BillTap's side (`billtapSide`, DD-38 and DD-45, so a smaller payment the user marked as settling the bill settles it) less the counted email payments BillTap does not hold.
+3. *Otherwise it is not known*: a bill that varies, or `owedCents` of $0.00. Step 5 stands alone, as built.
+
+A statement's own $0.00 stored as the expected amount is that balance again, not the cycle's amount. It is passed over, to 2 or 3.
+
+*The closure test and later reads use one amount.* The cycle's own $0.00 statement replaces any earlier amount with 0. Its closure test runs on a throwaway state built before that write, so it would see the earlier amount and later reads would not. For the own cycle, that state now takes the statement's own `apply_statement` first. An earlier cycle's test needs nothing: the statement does not write its amount.
+
+*The seam.* `combineFacts` sees an occurrence, not its bill. `EmailCycleFacts` and `EmailCycleView` gain one **required** field, `amountKind`, the host bill's `amount.kind`. The engine's `cycleFacts` fills it from the host read; S6's `cycleViews` fills it for BillTap's reader (`combineCycle`, DD-06), an obligation recorded in B3. Required, so that a view built without it does not compile.
+
+Nothing else changes: no record, change kind, rule, card or stored shape.
 
 **Alternatives.** (a) Decide at the statement whether to keep the $0.00: depends on reading order, and cannot see a payment recorded later. (b) Take C10b out: gives back a false "paid" when a single payment is returned. (c) Store the overpayment with the balance: a new stored field, and wrong when a payment is recorded later.
 
-**Limits, stated.** It trusts a fixed bill's amount; where that is too low and the cycle was paid twice, the return can read paid, as before the repair. A bill that varies, with no expected amount, still owes a returned payment another covers.
+**Limits, stated.**
+- For a bill not marked as varying, with no expected amount above $0.00, it trusts BillTap's amount. Where that is too low and the cycle was paid twice, the return can read paid with part still owed, as before the repair. Where it is too high, the cycle owes the difference: BillTap 10000, an earlier statement of 8000 replaced by the cycle's own $0.00, two payments of 8000, one returned: 2000.
+- A bill that varies, with no expected amount or whose own $0.00 statement replaced it, still owes a returned payment another one covers, as built, in both orders. Too much, never too little.
+- An earlier cycle whose `owedCents` is $0.00, with no expected amount, reads settled as soon as its payment fails, so when the return is read before the statement no balance is kept and it owes $0; statement first, it owes the return. As built, and not changed here.
 
-**Impact round c13** (`research/IMPACT-c13.md`). Its table of host amounts (M02) showed the first form of this rule reading $0 for a bill with no amount; the "known amount" condition answers it. No reader of the figures sits outside `src/engine` (M09); no figure is stored (M11); a cycle settled under a retained balance is read as any settled one (M09). The order differences it lists (M06, M08) are older: X40, X42, X55.
+**Impact round c13** (`research/IMPACT-c13.md`). Its table of host amounts showed the first form of this rule reading $0 for an `owedCents` of 0. No reader of the figures sits outside `src/engine`; no figure is stored; a cycle settled under a retained balance is read as any settled one. The order differences it lists are older: X40, X42, X55.
 
-**Checks so far.** Throwaway build: every built test passes unchanged. The adjudicator's random histories, 1 to 3 payments and 1 or 2 returns in every order, own and earlier cycle, 19,192 runs with the bill's amount known: 0 wrong, 0 order-dependent; the engine as built, 6,090 wrong, all too high. Bills that vary, with a wrong estimate, 19,232 runs: exactly the engine as built, no false "paid".
+**Checks so far**, on a throwaway build of the rule as stated above:
+- Every built test passes with its expected values unchanged. Three tests that build the facts by hand gain the required field.
+- Gate 225's own-cycle table, each row in both orders, by `fixed`, `unset` and `varies`, plus rows with `owedCents` 0: one figure per row in both orders. One payment always owes. Two payments: 0 for `fixed` and `unset` at 10000; 10000, as built, for `varies` and for `owedCents` 0; 2000 for the 8000 row.
+- The adjudicator's random histories, 1 to 3 payments and 1 or 2 returns in every order, own and earlier cycle. BillTap's amount right (19,192 runs): 0 wrong, 0 order-dependent; the engine as built, 6,090 wrong, all too high. A bill that varies, wrong estimate, with and without an earlier statement of the true amount (38,464 runs): 0 order-dependent, no false "paid"; with the statement, 850 of 9,616 wrong on earlier cycles against 2,634 as built, the rest where no statement was read. `fixed` or `unset` with a wrong BillTap amount: 0 order-dependent; 22 of 19,232 read paid with something owed, against 3,631 before the repair and none as built.
 
 ## Earlier delta, cleared at gate 194: C12-1, re-entry 3
 

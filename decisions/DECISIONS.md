@@ -326,8 +326,8 @@ stops as the policy says and the stop goes to the owner.
 - Supersedes: D-014's phrase "is owed whichever order", to this extent: such a payment is owed only as far as the payments that stand leave the cycle's amount uncovered. The rest of D-014 stands
 
 A biller prints $0.00 when nothing is due, and prints the same $0.00 when the cycle was overpaid. So where a cycle's
-balance figure is exactly $0.00 and its own amount is known (a statement's, the user's, or a fixed bill's), what it owes is the smaller of the balance with its add-backs and later payments (07
+balance figure is exactly $0.00 and its own amount is known (a statement's, the user's, or BillTap's for a bill not marked as varying), what it owes is the smaller of the balance with its add-backs and later payments (07
 step 5) and the cycle's own amount less the payments that stand (07 step 4). A balance above $0.00 is read as before.
 Where the amount is only an estimate or is missing, the balance with its add-backs stands and the cycle errs toward owing.
-The rule trusts a fixed bill's amount: where that is below the real bill and the cycle was paid twice, the return of one
+The rule trusts BillTap's amount for a bill not marked as varying: where that is below the real bill and the cycle was paid twice, the return of one
 payment can read paid with part still owed. This is a proposed rule, listed for the owner at S3's close.

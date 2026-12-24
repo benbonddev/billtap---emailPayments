@@ -2065,3 +2065,10 @@ Next: impact round c13 on C12, a scoped re-gate, a fresh closing review.
 - **M09, M11** no reader depends on `remaining` equal to owed less counted; nothing stores the figure; the store's own "open" test reads closures and does not change.
 - **M06, M08** order differences listed are older and keep their tickets (X40, X42, X55). M08: a cycle closed by its own $0.00 statement, then a failure and the next statement's $0.00 past due, is $0 or $100 by order. Same cause as X55; added to it.
 - *Checked* on the amended form: 1432 tests; 19,192 runs with the amount known, 0 wrong; 19,232 with a wrong estimate on a bill that varies, identical to the engine as built, no false "paid".
+
+## 72. Gate 225 folded (scoped re-gate 11/12: incomplete, direction right)
+
+- **1.** The own cycle's $0.00 replaced the earlier amount, and the closure test read the state from before that write. My sweep missed it because every bill in it was fixed at the true amount, so the fallback gave the same figure. The closure test now runs on the state the statement leaves. Where the replaced amount cannot be recovered (a bill that varies), both orders owe, as built.
+- **2.** `unset` is matched as fixed by 03:108, 07:343, BND-21 and the engine. The host reports it for every bill until H-06, so leaving it out would have left the defect where BillTap starts.
+- **3.** The optional field let BillTap's reader and the engine disagree without a sign. It is required now: three tests that build the facts by hand failed to compile until they named it.
+- *Checked:* the gate's table and the sweeps in APPROACH.md.
