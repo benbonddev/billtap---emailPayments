@@ -59,10 +59,13 @@ export interface EngineState {
   readonly overlays: readonly Overlay[];
   readonly pending: readonly PendingManualPayment[];
   /**
-   * Failures, returns and cancellations already read for the candidate bills, verified, that tied to no known payment
-   * (earlier decisions' claims; S6 supplies them while within 35 days of their effective date). A receipt of the
-   * payment one reports is tied to it, whichever email arrived first (03: "Arrival order never decides what happened
-   * to the money"; A21). Absent means none.
+   * Every failure, return and cancellation read earlier for the candidate bills, within 35 days of its effective date,
+   * whose own decision had one owner, the bill's sender then and still its current one; a signature accepted for that
+   * sender; a sender not on probation; and no payment on record that it tied to. It counts from the inbox or from spam,
+   * and when it was decided `R6.same_email`; trash, copies and set-aside mail are excluded. S6 supplies exactly this set:
+   * the engine cannot check the sender, and takes each as a claim it acted on. A receipt of the payment one reports is
+   * tied to it, whichever email arrived first (03: "Arrival order never decides what happened to the money"; A21; C10d),
+   * and a scheduled notice one names is no longer current. Absent means none.
    */
   readonly reportedFailures?: readonly ReportedFailure[];
 }
@@ -266,7 +269,10 @@ export interface DecisionContext {
   /** Original cached claim kind, also present on a single-bill multiple-cycle owner unit. */
   readonly claimKind: Claim['kind'] | null;
   readonly observation: { readonly id: string; readonly location: 'inbox' | 'spam'; readonly setAside: boolean; readonly sentAt?: Instant };
-  /** The email's other events, as the candidate bills' bindings read them (03 "Still current"). */
+  /**
+   * The email's other events that a binding of the candidate bills reads, each whole, its readings of other bills
+   * included: whether such an event has one owner depends on all of them (03 "Still current"; C10d; C11).
+   */
   readonly otherEvents: readonly EngineEvent[];
   readonly copyOf: { readonly rejected: boolean } | null;
   readonly freshness: Freshness | null;

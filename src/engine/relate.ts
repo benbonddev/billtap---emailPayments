@@ -130,19 +130,25 @@ function boundedWatchEnd(mark: CivilDate, opens: CivilDate): CivilDate {
   return later < cap ? later : cap;
 }
 
-/** Explicit current-revision corrections of money that went out can also use the provisional
- * opening. A statement can move the ordinary opening; it never shortens that correction range. */
+/** The later end a correction can use: the ordinary one, or the one the next cycle's provisional opening gives. A
+ * statement can move the ordinary opening; it never shortens this range. No payment is read for the provisional opening,
+ * so another payment's end or arrival never moves it (DD-26: a correction is decided once; C10a). */
 export function correctionWatchEnd(state: EngineState, bill: HostBill | undefined, key: OccurrenceKey | undefined, mark: CivilDate): CivilDate {
   const next = nextWatchOccurrence(bill, key);
   if (bill === undefined || key === undefined || next === undefined) return addDays(mark, 35);
   const ordinary = boundedWatchEnd(mark, windowOpens(state, bill, next));
-  let opening = provisionalOpening(bill, next.dueDate);
-  for (const payment of combinedOf(key, state)?.countedPayments ?? []) {
-    const dayAfter = addDays(payment.paidOn, 1);
-    if (dayAfter > opening) opening = dayAfter;
-  }
-  const provisional = boundedWatchEnd(mark, opening);
+  const provisional = boundedWatchEnd(mark, provisionalOpening(bill, next.dueDate));
   return ordinary > provisional ? ordinary : provisional;
+}
+
+/**
+ * The end a correction is tied to a payment by, one choice for every reader (A23 (3); C10d): the correction end for a
+ * failure or return dated by the payment, when `later` (its sender is current and, within one email, the engine acts on
+ * what ties them); otherwise the ordinary end.
+ */
+export function correctionEndFor(correction: ClaimView, later: boolean): typeof watchEndsFor {
+  return later && (correction.kind === 'failed' || correction.kind === 'returned') && correction.dateMeaning === 'payment'
+    ? correctionWatchEnd : watchEndsFor;
 }
 
 /** Both set and different: a confirmation number conflicts (03; a schedule ID never conflicts with a transaction ID). */

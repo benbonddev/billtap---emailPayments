@@ -6,11 +6,11 @@ NOT READY. C12-1, re-entry 3. Three of four C18 repairs are cleared. The owner a
 
 ## Next action
 
-The scenarios gate passed. A developer subagent is building repair 4's two changes (C10a without its floor, C10d) from fix-C18/08_HANDOFF.md and the S-79 to S-81, S-77-C18 and S-71-C18 results. Then coordinator validation, code review 2/14, the integrated review, outer cycle 19 and verification.
+Repair 4's two changes are built (build/C18-S4-R2-REPORT.md): 1310 tests in 35 suites, both type checks and the check script pass. Two points of the scenarios are disputed (scenarios/DISPUTE-C18-R4.md) and with the two scenario reviewers. Fold their rulings, let the developer add the rows, then code review 2/14.
 
 ## In flight
 
-Developer, one slice, working tree only. It never runs Git. If interrupted: `git diff -- src` shows its work, and /home/claude/build4/DISPATCH.md its brief. Assignments 198/208, cycles 14/22, repair 4 review 1/14, outer 18/31. Publish only to the item branch.
+Scenario reviewers on the dispute. Assignments 198/208, cycles 14/22, repair 4 review 1/14, outer 18/31. Publish only to the item branch.
 
 ## Existing closing obligations
 

@@ -13,7 +13,7 @@ import type {
   ClaimFacts, CommonFacts, CorrectionFacts, CreditFacts, Mail, OwnerCount, PastDueFacts, ReceivedFacts, ScheduledFacts,
   Source, StatementFacts, Trust,
 } from './facts';
-import type { Candidate, CandidateResolution, EventOwner } from './owner';
+import type { Candidate, CandidateResolution, EventOwner, OwnerInput } from './owner';
 import {
   SEVERAL_PRECEDENCE, entryEnded, namesScheduled, optionsOf, pastDueCycle, primaryClaim, resolveCandidateFor, resolveEvent,
   withoutPayment,
@@ -173,8 +173,9 @@ export function decide(supplied: DecideInput): DecisionProposal[] {
   let state = stateOf(input);
   // Order every unit by 03's kind order, from owners resolved against the email's starting state.
   const sentAt = env.observation.sentAt;
+  const acts = actsOn(env);
   const provisional = input.events.flatMap((event) =>
-    unitsOf(event, resolveEvent({ event, state, calendar: env.calendar, email: env.events, ...(sentAt !== undefined ? { sentAt } : {}) })));
+    unitsOf(event, resolveEvent({ event, state, calendar: env.calendar, email: env.events, acts, ...(sentAt !== undefined ? { sentAt } : {}) })));
   provisional.sort(compareUnits);
   const proposals: DecisionProposal[] = [];
   const resolved = new Map<number, { units: Unit[]; selectionState: EngineState }>();
@@ -189,7 +190,7 @@ export function decide(supplied: DecideInput): DecisionProposal[] {
   for (const p of provisional) {
     let cached = resolved.get(p.event.eventIndex);
     if (cached === undefined) {
-      const owner = resolveEvent({ event: p.event, state, calendar: env.calendar, email: env.events, ...(sentAt !== undefined ? { sentAt } : {}) });
+      const owner = resolveEvent({ event: p.event, state, calendar: env.calendar, email: env.events, acts, ...(sentAt !== undefined ? { sentAt } : {}) });
       cached = { units: unitsOf(p.event, owner), selectionState: state };
       resolved.set(p.event.eventIndex, cached);
     }
@@ -222,6 +223,15 @@ function mailOf(env: DecideEnv): Mail {
   if (env.copyOf !== null) return 'copy';
   if (env.observation.setAsideReason !== undefined) return 'set_aside';
   return env.observation.location;
+}
+
+/**
+ * Whether the engine acts on a claim of this email as a view reads it, from what its facts say (C10d): mail that counts
+ * for a receipt and a correction alike, a signature the view accepts, and, for any kind but a receipt, no probation (R5).
+ */
+export function actsOn(env: DecideEnv): NonNullable<OwnerInput['acts']> {
+  return (view, kind) => mailOf(env) === 'inbox' && trustOf(env.observation.verdict, [view]) === 'verified_accepted' &&
+    (kind === 'received' || !view.probation);
 }
 
 function isUncertain(state: EngineState, bill: HostBill, key: OccurrenceKey | null): boolean {
@@ -1123,7 +1133,7 @@ function correctionOutcome(rule: OutcomeRule, claim: ClaimView, res: CandidateRe
   out.effects.push(monitoring(event, priority, billId, res.occurrence));
 }
 
-/** Capture the original unit and both lookup populations; restrict only the other email interpretations. */
+/** Capture the original unit and both lookup populations; of the email's other events, keep the related ones, each whole. */
 function contextOf(unit: Unit, evaluation: EngineState, selection: EngineState, env: DecideEnv): DecisionContext {
   const state = canonicalState(stateOf(evaluation));
   const selected = selection === evaluation ? state : canonicalState(stateOf(selection));
@@ -1143,9 +1153,8 @@ function contextOf(unit: Unit, evaluation: EngineState, selection: EngineState, 
       ...(env.observation.sentAt !== undefined ? { sentAt: env.observation.sentAt } : {}),
     },
     otherEvents: env.events
-      .filter((e) => e.eventIndex !== unit.event.eventIndex)
-      .map((e) => ({ eventIndex: e.eventIndex, interpretations: e.interpretations.filter((i) => bindingIds.has(i.binding.bindingId)) }))
-      .filter((e) => e.interpretations.length > 0),
+      .filter((e) => e.eventIndex !== unit.event.eventIndex && e.interpretations.some((i) => bindingIds.has(i.binding.bindingId)))
+      .map((e) => ({ eventIndex: e.eventIndex, interpretations: e.interpretations })),
     copyOf: env.copyOf,
     freshness: env.freshness,
     calendar: env.calendarClosures,

@@ -6,7 +6,7 @@ import type { Verdict } from '../records/records';
 import { bankingCalendar } from '../core/bankingCalendar';
 import { canonicalContext, canonicalEvents, canonicalVerdict } from './canonical';
 import type { DecideEnv } from './decide';
-import { decideUnit, refuseMalformed, unitsOf } from './decide';
+import { actsOn, decideUnit, refuseMalformed, unitsOf } from './decide';
 import type { OutcomeFacts } from './facts';
 import { checkFacts } from './facts';
 import { KIND_RANK } from './claimOrder';
@@ -52,7 +52,7 @@ export function replayProposal(storedVerdict: Verdict, inputs: DecisionInputs): 
   const event = { eventIndex: ctx.eventIndex, interpretations: ctx.interpretations };
   const sentAt = ctx.observation.sentAt;
   const selection = ctx.selectionState ?? ctx.state;
-  const owner = resolveEvent({ event, state: selection, calendar: env.calendar, email: env.events, ...(sentAt !== undefined ? { sentAt } : {}) });
+  const owner = resolveEvent({ event, state: selection, calendar: env.calendar, email: env.events, acts: actsOn(env), ...(sentAt !== undefined ? { sentAt } : {}) });
   const matches = unitsOf(event, owner).filter((u) => u.eventKey === ctx.eventKey && (u.claim?.kind ?? null) === ctx.claimKind);
   const unit = matches[0];
   if (matches.length !== 1 || unit === undefined) throw new Error('replay: the stored inputs do not give the decision they were recorded for');
