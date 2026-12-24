@@ -501,3 +501,6 @@ All four are pre-existing at baa5d7c and before C10a, and are named in C10d as o
 
 ## X53. A return already tied to a stored payment also keeps another receipt as evidence (P2)
 - Observed (REPORT-v14 M18, finding 5): inside the ordinary end every failure of the email is offered to the receipts, tied or not. X48's form in one email. **Merged into X48** (Triage 19), designed with X43. Acceptance: a return that has ended one payment says nothing about another receipt.
+
+## X54. Does an earlier revision's reading of the current sender's email own a new receipt? (P3)
+- Found by the comparison of S-82 (`../scenarios/REVIEW-C18-R4-C.md` 2.1). One receipt read by the current revision (Oct 10) and an earlier one (Oct 3): two owners, so BillTap asks. 03:125 and 03:133 bar an earlier *sender* from creating a payment and do not speak of a second reading. NOTES section 4 counts both. Older than this repair, and safe: it asks. Settle the text; if the earlier reading is dropped, the receipt is recorded.

@@ -26,9 +26,9 @@ gates:
   cleared_commit: be3b628
   record: Approach cleared at gate 194. The C14 freeze was withdrawn after Slice 4 code review 2 (build/C18-S4-ADJ-3.md). Independent C26 review good-as-is (fix-C18/07_CYCLES/C26.closer.md, dispatch 222), after Triages 19 and 20. Frozen in fix-C18/APPROVAL.yaml and 08_HANDOFF.md. Judge independence same-model. DC-10 and DC-11 in OWNER-2026-12-24.md.
 - gate: scenarios-C18
-  result: pending
-  cleared_commit: null
-  record: Row C18-10z4 is owed. Passed for the rest at a3f7e53, with the rulings of 2026-12-24. Prior comparisons preserved at 42b30d6. Repair 4 supplement written at bc16247, worked blind at a3f7e53, compared in scenarios/REVIEW-C18-R4-A.md and REVIEW-C18-R4-B.md. C18-ACCEPTED.md indexes the governing results.
+  result: passed
+  cleared_commit: 591650f
+  record: Repair 4 passed at a3f7e53 with the rulings of 2026-12-24. Its last two changes, S-82, S-80-C18 and S-81-C18, written at d8a2e66, worked blind at 591650f, compared in scenarios/REVIEW-C18-R4-C.md, ruled in RULING-C18-R4-C.md. Prior comparisons preserved at 42b30d6. C18-ACCEPTED.md indexes the governing results.
 - gate: code-review-C18-S1
   result: passed
   cleared_commit: 37088fa30704eef4f2546c80395f5820624e630d
@@ -56,7 +56,7 @@ gates:
   record: null
 unfinished:
 - path: fix-C18/
-  lacks: "The scenario supplement and the build of the frozen design."
+  lacks: "The build of the frozen design."
 - path: build/
   lacks: "Repair 4 correction and review 2/14, affected comparisons, integrated review, outer cycle 19 and final verification."
 exceptions: []

@@ -6,11 +6,11 @@ NOT READY. C12-1, re-entry 3. Three of four C18 repairs are cleared. Repair 4 is
 
 ## Next action
 
-DC-10 and DC-11 are answered (OWNER-2026-12-24.md). The design is frozen (fix-C18/APPROVAL.yaml, digest 3af79c86). Write scenario S-82 and the supplements S-80-C18 (z-two-25) and S-81-C18 (13-25, the locator rows): writer, blind reviewer, comparison. Then the small build (lone-pair count, C10e and its card), code review 3/14, the integrated review, outer cycle 19 and verification.
+DC-10 and DC-11 are answered (OWNER-2026-12-24.md). The design is frozen (fix-C18/APPROVAL.yaml, digest 3af79c86). The scenarios are settled (scenarios/C18-ACCEPTED.md, RULING-C18-R4-C.md). Then the small build (lone-pair count, C10e and its card), code review 3/14, the integrated review, outer cycle 19 and verification.
 
 ## In flight
 
-Scenario writer, not counted in the design assignments. Assignments 222/231, re-gates 10/12, cycles 26/29, returns 26/40, repair 4 review 2/14, outer 18/31. Publish only to the item branch. Read OWNER-2026-12-20.md to OWNER-2026-12-24.md.
+Developer on repair 4's last two changes (brief /home/claude/build5/DISPATCH.md; work under .work/r5). Its changes in src/ are uncommitted until it reports. Assignments 222/231, re-gates 10/12, cycles 26/29, returns 26/40, repair 4 review 2/14, outer 18/31. Publish only to the item branch. Read OWNER-2026-12-20.md to OWNER-2026-12-24.md.
 
 ## Existing closing obligations
 
