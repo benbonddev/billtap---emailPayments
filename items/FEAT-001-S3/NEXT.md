@@ -2,7 +2,7 @@
 
 ## Where work stopped
 
-NOT READY. C12-1, re-entry 3. Three of four C18 repairs are cleared. The owner answered DC-9 on 2026-12-23: re-gates to 12, assignments to 208. Repair 4's design is folded through gate 191 and Triage 18. No source has changed since baa5d7c.
+NOT READY. C12-1, re-entry 3. Three of four C18 repairs are cleared. Repair 4 is built on this branch at 2c2174b (C10a without its floor, C10d). Its last two changes, the lone-pair rule and C10e, are designed and not built: they are not in the branch's source. The design has no clean closing review yet.
 
 ## Next action
 
