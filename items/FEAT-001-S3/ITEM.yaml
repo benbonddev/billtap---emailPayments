@@ -55,8 +55,6 @@ gates:
   cleared_commit: null
   record: null
 unfinished:
-- path: fix-C18/
-  lacks: "The build of the frozen design."
 - path: build/
-  lacks: "Repair 4 correction and review 2/14, affected comparisons, integrated review, outer cycle 19 and final verification."
+  lacks: "Repair 4 review 3/14, integrated review, outer cycle 19 and final verification."
 exceptions: []

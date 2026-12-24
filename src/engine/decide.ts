@@ -15,7 +15,7 @@ import type {
 } from './facts';
 import type { Candidate, CandidateResolution, EventOwner, OwnerInput } from './owner';
 import {
-  SEVERAL_PRECEDENCE, entryEnded, namesScheduled, optionsOf, pastDueCycle, primaryClaim, resolveCandidateFor, resolveEvent,
+  SEVERAL_PRECEDENCE, actedOn, entryEnded, namesScheduled, optionsOf, pastDueCycle, primaryClaim, resolveCandidateFor, resolveEvent,
   withoutPayment,
 } from './owner';
 import {
@@ -172,10 +172,7 @@ export function decide(supplied: DecideInput): DecisionProposal[] {
   const env = envOf(input);
   let state = stateOf(input);
   // Order every unit by 03's kind order, from owners resolved against the email's starting state.
-  const sentAt = env.observation.sentAt;
-  const acts = actsOn(env);
-  const provisional = input.events.flatMap((event) =>
-    unitsOf(event, resolveEvent({ event, state, calendar: env.calendar, email: env.events, acts, ...(sentAt !== undefined ? { sentAt } : {}) })));
+  const provisional = input.events.flatMap((event) => unitsOf(event, resolveEvent(ownerInputOf(event, state, env))));
   provisional.sort(compareUnits);
   const proposals: DecisionProposal[] = [];
   const resolved = new Map<number, { units: Unit[]; selectionState: EngineState }>();
@@ -190,8 +187,7 @@ export function decide(supplied: DecideInput): DecisionProposal[] {
   for (const p of provisional) {
     let cached = resolved.get(p.event.eventIndex);
     if (cached === undefined) {
-      const owner = resolveEvent({ event: p.event, state, calendar: env.calendar, email: env.events, acts, ...(sentAt !== undefined ? { sentAt } : {}) });
-      cached = { units: unitsOf(p.event, owner), selectionState: state };
+      cached = { units: unitsOf(p.event, resolveEvent(ownerInputOf(p.event, state, env))), selectionState: state };
       resolved.set(p.event.eventIndex, cached);
     }
     const { units, selectionState } = cached;
@@ -229,9 +225,18 @@ function mailOf(env: DecideEnv): Mail {
  * Whether the engine acts on a claim of this email as a view reads it, from what its facts say (C10d): mail that counts
  * for a receipt and a correction alike, a signature the view accepts, and, for any kind but a receipt, no probation (R5).
  */
-export function actsOn(env: DecideEnv): NonNullable<OwnerInput['acts']> {
+function actsOn(env: DecideEnv): NonNullable<OwnerInput['acts']> {
   return (view, kind) => mailOf(env) === 'inbox' && trustOf(env.observation.verdict, [view]) === 'verified_accepted' &&
     (kind === 'received' || !view.probation);
+}
+
+/** What owner resolution reads for an event of the email: one reading for `decide`, each later claim and `replay`. */
+export function ownerInputOf(event: EngineEvent, state: EngineState, env: DecideEnv): OwnerInput {
+  const { sentAt, verdict } = env.observation;
+  return {
+    event, state, calendar: env.calendar, email: env.events, acts: actsOn(env), signatureFailed: trustOf(verdict, []) === 'mismatch',
+    ...(sentAt !== undefined ? { sentAt } : {}),
+  };
 }
 
 function isUncertain(state: EngineState, bill: HostBill, key: OccurrenceKey | null): boolean {
@@ -568,7 +573,8 @@ function monitoring(event: Effect['event'], priority: Effect['priority'], billId
 
 /**
  * Each claim of a single owner's event is resolved on its own, against the state it is decided in, within the
- * owner's reading (cycle 1, P1): only the statement and past-due pair share the event's resolution (C15-4).
+ * owner's reading (cycle 1, P1): only the statement and past-due pair share the event's resolution (C15-4). Which claims
+ * the engine acts on is worked in that state too: an earlier claim of the email can move which payment one fits (C10d).
  */
 function refineUnit(unit: Unit, state: EngineState, env: DecideEnv): Unit {
   if (unit.owner.kind !== 'single' || unit.claim === null) return unit;
@@ -579,7 +585,8 @@ function refineUnit(unit: Unit, state: EngineState, env: DecideEnv): Unit {
     return due !== undefined && due < unit.claim.effectiveDate ? { ...unit, owner: { kind: 'none', cands: [res.cand], bound: true } } : unit;
   }
   if (unit.claim.kind === 'past_due' || unit.claim === primaryClaim(res.cand.claims)) return unit;
-  const own = resolveCandidateFor(res.cand, unit.claim, state, env.calendar);
+  const cand = { ...res.cand, acted: actedOn(ownerInputOf(unit.event, state, env), res.cand.view.billId) };
+  const own = resolveCandidateFor(cand, unit.claim, state, env.calendar);
   return own === null
     ? { ...unit, owner: { kind: 'none', cands: [res.cand], bound: true } }
     : { ...unit, owner: { kind: 'single', res: own } };
@@ -930,6 +937,10 @@ function askCard(rule: OutcomeRule, facts: ReceivedFacts | CreditFacts, claim: C
       return;
     case 'failed_after':
       card('receipt_after_return', ['record', 'reject'], 'receipt_after_return', res.attemptIds);
+      return;
+    case 'failed_on_or_before':
+      // Only a receipt whose signature failed asks here (C10e): BillTap holds its payment as returned, and says so.
+      card('receipt_after_return', ['record', 'reject'], 'receipt_of_returned_payment', res.attemptIds);
       return;
     default:
       break;

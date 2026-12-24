@@ -4,6 +4,7 @@
 
 import { addDays, dayNumber } from '../core/civilDate';
 import type { BankingCalendar } from '../core/bankingCalendar';
+import { stableStringify } from '../core/digest';
 import type { BillId, CivilDate, Instant, OccurrenceKey, PaymentId } from '../core/types';
 import type { HostBill } from '../ports/host';
 import type { Claim, OwnerResolution, PaymentAttempt } from '../records/records';
@@ -22,8 +23,10 @@ export interface Candidate {
   readonly revision: number;
   /** The claims other events of the same email give for this candidate's bill (cycle 3, P1). */
   readonly emailClaims: readonly ClaimView[];
-  /** The claims of the whole email about this bill that the engine acts on, by identity (`actedOn`; C10d). */
+  /** The email's receipt and correction of this bill the later end may rest on, by identity (`actedOn`; C10d). */
   readonly acted: ReadonlySet<ClaimView>;
+  /** The email's signature failed: its own corrections say nothing about its receipt (C10e). */
+  readonly signatureFailed: boolean;
   readonly earlier: boolean;
   readonly claims: readonly ClaimView[];
   readonly bill: HostBill;
@@ -73,6 +76,8 @@ export interface OwnerInput {
    * Without it no claim of the email is acted on, and two claims of one email meet by the ordinary end.
    */
   readonly acts?: (view: BindingRevisionView, kind: Claim['kind']) => boolean;
+  /** Whether the email's signature failed (trust `mismatch`; C10e). Absent means it did not. */
+  readonly signatureFailed?: boolean;
 }
 
 /** The reading an event with no single owner is decided as: the most cautious first (S3 notes, section 4). */
@@ -82,30 +87,62 @@ export const SEVERAL_PRECEDENCE: readonly Claim['kind'][] = [
 
 const bound = (v: BindingRevisionView): boolean => v.status === 'active' || v.status === 'broken';
 
+const isCorrection = (c: ClaimView): boolean => c.kind === 'failed' || c.kind === 'returned' || c.kind === 'cancelled';
+
+/** The claims of an event about a bill: every reading any of its bindings gives, whatever that reading's standing. */
+function claimsAbout(event: EngineEvent, state: EngineState, billId: BillId): ClaimView[] {
+  return event.interpretations
+    .filter((i) => state.bindings.some((b) => b.bindingId === i.binding.bindingId && b.billId === billId))
+    .flatMap((i) => i.claims);
+}
+
+/** What a claim says, never how it was read: two revisions of one sender read one notice by their own locators (02). */
+function saidBy(c: ClaimView): string {
+  return stableStringify({
+    kind: c.kind, effectiveDate: c.effectiveDate, dateMeaning: c.dateMeaning, confirmationNumber: c.confirmationNumber, scheduleId: c.scheduleId,
+    amounts: c.amounts.map(({ meaning, currency, amountCents }) => stableStringify({ meaning, currency, amountCents })).sort(),
+    identifiers: c.identifiers.map(({ meaning, value }) => stableStringify({ meaning, value })).sort(),
+  });
+}
+
 /**
- * The email's claims the engine acts on, each with its bill (C10d). Each event is read alone, without the rest of the
- * email: it has one owner, whose reading is no earlier sender's; `acts` holds; and the claim, apart from its siblings,
- * fits no payment on record, since a claim about a recorded payment says nothing about another.
+ * Whether an email gives a bill exactly one receipt and exactly one failure, return or cancellation (C10d), given its
+ * claims about the bill event by event. Every one counts, whatever its amount, date, number or sender; two readings of
+ * one event count once only when they say the same.
  */
-function actedOn({ event, state, calendar, email = [], acts }: OwnerInput): { billId: BillId; claim: ClaimView }[] {
-  if (acts === undefined) return [];
+function lonePair(events: readonly (readonly ClaimView[])[]): boolean {
+  const said = events.flatMap((claims) => [...new Map(claims.map((c) => [saidBy(c), c])).values()]);
+  return said.filter((c) => c.kind === 'received').length === 1 && said.filter(isCorrection).length === 1;
+}
+
+/**
+ * The claims the later end may rest on when an email's receipt and correction of one bill meet (C10d): those the engine
+ * acts on, and only in a lone pair, where no third claim is left for a dropped alert to hide. Each event is read alone,
+ * without the rest of the email: it has one owner, whose reading is no earlier sender's; `acts` holds; and the claim,
+ * apart from its siblings, fits no payment on record, nor, for a correction, one the email schedules, since a claim
+ * about another payment says nothing about this one.
+ */
+export function actedOn({ event, state, calendar, email = [], acts }: OwnerInput, billId: BillId): ReadonlySet<ClaimView> {
   // The event's own claims, not the email list's copy of them: they are matched by identity, and replay rebuilds both.
-  return [event, ...email.filter((e) => e.eventIndex !== event.eventIndex)].flatMap((e) => {
+  const events = [event, ...email.filter((e) => e.eventIndex !== event.eventIndex)];
+  const about = events.map((e) => claimsAbout(e, state, billId));
+  if (acts === undefined || !lonePair(about)) return new Set();
+  const scheduled = about.flat().filter((c) => c.kind === 'scheduled');
+  return new Set(events.flatMap((e) => {
     const owner = resolveEvent({ event: e, state, calendar });
-    if (owner.kind !== 'single' || owner.res.cand.earlier) return [];
+    if (owner.kind !== 'single' || owner.res.cand.earlier || owner.res.cand.view.billId !== billId) return [];
     const { cand } = owner.res;
     return cand.claims.filter((claim) => {
       if (!acts(cand.view, claim.kind)) return false;
       const alone = resolveCandidateFor({ ...cand, claims: [claim] }, claim, state, calendar);
-      return alone?.link === 'none' || alone?.unrecorded === true;
-    }).map((claim) => ({ billId: cand.view.billId, claim }));
-  });
+      return alone?.unrecorded === true || (alone?.link === 'none' && !scheduled.some((s) => namesScheduled(claim, s, cand.bill)));
+    });
+  }));
 }
 
 /** The event's bound candidates, sorted by (billId, bindingId, revision), with the suffix rule applied. */
 export function candidatesOf(input: OwnerInput): { cands: Candidate[]; anyBound: boolean } {
-  const { event, state, email = [], sentAt } = input;
-  const acted = actedOn(input);
+  const { event, state, email = [], sentAt, signatureFailed = false } = input;
   const allClaims = event.interpretations.flatMap((i) => i.claims);
   const suffix = billerSuffix(allClaims);
   const cands: Candidate[] = [];
@@ -121,12 +158,10 @@ export function candidatesOf(input: OwnerInput): { cands: Candidate[]; anyBound:
     const earlier = interp.binding.revision < view.revision || (view.revision === interp.binding.revision && !view.current);
     const emailClaims = email
       .filter((e) => e.eventIndex !== event.eventIndex)
-      .flatMap((e) => e.interpretations)
-      .filter((i) => state.bindings.some((b) => b.bindingId === i.binding.bindingId && b.billId === view.billId))
-      .flatMap((i) => i.claims);
+      .flatMap((e) => claimsAbout(e, state, view.billId));
     cands.push({
       view, revision: interp.binding.revision, earlier, claims: interp.claims, emailClaims, bill,
-      acted: new Set(acted.filter((a) => a.billId === view.billId).map((a) => a.claim)), ...(sentAt !== undefined ? { sentAt } : {}),
+      acted: actedOn(input, view.billId), signatureFailed, ...(sentAt !== undefined ? { sentAt } : {}),
     });
   }
   cands.sort((a, b) => cmp(a.view.billId, b.view.billId) || cmp(a.view.bindingId, b.view.bindingId) || a.view.revision - b.view.revision);
@@ -320,8 +355,8 @@ export function namesScheduled(correction: ClaimView, scheduled: ClaimView, bill
 /**
  * Whether a failure, return or cancellation names the payment a receipt of the same email reports (A21): the same
  * confirmation number, or, with no conflicting one, the same amount, the failure following the receipt within that
- * payment's watch period (03 "A failure tied to a payment", "Watch period"). `later`: the engine acts on both claims, so
- * the correction end applies (`correctionEndFor`; C10d): the alert is given up on the receipt's word.
+ * payment's watch period (03 "A failure tied to a payment", "Watch period"). `later`: both claims are in `acted`, so the
+ * correction end applies (`correctionEndFor`; C10d): the alert is given up on the receipt's word.
  */
 export function namesReceived(correction: ClaimView, receipt: ClaimView, state: EngineState, bill: HostBill, later: boolean): boolean {
   if (correction.confirmationNumber !== undefined && receipt.confirmationNumber !== undefined) {
@@ -336,14 +371,16 @@ export function namesReceived(correction: ClaimView, receipt: ClaimView, state: 
 /**
  * The failures BillTap knows of that no stored attempt records (A21): those this email reports for the bill, and
  * those read earlier that tied to no payment (`EngineState.reportedFailures`). 03 "Payment attempt": one transfer,
- * which several claims can describe; "Arrival order never decides what happened to the money". Each with whether the
- * engine acts on it (C10d); one read earlier is in the set only when it did.
+ * which several claims can describe; "Arrival order never decides what happened to the money". Each with whether it
+ * reaches a receipt by the correction end (C10d): one of this email when it is in `acted`; one read earlier always, since
+ * its own decision is made. An email whose signature failed gives none of its own: BillTap acts on no correction in it,
+ * so its receipt is resolved as if it were alone (C10e).
  */
 function reportedFailuresOf(cand: Candidate, state: EngineState): { claim: ClaimView; acted: boolean }[] {
   return [
-    ...[...cand.claims, ...cand.emailClaims].map((claim) => ({ claim, acted: cand.acted.has(claim) })),
+    ...(cand.signatureFailed ? [] : [...cand.claims, ...cand.emailClaims]).map((claim) => ({ claim, acted: cand.acted.has(claim) })),
     ...(state.reportedFailures ?? []).filter((r) => r.billId === cand.view.billId).map((r) => ({ claim: r.claim, acted: true })),
-  ].filter(({ claim: c }) => c.kind === 'failed' || c.kind === 'returned' || c.kind === 'cancelled');
+  ].filter(({ claim }) => isCorrection(claim));
 }
 
 /**
@@ -504,8 +541,8 @@ function resolveReceived(cand: Candidate, claim: ClaimView, state: EngineState, 
   }
   // A reported failure contributes its date but never an invented payment identity. The number
   // route is independent of amount and watches; two numbered claims cannot use the amount route.
-  // The receipt is kept on the failure's word alone, whatever its own standing: asking would let a tap record a payment
-  // already returned (C10d).
+  // The failure's word alone ties the receipt, whatever the receipt's own standing: a plain question would let a tap
+  // record a payment already returned (C10d). The rules keep it, or ask saying so when its signature failed (C10e).
   const reported = reportedFailuresOf(cand, state).filter(({ claim: f, acted }) =>
     (claim.confirmationNumber !== undefined && f.confirmationNumber === claim.confirmationNumber) ||
     (amount !== undefined && claimAmount(f, cand.bill)?.amountCents === amount &&

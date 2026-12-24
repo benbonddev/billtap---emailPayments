@@ -23,9 +23,10 @@ const EXCEPTIONS: readonly { id: string; covers: (f: OutcomeFacts, o: Outcome) =
       return (f.relation === 'confirms_scheduled' || f.relation === 'user_payment_same') && evidence;
     },
   },
-  // E2: kept as evidence, changing nothing (03 "Watch period"; an unverified receipt about a known payment).
+  // E2: kept as evidence, changing nothing (03 "Watch period"; an unverified receipt about a known payment). Never one
+  // whose signature failed (05 MN-45).
   {
-    id: 'E2', covers: (f, o) => claimOf(f)?.role === 'received' && o === 'ignore' &&
+    id: 'E2', covers: (f, o) => claimOf(f)?.role === 'received' && claimOf(f)?.trust !== 'mismatch' && o === 'ignore' &&
       (rel(f) === 'failed_on_or_before' || ['same_payment', 'confirms_scheduled', 'user_payment_same', 'user_payment_differs'].includes(rel(f))),
   },
   // E3: no owner is logged and changes nothing (03 "Who owns a claim").

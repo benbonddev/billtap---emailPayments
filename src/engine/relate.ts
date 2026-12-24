@@ -131,8 +131,9 @@ function boundedWatchEnd(mark: CivilDate, opens: CivilDate): CivilDate {
 }
 
 /** The later end a correction can use: the ordinary one, or the one the next cycle's provisional opening gives. A
- * statement can move the ordinary opening; it never shortens this range. No payment is read for the provisional opening,
- * so another payment's end or arrival never moves it (DD-26: a correction is decided once; C10a). */
+ * statement can move the ordinary opening; it never shortens this range. The provisional opening reads no payment, so
+ * where the next cycle has a statement date no other payment moves this end (DD-26: a correction is decided once; C10a).
+ * Without that date this is the ordinary end, which a payment that settles the cycle still moves (`windowOpens`; X42). */
 export function correctionWatchEnd(state: EngineState, bill: HostBill | undefined, key: OccurrenceKey | undefined, mark: CivilDate): CivilDate {
   const next = nextWatchOccurrence(bill, key);
   if (bill === undefined || key === undefined || next === undefined) return addDays(mark, 35);
@@ -143,8 +144,8 @@ export function correctionWatchEnd(state: EngineState, bill: HostBill | undefine
 
 /**
  * The end a correction is tied to a payment by, one choice for every reader (A23 (3); C10d): the correction end for a
- * failure or return dated by the payment, when `later` (its sender is current and, within one email, the engine acts on
- * what ties them); otherwise the ordinary end.
+ * failure or return dated by the payment, when `later` (its sender is current and, within one email, it and the receipt
+ * are a lone pair the engine acts on); otherwise the ordinary end.
  */
 export function correctionEndFor(correction: ClaimView, later: boolean): typeof watchEndsFor {
   return later && (correction.kind === 'failed' || correction.kind === 'returned') && correction.dateMeaning === 'payment'

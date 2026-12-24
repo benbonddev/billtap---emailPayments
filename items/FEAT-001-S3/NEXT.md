@@ -2,15 +2,15 @@
 
 ## Where work stopped
 
-NOT READY. C12-1, re-entry 3. Three of four C18 repairs are cleared. Repair 4 is built on this branch at 2c2174b (C10a without its floor, C10d). Its last two changes, the lone-pair rule and C10e, are designed, reviewed clean (C26) and frozen, and not built: they are not in the branch's source.
+NOT READY. C12-1, re-entry 3. Three of four C18 repairs are cleared. Repair 4 is built on this branch in full: C10a without its floor, C10d and C10e. Its design is frozen (C26). Its code review 3 is running.
 
 ## Next action
 
-DC-10 and DC-11 are answered (OWNER-2026-12-24.md). The design is frozen (fix-C18/APPROVAL.yaml, digest 3af79c86). The scenarios are settled (scenarios/C18-ACCEPTED.md, RULING-C18-R4-C.md). Then the small build (lone-pair count, C10e and its card), code review 3/14, the integrated review, outer cycle 19 and verification.
+DC-10 and DC-11 are answered (OWNER-2026-12-24.md). The design is frozen (fix-C18/APPROVAL.yaml, digest 3af79c86). Repair 4's last two changes are built (build/C18-S4-R3-REPORT.md). Fold code review 3/14 (build/C18-S4-REVIEW-3.md) and the blind working of ten extra rows (scenarios/REVIEW-C18-R4-C-EXTRA.md; add C10e's user-entry row as a test). Then the integrated review, outer cycle 19 and verification.
 
 ## In flight
 
-Developer on repair 4's last two changes (brief /home/claude/build5/DISPATCH.md; work under .work/r5). Its changes in src/ are uncommitted until it reports. Assignments 222/231, re-gates 10/12, cycles 26/29, returns 26/40, repair 4 review 2/14, outer 18/31. Publish only to the item branch. Read OWNER-2026-12-20.md to OWNER-2026-12-24.md.
+Code review 3/14 of repair 4 on an export at /home/claude/rv3, and the extra rows. Assignments 222/231, re-gates 10/12, cycles 26/29, returns 26/40, repair 4 review 3/14, outer 18/31. Publish only to the item branch. Read OWNER-2026-12-20.md to OWNER-2026-12-24.md.
 
 ## Existing closing obligations
 

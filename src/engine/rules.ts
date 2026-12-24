@@ -178,8 +178,9 @@ const RULES: readonly Draft[] = [
     when: received((f) => f.relation === 'user_payment_same' && trusted(f) && f.owner === 'one' && autoEvidence(f)),
   },
   {
+    // A receipt whose signature failed is never kept in silence (05 MN-45; A11 (1); C10e): it asks.
     ruleId: 'R9.kept_as_evidence', outcome: 'ignore', reason: 'kept_as_evidence',
-    when: received((f) => f.relation === 'failed_on_or_before'),
+    when: received((f) => f.relation === 'failed_on_or_before' && f.trust !== 'mismatch'),
   },
   {
     ruleId: 'R9.unverified_evidence', outcome: 'ignore', reason: 'unverified_evidence',

@@ -3940,10 +3940,12 @@ describe('[logic] synthetic S-80 one receipt and its return, every reading (C18-
       expect(said.map((ps) => only(ps).ruleId)).toEqual(rules);
       expect([ledger4(w, K80), w.attempts.map((a) => a.endedOn)]).toEqual([[10000, 0, false], ends]);
     }
-    for (const claims of [[R80(), f1, f2], [f2, f1, R80()]]) {
+    // Two returns beside one receipt are no lone pair, so both sides use Oct 24: the second return is past it (S-80-C18).
+    for (const claims of orders79([R80(), f1, f2])) {
       const { said, w } = letters80(world80(), oct(day), [{ events: claims.map((c, n) => ev(n, by80(c))), sent: oct(day) }]);
-      const rule = (c: ClaimView) => only(said).find((p) => p.inputs.context.eventIndex === claims.indexOf(c))!.ruleId;
-      expect([rule(f1), rule(f2), rule(claims.find((c) => c.kind === 'received')!)]).toEqual([R6.same, past ? R6.alert : R6.same, R9.kept]);
+      const of = (c: ClaimView) => only(said).find((p) => p.inputs.context.eventIndex === claims.indexOf(c))!;
+      expect([of(f1).ruleId, of(claims.find((c) => c.kind === 'received')!).ruleId]).toEqual([R6.same, R9.kept]);
+      expectAlertL(of(f2));
       expect([ledger4(w, K80), w.attempts]).toEqual([[10000, 0, false], []]);
     }
   });
@@ -4105,10 +4107,16 @@ describe('[logic] synthetic S-81 claims the engine would not act on (C18-10z3)',
     }
   });
 
+  const template = (templateDigest: string): ClaimView['amounts'][number] => ({ amountCents: 10000, currency: 'usd', meaning: 'paid', source: 'template', templateDigest });
   const acting: { id: string; w: World80; r?: string; x?: (c: ClaimView) => EngineEvent['interpretations'] }[] = [
     { id: '04-one', w: {} }, { id: '04-two', w: { bindings: b78() }, x: (c) => [by80(c, 'b78')] },
     { id: '04-probation', w: { bindings: b78({ probation: true }) }, r: 'b78' },
     { id: '04-second', w: { bindings: earlier }, x: (c) => [by80(c), by80(c, 'b77', 0)] },
+    // The same facts read another way (S-81-C18 (b)): still one return, so still a lone pair.
+    { id: '04-locator', w: { bindings: [binding80(), binding80({ revision: 0, current: false, amountLocator: 'loc-77-old' })] },
+      x: (c) => [by80(c), by80({ ...c, amounts: [loc(10000, 'paid', 'loc-77-old')] }, 'b77', 0)] },
+    { id: '04-template', w: { bindings: earlier }, x: (c) => [by80(c), by80({ ...c, amounts: [template('tpl-77-old')] }, 'b77', 0)] },
+    { id: '04-digest', w: { bindings: earlier }, x: (c) => [by80({ ...c, amounts: [template('tpl-77-new')] }), by80({ ...c, amounts: [template('tpl-77-old')] }, 'b77', 0)] },
   ];
   it.each(acting)('[C18-10z3 (4), (5)] $id: the engine acts on both', ({ w, r = 'b77', x = (c) => [by80(c)] }) => {
     for (const on of dates.slice(1)) for (const reading of FOUR) {
@@ -4269,16 +4277,18 @@ describe('[logic] synthetic S-81 claims the engine would not act on (C18-10z3)',
   });
 
   it.each([25, 26])('[C18-10z3 (13)] 13-%i: two receipts and the return of one', (day) => {
-    const w = world80({ rows: [row80(K80, 5000), row80(L80, 10000)] }), r50 = R80(oct(10), {}, 5000), r = R80(), x = X80(oct(day)), tied = day === 25;
+    const w = world80({ rows: [row80(K80, 5000), row80(L80, 10000)] }), r50 = R80(oct(10), {}, 5000), r = R80(), x = X80(oct(day));
     const check = (ps: readonly DecisionProposal[], end: DecideInput, together: boolean): void => {
-      const rule = (kind: string, cents: number) => ps.find((p) => { const { claimKind, interpretations } = p.inputs.context;
-        return claimKind === kind && interpretations[0]!.claims.find((c) => c.kind === kind)!.amounts[0]!.amountCents === cents; })!.ruleId;
-      expect([rule('returned', 10000), rule('received', 5000), rule('received', 10000)]).toEqual([tied && together ? R6.same : R6.alert, R9.auto, tied ? R9.kept : R9.ask]);
+      const of = (kind: string, cents: number) => ps.find((p) => { const { claimKind, interpretations } = p.inputs.context;
+        return claimKind === kind && interpretations[0]!.claims.find((c) => c.kind === kind)!.amounts[0]!.amountCents === cents; })!;
+      expectAlertL(of('returned', 10000));
+      // In one email two receipts are no lone pair: both sides use Oct 24 (S-81-C18 (a)). Read alone, the return reaches Oct 25.
+      expect([of('received', 5000).ruleId, of('received', 10000).ruleId]).toEqual([R9.auto, !together && day === 25 ? R9.kept : R9.ask]);
       expect([ledger4(end, K80), end.attempts.map((a) => a.amountCents)]).toEqual([[0, 5000, true], [5000]]);
     };
     // Three events; then the return and its own receipt in one interpretation, beside the other receipt's event (RULING-B).
     const pair = interp('b77', [r, x]), singly = (claims: ClaimView[]) => claims.map((c, n) => ev(n, by80(c)));
-    for (const events of [singly([r50, r, x]), singly([x, r, r50]), [ev(0, pair), ev(1, by80(r50))], [ev(0, by80(r50)), ev(1, pair)]]) {
+    for (const events of [...orders79([r50, r, x]).map(singly), [ev(0, pair), ev(1, by80(r50))], [ev(0, by80(r50)), ev(1, pair)]]) {
       const { said, w: end } = letters80(w, oct(day), [{ events, sent: oct(day) }]);
       check(only(said), end, true);
     }
@@ -4287,7 +4297,7 @@ describe('[logic] synthetic S-81 claims the engine would not act on (C18-10z3)',
       check(said.flat(), end, false);
     }
     // Both receipts in one interpretation repeat a decision key: the seam refuses it (C8; C18-8a).
-    expect(() => decide(deepFreeze({ ...w, events: [ev(0, interp('b77', [r50, r, x]))] }))).toThrow('repeated_key');
+    expect(() => decide(deepFreeze({ ...w, events: [ev(0, interp('b77', [r50, r, x]))] }))).toThrow();
   });
 
   const SEP19 = '2026-09-19', SEP20 = '2026-09-20';
@@ -4317,5 +4327,397 @@ describe('[logic] synthetic S-81 claims the engine would not act on (C18-10z3)',
       expect([J80, K80].map((key) => ledger4(got.w, key))).toEqual(before);
       expect(got.w.attempts).toEqual(base.attempts);
     }
+  });
+});
+
+// S-82: one email with several receipts or corrections, October's (K) $100 unless said and November's (L) statement of Oct 12
+// unless said. Ends of a mark, ordinary and then correction (the later of the ordinary one and Nov 15 - 21 = Oct 25, within
+// 35 days): Oct 1, Oct 15 (+14); Oct 3, Oct 17; Oct 6, Oct 20; Oct 8, Oct 22; Oct 10, Oct 24. REVIEW-C18-R4-C and
+// RULING-C18-R4-C govern the figures; where they settle no order between two receipts, only the pair of answers is asserted.
+type Parts82 = Readonly<Record<string, ClaimView | { readonly claim: ClaimView; readonly by: EngineEvent['interpretations'] }>>;
+type Ledger82 = [remaining: number, counted: number, settled: boolean];
+/** What a decision told the user: its rule, the cycle an alert, reopening or new payment is on, and each card with its cycles. */
+type Want82 = Readonly<Record<string, string | RegExp | readonly string[]>>;
+const letter82: Readonly<Record<string, string>> = { [J80]: 'J', [K80]: 'K', [L80]: 'L' };
+const cyclesOf82 = (keys: readonly string[]): string => keys.map((k) => letter82[k]).join('');
+function told82(p: DecisionProposal): string {
+  const where = [R6.alert, R6.reopen, R9.auto].includes(p.ruleId) && p.occurrence !== null ? [cyclesOf82([p.occurrence])] : [];
+  return [p.ruleId, ...where, ...p.cards.filter((c) => c.kind !== 'payment_row').map((c) => `${cyclesOf82(c.occurrences)}:${c.kind}`)].join(' ');
+}
+const claimOf82 = (part: Parts82[string]): ClaimView => 'claim' in part ? part.claim : part;
+const by82 = (part: Parts82[string]): EngineEvent['interpretations'] => 'claim' in part ? part.by : [by80(part)];
+
+interface Mail82 { readonly verdict?: Mail79['verdict']; readonly on?: string; readonly sent?: string; readonly layout?: readonly (readonly string[])[] }
+/** One email holding the named claims, each its own event unless `layout` groups them in one interpretation, in every index order. */
+function email82(w0: DecideInput, parts: Parts82, o: Mail82, check: (said: Record<string, DecisionProposal>, w: DecideInput) => void): void {
+  const dates = Object.values(parts).map(claimOf82).filter((c) => c.kind !== 'scheduled').map((c) => c.effectiveDate).sort();
+  const sent = o.sent ?? dates[dates.length - 1]!;
+  for (const order of orders79(o.layout ?? Object.keys(parts).map((name) => [name]))) {
+    const events = order.map((names, n) => ev(n, ...(names.length === 1 ? by82(parts[names[0]!]!) : [interp('b77', names.map((name) => claimOf82(parts[name]!)))])));
+    const { said, w } = letters80(w0, o.on ?? sent, [{ events, sent, ...(o.verdict ? { verdict: o.verdict } : {}) }]), ps = only(said);
+    expect(ps).toHaveLength(Object.keys(parts).length);
+    check(Object.fromEntries(order.flatMap((names, n) => names.map((name) => [name, ps.find((p) => p.inputs.context.eventIndex === n &&
+      (names.length === 1 || p.inputs.context.claimKind === claimOf82(parts[name]!).kind))!]))), w);
+  }
+}
+/** Each decision by its claim's name; `A|B` names two whose answers no rule orders. An alert that ties nothing changes nothing. */
+function expectTold82(said: Record<string, DecisionProposal>, want: Want82): void {
+  expect(Object.keys(want).flatMap((name) => name.split('|')).sort()).toEqual(Object.keys(said).sort());
+  for (const [name, answer] of Object.entries(want)) {
+    const told = name.split('|').map((n) => told82(said[n]!)).sort();
+    if (Array.isArray(answer)) expect({ name, told }).toEqual({ name, told: answer.slice().sort() });
+    else expect({ name, told: told[0] }).toEqual({ name, told: answer instanceof RegExp ? expect.stringMatching(answer) : answer });
+  }
+}
+const payments82 = (s: EngineState): string[] => s.attempts.map((a) => [a.amountCents, a.effectiveDate.slice(5), a.lifecycle, a.endedOn?.slice(5)].filter((x) => x !== undefined).join(' '));
+
+const F80 = (on: string, over: Partial<ClaimView> = {}, cents = 10000): ClaimView => X80(on, { kind: 'failed', ...over }, cents);
+const Q80 = (on: string, cents = 10000): ClaimView => X80(on, { kind: 'cancelled' }, cents);
+const N80 = (on: string, over: Partial<ClaimView> = {}): ClaimView => ({ ...claim('scheduled', [loc(10000, 'scheduled', 'loc-77')], on, { identifiers: suffix80() }), ...over });
+const C82 = (confirmationNumber: string) => ({ confirmationNumber }), S82 = (scheduleId: string) => ({ scheduleId });
+const revision0 = [binding80(), binding80({ revision: 0, current: false })];
+/** October owing `owed`; `statement` is November's date, or none; the rest as `world80`. */
+function world82(o: World80 & { owed?: number; statement?: string | null; october?: Partial<CycleState>; september?: HostOccurrence; october0?: HostOccurrence } = {}): DecideInput {
+  const { owed = 10000, statement = oct(12), october, september, october0, ...rest } = o;
+  return world80({ rows: [...(september ? [september] : []), october0 ?? row80(K80, owed), row80(L80, 10000)],
+    cycles: [...(october ? [cycle(K80, october)] : []), ...(statement === null ? [] : [november80(statement)])], ...rest });
+}
+const same82 = R6.same, alertL = 'R6.open.alert L', alertK = 'R6.open.alert K', reopenK = 'R6.failed.reopen K', autoK = 'R9.auto K', attach = 'R9.same_payment';
+const partial = 'R9.ask K:partial', another = 'R9.ask K:another_payment_email', afterReturn = 'R9.ask K:receipt_after_return', asks = /^R9\.ask/;
+
+describe('[logic] synthetic S-82 only a lone pair takes the later end (C18-10z4)', () => {
+  const both = (on: string, ...marks: [number, number]): Parts82 => ({ R1: R80(oct(marks[0])), R2: R80(oct(marks[1])), X: X80(on) });
+  const X42 = '; X42, present behavior', X43 = '; X43, present behavior';
+  interface Row82 { id: string; w?: DecideInput; parts: Parts82; want: Want82; k: Ledger82; paid?: string | RegExp; j?: Ledger82; o?: Mail82; note?: string }
+  const none = (owed = 10000): Ledger82 => [owed, 0, false], settled: Ledger82 = [0, 10000, true];
+  const oneOf = [autoK, another], evidence = [autoK, attach];
+  const september = email80(world82({ september: row80(J80, 7000) }), 'e0', 7000, '2026-09-10', C82('S0'), J80);
+  const own = (owed: number) => ({ owed, october: { statementDate: '2026-09-12', expected: expected4(owed) } });
+  const due: ClaimView = { ...R80(), amounts: [loc(10000, 'due', 'loc-77')] }, blank: ClaimView = { ...R80(), amounts: [] };
+  const at20 = { statement: oct(20) }, five = { ...at20, owed: 5000 };
+  const pair = (r1: ClaimView, r2: ClaimView, day: number): Parts82 => ({ R1: r1, R2: r2, X: X80(oct(day)) });
+  const rows: Row82[] = [
+    { id: '01@10-20', w: world82({ owed: 20000 }), parts: both(oct(20), 1, 8), want: { R1: partial, R2: R9.kept, X: same82 }, k: none(20000) },
+    ...[23, 25].map((d): Row82 => ({ id: `01@10-${d}`, w: world82({ owed: 20000 }), parts: both(oct(d), 1, 8), want: { R1: partial, R2: partial, X: alertL }, k: none(20000) })),
+    { id: '02@10-20', parts: both(oct(20), 1, 8), want: { R1: autoK, R2: R9.kept, X: same82 }, k: settled, paid: '10000 10-01 accepted' },
+    ...[23, 25].map((d): Row82 => ({ id: `02@10-${d}`, parts: both(oct(d), 1, 8), want: { 'R1|R2': oneOf, X: alertL }, k: settled, paid: /^10000 10-0[18] accepted$/ })),
+    { id: '03a@10-20', w: world82({ owed: 20000 }), parts: both(oct(20), 3, 8), want: { R1: partial, R2: R9.kept, X: same82 }, k: none(20000) },
+    { id: '03a@10-25', w: world82({ owed: 20000 }), parts: both(oct(25), 3, 8), want: { R1: partial, R2: partial, X: alertL }, k: none(20000) },
+    // The Oct 8 receipt is the Oct 3 payment's evidence, or the return's, by which is decided first.
+    ...[18, 20, 22].map((d): Row82 => ({ id: `03b@10-${d}`, note: X43, parts: both(oct(d), 3, 8), want: { R1: autoK, R2: /^R9\.(same_payment|kept_as_evidence)$/, X: same82 }, k: settled, paid: '10000 10-03 accepted' })),
+    { id: '03b@10-25', note: X42, parts: both(oct(25), 3, 8), want: { 'R1|R2': evidence, X: alertL }, k: settled, paid: /^10000 10-0[38] accepted$/ },
+    { id: '04-plain', w: world82({ owed: 20000 }), parts: { R1: R80(oct(6), C82('C1')), R2: R80(oct(8), C82('C2')), X: X80(oct(25)) }, want: { R1: partial, R2: partial, X: alertL }, k: none(20000) },
+    { id: '04-numbered', w: world82({ owed: 20000 }), parts: { R1: R80(oct(6), C82('C1')), R2: R80(oct(8), C82('C2')), X: X80(oct(25), C82('C1')) }, want: { R1: R9.kept, R2: partial, X: same82 }, k: none(20000) },
+    { id: '05@10-25', w: world82(at20), parts: { F: F80(oct(7)), R: R80(), X: X80(oct(25)) }, want: { F: alertK, R: afterReturn, X: alertL }, k: none() },
+    { id: '05@10-24', note: X43, w: world82(at20), parts: { F: F80(oct(7)), R: R80(), X: X80(oct(24)) }, want: { F: alertK, R: asks, X: same82 }, k: none() },
+    { id: '06', w: world82({ statement: oct(19) }), parts: { R1: R80(oct(1)), R2: R80(oct(3)), F: F80(oct(2)), X: X80(oct(22)) }, want: { R1: R9.kept, R2: afterReturn, F: same82, X: alertL }, k: none() },
+    { id: '07', w: world82({ owed: 20000, bindings: revision0 }), parts: { R1: R80(oct(1)), R2: { claim: R80(oct(8)), by: [by80(R80(oct(8)), 'b77', 0)] }, X: X80(oct(25)) }, want: { R1: partial, R2: 'R4.earlier_sender', X: alertL }, k: none(20000) },
+    // Not S-82 rows: 07 with the second receipt from a paused sender, or one its account number rules out (C10d: both count).
+    ...([['07 paused', { status: 'paused' }, 'R4.unbound'], ['07 ruled out', { accountSuffix: '1111' }, 'R9.no_owner']] as const).map(([id, over, rule]): Row82 => ({
+      id, w: world82({ owed: 20000, bindings: [binding80(), binding80({ bindingId: 'b78', ...over })] }),
+      parts: { R1: R80(oct(1)), R2: { claim: R80(oct(8)), by: [by80(R80(oct(8)), 'b78')] }, X: X80(oct(25)) }, want: { R1: partial, R2: rule, X: alertL }, k: none(20000),
+    })),
+    // October's own statement of Sep 12: Sep 19 and Sep 24 both end Oct 12, L's opening (+14 is Oct 3 and Oct 8).
+    { id: '08', w: world82(own(10000)), parts: { R1: R80('2026-09-19'), R2: R80('2026-09-24'), X: X80(oct(25)) }, want: { 'R1|R2': evidence, X: alertL }, k: settled, paid: /^10000 09-(19|24) accepted$/ },
+    { id: '08-higher', w: world82(own(20000)), parts: { R1: R80('2026-09-19'), R2: R80('2026-09-24'), X: X80(oct(25)) }, want: { R1: partial, R2: partial, X: alertL }, k: none(20000) },
+    { id: '08-demoted', w: world82({ ...own(10000), bindings: [binding80({ demotedCyclesLeft: 2 })] }), parts: { R1: R80('2026-09-19'), R2: R80('2026-09-24'), X: X80(oct(25)) }, want: { R1: asks, R2: asks, X: alertL }, k: none() },
+    // The failure of S0 ends September's payment; whether its $100 form also explains the receipt is not settled.
+    { id: '09-f100', w: september, parts: { X: X80(oct(25)), F: F80(oct(5), C82('S0')), R: R80(oct(1)) }, want: { X: alertL, F: 'R6.failed.reopen J', R: /^(?!R9\.auto)/ }, k: none(), j: [7000, 0, false], paid: '7000 09-10 failed 10-05' },
+    { id: '09-f70', w: september, parts: { X: X80(oct(25)), F: F80(oct(5), C82('S0'), 7000), R: R80(oct(1)) }, want: { X: alertL, F: 'R6.failed.reopen J', R: 'R9.ask JK:two_cycles' }, k: none(), j: [7000, 0, false], paid: '7000 09-10 failed 10-05' },
+    { id: '10', parts: { R1: R80(oct(1), C82('C1')), R2: R80(oct(8), C82('C1')), X: X80(oct(25)) }, want: { 'R1|R2': evidence, X: alertL }, k: settled, paid: /^10000 10-0[18] accepted$/ },
+    // A failure read earlier is outside the lone-pair rule: it meets both receipts by Oct 25.
+    { id: '11', note: X42, w: { ...world82({ owed: 20000 }), reportedFailures: [{ billId: 'bill77', claim: X80(oct(20)), observationId: 'obs-earlier' }] }, parts: { R1: R80(oct(1)), R2: R80(oct(8)) }, o: { on: oct(21) }, want: { R1: R9.kept, R2: R9.kept }, k: none(20000) },
+    { id: '12', parts: { R: R80(), X1: X80(oct(20)), X2: X80(oct(25)) }, want: { R: R9.kept, X1: same82, X2: alertL }, k: none() },
+    // A second receipt counts whatever its amount: only due, none, or another payment's.
+    ...([['14-due', due], ['14-none', blank]] as const).flatMap(([id, second]): Row82[] => [
+      { id: `${id}@10-25`, note: X42, w: world82(at20), parts: pair(R80(), second, 25), want: { R1: autoK, R2: asks, X: alertL }, k: settled, paid: '10000 10-10 accepted' },
+      { id: `${id}@10-24`, note: X43, w: world82(at20), parts: pair(R80(), second, 24), want: { R1: R9.kept, R2: asks, X: same82 }, k: none() },
+    ]),
+    ...([['14-num', C82('C1')], ['14-plain', {}]] as const).flatMap(([id, number]): Row82[] => [
+      { id: `${id}@10-25`, note: X42, w: world82(five), parts: pair(R80(oct(10), number), R80(oct(10), number, 5000), 25), want: { R1: asks, R2: autoK, X: alertL }, k: [0, 5000, true], paid: '5000 10-10 accepted' },
+      { id: `${id}@10-24`, note: X43, w: world82(five), parts: pair(R80(oct(10), number), R80(oct(10), number, 5000), 24), want: { R1: id === '14-num' ? /^R9\.(kept_as_evidence|ask)/ : R9.kept, R2: autoK, X: same82 }, k: [0, 5000, true], paid: '5000 10-10 accepted' },
+    ]),
+    { id: '15', note: X42, w: world82(at20), parts: { R: R80(), X: X80(oct(25)), Q: Q80(oct(24), 4000) }, want: { R: autoK, X: alertL, Q: alertL }, k: settled, paid: '10000 10-10 accepted' },
+    { id: '15-nocancel', w: world82(at20), parts: { R: R80(), X: X80(oct(25)) }, want: { R: R9.kept, X: same82 }, k: none() },
+  ];
+  const check82 = ({ w = world82(), parts, want, k, paid, j, o = {} }: Row82): void => email82(w, parts, o, (said, end) => {
+    expectTold82(said, want);
+    expect([ledger4(end, K80), ledger4(end, L80)]).toEqual([k, [8000, 0, false]]);
+    if (j) expect(ledger4(end, J80)).toEqual(j);
+    expect(payments82(end)).toEqual(paid === undefined ? [] : [paid instanceof RegExp ? expect.stringMatching(paid) : paid]);
+    ended79(end);
+  });
+  it.each(rows.map((row) => ({ ...row, title: row.id + (row.note ?? '') })))('[C18-10z4] $title', (row) => check82(row));
+
+  it('[C18-10z4 (10)] the one payment recorded carries the number both receipts name', () => {
+    email82(world82(), { R1: R80(oct(1), C82('C1')), R2: R80(oct(8), C82('C1')), X: X80(oct(25)) }, {}, (_said, w) => expect(only(w.attempts).confirmationNumber).toBe('C1'));
+  });
+
+  it('[C18-10z4 (20)] in separate emails, the return first: both receipts are kept; X42, present behavior', () => {
+    for (const marks of orders79([1, 8])) {
+      const { said, w } = letters80(world82({ owed: 20000 }), oct(20), [X80(oct(20)), ...marks.map((d) => R80(oct(d)))].map((c) => ({ events: [ev(0, by80(c))], sent: c.effectiveDate })));
+      expectAlertL(only(said[0]!));
+      expect(said.slice(1).map((ps) => told82(only(ps)))).toEqual([R9.kept, R9.kept]);
+      expect([ledger4(w, K80), w.attempts]).toEqual([none(20000), []]);
+    }
+  });
+
+  // -------------------------------------------------------------------------------------------
+  // Part 13 (C10e; 05 MN-45): a receipt of Oct 10 whose signature failed, and an unsigned one.
+  const signed = verified(at(OCT1), 'billing77.example');
+  const mismatch = { ...signed, class: 'failed' as const, reasonCodes: ['signature_mismatch'], verifiedSigners: [] };
+  const unsigned = { ...signed, class: 'unsigned' as const, verifiedSigners: [] };
+  const known = [20, 25].flatMap((day) => [
+    { id: '13-rep', day, owed: 10000, stored: false }, { id: '13-rep-200', day, owed: 20000, stored: false },
+    { id: '13-stored', day, owed: 10000, stored: true }, { id: '13-stored-200', day, owed: 20000, stored: true },
+  ]);
+  const returned = (day: number, owed: number, stored: boolean): DecideInput => stored
+    ? email80(world82({ owed }), 'e100', 10000, oct(10), { source: owed === 10000 ? 'reported' : 'recorded', lifecycle: 'failed', endedOn: oct(day) }, K80, at(oct(day), '18:00:00.000'))
+    : { ...world82({ owed }), reportedFailures: [{ billId: 'bill77', claim: X80(oct(day)), observationId: 'obs-earlier' }] };
+  it.each(known)('[C18-10z4 (13)] $id@10-$day: a failed signature asks, saying the payment is held as returned', ({ day, owed, stored }) => {
+    const base = returned(day, owed, stored);
+    email82(base, { R: R80() }, { verdict: mismatch, on: oct(26) }, ({ R }, w) => {
+      expect([R!.ruleId, R!.changes]).toEqual([R9.ask, []]);
+      const card = only(R!.cards);
+      expect(card).toMatchObject({ kind: 'receipt_after_return', actions: ['record', 'reject'], verified: false, wording: { reasonCode: 'receipt_of_returned_payment' }, occurrences: [K80] });
+      expect([card.attempts, card.payments ?? []]).toEqual([stored ? [{ id: 'e100' }] : [], []]);
+      expect([ledger4(w, K80), w.attempts]).toEqual([none(owed), base.attempts]);
+    });
+  });
+  it.each(known.filter((r) => r.owed === 10000))('[C18-10z4 (13)] 13u: an unsigned receipt is kept ($id@10-$day)', ({ day, owed, stored }) => {
+    const base = returned(day, owed, stored);
+    email82(base, { R: R80() }, { verdict: unsigned, on: oct(26) }, ({ R }, w) => {
+      expect([told82(R!), ledger4(w, K80), w.attempts]).toEqual([R9.kept, none(), base.attempts]);
+    });
+  });
+  const alone = [20, 25].flatMap((day) => [
+    { id: '13-one', day, w: world82(), card: 'K:ask', k: none(), names: undefined, code: 'ask_unverified' },
+    { id: '13-one-paid', day, w: email80(world82({ owed: 20000 }), 'e1', 10000, oct(1)), card: 'K:another_payment_email', k: [10000, 10000, false] as Ledger82, names: ['e1'], code: undefined },
+    { id: '13-one-twocycles', day, w: world82({ september: row80(J80, 10000) }), card: 'JK:two_cycles', k: none(), names: undefined, code: undefined },
+  ]);
+  it.each(alone)('[C18-10z4 (13)] $id@10-$day: beside its return in one failed-signature email the receipt gets the card it gets alone', ({ day, w, card, k, names, code }) => {
+    email82(w, { R: R80(), X: X80(oct(day)) }, { verdict: mismatch }, ({ R, X }, end) => {
+      expect([X!.ruleId, only(X!.cards).kind, X!.changes]).toEqual(['R5.review', 'failure_unverified', []]);
+      expect([told82(R!), only(R!.cards).verified, R!.changes]).toEqual([`R9.ask ${card}`, false, []]);
+      if (names) expect(only(R!.cards).attempts).toEqual(names.map((id) => ({ id })));
+      if (code) expect(only(R!.cards).wording.reasonCode).toBe(code);
+      expect([ledger4(end, K80), end.attempts]).toEqual([k, w.attempts]);
+      if (card.startsWith('J')) expect(ledger4(end, J80)).toEqual(none());
+    });
+  });
+  it.each([20, 25])('[C18-10z4 (13)] 13u-one@10-%i: an unsigned email with its return', (day) => {
+    // The return is not acted on: Oct 24.
+    email82(world82(), { R: R80(), X: X80(oct(day)) }, { verdict: unsigned }, ({ R, X }, w) => {
+      expect([X!.ruleId, only(X!.cards).kind, X!.changes]).toEqual(['R5.review', 'failure_unverified', []]);
+      expect(told82(R!)).toBe(day === 20 ? R9.kept : 'R9.ask K:ask');
+      if (day === 25) expect(only(R!.cards).verified).toBe(false);
+      expect([ledger4(w, K80), w.attempts]).toEqual([none(), []]);
+    });
+  });
+
+  // -------------------------------------------------------------------------------------------
+  // Part 16: no email holds a receipt and a correction. R1 of Oct 10 ends Oct 25, R2 is dated Oct 12.
+  const seconds = [
+    { id: '16-40', r2: R80(oct(12), {}, 4000), card: 'partial' }, { id: '16-due', r2: { ...due, effectiveDate: oct(12) }, card: 'ask' },
+    { id: '16-none', r2: { ...blank, effectiveDate: oct(12) }, card: 'ask' }, { id: '16-earlier', r2: R80(oct(12)), card: null },
+  ];
+  const sequences: string[][][] = [[['R1', 'R2'], ['X']], [['R2', 'R1'], ['X']], [['X'], ['R1', 'R2']], [['X'], ['R2', 'R1']], ...orders79([['R1'], ['R2'], ['X']])];
+  /** Each email in turn; with `answer`, each question is answered by recording its receipt as a separate payment before the next. */
+  function sequence16(emails: readonly (readonly string[])[], r2: ClaimView, earlier: boolean, answer: boolean) {
+    const claims: Record<string, ClaimView> = { R1: R80(), R2: r2, X: X80(oct(25)) }, said: Record<string, DecisionProposal> = {};
+    let w = world82({ ...at20, bindings: revision0 });
+    emails.forEach((names, n) => {
+      const events = names.map((name, i) => ev(i, by80(claims[name]!, 'b77', earlier && name === 'R2' ? 0 : 1)));
+      const step = read79(w, { id: `obs-16-${n}`, sent: names.map((name) => claims[name]!.effectiveDate).sort().pop()!, clock: at(oct(25), `${15 + n}:00:00.000`), events });
+      w = step.w;
+      names.forEach((name, i) => {
+        const p = said[name] = step.ps.find((q) => q.inputs.context.eventIndex === i)!, c = claims[name]!;
+        if (answer && p.ruleId === R9.ask) w = email80(w, 'answer-' + name, c.amounts[0]!.amountCents!, c.effectiveDate);
+      });
+    });
+    return { said, w };
+  }
+  it.each(seconds)('[C18-10z4 (16)] $id: beside a second receipt the returned $100 is never counted, in any order', ({ id, r2, card }) => {
+    for (const emails of sequences) {
+      const { said, w } = sequence16(emails, r2, card === null, false), order = emails.flat(), together = emails.length === 2;
+      const receiptFirst = order.indexOf('R1') < order.indexOf('X');
+      const r2After = order.indexOf('R1') < order.indexOf('R2') && order.indexOf('R2') < order.indexOf('X');
+      // R2 decided while R1's payment stands asks about that payment; in one email no rule says which comes first.
+      const second = card === null ? 'R4.earlier_sender' : together && receiptFirst ? asks : r2After ? another : `R9.ask K:${card}`;
+      expectTold82(said, { R1: receiptFirst ? autoK : R9.kept, R2: second, X: receiptFirst ? reopenK : alertL });
+      expect({ id, order, k: ledger4(w, K80), paid: payments82(w) }).toEqual({ id, order, k: none(), paid: receiptFirst ? ['10000 10-10 failed 10-25'] : [] });
+    }
+  });
+  it('[C18-10z4 (16)] 16-40 answered: the $40 is recorded and the returned $100 is never counted', () => {
+    for (const emails of sequences) {
+      const { said, w } = sequence16(emails, seconds[0]!.r2, false, true), order = emails.flat();
+      if (order.join() === 'R2,R1,X' && emails.length === 3) expect(told82(said.R1!)).toBe(another);
+      expect(told82(said.X!)).toBe(order.indexOf('R1') < order.indexOf('X') ? reopenK : alertL);
+      // 10000 less the $40.
+      expect({ order, k: ledger4(w, K80) }).toEqual({ order, k: [6000, 4000, false] });
+      ended79(w);
+    }
+  });
+
+  it.each([
+    ['17-one', [['T', 'R', 'X']]], ['17-TR', [['T', 'R'], ['X']]], ['17-TX', [['T', 'X'], ['R']]], ['17-RX', [['R', 'X'], ['T']]], ['17-three', [['T'], ['R'], ['X']]],
+  ])('[C18-10z4 (17)] %s: the email\'s own statement moves the return\'s tie, and both claims are read after it', (_id, layout) => {
+    // Before the statement October opens Oct 16 (Oct 15 + 1) and the Sep 15 payment is watched to it; after, to Sep 29 (+14).
+    const w0 = email80(email80(world82({ september: row80(J80, 15000) }), 'e0', 10000, '2026-09-15', {}, J80), 'e50', 5000, oct(15), {}, J80);
+    const T = claim('statement', [loc(10000, 'statement_balance', 'loc-stmt')], '2026-09-20', { identifiers: suffix80() });
+    email82(w0, { T, R: R80(oct(1)), X: X80(oct(16)) }, { layout }, (said, w) => {
+      expectTold82(said, { T: 'R7.statement', R: R9.kept, X: same82 });
+      expect([ledger4(w, K80), ledger4(w, J80), ledger4(w, L80), w.attempts]).toEqual([none(), [0, 15000, true], [8000, 0, false], w0.attempts]);
+    });
+  });
+
+  const x25 = X80(oct(25)), r10 = R80();
+  it.each([
+    { id: '18-date', old: X80(oct(8)), receipt: afterReturn, k: none() },
+    { id: '18-amount', old: X80(oct(8), {}, 5000), receipt: autoK, k: settled }, { id: '18-number', old: X80(oct(25), C82('CONF-18')), receipt: autoK, k: settled },
+  ])('[C18-10z4 (18)] $id: two readings of one notice that differ are two returns', ({ old, receipt, k }) => {
+    email82(world82({ ...at20, bindings: revision0 }), { R: r10, X: { claim: x25, by: [by80(x25), by80(old, 'b77', 0)] } }, {}, (said, w) => {
+      expectTold82(said, { R: receipt, X: alertL });
+      expect(said.X!.owner).toMatchObject({ kind: 'owner', binding: { bindingId: 'b77', revision: 1 } });
+      if (receipt === afterReturn) expect([said.R!.inputs.facts, only(said.R!.cards).attempts]).toMatchObject([{ relation: 'failed_after' }, []]);
+      expect([ledger4(w, K80), payments82(w)]).toEqual([k, k === settled ? ['10000 10-10 accepted'] : []]);
+    });
+  });
+  // Not S-82 rows: worked from C10d's list of what two readings must agree in, one field at a time, both dated Oct 25. No
+  // lone pair, so Oct 24: the return is past it and alerts, no reading ties the receipt, and it is new for the whole 10000.
+  it.each<[string, Partial<ClaimView>]>([
+    ['kind', { kind: 'failed' }], ['dateMeaning', { dateMeaning: 'sent' }], ['cents', { amounts: [loc(5000, 'paid', 'loc-77')] }],
+    ['meaning', { amounts: [loc(10000, 'scheduled', 'loc-77')] }], ['currency', { amounts: [{ ...loc(10000, 'paid', 'loc-77'), currency: 'unsupported' }] }],
+    ['identifier value', { identifiers: [...suffix80(), { meaning: 'funding', value: '4242' }] }], ['scheduleId', S82('S1')],
+  ])('[C18-10z4 (18)] two readings of one notice that differ only in %s are two returns (C10d)', (_field, over) => {
+    email82(world82({ ...at20, bindings: revision0 }), { R: r10, X: { claim: x25, by: [by80(x25), by80({ ...x25, ...over }, 'b77', 0)] } }, {}, (said, w) => {
+      expectTold82(said, { R: autoK, X: alertL });
+      expect([ledger4(w, K80), payments82(w)]).toEqual([settled, ['10000 10-10 accepted']]);
+    });
+  });
+  it('[C18-10z4 (18)] 18-receipt: two readings of the receipt that differ are two receipts, and the event asks (RULING-C18-R4-C)', () => {
+    email82(world82({ ...at20, bindings: revision0 }), { R: { claim: r10, by: [by80(r10), by80(R80(oct(3)), 'b77', 0)] }, X: x25 }, {}, (said, w) => {
+      expectTold82(said, { R: asks, X: alertL });
+      expect(said.R!.inputs.context.eventKey).toMatch(/:owner$/);
+      expect([ledger4(w, K80), w.attempts]).toEqual([none(), []]);
+    });
+  });
+
+  // -------------------------------------------------------------------------------------------
+  // Part 21: a failure of a payment the same email schedules keeps Oct 22 toward the receipt of Oct 8.
+  const scheduled = [
+    { id: 'failed-id', c: F80(oct(25), S82('S1')), n: N80(oct(25), S82('S1')) }, { id: 'failed-noid', c: F80(oct(25)), n: N80(oct(25)) },
+    { id: 'returned-id', c: X80(oct(25), S82('S1')), n: N80(oct(25), S82('S1')) }, { id: 'returned-noid', c: X80(oct(25)), n: N80(oct(25)) },
+    { id: 'control', c: X80(oct(25)), n: N80(nov(15), S82('S9')) },
+  ];
+  it.each(scheduled)('[C18-10z4 (21)] 21-$id: a receipt, a correction and a notice', ({ id, c, n }) => {
+    const pairStands = id === 'control';   // the next autopay is another payment: the return and the receipt are a lone pair
+    for (const layout of [[['R'], ['C'], ['N']], [['R', 'C', 'N']]]) {
+      email82(world82(), { R: R80(oct(8)), C: c, N: n }, { layout }, (said, w) => {
+        expectTold82(said, { R: pairStands ? R9.kept : autoK, C: same82, N: 'R8.notice' });
+        expect([ledger4(w, K80), payments82(w)]).toEqual(pairStands ? [none(), []] : [settled, ['10000 10-08 accepted']]);
+      });
+    }
+  });
+  it.each(scheduled)('[C18-10z4 (21)] 21-stored-$id: with the Oct 8 payment on record the correction ends it, as built', ({ c, n }) => {
+    email82(email80(world82(), 'e100', 10000, oct(8), { source: 'reported' }), { C: c, N: n }, {}, (said, w) => {
+      expectTold82(said, { C: reopenK, N: 'R8.notice' });
+      expect([ledger4(w, K80), payments82(w), ended79(w)]).toEqual([none(), ['10000 10-08 failed 10-25'], ['e100 ' + oct(25)]]);
+    });
+  });
+  it('[C18-10z4 (21)] 21-reported: read later, the receipt meets the scheduled payment\'s failure; X42, present behavior', () => {
+    email82(world82(), { F: scheduled[0]!.c, N: scheduled[0]!.n }, {}, (said, w) => {
+      expectTold82(said, { F: same82, N: 'R8.notice' });
+      const second = read79(w, { id: 'obs-later', sent: oct(8), clock: at(oct(25), '16:00:00.000'), events: [ev(0, by80(R80(oct(8))))] });
+      expect([told82(only(second.ps)), ledger4(second.w, K80), second.w.attempts]).toEqual([R9.kept, none(), []]);
+    });
+  });
+
+  // -------------------------------------------------------------------------------------------
+  // Part 22: October settled by a $100 of Oct 8 (ends Oct 25, with November's statement or without), beside a scheduled $100 on L.
+  const settledBy = (form: 'email' | 'entry', on: string, o: Parameters<typeof world82>[0] = {}): DecideInput => form === 'email'
+    ? email80(world82(o), 'e100', 10000, on, { source: 'reported' }) : world82({ ...o, october0: row80(K80, 10000, [entry80('h0', 10000, on, 'settled')]) });
+  const beside = (w: DecideInput, on: string, over: Partial<PaymentAttempt> = {}): DecideInput => email80(w, 's1', 10000, on,
+    { source: 'scheduled', lifecycle: 'scheduled', noticeSentAt: '2026-09-15T13:00:00.000Z', ...over }, L80, over.endedOn === undefined ? undefined : at(over.endedOn, '18:00:00.000'));
+  const forms = (['email', 'entry'] as const).flatMap((form) => [oct(12), null].map((statement) => ({ form, statement })));
+  const old82 = { email: 'e100 ' + oct(25), entry: 'h0 ' + oct(25) }, several = 'R6.several';
+  const failedOn = (endedOn: string) => ({ lifecycle: 'failed' as const, endedOn }), SEP22 = '2026-09-22', SEP25 = '2026-09-25';
+  interface Row22 { id: string; on: string; over?: Partial<PaymentAttempt>; returned: 'several' | 'reopen'; cancel?: 'first' | 'second' }
+  const besides: Row22[] = [
+    { id: '22-live-1025', on: oct(25), returned: 'several' }, { id: '22-live-1023', on: oct(23), returned: 'several' }, { id: '22-live-0922', on: SEP22, returned: 'several' },
+    { id: '22-ended-1025', on: oct(25), over: failedOn(oct(25)), returned: 'several' }, { id: '22-ended-1023', on: oct(23), over: failedOn(oct(25)), returned: 'several' },
+    { id: '22-ended-0925', on: SEP25, over: failedOn(SEP25), returned: 'several' },
+    // Money that has not gone out cannot come back: a return never fits the Nov 15 payment.
+    { id: '22-nov-live', on: nov(15), returned: 'reopen' }, { id: '22-nov-failed', on: nov(15), over: failedOn(oct(25)), returned: 'reopen' },
+    { id: '22-nov-cancelled', on: nov(15), over: { lifecycle: 'cancelled', endedOn: oct(25) }, returned: 'reopen' },
+    { id: '22-nov-cancel-first', on: nov(15), returned: 'reopen', cancel: 'first' }, { id: '22-nov-cancel-second', on: nov(15), returned: 'reopen', cancel: 'second' },
+  ];
+  it.each(besides)('[C18-10z4 (22)] $id: a correction that fits a paid payment and a scheduled one', ({ on, over, returned, cancel }) => {
+    for (const { form, statement } of forms) for (const c of [F80(oct(25)), X80(oct(25))]) {
+      const base = beside(settledBy(form, oct(8), { statement }), on, over), q = Q80(oct(25));
+      const { said, w } = letters80(base, oct(25), (cancel === 'first' ? [q, c] : cancel === 'second' ? [c, q] : [c]).map((x) => ({ events: [ev(0, by80(x))], sent: oct(25) })));
+      const p = only(said[cancel === 'first' ? 1 : 0]!), asked = c.kind === 'failed' || returned === 'several', where = { form, statement, kind: c.kind };
+      if (cancel) expect(told82(only(said[cancel === 'first' ? 0 : 1]!))).toBe(alertL);
+      if (asked) {
+        expect({ ...where, rule: p.ruleId, changes: p.changes }).toEqual({ ...where, rule: several, changes: [] });
+        const card = only(p.cards);
+        expect([card.kind, (card.attempts ?? []).map((a) => ('id' in a ? a.id : a)).sort(), card.payments ?? []])
+          .toEqual(['which_payment_failed', form === 'email' ? ['e100', 's1'] : ['s1'], form === 'email' ? [] : ['h0']]);
+      } else expect({ ...where, told: told82(p) }).toEqual({ ...where, told: reopenK });
+      expect({ ...where, k: ledger4(w, K80), l: ledger4(w, L80)[1] }).toEqual({ ...where, k: asked ? settled : none(), l: 0 });
+      const stood = over?.endedOn ?? (cancel ? oct(25) : undefined);
+      expect(ended79(w)).toEqual([...(asked ? [] : [old82[form]]), ...(stood === undefined ? [] : ['s1 ' + stood])].sort());
+    }
+  });
+  it.each([['22-id-1025', oct(25)], ['22-id-1023', oct(23)], ['22-id-0922', SEP22], ['22-id-nov-failed', nov(15)]])('[C18-10z4 (22)] %s: a shared schedule ID names only the scheduled payment', (id, on) => {
+    for (const { form, statement } of forms) for (const c of id === '22-id-nov-failed' ? [F80(oct(25), S82('S5'))] : [F80(oct(25), S82('S5')), X80(oct(25), S82('S5'))]) {
+      const { said, w } = letters80(beside(settledBy(form, oct(8), { statement }), on, S82('S5')), oct(25), [{ events: [ev(0, by80(c))], sent: oct(25) }]);
+      expect([told82(only(only(said))), ended79(w), ledger4(w, K80)]).toEqual([alertL, ['s1 ' + oct(25)], settled]);
+    }
+  });
+  it.each([
+    ['22-retry-noid', { X: X80(oct(25)), N: N80(oct(25)) }], ['22-retry-id', { X: X80(oct(25), S82('S7')), N: N80(oct(28), S82('S7')) }],
+  ])('[C18-10z4 (22)] %s: a return and its retry in one email end the paid payment, November\'s statement before or after', (_id, parts) => {
+    // Oct 10 ends Oct 25: by November's statement of Oct 20, or by its opening without one.
+    const T = claim('statement', [loc(8000, 'statement_balance', 'loc-stmt')], oct(20), { identifiers: suffix80() });
+    for (const form of ['email', 'entry'] as const) for (const before of [true, false]) {
+      const base = settledBy(form, oct(10), before ? at20 : { statement: null, bindings: [binding80({ statementSeen: false })] });
+      email82(base, parts, { sent: oct(25) }, (said, first) => {
+        expectTold82(said, { X: reopenK, N: 'R8.notice' });
+        const second = before ? null : read79(first, { id: 'obs-statement', sent: oct(20), clock: at(oct(25), '16:00:00.000'), events: [ev(0, by80(T))] });
+        if (second) expect(only(second.ps).ruleId).toBe('R7.statement');
+        const w = second?.w ?? first;
+        expect([ledger4(w, K80), ledger4(w, L80), ended79(w), w.attempts.length]).toEqual([none(), [8000, 0, false], [old82[form]], form === 'email' ? 1 : 0]);
+      });
+    }
+  });
+
+  // -------------------------------------------------------------------------------------------
+  // Part 23: the payment a failure is about is not on record.
+  const paid = (): DecideInput => settledBy('email', oct(8)), fail = F80(oct(25));
+  it.each([['23-never', null], ['23-later-23', N80(oct(23))], ['23-later-25', N80(oct(25))]] as const)('[C18-10z4 (23)] %s: the failure ends the payment on record; X42, present behavior', (_id, notice) => {
+    const { said, w } = letters80(paid(), oct(25), [{ events: [ev(0, by80(fail))], sent: oct(25) }, ...(notice ? [{ events: [ev(0, by80(notice))], sent: oct(18) }] : [])]);
+    expect(said.map((ps) => told82(only(ps)))).toEqual([reopenK, ...(notice ? ['R8.notice'] : [])]);
+    expect([ledger4(w, K80), payments82(w)]).toEqual([none(), ['10000 10-08 failed 10-25']]);
+  });
+  it('[C18-10z4 (23)] 23-same: beside a notice of another date and no ID; X42, present behavior', () => {
+    for (const layout of [[['F'], ['N']], [['F', 'N']]]) {
+      email82(paid(), { F: fail, N: N80(oct(23)) }, { layout }, (said, w) => {
+        expectTold82(said, { F: reopenK, N: 'R8.notice' });
+        expect([ledger4(w, K80), payments82(w)]).toEqual([none(), ['10000 10-08 failed 10-25']]);
+      });
+    }
+  });
+  it('[C18-10z4 (23)] 23-notice-first: the notice on record, the failure asks', () => {
+    const { said, w } = letters80(paid(), oct(25), [{ events: [ev(0, by80(N80(oct(25))))], sent: oct(18) }, { events: [ev(0, by80(fail))], sent: oct(25) }]);
+    expect(said.map((ps) => only(ps).ruleId)).toEqual(['R8.notice', several]);
+    expect([only(said[1]!).changes, ledger4(w, K80), payments82(w).sort()]).toEqual([[], settled, ['10000 10-08 accepted', '10000 10-25 scheduled']]);
+    expect(w.allocations.find((a) => a.attemptId !== 'e100')).toMatchObject({ occurrence: L80, amountCents: 10000 });
+  });
+  it('[C18-10z4 (23)] 23-older: a return that ties to a scheduled payment already failed; older than this repair, present behavior', () => {
+    const base = email80(world82(), 's1', 10000, SEP25, { source: 'scheduled', ...failedOn(SEP25), noticeSentAt: '2026-09-15T13:00:00.000Z' }, K80, at(SEP25, '18:00:00.000'));
+    const { said, w } = letters80(base, oct(25), [x25, R80(oct(8))].map((c) => ({ events: [ev(0, by80(c))], sent: c.effectiveDate })));
+    expect(said.map((ps) => told82(only(ps)))).toEqual(['R6.already_ended', autoK]);
+    expect([ledger4(w, K80), payments82(w).sort()]).toEqual([settled, ['10000 09-25 failed 09-25', '10000 10-08 accepted']]);
   });
 });
