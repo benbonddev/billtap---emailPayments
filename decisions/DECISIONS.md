@@ -337,6 +337,7 @@ balance and closes nothing; a closure that rested on a lower amount becomes its 
 that is owed: a late charge comes after it. So each verified past-due amount
 the biller showed for the cycle is also worked forward from its own date (03:161, 07 step 5).
 In one line: owed = the smaller of the $0.00 worked forward, and the larger of (the amount less the payments that stand) and
-(each shown figure worked forward). A claim
+(each shown figure worked forward); where a shown
+figure is dated after the $0.00, it is the balance instead (03:161). A notice that raises what a cycle owes alerts or reopens. A claim
 that takes a cycle from paid to owing is never silent: a past-due notice reopens it, and a statement that does so by a $0.00
 or by an amount read late raises `payment_reopened`, which 03 lists for the Reopen outcome only. This is a proposed rule, listed for the owner at S3's close.

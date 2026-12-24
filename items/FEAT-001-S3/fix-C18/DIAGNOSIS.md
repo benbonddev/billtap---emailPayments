@@ -2129,3 +2129,13 @@ The last allowed re-gate is spent. STOP-18.
 - **2.** The late notice reopened a paid bill under an "ignored" decision. The fold looks at the class, not the case: any claim but a cycle's own new amount that takes a cycle from paid to owing now tells the user. That also ends the silent order of the integrated review's first finding on a bill that varies, which the money rule does not reach.
 - *Found by my own run while folding:* a notice later payments answered, but which showed an older charge, still reopened in silence; and moving the balance for it made two histories depend on order. It alerts and moves no balance.
 - *Checked:* 1432 tests; the runs in APPROACH.md.
+
+## 80. Gate 235 folded (scoped re-gate 16/16: incomplete; the money rule holds)
+
+- It ran its own build on about 150,000 histories: the overpaid case fixed, one amount in every order, every replay the same, no new false "paid" where a notice had shown the charge. Two sentences were untrue.
+- **1.** The outcome was given only for a *paid* cycle. A notice whose figure raises what an owing cycle owes was still "ignored". The test is now what the notice does to the amount owed, whatever the cycle reads as; 03:52 gives the Alert.
+- **2.** The $0.00 capped a figure dated after it. A newer figure replaces the balance by 03:161, whether or not payments that answer it were read first. That was older than the repair; the stored figure now makes it right.
+- **Left:** one order difference this form brings, by X55's cause. X55 is to be fixed inside S3 next.
+- *Checked:* 1432 tests; the checker's own generator with a wider silence test; the runs in APPROACH.md.
+
+The re-gates are spent. STOP-19.

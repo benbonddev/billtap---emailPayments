@@ -98,7 +98,7 @@ diff -ru a/src/engine/canonical.ts src/engine/canonical.ts
  /** Numbers compare as numbers; ids, keys, dates and kinds compare as text, as the engine's own sorts do. */
 diff -ru a/src/engine/combine.ts src/engine/combine.ts
 --- a/src/engine/combine.ts	2026-12-24 17:44:01.976172721 +0000
-+++ b/src/engine/combine.ts	2026-12-24 22:12:23.975915735 +0000
++++ b/src/engine/combine.ts	2026-12-24 23:07:56.000406019 +0000
 @@ -6,7 +6,7 @@
  import { emailDerived, readEmailDerived } from '../core/emailDerived';
  import type { EmailDerived } from '../core/emailDerived';
@@ -119,7 +119,7 @@ diff -ru a/src/engine/combine.ts src/engine/combine.ts
    readonly closed?: { readonly reason: 'nothing_due' | 'settled_per_statement' | 'skipped' | 'details_removed' };
    readonly scheduled?: { readonly amountCents: Cents; readonly on: CivilDate };
    readonly revision: number;
-@@ -145,28 +149,41 @@
+@@ -145,28 +149,48 @@
      };
    }
  
@@ -148,17 +148,24 @@ diff -ru a/src/engine/combine.ts src/engine/combine.ts
 +    const owedSince = (figure: Cents, date: CivilDate): Cents =>
 +      floor0(figure + failedSince(date) - sum(countedPayments.filter((p) => p.paidOn > date)));
 +    remainingCents = owedSince(f.balanceAsOf.amountCents, asOf);
-+    // A $0.00 balance cannot show that the cycle was overpaid, so where the cycle's own amount is known, what failed after
-+    // it is owed only as far as the payments that stand leave that amount uncovered (05 MN-04). The amount is known from a
-+    // statement or the user, or as BillTap's for a bill not marked as varying; an expected $0.00 is this balance again, and
-+    // an estimate, one assumed from the usual range included, settles nothing.
 +    if (f.balanceAsOf.amountCents === 0) {
-+      const own = f.expected === undefined || f.expected.basis === 'assumed_from_range' ? 0 : f.expected.amountCents;
-+      const known = own > 0 ? lessCounted(own) : f.amountKind !== 'varies' && host.owedCents > 0 ? lessCounted(undefined) : undefined;
-+      // Never less than a figure the biller showed still leaves owed, worked as this balance is (07 step 5): a charge added
-+      // after the amount was set.
-+      if (known !== undefined) {
-+        remainingCents = Math.min(remainingCents, Math.max(known, ...f.shownOwed.map((x) => owedSince(x.amountCents, x.asOf))));
++      const newer = f.shownOwed.filter((x) => x.asOf > asOf);
++      if (newer.length > 0) {
++        // A figure newer than the $0.00 stands in its place (03 "A newer statement replaces the assertion"), though later
++        // payments had answered it when it was read.
++        const newest = newer.reduce((a, b) => (b.asOf > a.asOf || (b.asOf === a.asOf && b.amountCents > a.amountCents) ? b : a));
++        remainingCents = owedSince(newest.amountCents, newest.asOf);
++      } else {
++        // A $0.00 balance cannot show that the cycle was overpaid, so where the cycle's own amount is known, what failed
++        // after it is owed only as far as the payments that stand leave that amount uncovered (05 MN-04). The amount is known
++        // from a statement or the user, or as BillTap's for a bill not marked as varying; an expected $0.00 is this balance
++        // again, and an estimate, one assumed from the usual range included, settles nothing. Nor is less owed than an older
++        // figure the biller showed still leaves, worked as this balance is (07 step 5): a charge added after the amount.
++        const own = f.expected === undefined || f.expected.basis === 'assumed_from_range' ? 0 : f.expected.amountCents;
++        const known = own > 0 ? lessCounted(own) : f.amountKind !== 'varies' && host.owedCents > 0 ? lessCounted(undefined) : undefined;
++        if (known !== undefined) {
++          remainingCents = Math.min(remainingCents, Math.max(known, ...f.shownOwed.map((x) => owedSince(x.amountCents, x.asOf))));
++        }
 +      }
 +    }
      basis = 'balance';
@@ -175,7 +182,7 @@ diff -ru a/src/engine/combine.ts src/engine/combine.ts
    }
    const scheduledCents = f.scheduled?.amountCents ?? 0;
    return {
-@@ -348,6 +365,8 @@
+@@ -348,6 +372,8 @@
      emailPayments,
      overlays,
      toCheck: cs?.openRedacted?.paymentsToCheck ?? [],
@@ -186,7 +193,7 @@ diff -ru a/src/engine/combine.ts src/engine/combine.ts
    if (cs?.settledAmount !== undefined) {
 diff -ru a/src/engine/decide.ts src/engine/decide.ts
 --- a/src/engine/decide.ts	2026-12-24 17:44:01.976172721 +0000
-+++ b/src/engine/decide.ts	2026-12-24 22:35:08.395342826 +0000
++++ b/src/engine/decide.ts	2026-12-24 23:07:55.999499523 +0000
 @@ -4,7 +4,7 @@
  import { bankingCalendar } from '../core/bankingCalendar';
  import type { BankingCalendar } from '../core/bankingCalendar';
@@ -200,11 +207,11 @@ diff -ru a/src/engine/decide.ts src/engine/decide.ts
    // newer statement replaces the assertion"; "a later past-due statement reopens it"; cycles 10 and 13, A27). One whose
    // date can't be read is asked about below (03 "Statements": "When the dates can't be read, Ask").
    if (statementDate !== undefined && olderThanBalance(state, key, statementDate)) {
-+    // Unless it shows a charge that a newer $0.00 hid, so that a bill read as paid owes: then it reopens it (C12).
++    // Unless it shows a charge that a newer $0.00 hid, so that the cycle owes more: then it reopens or alerts (C12).
      return {
        ...common, role: 'past_due', probation: res.cand.view.probation, cycle: isClosed(state, key) ? 'closed' : 'open',
 -      contradicts: false, dateKnown, paymentsHeld: counted.length > 0,
-+      contradicts: noteReopens(claim, key, state), dateKnown, paymentsHeld: counted.length > 0,
++      contradicts: noteRaises(claim, key, state), dateKnown, paymentsHeld: counted.length > 0,
      };
    }
    // Only payments after the statement's date are outside its balance. With that date unreadable, none can be placed
@@ -213,7 +220,7 @@ diff -ru a/src/engine/decide.ts src/engine/decide.ts
    return {
      ...common, role: 'past_due', probation: res.cand.view.probation, cycle: isClosed(state, key) ? 'closed' : 'open',
 -    contradicts: amount > after, dateKnown, paymentsHeld: counted.length > 0,
-+    contradicts: amount > after || noteReopens(claim, key, state), dateKnown, paymentsHeld: counted.length > 0,
++    contradicts: amount > after || noteRaises(claim, key, state), dateKnown, paymentsHeld: counted.length > 0,
    };
  }
  
@@ -298,7 +305,7 @@ diff -ru a/src/engine/decide.ts src/engine/decide.ts
    }
    // 03 "Old open cycles": an explicit $0.00 past due from an Auto-eligible template's past-due locator.
    const zeroPastDue = claim.amounts.find((a) => a.meaning === 'past_due' && a.amountCents === 0 && a.currency === 'usd');
-@@ -1112,6 +1146,40 @@
+@@ -1112,6 +1146,41 @@
        }
      }
    }
@@ -331,15 +338,16 @@ diff -ru a/src/engine/decide.ts src/engine/decide.ts
 +  return owes(applyChanges(state, lifted, -1), occ) ? lifted : [change];
 +}
 +
-+const owes = (state: EngineState, occ: OccurrenceKey): boolean => (combinedOf(occ, state)?.remainingCents ?? 0) > 0;
++const owedOn = (state: EngineState, occ: OccurrenceKey): Cents => combinedOf(occ, state)?.remainingCents ?? 0;
++const owes = (state: EngineState, occ: OccurrenceKey): boolean => owedOn(state, occ) > 0;
 +
-+/** Whether what a notice read late shows makes a cycle that reads as paid owe. */
-+function noteReopens(claim: ClaimView, occ: OccurrenceKey, state: EngineState): boolean {
-+  return isClosed(state, occ) && !owes(state, occ) && owes(applyChanges(state, noteOwed(claim, occ, state), -1), occ);
++/** Whether what a notice read late shows raises what its cycle owes. */
++function noteRaises(claim: ClaimView, occ: OccurrenceKey, state: EngineState): boolean {
++  return owedOn(applyChanges(state, noteOwed(claim, occ, state), -1), occ) > owedOn(state, occ);
  }
  
  function pastDueChanges(rule: OutcomeRule, claim: ClaimView, res: CandidateResolution, occ: OccurrenceKey | null, state: EngineState, out: Built): void {
-@@ -1120,8 +1188,12 @@
+@@ -1120,8 +1189,12 @@
    const amount = amountOf(claim, ['past_due'])?.amountCents ?? 0;
    // A balance is asserted only as of a date the statement gives; a due date never stands for it (cycle 6, P1).
    const statementDate = statementDateOf(claim);
