@@ -1,33 +1,85 @@
-diff -ru /home/claude/ep-cur/src/engine/decide.ts /tmp/v13/src/engine/decide.ts
+diff -ru /home/claude/ep-cur/src/engine/decide.ts /tmp/v14/src/engine/decide.ts
 --- /home/claude/ep-cur/src/engine/decide.ts	2026-12-24 04:13:15.704492499 +0000
-+++ /tmp/v13/src/engine/decide.ts	2026-12-24 06:15:18.692550152 +0000
-@@ -931,6 +931,13 @@
++++ /tmp/v14/src/engine/decide.ts	2026-12-24 11:22:35.708409269 +0000
+@@ -15,7 +15,7 @@
+ } from './facts';
+ import type { Candidate, CandidateResolution, EventOwner, OwnerInput } from './owner';
+ import {
+-  SEVERAL_PRECEDENCE, entryEnded, namesScheduled, optionsOf, pastDueCycle, primaryClaim, resolveCandidateFor, resolveEvent,
++  SEVERAL_PRECEDENCE, entryEnded, namesScheduled, optionsOf, pastDueCycle, primaryClaim, resolveCandidateFor, resolveEvent, withActed,
+   withoutPayment,
+ } from './owner';
+ import {
+@@ -175,7 +175,7 @@
+   const sentAt = env.observation.sentAt;
+   const acts = actsOn(env);
+   const provisional = input.events.flatMap((event) =>
+-    unitsOf(event, resolveEvent({ event, state, calendar: env.calendar, email: env.events, acts, ...(sentAt !== undefined ? { sentAt } : {}) })));
++    unitsOf(event, resolveEvent({ event, state, calendar: env.calendar, email: env.events, acts, mismatch: failedSignature(env), ...(sentAt !== undefined ? { sentAt } : {}) })));
+   provisional.sort(compareUnits);
+   const proposals: DecisionProposal[] = [];
+   const resolved = new Map<number, { units: Unit[]; selectionState: EngineState }>();
+@@ -190,7 +190,7 @@
+   for (const p of provisional) {
+     let cached = resolved.get(p.event.eventIndex);
+     if (cached === undefined) {
+-      const owner = resolveEvent({ event: p.event, state, calendar: env.calendar, email: env.events, acts, ...(sentAt !== undefined ? { sentAt } : {}) });
++      const owner = resolveEvent({ event: p.event, state, calendar: env.calendar, email: env.events, acts, mismatch: failedSignature(env), ...(sentAt !== undefined ? { sentAt } : {}) });
+       cached = { units: unitsOf(p.event, owner), selectionState: state };
+       resolved.set(p.event.eventIndex, cached);
+     }
+@@ -229,6 +229,8 @@
+  * Whether the engine acts on a claim of this email as a view reads it, from what its facts say (C10d): mail that counts
+  * for a receipt and a correction alike, a signature the view accepts, and, for any kind but a receipt, no probation (R5).
+  */
++export const failedSignature = (env: DecideEnv): boolean => trustOf(env.observation.verdict, []) === 'mismatch';
++
+ export function actsOn(env: DecideEnv): NonNullable<OwnerInput['acts']> {
+   return (view, kind) => mailOf(env) === 'inbox' && trustOf(env.observation.verdict, [view]) === 'verified_accepted' &&
+     (kind === 'received' || !view.probation);
+@@ -579,7 +581,8 @@
+     return due !== undefined && due < unit.claim.effectiveDate ? { ...unit, owner: { kind: 'none', cands: [res.cand], bound: true } } : unit;
+   }
+   if (unit.claim.kind === 'past_due' || unit.claim === primaryClaim(res.cand.claims)) return unit;
+-  const own = resolveCandidateFor(res.cand, unit.claim, state, env.calendar);
++  const cand = withActed(res.cand, { event: unit.event, state, calendar: env.calendar, email: env.events, acts: actsOn(env) });
++  const own = resolveCandidateFor(cand, unit.claim, state, env.calendar);
+   return own === null
+     ? { ...unit, owner: { kind: 'none', cands: [res.cand], bound: true } }
+     : { ...unit, owner: { kind: 'single', res: own } };
+@@ -931,6 +934,10 @@
      case 'failed_after':
        card('receipt_after_return', ['record', 'reject'], 'receipt_after_return', res.attemptIds);
        return;
 +    case 'failed_on_or_before':
 +      // Only a receipt whose signature failed asks here (MN-45). Where BillTap holds the payment as returned, say so.
-+      if (res.attemptIds.length > 0 || res.paymentId !== undefined || res.knownReturn === true) {
-+        card('receipt_after_return', ['record', 'reject'], 'receipt_of_returned_payment', res.attemptIds);
-+        return;
-+      }
-+      break;
++      card('receipt_after_return', ['record', 'reject'], 'receipt_of_returned_payment', res.attemptIds);
++      return;
      default:
        break;
    }
-diff -ru /home/claude/ep-cur/src/engine/owner.ts /tmp/v13/src/engine/owner.ts
+diff -ru /home/claude/ep-cur/src/engine/owner.ts /tmp/v14/src/engine/owner.ts
 --- /home/claude/ep-cur/src/engine/owner.ts	2026-12-24 04:13:15.708492500 +0000
-+++ /tmp/v13/src/engine/owner.ts	2026-12-24 06:15:18.691571609 +0000
-@@ -53,6 +53,8 @@
-   readonly reschedules?: string;
-   /** A receipt that fits no payment on record: it reached placement, whatever that cycle holds (in memory only; C10d). */
-   readonly unrecorded?: true;
-+  /** A failure read in an earlier email explains this receipt (in memory only; C10e). */
-+  readonly knownReturn?: true;
++++ /tmp/v14/src/engine/owner.ts	2026-12-24 11:22:35.707353095 +0000
+@@ -24,6 +24,8 @@
+   readonly emailClaims: readonly ClaimView[];
+   /** The claims of the whole email about this bill that the engine acts on, by identity (`actedOn`; C10d). */
+   readonly acted: ReadonlySet<ClaimView>;
++  /** The email's signature failed: its own corrections say nothing about its receipt (C10e, MN-45). */
++  readonly mismatch: boolean;
+   readonly earlier: boolean;
+   readonly claims: readonly ClaimView[];
+   readonly bill: HostBill;
+@@ -73,6 +75,8 @@
+    * Without it no claim of the email is acted on, and two claims of one email meet by the ordinary end.
+    */
+   readonly acts?: (view: BindingRevisionView, kind: Claim['kind']) => boolean;
++  /** The email's signature failed (C10e). */
++  readonly mismatch?: boolean;
  }
  
- export type EventOwner =
-@@ -82,23 +84,27 @@
+ /** The reading an event with no single owner is decided as: the most cautious first (S3 notes, section 4). */
+@@ -82,27 +86,35 @@
  
  const bound = (v: BindingRevisionView): boolean => v.status === 'active' || v.status === 'broken';
  
@@ -62,31 +114,56 @@ diff -ru /home/claude/ep-cur/src/engine/owner.ts /tmp/v13/src/engine/owner.ts
    });
  }
  
-@@ -339,10 +345,10 @@
-  * which several claims can describe; "Arrival order never decides what happened to the money". Each with whether the
-  * engine acts on it (C10d); one read earlier is in the set only when it did.
+ /** The event's bound candidates, sorted by (billId, bindingId, revision), with the suffix rule applied. */
++/** A candidate cached for its event, with the acted-on claims worked again against the state a later claim is decided in (C10d). */
++export const withActed = (cand: Candidate, input: OwnerInput): Candidate =>
++  ({ ...cand, acted: new Set(actedOn(input).filter((a) => a.billId === cand.view.billId).map((a) => a.claim)) });
++
+ export function candidatesOf(input: OwnerInput): { cands: Candidate[]; anyBound: boolean } {
+   const { event, state, email = [], sentAt } = input;
+   const acted = actedOn(input);
+@@ -126,7 +138,7 @@
+       .flatMap((i) => i.claims);
+     cands.push({
+       view, revision: interp.binding.revision, earlier, claims: interp.claims, emailClaims, bill,
+-      acted: new Set(acted.filter((a) => a.billId === view.billId).map((a) => a.claim)), ...(sentAt !== undefined ? { sentAt } : {}),
++      acted: new Set(acted.filter((a) => a.billId === view.billId).map((a) => a.claim)), mismatch: input.mismatch === true, ...(sentAt !== undefined ? { sentAt } : {}),
+     });
+   }
+   cands.sort((a, b) => cmp(a.view.billId, b.view.billId) || cmp(a.view.bindingId, b.view.bindingId) || a.view.revision - b.view.revision);
+@@ -341,7 +353,7 @@
   */
--function reportedFailuresOf(cand: Candidate, state: EngineState): { claim: ClaimView; acted: boolean }[] {
-+function reportedFailuresOf(cand: Candidate, state: EngineState): { claim: ClaimView; acted: boolean; earlier?: boolean }[] {
+ function reportedFailuresOf(cand: Candidate, state: EngineState): { claim: ClaimView; acted: boolean }[] {
    return [
-     ...[...cand.claims, ...cand.emailClaims].map((claim) => ({ claim, acted: cand.acted.has(claim) })),
--    ...(state.reportedFailures ?? []).filter((r) => r.billId === cand.view.billId).map((r) => ({ claim: r.claim, acted: true })),
-+    ...(state.reportedFailures ?? []).filter((r) => r.billId === cand.view.billId).map((r) => ({ claim: r.claim, acted: true, earlier: true })),
+-    ...[...cand.claims, ...cand.emailClaims].map((claim) => ({ claim, acted: cand.acted.has(claim) })),
++    ...(cand.mismatch ? [] : [...cand.claims, ...cand.emailClaims]).map((claim) => ({ claim, acted: cand.acted.has(claim) })),
+     ...(state.reportedFailures ?? []).filter((r) => r.billId === cand.view.billId).map((r) => ({ claim: r.claim, acted: true })),
    ].filter(({ claim: c }) => c.kind === 'failed' || c.kind === 'returned' || c.kind === 'cancelled');
  }
- 
-@@ -516,7 +522,7 @@
-     const relation = failedRelation([...failed.map((a) => a.endedOn), ...reported.map((f) => f.claim.effectiveDate)]);
-     if (failed.length > 0) return group(failed, relation);
-     const occurrence = assignReceipt(state, cand.bill, claim.effectiveDate)?.occurrence ?? homeCycle(state, cand.bill, claim.effectiveDate);
--    return occurrence === null ? null : { cand, owner: ownerOf(cand, occurrence, false), occurrence, early: false, relation, attemptIds: [] };
-+    return occurrence === null ? null : { cand, owner: ownerOf(cand, occurrence, false), occurrence, early: false, relation, attemptIds: [], ...(reported.some((r) => r.earlier === true) ? { knownReturn: true as const } : {}) };
-   }
-   // 4. The user's own entries. A receipt of equal amount within 5 days of an entry is about it on whatever cycle,
-   // confirmed already or not (03 "How emails relate"; SEQ-10; cycle 1, P1); an entry that failed (its overlay, or its
-diff -ru /home/claude/ep-cur/src/engine/rules.ts /tmp/v13/src/engine/rules.ts
+diff -ru /home/claude/ep-cur/src/engine/replay.ts /tmp/v14/src/engine/replay.ts
+--- /home/claude/ep-cur/src/engine/replay.ts	2026-12-24 04:13:15.708492500 +0000
++++ /tmp/v14/src/engine/replay.ts	2026-12-24 11:22:35.708988023 +0000
+@@ -6,7 +6,7 @@
+ import { bankingCalendar } from '../core/bankingCalendar';
+ import { canonicalContext, canonicalEvents, canonicalVerdict } from './canonical';
+ import type { DecideEnv } from './decide';
+-import { actsOn, decideUnit, refuseMalformed, unitsOf } from './decide';
++import { actsOn, failedSignature, decideUnit, refuseMalformed, unitsOf } from './decide';
+ import type { OutcomeFacts } from './facts';
+ import { checkFacts } from './facts';
+ import { KIND_RANK } from './claimOrder';
+@@ -52,7 +52,7 @@
+   const event = { eventIndex: ctx.eventIndex, interpretations: ctx.interpretations };
+   const sentAt = ctx.observation.sentAt;
+   const selection = ctx.selectionState ?? ctx.state;
+-  const owner = resolveEvent({ event, state: selection, calendar: env.calendar, email: env.events, acts: actsOn(env), ...(sentAt !== undefined ? { sentAt } : {}) });
++  const owner = resolveEvent({ event, state: selection, calendar: env.calendar, email: env.events, acts: actsOn(env), mismatch: failedSignature(env), ...(sentAt !== undefined ? { sentAt } : {}) });
+   const matches = unitsOf(event, owner).filter((u) => u.eventKey === ctx.eventKey && (u.claim?.kind ?? null) === ctx.claimKind);
+   const unit = matches[0];
+   if (matches.length !== 1 || unit === undefined) throw new Error('replay: the stored inputs do not give the decision they were recorded for');
+diff -ru /home/claude/ep-cur/src/engine/rules.ts /tmp/v14/src/engine/rules.ts
 --- /home/claude/ep-cur/src/engine/rules.ts	2026-12-24 04:13:15.708492500 +0000
-+++ /tmp/v13/src/engine/rules.ts	2026-12-24 05:31:39.302015241 +0000
++++ /tmp/v14/src/engine/rules.ts	2026-12-24 11:22:35.646990146 +0000
 @@ -179,7 +179,7 @@
    },
    {

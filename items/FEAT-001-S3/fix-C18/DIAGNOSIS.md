@@ -1979,3 +1979,15 @@ The stop assessment built the two changes itself on f982b89 and ran them. It fin
 - Two built tests are named; exception E2 is narrowed.
 
 On the trial build with these edits: 984 of 986 engine tests, the two named. Direction check: wording, rows and one card condition. No re-gate, no impact round.
+
+## 63. Closing review C19 folded
+
+One High and one Medium finding, both reproduced (`../evidence/v12/closer-19-rows.cjs`) and researched as round v17 (REPORT-v17).
+
+- **C19-1. Two readings of one fact.** The return and the receipt each asked which claims BillTap acts on, one from before the email's statement and one from after. The set is now worked again where the claim is decided. In the example all ten layouts give the same answer. In the form C19 read, two gave $0 with no alert, one $0 with an alert.
+- **C19-2.** With a failed signature, the same email's return only chose the wrong card. Setting it aside gives the card the receipt has alone. This also removes the in-memory flag the last fold added.
+- **Proof.** `layout-sweep.cjs`: a statement or past due, one receipt and one return over random stored payments, each in ten layouts, 70% aimed at a statement that moves the tie. In 5,000 emails the form C19 read left different money by layout in 41 and dropped an alert beside an unkept receipt in 107. This form: none and 10. The same 10 have it with the later end switched off in one email: X43's older forms. `lone-pair-sweep.cjs`, `split-email-sweep.cjs`: no violation. Every decision replays. 984 of 986 engine tests, the two named.
+- What is left to build, against the built Slice 4: the count and the per-claim set in `owner.ts` and `refineUnit`; the set-aside, its boolean and one trust condition for C10e; one card case; replay's argument.
+
+Direction check: the same rule, applied at one moment instead of two. A bounded completion; no re-gate. No impact round: M01 to M05 enumerate the readers of the kept candidate and M10 to M12 those of the email's claims.
+- **Also swept:** 25,000 emails with the user's own payments on the cycles and claims grouped into events at random: no violation. REPORT-v17 is partial only where no code exists yet to apply a card's answer (M13, M14); B3 holds that.
