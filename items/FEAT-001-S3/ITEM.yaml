@@ -22,9 +22,9 @@ gates:
   record: items/FEAT-001-S3/scenarios/REVIEW-A.md and REVIEW-B.md (blind working in REVIEW-BLIND-A.md and REVIEW-BLIND-B.md;
     written in two groups, S-01..S-39 and S-40..S-68; first passed at 473bfc3, re-passed after Dispute 1 in REVIEW-A.md)
 - gate: design-C18
-  result: pending
-  cleared_commit: null
-  record: C14 freeze withdrawn after Slice 4 code review 2. Adjudication 3 (build/C18-S4-ADJ-3.md) ruled the design wrong on one point; Its repair went through closing reviews C15 to C18 and Triage 19 and is folded. Assignments spent; DC-10 open in NEXT.md. C19 copy rendered, not reviewed. Approach cleared at gate 194.
+  result: pass
+  cleared_commit: be3b628
+  record: C14 freeze withdrawn after Slice 4 code review 2. Adjudication 3 (build/C18-S4-ADJ-3.md) ruled the design wrong on one point; Its repair went through closing reviews C15 to C25 and Triages 19 and 20 and is folded. DC-10 and DC-11 answered. Closing review C26 clean (222), frozen. Approach cleared at gate 194.
 - gate: scenarios-C18
   result: pending
   cleared_commit: null
@@ -56,7 +56,7 @@ gates:
   record: null
 unfinished:
 - path: fix-C18/
-  lacks: "A clean closing review (C26 dispatched) and a new freeze, after DC-11."
+  lacks: "The scenario supplement and the build of the frozen design."
 - path: build/
   lacks: "Repair 4 correction and review 2/14, affected comparisons, integrated review, outer cycle 19 and final verification."
 exceptions: []

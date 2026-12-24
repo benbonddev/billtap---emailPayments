@@ -2,15 +2,15 @@
 
 ## Where work stopped
 
-NOT READY. C12-1, re-entry 3. Three of four C18 repairs are cleared. Repair 4 is built on this branch at 2c2174b (C10a without its floor, C10d). Its last two changes, the lone-pair rule and C10e, are designed and not built: they are not in the branch's source. The design has no clean closing review yet.
+NOT READY. C12-1, re-entry 3. Three of four C18 repairs are cleared. Repair 4 is built on this branch at 2c2174b (C10a without its floor, C10d). Its last two changes, the lone-pair rule and C10e, are designed, reviewed clean (C26) and frozen, and not built: they are not in the branch's source.
 
 ## Next action
 
-DC-10 and DC-11 are answered (OWNER-2026-12-24.md). Fold closing review C26 (dispatch 222, fix-C18/07_CYCLES/C26.handoff.md). If clean, freeze against /home/claude/ep-cur at f982b89. Then scenario S-82 and the supplement for S-80 z-two-25 and S-81 13-25 (writer, blind reviewer), the small build (lone-pair count, C10e and its card), code review 3/14, the integrated review, outer cycle 19 and verification.
+DC-10 and DC-11 are answered (OWNER-2026-12-24.md). The design is frozen (fix-C18/APPROVAL.yaml, digest 3af79c86). Write scenario S-82 and the supplements S-80-C18 (z-two-25) and S-81-C18 (13-25, the locator rows): writer, blind reviewer, comparison. Then the small build (lone-pair count, C10e and its card), code review 3/14, the integrated review, outer cycle 19 and verification.
 
 ## In flight
 
-Closer C26 (dispatch 222), on the design after C25 and Triage 20 (DIAGNOSIS 69). Assignments 222/231, re-gates 10/12, cycles 26/29, returns 26/40, repair 4 review 2/14, outer 18/31. Publish only to the item branch. Read OWNER-2026-12-20.md to OWNER-2026-12-24.md.
+Scenario writer, not counted in the design assignments. Assignments 222/231, re-gates 10/12, cycles 26/29, returns 26/40, repair 4 review 2/14, outer 18/31. Publish only to the item branch. Read OWNER-2026-12-20.md to OWNER-2026-12-24.md.
 
 ## Existing closing obligations
 
@@ -53,6 +53,10 @@ Closer C26 (dispatch 222), on the design after C25 and Triage 20 (DIAGNOSIS 69).
   - Triage 10 X17: S6 must issue and dispatch actual format/rules/calendar versions, preserve decision IDs/values, prove same-version writer/codec replay and unavailable-version handling before issuance. These and C6's malformed-evidence/event-index diagnostics remain unbuilt S6 obligations.
 
 ## Decision cards
+
+### DC-11: Limits to finish repair 4, second raise
+
+**Answered 2026-12-24: yes** (OWNER-2026-12-24.md, second instruction). Assignments 220 to 231, deep review cycles 26 to 29. The design had no clean closing review after C19 to C25; Triage 20 (fix-C18/STOP-17.md) took out the condition the last three returned on.
 
 ### DC-10: Limits to finish repair 4, and two more fixes required before release
 
