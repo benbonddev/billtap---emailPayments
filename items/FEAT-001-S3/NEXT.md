@@ -6,11 +6,11 @@ NOT READY. C12-1, re-entry 3. Three of four C18 repairs are cleared. The owner a
 
 ## Next action
 
-Closing review C13's two findings are researched and folded (DIAGNOSIS 56). Fold closing review C14 (dispatch 198). If it is clean, freeze. Then the scenario supplement (four S-77 rows, one S-71 expectation and the new cases), the repair 4 build, and code review 2/14. Do not implement from a superseded handoff.
+Repair 4's design is frozen (fix-C18/APPROVAL.yaml, 08_HANDOFF.md, dispatch 198). Write and review the scenario supplement (S-77 and S-71 amendments and C18-10u to 10aa), then build C10a without its floor and C10d in src/engine, then code review 2/14. No src/ file has changed yet.
 
 ## In flight
 
-Closer C14. Assignments 198/208, re-gates 10/12, cycles 14/22, returns 14/40, impact 12/14. Publish only to the item branch. Read OWNER-2026-12-20.md to OWNER-2026-12-23.md, fix-C18/00_ORIENT.md, BUDGET.md, and DIAGNOSIS.md sections 48 on.
+Scenario writer. Assignments 198/208, re-gates 10/12, cycles 14/22, returns 14/40, impact 12/14. Publish only to the item branch. Read OWNER-2026-12-20.md to OWNER-2026-12-23.md and fix-C18/08_HANDOFF.md Slice 4.
 
 ## Existing closing obligations
 

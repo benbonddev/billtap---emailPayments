@@ -1,0 +1,38 @@
+schema: aos-approval-record-v1
+design_path: DESIGN.md
+design_digest: sha256:8a0d50a500d22c4a054bd5f91a7ff886884f3923288a6f0a69f82772007b1c5e
+state: review-cleared
+scope_exclusions: []
+item: FEAT-001-S3
+lineage: fix-C18 re-entry 3
+variant: deep
+cleared_at: '2026-12-24'
+cleared_by: Independent C14 review, dispatch 198
+judge_independence: same-model
+clearance:
+  closer: 07_CYCLES/C14.closer.md
+  verdict: good-as-is
+  review_copy: 07_CYCLES/C14.handoff.md
+  review_copy_sha256: 374e645fdfc18a10e0072267d6a52bf4df0cbb634973d30d7cdcbf562bcd019a
+  freeze_copy: 07_CYCLES/C14.freeze.handoff.md
+  freeze_copy_identical: true
+  review_commit: 70e4bf3
+  approach_gate: 05_GATE.md, dispatch 194
+closer_time_source_state:
+  application_root: /home/claude/ep-src
+  head: baa5d7c9a2d40520cb320217923307745d285579
+  paths: {}
+  design_copies:
+    08_HANDOFF.md: 8d879455896dc7c65c4d17e1f9339bfd7473627a3122a8552c21d2d954c168e1
+    04_DECISIONS.md: 00d86b5124b80f10e8ece5f1efac2cd35e37dc72c214f4200e774fb6b41e98df
+    S3-DESIGN-NOTES.md: 818c7d54a9f043d1ce7e57f312ca27316fd459a8e419f8de5aa8e777ae6fa4f5
+    D-014.md: 38d711df74d91b3b7aafc14250c47435afd6ed96db34d84886c5925996733513
+freeze_time_source_state:
+  application_root: /home/claude/ep-src
+  head: baa5d7c9a2d40520cb320217923307745d285579
+  paths: {}
+  design_copies:
+    08_HANDOFF.md: 8d879455896dc7c65c4d17e1f9339bfd7473627a3122a8552c21d2d954c168e1
+    04_DECISIONS.md: 00d86b5124b80f10e8ece5f1efac2cd35e37dc72c214f4200e774fb6b41e98df
+    S3-DESIGN-NOTES.md: 818c7d54a9f043d1ce7e57f312ca27316fd459a8e419f8de5aa8e777ae6fa4f5
+    D-014.md: 38d711df74d91b3b7aafc14250c47435afd6ed96db34d84886c5925996733513
