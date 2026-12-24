@@ -1,0 +1,20 @@
+// Synthetic. One return and one receipt of it, with other receipts for the bill (another amount, no paid amount, an earlier
+// sender), spread over two or three emails in every way that keeps the return and its receipt in different emails.
+// The receipt meets the return by one end, so every split and order must leave the same money, and never a lower figure in
+// one order because the return was read first. Receipt questions about the return's own amount are answered Record.
+// node .../split-email-sweep.cjs <root> <cases> <seed> [root with node_modules]
+const fs=require('fs'),path=require('path');const root=path.resolve(process.argv[2]),N=+process.argv[3];let seed=+(process.argv[4]||1);const ts=require(path.resolve(process.argv[5]||root,'node_modules/typescript'));
+require.extensions['.ts']=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText,f);global.afterEach=()=>{};
+const S=x=>require(path.join(root,'src/engine',x+'.ts'));const f=S('__tests__/fixturesA'),{decide}=S('decide'),{replay}=S('replay'),{applyChanges}=S('state'),{combinedOf}=S('combine');
+const R=()=>{seed=(seed+0x6D2B79F5)|0;let t=Math.imul(seed^(seed>>>15),1|seed);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296},ri=(a,b)=>a+Math.floor(R()*(b-a+1)),pick=a=>a[ri(0,a.length-1)];
+const day=d=>`2026-10-${String(d).padStart(2,'0')}`,keys=['2026-10-15','2026-11-15'],at=f.at('2026-10-28');const b=f.binding({statementSeen:true,amountLocator:'paid',revision:2}),old={...b,revision:1,current:false};
+const out={cases:0,orderDiff:0,replayDiff:0},ex=[];
+for(let c=0;c<N;c++){const st=ri(12,22),rd=ri(1,12),ret={k:pick(['returned','failed']),d:ri(16,26),a:10000};const main={k:'received',d:rd,a:10000};const others=Array.from({length:ri(1,2)},()=>({k:'received',d:ri(1,14),...pick([{a:4000},{a:10000,due:1},{none:1},{a:4000,old:1},{a:10000,old:1}])}));
+ const owed=pick([10000,20000,30000]);const claim=x=>f.claim(x.k,x.none?[]:[f.loc(x.a,x.due?'due':'paid','paid')],day(x.d),{dateMeaning:'payment'});
+ const run=mails=>{let s=null,rep=[],log=[];mails.forEach((m,mi)=>{const i={...f.input({...(s||{}),bills:[f.bill({occurrences:keys.map((k,j)=>f.openOcc('bill-A',k,j?20000:owed))})],bindings:[b,old],...(s?{}:{cycles:[f.cycle('bill-A@'+keys[0]),f.cycle('bill-A@'+keys[1],{statementDate:day(st)})]}),verdict:f.verified(at,'acmepower.example'),now:at,events:m.map((x,j)=>f.ev(j,{...f.interp(b.bindingId,[claim(x)]),binding:{bindingId:b.bindingId,revision:x.old?1:2}}))}),...(rep.length?{reportedFailures:rep}:{})};
+   const p=decide(i);for(const q of p){const r=replay(JSON.parse(JSON.stringify(i.observation.verdict)),JSON.parse(JSON.stringify(q.inputs)));if(r.ruleId!==q.ruleId||r.outcome!==q.outcome)out.replayDiff++}
+   s=applyChanges(i,p.flatMap(q=>q.changes),0);for(const q of p){const x=m[+q.subject.eventKey.split(':')[0]];log.push(x.k[0]+x.d+(x===main?'*':'')+' '+q.ruleId);if(q.ruleId==='R9.ask'&&x===main&&q.occurrence){const id='rec'+mi;s={...s,attempts:[...s.attempts,f.attempt({id,effectiveDate:day(x.d),amountCents:x.a,source:'recorded',bindingRevision:2})],allocations:[...s.allocations,f.alloc('al'+id,id,q.occurrence,x.a)]}}if(x===ret&&(q.inputs.facts.link==='none'||q.ruleId==='R6.same_email'))rep=[...rep,{billId:'bill-A',observationId:'o'+mi,claim:claim(x)}]}});
+   const counted=s.attempts.some(a=>a.amountCents===10000&&a.lifecycle==='accepted');return {k:'$100 '+(counted?'counted':'not counted'),log:log.join(', ')}};
+ out.cases++;const A=[main,...others],A2=[...others,main];const v=[run([A,[ret]]),run([[ret],A]),run([[ret],A2]),run([A2,[ret]]),run([[ret],[main],others]),run([others,[ret],[main]]),run([[main],[ret],others])];
+ if(new Set(v.map(x=>x.k)).size>1){out.orderDiff++;if(ex.length<3)ex.push(JSON.stringify({st,rd,ret,others,owed})+'\n      '+v.map(x=>x.k+': '+x.log).join('\n      '))}}
+console.log(path.basename(root),JSON.stringify(out));for(const e of ex)console.log('   ',e.slice(0,1500));

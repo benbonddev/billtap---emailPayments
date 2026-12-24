@@ -10,7 +10,7 @@ Repair 4 is built (1313 tests pass). Code review 2/14 found no P0 or P1. Adjudic
 
 ## In flight
 
-Closer C18 returned one High finding: the one-receipt test must not apply to a failure read earlier (07_CYCLES/C18.closer.md). Research round v16 is 207 and 208, the last two assignments. The next closing review needs the owner to raise the limit. Assignments 207/208. Re-gates 10/12, cycles 18/22, returns 18/40, repair 4 review 2/14, outer 18/31. Publish only to the item branch.
+Closer C18 returned one High finding: the one-receipt test must not apply to a failure read earlier (07_CYCLES/C18.closer.md). Research round v16 is 207 and 208, the last two assignments. The next closing review needs the owner to raise the limit. Assignments 208/208, spent. Re-gates 10/12, cycles 18/22, returns 18/40, repair 4 review 2/14, outer 18/31. Publish only to the item branch.
 
 ## Existing closing obligations
 
