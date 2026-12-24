@@ -652,3 +652,4 @@ RAISE-X33.md verbatim. Truth: confirmed on a constructed state. Relationship: un
 - Triage 18's points 1 to 4: folded; owed by B3 and C10d, C18-10z3 (9) to (12). X42's acceptance is restated as results.
 - 193-1, the receipt side of the one-email rule: confirmed, owed by C10d, C18-10z3 (2). Notes 1 and 3 folded, (13). Note 2: X43, fifth form.
 - Gate 194 cleared the approach. Notes 1 and 2 to X42's acceptance; note 3 to B3.
+- C13-1 (RAISE-C13-1.md): confirmed by run and REPORT-v13 M01. Owed (R1, 03:21), C10d, C18-10z3 (14). C13-2 (RAISE-C13-2.md): confirmed by run and M05, M06, M08. Owed (R2), C10d, C18-10z.

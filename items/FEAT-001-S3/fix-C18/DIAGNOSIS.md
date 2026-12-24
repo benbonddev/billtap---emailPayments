@@ -1901,3 +1901,18 @@ Reruns on this form: 1,119 of 1,128 with the same nine declared; both type check
 ## 55. Gate 194: cleared
 
 "(a) fits-as-is. No architectural adjustment is needed." 05_GATE.md, on APPROACH.md as dispatched. Its three notes are carried and change no rule: the equal-payments case and the late-answer condition join X42's acceptance; S6 passes `acts` to `resolveOwner` or does not compare its answer (B3). DC-8's figures assume each receipt question is answered as it arrives; to be said to the owner.
+
+## 56. Closing review C13 folded
+
+"Good with targeted amendments." Both findings reproduced before research (`../evidence/v12/closer-13-rows.cjs`), researched as round v13 (REPORT-v13), and accepted.
+
+- **C13-1, High. The acted-on test named the wrong thing.** It listed receipt relations. `other_accepted` has one shape whether a payment was matched or only sits on the cycle (M01, enumerated over all fifteen return sites). So a copy of a recorded payment's receipt could end a real return's alert between the two ends, with the payment still counted, and in the user's-entry form nothing was shown. The test now asks for the route: placement, carried by one in-memory marker. Bounded: M01 enumerates every return, and only `:532` and `:534` compare nothing on record as equal.
+  - Why it escaped: gate 193's note 1 asked which asked-about receipts pass, and §54 answered by relation name. The designer's test had one stored payment and never a payment on an earlier cycle.
+  - `alert-sweep.cjs` now covers it: payments of every kind on two cycles. Over 60,000 emails the form C13 read newly silences 1,049 real alerts against baa5d7c, and this form none.
+- **C13-2, Medium. Siblings in one interpretation disqualified each other.** Each claim is now resolved alone. Statement, return and receipt in one interpretation leave 10000, as in separate events.
+- The follow-up missions ask what S6 will be built to do. B3 answers the first; the second is S6's own design. Not run.
+- Chipped: X49, X50.
+
+Direction check: the same approach gate 194 cleared, same owner, same mechanism. A bounded completion; no re-gate. The footprint (one in-memory marker, one argument) is inside M01, M05, M06 and M10; no impact round.
+
+Reruns on this form (`candidate-no-floor.patch`): 1,119 of 1,128 with the same nine declared; both type checks; `case-figures`, `earlier-sender` (360 replays), `known-failures`, `copy-and-return` and `gate-193-rows` as before; `delivery-sweep` none of 1,500; `one-email-sweep` 60,000, nothing this change moved leaves a separate reading.

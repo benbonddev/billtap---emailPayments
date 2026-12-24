@@ -9,13 +9,13 @@ Earlier extensions D-004, D-008 and D-015 remain history. No consumed counter re
 | Problem research rounds per question set | Preserve each published set's history; later set records unavailable | 3 | 7 |
 | Impact rounds per candidate | 12 (c12, C10a-2 and C10d) | 14 | 14 |
 | Scoped re-gates after the first gate | 10 | 8 | 12 |
-| Deep review cycles per lineage | 13 | 18 | 22 |
-| Review returns across lineages | 13 | 36 | 40 |
-| Dispatches across roles and re-entries | 197 | 196 | 208 |
+| Deep review cycles per lineage | 14 | 18 | 22 |
+| Review returns across lineages | 14 | 36 | 40 |
+| Dispatches across roles and re-entries | 198 | 196 | 208 |
 | Outer S3 code review cycles | 18 | 27 | 31 |
 
 Current role totals: plan1 23; plan2 118; verify 10; investigate 6; gate 11;
-red-team 1; closer 9; architect 19. Sum: 197. Next new dispatch: 198.
+red-team 1; closer 10; architect 19. Sum: 198. Next new dispatch: 199.
 
 The last published orientation only counted 100 dispatches and impact c1-c5. The
 later session's conversation record reports completed consumption through dispatch
@@ -315,3 +315,5 @@ Scoped re-gates 8 to 12, 8 used. Assignments 196 to 208, 192 used. Every other l
 196: Problem questions on RAISE-C13-1 and RAISE-C13-2, round v13, plan1-turn-into-questions-fix (problem). opus high, fresh Claude subagent.
 
 197: Problem research round v13, one group, plan2-research-questions-fix. sonnet high, fresh Claude subagent.
+
+198: Closing review C14 of 07_CYCLES/C14.handoff.md, fix-plan-review-red. opus high, fresh Claude subagent.

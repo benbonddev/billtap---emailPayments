@@ -467,3 +467,9 @@ All four are pre-existing at baa5d7c and before C10a, and are named in C10d as o
 
 ## X48. One return can both reopen an older payment and stop a new receipt (P2)
 - Observed (c12 M09): a stored $100 payment of Sep 20, then one email with a $100 receipt of Oct 1 and a $100 return of Oct 3. The return reopens September and the receipt is also kept as evidence against it, so both cycles owe. Receipt first in separate emails: the receipt records and the return asks. No false "paid". Family of X42.
+
+## X49. `confirmChecks` and one number branch have no test (P3)
+- Observed (REPORT-v13 M02): removing any of the three effects of `confirmChecks` (`owner.ts:373-380, 403, 414`), or treating a receipt whose number names a live payment of another amount as that payment (`:445`), fails no engine test. C18-10z3 (14) reaches both routes but pins only the return's alert. Add rows that pin the receipt's own result.
+
+## X50. A scheduled notice one day off a scheduled payment creates a second one (P2)
+- Observed (REPORT-v13 M10, G): a $100 payment is scheduled for Oct 10. A scheduled notice of $100 dated Oct 11, without a number, gives a second pending payment, where a receipt of Oct 11 confirms the first. Beside T-X3. Older than this repair.

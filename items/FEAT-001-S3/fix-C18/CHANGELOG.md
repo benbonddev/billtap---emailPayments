@@ -372,3 +372,4 @@ The acted-on test made symmetric (§51): either claim that belongs to a payment 
 Gate 191 folded (§52). Eliminated: that the failures S6 supplies are the ones the same-email rule accepts. Footprint: the words of one S6 obligation and one comment; no engine code.
 Gate 193 folded (§54). Eliminated: that both sides of a pair need the same condition. Footprint: one condition removed from the receipt side.
 Gate 194: cleared (§55). Notes carried; no rule changed.
+C13 folded (§56). Eliminated: that a receipt's relation says whether it is about a payment on record; that an event read alone is a claim read alone. Footprint: one in-memory marker at two return sites; each claim resolved with its siblings set aside. Escape: C13-1 and C13-2, proof stage, the test population lacked an earlier cycle and a shared interpretation.

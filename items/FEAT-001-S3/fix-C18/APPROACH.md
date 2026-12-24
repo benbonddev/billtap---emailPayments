@@ -52,7 +52,8 @@ with $100 owed in every order, and that a bill can read $0 owed when $100 is.
     correction: one bill can have two bindings, and an unverified receipt must not silence a verified return;
   - a correction's sender is not on probation;
   - the claim is about no payment on record: a correction that ties to nothing, a receipt that would be recorded or asked
-    about. A receipt asked about because its cycle holds a different payment passes. One that belongs to a recorded payment says nothing about another. Otherwise a return that ended an older
+    about. A receipt asked about because its cycle holds a different payment passes. The test is the route the receipt was matched
+    by, not its relation, and each claim is read with its siblings set aside (closing review C13). One that belongs to a recorded payment says nothing about another. Otherwise a return that ended an older
     payment could also stop a new receipt, and a late copy of an old receipt could end the alert of a return.
   `Candidate.acted` holds the claims that pass. `decide` and `replay` supply the verdict and folder through
   `OwnerInput.acts`.

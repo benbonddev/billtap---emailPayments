@@ -55,7 +55,7 @@ diff -ru /home/claude/ep-src/src/engine/decide.ts src/engine/decide.ts
      calendar: env.calendarClosures,
 diff -ru /home/claude/ep-src/src/engine/owner.ts src/engine/owner.ts
 --- /home/claude/ep-src/src/engine/owner.ts	2026-12-23 01:48:49.380642391 +0000
-+++ src/engine/owner.ts	2026-12-24 00:48:30.344943018 +0000
++++ src/engine/owner.ts	2026-12-24 01:32:40.093561108 +0000
 @@ -22,6 +22,11 @@
    readonly revision: number;
    /** The claims other events of the same email give for this candidate's bill (cycle 3, P1). */
@@ -68,7 +68,16 @@ diff -ru /home/claude/ep-src/src/engine/owner.ts src/engine/owner.ts
    readonly earlier: boolean;
    readonly claims: readonly ClaimView[];
    readonly bill: HostBill;
-@@ -56,6 +61,9 @@
+@@ -39,6 +44,8 @@
+   /** Several open cycles could own a new payment (CYC-05). */
+   readonly cycles?: readonly OccurrenceKey[];
+   readonly relation?: ReceivedRelation;
++  /** The receipt fits no payment on record, whatever its cycle holds: it reached placement (cycle 18; C10d). */
++  readonly unrecorded?: true;
+   readonly scheduledRelation?: 'new' | 'same_payment';
+   readonly link?: 'one' | 'several' | 'none' | 'same_email';
+   readonly attemptIds: readonly string[];
+@@ -56,6 +63,9 @@
    | { readonly kind: 'several'; readonly list: readonly CandidateResolution[] }
    | { readonly kind: 'none'; readonly cands: readonly Candidate[]; readonly bound: boolean };
  
@@ -78,7 +87,7 @@ diff -ru /home/claude/ep-src/src/engine/owner.ts src/engine/owner.ts
  export interface OwnerInput {
    readonly event: EngineEvent;
    readonly state: EngineState;
-@@ -64,6 +72,8 @@
+@@ -64,6 +74,8 @@
    readonly email?: readonly EngineEvent[];
    /** When the email was sent, when known: a notice older than the one a schedule rests on never changes it (A22). */
    readonly sentAt?: Instant;
@@ -87,7 +96,7 @@ diff -ru /home/claude/ep-src/src/engine/owner.ts src/engine/owner.ts
  }
  
  /** The reading an event with no single owner is decided as: the most cautious first (S3 notes, section 4). */
-@@ -74,9 +84,7 @@
+@@ -74,9 +86,7 @@
  const bound = (v: BindingRevisionView): boolean => v.status === 'active' || v.status === 'broken';
  
  /** The event's bound candidates, sorted by (billId, bindingId, revision), with the suffix rule applied. */
@@ -98,7 +107,7 @@ diff -ru /home/claude/ep-src/src/engine/owner.ts src/engine/owner.ts
    const allClaims = event.interpretations.flatMap((i) => i.claims);
    const suffix = billerSuffix(allClaims);
    const cands: Candidate[] = [];
-@@ -90,17 +98,41 @@
+@@ -90,17 +100,38 @@
      const bill = state.host.find((b) => b.billId === view.billId);
      if (bill === undefined) continue;
      const earlier = interp.binding.revision < view.revision || (view.revision === interp.binding.revision && !view.current);
@@ -119,12 +128,9 @@ diff -ru /home/claude/ep-src/src/engine/owner.ts src/engine/owner.ts
  
 +const NONE: ReadonlySet<ClaimView> = new Set();
 +
-+/** Receipts about a payment not on record: one to record, or to ask about beside another. */
-+const UNRECORDED: readonly (ReceivedRelation | undefined)[] = ['new', 'user_payment_differs', 'other_accepted'];
-+
 +/**
-+ * The claims the engine acts on for a bill, each event read alone: its one owner is the bill's current sender, `acts`
-+ * lets the claim through, and the claim is about no payment on record (one that is says nothing of another).
++ * The claims the engine acts on for a bill: the event, read alone, has one owner, the bill's current sender; `acts` lets
++ * the claim through; and the claim, its siblings set aside, fits no payment on record (one that does speaks for that one).
 + */
 +function actedClaims(billId: string, events: readonly EngineEvent[], state: EngineState, calendar: BankingCalendar, acts: ActsOn): ReadonlySet<ClaimView> {
 +  const acted = new Set<ClaimView>();
@@ -133,8 +139,8 @@ diff -ru /home/claude/ep-src/src/engine/owner.ts src/engine/owner.ts
 +    if (owner.kind !== 'single' || owner.res.cand.earlier || owner.res.cand.view.billId !== billId) continue;
 +    for (const claim of owner.res.cand.claims) {
 +      if (!acts(owner.res.cand.view, claim.kind)) continue;
-+      const res = resolveCandidateFor(owner.res.cand, claim, state, calendar);
-+      if (claim.kind === 'received' ? UNRECORDED.includes(res?.relation) : res?.link === 'none') acted.add(claim);
++      const res = resolveCandidateFor({ ...owner.res.cand, claims: [claim] }, claim, state, calendar);
++      if (res?.unrecorded === true || res?.link === 'none') acted.add(claim);
 +    }
 +  }
 +  return acted;
@@ -143,7 +149,7 @@ diff -ru /home/claude/ep-src/src/engine/owner.ts src/engine/owner.ts
  function cmp(a: string, b: string): number {
    return a < b ? -1 : a > b ? 1 : 0;
  }
-@@ -130,7 +162,7 @@
+@@ -130,7 +161,7 @@
  }
  
  export function resolveEvent(input: OwnerInput): EventOwner {
@@ -152,7 +158,7 @@ diff -ru /home/claude/ep-src/src/engine/owner.ts src/engine/owner.ts
    const list: CandidateResolution[] = [];
    for (const cand of cands) {
      const r = resolveCandidate(cand, input.state, input.calendar);
-@@ -290,14 +322,14 @@
+@@ -290,14 +321,14 @@
   * confirmation number, or, with no conflicting one, the same amount, the failure following the receipt within that
   * payment's watch period (03 "A failure tied to a payment", "Watch period").
   */
@@ -169,7 +175,7 @@ diff -ru /home/claude/ep-src/src/engine/owner.ts src/engine/owner.ts
  }
  
  /**
-@@ -305,12 +337,12 @@
+@@ -305,12 +336,12 @@
   * those read earlier that tied to no payment (`EngineState.reportedFailures`). 03 "Payment attempt": one transfer,
   * which several claims can describe; "Arrival order never decides what happened to the money".
   */
@@ -187,7 +193,7 @@ diff -ru /home/claude/ep-src/src/engine/owner.ts src/engine/owner.ts
  }
  
  /**
-@@ -323,12 +355,23 @@
+@@ -323,12 +354,23 @@
  }
  
  /**
@@ -215,7 +221,7 @@ diff -ru /home/claude/ep-src/src/engine/owner.ts src/engine/owner.ts
  }
  
  /** When a user's entry failed (a failed overlay, or its linked or paired email payment ended): the date, else null. */
-@@ -471,14 +514,14 @@
+@@ -471,14 +513,14 @@
    }
    // A reported failure contributes its date but never an invented payment identity. The number
    // route is independent of amount and watches; two numbered claims cannot use the amount route.
@@ -233,7 +239,16 @@ diff -ru /home/claude/ep-src/src/engine/owner.ts src/engine/owner.ts
      if (failed.length > 0) return group(failed, relation);
      const occurrence = assignReceipt(state, cand.bill, claim.effectiveDate)?.occurrence ?? homeCycle(state, cand.bill, claim.effectiveDate);
      return occurrence === null ? null : { cand, owner: ownerOf(cand, occurrence, false), occurrence, early: false, relation, attemptIds: [] };
-@@ -639,8 +682,7 @@
+@@ -526,7 +568,7 @@
+   if (placed === null) return null;
+   const base: CandidateResolution = {
+     cand, owner: ownerOf(cand, placed.occurrence, placed.early), occurrence: placed.occurrence, early: placed.early,
+-    relation: 'new', attemptIds: [],
++    relation: 'new', attemptIds: [], unrecorded: true,
+   };
+   if (placed.cycles !== undefined) return { ...base, cycles: placed.cycles };
+   const host = cand.bill.occurrences.find((o) => o.key === placed.occurrence);
+@@ -639,8 +681,7 @@
      // An accepted payment, the email's or the user's, is one the failure follows within that payment's watch period
      // (03 "Watch period and corrections": the watch after a paid mark is when a failure is tied to it; A21). A
      // scheduled one may be cancelled or fail before its date (05 ROLE-09; cycle 5), so within 35 days either side.
@@ -243,7 +258,7 @@ diff -ru /home/claude/ep-src/src/engine/owner.ts src/engine/owner.ts
      const watched = (mark: CivilDate, key: OccurrenceKey | undefined): boolean =>
        mark <= claim.effectiveDate && claim.effectiveDate <= endpoint(state, cand.bill, key, mark);
      // A payment that has already failed or been cancelled is matched as it was before it ended, so a second notice of
-@@ -697,7 +739,7 @@
+@@ -697,7 +738,7 @@
    if (cand.earlier) return null;   // an earlier sender only corrects its own payments (03 "An earlier sender")
    // A payment this same email reports, scheduled (cycle 3, P1) or received (A21), is the one it fails or cancels.
    const here = [...cand.claims, ...cand.emailClaims].some((c) =>
