@@ -524,4 +524,10 @@ All four are pre-existing at baa5d7c and before C10a, and are named in C10d as o
 - Found by the assessor's histories run on C12's trial build; the same at 9a63d7d, before C12. Two forms.
 - (a) A past-due notice older than a payment that later returns. A $150 cycle, $20 past due on May 3, $60 paid May 8 and returned May 9. Notice read first: the payment answers it, no balance is kept, $150 owed. Return read first: a $20 balance, $20 owed. Near X40.
 - (b) The cycle's own $0.00 (Apr 25), then its own $90 (Apr 27), a payment of $100 (Apr 24) returned May 7. In order: $90 is kept as a balance and the return adds $100. The $90 read first: it is only the amount, and $90 is owed.
+- (c) The same as (b) with both statements of one date (round c14, run): the amount read first closes the cycle at the $0.00; the $0.00 first leaves $100 as a balance. With the payment returned later, $100 or $200 is owed on a $100 cycle.
+- (d) An undated $0.00 of the cycle's own beside a dated amount: read first it closes the cycle and the dated one lifts it with a balance; read last it does nothing (round c14, run).
 - Which figure is right is unexamined (03:161; 03 "Past due"). Older than the repair and not made worse by it. To be ranked with X55 before cycle 19.
+
+## X57. Among amounts of one meaning, the first in text order speaks for the statement (P3)
+- Observed (impact round c14, M03, run): a statement showing a generic $100.00 and a labeled $120.00, both "due", takes the generic one, which may set nothing. `amountOf` takes the first in canonical JSON order (`relate.ts:184-190`, `canonical.ts:40-66`), so "100" comes before "90" too.
+- Expected: unexamined. A labeled amount is the better evidence (03:63). Errs toward setting nothing. Same at f91b06b.

@@ -2099,3 +2099,11 @@ The last allowed re-gate is spent. STOP-18.
 - **Found by my own run while folding:** a $0.00 written without its balance read paid; one that removed the user's amount split by order. Both repaired.
 - **Cost.** One optional date on two figures, one on the change. Nothing is stored anywhere yet.
 - *Checked:* 1432 tests, values unchanged; the runs in APPROACH.md.
+
+## 76. Impact round c14 folded
+
+- The change touches one proposer, one applier, one schema and one move. Every other holder of a cycle copies it whole.
+- **A repeat.** As built, reading a statement again removes the amount the user gave since. 03:108 lets only a *later* statement do that. A statement now writes only when it ranks above what is stored, so a repeat writes nothing.
+- **The minimum due.** The first form let an older minimum stand over a newer $0.00. For a minimum, $0.00 is a real figure, so it is ordered by date alone.
+- *Out of reach here:* the parser's date when an email prints none; S6's commit identity. Both are S6's or FEAT-002's.
+- *Checked again:* 1432 tests; 8,190 histories; the probes of gates 225 to 228.

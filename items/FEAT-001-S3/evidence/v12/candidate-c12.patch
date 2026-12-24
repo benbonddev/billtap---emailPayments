@@ -126,7 +126,7 @@ diff -ru a/src/engine/combine.ts src/engine/combine.ts
    if (cs?.settledAmount !== undefined) {
 diff -ru a/src/engine/decide.ts src/engine/decide.ts
 --- a/src/engine/decide.ts	2026-12-24 17:44:01.976172721 +0000
-+++ b/src/engine/decide.ts	2026-12-24 20:37:06.285530472 +0000
++++ b/src/engine/decide.ts	2026-12-24 21:16:34.239202248 +0000
 @@ -4,7 +4,7 @@
  import { bankingCalendar } from '../core/bankingCalendar';
  import type { BankingCalendar } from '../core/bankingCalendar';
@@ -136,29 +136,28 @@ diff -ru a/src/engine/decide.ts src/engine/decide.ts
  import type { HostBill } from '../ports/host';
  import type { Claim, OwnerResolution, Verdict } from '../records/records';
  import { combinedOf, cycleFacts, emailHeldByBilltap, findOccurrence } from './combine';
-@@ -1029,6 +1029,21 @@
+@@ -1029,6 +1029,20 @@
    return [...(lift ? [clear] : []), zero];
  }
  
 +/**
-+ * Whether a statement's figure is the cycle's over the one stored: the newest statement that gives one wins, a dated one
-+ * over an undated one, the larger of one date, and any amount over $0.00. One order over the statements, so the figure
-+ * never depends on which was read first (03 "Arrival order never decides what happened to the money"; C12).
++ * Whether a statement's figure replaces the one stored: the newest statement that gives one has it, a dated one before an
++ * undated one, the larger of one date. One order over the statements, so the figure never depends on which was read first
++ * (03 "Arrival order never decides what happened to the money"; C12).
 + */
 +function givesFigure(
 +  figure: { readonly amountCents: Cents; readonly statementDate?: CivilDate | null } | undefined, cycleDate: CivilDate | undefined,
 +  amountCents: Cents, date: CivilDate | undefined,
 +): boolean {
 +  if (figure === undefined) return true;
-+  if ((figure.amountCents > 0) !== (amountCents > 0)) return amountCents > 0;
 +  const was = (figure.statementDate === undefined ? cycleDate : figure.statementDate) ?? '', now = date ?? '';
-+  return now > was || (now === was && amountCents >= figure.amountCents);
++  return now > was || (now === was && amountCents > figure.amountCents);
 +}
 +
  function statementChanges(facts: StatementFacts, claim: ClaimView, res: CandidateResolution, state: EngineState, env: DecideEnv, out: Built): void {
    const bill = res.cand.bill;
    const billId = res.cand.view.billId;
-@@ -1050,15 +1065,26 @@
+@@ -1050,15 +1064,27 @@
    // anything the cycle's balance already rests on, a newer past due included, so reading order never settles a cycle
    // a newer statement says still owes (03 "Arrival order never decides what happened to the money"; cycle 13, A27).
    const staleBalance = olderThanBalance(state, res.occurrence, statementDate);
@@ -172,7 +171,8 @@ diff -ru a/src/engine/decide.ts src/engine/decide.ts
 +  // Its figures are the cycle's when no newer statement of its own gives them, whenever each is read (C12). A $0.00 says
 +  // what is still owed, not what the bill was: it replaces no statement's amount, and is written only with its balance.
 +  if (sets && chosen?.amountCents !== undefined) {
-+    if (givesFigure(cs?.expected, stored, chosen.amountCents, statementDate) && (chosen.amountCents > 0 || !staleBalance)) {
++    const held = cs?.expected !== undefined && cs.expected.amountCents > 0;
++    if (chosen.amountCents > 0 ? !held || givesFigure(cs?.expected, stored, chosen.amountCents, statementDate) : !held && !staleBalance) {
 +      const basis = bill.cardTarget === 'minimum_due' && chosen.meaning === 'minimum_due' ? 'minimum_due' : 'statement';
 +      change.expected = { amountCents: chosen.amountCents, basis };
 +    }

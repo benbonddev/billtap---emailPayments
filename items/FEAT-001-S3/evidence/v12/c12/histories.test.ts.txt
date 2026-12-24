@@ -70,7 +70,7 @@ function rnd() {
     if (!nr) continue;
     const s: S = { kind: pick(['fixed', 'unset', 'varies']), B: pick([10000, 8000, 12000]), T: pick([10000, 15000]), ps, zeros: r(5) ? [M(6)] : [] };
     if (r(3)) s.own = '2026-04-10'; if (r(3) === 0) s.ownZero = pick(['2026-04-25', '2026-04-28']);
-    if (r(5) === 0) s.own2 = [9000, pick(['2026-04-15', '2026-04-27'])];
+    if (r(5) === 0) s.own2 = [9000, pick(['2026-04-10', '2026-04-15', '2026-04-27'])];
     if (r(5) === 0) s.pd = [2000, pick([M(3), M(8)])];
     if (r(5) === 0) s.user = 9000; else if (s.kind === 'varies' && r(4) === 0) s.assumed = 8000;
     if (r(4) === 0) s.target = 'minimum_due';
@@ -80,7 +80,7 @@ function rnd() {
     const key = [s.zeros.length ? 'next0' : '', s.own ? 'own' : '', s.ownZero ? 'own0' : '', s.own2 ? 'ownB' : '', s.pd ? 'pd' : '', s.none ? 'none' : '', s.undated ? 'und' : '', s.gen ? 'gen' : ''].filter(Boolean).join('+');
     const v = tally.get(key) ?? [0, 0, 0]; tally.set(key, v); v[0]++; dump.push(h + '\t' + key + '\t' + [...new Set(res.map((q) => q.r))].sort((a, b) => a - b).join(',') + '\t' + JSON.stringify(s));
     if (new Set(res.map((q) => q.r)).size > 1) { v[1]++; const l = ex.get(key) ?? []; ex.set(key, l); if (l.length < 2) l.push(JSON.stringify(s) + ' => ' + [...new Map(res.map((q) => [q.r, q.r + ' [' + q.log + ' exp ' + q.exp + ' bal ' + JSON.stringify(q.bal?.amountCents) + ' ' + (q.closed ?? 'open') + ']'])).values()].join(' | ')); }
-    if (new Set(res.map((q) => q.exp + '/' + q.min)).size > 1) v[2]++;
+    if (new Set(res.map((q) => (q.exp || undefined) + '/' + q.min)).size > 1) v[2]++;
   }
   writeFileSync(process.env.OUT! + '.tsv', dump.join('\n'));
   writeFileSync(process.env.OUT!, ['runs ' + runs + ' replays ' + replays + ' bad ' + badReplay, 'key histories orderdepMoney orderdepExpected', ...[...tally].sort().map(([k, v]) => k + ' ' + v.join(' ')), ...[...ex].flatMap(([k, l]) => l.map((y) => k + ' :: ' + y))].join('\n'));
