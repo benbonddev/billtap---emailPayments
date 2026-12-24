@@ -231,3 +231,16 @@ Comparison source for this entry: 9a63d7d. C12 above was covered by round c13; o
 - Newly allowed: a proposal of `apply_statement` alone from a statement older than the cycle's stored one. A cycle with no balance takes an older statement's amount after a newer one gave none.
 - Relies on: `sets`; `olderThanBalance`; no stored record of either kind yet (DF-01); S6's writer mirroring `applyChanges`.
 - Must keep true: "Arrival order never decides what happened to the money." "Expected amount. The amount on a verified statement for this cycle." An older statement never settles, reopens or lowers what a newer one says is owed.
+
+## C12c. What the biller showed the cycle to owe is kept (new for c15)
+
+Comparison source for this entry: 9a63d7d. C12 and C12b above were covered by rounds c13 and c14; only this entry is new.
+
+- Where: `src/engine/decide.ts`, the outcomes of a past-due notice (`R6.past_due.reopen`, `R6.open.alert`, `R6.not_contradicted`); `src/engine/state.ts` and `src/engine/types.ts`, one new change kind; `src/records/records.ts`, `CycleState`; `src/engine/canonical.ts`, the cycles' canonical form; `src/engine/combine.ts`, `cycleFacts` and the arm of `combineFacts` for a $0.00 balance; `src/app/types.ts`, `EmailCycleView`.
+- Before: a past-due notice sets the cycle's one balance, or nothing when it is not contradicted or is older than the balance. A newer balance replaces it, and nothing else on the cycle records it.
+- After: every verified past-due notice above $0.00 with a readable date, from the current sender off probation, for one cycle, also adds its amount and date to a set on the cycle, once. Under C12's rule, a $0.00 balance never leaves less owed than 07 step 5 gives on any figure in that set, or on the statement amount in force at its own date unless the user gave the amount. A dated closure a statement made becomes its $0.00 balance when a notice read late leaves the cycle owing.
+- Stored: an optional set of (amount, date) on `CycleState`, carried by a move to another occurrence. One new change kind that adds to it. A required list on `EmailCycleFacts` and `EmailCycleView`.
+- Unchanged: which notices reopen, alert, ask or are ignored; their balances, cards, effects and holds; a cycle with no balance, a balance above $0.00 or a closure.
+- Newly allowed: a proposal with the outcome "ignore" that carries a change to the cycle.
+- Relies on: the rule that decided the notice; `statementDateOf`; which payments count; no stored record yet (DF-01); S6's writer mirroring `applyChanges`.
+- Must keep true: "A past-due amount on a verified statement is a claim about the remaining balance for that account on the statement date" (03:161). "Processing the same statement again changes nothing." "Weaker evidence may warn or ask ... but it never changes the bill on its own." 07's example.

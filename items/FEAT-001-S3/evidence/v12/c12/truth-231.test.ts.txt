@@ -1,0 +1,92 @@
+import * as FB from './engine/__tests__/fixturesB';
+export type Variant = 'cand' | 'built' | 'f91';
+const mods: Record<Variant, any> = {
+  cand: { ...require('./engine/decide'), ...require('./engine/state'), ...require('./engine/combine') },
+  built: { ...require('./_asbuilt/engine/decide'), ...require('./_asbuilt/engine/state'), ...require('./_asbuilt/engine/combine') },
+  f91: { ...require('./_f91/engine/decide'), ...require('./_f91/engine/state'), ...require('./_f91/engine/combine') },
+};
+export const OCT = 'bill-A@2026-10-15', NOV = 'bill-A@2026-11-15', DEC = 'bill-A@2026-12-15';
+export type Email = { n: string; claims: any[] } | { n: string; pay: [string, number, string] } | { n: string; user: [string, number] };
+export const amt = (amountCents: number, meaning: string, tpl = true): any =>
+  tpl ? { amountCents, currency: 'usd', meaning, source: 'template', locatorId: 'loc-' + meaning, templateDigest: 'dig' } : { amountCents, currency: 'usd', meaning, source: 'generic' };
+export const claim = (kind: string, amounts: any[], date: string, dm = 'statement', o: any = {}): any =>
+  ({ kind, amounts, effectiveDate: date, dateMeaning: dm, identifiers: [], plainTextAgrees: true, ...o });
+export const ret = (n: string, cents: number, date: string, num?: string): Email =>
+  ({ n, claims: [claim('returned', [amt(cents, 'paid')], date, 'payment', num === undefined ? {} : { confirmationNumber: num })] });
+export function start(o: { kind?: string; owed?: number; hostOver?: any; bill?: any; pays?: any[]; occ?: string[] }): any {
+  const owed = o.owed ?? 10000;
+  const host = FB.hostBill((o.occ ?? [OCT, NOV, DEC]).map((k) => FB.occurrence(k, { owedCents: owed, remainingCents: owed })) as any,
+    { amount: { kind: (o.kind ?? 'fixed') as any }, ...(o.bill ?? {}) });
+  return FB.world({ host: [host], bindings: [FB.bindingA({ autoBasis: { templateId: 't', digest: 'dig' } } as any)] });
+}
+export function run(v: Variant, s0: any, emails: Email[], trace?: string[]): any {
+  const m = mods[v]; let s = s0; let i = 0; const reported: any[] = [];
+  for (const e of emails) {
+    i++;
+    if ('pay' in e) {
+      const [id, cents, on] = e.pay;
+      const key = (e as any).key ?? OCT;
+      s = { ...s, attempts: [...s.attempts, FB.attempt(id, cents, on, { confirmationNumber: id })], allocations: [...s.allocations, FB.allocation('al-' + id, id, key, cents)] };
+      trace?.push(`${e.n}: recorded -> ${m.combinedOf(key, s).remainingCents}`);
+      continue;
+    }
+    if ('user' in e) { s = m.applyChanges(s, [{ kind: 'set_settled_amount', occurrence: e.user[0], amountCents: e.user[1], basis: 'user', replacedCents: 0 }], 0); continue; }
+    const ps = m.decide({ ...FB.decideInput({ ...s, reportedFailures: reported }, [FB.eventOf(e.claims as any)]), observation: { id: 'obs' + i, location: 'inbox', verdict: FB.VERIFIED } });
+    ps.forEach((p: any, pi: number) => { s = m.applyChanges(s, p.changes, pi); });
+    s = JSON.parse(JSON.stringify(s).replace(/@(\d+):(\d+)/g, `e${i}_$1_$2`));
+    delete s.reportedFailures;
+    for (const p of ps) trace?.push(`${e.n}: ${p.ruleId} ${p.occurrence} [${p.cards.map((c: any) => c.kind)}] -> ${m.combinedOf(OCT, s).remainingCents}/${m.combinedOf(OCT, s).settled}`);
+  }
+  return s;
+}
+export const rem = (v: Variant, s: any, k: string): number => mods[v].combinedOf(k, s).remainingCents;
+export const cyc = (s: any, k: string): any => s.cycles.find((c: any) => c.occurrence === k);
+// ---- test
+import { run, start, claim, amt, ret, rem, cyc, OCT, Variant } from './drv';
+let seed = 7; const rnd = (n: number): number => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return Math.floor((seed / 0x7fffffff) * n) % n; };
+const day = (i: number): string => new Date(Date.UTC(2026, 9, 1 + i)).toISOString().slice(0, 10);
+const shuffle = (xs: any[]): any[] => { const a = xs.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+test.skip('truth, biller-consistent histories, date order and 6 random orders', () => {
+  const out: string[] = [];
+  for (const fees of [false, true]) for (const kind of ['fixed', 'varies+own']) {
+    const T: any = { f91: [0, 0, 0], built: [0, 0, 0], cand: [0, 0, 0] }; let runs = 0; let paidWrong = 0;
+    for (let h = 0; h < 1500; h++) {
+      const fee = fees ? [1000, 2000, 3500][rnd(3)] : 0;
+      const pays = Array.from({ length: 1 + rnd(3) }, (_, i) => ({ id: 'p' + i, c: [10000, 5000, 6000, 2000, 1000][rnd(5)] + i, d: 2 + rnd(33) }));   // cents differ, so ids and amounts are distinct
+      const feeDay = 18; const s1 = 24, s2 = 36;
+      const dead = pays.filter(() => rnd(2) === 0).map((p) => ({ p, d: Math.min(45, p.d + 2 + rnd(12)) }));
+      const owes = (t: number): number => Math.max(0, 10000 + (t >= feeDay ? fee : 0) - pays.filter((p) => p.d <= t && !dead.some((x) => x.p === p && x.d <= t)).reduce((s, p) => s + p.c, 0));
+      const clash = [s1, s2].some((t) => pays.some((p) => p.d === t) || dead.some((x) => x.d === t)); if (clash) continue;
+      const ev: any[] = [];
+      for (const [i, t] of [s1, s2].entries()) ev.push({ n: 's' + i, d: t, claims: owes(t) === 0 ? [claim('statement', [amt(7000, 'statement_balance'), amt(0, 'past_due')], day(t))] : [claim('past_due', [amt(owes(t), 'past_due')], day(t))] });
+      // only histories whose last statement is $0.00 are about this rule
+      if (owes(s2) !== 0) continue;
+      for (const p of pays) ev.push({ n: p.id, d: p.d, pay: [p.id, p.c, day(p.d)] });
+      for (const x of dead) ev.push({ ...(ret('R' + x.p.id, x.p.c, day(x.d), x.p.id) as any), d: x.d, after: x.p.id });
+      if (kind !== 'fixed') ev.push({ n: 'own', d: -10, claims: [claim('statement', [amt(10000, 'statement_balance')], day(-10))] });
+      const truth = owes(60);
+      const orders = [ev.slice().sort((a, b) => a.d - b.d), ...Array.from({ length: 6 }, () => shuffle(ev))].filter((o) => o.every((e, i) => e.after === undefined || o.slice(0, i).some((q) => q.n === e.after)));
+      for (const o of orders) { runs++; for (const v of ['f91', 'built', 'cand'] as Variant[]) { const r = rem(v, run(v, start({ kind: kind === 'fixed' ? 'fixed' : 'varies' }), o), OCT); T[v][r === truth ? 0 : r < truth ? 1 : 2]++; if (v === 'cand' && r === 0 && truth > 0) paidWrong++; } }
+    }
+    out.push(`${kind} fee=${fees} runs=${runs} [right, too low, too high] f91=${T.f91} built=${T.built} cand=${T.cand}; cand reads $0 with money owed: ${paidWrong}`);
+  }
+  console.log(out.join('\n'));
+});
+test('amount order', () => {
+  let only = 0, no0 = 0, bad = 0, moneyC = 0, moneyB = 0, n = 0; const ex: string[] = [];
+  for (let h = 0; h < 1500; h++) {
+    const ev: any[] = []; const k = 1 + rnd(3);
+    for (let i = 0; i < k; i++) ev.push({ n: 's' + i, claims: [claim('statement', [amt([10000, 12000, 8000][rnd(3)], 'statement_balance'), ...(rnd(2) ? [amt([0, 3500, 2500][rnd(3)], 'minimum_due')] : [])], day(rnd(4)), rnd(8) === 0 ? 'due' : 'statement')] });
+    if (rnd(2)) ev.push({ n: 'none', claims: [claim('statement', [], day(rnd(6)))] });
+    if (rnd(2)) ev.push({ n: 'own0', claims: [claim('statement', [amt(0, 'statement_balance')], day(4 + rnd(12)))] });
+    if (rnd(2)) ev.push({ n: 'next0', claims: [claim('statement', [amt(7000, 'statement_balance'), amt(0, 'past_due')], day(36))] });
+    const w = run('built', start({ kind: rnd(2) ? 'fixed' : 'varies' }), [{ n: 'p', pay: ['p1', 10000, day(3)] }, { n: 'q', pay: ['p2', 10000, day(8)] }].slice(0, 1 + rnd(2)) as any);
+    ev.push(ret('R', 10000, day(18), 'p1'));
+    const A = new Set<string>(), C = new Set<number>(), B = new Set<number>();
+    for (let r = 0; r < 24; r++) { const o = shuffle(ev); n++; const s = run('cand', w, o); const c = cyc(s, OCT); const f = (x: any): string => x === undefined ? '-' : `${x.amountCents}@${x.statementDate !== undefined ? x.statementDate : c.statementDate}`;
+      A.add((c?.expected?.amountCents > 0 ? f(c.expected) : '-') + '|' + f(c?.minimumDue) + '|' + c?.statementDate); C.add(rem('cand', s, OCT)); B.add(rem('built', run('built', w, o), OCT)); }
+    if (A.size > 1) { bad++; if (ex.length < 4) ex.push(JSON.stringify([...A]) + ' ' + JSON.stringify(ev.map((e) => [e.n, e.claims[0].effectiveDate, e.claims[0].dateMeaning, e.claims[0].amounts.map((a: any) => a.meaning + a.amountCents)]))); }
+    if (C.size > 1) { moneyC++; if (B.size === 1) { only++; if (ex.length < 5) ex.push('CAND ONLY ' + [...C] + ' built ' + [...B] + ' ' + w.host[0].amount.kind + ' pays ' + w.attempts.length + JSON.stringify(ev.map((e) => [e.n, e.claims[0].effectiveDate, e.claims[0].dateMeaning, e.claims[0].amounts.map((a: any) => a.meaning + a.amountCents)]))); } else if (!ev.some((e) => e.n === 'own0')) no0++; } if (B.size > 1) moneyB++;
+  }
+  console.log(`runs ${n}: histories whose amount/minimum/date depends on order ${bad}; money: cand ${moneyC}, built ${moneyB}; cand only ${only}; without own zero ${no0}\n` + ex.join('\n'));
+});

@@ -2107,3 +2107,12 @@ The last allowed re-gate is spent. STOP-18.
 - **The minimum due.** The first form let an older minimum stand over a newer $0.00. For a minimum, $0.00 is a real figure, so it is ordered by date alone.
 - *Out of reach here:* the parser's date when an email prints none; S6's commit identity. Both are S6's or FEAT-002's.
 - *Checked again:* 1432 tests; 8,190 histories; the probes of gates 225 to 228.
+
+## 77. Gate 231 folded (scoped re-gate 14/16: incomplete; the order over statements holds)
+
+- **What it found.** The rule took the cycle's amount as all it owes. 07's own example owes $20 more. After a $0.00, the return of that $20 read paid.
+- **Cause.** The biller's figures are balances, each true on its date. The cycle keeps only the last. The amount less the payments is one more reading of what is owed, not a ceiling over the others.
+- **Rule.** Step 5 already says how to carry one figure forward from its date. Applied to every figure shown, it gives a floor under the amount less the payments, and no new arithmetic. The statement's own amount is such a figure too, which settles a statement that restates what is left (finding 2).
+- **Why it must be stored.** A $0.00 replaces a past-due balance, and a notice read late moves nothing. So each notice's figure and date go into a set on the cycle. What is stored is what the biller said, not a sum, so later payments and failures are still read right.
+- **One built expectation changes** (S-28): a notice that contradicts nothing now has one change, the record of its figure. The bill's state, cards and effects are as before.
+- *Checked:* the runs in APPROACH.md. The rows of Triage 21 that put $20 past due after $250 paid on a $150 bill now owe $150: the notice says more was due than the bill. The row is replaced by one without the notice.

@@ -1,0 +1,15 @@
+import { run, start, claim, amt, ret, rem, OCT } from './drv';
+const perm = (a: any[]): any[][] => a.length < 2 ? [a] : a.flatMap((x, i) => perm([...a.slice(0, i), ...a.slice(i + 1)]).map((r) => [x, ...r]));
+const pay = (id: string, c: number, d: string): any => ({ n: id, pay: [id, c, d] });
+const pd = (c: number, d: string): any => ({ n: 'pd' + c, claims: [claim('past_due', [amt(c, 'past_due')], d)] });
+const z = (d: string): any => ({ n: 'z', claims: [claim('statement', [amt(7000, 'statement_balance'), amt(0, 'past_due')], d)] });
+const own = (c: number, d: string): any => ({ n: 'own' + c, claims: [claim('statement', [amt(c, 'statement_balance')], d)] });
+const rows: [string, string, any[], number][] = [
+  ['24a', 'fixed', [pay('a', 5000, '2026-10-10'), pay('b', 5000, '2026-10-14'), pd(2000, '2026-11-01'), pay('c', 2000, '2026-11-03'), z('2026-11-05'), ret('r', 2000, '2026-11-08', 'c')], 2000],
+  ['24a varies', 'varies', [own(10000, '2026-09-25'), pay('b', 10000, '2026-10-14'), pd(2000, '2026-11-01'), pay('c', 2000, '2026-11-03'), z('2026-11-05'), ret('r', 2000, '2026-11-08', 'c')], 2000],
+  ['24b', 'fixed', [pd(11000, '2026-11-01'), pay('a', 10000, '2026-11-02'), pay('c', 1000, '2026-11-03'), z('2026-11-05'), ret('r', 10000, '2026-11-08', 'a')], 10000],
+  ['24c late twice', 'fixed', [pd(10000, '2026-11-01'), pay('a', 10000, '2026-11-02'), pay('c', 10000, '2026-11-03'), z('2026-11-05'), ret('r', 10000, '2026-11-08', 'a')], 0],
+  ['24d two notices', 'fixed', [pd(10000, '2026-11-01'), pay('a', 10000, '2026-11-02'), pd(2000, '2026-11-04'), pay('c', 2000, '2026-11-05'), z('2026-11-08'), ret('r', 2000, '2026-11-10', 'c')], 2000],
+  ['25', 'fixed', [own(10000, '2026-09-25'), pay('a', 6000, '2026-10-01'), own(4000, '2026-10-05'), pay('c', 4000, '2026-10-08'), z('2026-11-05'), ret('r', 4000, '2026-11-08', 'c')], 4000],
+  ['26', 'fixed', [pay('a', 10000, '2026-10-14'), pay('c', 10000, '2026-10-20'), z('2026-11-05'), ret('r', 10000, '2026-11-08', 'c')], 0]];
+test('rows', () => { const out: string[] = []; for (const [n, kind, ev, want] of rows) for (const v of ['f91', 'built', 'cand'] as any[]) { const t: any = {}; for (const o of perm(ev)) { const pi = o.findIndex((e) => e.n === 'r'); const p = ev[ev.length - 1].claims[0].identifiers; const need = o.findIndex((e) => e.pay && ev[ev.length - 1].claims[0].confirmationNumber === e.pay[0]); if (need > pi) continue; const r = rem(v, run(v, start({ kind }), o), OCT); t[r] = (t[r] ?? 0) + 1; } out.push(`${n} want ${want} ${v} ${JSON.stringify(t)}`); } console.log(out.join('\n')); });

@@ -396,3 +396,4 @@ Gate 226 folded, 2026-12-24 (§73): a late statement of the cycle's own keeps it
 Triage 21 folded, 2026-12-24 (§74): the cycle's amount is what its newest own statement says, whenever read, $0.00 included; a closure on a lower amount becomes its balance. Escape: my sweep drew one own statement and no own $0.00 beside it.
 Gate 228 folded, 2026-12-24 (§75): the amount has an order over statements and its own date, in place of the case clauses of gates 226 and Triage 21. Escape: the sweeps drew no own statement without a usable amount, and each fold repaired the last example.
 Impact round c14 folded, 2026-12-24 (§76): a repeat writes nothing; the minimum due keeps a real $0.00; the user's amount and the absent date stated.
+Gate 231 folded, 2026-12-24 (§77): what a verified past-due notice showed is kept on the cycle and bounds the $0.00 rule from below. Escape: every check against a true amount had a cycle that owed its amount and no more.
