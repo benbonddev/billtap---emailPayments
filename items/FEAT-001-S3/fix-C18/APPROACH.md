@@ -94,8 +94,8 @@ with $100 owed in every order, and that a bill can read $0 owed when $100 is.
   the return of Oct 25 leave $100 owed when the receipt is read first and $0 in the other four orders. Before this repair,
   $0 in all six.
 All five are X42: a P1, the next piece of work, and a condition of release. Deciding a return again when a payment is
-recorded settles the second and the fourth in the runs made so far. The first needs a window that reads the other payments,
-and the fifth an add-back for a payment kept only as evidence (X40). X42 is accepted on these results, not on the recheck. X42 is not claimed as an accepted exception
+recorded is not enough for all of them: the first also needs a window that reads the other payments, and the fifth an
+add-back for a payment kept only as evidence (X40). X42 is accepted on these results, not on the recheck. X42 is not claimed as an accepted exception
 to 03:21.
 
 **Why both claims, and why this rule.** Gate 185 showed an earlier sender's return silencing a current receipt. Impact
