@@ -2146,3 +2146,9 @@ The re-gates are spent. STOP-19.
 - Its five corrections are wording: the tie between two newer figures of one date, a return dated only by its email, C12c's "Unchanged", the new alert in the owner's list, and the X60 limit's "as before".
 - **X56 (a) and X60 are P1.** Both can show a paid bill with money owed, on ordinary emails, before and after this repair. Its lead for X56 (a): the newest dated figure is the balance, with or without a $0.00.
 - For the next gate: C12 owes the right figure by date wherever a notice showed the charge, no new order difference, and no silence. Anything else goes to X55, X56 or X60.
+
+## 82. Gate 237: cleared (scoped re-gate 17/24, "fits as is")
+
+- It rebuilt the rule from the text alone: every truthful history with a $0.00 balance and every charge shown is right; no reading-order difference that is not so as built, but for X55's cause; no paid bill made to owe in silence.
+- *Folded, no change of mechanism:* "late" is older than the balance, not only older than the cycle's own statement (its narrow build read $0 against $50; the trial build has the wide meaning, $50 in all 360 orders); an undated figure stays undated on a move, as the trial build does; two limits stated; two obligations on S6 named.
+- The design text is brought up to date: Slices 1 to 4 are built, the active source is 9a63d7d.

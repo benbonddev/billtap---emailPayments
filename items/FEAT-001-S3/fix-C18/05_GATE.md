@@ -4,122 +4,85 @@ status: cleared
 verdict: fits-as-is
 gate_round: 2
 map_source: inline-unreviewed
-date: 2026-12-24
+date: 2026-12-25
 ---
 
-# Gate Verdict: C12-1, re-entry 3 (the "Delta for this gate" section)
+# Gate Verdict: a $0.00 balance on a cycle paid beyond its amount (C12)
 
-`gate_round` allows only 1 or 2. The dispatch numbers this scoped re-gate 10 of 12.
+Scope: the section "Delta for this gate" of `in/APPROACH.md`, judged against `/home/claude/ep-c12` at 9a63d7d. This is a re-gate. The approach names earlier gates; none of their verdicts was read. The approach's own evidence files sit under `items/` and were withheld, so its figures below are either reproduced here or marked as not checked.
 
 ## Proposal (verbatim summary)
 
-C10a drops its payment floor, so a correction's end is the later of the ordinary end and an end worked from the
-payment's mark and the next due date. C10d gives the three readers that tie a failure to a payment by amount (a stored
-payment, a receipt in the same email, a receipt read later) that one end, for payment-dated failures and returns of the
-current sender. In one email the longer end applies only to claims the engine would act on: a receipt explains a
-correction only when both are acted on, and a correction explains a receipt when the correction is. A stored decision
-keeps related events whole so that replay can repeat the test, and `reportedFailures` gets an exact S6 obligation.
+Where a cycle's balance is exactly $0.00, `combineFacts` returns the smaller of two figures: the $0.00 worked forward (07 step 5), and the larger of the cycle's known amount less its counted payments (07 step 4) and each past-due figure the biller showed, worked forward from its own date. A shown figure dated after the $0.00 replaces it. If the amount is not known, step 5 stands alone.
+
+To feed that rule, the cycle's statement amount becomes the one given by the newest of its own statements that gives one above $0.00, with an optional date stored beside the figure. A new optional set, `shownOwed`, is written by one new change, `note_owed`. The facts and the view gain two required fields, `amountKind` and `shownOwed`. A claim that takes a paid cycle to owing always gives a card or a high-priority event.
 
 ## Inline Map
 
-Inline, unreviewed. Source `/home/claude/ep-src` at baa5d7c.
+*inline, unreviewed.*
 
-- `relate.ts`: `boundedWatchEnd` holds 03:155's arithmetic. `watchEndsFor` is the ordinary end and `correctionWatchEnd`
-  the C10a end. `windowOpens` returns a stored statement date outright, otherwise the due-derived opening raised by the
-  previous settled cycle's latest counted payment.
-- `owner.ts`: `resolveEvent` builds candidates and resolves each. Readers that tie a failure to a payment by amount:
-  `resolveCorrection` (:642-645, the only user of the C10a end), `namesReceived` (:293) and the reported-failure branch
-  of `resolveReceived` (:474), the last two through `watchedAt` (:329, ordinary end only). `resolveCredit` and the
-  earlier-sender filter (:627) use the ordinary end and are not in scope.
-- `candidatesOf` (:93-97) flattens other events into `emailClaims` and drops their binding, signer and folder.
-- `decide.ts`: trust, folder and probation enter only in `factsOf`, after owner resolution. `resolveEvent` is called
-  twice in `decide` and once in `replay.ts`. `contextOf` (:1145) stores only focal-bill readings of other events.
-- `reportedFailures` has two readers: `owner.ts:312` and `decide.ts:348-350`. S6, its supplier, is unbuilt.
-
-## Method
-
-I built the delta from its text in a disposable copy and compared three builds: before C10a (engine source of
-2c14f48^, which also lacks the rest of repair 4), as built (baa5d7c), and the delta. A small simulator delivered emails
-in every order, answered receipt questions "Record" at once unless stated, supplied `reportedFailures` by the
-obligation's wording, and replayed every decision from its JSON form. My runs are observations, not acceptance proof.
+- `combineFacts` (`src/engine/combine.ts:111-219`) is the only arithmetic for what a cycle owes. The engine reaches it through `combinedOf`, and BillTap through `combineCycle` (DD-06). It sees an occurrence, not its bill.
+- `cycleFacts` (`combine.ts:283-386`) maps records to facts. S6's `cycleViews` (`src/app/types.ts:189`) is declared and unbuilt.
+- `statementChanges` (`decide.ts:1031-1115`) is the only producer of `apply_statement`; `applyChanges` (`state.ts:144`) is its only consumer.
+- `pastDueFacts` (`decide.ts:552`) and `pastDueChanges` (`decide.ts:1117`) decide a notice. `zeroStatementChanges` tests a closure on a hypothetical state.
+- `canonicalCycles` (`canonical.ts:22`) is the one canonical form of a cycle. `decide`, `replay`, `displace` and `applyChanges` all use it.
+- The record codec refuses unknown fields (`records/schema.ts:129-135`). A decision's stored context keeps cycles whole (`replay.ts:71-93`).
 
 ## Assumption Ledger
 
+Line numbers in `src/` are at 9a63d7d. "Prototype" is the rule as I built it from the approach's text alone, in a disposable copy.
+
 | # | Assumption | Status | Evidence |
 |---|---|---|---|
-| 1 | The payment floor is the last step of `correctionWatchEnd` | verified | `relate.ts:140-143` |
-| 2 | Built C10a leaves $200 owed in 2 orders and $100 in 22 for the four-email example; before it, $100 in 24 | verified | Reproduced: 2/22 as built, 24 before |
-| 3 | With the delta that example leaves $100 in all 24 orders | verified | 24 of 24 |
-| 4 | X35: one receipt and its return differ by order as built, and agreed before | verified | 9,144 receipt/return/statement/amount combinations, both orders and one email: 0 disagreements before, 228 as built, 0 with the delta |
-| 5 | Only three readers tie a failure to a payment by amount and watch | verified | Search of every `watchEnds`, `watchEndsFor` and `correctionWatchEnd` use; `owner.ts:293, 329, 474, 627, 642, 717, 733` |
-| 6 | With a stored next statement date, the end depends only on mark, cadence, next due date and that date | verified | `relate.ts` `windowOpens` returns the statement date before reading any payment; the due-derived end reads none |
-| 7 | With no stored statement date, the correction end equals the ordinary end and results equal those before the repair | verified | `windowOpens` starts from the same opening and only raises it. 1,500 random sets of 2 to 4 emails, every order: 0 differ from the build before C10a |
-| 8 | D-014's named case needs the statement side of C10a | verified | Oct 10 + 14 = Oct 24; Nov 15 - 21 = Oct 25. Receipt first: $100 owed; before the repair, $0 |
-| 9 | D-014's case with the receipt unread leaves $100 in 2 orders and $0 in 4; before, $0 in 6 | verified | Reproduced exactly |
-| 10 | The November example is $80 in five orders and $0 in one, on all three builds | verified, with a condition | Holds when receipt questions are answered after delivery. Answered at once, all six leave $80. See note 2 |
-| 11 | `emailClaims` drops where a claim came from | verified | `owner.ts:93-97` |
-| 12 | Trust, folder and probation are judged for a stored match before anything is written | verified | `rules.ts` R2.spam, R4.earlier_sender, R5.review precede every R6 change |
-| 13 | A signer is accepted per binding, so one email's receipt and return can differ in standing | verified | `relate.ts` `acceptSigner`; reproduced with two bindings of one bill |
-| 14 | The acted-on rule moves one email's money only to that of a separate reading | verified in my range | 110,000 emails generated, fewer compared because the first 60,000 skipped those with claims of one kind only (earlier revisions, two bindings, two bills, suffixes, probation, spam, unsigned, stored payments, statements, two claims in an event): 1,902 moved, 0 landed elsewhere |
-| 15 | No alert is given up where no separate reading ties the return to a receipt | verified in my range | 0 found in the 50,000-email mixed run. The first run used a cruder check, so I do not count it |
-| 16 | Supply order changes nothing, and every decision replays | verified in my range | 0 supply-order differences; 0 replay failures in about 710,000 decisions |
-| 17 | Related events must be kept whole for replay | verified | With `contextOf` as built, 2 of 143,419 decisions failed to replay; whole, none |
-| 18 | The context's shape, version 2 and decoder do not change | verified | `EngineEvent[]` already types `otherEvents`; `decodeDecisionInputs` checks only that it is an array |
-| 19 | Exactly five S-71 modes, three floor rows and the same-email row change | verified | Full engine suite on the delta: 9 failures, exactly those; 792 pass. Typecheck clean |
-| 20 | `reportedFailures` has two readers | verified | `owner.ts:312`, `decide.ts:348-350` |
-| 21 | X43's example: $50 in one email, $0 receipt first, exposed by C10a as built | verified | Reproduced on both later builds; $0 before |
-| 22 | A late return on a cycle a later payment settled ties only if November's statement is unstored, as before | verified | 2 of 24 orders on both the earlier build and the delta |
-| 23 | DC-8 is the owner's decision and its terms are as quoted | unverified, not load-bearing for fit | The record is under a withheld `items/` path. Rows 2, 3 and 7 support removing the floor without it. The release condition rests on the record |
-| 24 | X38 to X43 say what the approach says they say | unverified, not load-bearing for fit | Tickets withheld |
-| 25 | The designer's counts (360 decisions, 100,000 emails) | unverified, not load-bearing | Evidence withheld; my own runs point the same way |
+| 1 | As built, a covered return after a retained $0.00 is owed: $100 with one return, $200 with two, on a $100 bill | verified | Ran at 9a63d7d: 100 and 200. True: 0 and 100 |
+| 2 | The retained $0.00 is written on payment-settled earlier cycles | verified | `decide.ts:1091-1100` |
+| 3 | The cycle's amount depends today on which own statement is read first, in three ways | verified | `decide.ts:1048`, `1052-1057`, `1058`; `state.ts:144-152` |
+| 4 | `combineFacts` cannot see `amount.kind`, and the host read has it | verified | `combine.ts:111`; `ports/host.ts:40` |
+| 5 | `unset` is matched as fixed | verified | 03:108, 07:343, BND-21; `relate.ts` `matchAmount` |
+| 6 | DD-45's settling payment is already in `billtapSide` | verified | `combine.ts:246-279` |
+| 7 | `apply_statement` has one producer and one consumer | verified | Search of `src/`: `decide.ts:1039`, `state.ts:144` |
+| 8 | An ignored claim may carry changes | verified | `R8.same_payment` and `R6.already_ended` already do (`decide.ts`, `buildProposal`, `case 'ignore'`) |
+| 9 | 1432 built tests pass, except S-28's change list; three tests and one helper gain the two fields | verified | Prototype: 1430 pass. The two failures are S-28 and `reviewCycle10`, whose hand-built facts lack the new fields. The type check names `displace`, `reviewCycle5` and `reviewCycle10`; I had already updated `fixturesB` |
+| 10 | The figure is right wherever a notice showed every charge and the cycle holds a $0.00 | verified for `fixed` and `unset` | Random and exhaustive truthful histories, below. No wrong figure |
+| 11 | A bill that varies, with no amount given, errs only toward owing | verified | 8,000 truthful histories on such a bill: with a $0.00 balance and every charge shown, never too low |
+| 12 | The statement amount and minimum due never depend on order | verified | 25,000 synthetic histories, up to 14 orders each: none differed |
+| 13 | No new dependence on reading order but the stated X55 limit | verified on what was run | Truthful histories: none new. Seven synthetic histories that looked new were run in every order: six already differ at 9a63d7d, and one does not differ in either build |
+| 14 | No notice, and no $0.00 statement, takes a paid cycle to owing in silence | verified | Every step of the runs below. What stayed silent was a cycle's own statement with an amount, as the approach says |
+| 15 | Replay and repeat delivery still hold | verified | Every step of the truthful runs was replayed and, returns apart, read twice: no difference |
+| 16 | The X60 limit: $100, $60 paid, a $40 statement, $40 paid, $0.00, the $40 returned, reads $0 | verified, and disclosed | Prototype 0; 9a63d7d 40; f91b06b 0 or 40 by order |
+| 17 | S6 will fill both fields and date the figures (B3) | unverified, not load-bearing | B3 is withheld and S6 is unbuilt. Required fields make an omission fail to compile |
+| 18 | The approach's own run counts | unverified | `evidence/` is withheld. My runs agree in kind |
+
+**What was run on the prototype**
+
+| Run | Size | Result |
+|---|---|---|
+| Truthful histories, no added charge, `fixed` | 9,000 histories, 5 orders each | All right |
+| Truthful histories with an added charge, `fixed` | 9,000 histories, 5 orders each, on the final form | With a $0.00 balance and every charge shown: all right. Cases still low have no $0.00 balance (X56) or a charge never shown |
+| Truthful histories, **every** legal order | 800 histories of 4 to 6 events, `fixed` and `unset` | Every charge shown: 478 of 478 right in every order. No history newly order-dependent |
+| Synthetic histories with up to three own statements, undated and generic ones, minimums and two $0.00s | 25,000 histories, up to 14 orders each | Row 13 |
 
 ## Verdict & Reasoning
 
-**(a) fits-as-is.** No architectural adjustment is needed.
+**(a) fits-as-is.** The delta conforms to the engine's patterns and needs no architectural change beyond what it declares.
 
-1. **It narrows C10a and adds no new concept.** Removing the floor makes the correction end a function of dates alone.
-   That is what makes the four-email example agree in all 24 orders. The alternative that reads ended payments cannot do
-   this, because a payment kept as evidence is not there to read.
-2. **One end for three readers follows A23 (3).** The built code gives a stored payment one end and a receipt another.
-   The delta removes that split and leaves the ordinary end for credits, earlier senders, cancellations, other date
-   meanings and windows.
-3. **The acted-on test respects the existing boundary.** Resolution still does not decide trust. The caller supplies the
-   verdict and folder through one optional input, and the test reuses `resolveEvent` instead of copying its rules. The
-   asymmetry is sound: dropping an alert needs both claims, while keeping a receipt as evidence silences nothing.
-4. **Replay stays a reconstruction.** Whole related events are inputs, not a stored conclusion, and row 17 shows they
-   are needed. No version change is needed because no decision is stored outside tests (DF-01).
-5. **The S6 obligation is exact enough to be a contract.** It names sender, signature, probation, folder, the tie
-   condition, the `R6.same_email` inclusion and the exclusions. S6 is unbuilt, so no consumer breaks.
-6. **The remaining differences are bounded and tied to release.** The approach does not claim an exception to 03:21.
+- **The change sits where the pattern puts it.** One function already answers what a cycle owes, and the rule stays inside it. Both figures it compares are 07's own arithmetic. Every reader, BillTap's included, gets the same answer.
+- **It follows the governing rules.** MN-04 and the Correct row (03:48, 03:68) require a covered return to leave the bill paid. 07's worked example (07:383, CYC-41) requires a shown late charge to stay owed. A rule with only the amount fails the second; the shown figures are what make both hold.
+- **It removes order dependence without special cases.** The largest of a set under one total order does not depend on reading order, and neither does a set of figures.
+- **The seams are exact.** The stored fields are optional, so existing records still decode. The view fields are required, so S6 cannot omit them silently. The new change kind goes through the one place that applies changes.
+- **The semantic distinctions survive.** A balance above $0.00 is read as before. An estimate never counts as a known amount. A notice still never marks a payment failed.
+- **The costs are disclosed.** Two limits can read too low where 9a63d7d does not: a statement that restates what is left (X60), and a charge the biller never showed. Both read the same way at f91b06b when read by date.
 
-I looked for a reason to return (c) or (d) and found one candidate, note 1. It does not change the verdict. It is the
-older class of one return counted against two payments, which behaves the same way today when no statement is stored. It
-errs toward owing or asks a question. X43 already holds that class before release, and the approach limits its guarantee
-to the date.
+D-016 is a coordinator's proposed rule, still to be listed for the owner at S3's close. It carries the use of `payment_reopened` outside the Reopen outcome, which 03:250 does not name. This verdict does not stand in for that listing.
 
-### Notes to carry (not conditions of this gate)
+### Notes for the design (none blocks)
 
-1. **Two equal payments and one return belong in the release acceptance list.** October owes $200, November's statement
-   dated Oct 20 is stored, $100 paid Oct 3 and $100 paid Oct 10, one $100 return of Oct 24:
-
-   | Build | $0 with a "which payment" question | $100 | $200 |
-   |---|---|---|---|
-   | Before C10a | 0 orders | 6 | 0 |
-   | As built | 2 | 4 | 0 |
-   | With the delta | 2 | 2 | 2 |
-
-   With no statement stored, all three builds already give 2/2/2. So the delta extends an older difference to the days
-   between the two ends; it does not create a new kind. In 1,500 random sets with a stored statement, 27 became order
-   dependent that were not before C10a, and all 27 had two receipts of equal amount. The "Limits" list does not show this
-   case, and X42 "is accepted on these results". Deciding a return again when a payment is recorded would not reach the
-   $200 orders, because neither receipt is recorded there. Add it to X43's acceptance, or X42's, so that it is not
-   released by omission.
-2. **The November limit's cause is worded loosely.** Its one $0 order is receipt, receipt, return with the second
-   receipt's question still unanswered when the return is read. State that condition with the figures. The same condition
-   moves the main example: with questions answered only after delivery, it leaves $50 in 12 orders and $100 in 12, on all
-   three builds. "$100 owed in every order" therefore assumes that questions are answered as they arrive.
-3. **`resolveOwner` can differ from `decide`.** Without the new field it keeps the ordinary end, as the blast summary
-   says. S6 should pass the field, or not compare that answer with a stored decision's owner.
+1. **"Late" needs one meaning.** `figuresAsOf` is for a statement older than the cycle's own statement date. The closure test and the event must also cover a statement that is newer than that date but older than the balance. My first build used the narrow meaning and read $0 against a true $50: own $40 (Apr 25), own $100 (Apr 28), $50 paid May 6, $80 paid May 9, $0.00 May 23, the $80 returned May 30, with the $100 statement read last. With the wide meaning it is $50 in every order. The text supports the wide reading; add this case to the proof.
+2. **A moved figure with no date.** `redate` is stated for a figure that stays. A figure moved from a cycle with no statement date onto one that has a date then reads as of that date. It should keep null. This affects only which later statement ranks above it.
+3. **A limit to state.** A notice that crosses a payment in the mail counts that payment as already in its balance (03:161). $100 paid May 8, $100 past due May 10, $100 paid again May 12, $0.00 May 21, the first returned May 23: $100 owed against a true $0. A notice whose figure includes an older unpaid cycle does the same. Both are the same at 9a63d7d, and err toward owing. The approach states only the same-day case.
+4. **X55 has a second form.** Two payments, an own $0.00 that closes the cycle, both returned, then a later $0.00, with one return read after it: $100 in some orders and $0 in others. The same root gives $200 or $0 at 9a63d7d. The approach describes only the past-due form.
+5. **Delete email data.** 04 keeps no email amount or date on a cycle after it. `shownOwed` holds both, so name it in the obligation that clears the cycle's email fields.
+6. **Evidence behind a shown figure.** 04 keeps the decision that read a balance beside it; `shownOwed` keeps only an amount and a date. The decision that wrote it still answers principle 3. S6 should know which decision to link when a shown figure is what is owed.
 
 ## Resolution Record
 

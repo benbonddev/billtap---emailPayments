@@ -682,3 +682,4 @@ RAISE-X33.md verbatim. Truth: confirmed on a constructed state. Relationship: un
 - 234-1, 234-2 and its notes (05_GATE-15.md): confirmed by run. Owed: C12 as changed; C18-12 (25), (27), (28). The restated remainder is a stated limit and X60.
 - 235-1, 235-2 and its notes (05_GATE-16.md): confirmed by run. Owed: C12 as changed; C18-12 (29) to (31). X55 gains a form.
 - Triage 22 (STOP-19): 234-1, 234-2, 235-1, 235-2, C12, C12b, C12c `fix-now`, answered by the text; wording folded. X28, X56 (a) and X60 P1, inside S3 before cycle 19's reviewer. X55, X56 (b) to (d) and X58 P2, cycle 19.
+- Gate 237 (05_GATE.md): cleared. Its notes 1 to 6 folded: "late" defined, C18-12 (32) and (33), B3, X55.

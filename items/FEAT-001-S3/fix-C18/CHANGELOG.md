@@ -401,3 +401,4 @@ Impact round c15 folded, 2026-12-24 (§78): the sets join on a move; a cycle hol
 Gate 234 folded, 2026-12-24 (§79): the statement's amount is no longer a figure shown; a paid bill never starts to owe in silence. Escape: no check had a payment on its statement's date, and no sweep counted what the user is told.
 Gate 235 folded, 2026-12-24 (§80): a past-due figure newer than the $0.00 replaces it; a notice that raises what a cycle owes alerts. Escape: the silence check looked at paid cycles only, and the truth check dated its last statement $0.00 after every notice.
 Triage 22 folded, 2026-12-24 (§81): five corrections of wording; no mechanism added.
+Gate 237, 2026-12-25 (§82): cleared, fits as is. Six notes folded as text, one row added to the proof.
