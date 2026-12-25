@@ -1,0 +1,37 @@
+import { run, start, claim, amt, ret, rem, cyc, OCT, Variant } from './drv';
+import * as FB from './engine/__tests__/fixturesB';
+const C = { ...require('./engine/decide'), ...require('./engine/state'), ...require('./engine/combine') };
+const perm = (a: any[]): any[][] => a.length < 2 ? [a] : a.flatMap((x, i) => perm([...a.slice(0, i), ...a.slice(i + 1)]).map((r) => [x, ...r]));
+const pay = (id: string, c: number, d: string): any => ({ n: id, pay: [id, c, d] });
+const own = (n: string, c: number, d: string): any => ({ n, claims: [claim('statement', [amt(c, 'statement_balance')], d)] });
+const pd = (n: string, c: number, d: string): any => ({ n, claims: [claim('past_due', [amt(c, 'past_due')], d)] });
+const nx = (d: string): any => ({ n: 'z', claims: [claim('statement', [amt(7000, 'statement_balance'), amt(0, 'past_due')], d)] });
+const R = (id: string, c: number, d: string): any => ({ ...(ret('r' + id, c, d, id) as any), after: id });
+const ok = (o: any[]): boolean => o.every((e, i) => e.after === undefined || o.slice(0, i).some((q) => q.n === e.after));
+const o1 = own('o1', 10000, '2026-09-25');
+test('rows 35-37', () => { const L: string[] = [];
+  for (const kind of ['fixed', 'varies']) for (const [n, ev, w, owed] of [
+    ['x60', [o1, pay('a', 6000, '2026-10-01'), own('o2', 4000, '2026-10-05')], 4000], ['x60 then paid', [o1, pay('a', 6000, '2026-10-01'), own('o2', 4000, '2026-10-05'), pay('b', 4000, '2026-10-08')], 0],
+    ['x60 a returned', [o1, pay('a', 6000, '2026-10-01'), own('o2', 4000, '2026-10-05'), pay('b', 4000, '2026-10-08'), R('a', 6000, '2026-10-12')], 6000],
+    ['repeat after paid', [o1, pay('a', 10000, '2026-10-01'), own('o2', 10000, '2026-10-05')], 0], ['corrected, none paid', [o1, own('o2', 8000, '2026-10-05')], 8000], ['corrected, then paid', [o1, own('o2', 8000, '2026-10-05'), pay('a', 8000, '2026-10-06')], 0],
+    ['corrected after paid (limit)', [o1, pay('a', 8000, '2026-10-01'), own('o2', 8000, '2026-10-05')], 8000], ['paid on first date', [o1, pay('a', 10000, '2026-09-25')], 0], ['paid on second date', [o1, pay('a', 6000, '2026-10-05'), own('o2', 4000, '2026-10-05')], 4000],
+    ['three', [o1, pay('a', 3000, '2026-09-28'), own('o2', 7000, '2026-10-01'), pay('b', 5000, '2026-10-04'), own('o3', 2000, '2026-10-07')], 2000],
+    ['only the second read (limit)', [pay('a', 6000, '2026-10-01'), own('o2', 4000, '2026-10-05')], 0],
+    ['x56a', [pd('n', 2000, '2026-11-03'), pay('a', 6000, '2026-11-08'), R('a', 6000, '2026-11-09')], 2000, 15000], ['x56a H8', [pd('n', 2000, '2026-10-20'), pay('a', 3000, '2026-10-25'), R('a', 3000, '2026-11-05')], 2000],
+    ['x56b', [pay('a', 10000, '2026-10-02'), own('o0', 0, '2026-10-03'), own('o2', 9000, '2026-10-05'), R('a', 10000, '2026-10-12')], 19000],
+    ['one date 0 and 45, first', [own('o0', 0, '2026-10-05'), own('o2', 4500, '2026-10-05')], 4500], ['one date 0 and 45, later', [o1, pay('a', 10000, '2026-10-01'), own('o0', 0, '2026-10-05'), own('o2', 4500, '2026-10-05')], 4500],
+  ] as any[]) { const T: any = {}; for (const v of ['f91', 'built', 'prev', 'cand'] as Variant[]) { const t: any = {}; for (const o of perm(ev).filter(ok)) { const r = rem(v, run(v, start({ kind, ...(owed ? { owed } : {}) }), o), OCT); t[r] = (t[r] ?? 0) + 1; } T[v] = t; } L.push(`${kind} ${n} want ${w} ${JSON.stringify(T)}`); }
+  console.log(L.join('\n')); }, 600000);
+test('silence', () => { let seed = 5; const rnd = (n: number): number => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) % n; };
+  const dy = (i: number): string => new Date(Date.UTC(2026, 8, 24 + i)).toISOString().slice(0, 10); const T: any = {}; const ex: any = {}; let steps = 0; let raised = 0;
+  for (let h = 0; h < 12000; h++) { const ev: any[] = []; const np = 1 + rnd(3); for (let i = 0; i < np; i++) { const d = rnd(40), c = [10000, 6000, 4000][rnd(3)] + i; ev.push(pay('p' + i, c, dy(d))); if (rnd(2)) ev.push(R('p' + i, c, dy(d + 1 + rnd(12)))); }
+    for (let i = 0, k = rnd(4); i < k; i++) ev.push(own('o' + i, [0, 4000, 4500, 10000][rnd(4)], dy(rnd(21)))); for (let i = 0, k = rnd(3); i < k; i++) ev.push(pd('n' + i, [2000, 5000, 10000][rnd(3)], dy(22 + rnd(25)))); if (rnd(2)) ev.push(nx(dy(24 + rnd(20))));
+    const o: any[] = []; const q = ev.slice(); while (q.length) { const e = q[rnd(q.length)]; if (e.after === undefined || o.some((x) => x.n === e.after)) { o.push(e); q.splice(q.indexOf(e), 1); } }
+    let s = start({ kind: rnd(2) ? 'fixed' : 'varies' }); let i = 0; let ownRead = 0;
+    for (const e of o) { i++; if (e.pay) { s = run('cand', s, [e]); continue; } const before = C.combinedOf(OCT, s);
+      const ps = C.decide({ ...FB.decideInput({ ...s, reportedFailures: [] } as any, [FB.eventOf(e.claims)]), observation: { id: 'obs' + i, location: 'inbox', verdict: FB.VERIFIED } });
+      ps.forEach((p: any, pi: number) => { s = C.applyChanges(s, p.changes, pi); }); s = JSON.parse(JSON.stringify(s).replace(/@(\d+):(\d+)/g, `e${i}_$1_$2`)); delete s.reportedFailures; steps++;
+      const after = C.combinedOf(OCT, s); const told = ps.some((p: any) => p.cards.length > 0 || p.effects.some((x: any) => x.priority === 'high'));
+      const isOwn = e.n[0] === 'o'; if (after.remainingCents > before.remainingCents && !told) { const k = (before.settled ? 'paid->owing ' : 'more ') + (isOwn ? (e.claims[0].amounts[0].amountCents > 0 ? (ownRead ? 'own later' : 'own first') : 'own zero') : e.n[0]); T[k] = (T[k] ?? 0) + 1; ex[k] ??= o.slice(0, i).map((x: any) => x.n + '@' + (x.pay ? x.pay[2] + ':' + x.pay[1] : x.claims[0].effectiveDate + ':' + x.claims[0].amounts[0].amountCents)).join(' '); } else if (after.remainingCents > before.remainingCents) raised++;
+      if (isOwn) ownRead++; } }
+  console.log(JSON.stringify(T, null, 1) + ` steps ${steps} told ${raised}\n` + JSON.stringify(ex, null, 1)); }, 600000);

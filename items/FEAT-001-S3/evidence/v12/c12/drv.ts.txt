@@ -1,0 +1,44 @@
+import * as FB from './engine/__tests__/fixturesB';
+export type Variant = 'cand' | 'built' | 'f91' | 'prev';
+const mods: Record<Variant, any> = {
+  prev: { ...require('./_prev/engine/decide'), ...require('./_prev/engine/state'), ...require('./_prev/engine/combine') },
+  cand: { ...require('./engine/decide'), ...require('./engine/state'), ...require('./engine/combine') },
+  built: { ...require('./_asbuilt/engine/decide'), ...require('./_asbuilt/engine/state'), ...require('./_asbuilt/engine/combine') },
+  f91: { ...require('./_f91/engine/decide'), ...require('./_f91/engine/state'), ...require('./_f91/engine/combine') },
+};
+export const OCT = 'bill-A@2026-10-15', NOV = 'bill-A@2026-11-15', DEC = 'bill-A@2026-12-15';
+export type Email = { n: string; claims: any[] } | { n: string; pay: [string, number, string] } | { n: string; user: [string, number] };
+export const amt = (amountCents: number, meaning: string, tpl = true): any =>
+  tpl ? { amountCents, currency: 'usd', meaning, source: 'template', locatorId: 'loc-' + meaning, templateDigest: 'dig' } : { amountCents, currency: 'usd', meaning, source: 'generic' };
+export const claim = (kind: string, amounts: any[], date: string, dm = 'statement', o: any = {}): any =>
+  ({ kind, amounts, effectiveDate: date, dateMeaning: dm, identifiers: [], plainTextAgrees: true, ...o });
+export const ret = (n: string, cents: number, date: string, num?: string): Email =>
+  ({ n, claims: [claim('returned', [amt(cents, 'paid')], date, 'payment', num === undefined ? {} : { confirmationNumber: num })] });
+export function start(o: { kind?: string; owed?: number; hostOver?: any; bill?: any; pays?: any[]; occ?: string[] }): any {
+  const owed = o.owed ?? 10000;
+  const host = FB.hostBill((o.occ ?? [OCT, NOV, DEC]).map((k) => FB.occurrence(k, { owedCents: owed, remainingCents: owed })) as any,
+    { amount: { kind: (o.kind ?? 'fixed') as any }, ...(o.bill ?? {}) });
+  return FB.world({ host: [host], bindings: [FB.bindingA({ autoBasis: { templateId: 't', digest: 'dig' } } as any)] });
+}
+export function run(v: Variant, s0: any, emails: Email[], trace?: string[]): any {
+  const m = mods[v]; let s = s0; let i = 0; const reported: any[] = [];
+  for (const e of emails) {
+    i++;
+    if ('pay' in e) {
+      const [id, cents, on] = e.pay;
+      const key = (e as any).key ?? OCT;
+      s = { ...s, attempts: [...s.attempts, FB.attempt(id, cents, on, { confirmationNumber: id })], allocations: [...s.allocations, FB.allocation('al-' + id, id, key, cents)] };
+      trace?.push(`${e.n}: recorded -> ${m.combinedOf(key, s).remainingCents}`);
+      continue;
+    }
+    if ('user' in e) { s = m.applyChanges(s, [{ kind: 'set_settled_amount', occurrence: e.user[0], amountCents: e.user[1], basis: 'user', replacedCents: 0 }], 0); continue; }
+    const ps = m.decide({ ...FB.decideInput({ ...s, reportedFailures: reported }, [FB.eventOf(e.claims as any)]), observation: { id: 'obs' + i, location: 'inbox', verdict: FB.VERIFIED } });
+    ps.forEach((p: any, pi: number) => { s = m.applyChanges(s, p.changes, pi); });
+    s = JSON.parse(JSON.stringify(s).replace(/@(\d+):(\d+)/g, `e${i}_$1_$2`));
+    delete s.reportedFailures;
+    for (const p of ps) trace?.push(`${e.n}: ${p.ruleId} ${p.occurrence} [${p.cards.map((c: any) => c.kind)}] -> ${m.combinedOf(OCT, s).remainingCents}/${m.combinedOf(OCT, s).settled}`);
+  }
+  return s;
+}
+export const rem = (v: Variant, s: any, k: string): number => mods[v].combinedOf(k, s).remainingCents;
+export const cyc = (s: any, k: string): any => s.cycles.find((c: any) => c.occurrence === k);

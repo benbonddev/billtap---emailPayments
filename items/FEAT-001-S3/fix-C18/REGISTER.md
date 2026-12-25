@@ -686,3 +686,4 @@ RAISE-X33.md verbatim. Truth: confirmed on a constructed state. Relationship: un
 - C27-1 (Medium, `07_CYCLES/C27.closer.md`): confirmed by run. Owed: C12 as amended; C18-12 (29). The orders that reach a positive balance first are X56 (a).
 - C28 (`07_CYCLES/C28.closer.md`): good as is on digest bc518316, which lacked C18-12 (29)'s second case. No raise. Its observation on a shown figure's decision: answered in B3.
 - C29-1 (High, `07_CYCLES/C29.closer.md`; research v19): confirmed by run. Owed: C12's closure rule; C18-12 (15) as changed, (34). X61 is new.
+- C30-1 (High, `07_CYCLES/C30.closer.md`; research v20): confirmed by run. Owed: C12's sentence on the newest figure, `ownStated`; C18-12 (25) and (29) as changed, (35) to (38); a supplement to S-75 G. X60, X56 (a) and (b) are answered by the same rule.

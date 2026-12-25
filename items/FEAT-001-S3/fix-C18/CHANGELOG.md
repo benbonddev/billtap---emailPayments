@@ -406,3 +406,4 @@ C27 folded, 2026-12-25 (§83): one Medium finding, no research round due. The te
 C28 was rendered from a half-applied fold of C27 (the rule and its limit, without C18-12 (29)'s case, D-016's line, the X56 form or the records). The fold was completed while it was being read. C28 cannot clear the design; its findings count.
 C28, 2026-12-25: good as is, on the incomplete copy; no fold but one sentence in B3 for its observation. C29 reads the complete text.
 C29 folded, 2026-12-25 (§84): one High finding, researched in round v19. A closure stands only while no payment it reflected has ended since. Escape: no row and no sweep took away the payment that covers.
+C30, 2026-12-25 (§85): one High finding, researched in round v20. Direction widened: one sentence decides which figure is the balance, and X60 and X56 (a) fall under it. Impact round c16 and a gate follow. Escape: no row and no sweep put a $0.00 after a later own statement; X60 had been set aside as older.

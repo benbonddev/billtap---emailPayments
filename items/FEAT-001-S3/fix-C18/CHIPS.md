@@ -522,7 +522,7 @@ All four are pre-existing at baa5d7c and before C10a, and are named in C10d as o
 - Another form once C12 is built: a past-due notice dated between the two $0.00 statements reads as newer than the first one's date and can owe a charge already paid, in some orders. Same cause.
 - To be fixed inside S3 (cycle 19). A prototype that tests the newer $0.00 as for an open cycle and moves the date corrects every order but breaks a case that is right today: closed May 10 with no payment known, $40 paid May 20, $0.00 again June 10, the $40 returned June 15: $0 is true. Carry that row.
 
-## X56. A past-due notice, or a newer statement of the cycle's own, leaves a balance in one reading order only (form (a) P1, before cycle 19's reviewer; the rest P2)
+## X56. A past-due notice, or a newer statement of the cycle's own, leaves a balance in one reading order only (forms (a) and (b) folded into C12 after closing review C30; the rest P2)
 - Found by the assessor's histories run on C12's trial build; the same at 9a63d7d, before C12. Two forms.
 - (a) A past-due notice older than a payment that later returns. A $150 cycle, $20 past due on May 3, $60 paid May 8 and returned May 9. Notice read first: the payment answers it, no balance is kept, $150 owed. Return read first: a $20 balance, $20 owed. Near X40.
 - (b) The cycle's own $0.00 (Apr 25), then its own $90 (Apr 27), a payment of $100 (Apr 24) returned May 7. In order: $90 is kept as a balance and the return adds $100. The $90 read first: it is only the amount, and $90 is owed.
@@ -543,7 +543,7 @@ All four are pre-existing at baa5d7c and before C10a, and are named in C10d as o
 ## X59. A past-due notice on a cycle whose details were removed raises a "reopened" card while $0 is owed (P3)
 - Observed (round c15, M01, run): `closedRedacted` stays, so the cycle still owes $0. No writer of it is built (FEAT-002). Goes with T-X2.
 
-## X60. A statement that restates what is left reads as paid (P1, before cycle 19's reviewer)
+## X60. A statement that restates what is left reads as paid (P1; folded into C12 after closing review C30)
 - Observed (gates 231 and 234, run): a $100 statement, $60 paid, then a newer own statement of $40. BillTap takes $40 as the cycle's whole amount and subtracts the $60: $0, paid, with $40 owed. Same at f91b06b and 9a63d7d.
 - Text: 03:108 makes a verified statement's amount the expected amount, and 07 step 4 subtracts every counted payment. 03:161 treats only a past-due amount as a balance of its date. No text says what a second own statement's amount means after a payment.
 - Why not in C12: reading the amount as a balance of its date repairs this and breaks a payment dated on its statement's date (gate 234, element 1). It needs a rule that tells a restated remainder from a repeated bill.
