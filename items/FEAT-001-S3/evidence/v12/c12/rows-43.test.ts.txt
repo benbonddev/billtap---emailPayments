@@ -1,0 +1,19 @@
+import { run, start, claim, amt, ret, rem, OCT, Variant } from './drv';
+const perm = (a: any[]): any[][] => a.length < 2 ? [a] : a.flatMap((x, i) => perm([...a.slice(0, i), ...a.slice(i + 1)]).map((r) => [x, ...r]));
+const pay = (id: string, c: number, d: string): any => ({ n: id, pay: [id, c, d] });
+const own = (n: string, c: number, d: string, dm = 'statement'): any => ({ n, claims: [claim('statement', [amt(c, 'statement_balance')], d, dm)] });
+const none = (d: string): any => ({ n: 'none', claims: [claim('statement', [], d)] });
+const nx = (d: string): any => ({ n: 'z', claims: [claim('statement', [amt(7000, 'statement_balance'), amt(0, 'past_due')], d)] });
+const R = (id: string, c: number, d: string): any => ({ ...(ret('r' + id, c, d, id) as any), after: id });
+const ok = (o: any[]): boolean => o.every((e, i) => e.after === undefined || o.slice(0, i).some((q) => q.n === e.after));
+const a6 = pay('a', 6000, '2026-10-01'), b4 = pay('b', 4000, '2026-10-08'), z = nx('2026-11-05');
+test('C31', () => { const L: string[] = []; for (const kind of ['fixed', 'unset', 'varies']) for (const [n, ev, w] of [
+  ['F1', [a6, own('o', 4000, '2026-10-05'), b4, z, R('b', 4000, '2026-11-08')], 4000], ['F1, a returned', [a6, own('o', 4000, '2026-10-05'), b4, z, R('a', 6000, '2026-11-08')], 6000],
+  ['F1 own zero', [a6, own('o', 4000, '2026-10-05'), b4, own('oz', 0, '2026-10-12'), R('b', 4000, '2026-10-15')], 4000], ['F1 none first', [none('2026-09-25'), a6, own('o', 4000, '2026-10-05'), b4, z, R('b', 4000, '2026-11-08')], 4000],
+  ['F1 undated', [a6, own('o', 4000, '2026-10-15', 'due'), b4, z, R('b', 4000, '2026-11-08')], 4000],
+  ['fee repeat', [own('o1', 10000, '2026-09-25'), pay('a', 2000, '2026-10-01'), own('o2', 10000, '2026-10-05'), pay('b', 10000, '2026-10-08'), z, R('b', 10000, '2026-11-08')], 10000],
+  ['halves', [pay('a', 5000, '2026-10-01'), own('o', 5000, '2026-10-05'), pay('b', 5000, '2026-10-08'), z, R('b', 5000, '2026-11-08')], 5000],
+  ['27 day before', [own('o', 10000, '2026-09-28'), pay('a', 10000, '2026-09-27'), pay('b', 10000, '2026-10-06'), z, R('a', 10000, '2026-11-08')], 0], ['27 same day', [own('o', 10000, '2026-09-28'), pay('a', 10000, '2026-09-28'), pay('b', 10000, '2026-10-06'), z, R('a', 10000, '2026-11-08')], 0], ['27 day after', [own('o', 10000, '2026-09-28'), pay('a', 10000, '2026-09-29'), pay('b', 10000, '2026-10-06'), z, R('a', 10000, '2026-11-08')], 0],
+  ['27 b returned', [own('o', 10000, '2026-09-28'), pay('a', 10000, '2026-09-27'), pay('b', 10000, '2026-10-06'), z, R('b', 10000, '2026-11-08')], 0], ['27 both', [own('o', 10000, '2026-09-28'), pay('a', 10000, '2026-09-27'), pay('b', 10000, '2026-10-06'), z, R('a', 10000, '2026-11-08'), R('b', 10000, '2026-11-09')], 10000],
+  ['reminder', [own('o1', 10000, '2026-09-25'), pay('a', 10000, '2026-10-01'), own('o2', 10000, '2026-10-03'), pay('b', 10000, '2026-10-06'), nx('2026-10-20'), R('a', 10000, '2026-10-24')], 0],
+] as any[]) { const T: any = {}; const all = perm(ev).filter(ok); for (const v of ['built', 'cand'] as Variant[]) { const t: any = {}; for (const o of all) { const r = rem(v, run(v, start({ kind }), o), OCT); t[r] = (t[r] ?? 0) + 1; } T[v] = t; } L.push(`${kind} ${n} want ${w} ${JSON.stringify(T)}`); } console.log(L.join('\n')); }, 600000);

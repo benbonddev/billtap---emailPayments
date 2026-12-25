@@ -2204,3 +2204,11 @@ The re-gates are spent. STOP-19.
 ## 90. Gate 252: cleared
 
 It rebuilt both rules from the text: 144,000 runs against its own ledger with no figure wrong and none newly dependent on order beyond the two stated limits. Notes folded: C13's number rule moves the whole of stage 3; two notices, the older read last. The data-control line it asks for is in B3 already.
+
+## 91. Closing review C31 folded
+
+- **C31-1, High.** The cap under a $0.00 took a payment off an amount that already reflected it. $60 paid, the only statement read $40, paid, $0.00, returned: $0 in all 60 orders, $40 as built.
+- *The reviewer's amendment*, less only later payments, misses the $60 returned instead: $0 against $60, as built $60. Step 5 on the statement's own date gives both.
+- *The other side* (gate 234): the payment of a statement made a day early is not in it. Equal amount within five days separates it from a remainder only where the amount is known to be the whole bill; half and half ($50, a statement of $50, $50) shows why. On a bill that varies nothing tells, and the figure stays as built, toward owing.
+- *The principle:* a $0.00 already tells what is owed after a return, as built. The cap may lower it only where a payment is known to cover it.
+- *Checked:* 1432 tests with the two lists. The finding's histories, their counter-cases and halves, each in every order on three kinds of bill. 44,736 runs of ledger histories in two thirds of which the first statement was never read: none newly low, one newly high, no history newly dependent on order. The earlier 45,813 runs unchanged. Every earlier row unchanged but (27) on a varying bill.

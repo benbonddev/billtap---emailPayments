@@ -336,7 +336,10 @@ of one date, the larger. A $0.00 says what is still owed, not what the bill was.
 balance and closes nothing; a closure that rested on a lower amount becomes its $0.00 balance. The amount is not always all
 that is owed: a late charge comes after it. So each figure
 the biller showed for the cycle is also worked forward from its own date (03:161, 07 step 5).
-In one line: owed = the smaller of the $0.00 worked forward, and the larger of (the amount less the payments that stand) and
+A statement's amount can already be less a payment, so under a $0.00 it is worked
+forward from its own date too (05 MN-62), but for a payment of the same amount in the five days before it where that amount
+is known to be the whole bill.
+In one line: owed = the smaller of the $0.00 worked forward, and the larger of (what the amount leaves) and
 (each shown figure worked forward). And whatever balance the cycle keeps, it never owes less than a figure shown that is
 not older than that balance still leaves, worked forward (03:161). This only raises: 05 MN-01 governs over 03:21 where a
 notice that later payments had answered is read last, so it lowers nothing, and the bill errs toward owing as before. A figure shown is a past-due amount, or the newest amount of the cycle's own statements

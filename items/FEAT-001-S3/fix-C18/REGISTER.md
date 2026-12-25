@@ -690,3 +690,4 @@ RAISE-X33.md verbatim. Truth: confirmed on a constructed state. Relationship: un
 - Gate 248: incomplete, one element (MN-01), folded; notes to X62 and X55. X28: C13, C18-13, Slice 6.
 - Gate 251: incomplete, two elements of text; folded. Owed: C18-12 (42). Notes: C13's card under rule 2, C13's cost, C29 in D-016.
 - Gate 252: cleared. Notes folded: stage 3 read whole under C13 rule 2; two notices.
+- C31-1 (High, `07_CYCLES/C31.closer.md`): confirmed by run. Owed: C12's paragraph on what a statement's amount leaves; C18-12 (27) as changed, (43).
