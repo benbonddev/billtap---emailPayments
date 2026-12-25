@@ -1,0 +1,15 @@
+Assessor 258. Throwaway code: switchable copies of 9a63d7d, not proposed code.
+Forms: pre = f91b06b; built = 9a63d7d; W = C12 as written, from the packet's text; S = the smaller rule of Triage 23.
+$50x360 means $50 in 360 reading orders. A payment is always read before its own return.
+1  the rule against 9a63d7d (FORM in src/engine/taken.ts switches the forms); 1b the one line tried for X61
+2  rows.js   the gates' histories        3  new.js    the new wrong figures
+4  pinned.js rows of C18-12 as the design pins them
+5  chips.js, x61.js, more.js, late55.js   the tickets and the limits
+6  sweep.js  final comparison, ten draws of 16,000 histories, four orders each, seeds 301 to 310
+7  earlier draws with other forms: R0 nearest set without the exception, SL small rule with marks up to five days late,
+   A every payment by its date, ON/OE/OZ and K* intermediate forms (seeds 101 to 110, 61 to 70). S there is before the
+   undated amount and the $0.00 of another amount's date were settled. Its "unseen" rows have a flaw in the true figure
+   where an unseen payment equals a known one posted the same day; file 6 has it corrected.
+8  examples of what is newly too low
+To run: compile each copy to JavaScript, set A258_DIST to the folder that holds built/, rule/, f91/ and x61/.
+In sweep output, "hidden" means a charge that no email with a readable date showed.

@@ -550,10 +550,11 @@ All four are pre-existing at baa5d7c and before C10a, and are named in C10d as o
 - Why not in C12: reading the amount as a balance of its date repairs this and breaks a payment dated on its statement's date (gate 234, element 1). It needs a rule that tells a restated remainder from a repeated bill.
 - Acceptance: the case above, $40; a repeated $100 after $100 paid; a corrected $80 with nothing paid; a payment on the statement's own date.
 
-## X61. Deleting BillTap's entry of a returned payment hides the debt under a $0.00 (P2 candidate; to be ranked with X55 before cycle 19)
+## X61. Deleting BillTap's entry of a returned payment hides the debt under a $0.00 (P1 by Triage 23; goes with C12)
+- Triage 23: on an earlier cycle closed by the next statement's $0.00, `f91b06b` gave $100 where the statement was read first, so repair 4's C10b spread it there. Direction: the engine ignores a link to an entry the host no longer lists. Tried as one line in `evidence/1b-x61-one-line.diff` of dispatch 258.
 - Observed (research v19, M03, run at 9a63d7d): one transfer held by both sides, linked or paired, on a cycle with a $0.00 closure or balance. The return reopens it, $100. The user then deletes the entry in BillTap: $0, paid. The return wrote `linkedPaymentId` and a failed overlay on the entry; with the entry gone, step 5 adds back neither side. Without a $0.00 the cycle owes $100.
 - Declared: HANDOFF (about line 489) ends the link when the entry disappears, an S6 duty that is unbuilt; the engine reads the stored link whether or not the entry is in the host read. Same at f91b06b by reading.
 - Not C12's: no other payment covers here. To settle: whether the engine ignores a link to an entry the host no longer lists, or S6 alone ends it.
 
-## X62. A move to a replacing occurrence overwrites newer figures of the target (P3 candidate; to be ranked with X55)
+## X62. A move to a replacing occurrence overwrites newer figures of the target (P2 by Triage 23; the same as T-X2 (a), to be merged)
 - Read at gate 248, and in round c14: `move_cycle_state` copies the source's fields over the target's (`state.ts:186-199`), its statement date, amount and balance included, also where the target has read a newer statement. C12 joins the two sets of figures and leaves the rest as built.

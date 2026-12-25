@@ -1,0 +1,36 @@
+N1 BillTap 50, $100 stated, $50 paid Oct 2 marked Oct 4, $50 stated Oct 3, $50 paid Oct 8, own 0, returned | true $50 | pre $0x120 $50x240 | built $50x360 | W $0x360 | S $50x360
+N1 with next 0 | true $50 | pre $0x252 $50x108 | built $50x360 | W $0x360 | S $50x360
+N1 unset | true $50 | pre $0x252 $50x108 | built $50x360 | W $0x360 | S $50x360
+N1 varies | true $50 | pre $0x252 $50x108 | built $50x360 | W $50x360 | S $50x360
+N1 mark dated Oct 2 | true $50 | pre $0x252 $50x108 | built $50x360 | W $50x360 | S $50x360
+N2 BillTap 100, $130 stated (30 carried), $30 paid Oct 2 marked Oct 4, $100 stated Oct 3, $100 paid Oct 8, returned | true $100 | pre $0x120 $70x108 $100x132 | built $100x360 | W $70x360 | S $100x360
+N2 first unread | true $100 | pre $0x20 $70x20 $100x20 | built $100x60 | W $70x60 | S $100x60
+N2 mark dated Oct 2 | true $100 | pre $0x120 $70x108 $100x132 | built $100x360 | W $100x360 | S $100x360
+N3 X60, mark a day late, no 0 | true $40 | pre $0x6 | built $0x6 | W $0x6 | S $0x6
+N4 second charge the size of the payment | true $100 | pre $0x270 $100x90 | built $100x360 | W $0x360 | S $0x360
+N5 $100 paid Oct 9, own 0 Oct 11, new $100 stated Oct 14 | true $100 | pre $0x6 | built $0x3 $100x3 | W $0x3 $100x3 | S $100x6
+N5 then $100 paid Oct 20, next 0, returned | true $100 | pre $0x282 $100x78 | built $100x360 | W $0x300 $100x60 | S $100x360
+N6 as N5 with $100 stated Sep 28 first | true $100 | pre $0x1974 $100x546 | built $100x2520 | W $0x2100 $100x420 | S $100x2520
+N6 without the last three | true $100 | pre $0x24 | built $0x12 $100x12 | W $0x12 $100x12 | S $100x24
+N7 as gate 256 A2, the $100 statement undated | true $50 | pre $0x252 $50x108 | built $50x360 | W $0x360 | S $50x360
+
+built
+    {"t":"own","cents":10000,"date":"2026-09-28"} -> R7.statement   owes 100 expected
+    {"t":"own","cents":5000,"date":"2026-10-03"} -> R7.statement   owes 50 expected
+    {"t":"pay","id":"a","cents":5000,"on":"2026-10-04"} -> -   owes 0 expected
+    {"t":"pay","id":"b","cents":5000,"on":"2026-10-08"} -> -   owes 0 expected
+    {"t":"own","cents":0,"date":"2026-10-20"} -> R7.statement   owes 0 closed
+    {"t":"ret","id":"b","cents":5000,"on":"2026-10-22"} -> R6.failed.reopen payment_reopened:high  owes 50 balance
+W
+    {"t":"own","cents":10000,"date":"2026-09-28"} -> R7.statement   owes 100 expected
+    {"t":"own","cents":5000,"date":"2026-10-03"} -> R7.statement   owes 50 expected
+    {"t":"pay","id":"a","cents":5000,"on":"2026-10-04"} -> -   owes 0 expected
+    {"t":"pay","id":"b","cents":5000,"on":"2026-10-08"} -> -   owes 0 expected
+    {"t":"own","cents":0,"date":"2026-10-20"} -> R7.statement   owes 0 closed
+    {"t":"ret","id":"b","cents":5000,"on":"2026-10-22"} -> R6.failed.correct payment_corrected:medium  owes 0 balance
+
+W0 = the written rule without gate 257's exception for a payment of exactly the statement's amount
+N5 $100 paid Oct 9, own 0 Oct 11, new $100 stated Oct 14 | true $100 | pre $0x6 | built $0x3 $100x3 | W0 $100x6 | W $0x3 $100x3
+N5 then $100 paid Oct 20, next 0, returned | true $100 | pre $0x282 $100x78 | built $100x360 | W0 $100x360 | W $0x300 $100x60
+N6 as N5 with $100 stated Sep 28 first | true $100 | pre $0x1974 $100x546 | built $100x2520 | W0 $0x2100 $100x420 | W $0x2100 $100x420
+N6 without the last three | true $100 | pre $0x24 | built $0x12 $100x12 | W0 $0x12 $100x12 | W $0x12 $100x12

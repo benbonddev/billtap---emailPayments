@@ -1,0 +1,10 @@
+## W NEWLOW 5 with a figure above BillTap amount read: 1
+{"kind":"unset","owed":100,"truth":90,"built":100,"rule":0,"ev":["own $100 10-04","own $200 10-15","own $100 10-23","p2 paid $60 10-26","p1 paid $100 10-27","p0 paid $50 10-29","next0 $0 11-02","p1 back 11-03"]}
+-- others
+{"kind":"unset","owed":100,"truth":100,"built":100,"rule":0,"ev":["own $100 10-02","own $100 10-04","own $100 10-09","p1 paid $100 10-09","p0 paid $100 10-31","next0 $0 11-05","p0 back 11-11"]}
+{"kind":"unset","owed":100,"truth":50,"built":60,"rule":0,"ev":["p0 paid $100 10-09","own $0 10-11","own $100 10-14","p2 paid $60 10-25","p1 paid $50 11-01","next0 $0 11-03","p2 back 11-05"]}
+{"kind":"unset","owed":100,"truth":100,"built":100,"rule":80,"ev":["own $100 10-01","own $100 10-16","own $100 10-24","p0 paid $20 10-28","p1 paid $100 11-03","next0 $0 11-11","p1 back 11-12"]}
+{"kind":"unset","owed":100,"truth":100,"built":100,"rule":60,"ev":["own $100 09-21","own $100 10-02","p0 paid $40 10-04","p1 paid $100 10-30","next0 $0 11-06","p1 back 11-12"]}
+## S NEWLOW 1 with a figure above BillTap amount read: 0
+-- others
+{"kind":"varies","owed":100,"truth":50,"built":60,"rule":0,"ev":["own $100 09-25","p2 paid $50 10-07","own $50 10-10","p2 back 10-12","p1 paid $50 11-06","next0 $0 11-13","p0 paid $60 11-17","next0 $0 11-20","p0 back 11-27"]}

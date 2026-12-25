@@ -1,0 +1,47 @@
+// Rows of C18-12 as the design pins them, on the built engine, the written rule and the small rule. `pin` is the design's figure.
+const { FORMS, F, pay, ret, own, next0, notice, S, O, N, built, rule } = require('./rows.js'); const { orders, run } = require('./harness.js');
+const M = (owed, kind = 'fixed') => ({ owed: owed * 100, kind, dues: ['2026-05-01', '2026-06-01', '2026-07-01'] }); const A = '2026-04-', Y = '2026-05-';
+const Q = (owed, kind = 'fixed') => ({ owed: owed * 100, kind, dues: ['2026-10-15', '2026-11-15', '2026-12-15'] });
+const R = [
+  ['(1)', M(100), 0, [pay('a', 100, A + '28'), pay('b', 100, Y + '06'), next0(Y + '10'), ret('a', 100, Y + '20')]],
+  ['(2)', M(100), 50, [pay('a', 100, A + '28'), pay('b', 50, Y + '06'), next0(Y + '10'), ret('a', 100, Y + '20')]],
+  ['(5)', M(100), 40, [pay('a', 60, A + '28'), pay('b', 100, Y + '06'), next0(Y + '10'), ret('b', 100, Y + '20')]],
+  ['(6)', M(100), 100, [pay('a', 150, A + '28'), next0(Y + '10'), ret('a', 150, Y + '20')]],
+  ['(7)', M(100), 100, [pay('a', 100, A + '28'), pay('b', 100, Y + '06'), next0(Y + '10'), ret('a', 100, Y + '20'), ret('b', 100, Y + '22')]],
+  ['(8) 60 unseen 40', M(100), 60, [pay('a', 60, A + '28'), next0(Y + '10'), ret('a', 60, Y + '20')]],
+  ['(15) own 0', M(100), 0, [pay('a', 100, A + '20'), pay('b', 100, A + '24'), own(0, A + '28'), ret('a', 100, Y + '03')]],
+  ['(16) own 100 first', M(100), 0, [own(100, A + '10'), pay('a', 100, A + '20'), pay('b', 100, A + '24'), own(0, A + '28'), ret('a', 100, Y + '03')]],
+  ['(17) varies no amount', M(100, 'varies'), 100, [pay('a', 100, A + '28'), pay('b', 100, Y + '06'), next0(Y + '10'), ret('a', 100, Y + '20')]],
+  ['(17) varies own 100', M(100, 'varies'), 0, [own(100, A + '10'), pay('a', 100, A + '28'), pay('b', 100, Y + '06'), next0(Y + '10'), ret('a', 100, Y + '20')]],
+  ['(21) fixed 80 own 150', M(80), 100, [own(150, A + '10'), pay('a', 100, A + '28'), pay('b', 50, Y + '06'), next0(Y + '10'), ret('a', 100, Y + '20')]],
+  ['(21) own 100, own 0, next 0', M(80), 100, [own(100, A + '10'), pay('a', 100, A + '20'), own(0, A + '28'), next0(Y + '06'), ret('a', 100, Y + '09')]],
+  ['(21) closure on a lower amount', M(80), 50, [own(150, A + '10'), pay('a', 100, A + '24'), pay('b', 150, A + '26'), next0(Y + '06'), ret('b', 150, Y + '09')]],
+  ['(21) three own', M(80), 10, [own(90, A + '15'), own(100, A + '20'), own(0, A + '25', { none: true }), pay('a', 100, A + '28'), pay('b', 90, Y + '06'), next0(Y + '20'), ret('a', 100, Y + '22')]],
+  ['(24) two notices', Q(100), 20, [notice(100, N + '01'), pay('a', 100, N + '02'), notice(20, N + '04'), pay('b', 20, N + '05'), next0(N + '08'), ret('b', 20, N + '10')]],
+  ['(24) paid late and twice', Q(100), 0, [notice(100, N + '01'), pay('a', 100, N + '02'), pay('b', 100, N + '03'), next0(N + '05'), ret('a', 100, N + '08')]],
+  ['(27) paid Sep 27', Q(100), 0, [own(100, S + '28'), pay('a', 100, S + '27'), pay('b', 100, O + '06'), next0(O + '20'), ret('a', 100, O + '24')]],
+  ['(27) paid Sep 28', Q(100), 0, [own(100, S + '28'), pay('a', 100, S + '28'), pay('b', 100, O + '06'), next0(O + '20'), ret('a', 100, O + '24')]],
+  ['(27) paid Sep 29, both returned', Q(100), 100, [own(100, S + '28'), pay('a', 100, S + '29'), pay('b', 100, O + '06'), next0(O + '20'), ret('a', 100, O + '24'), ret('b', 100, O + '25')]],
+  ['(29)', Q(100), 30, [pay('a', 100, O + '20'), next0(N + '02'), notice(30, N + '08'), pay('b', 30, N + '10'), ret('b', 30, N + '14')]],
+  ['(32)', Q(100), 50, [own(40, O + '05'), own(100, O + '08'), pay('a', 50, O + '20'), pay('b', 80, O + '23'), next0(N + '06'), ret('b', 80, N + '13')]],
+  ['(35) repeat on Oct 3', Q(100), 0, [own(100, S + '25'), pay('a', 100, O + '01'), own(100, O + '03'), pay('b', 100, O + '06'), next0(O + '27'), ret('a', 100, O + '29')]],
+  ['(35) own 100 then 80', Q(100), 0, [own(100, S + '25'), own(80, S + '28'), pay('a', 80, O + '05'), pay('b', 80, O + '09'), next0(O + '27'), ret('a', 80, O + '29')]],
+  ['(36) 70 then 20', Q(100), 20, [own(100, S + '20'), pay('a', 30, S + '25'), own(70, S + '28'), pay('b', 50, O + '02'), own(20, O + '08')]],
+  ['(36) the 60 then returned', Q(100), 60, [own(100, S + '25'), pay('a', 60, O + '01'), own(40, O + '05'), pay('b', 40, O + '08'), ret('a', 60, O + '12')]],
+  ['(36) 100 repeated Oct 5', Q(100), 0, [own(100, S + '25'), pay('a', 100, O + '01'), own(100, O + '05')]],
+  ['(36) 80 paid, then own 80', Q(100), 0, [own(100, S + '25'), pay('a', 80, O + '01'), own(80, O + '05')]],
+  ['(38) 60 and 40 paid, own 45', Q(100), 5, [own(100, S + '25'), pay('a', 60, O + '01'), pay('b', 40, O + '03'), own(45, O + '11')]],
+  ['(40) sent-dated return', Q(100), 60, [own(100, O + '01'), pay('a', 40, O + '03'), own(60, O + '06'), pay('b', 60, O + '08'), ret('b', 60, O + '13', { sent: true })]],
+  ['(43) fee makes up a payment', Q(100), 100, [own(100, S + '25'), pay('a', 20, O + '01'), own(100, O + '05'), pay('b', 100, O + '08'), next0(N + '05'), ret('b', 100, N + '08')]],
+  ['(43) two before one statement', Q(100), 0, [pay('a', 100, S + '26'), pay('b', 100, S + '27'), own(100, S + '28'), next0(N + '05'), ret('a', 100, N + '08')]],
+  ['(43) reminder crossed', Q(100), 0, [own(100, S + '25'), pay('a', 40, O + '01'), own(60, O + '10'), pay('b', 60, O + '13'), own(60, O + '15')]],
+  ['(44) 110 stated', Q(100), 10, [own(100, S + '25'), pay('a', 100, O + '04'), own(110, O + '05')]],
+  ['(44) halves', Q(100), 0, [own(100, S + '25'), pay('a', 50, O + '01'), pay('b', 50, O + '04'), own(50, O + '05')]],
+  ['(44) limit, 95 stated', Q(100), 75, [own(100, S + '25'), pay('a', 20, O + '03'), own(95, O + '06')]],
+  ['(44) limit, own 40 the same day', Q(100), 40, [own(100, S + '25'), pay('a', 100, O + '04'), own(40, O + '04')]],
+  ['(45) 200 undated', Q(100), 200, [own(200, O + '02', { undated: true }), pay('a', 200, O + '03'), next0(N + '05'), ret('a', 200, N + '08')]],
+  ['(46) new 30 crossed', Q(100), 0, [own(100, S + '20'), pay('a', 100, O + '01'), pay('b', 30, O + '08'), own(30, O + '09')]],
+  ['small rule: parts in five days, then overpaid', Q(100), 0, [own(100, S + '28'), pay('a', 60, O + '01'), pay('b', 40, O + '02'), pay('c', 40, O + '10'), next0(N + '05'), ret('c', 40, N + '08')]],
+];
+const tally = (E, cfg, ev) => { const m = {}; for (const o of orders(ev)) { const v = run(E, cfg, o).owes / 100; m[v] = (m[v] ?? 0) + 1; } return Object.entries(m).map(([k, v]) => `$${k}x${v}`).join(' '); };
+for (const [name, cfg, pin, ev] of R) { const b = tally(built, cfg, ev); const o = []; for (const f of ['W', 'S']) { Object.assign(rule.form, FORMS[f]); o.push(tally(rule, cfg, ev)); } console.log(`${o[0].startsWith(`$${pin}x`) && !o[0].includes(' ') ? '      ' : 'W-DIFF'} ${o[1] === o[0] ? '      ' : 'S-DIFF'} ${name} | design $${pin} | built ${b} | W ${o[0]} | S ${o[1]}`); }

@@ -1,0 +1,39 @@
+              (1) | design $0 | built $100x12 | W $0x12 | S $0x12
+              (2) | design $50 | built $100x12 | W $50x12 | S $50x12
+              (5) | design $40 | built $100x12 | W $40x12 | S $40x12
+              (6) | design $100 | built $150x3 | W $100x3 | S $100x3
+              (7) | design $100 | built $200x30 | W $100x30 | S $100x30
+              (8) 60 unseen 40 | design $60 | built $60x3 | W $60x3 | S $60x3
+              (15) own 0 | design $0 | built $100x12 | W $0x12 | S $0x12
+              (16) own 100 first | design $0 | built $100x60 | W $0x60 | S $0x60
+              (17) varies no amount | design $100 | built $100x12 | W $100x12 | S $100x12
+              (17) varies own 100 | design $0 | built $100x60 | W $0x60 | S $0x60
+              (21) fixed 80 own 150 | design $100 | built $100x60 | W $100x60 | S $100x60
+              (21) own 100, own 0, next 0 | design $100 | built $100x60 | W $100x60 | S $100x60
+              (21) closure on a lower amount | design $50 | built $150x60 | W $50x60 | S $50x60
+              (21) three own | design $10 | built $100x2520 | W $10x2520 | S $10x2520
+              (24) two notices | design $20 | built $20x360 | W $20x360 | S $20x360
+              (24) paid late and twice | design $0 | built $100x60 | W $0x60 | S $0x60
+              (27) paid Sep 27 | design $0 | built $100x60 | W $0x60 | S $0x60
+              (27) paid Sep 28 | design $0 | built $100x60 | W $0x60 | S $0x60
+              (27) paid Sep 29, both returned | design $100 | built $200x180 | W $100x180 | S $100x180
+              (29) | design $30 | built $0x20 $30x40 | W $30x60 | S $30x60
+              (32) | design $50 | built $80x360 | W $50x360 | S $50x360
+              (35) repeat on Oct 3 | design $0 | built $100x360 | W $0x360 | S $0x360
+              (35) own 100 then 80 | design $0 | built $80x360 | W $0x360 | S $0x360
+              (36) 70 then 20 | design $20 | built $0x120 | W $20x120 | S $20x120
+              (36) the 60 then returned | design $60 | built $0x60 | W $60x60 | S $60x60
+              (36) 100 repeated Oct 5 | design $0 | built $0x6 | W $0x6 | S $0x6
+       S-DIFF (36) 80 paid, then own 80 | design $0 | built $0x6 | W $0x6 | S $80x6
+       S-DIFF (38) 60 and 40 paid, own 45 | design $5 | built $0x24 | W $5x24 | S $45x24
+              (40) sent-dated return | design $60 | built $20x60 | W $60x60 | S $60x60
+              (43) fee makes up a payment | design $100 | built $100x360 | W $100x360 | S $100x360
+              (43) two before one statement | design $0 | built $100x60 | W $0x60 | S $0x60
+              (43) reminder crossed | design $0 | built $0x120 | W $0x120 | S $0x120
+       S-DIFF (44) 110 stated | design $10 | built $10x6 | W $10x6 | S $110x6
+              (44) halves | design $0 | built $0x24 | W $0x24 | S $0x24
+       S-DIFF (44) limit, 95 stated | design $75 | built $75x6 | W $75x6 | S $95x6
+              (44) limit, own 40 the same day | design $40 | built $0x6 | W $40x6 | S $40x6
+              (45) 200 undated | design $200 | built $200x12 | W $200x12 | S $200x12
+       S-DIFF (46) new 30 crossed | design $0 | built $0x24 | W $0x24 | S $30x24
+       S-DIFF small rule: parts in five days, then overpaid | design $0 | built $40x360 | W $0x360 | S $40x360

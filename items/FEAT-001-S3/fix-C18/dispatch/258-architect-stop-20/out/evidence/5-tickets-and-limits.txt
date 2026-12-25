@@ -1,0 +1,75 @@
+X55 (1) $60 paid, $0.00 twice, returned between | true $0 | pre $0x9 $60x3 | built $0x9 $60x3 | W $0x9 $60x3 | S $0x9 $60x3
+X55 (2) both paid returned, one after the later $0.00 | true $100 | pre $0x52 $100x56 $200x72 | built $100x150 $200x30 | W $100x180 | S $100x180
+X55 row that breaks the prototype | true $0 | pre $0x7 $40x5 | built $0x6 $40x6 | W $0x6 $40x6 | S $0x6 $40x6
+X56 (a) rest: BillTap 150, notice $20, $60 paid and returned | true $20 | pre $20x2 $150x1 | built $20x2 $150x1 | W $20x2 $150x1 | S $20x2 $150x1
+X56 (c) own $0 and own $100 of one date, $100 paid before, returned | true $100 | pre $0x3 $100x9 | built $100x9 $200x3 | W $100x9 $200x3 | S $100x9 $200x3
+X56 (d) undated own $0 beside own $100 | true $100 | pre $100x2 | built $100x2 | W $100x2 | S $100x2
+X61 pre with a $0.00 | after the return 100 | entry deleted 100 | true 100
+X61 pre no $0.00 | after the return 100 | entry deleted 100 | true 100
+X61 built with a $0.00 | after the return 100 | entry deleted 0 | true 100
+X61 built no $0.00 | after the return 100 | entry deleted 100 | true 100
+X61 W with a $0.00 | after the return 100 | entry deleted 0 | true 100
+X61 W no $0.00 | after the return 100 | entry deleted 100 | true 100
+X61 S with a $0.00 | after the return 100 | entry deleted 0 | true 100
+X61 S no $0.00 | after the return 100 | entry deleted 100 | true 100
+X62 pre | new cycle owes 45 | after the older $0.00 cycle moves onto it 0 closed | true 45
+X62 built | new cycle owes 45 | after the older $0.00 cycle moves onto it 0 closed | true 45
+X62 W | new cycle owes 45 | after the older $0.00 cycle moves onto it 0 closed | true 45
+X62 S | new cycle owes 45 | after the older $0.00 cycle moves onto it 0 closed | true 45
+--- X61, by reading order and kind of $0.00
+X61 next $0.00 pre {"$100 then $100":5,"$0 then $0":3,"$0 then $100":2,"$100 then $0":2} | true $100 then $100
+X61 next $0.00 built {"$100 then $0":8,"$100 then $100":4} | true $100 then $100
+X61 next $0.00 S {"$100 then $0":8,"$0 then $100":4} | true $100 then $100
+X61 own $0.00 pre {"$100 then $0":6,"$0 then $0":4,"$100 then $100":2} | true $100 then $100
+X61 own $0.00 built {"$100 then $0":8,"$100 then $100":4} | true $100 then $100
+X61 own $0.00 S {"$100 then $0":8,"$0 then $100":4} | true $100 then $100
+
+X61 next $0.00 | pre {"$100 then $100":2,"$0 then $0":1} | true $100 then $100
+X61 next $0.00 | built {"$100 then $0":3} | true $100 then $100
+X61 next $0.00 | built + link ends {"$100 then $100":3} | true $100 then $100
+X61 next $0.00 | W {"$100 then $0":3} | true $100 then $100
+X61 next $0.00 | S {"$100 then $0":3} | true $100 then $100
+X61 own $0.00 | pre {"$100 then $0":2,"$0 then $0":1} | true $100 then $100
+X61 own $0.00 | built {"$100 then $0":3} | true $100 then $100
+X61 own $0.00 | built + link ends {"$100 then $100":3} | true $100 then $100
+X61 own $0.00 | W {"$100 then $0":3} | true $100 then $100
+X61 own $0.00 | S {"$100 then $0":3} | true $100 then $100
+X61 none | pre {"$100 then $100":1} | true $100 then $100
+X61 none | built {"$100 then $100":1} | true $100 then $100
+X61 none | built + link ends {"$100 then $100":1} | true $100 then $100
+X61 none | W {"$100 then $100":1} | true $100 then $100
+X61 none | S {"$100 then $100":1} | true $100 then $100
+
+X56 (d) undated own $0 beside own $100, $100 paid the day before it | true $0 | pre $0x6 | built $0x3 $100x3 | W $0x3 $100x3 | S $0x3 $100x3
+limit: $80 paid Oct 1, own $80 of Oct 5 (corrected, crossed) | true $0 | pre $0x6 | built $0x6 | W $0x6 | S $80x6
+  the same emails, posted, and a $60 charge | true $80 | pre $0x6 | built $0x6 | W $0x6 | S $80x6
+limit: $110 stated, returned | true $110 | pre $110x12 | built $110x12 | W $110x12 | S $210x12
+limit of both: BillTap 50, only the $50 left was read | true $50 | pre $0x45 $50x15 | built $50x60 | W $0x60 | S $0x60
+limit of both: notice crossed a payment | true $0 | pre $0x120 $40x240 | built $0x120 $40x240 | W $40x360 | S $40x360
+gate 251: later statement beside an answered notice | true $0 | pre $0x120 | built $0x120 | W $0x60 $20x60 | S $0x60 $20x60
+N1 without a statement showing more | true $50 | pre $0x45 $50x15 | built $50x60 | W $0x60 | S $0x60
+N1, the $50 marked Oct 8 (five days) | true $50 | pre $0x252 $50x108 | built $50x360 | W $0x360 | S $50x360
+
+built
+    {"t":"own","cents":10000,"date":"2026-09-25"} -> R7.statement   owes 100 expected
+    {"t":"pay","id":"c","cents":5000,"on":"2026-10-07"} -> -   owes 50 expected
+    {"t":"own","cents":5000,"date":"2026-10-10"} -> R7.statement   owes 0 expected
+    {"t":"ret","id":"c","cents":5000,"on":"2026-10-12"} -> R6.failed.reopen payment_reopened:high  owes 50 expected
+    {"t":"pay","id":"a","cents":5000,"on":"2026-11-06"} -> -   owes 0 expected
+    {"t":"next0","date":"2026-11-13"} -> R7.statement   owes 0 balance
+    {"t":"pay","id":"b","cents":6000,"on":"2026-11-17"} -> -   owes 0 balance
+    {"t":"next0","date":"2026-11-20"} -> R7.statement   owes 0 balance
+    {"t":"ret","id":"b","cents":6000,"on":"2026-11-27"} -> R6.failed.reopen payment_reopened:high  owes 60 balance
+S
+    {"t":"own","cents":10000,"date":"2026-09-25"} -> R7.statement   owes 100 expected
+    {"t":"pay","id":"c","cents":5000,"on":"2026-10-07"} -> -   owes 50 expected
+    {"t":"own","cents":5000,"date":"2026-10-10"} -> R7.statement   owes 50 balance
+    {"t":"ret","id":"c","cents":5000,"on":"2026-10-12"} -> R6.open.alert payment_failed:high  owes 100 balance
+    {"t":"pay","id":"a","cents":5000,"on":"2026-11-06"} -> -   owes 50 balance
+    {"t":"next0","date":"2026-11-13"} -> R7.statement   owes 0 closed
+    {"t":"pay","id":"b","cents":6000,"on":"2026-11-17"} -> -   owes 0 closed
+    {"t":"next0","date":"2026-11-20"} -> R7.statement   owes 0 closed
+    {"t":"ret","id":"b","cents":6000,"on":"2026-11-27"} -> R6.failed.correct payment_corrected:medium  owes 0 closed
+short form: $100 paid, marked after the first $0.00, returned after the second | true $100 | pre $0x7 $100x5 | built $0x5 $100x7 | W $0x5 $100x7 | S $0x5 $100x7
+  with own $100 first | true $100 | pre $0x35 $100x25 | built $0x25 $100x35 | W $0x25 $100x35 | S $0x25 $100x35
+  with $50 standing and $50 marked late | true $50 | pre $0x210 $50x150 | built $0x156 $50x204 | W $0x156 $50x204 | S $0x156 $50x204

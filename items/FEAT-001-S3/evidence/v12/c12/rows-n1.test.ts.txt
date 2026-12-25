@@ -1,0 +1,10 @@
+import { run, start, claim, amt, rem, OCT, Variant } from './drv';
+const perm = (a: any[]): any[][] => a.length < 2 ? [a] : a.flatMap((x, i) => perm([...a.slice(0, i), ...a.slice(i + 1)]).map((r) => [x, ...r]));
+const pay = (id: string, c: number, d: string): any => ({ n: id, pay: [id, c, d] });
+const own = (n: string, c: number, d: string): any => ({ n, claims: [claim('statement', [amt(c, 'statement_balance')], d)] });
+const R = (id: string, c: number, d: string): any => ({ n: 'r' + id, after: id, claims: [claim('returned', [amt(c, 'paid')], d, 'payment', { confirmationNumber: id })] });
+const ok = (o: any[]): boolean => o.every((e, i) => e.after === undefined || o.slice(0, i).some((q) => q.n === e.after));
+test('external', () => { for (const owed of [5000, 10000]) for (const kind of ['fixed', 'varies']) for (const first of [true, false]) for (const day of ['2026-10-01', '2026-10-04']) {
+  const ev = [...(first ? [own('o1', 10000, '2026-09-28')] : []), own('o2', 5000, '2026-10-03'), pay('a', 5000, day), pay('b', 5000, '2026-10-10'), own('z', 0, '2026-10-12'), R('b', 5000, '2026-10-14')];
+  const out: any = {}; for (const v of ['built', 'cand'] as Variant[]) { const t: any = {}; for (const o of perm(ev).filter(ok)) { const k = rem(v, run(v, start({ kind, owed }), o), OCT); t[k] = (t[k] ?? 0) + 1; } out[v] = t; }
+  console.log('EXT owed', owed, kind, 'first100', first, 'recorded', day, JSON.stringify(out)); } });

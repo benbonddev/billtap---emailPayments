@@ -1,0 +1,27 @@
+diff -ruN built/src/engine/combine.ts x61/src/engine/combine.ts
+--- built/src/engine/combine.ts	2026-12-25 09:20:59.210460132 +0000
++++ x61/src/engine/combine.ts	2026-12-25 10:31:48.923301895 +0000
+@@ -298,6 +298,8 @@
+   for (const a of state.allocations) byAttempt.set(a.attemptId, [...(byAttempt.get(a.attemptId) ?? []), a]);
+   const lastHeld = new Map<string, Allocation | undefined>();
+   for (const [attemptId, allocations] of byAttempt) lastHeld.set(attemptId, lastHeldOf(allocations));
++  // THROWAWAY (X61): a link to an entry the host no longer lists is ended (DD-30).
++  const listed = new Set(state.host.flatMap((b) => b.occurrences.flatMap((o) => o.payments.map((p) => p.paymentId))));
+   for (const a of state.allocations) {
+     const status = allocationState(a);
+     if (a.occurrence !== key || status === 'suspended') continue;
+@@ -319,12 +321,12 @@
+         // A merged allocation counts only as the user's entry it merged into (DD-27; cycle 3, P2).
+         if (status === 'reversed' || (status === 'merged' && att.linkedPaymentId === undefined)) continue;
+         const row = { ref: att.id, amountCents: a.amountCents, paidOn: att.effectiveDate, source, status: 'accepted' as const, endedOn: null };
+-        const linkedTo = att.linkedPaymentId;
++        const linkedTo = att.linkedPaymentId !== undefined && listed.has(att.linkedPaymentId) ? att.linkedPaymentId : undefined;
+         emailPayments.push(linkedTo !== undefined ? { ...row, linkedTo } : row);
+       } else {
+         if (!oneRow) continue;
+         const row = { ref: att.id, amountCents: a.amountCents, paidOn: att.effectiveDate, source, status: att.lifecycle, endedOn: att.endedOn ?? null };
+-        const linkedTo = att.linkedPaymentId;
++        const linkedTo = att.linkedPaymentId !== undefined && listed.has(att.linkedPaymentId) ? att.linkedPaymentId : undefined;
+         emailPayments.push(linkedTo !== undefined ? { ...row, linkedTo } : row);
+       }
+     }

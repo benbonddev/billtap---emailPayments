@@ -1,0 +1,66 @@
+plain seed 301
+form	runs	right	low	low-hidden	high	falsePaid	falsePaid-hidden	falseOwed	NEWLOW	newlow-hidden	NEWHIGH	NEWHIGH-paid	newOrder	silent
+built	64000	55528	1788	2730	3954	871	636	1538	0	0	0	0	0	0
+W	64000	58198	758	3156	1888	328	660	479	0	430	19	6	0	0
+S	64000	58127	644	3096	2133	296	636	566	0	370	63	10	3	0
+vary seed 303
+form	runs	right	low	low-hidden	high	falsePaid	falsePaid-hidden	falseOwed	NEWLOW	newlow-hidden	NEWHIGH	NEWHIGH-paid	newOrder	silent
+built	64000	55296	1978	2759	3967	920	713	1511	0	0	0	0	0	0
+W	64000	57328	899	2981	2792	351	691	953	0	222	9	20	0	0
+S	64000	57381	820	2981	2818	328	685	967	0	222	21	34	2	0
+wrong seed 305
+form	runs	right	low	low-hidden	high	falsePaid	falsePaid-hidden	falseOwed	NEWLOW	newlow-hidden	NEWHIGH	NEWHIGH-paid	newOrder	silent
+built	64000	56066	2391	1584	3959	1313	434	1468	0	0	0	0	0	0
+W	64000	58315	1348	1774	2563	671	432	778	120	190	10	10	0	0
+S	64000	58345	1278	1774	2603	658	432	786	120	190	38	12	2	0
+undated seed 307
+form	runs	right	low	low-hidden	high	falsePaid	falsePaid-hidden	falseOwed	NEWLOW	newlow-hidden	NEWHIGH	NEWHIGH-paid	newOrder	silent
+built	64000	56133	2286	1522	4059	1152	349	1616	0	0	0	0	0	0
+W	64000	58512	1327	1740	2421	628	414	772	0	218	7	7	0	0
+S	64000	58488	1243	1724	2545	604	410	812	0	206	23	7	0	0
+advn seed 309
+form	runs	right	low	low-hidden	high	falsePaid	falsePaid-hidden	falseOwed	NEWLOW	newlow-hidden	NEWHIGH	NEWHIGH-paid	newOrder	silent
+built	64000	54303	2649	4956	2092	1118	1798	898	0	0	0	0	0	0
+W	64000	56032	1627	5442	899	520	1530	276	4	486	4	10	0	0
+S	64000	56559	860	5389	1192	356	1497	377	4	437	133	36	0	0
+late seed 302
+form	runs	right	low	low-hidden	high	falsePaid	falsePaid-hidden	falseOwed	NEWLOW	newlow-hidden	NEWHIGH	NEWHIGH-paid	newOrder	silent
+built	64000	56779	2658	1582	2981	1374	421	1310	0	0	0	0	0	0
+W	64000	59149	1541	1804	1506	721	424	591	1	222	6	12	1	0
+S	64000	59176	1440	1796	1588	681	424	623	1	214	20	12	1	0
+adv seed 304
+form	runs	right	low	low-hidden	high	falsePaid	falsePaid-hidden	falseOwed	NEWLOW	newlow-hidden	NEWHIGH	NEWHIGH-paid	newOrder	silent
+built	64000	54638	2860	4852	1650	1266	1872	744	0	0	0	0	0	0
+W	64000	56432	1769	5312	487	658	1690	113	4	461	8	5	0	0
+S	64000	56911	1150	5228	711	494	1636	201	4	377	74	24	1	0
+advv seed 306
+form	runs	right	low	low-hidden	high	falsePaid	falsePaid-hidden	falseOwed	NEWLOW	newlow-hidden	NEWHIGH	NEWHIGH-paid	newOrder	silent
+built	64000	54524	2885	4973	1618	1348	1851	677	0	0	0	0	0	0
+W	64000	56012	1816	5331	841	683	1702	332	0	358	9	0	0	0
+S	64000	56536	1180	5330	954	522	1692	348	0	358	106	16	0	0
+catchup seed 308
+form	runs	right	low	low-hidden	high	falsePaid	falsePaid-hidden	falseOwed	NEWLOW	newlow-hidden	NEWHIGH	NEWHIGH-paid	newOrder	silent
+built	64000	57345	3054	1397	2204	1678	488	1060	0	0	0	0	0	0
+W	64000	59848	1568	1529	1055	785	432	469	132	132	0	5	1	0
+S	64000	59965	1336	1517	1182	692	432	496	120	124	54	21	1	0
+unseen seed 310
+form	runs	right	low	low-hidden	high	falsePaid	falsePaid-hidden	falseOwed	NEWLOW	newlow-hidden	NEWHIGH	NEWHIGH-paid	newOrder	silent
+built	64000	52965	1143	0	9892	698	0	3543	0	0	0	0	0	0
+W	64000	54921	297	0	8782	137	0	2648	0	0	289	169	10	0
+S	64000	54865	264	0	8871	116	0	2700	0	0	326	181	10	0
+
+TOTALS
+runs	built 640000	W 640000	S 640000
+right	built 553577	W 574747	S 576353
+low	built 23692	W 12950	S 10215
+low-hidden	built 26355	W 29069	S 28835
+high	built 36376	W 23234	S 24597
+falsePaid	built 11738	W 5482	S 4747
+falsePaid-hidden	built 8562	W 7975	S 7844
+falseOwed	built 14365	W 7411	S 7876
+NEWLOW	built 0	W 261	S 249
+newlow-hidden	built 0	W 2719	S 2498
+NEWHIGH	built 0	W 361	S 858
+NEWHIGH-paid	built 0	W 244	S 353
+newOrder	built 0	W 12	S 20
+silent	built 0	W 0	S 0
