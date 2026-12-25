@@ -411,3 +411,4 @@ Impact round c16 folded, 2026-12-25 (§86): two more readers see a figure shown 
 Gate 248 folded, 2026-12-25 (§87): one missing element. A figure shown bounds what is owed from below and never lowers it (MN-01). C13 (X28) added as Slice 6. Escape: every check compared with a biller's ledger, where all payments are seen; no property said that an ignored email changes nothing. `rows-36-38` now counts it.
 Impact round c17 folded, 2026-12-25 (§88): no reader is broken; an unconfirmed receipt that fits both asks, and is said to.
 Gate 251 folded, 2026-12-25 (§89): a limit stated with its row (a later statement beside an answered notice), and the view's list renamed apart from the stored set. No rule changed. Escape: my ledger histories let BillTap see every payment; the view's filler was written before the list had two sources.
+Gate 252, 2026-12-25 (§90): cleared, fits as is, on C12 and C13. Three notes folded as text.

@@ -2200,3 +2200,7 @@ The re-gates are spent. STOP-19.
 - *A later own statement beside a newer, answered notice.* Run on the trial build: $0 in the 60 orders with the notice read before the last payment, $20 in the other 60; as built $0 in all. The bill has to have fallen by something BillTap never saw. Dropping the statement's figure when an ignored notice is read would lower what is owed (MN-01), so it is a limit, stated with its row.
 - *One name for two lists.* The stored set holds notices; the list the arithmetic reads also holds a later statement's amount. A view filled from the first would say paid. The facts' and the view's field is now `figuresShown`.
 - *C13.* Nothing blocking. Under the number rule the card names no scheduled payment, and says so.
+
+## 90. Gate 252: cleared
+
+It rebuilt both rules from the text: 144,000 runs against its own ledger with no figure wrong and none newly dependent on order beyond the two stated limits. Notes folded: C13's number rule moves the whole of stage 3; two notices, the older read last. The data-control line it asks for is in B3 already.
