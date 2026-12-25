@@ -2283,3 +2283,13 @@ It rebuilt both rules from the text: 144,000 runs against its own ledger with no
 - *Element 5.* An undated amount is read before the first dated one and, where larger, after it. Tried and dropped: BillTap's own amount as such an earlier reading. It would end 64 more false "paid" in 162,540 runs, and it changes what a cycle with one statement owes: two more built tests, and a question on a bill whose price rose.
 - *The limits are now complete against the runs.* 846 false "paid" are left; each is sorted by program into a named limit (`ledger-adversarial` with `FPLIST=1`). 770 are one limit, as built: no statement read shows the whole bill.
 - *Cost:* 8,121 questions against 5,641. What asks more is a part payment within five days of a changed statement or an answer.
+
+## 101. Gate 263 folded
+
+- *M1* is wording. The trial build gave all three figures; the sentence allowed another. Rule 11 now says the notice is read alone, with the three rows as examples.
+- *M2 and M5 have one cause:* the answer was a special kind of figure. "Nothing due" is now an ordinary $0.00 of its day, so rule 4 keeps the credit. An amount above $0.00 can hide none and stays the start. And everything BillTap learns afterwards about that one day, a payment, a return, a statement or a notice, is read as before the look and as after it.
+- *M3.* The five days after a $0.00 were for a payment marked late. One that follows a return has a better explanation. It is out of every figure older than that return; only where the $0.00 is unexplained without it does it count as possible, and BillTap asks.
+- *M4.* A payment on a statement's own day, exactly its amount, pays it. The day before stays a question: nobody can pay a new amount before it is stated, so the match says less.
+- *M6.* Tried and dropped: keeping refunds (X63). It makes this history ask, and changes what every refund decision writes, against MN-13's own rows. It is the first limit under which this rule reads paid and the built one did not, on a bill BillTap has right, so the owner is asked (DC-15).
+- *The gate's test, "right as built and wrong now",* is now drawn for: 121,290 wider runs. None is newly too low where BillTap's amount is right or unknown. The newly too high are notices read late, which now give what date order always gave.
+- *Ordinary months* (new): with one statement in the month, 0 questions in 60,000 less those with a second statement.

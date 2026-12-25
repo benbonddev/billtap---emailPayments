@@ -558,3 +558,8 @@ All four are pre-existing at baa5d7c and before C10a, and are named in C10d as o
 
 ## X62. A move to a replacing occurrence overwrites newer figures of the target (P2 by Triage 23; the same as T-X2 (a), to be merged)
 - Read at gate 248, and in round c14: `move_cycle_state` copies the source's fields over the target's (`state.ts:186-199`), its statement date, amount and balance included, also where the target has read a newer statement. C12 joins the two sets of figures and leaves the rest as built.
+
+## X63. A refund, then the other payment comes back (P2 proposed; new at gate 263)
+- $100 paid twice, a verified refund of one ("Is October still paid?", ROLE-14), $0.00 on the next bill, then the other payment returned. C12 reads $0, "stays paid"; $100 is owed. As built $100 with that $0.00, and $0 without it (03:114, MN-13: a refund changes no balance by itself).
+- Tried on a throwaway build: each matched refund kept on the cycle (`note_refund`), and a credit under a $0.00 taken to be paid back by that much, so the return asks, $0 or $100. It works, and changes the stored changes of every refund decision: 35 built tests, S-39's MN-13 rows among them.
+- To settle: whether the answer "Still paid" should record it instead (S6), which changes no decision. The owner is asked whether the limit stands (DC-15).

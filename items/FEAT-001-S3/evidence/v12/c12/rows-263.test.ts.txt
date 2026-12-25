@@ -1,0 +1,20 @@
+import { run, start, claim, amt, rng, OCT, Variant } from './drv';
+const perm = (a: any[]): any[][] => a.length < 2 ? [a] : a.flatMap((x, i) => perm([...a.slice(0, i), ...a.slice(i + 1)]).map((r) => [x, ...r]));
+const own = (c: number, d: string): any => ({ n: 'o' + d + c, claims: [claim('statement', [amt(c, 'statement_balance')], d)] }); const pay = (id: string, c: number, d: string): any => ({ n: id, pay: [id, c, d] });
+const ans = (c: number, d: string): any => ({ n: 'ans', answer: [c, d] }); const pd = (c: number, d: string): any => ({ n: 'pd' + d, claims: [claim('past_due', [amt(c, 'past_due')], d)] });
+const nx = (d: string): any => ({ n: 'z' + d, claims: [claim('statement', [amt(7000, 'statement_balance'), amt(0, 'past_due')], d)] });
+const R = (id: string, c: number, d: string): any => ({ n: 'r' + id, after: id, claims: [claim('returned', [amt(c, 'paid')], d, 'payment', { confirmationNumber: id })] });
+const ok = (o: any[]): boolean => o.every((e, i) => e.after === undefined || o.slice(0, i).some((q) => q.n === e.after));
+const O = '2026-10-', N = '2026-11-';
+const M1 = [own(10000, O + '01'), pay('x', 10000, O + 20), pd(11000, O + 21), pay('y', 1000, O + 24), nx(N + '01')], M2 = [own(10000, O + '01'), pay('x', 10000, O + '02'), pay('y', 10000, O + '06'), own(10000, O + '08')], Q = [own(10000, O + '01'), pay('x', 10000, O + '02'), own(10000, O + '08')];
+test('gate 263', () => { const L: string[] = []; for (const [n, ev, w, fixedOrder] of [
+  ['M1 y', [...M1, R('y', 1000, N + '02')], 1000, 2], ['M1 x', [...M1, R('x', 10000, N + '02')], 10000, 2], ['M1 one 110', [own(10000, O + '01'), pay('p', 11000, O + 20), pd(11000, O + 21), nx(N + '01'), R('p', 11000, N + '02')], 11000],
+  ['M2', [...M2, ans(0, O + 10), R('y', 10000, O + 14)], 0, 1], ['M2 both', [...M2, ans(0, O + 10), R('y', 10000, O + 14), R('x', 10000, O + 15)], 10000, 1], ['M2 single', [...Q, ans(0, O + 10), R('x', 10000, O + 14)], 10000, 1],
+  ['M3 no amount', [pay('x', 8000, O + 20), nx(N + '01'), R('x', 8000, N + '02'), pay('y', 8000, N + '03')], 0], ['M3 same day', [pay('x', 8000, O + 20), nx(N + '01'), R('x', 8000, N + '02'), pay('y', 8000, N + '02')], 0],
+  ['M3 credit', [own(10000, O + '01'), pay('x', 8000, O + 20), nx(N + '01'), R('x', 8000, N + '02'), pay('y', 8000, N + '03')], 0], ['M3 plain', [own(10000, O + '01'), pay('x', 10000, O + 20), nx(N + '01'), R('x', 10000, N + '02'), pay('y', 10000, N + '03')], 0],
+  ['M3 marked late', [own(10000, O + '01'), pay('x', 6000, O + 21), nx(N + '01'), R('x', 6000, N + '03'), pay('y', 4000, N + '04')], 6000],
+  ['M4', [own(10000, O + '01'), own(11000, O + '05'), pay('x', 11000, O + '05')], 0], ['M4 larger', [own(10000, O + '01'), own(11000, O + '05'), pay('x', 12000, O + '06')], 0],
+  ['M5', [...Q, ans(0, O + '09'), own(3000, O + '09')], 3000, 1], ['M5 before look', [...Q, own(3000, O + '09'), ans(0, O + '09')], 0, 1], ['M5 entered', [...Q, ans(2000, O + '09'), own(5000, O + '09')], 5000, 1], ['M5 then later', [...Q, ans(0, O + '09'), own(3000, O + '09'), own(3000, O + 14)], 3000, 1], ['M5 notice', [...Q, ans(0, O + 20), pd(3000, O + 20)], 3000, 1],
+  ['F4 stated twice', [pay('x', 6000, O + '01'), own(4000, O + '05'), own(4000, O + 15)], 4000], ['crossed notice, paid again', [own(10000, O + '01'), pay('x', 10000, O + 20), pd(10000, O + 22), pay('y', 10000, O + 24), nx(N + '05'), R('x', 10000, N + '08')], 0], ['F7 overpaid', [pay('x', 10000, O + 20), nx(N + '01'), R('x', 10000, N + '02')], 6000],
+  ['F6', [pay('x', 10000, O + 20), pay('y', 10000, O + 22), nx(N + '01'), R('y', 10000, N + '02')], 0],
+] as any[]) for (const [kind, owed] of [['fixed', 10000], ['varies', 10000]] as any[]) { const T: any = {}; for (const v of (fixedOrder === 1 ? ['prev', 'cand'] : ['built', 'prev', 'cand']) as Variant[]) { const t: any = {}; const all = fixedOrder ? [ev] : perm(ev).filter(ok); for (const o of all) { const k = rng(v, run(v, start({ kind, owed }), o), OCT); t[k] = (t[k] ?? 0) + 1; } T[v] = t; } L.push(`H ${n} ${kind} want ${w} ${JSON.stringify(T)}`); } console.log(L.join('\n')); }, 300000);

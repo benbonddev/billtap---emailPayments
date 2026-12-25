@@ -1,0 +1,24 @@
+import { run, start, claim, amt, ret, rem, rng, OCT } from './drv';
+let seed = Number(process.env.SEED ?? 911); const rnd = (n: number): number => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) % n; };
+const dy = (i: number): string => new Date(Date.UTC(2026, 8, 24 + Math.floor(i))).toISOString().slice(0, 10); const MARK = process.env.MARK === '1';
+// Everything happens at a time of day; the user looks at midday of day T. The biller's page is up to date.
+test('day of the answer', () => { const out: string[] = []; for (const [kind, owed] of [['fixed', 10000], ['varies', 9000], ['unset', 0], ['fixed', 12000], ['fixed', 5000]] as any[]) {
+  const T = { n: 0, right: 0, low: 0, high: 0, ask: 0, out: 0, paid: 0 }; const ex: string[] = [];
+  for (let h = 0; h < Number(process.env.N ?? 60000); h++) {
+    const T0 = 14 + rnd(20) + 0.5; const at = (d: number): number => d + (rnd(2) ? 0.2 : 0.8); const nearT = (): number => Math.floor(T0) + rnd(7) - 2;
+    const pays: any[] = Array.from({ length: 1 + rnd(4) }, (_, i) => ({ id: 'p' + i, c: [10000, 5000, 5000, 6000, 4000, 2000, 3000][rnd(7)]!, t: at(rnd(2) ? rnd(30) : nearT()), m: MARK ? rnd(3) : 0 }));
+    const dead: any[] = pays.filter(() => rnd(3) === 0).map((p) => ({ p, t: at(Math.floor(p.t) + 2 + rnd(12)) })); dead.slice().forEach((x, i) => { if (rnd(2)) pays.push({ id: 'q' + i, c: x.p.c, t: x.t + rnd(3) + 0.05, m: 0 }); });
+    const fee = rnd(2) ? [500, 3000][rnd(2)]! : 0, fd = at(rnd(2) ? 5 + rnd(25) : nearT());
+    const raw = (t: number): number => 10000 + (t >= fd ? fee : 0) - pays.filter((p) => p.t <= t && !dead.some((x) => x.p === p && x.t <= t)).reduce((s, p) => s + p.c, 0); const shown = (t: number): number => Math.max(0, raw(t));
+    const own = [...new Set([1 + rnd(8), ...(rnd(2) ? [9 + rnd(12)] : [])])].map(at), late = [...new Set(Array.from({ length: rnd(3) }, () => (rnd(2) ? nearT() : 22 + rnd(28))))].filter((d) => d > 21 && !own.some((o) => Math.floor(o) === d)).map(at); if (rnd(3) === 0 && Math.floor(T0) <= 21 && !own.some((o) => Math.floor(o) === Math.floor(T0))) own.push(at(Math.floor(T0)));
+    if (fee && ![...own, ...late].some((t) => t >= fd && shown(t) > 0) && fd > T0) continue; // a charge nothing showed
+    const ev: any[] = [...own.map((t, i) => ({ n: 'o' + i, t, v: shown(t), claims: [claim('statement', [amt(shown(t), 'statement_balance')], dy(t))] })),
+      ...late.map((t, i) => ({ n: 'L' + i, t, v: shown(t), claims: shown(t) === 0 ? [claim('statement', [amt(7000, 'statement_balance'), amt(0, 'past_due')], dy(t))] : [claim('past_due', [amt(shown(t), 'past_due')], dy(t))] })),
+      ...pays.map((p) => ({ n: p.id, t: p.t, v: p.c + (p.m ? '+' + p.m : ''), pay: [p.id, p.c, dy(p.t + p.m)] })), ...dead.map((x) => ({ ...(ret('r' + x.p.id, x.p.c, dy(x.t), x.p.id) as any), after: x.p.id, t: x.t, v: x.p.c })), { n: 'ANS', t: T0, v: shown(T0), answer: [shown(T0), dy(T0)] }];
+    const o = ev.map((e) => ({ ...e, r: e.n === 'ANS' ? e.t : e.t + (rnd(4) === 0 ? rnd(3) : 0) })).sort((a, b) => a.r - b.r); if (!o.every((e, i) => e.after === undefined || o.slice(0, i).some((q) => q.n === e.after))) continue;
+    const k0 = o.findIndex((e) => e.n === 'ANS'); if (!rng('cand', run('cand', start({ kind, owed }), o.slice(0, k0)), OCT).includes('..')) continue; const truth = shown(200);
+    const st = run('cand', start({ kind, owed }), o); const g = rng('cand', st, OCT), hi = rem('cand', st, OCT), lo = g.includes('..') ? Number(g.split('..')[0]) : hi; T.n++;
+    const k = lo < hi ? (lo <= truth && truth <= hi ? 'ask' : 'out') : hi === truth ? 'right' : hi < truth ? 'low' : 'high'; (T as any)[k]++; if (k === 'low' && hi === 0) T.paid++;
+    if (k !== 'right' && k !== 'ask') ex.push(`${k} true ${truth} got ${g} fee ${fee}@${fd} ` + o.map((e: any) => `${e.n}@${e.t.toFixed(1)}:${e.v}`).join(' ')); }
+  ex.sort((a, b) => a.length - b.length); const pick = (q: string): string[] => ex.filter((x) => x.startsWith(q)).slice(0, Number(process.env.SHOW ?? 6)); out.push(`Z ${kind} ${owed} ${JSON.stringify(T)}\n   ` + [...pick('low'), ...pick('high'), ...pick('out')].join('\n   ')); }
+  console.log(out.join('\n')); }, 600000);
