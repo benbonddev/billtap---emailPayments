@@ -46,7 +46,7 @@ Line numbers in `src/` are at 9a63d7d. "Prototype" is the rule as I built it fro
 | 10 | The figure is right wherever a notice showed every charge and the cycle holds a $0.00 | verified for `fixed` and `unset` | Random and exhaustive truthful histories, below. No wrong figure |
 | 11 | A bill that varies, with no amount given, errs only toward owing | verified | 8,000 truthful histories on such a bill: with a $0.00 balance and every charge shown, never too low |
 | 12 | The statement amount and minimum due never depend on order | verified | 25,000 synthetic histories, up to 14 orders each: none differed |
-| 13 | No new dependence on reading order but the stated X55 limit | verified on what was run | Truthful histories: none new. Seven synthetic histories that looked new were run in every order: six already differ at 9a63d7d, and one does not differ in either build |
+| 13 | No new dependence on reading order but the stated X55 limit | verified on what was run | Truthful histories: none new. Synthetic histories were sampled; 16 looked new in the sample. The 12 of those with eight events or fewer were run in every order, and all 12 already differ at 9a63d7d. The other four were not run in full |
 | 14 | No notice, and no $0.00 statement, takes a paid cycle to owing in silence | verified | Every step of the runs below. What stayed silent was a cycle's own statement with an amount, as the approach says |
 | 15 | Replay and repeat delivery still hold | verified | Every step of the truthful runs was replayed and, returns apart, read twice: no difference |
 | 16 | The X60 limit: $100, $60 paid, a $40 statement, $40 paid, $0.00, the $40 returned, reads $0 | verified, and disclosed | Prototype 0; 9a63d7d 40; f91b06b 0 or 40 by order |
@@ -58,9 +58,9 @@ Line numbers in `src/` are at 9a63d7d. "Prototype" is the rule as I built it fro
 | Run | Size | Result |
 |---|---|---|
 | Truthful histories, no added charge, `fixed` | 9,000 histories, 5 orders each | All right |
-| Truthful histories with an added charge, `fixed` | 9,000 histories, 5 orders each, on the final form | With a $0.00 balance and every charge shown: all right. Cases still low have no $0.00 balance (X56) or a charge never shown |
+| Truthful histories with an added charge, `fixed` | 9,000 histories, 5 orders each | With a $0.00 balance and every charge shown: all right. Cases still low have no $0.00 balance (X56) or a charge never shown |
 | Truthful histories, **every** legal order | 800 histories of 4 to 6 events, `fixed` and `unset` | Every charge shown: 478 of 478 right in every order. No history newly order-dependent |
-| Synthetic histories with up to three own statements, undated and generic ones, minimums and two $0.00s | 25,000 histories, up to 14 orders each | Row 13 |
+| Synthetic histories with up to three own statements, undated and generic ones, minimums and two $0.00s | 25,000 histories, up to 14 orders each | Rows 12 to 14 |
 
 ## Verdict & Reasoning
 
