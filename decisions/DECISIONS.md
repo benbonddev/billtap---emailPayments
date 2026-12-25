@@ -327,18 +327,21 @@ stops as the policy says and the stop goes to the owner.
 
 A biller prints $0.00 when nothing is due, and prints the same $0.00 when the cycle was overpaid. So where a cycle's
 balance figure is exactly $0.00 and its own amount is known (a statement's, the user's, or BillTap's for a bill not marked as varying), what it owes is the smaller of the balance with its add-backs and later payments (07
-step 5) and the cycle's own amount less the payments that stand (07 step 4). A balance above $0.00 is read as before.
+step 5) and the cycle's own amount less the payments that stand (07 step 4). A balance above $0.00 is worked as before.
 Where the amount is only an estimate (BillTap's for a bill that varies, or one assumed from the usual range) or is missing, the balance with its add-backs stands and the cycle errs toward owing.
 The rule trusts BillTap's amount for a bill not marked as varying: where that is below the real bill, a returned payment is owed only up to
 BillTap's amount, and where the cycle was paid twice its return can read paid with part still owed. The cycle's
 statement amount is the one given by the newest of its own statements that gives one above $0.00, whichever is read first;
 of one date, the larger. A $0.00 says what is still owed, not what the bill was. Read late, a statement changes no newer
 balance and closes nothing; a closure that rested on a lower amount becomes its $0.00 balance. The amount is not always all
-that is owed: a late charge comes after it. So each verified past-due amount
+that is owed: a late charge comes after it. So each figure
 the biller showed for the cycle is also worked forward from its own date (03:161, 07 step 5).
 In one line: owed = the smaller of the $0.00 worked forward, and the larger of (the amount less the payments that stand) and
-(each shown figure worked forward); where a shown
-figure is dated after the $0.00, it is the balance instead (03:161), the newest one, and the
-larger of one date, and an older notice read later does not replace it. A notice that raises what a cycle owes alerts or reopens. A claim
+(each shown figure worked forward); the newest figure
+the biller showed is the balance (03:161), whatever balance the cycle keeps, the larger of one date, and an older one
+read later does not replace it. A figure shown is a past-due amount, or the amount of one of the cycle's own statements
+after its first: the first says what the bill is, one that repeats it is a reminder, and another amount is what is left
+on its date (05 MN-62). A bill corrected after it was paid therefore reads as owed, with an alert: the email does not
+tell the two apart, and asking for too much costs less than a false "paid". A notice that raises what a cycle owes alerts or reopens. A claim
 that takes a cycle from paid to owing is never silent: a past-due notice reopens it, and a statement that does so by a $0.00
 or by an amount read late raises `payment_reopened`, which 03 lists for the Reopen outcome only. This is a proposed rule, listed for the owner at S3's close.
