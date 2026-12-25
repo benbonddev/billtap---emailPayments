@@ -2274,3 +2274,12 @@ It rebuilt both rules from the text: 144,000 runs against its own ledger with no
 - *Found by the sweeps on the way, and fixed.* The largest the bill can have been counted payments that had come back before the $0.00, so that reading fell away and one wrong figure was left. And a $0.00 beside an amount of the same date depended on which was read last.
 - *Histories that go on after an answer* (new, `answer-histories`) found one defect of mine: a notice dated after the answer, with a lower amount, left the answer's figure standing. An answer now gives way to any newer balance.
 - *Cost:* more questions, 5,641 against 4,571 in 318,243 drawn runs. Fewer false "paid": 1,118 against 1,365, and 8,524 as built.
+
+## 100. Gate 262 folded
+
+- *One cause for elements 1 and 3.* The five days were applied to some figures and with conditions to others. Now one sentence serves a statement and an answer: a payment near it may or may not be in it, unless it is dated after it and exactly its amount. The condition that the amount had fallen is gone. Exempting payments that *add up* to the amount was tried and dropped: a user who sees $75 and pays $75 makes any sum meet.
+- *Element 2.* The answer now keeps every payment BillTap counted, not the day's alone, so a return of that day can be told from one the user had seen. It keeps every name a payment goes by, since an entry and an email payment may be joined later.
+- *Element 4.* Rule 7 says which payments it reads, and rule 1 sends there. *Found with it:* in three of twelve orders the closure on the $0.00 hid the debt, because it lifts only for a payment dated by it. It now reaches five days past, as the rule does. That changes S-76's P-after, the third built value to change. The old value is the false "paid" of gate 261's ME-1 on another bill, so it cannot stand beside it.
+- *Element 5.* An undated amount is read before the first dated one and, where larger, after it. Tried and dropped: BillTap's own amount as such an earlier reading. It would end 64 more false "paid" in 162,540 runs, and it changes what a cycle with one statement owes: two more built tests, and a question on a bill whose price rose.
+- *The limits are now complete against the runs.* 846 false "paid" are left; each is sorted by program into a named limit (`ledger-adversarial` with `FPLIST=1`). 770 are one limit, as built: no statement read shows the whole bill.
+- *Cost:* 8,121 questions against 5,641. What asks more is a part payment within five days of a changed statement or an answer.
