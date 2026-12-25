@@ -2219,3 +2219,11 @@ It rebuilt both rules from the text: 144,000 runs against its own ledger with no
 - *What can vouch.* Only a second source with the same amount: BillTap's own, for a bill not marked as varying. A repeat cannot, because a remainder is repeated too. The gate's narrower repeat test needs two more conditions (no payment ended between, no $0.00 between) and would still guess; the rule is shorter without it. Its price, a bill that varies paid twice around its statement, is as built and toward owing.
 - *Beside it:* a reminder of a remainder that crossed its payment made a paid bill owe through the floor. The figure now stands as of the first statement that gave it.
 - *Checked:* 1432 tests with the two lists; the cases of C31 and gate 254 on five kinds of bill in every order; 121,869 adversarial runs: newly too low only where BillTap's amount is wrong; every earlier row but (27) and (35)'s reminder on a varying bill.
+
+## 93. Gate 255 folded
+
+- *Send-dated returns.* Round c16's reader is out. It asked where the engine decides, and the bill read paid until answered.
+- *A statement crosses payments in the mail.* Taking a later amount to reflect every payment by its date made a paid bill owe, with a high alert. A number of days cannot separate the cases ($60 four days before a $40 statement is in it; $60 the day before a $60 one is not). The amounts do: the biller posts in order, so the statement holds the payments that bring the last amount nearest to it.
+- It replaces three clauses: "but for a repeat of the first", "stands as of the first that gave it" and the two marks. One corrected-bill limit goes ($100, $80 paid, $80 stated: $0, true).
+- *Bounded on both sides.* The floor never reads below as built. Under a $0.00 the cap keeps the cautious reading, so nothing newly owes less there.
+- *Checked:* 1432 tests with the two lists; every earlier row but those named; 162,246 adversarial runs with statements that lag their payments; the ledger histories: 45,813 runs, 83 low, each as low or lower as built.

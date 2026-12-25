@@ -342,10 +342,10 @@ that amount for the bill too. Nothing else tells the whole bill from what is lef
 In one line: owed = the smaller of the $0.00 worked forward, and the larger of (what the amount leaves) and
 (each shown figure worked forward). And whatever balance the cycle keeps, it never owes less than a figure shown that is
 not older than that balance still leaves, worked forward (03:161). This only raises: 05 MN-01 governs over 03:21 where a
-notice that later payments had answered is read last, so it lowers nothing, and the bill errs toward owing as before. A figure shown is a past-due amount, or the newest amount of the cycle's own statements
-after its first: the first says what the bill is, one that repeats it is a reminder, and another amount is what is left
-on its date (05 MN-62). A bill corrected after it was paid therefore reads as owed, with an alert: the email does not
-tell the two apart, and asking for too much costs less than a false "paid". Where a payment or credit
+notice that later payments had answered is read last, so it lowers nothing, and the bill errs toward owing as before. A figure shown is a past-due amount, or what the newest of
+the cycle's own statements leaves. The first says what the bill is, and every payment that stands comes off it. A later one
+has taken in the payments the biller had posted by then, those that bring the amount before it nearest to its own; they no
+longer come off it (05 MN-62), and the others do. Where a payment or credit
 BillTap never saw lowered the bill between such a statement and a newer notice, it can read owed for that difference.
 A $0.00 closes a cycle only while no payment it reflected has ended since; then the cycle keeps the $0.00 as its
 balance, settled or not (a step past 03's Statement row and D-014). A notice that raises what a cycle owes alerts or reopens. A claim

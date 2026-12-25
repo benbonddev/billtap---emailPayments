@@ -692,3 +692,4 @@ RAISE-X33.md verbatim. Truth: confirmed on a constructed state. Relationship: un
 - Gate 252: cleared. Notes folded: stage 3 read whole under C13 rule 2; two notices.
 - C31-1 (High, `07_CYCLES/C31.closer.md`): confirmed by run. Owed: C12's paragraph on what a statement's amount leaves; C18-12 (27) as changed, (43).
 - Gate 254: incomplete; findings 1 to 5 folded. Owed: C18-12 (43) as extended, (27) and (35) as changed.
+- Gate 255: incomplete; findings 1 to 3 folded. Owed: C18-12 (40), (44), (36) and (38) as changed.

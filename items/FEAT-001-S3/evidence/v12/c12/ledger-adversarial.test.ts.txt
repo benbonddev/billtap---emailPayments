@@ -3,24 +3,25 @@ let seed = 23; const rnd = (n: number): number => { seed = (seed + 0x6d2b79f5) |
 const shuffle = (xs: any[]): any[] => { const a = xs.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const ok = (o: any[]): boolean => o.every((e, i) => e.after === undefined || o.slice(0, i).some((q) => q.n === e.after));
 const dy = (i: number): string => new Date(Date.UTC(2026, 8, 24 + i)).toISOString().slice(0, 10); // K due at 21
+const LAG = process.env.LAG === '1';
 const V: Variant[] = ['f91', 'built', 'prev', 'cand'];
 test('truth, any last figure', () => { const out: string[] = [];
-  for (const fees of [false, true]) for (const [kind, owed] of [['fixed', 10000], ['varies', 9000], ['unset', 0], ['fixed', 12000], ['fixed', 5000]] as any[]) { const T: any = {}; for (const v of V) T[v] = [0, 0, 0, 0]; let runs = 0, hist = 0, worse = 0, newlow = 0, od = 0; const ex3: string[] = []; const ex: string[] = [], ex2: string[] = [];
-    for (let h = 0; h < 6000; h++) {
+  for (const fees of [false, true]) for (const [kind, owed] of [['fixed', 10000], ['varies', 9000], ['unset', 0], ['fixed', 12000], ['fixed', 5000]] as any[]) { const T: any = {}; for (const v of V) T[v] = [0, 0, 0, 0]; let runs = 0, hist = 0, worse = 0, newlow = 0, od = 0, worsePrev = 0; const ex3: string[] = []; const ex: string[] = [], ex2: string[] = [];
+    for (let h = 0; h < 4000; h++) {
       const pays = Array.from({ length: 1 + rnd(4) }, (_, i) => ({ id: 'p' + i, c: [10000, 5000, 5000, 6000, 4000, 2000][rnd(6)], d: rnd(3) ? rnd(26) : rnd(44) }));
       const dead = pays.filter(() => rnd(2) === 0).map((p) => ({ p, d: p.d + 2 + rnd(12) })); const fee = fees ? [500, 2000][rnd(2)] : 0; const fd = 5 + rnd(25);
       const owes = (t: number): number => Math.max(0, 10000 + (t >= fd ? fee : 0) - pays.filter((p) => p.d <= t && !dead.some((x) => x.p === p && x.d <= t)).reduce((s, p) => s + p.c, 0));
-      const own = [...(rnd(3) === 0 ? [-10] : []), ...Array.from({ length: 1 + rnd(2) }, () => 1 + rnd(20))], late = Array.from({ length: rnd(4) }, () => 22 + rnd(28)); if (rnd(2)) own.push(own[rnd(own.length)]! + 1 + rnd(4)); if (own.some((x) => x > 20)) continue; const ds = [...own, ...late]; const seen = own[0]!;
+      const lag = LAG ? 1 + rnd(3) : 0; const shown = (t: number): number => Math.max(0, 10000 + (t >= fd ? fee : 0) - pays.filter((p) => p.d + lag <= t && !dead.some((x) => x.p === p && x.d <= t)).reduce((s, p) => s + p.c, 0)); const own = [...(rnd(3) === 0 ? [-10] : []), ...Array.from({ length: 1 + rnd(2) }, () => 1 + rnd(20))], late = Array.from({ length: rnd(4) }, () => 22 + rnd(28)); if (rnd(2)) own.push(own[rnd(own.length)]! + 1 + rnd(4)); if (own.some((x) => x > 20)) continue; const ds = [...own, ...late]; const seen = own[0]!;
       if (ds.length < 2 || new Set(ds).size < ds.length) continue; if (ds.some((t) => pays.some((p) => p.d === t) || dead.some((x) => x.d === t))) continue;
       if (fees && !ds.some((t) => t >= fd && owes(t) > 0)) continue; hist++;
-      const ev: any[] = [...own.map((t, i) => ({ n: 'o' + i, d: t, v: owes(t), claims: [claim('statement', [amt(owes(t), 'statement_balance')], dy(t))] })),
+      const ev: any[] = [...own.map((t, i) => ({ n: 'o' + i, d: t, v: shown(t), claims: [claim('statement', [amt(shown(t), 'statement_balance')], dy(t))] })),
         ...late.map((t, i) => ({ n: 'L' + i, d: t, v: owes(t), claims: owes(t) === 0 ? [claim('statement', [amt(7000, 'statement_balance'), amt(0, 'past_due')], dy(t))] : [claim('past_due', [amt(owes(t), 'past_due')], dy(t))] })),
         ...pays.map((p) => ({ n: p.id, d: p.d, v: p.c, pay: [p.id, p.c, dy(p.d)] })), ...dead.map((x) => ({ ...(ret('r' + x.p.id, x.p.c, dy(x.d), x.p.id) as any), after: x.p.id, d: x.d, v: x.p.c }))];
       const truth = owes(80); const orders = [ev.slice().sort((a, b) => a.d - b.d), ...Array.from({ length: 5 }, () => shuffle(ev))].filter(ok); const got: any = {}; for (const v of V) got[v] = new Set();
       for (const o of orders) { runs++; const r: any = {}; for (const v of V) { r[v] = rem(v, run(v, start({ kind, owed }), o), OCT); got[v].add(r[v]); T[v][r[v] === truth ? 0 : r[v] < truth ? 1 : 2]++; }
         const d = `true ${truth} cand ${r.cand} built ${r.built} prev ${r.prev} fee ${fee}@${fd} ` + o.map((e: any) => `${e.n}@${e.d}:${e.v}`).join(' ');
-        if (r.cand < truth && r.built > r.cand) { newlow++; ex2.push('LOW ' + d); } else if (r.cand !== truth && r.built === truth) { worse++; ex.push('HIGH ' + d); } }
+        if (r.prev !== truth && r.built === truth) worsePrev++; if (r.cand < truth && r.built > r.cand) { newlow++; ex2.push('LOW ' + d); } else if (r.cand !== truth && r.built === truth) { worse++; ex.push('HIGH ' + d); } }
       for (const v of V) if (got[v].size > 1) T[v][3]++; if (got.cand.size > 1 && got.built.size === 1) { od++; if (ex3.length < 4) ex3.push('ORD true ' + truth + ' cand ' + [...got.cand] + ' built ' + [...got.built] + ' prev ' + [...got.prev] + ' fee ' + fee + '@' + fd + ' ' + ev.slice().sort((a, b) => a.d - b.d).map((e: any) => `${e.n}@${e.d}:${e.v}`).join(' ')); }
     } const s = (a: string, b: string): number => a.length - b.length; ex.sort(s); ex2.sort(s);
-    out.push(`fees=${fees} ${kind} ${owed} hist ${hist} runs ${runs} [right,low,high,order-dep hist] ${JSON.stringify(T)}; newly low ${newlow}, newly high ${worse}, newly order-dependent ${od} ${ex3.join(' | ')}\n   ` + [...ex2.slice(0, 3), ...ex.slice(0, 3)].join('\n   ')); }
+    out.push(`fees=${fees} ${kind} ${owed} hist ${hist} runs ${runs} [right,low,high,order-dep hist] ${JSON.stringify(T)}; newly low ${newlow}, newly high ${worse} (prev ${worsePrev}), newly order-dependent ${od} ${ex3.join(' | ')}\n   ` + [...ex2.slice(0, 3), ...ex.slice(0, 3)].join('\n   ')); }
   console.log(out.join('\n')); }, 3000000);
