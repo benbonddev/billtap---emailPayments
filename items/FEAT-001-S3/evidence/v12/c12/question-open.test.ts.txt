@@ -1,0 +1,12 @@
+import { run, start, claim, amt, rng, OCT, M } from './drv';
+import * as FB from './engine/__tests__/fixturesB';
+const own = (c: number, d: string): any => ({ n: 'o' + d + c, claims: [claim('statement', [amt(c, 'statement_balance')], d)] }); const pay = (id: string, c: number, d: string): any => ({ n: id, pay: [id, c, d] });
+const got = (c: number, d: string, num: string): any => [claim('received', [amt(c, 'paid')], d, 'payment', { confirmationNumber: num })];
+const sch = (c: number, d: string): any => [claim('scheduled', [amt(c, 'scheduled')], d, 'payment', { scheduleId: 'S1' })];
+test('open question', () => { const L: string[] = []; const m = M.cand;
+  for (const [n, base] of [['0..30', [own(10000, '2026-09-20'), pay('a', 10000, '2026-10-01'), pay('b', 3000, '2026-10-08'), own(3000, '2026-10-09')]], ['10..110', [own(10000, '2026-09-25'), pay('a', 10000, '2026-10-04'), own(11000, '2026-10-05')]]] as any[]) {
+    const s = run('cand', start({}), base); L.push(`${n}: ${rng('cand', s, OCT)}`);
+    for (const [what, cl] of [['receipt high', got(n === '0..30' ? 3000 : 11000, '2026-10-14', 'N1')], ['receipt low', got(1000, '2026-10-14', 'N1')], ['receipt other', got(2000, '2026-10-14', 'N1')], ['scheduled high', sch(n === '0..30' ? 3000 : 11000, '2026-10-14')], ['scheduled low', sch(1000, '2026-10-14')]] as any[]) {
+      const ps = m.decide({ ...FB.decideInput(s, [FB.eventOf(cl)]), observation: { id: 'q', location: 'inbox', verdict: FB.VERIFIED } }); let t = s; ps.forEach((p: any, k: number) => { t = m.applyChanges(t, p.changes, k); });
+      const c = m.combinedOf(OCT, t); L.push(`  ${what}: ${ps.map((p: any) => `${p.ruleId} ${p.occurrence} [${p.cards.map((x: any) => x.kind + ':' + x.actions.join('/'))}] ${p.effects.map((e: any) => e.event + ':' + e.priority)}`)} -> ${rng('cand', t, OCT)} settled ${c.settled} notYetScheduled ${c.notYetScheduledCents}`); }
+  } console.log(L.join('\n')); });

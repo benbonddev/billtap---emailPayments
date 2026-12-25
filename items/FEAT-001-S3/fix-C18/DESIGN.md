@@ -917,17 +917,19 @@ changes no `pastDueChanges` admission rule.
 
 **The rule.** *What a cycle owes is worked under every reading its own statements allow. One figure is the answer. Two figures are a question.*
 
-A *reading* is an amount as of a date and the payments it already counts. It leaves owed: the amount, plus the payments in it that ended after its date, less the payments not in it that stand; never below $0.00 (07 step 5). The cycle's own statements are read in date order, each against the one before it (`src/engine/balance.ts`, new).
+A *reading* is an amount as of a date and the payments it already counts. It leaves owed: the amount, plus the payments in it that ended after its date, less the payments not in it that stand; never below $0.00 (07 step 5). The cycle's own statements are read in date order, each against the one before it (`src/engine/balance.ts`, new): of one date the larger amount alone, and a $0.00 before an amount of its date. "Within five days" counts the fifth.
 
 1. *The first statement says what the bill is.* It counts no payment, as built (07 step 4).
    - Where BillTap's amount for the bill, less payments dated by the statement, is the statement's amount to the cent, the statement says what is left, and counts those payments: BillTap at $100, $60 paid Oct 1, $40 stated Oct 5.
-   - That it already counts a payment dated up to five days after it is otherwise a *possibility*, with nothing to show for it. A payment of the very amount, within five days either side, is the bill's own where BillTap has the bill at that amount too.
+   - That it already counts a payment dated within five days of it, or that BillTap's amount less a payment dated after it is the statement's amount, is otherwise a *possibility*, with nothing to show for it. A payment of the very amount, within five days either side, is the bill's own where BillTap has the bill at that amount too.
+   - Under a $0.00 a payment dated more than five days before it is in it: the biller had posted it.
+   - A first statement of $0.00 counts what was dated by it.
 2. *A later statement that payments account for to the cent tells nothing new.* What was owed, less payments dated more than five days before the statement, less some choice of those within five days of it either way, is the amount it gives. It counts those. Five days, because a biller posts late and a user records late (03:33).
    - $100, $60 paid Oct 1, $40 stated Oct 5: the $60 is in it. $40 owed; as built $0 (X60).
    - $100, $40 paid Oct 1, $60 paid Oct 8, $60 stated Oct 9: the $40 is in it and the $60 crossed it. $0 owed.
    - $100, $50 paid Oct 2 and marked Oct 4, $50 stated Oct 3: the $50 is in it, whatever BillTap's amount.
    - The same amount stated again beside a payment: a reminder that crossed it. That the payment is in it, and as much was charged again, is a possibility.
-3. *A later statement that nothing accounts for shows a charge or credit no email named.* It is read by itself. A payment dated more than five days before it, or that every reading before it counted, is in it. One dated in the five days up to it may or may not be: two readings, both real. One dated after it most likely pays it: that it is in it is a possibility only.
+3. *A later statement that nothing accounts for shows a charge or credit no email named.* It is read by itself. A payment dated more than five days before it, or that every reading before it counted, is in it. One dated in the five days up to it may or may not be: two readings, both real. One dated after it most likely pays it: that it is in it is a possibility only. Where only a possibility accounts for the statement, that reading is real from then on, beside the statement read by itself.
    - $100 stated and paid Oct 4, $110 stated Oct 5: $10 or $110.
    - $100 stated and paid, a new $30 charge paid Oct 8, $30 stated Oct 9: $0 or $30.
 4. *A $0.00 counts what was dated by it, and may stand for a credit.* A reading that still leaves something owed on that date is dropped when another does not. What was paid beyond the bill stays with the reading as a credit. So $100 paid twice, $0.00, one returned leaves $0, and both returned leave $100. If every reading leaves something owed, a payment or credit BillTap never saw closed the gap: the $0.00 stands by itself.
@@ -954,6 +956,7 @@ Under a $0.00 balance both figures are capped by step 5 on the $0.00, and neithe
 - The question follows from the state before and the state after (`balanceQuestion` reads only those), so it is asked once for one pair of figures, however it arose, and a repeated email asks nothing. When a figure changes, the new card replaces the old one. A change that arrives without an email, a payment entered or undone in BillTap, asks through the same function when S6 decides the cycle again (B3).
 - *The return itself is never in doubt.* The payment is marked failed and its allocation reversed exactly as today, whatever the balance is. The outcome stays Reopen (`R6.failed.reopen`): the reminder comes back. When the lower figure is $0.00 the effect is `payment_failed`, high, which is true, and not `payment_reopened`, which would say the bill is owed. A statement that leaves two figures with $0.00 the lower raises `payment_needs_review`, medium. A second reason, `balance_unconfirmed`, records the two figures.
 - Correct ("the bill stays paid") needs every reading to be covered.
+- *While it is open* (impact round c18). Every built reader of what a cycle owes takes the higher figure: which cycle is open, matching, the partial payment's card, coverage, a $0.00's closure. A cycle with two figures holds a payment, so a receipt for it asks about itself and records nothing alone. A scheduled payment moves the reminder to its backup time only when it covers the higher figure; the cycle is then covered in every reading once it is paid. The question stays open through both.
 
 **What stays from the earlier form**, each cleared at gate 252 and unchanged unless said:
 

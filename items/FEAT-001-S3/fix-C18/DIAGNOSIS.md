@@ -2256,3 +2256,9 @@ It rebuilt both rules from the text: 144,000 runs against its own ledger with no
 - *Triage 23's smaller rule, and what is kept of it:* a payment dated by a statement is in it unless the records show otherwise; an account to the cent; every own $0.00 and undated amounts kept. *What the question replaces:* its four "owed" results on a paid bill, and N4, a false "paid".
 - *Tried on the way, and dropped.* All payments near a statement in it, or none: loses the case where one was in and one was not. The outside review's test, BillTap's amount never settling a return: asks in the plain case. A newer notice settling a question: it closed a bill twice in 47,813 steps (MN-01). Asking whenever a payment follows a changed statement within five days: asks on ordinary paid bills.
 - *Escapes the harness now covers:* the date a payment is recorded apart from the date it posts; a question is right only if the truth is between its figures.
+
+## 98. Impact round c18
+
+- 23 missions answered (`research/IMPACT-c18.md`). No finding changes the rule. The change list was made exact on the mission writer's 23 points; the one conflict it named was real: which payments count does change, for a payment whose entry is gone (DD-30 (4)).
+- Two findings looked at and left: a past due below what is owed becomes the balance, which 03:161 prescribes; `settled_per_statement` and `skipped` are not lifted by the cycle's own later statement. The first cannot be postdated by one; the second is the user's own word.
+- Its follow-ups F1 to F4 are S6's supply of failures (X39, C10d), the host's rows after an edit (Phase 2), a payment on two cycles (X33) and wider order sets (the harness here runs them).
