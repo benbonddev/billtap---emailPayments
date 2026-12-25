@@ -344,7 +344,7 @@ In one line: owed = the smaller of the $0.00 worked forward, and the larger of (
 not older than that balance still leaves, worked forward (03:161). This only raises: 05 MN-01 governs over 03:21 where a
 notice that later payments had answered is read last, so it lowers nothing, and the bill errs toward owing as before. A figure shown is a past-due amount, or what the newest of
 the cycle's own statements leaves. The first says what the bill is, and every payment that stands comes off it. A later one
-has taken in the payments the biller had posted by then, those that bring the amount before it nearest to its own; they no
+has taken in the payments the biller had posted by then, the set that brings the amount before it nearest to its own; they no
 longer come off it (05 MN-62), and the others do. Where a payment or credit
 BillTap never saw lowered the bill between such a statement and a newer notice, it can read owed for that difference.
 A $0.00 closes a cycle only while no payment it reflected has ended since; then the cycle keeps the $0.00 as its

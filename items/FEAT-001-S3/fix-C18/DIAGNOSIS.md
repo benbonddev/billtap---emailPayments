@@ -2227,3 +2227,10 @@ It rebuilt both rules from the text: 144,000 runs against its own ledger with no
 - It replaces three clauses: "but for a repeat of the first", "stands as of the first that gave it" and the two marks. One corrected-bill limit goes ($100, $80 paid, $80 stated: $0, true).
 - *Bounded on both sides.* The floor never reads below as built. Under a $0.00 the cap keeps the cautious reading, so nothing newly owes less there.
 - *Checked:* 1432 tests with the two lists; every earlier row but those named; 162,246 adversarial runs with statements that lag their payments; the ledger histories: 45,813 runs, 83 low, each as low or lower as built.
+
+## 94. Gate 256 folded
+
+- *M1.* The exception for a statement's own early payment asked only BillTap. The cycle's own statements can show that the payment is already in the amount. One function (`takenIn`) now answers for both parts of the rule.
+- *M2.* An undated amount was dropped for BillTap's, though it showed that BillTap's was not the bill. It now makes the amount not known, unless the two agree.
+- *M3.* "In date order" had two readings, and a run in date order fails when a mailed payment posts after a card one. Any set, with every tie settled.
+- *Checked:* 1432 tests with the two lists; the gate's nine rows in every order; earlier rows unchanged; adversarial runs with payments posted zero to four days late, each on its own delay, and with an undated first statement. Newly too low only where BillTap's amount is wrong, where a charge stood only on an undated statement beside a dated one, or while a question about a return waits for its answer.
