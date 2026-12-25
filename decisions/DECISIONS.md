@@ -338,13 +338,13 @@ that is owed: a late charge comes after it. So each figure
 the biller showed for the cycle is also worked forward from its own date (03:161, 07 step 5).
 A statement's amount can already be less a payment, so under a $0.00 it is worked
 forward from its own date too (05 MN-62), but for a payment of the same amount in the five days before it where BillTap has
-that amount for the bill too. Nothing else tells the whole bill from what is left, so elsewhere the figure errs toward owing.
+that amount for the bill too. Nothing else tells the whole bill from what is left, so elsewhere the figure errs toward owing, and a payment recorded in the five days after the statement may be in it already too (03).
 In one line: owed = the smaller of the $0.00 worked forward, and the larger of (what the amount leaves) and
 (each shown figure worked forward). And whatever balance the cycle keeps, it never owes less than a figure shown that is
 not older than that balance still leaves, worked forward (03:161). This only raises: 05 MN-01 governs over 03:21 where a
 notice that later payments had answered is read last, so it lowers nothing, and the bill errs toward owing as before. A figure shown is a past-due amount, or what the newest of
 the cycle's own statements leaves. The first says what the bill is, and every payment that stands comes off it. A later one
-has taken in the payments the biller had posted by then, the set that brings the amount before it nearest to its own; they no
+has taken in the payments the biller had posted by then, the set that brings the amount before it nearest to its own, but not a payment of exactly its amount that nothing before it needed; they no
 longer come off it (05 MN-62), and the others do. Where a payment or credit
 BillTap never saw lowered the bill between such a statement and a newer notice, it can read owed for that difference.
 A $0.00 closes a cycle only while no payment it reflected has ended since; then the cycle keeps the $0.00 as its

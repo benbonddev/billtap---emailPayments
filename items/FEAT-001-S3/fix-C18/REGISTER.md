@@ -694,3 +694,4 @@ RAISE-X33.md verbatim. Truth: confirmed on a constructed state. Relationship: un
 - Gate 254: incomplete; findings 1 to 5 folded. Owed: C18-12 (43) as extended, (27) and (35) as changed.
 - Gate 255: incomplete; findings 1 to 3 folded. Owed: C18-12 (40), (44), (36) and (38) as changed.
 - Gate 256: incomplete; M1 to M3 folded. Owed: C18-12 (45).
+- Gate 257: incomplete (24/24, the last); ME-1 and ME-2 folded, N1 to N4 folded. Owed: C18-12 (46). Not yet judged by a fresh reader: STOP-20.
