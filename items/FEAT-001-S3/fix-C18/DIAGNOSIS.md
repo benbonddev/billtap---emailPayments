@@ -2152,3 +2152,9 @@ The re-gates are spent. STOP-19.
 - It rebuilt the rule from the text alone: every truthful history with a $0.00 balance and every charge shown is right; no reading-order difference that is not so as built, but for X55's cause; no paid bill made to owe in silence.
 - *Folded, no change of mechanism:* "late" is older than the balance, not only older than the cycle's own statement (its narrow build read $0 against $50; the trial build has the wide meaning, $50 in all 360 orders); an undated figure stays undated on a move, as the trial build does; two limits stated; two obligations on S6 named.
 - The design text is brought up to date: Slices 1 to 4 are built, the active source is 9a63d7d.
+
+## 83. Closing review C27 folded
+
+- Good with targeted amendments; one Medium finding. C12 made a newer figure the balance where it works out what is owed, and not where it decides whether a notice is newer than the balance. An older notice then set a positive balance under it.
+- One test now ranks the notice against that figure in both places. It is a bounded completion of the cleared approach: no new re-gate.
+- *Checked:* 1432 tests; the finding's case and its same-date pair; 5,419 order histories, no new order difference but X55's; the truthful histories as before.

@@ -528,6 +528,7 @@ All four are pre-existing at baa5d7c and before C10a, and are named in C10d as o
 - (b) The cycle's own $0.00 (Apr 25), then its own $90 (Apr 27), a payment of $100 (Apr 24) returned May 7. In order: $90 is kept as a balance and the return adds $100. The $90 read first: it is only the amount, and $90 is owed.
 - (c) The same as (b) with both statements of one date (round c14, run): the amount read first closes the cycle at the $0.00; the $0.00 first leaves $100 as a balance. With the payment returned later, $100 or $200 is owed on a $100 cycle.
 - (d) An undated $0.00 of the cycle's own beside a dated amount: read first it closes the cycle and the dated one lifts it with a balance; read last it does nothing (round c14, run).
+- Form (a) with a positive balance set first (closing review C27, run): $100 paid Oct 12, $0.00 of Oct 18, $20 past due of Nov 3, $30 paid Nov 8, $30 past due of Nov 6, the $30 returned Nov 12, $20 paid Nov 13: $0 against a true $10 in 26 of 360 orders once C12 is built, 120 as built. Its lead covers it: the newest dated figure is the balance.
 - Form (a) again in round c15 (H8): $20 past due of Oct 20, $30 paid Oct 25 and returned Nov 5: $20 or $100. Once C12 is built, the cycle keeps the notice's figure in every order, so the fix can read it.
 - Which figure is right is unexamined (03:161; 03 "Past due"). Older than the repair and not made worse by it. To be ranked with X55 before cycle 19.
 

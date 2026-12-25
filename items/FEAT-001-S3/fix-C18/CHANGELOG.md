@@ -402,3 +402,5 @@ Gate 234 folded, 2026-12-24 (§79): the statement's amount is no longer a figure
 Gate 235 folded, 2026-12-24 (§80): a past-due figure newer than the $0.00 replaces it; a notice that raises what a cycle owes alerts. Escape: the silence check looked at paid cycles only, and the truth check dated its last statement $0.00 after every notice.
 Triage 22 folded, 2026-12-24 (§81): five corrections of wording; no mechanism added.
 Gate 237, 2026-12-25 (§82): cleared, fits as is. Six notes folded as text, one row added to the proof.
+C27 folded, 2026-12-25 (§83): one Medium finding, no research round due. The test of whether a notice moves the balance reads the newer figure that stands in the $0.00's place. Escape: every row and sweep had at most one notice newer than the $0.00.
+C28 was rendered from a half-applied fold of C27 (the rule and its limit, without C18-12 (29)'s case, D-016's line, the X56 form or the records). The fold was completed while it was being read. C28 cannot clear the design; its findings count.

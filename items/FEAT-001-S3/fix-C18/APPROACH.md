@@ -174,6 +174,7 @@ with $100 owed in every order, and that a bill can read $0 owed when $100 is.
 - It is a guarantee about the date, not about every figure a stored receipt and one kept as evidence leave (X38 to X41).
 
 **Limits, stated.**
+- Where a *positive* past-due balance was set first, a newer notice that payments had answered still does not replace it, and an order can end too low: X56 (a), as built.
 - A return later than the end does not tie and alerts, as before this repair: the example leaves $100 owed, not $200.
 - On a cycle that a later payment settled, that late return ties if November's statement is not yet stored and not
   otherwise. The built floor closed that one difference; it returns to what it was before this repair.
