@@ -1,6 +1,6 @@
 # fix-C18 resource record
 
-Current authority: `../OWNER-2026-12-24.md` (DC-12, DC-13) for total dispatches, deep review cycles, scoped re-gates and impact rounds, and `../OWNER-2026-12-20.md` for all other limits. The owner increased all applicable
+Current authority: `../OWNER-2026-12-25.md` (DC-14) for total dispatches, deep review cycles and scoped re-gates; `../OWNER-2026-12-24.md` (DC-13) for impact rounds; and `../OWNER-2026-12-20.md` for all other limits. The owner increased all applicable
 resource/review limits by four and authorized the seventh targeted impact round.
 Earlier extensions D-004, D-008 and D-015 remain history. No consumed counter resets.
 
@@ -8,10 +8,10 @@ Earlier extensions D-004, D-008 and D-015 remain history. No consumed counter re
 | --- | ---: | ---: | ---: |
 | Problem research rounds per question set | Preserve each published set's history; later set records unavailable | 3 | 7 |
 | Impact rounds per candidate | 17 (c17, C12e amended and C13) | 16 | 20 |
-| Scoped re-gates after the first gate | 24 | 16 | 24 |
-| Deep review cycles per lineage | 31 | 29 | 33 |
+| Scoped re-gates after the first gate | 24 | 24 | 30 |
+| Deep review cycles per lineage | 31 | 33 | 36 |
 | Review returns across lineages | 31 | 36 | 40 |
-| Dispatches across roles and re-entries | 258 | 245 | 265 |
+| Dispatches across roles and re-entries | 258 | 265 | 285 |
 | Outer S3 code review cycles | 18 | 27 | 31 |
 
 Current role totals: plan1 35; plan2 130; verify 10; investigate 6; gate 25;
