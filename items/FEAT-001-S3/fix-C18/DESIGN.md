@@ -951,7 +951,7 @@ Under a $0.00 balance both figures are capped by step 5 on the $0.00, and neithe
 | Check later | `not_yet` | Nothing. The card and the reminder stay |
 
 - `balanceAnswer` gives the change: the `set_balance_assertion` a statement would write, lifting a closure if there is one. The answer is a balance on a date, so everything after works as built: a later payment comes off it, a later return adds back, a newer statement replaces it. It is no receipt, no whole-bill amount, and does not undo the return.
-- The question follows from the state before and the state after (`balanceQuestion` reads only those), so it is asked once for one pair of figures, however it arose, and a repeated email asks nothing. A change that arrives without an email, a payment entered or undone in BillTap, asks through the same function when S6 decides the cycle again (B3).
+- The question follows from the state before and the state after (`balanceQuestion` reads only those), so it is asked once for one pair of figures, however it arose, and a repeated email asks nothing. When a figure changes, the new card replaces the old one. A change that arrives without an email, a payment entered or undone in BillTap, asks through the same function when S6 decides the cycle again (B3).
 - *The return itself is never in doubt.* The payment is marked failed and its allocation reversed exactly as today, whatever the balance is. The outcome stays Reopen (`R6.failed.reopen`): the reminder comes back. When the lower figure is $0.00 the effect is `payment_failed`, high, which is true, and not `payment_reopened`, which would say the bill is owed. A statement that leaves two figures with $0.00 the lower raises `payment_needs_review`, medium. A second reason, `balance_unconfirmed`, records the two figures.
 - Correct ("the bill stays paid") needs every reading to be covered.
 
@@ -965,7 +965,7 @@ Under a $0.00 balance both figures are capped by step 5 on the $0.00, and neithe
 - *Never in silence.* A past-due notice that makes a paid cycle owe has Reopen's card and alert. A statement that does raises `payment_reopened`, high, or asks, as above. A first statement on its own cycle is that cycle's ordinary opening.
 - *The seam.* `EmailCycleFacts` and `EmailCycleView` carry the required `amountKind` and `figuresShown`. *Changed:* a figure's date is optional there.
 
-**X61, in the same function.** A link to an entry BillTap no longer lists is over (DD-30): the email payment speaks for itself again (`cycleFacts`, `linkOf`). $100 held by both sides, $0.00, returned ($100 owed), then the user deletes the entry: $100, where as built $0, in silence. S6 owes the same (B3, HANDOFF); the engine no longer rests on it.
+**X61, in the same function.** A link to an entry BillTap no longer lists is over, and the email payment counts again (DD-30 (4); `cycleFacts`, `linkOf`). An accepted one counts as paid, where as built neither side did. $100 held by both sides, $0.00, returned ($100 owed), then the user deletes the entry: $100, where as built $0, in silence. S6 owes the same (B3, HANDOFF); the engine no longer rests on it.
 
 **Bounds.** A choice is looked for among at most six payments within five days of one statement (64 choices). Beyond that only "all" and "none" are read. No search runs over a cycle's whole history.
 
