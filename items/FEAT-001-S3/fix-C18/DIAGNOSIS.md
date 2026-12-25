@@ -2212,3 +2212,10 @@ It rebuilt both rules from the text: 144,000 runs against its own ledger with no
 - *The other side* (gate 234): the payment of a statement made a day early is not in it. Equal amount within five days separates it from a remainder only where the amount is known to be the whole bill; half and half ($50, a statement of $50, $50) shows why. On a bill that varies nothing tells, and the figure stays as built, toward owing.
 - *The principle:* a $0.00 already tells what is owed after a return, as built. The cap may lower it only where a payment is known to cover it.
 - *Checked:* 1432 tests with the two lists. The finding's histories, their counter-cases and halves, each in every order on three kinds of bill. 44,736 runs of ledger histories in two thirds of which the first statement was never read: none newly low, one newly high, no history newly dependent on order. The earlier 45,813 runs unchanged. Every earlier row unchanged but (27) on a varying bill.
+
+## 92. Gate 254 folded
+
+- *The exception took a remainder for the whole bill.* A reminder of $50 left, or an `owedCents` of $0.00 or below the statement, vouched for it. $0 against a true $50, as built $50.
+- *What can vouch.* Only a second source with the same amount: BillTap's own, for a bill not marked as varying. A repeat cannot, because a remainder is repeated too. The gate's narrower repeat test needs two more conditions (no payment ended between, no $0.00 between) and would still guess; the rule is shorter without it. Its price, a bill that varies paid twice around its statement, is as built and toward owing.
+- *Beside it:* a reminder of a remainder that crossed its payment made a paid bill owe through the floor. The figure now stands as of the first statement that gave it.
+- *Checked:* 1432 tests with the two lists; the cases of C31 and gate 254 on five kinds of bill in every order; 121,869 adversarial runs: newly too low only where BillTap's amount is wrong; every earlier row but (27) and (35)'s reminder on a varying bill.

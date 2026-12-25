@@ -337,8 +337,8 @@ balance and closes nothing; a closure that rested on a lower amount becomes its 
 that is owed: a late charge comes after it. So each figure
 the biller showed for the cycle is also worked forward from its own date (03:161, 07 step 5).
 A statement's amount can already be less a payment, so under a $0.00 it is worked
-forward from its own date too (05 MN-62), but for a payment of the same amount in the five days before it where that amount
-is known to be the whole bill.
+forward from its own date too (05 MN-62), but for a payment of the same amount in the five days before it where BillTap has
+that amount for the bill too. Nothing else tells the whole bill from what is left, so elsewhere the figure errs toward owing.
 In one line: owed = the smaller of the $0.00 worked forward, and the larger of (what the amount leaves) and
 (each shown figure worked forward). And whatever balance the cycle keeps, it never owes less than a figure shown that is
 not older than that balance still leaves, worked forward (03:161). This only raises: 05 MN-01 governs over 03:21 where a
