@@ -1,4 +1,4 @@
-import { run, start, claim, amt, rem, OCT, Variant } from './drv';
+import { run, start, claim, amt, rem, rng, OCT, Variant } from './drv';
 const perm = (a: any[]): any[][] => a.length < 2 ? [a] : a.flatMap((x, i) => perm([...a.slice(0, i), ...a.slice(i + 1)]).map((r) => [x, ...r]));
 const pay = (id: string, c: number, d: string): any => ({ n: id, pay: [id, c, d] });
 const own = (n: string, c: number, d: string): any => ({ n, claims: [claim('statement', [amt(c, 'statement_balance')], d)] });
@@ -18,4 +18,4 @@ test('gate 257', () => { for (const kind of ['fixed', 'varies']) for (const [n, 
   ['repeat, paid next day, twice', [own('o1', 10000, '2026-09-20'), own('o2', 10000, '2026-09-28'), pay('a', 10000, '2026-09-29'), pay('b', 10000, '2026-10-06'), nx('2026-10-20'), R('a', 10000, '2026-10-24')], 0],
   ['credit = half (limit)', [own('o1', 10000, '2026-09-20'), own('o2', 5000, '2026-09-28'), pay('a', 5000, '2026-09-29')], 0],
   ['N1', [O('o', 13000, '2026-10-15'), pay('a', 13000, '2026-10-02'), own('z', 0, '2026-10-10'), R('a', 13000, '2026-10-14')], 13000],
- ] as any[]) for (const v of ['built', 'prev', 'cand'] as Variant[]) { const t: any = {}; for (const o of perm(ev).filter(ok)) { const k = rem(v, run(v, start({ kind }), o), OCT); t[k] = (t[k] ?? 0) + 1; } console.log(kind, n, 'want', w, v, JSON.stringify(t)); } });
+ ] as any[]) for (const v of ['built', 'prev', 'cand'] as Variant[]) { const t: any = {}; for (const o of perm(ev).filter(ok)) { const k = rng(v, run(v, start({ kind }), o), OCT); t[k] = (t[k] ?? 0) + 1; } console.log(kind, n, 'want', w, v, JSON.stringify(t)); } });

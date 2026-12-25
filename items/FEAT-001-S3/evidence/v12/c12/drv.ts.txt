@@ -40,5 +40,8 @@ export function run(v: Variant, s0: any, emails: Email[], trace?: string[]): any
   }
   return s;
 }
-export const rem = (v: Variant, s: any, k: string): number => mods[v].combinedOf(k, s).remainingCents;
+export const rem = (v: Variant, s: any, k: string): any => { const c = mods[v].combinedOf(k, s); return process.env.RNG === "1" && c.atLeastCents !== undefined ? `${c.atLeastCents}..${c.remainingCents}` : c.remainingCents; };
 export const cyc = (s: any, k: string): any => s.cycles.find((c: any) => c.occurrence === k);
+/** remaining, or "low..high" where the balance is asked about */
+export const rng = (v: Variant, s: any, k: string): string => { const c = mods[v].combinedOf(k, s); return c.atLeastCents === undefined ? String(c.remainingCents) : `${c.atLeastCents}..${c.remainingCents}`; };
+export const M = mods;

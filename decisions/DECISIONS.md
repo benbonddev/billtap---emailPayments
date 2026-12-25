@@ -316,38 +316,39 @@ as the triage of the open work the policy requires before a ceiling is raised. T
 the second is held for what that round's settle finds. If both are spent with a mechanism still changing, the run
 stops as the policy says and the stop goes to the owner.
 
-## D-016: A $0.00 balance never makes a cycle owe more than its own known amount less the payments that stand (completes D-014; proposed rule)
+## D-016: What a cycle owes is worked under every reading its own statements allow (completes D-014; proposed rule)
 - Decider: coordinator, under the owner's mandate (AUTHORITY.md: deviations for the better are recorded as rulings with their reason; specs govern behavior ahead of a ruling)
-- Authority: spec 05 MN-04 ("A late failure notice for one payment never reopens a bill that another payment covers"); 03's Correct row and outcome rule 6 (03:48, 03:68); 07 "The combined view", steps 4 and 5; 03:21; adjudication 5 of the cycle 18 fix's integrated review (`items/FEAT-001-S3/build/C18-ADJ-5.md`, F1), which ruled the fix's design wrong without it
-- Advice: the adjudicator ruled that MN-04 governs over 03:161 read literally, and prototyped a rule with the same results
+- Authority: spec 05 MN-04 ("A late failure notice for one payment never reopens a bill that another payment covers") and MN-62; 03's Correct row and outcome rule 6 (03:48, 03:68); 07 "The combined view", steps 4 and 5; 03:21; 03:161; 00 principles 5 and 7; adjudication 5 of the cycle 18 fix's integrated review (`items/FEAT-001-S3/build/C18-ADJ-5.md`, F1), which ruled the fix's design wrong without it
+- Advice: the adjudicator ruled that MN-04 governs over 03:161 read literally; Triage 23 of the fix asked for a smaller rule that keeps to what the records show; an outside review the owner supplied asked for the same and for a question (D-017)
 - Disposition: adopt
 - Reach: item
 - Item: FEAT-001-S3
-- Supersedes: D-014's phrase "is owed whichever order", to this extent: such a payment is owed only as far as the payments that stand leave the cycle's amount uncovered. The rest of D-014 stands
+- Supersedes: D-014's phrase "is owed whichever order", to this extent: such a payment is owed only as far as the payments that stand leave the bill uncovered. The rest of D-014 stands
 
-A biller prints $0.00 when nothing is due, and prints the same $0.00 when the cycle was overpaid. So where a cycle's
-balance figure is exactly $0.00 and its own amount is known (a statement's, the user's, or BillTap's for a bill not marked as varying), what it owes is the smaller of the balance with its add-backs and later payments (07
-step 5) and the cycle's own amount less the payments that stand (07 step 4). A balance above $0.00 is worked as before.
-Where the amount is only an estimate (BillTap's for a bill that varies, or one assumed from the usual range) or is missing, the balance with its add-backs stands and the cycle errs toward owing.
-The rule trusts BillTap's amount for a bill not marked as varying: where that is below the real bill, a returned payment is owed only up to
-BillTap's amount, and where the cycle was paid twice its return can read paid with part still owed. The cycle's
-statement amount is the one given by the newest of its own statements that gives one above $0.00, whichever is read first;
-of one date, the larger. A $0.00 says what is still owed, not what the bill was. Read late, a statement changes no newer
-balance and closes nothing; a closure that rested on a lower amount becomes its $0.00 balance. The amount is not always all
-that is owed: a late charge comes after it. So each figure
-the biller showed for the cycle is also worked forward from its own date (03:161, 07 step 5).
-A statement's amount can already be less a payment, so under a $0.00 it is worked
-forward from its own date too (05 MN-62), but for a payment of the same amount in the five days before it where BillTap has
-that amount for the bill too. Nothing else tells the whole bill from what is left, so elsewhere the figure errs toward owing, and a payment recorded in the five days after the statement may be in it already too (03).
-In one line: owed = the smaller of the $0.00 worked forward, and the larger of (what the amount leaves) and
-(each shown figure worked forward). And whatever balance the cycle keeps, it never owes less than a figure shown that is
-not older than that balance still leaves, worked forward (03:161). This only raises: 05 MN-01 governs over 03:21 where a
-notice that later payments had answered is read last, so it lowers nothing, and the bill errs toward owing as before. A figure shown is a past-due amount, or what the newest of
-the cycle's own statements leaves. The first says what the bill is, and every payment that stands comes off it. A later one
-has taken in the payments the biller had posted by then, the set that brings the amount before it nearest to its own, but not a payment of exactly its amount that nothing before it needed; they no
-longer come off it (05 MN-62), and the others do. Where a payment or credit
-BillTap never saw lowered the bill between such a statement and a newer notice, it can read owed for that difference.
-A $0.00 closes a cycle only while no payment it reflected has ended since; then the cycle keeps the $0.00 as its
-balance, settled or not (a step past 03's Statement row and D-014). A notice that raises what a cycle owes alerts or reopens. A claim
-that takes a cycle from paid to owing is never silent: a past-due notice reopens it, and a statement that does so by a $0.00
-or by an amount read late raises `payment_reopened`, which 03 lists for the Reopen outcome only. This is a proposed rule, listed for the owner at S3's close.
+A biller prints $0.00 when nothing is due, and prints the same $0.00 when the cycle was overpaid. And a statement does not say which payments it
+already counts. So a cycle's own statements are read in date order, each against what was owed before it. The first says what the bill is. A later
+one that payments account for to the cent tells nothing new: what is owed is the bill less the payments that stand. One that nothing accounts for
+shows a charge or credit no email named; it is read by itself, and a payment dated in the five days up to it may or may not be in it. What was paid
+beyond the bill stays a credit under a $0.00, so a payment that comes back is owed only as far as the others leave the bill uncovered (MN-04).
+Where every reading gives one figure, that is what the cycle owes. Where they give two, D-017 applies.
+BillTap's amount stands for the bill where the bill is not marked as varying and no statement shows another amount. Where that amount is below the
+real bill and no email shows it, a bill can read paid with part still owed. The owner accepted that limit (DC-14).
+A cycle never owes less than a figure the biller showed still leaves, worked forward from its date (03:161), where that figure is not older than
+the balance the cycle keeps. This only raises: 05 MN-01 governs over 03:21 where a notice that later payments had answered is read last.
+A $0.00 closes a cycle only while no payment it reflected has ended since; then the cycle keeps the $0.00 as its balance, settled or not (a step
+past 03's Statement row and D-014). A claim that takes a cycle from paid to owing is never silent: a past-due notice reopens it, and a statement
+that does so raises `payment_reopened`, which 03 lists for the Reopen outcome only. This is a proposed rule, listed for the owner at S3's close.
+
+## D-017: Where the emails fit two balances, BillTap asks what the biller shows
+- Decider: owner
+- Authority: DC-14 (`items/FEAT-001-S3/OWNER-2026-12-25.md`); spec 00 principles 5 and 7
+- Advice: an outside review the owner supplied proposed a third outcome beside paid and owing; the coordinator recommended it as a small addition to the existing amount
+- Disposition: adopt
+- Reach: item
+- Item: FEAT-001-S3
+
+When a cycle's emails fit two balances (D-016), BillTap states neither as fact. It keeps the bill open at the higher figure with its reminder on,
+marks that figure as not confirmed, and asks what the biller shows: nothing due, enter the balance, or check later. The answer is the cycle's
+balance as of that day. It is not a payment, not a whole-bill amount, and does not undo a payment's return, which is recorded whatever the balance.
+Two bills whose emails are the same get the same question. The specs have no such card: 03's outcome table, 07's card table and `CombinedCycle`'s
+readers gain it. How the coordinator applies it (its card and action names, its events, `atLeastCents`) is in the item's design, C12.

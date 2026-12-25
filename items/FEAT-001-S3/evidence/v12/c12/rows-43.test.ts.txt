@@ -1,4 +1,4 @@
-import { run, start, claim, amt, ret, rem, OCT, Variant } from './drv';
+import { run, start, claim, amt, ret, rem, rng, OCT, Variant } from './drv';
 const perm = (a: any[]): any[][] => a.length < 2 ? [a] : a.flatMap((x, i) => perm([...a.slice(0, i), ...a.slice(i + 1)]).map((r) => [x, ...r]));
 const pay = (id: string, c: number, d: string): any => ({ n: id, pay: [id, c, d] });
 const own = (n: string, c: number, d: string, dm = 'statement'): any => ({ n, claims: [claim('statement', [amt(c, 'statement_balance')], d, dm)] });
@@ -25,4 +25,4 @@ test('C31', () => { const L: string[] = []; for (const [kind, owed] of [['fixed'
   ['crossed reminder, no zero', [own('o1', 10000, '2026-09-25'), pay('a', 4000, '2026-10-01'), own('o2', 6000, '2026-10-10'), pay('b', 6000, '2026-10-13'), own('o3', 6000, '2026-10-15')], 0],
   ['crossed reminder, paid twice', [own('o1', 10000, '2026-09-25'), own('o2', 6000, '2026-10-05'), pay('b', 6000, '2026-10-08'), own('o3', 6000, '2026-10-10'), pay('c', 6000, '2026-10-12'), z, R('c', 6000, '2026-11-10')], 0],
   ['reminder', [own('o1', 10000, '2026-09-25'), pay('a', 10000, '2026-10-01'), own('o2', 10000, '2026-10-03'), pay('b', 10000, '2026-10-06'), nx('2026-10-20'), R('a', 10000, '2026-10-24')], 0],
-] as any[]) { const T: any = {}; const all = perm(ev).filter(ok); for (const v of ['built', 'cand'] as Variant[]) { const t: any = {}; for (const o of all) { const r = rem(v, run(v, start({ kind, owed }), o), OCT); t[r] = (t[r] ?? 0) + 1; } T[v] = t; } L.push(`${kind} ${owed} ${n} want ${w} ${JSON.stringify(T)}`); } console.log(L.join('\n')); }, 600000);
+] as any[]) { const T: any = {}; const all = perm(ev).filter(ok); for (const v of ['built', 'cand'] as Variant[]) { const t: any = {}; for (const o of all) { const r = rng(v, run(v, start({ kind, owed }), o), OCT); t[r] = (t[r] ?? 0) + 1; } T[v] = t; } L.push(`${kind} ${owed} ${n} want ${w} ${JSON.stringify(T)}`); } console.log(L.join('\n')); }, 600000);

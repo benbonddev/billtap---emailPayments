@@ -1,0 +1,23 @@
+import { run, start, claim, amt, rng, OCT, Variant, M } from './drv';
+import * as FB from './engine/__tests__/fixturesB';
+const own = (n: string, c: number, d: string): any => ({ n, claims: [claim('statement', [amt(c, 'statement_balance')], d)] });
+const pay = (id: string, c: number, d: string): any => ({ n: id, pay: [id, c, d] });
+const nx = (d: string): any => ({ n: 'z', claims: [claim('statement', [amt(7000, 'statement_balance'), amt(0, 'past_due')], d)] });
+const R = (id: string, c: number, d: string): any => ({ n: 'r' + id, after: id, claims: [claim('returned', [amt(c, 'paid')], d, 'payment', { confirmationNumber: id })] });
+const entry = (s: any, id: string, c: number, d: string): any => ({ ...s, host: s.host.map((b: any) => ({ ...b, occurrences: b.occurrences.map((o: any) => o.key !== OCT ? o : { ...o, payments: [...o.payments, { paymentId: id, amountCents: c, paidOn: d, intent: 'settled' }], remainingCents: Math.max(0, o.owedCents - c), state: 'paid' }) })) });
+const gone = (s: any): any => ({ ...s, host: s.host.map((b: any) => ({ ...b, occurrences: b.occurrences.map((o: any) => ({ ...o, payments: [], remainingCents: o.owedCents, state: 'open' })) })) });
+test('entries', () => { const L: string[] = [];
+  for (const v of ['f91', 'built', 'cand'] as Variant[]) {
+    const s1 = run(v, start({}), [own('o', 10000, '2026-09-25'), pay('a', 10000, '2026-10-04'), nx('2026-11-05'), R('a', 10000, '2026-11-08')]);
+    L.push(`${v} returned ${rng(v, s1, OCT)}; entered again, same day ${rng(v, entry(s1, 'h', 10000, '2026-10-04'), OCT)}; new payment after ${rng(v, entry(s1, 'h', 10000, '2026-11-09'), OCT)}`);
+    const s2 = run(v, entry(start({}), 'h', 10000, '2026-10-04'), [own('o', 10000, '2026-09-25'), pay('a', 10000, '2026-10-04'), nx('2026-11-05'), R('a', 10000, '2026-11-08')]);
+    L.push(`${v} X61 both sides ${rng(v, s2, OCT)}; entry deleted ${rng(v, gone(s2), OCT)}`);
+  }
+  // the question, its answers
+  const m = M.cand; const base = [own('o', 5000, '2026-10-03'), pay('a', 5000, '2026-10-01'), pay('b', 5000, '2026-10-09'), nx('2026-11-05'), R('b', 5000, '2026-11-08')];
+  let s = run('cand', start({ kind: 'varies' }), base.slice(0, 4)); const i = FB.decideInput(s, [FB.eventOf((base[4] as any).claims)]);
+  const ps = m.decide({ ...i, observation: { id: 'x', location: 'inbox', verdict: FB.VERIFIED } }); L.push('Q ' + JSON.stringify(ps.map((p: any) => [p.ruleId, p.outcome, p.effects.map((e: any) => e.event + ':' + e.priority), p.cards, p.reasons, p.changes.map((c: any) => c.kind)])));
+  ps.forEach((p: any, k: number) => { s = m.applyChanges(s, p.changes, k); }); L.push('Q state ' + rng('cand', s, OCT) + ' ' + JSON.stringify(m.combinedOf(OCT, s)));
+  for (const [a, w] of [[0, 'nothing due'], [5000, 'enter 50']] as any[]) { const t = m.applyChanges(s, m.balanceAnswer(OCT, a, '2026-11-10', s), 9); L.push(`answer ${w}: ${rng('cand', t, OCT)} settled ${m.combinedOf(OCT, t).settled}; the same return read again: ${JSON.stringify(m.decide({ ...FB.decideInput(t, [FB.eventOf((base[4] as any).claims)]), observation: { id: 'y', location: 'inbox', verdict: FB.VERIFIED } }).map((p: any) => [p.ruleId, p.cards.length]))}`);
+    const lateReturn = run('cand', t, [R('a', 5000, '2026-11-12')]); L.push(`   then a returned Nov 12: ${rng('cand', lateReturn, OCT)}`); }
+  console.log(L.join('\n')); });
