@@ -342,6 +342,9 @@ not older than that balance still leaves, worked forward (03:161). This only rai
 notice that later payments had answered is read last, so it lowers nothing, and the bill errs toward owing as before. A figure shown is a past-due amount, or the newest amount of the cycle's own statements
 after its first: the first says what the bill is, one that repeats it is a reminder, and another amount is what is left
 on its date (05 MN-62). A bill corrected after it was paid therefore reads as owed, with an alert: the email does not
-tell the two apart, and asking for too much costs less than a false "paid". A notice that raises what a cycle owes alerts or reopens. A claim
+tell the two apart, and asking for too much costs less than a false "paid". Where a payment or credit
+BillTap never saw lowered the bill between such a statement and a newer notice, it can read owed for that difference.
+A $0.00 closes a cycle only while no payment it reflected has ended since; then the cycle keeps the $0.00 as its
+balance, settled or not (a step past 03's Statement row and D-014). A notice that raises what a cycle owes alerts or reopens. A claim
 that takes a cycle from paid to owing is never silent: a past-due notice reopens it, and a statement that does so by a $0.00
 or by an amount read late raises `payment_reopened`, which 03 lists for the Reopen outcome only. This is a proposed rule, listed for the owner at S3's close.

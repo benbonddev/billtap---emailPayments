@@ -8,14 +8,14 @@ Earlier extensions D-004, D-008 and D-015 remain history. No consumed counter re
 | --- | ---: | ---: | ---: |
 | Problem research rounds per question set | Preserve each published set's history; later set records unavailable | 3 | 7 |
 | Impact rounds per candidate | 17 (c17, C12e amended and C13) | 16 | 20 |
-| Scoped re-gates after the first gate | 19 | 16 | 24 |
+| Scoped re-gates after the first gate | 20 | 16 | 24 |
 | Deep review cycles per lineage | 30 | 29 | 33 |
 | Review returns across lineages | 30 | 36 | 40 |
-| Dispatches across roles and re-entries | 251 | 245 | 265 |
+| Dispatches across roles and re-entries | 252 | 245 | 265 |
 | Outer S3 code review cycles | 18 | 27 | 31 |
 
-Current role totals: plan1 35; plan2 130; verify 10; investigate 6; gate 20;
-red-team 1; closer 26; architect 23. Sum: 251. Next new dispatch: 252.
+Current role totals: plan1 35; plan2 130; verify 10; investigate 6; gate 21;
+red-team 1; closer 26; architect 23. Sum: 252. Next new dispatch: 253.
 
 The last published orientation only counted 100 dispatches and impact c1-c5. The
 later session's conversation record reports completed consumption through dispatch
@@ -429,3 +429,5 @@ DC-11, 2026-12-24: assignments 220 to 231, 221 used; deep review cycles 26 to 29
 250: Impact research on MISSIONS-c17, all four groups, round c17, plan2-research-questions-fix. sonnet high, fresh Claude subagent.
 
 251: Scoped re-gate 19/24 on APPROACH.md, the C12 delta after gate 248 and C13, vet2-gate. opus high, fresh Claude subagent.
+
+252: Scoped re-gate 20/24 on APPROACH.md, C12 and C13 after gate 251, vet2-gate. opus high, fresh Claude subagent.

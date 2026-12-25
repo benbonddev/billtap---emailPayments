@@ -2194,3 +2194,9 @@ The re-gates are spent. STOP-19.
 - C13: the round's twelve orders (M03) hold three that end at $0 with the return already read. C13 changes those and no other. Relations `failed_*` lead only to asks and ignores (M04), so naming a live attempt beside failed ones is safe for every built reader.
 - The floor: no reader branches on `basis` (M09). The dated sums are step 5's own (M07).
 - Added to the text: a receipt whose signature is not confirmed now asks where it was ignored. It follows from the relation and is what a receipt after a return does today.
+
+## 89. Gate 251 folded
+
+- *A later own statement beside a newer, answered notice.* Run on the trial build: $0 in the 60 orders with the notice read before the last payment, $20 in the other 60; as built $0 in all. The bill has to have fallen by something BillTap never saw. Dropping the statement's figure when an ignored notice is read would lower what is owed (MN-01), so it is a limit, stated with its row.
+- *One name for two lists.* The stored set holds notices; the list the arithmetic reads also holds a later statement's amount. A view filled from the first would say paid. The facts' and the view's field is now `figuresShown`.
+- *C13.* Nothing blocking. Under the number rule the card names no scheduled payment, and says so.

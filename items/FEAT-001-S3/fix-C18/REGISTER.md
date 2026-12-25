@@ -688,3 +688,4 @@ RAISE-X33.md verbatim. Truth: confirmed on a constructed state. Relationship: un
 - C29-1 (High, `07_CYCLES/C29.closer.md`; research v19): confirmed by run. Owed: C12's closure rule; C18-12 (15) as changed, (34). X61 is new.
 - C30-1 (High, `07_CYCLES/C30.closer.md`; research v20): confirmed by run. Owed: C12's sentence on the newest figure, `ownStated`; C18-12 (25) and (29) as changed, (35) to (38); a supplement to S-75 G. X60, X56 (a) and (b) are answered by the same rule.
 - Gate 248: incomplete, one element (MN-01), folded; notes to X62 and X55. X28: C13, C18-13, Slice 6.
+- Gate 251: incomplete, two elements of text; folded. Owed: C18-12 (42). Notes: C13's card under rule 2, C13's cost, C29 in D-016.

@@ -1,6 +1,6 @@
 diff -ru a/src/engine/owner.ts src/engine/owner.ts
---- a/src/engine/owner.ts	2026-12-25 04:58:45.674191865 +0000
-+++ b/src/engine/owner.ts	2026-12-25 04:32:40.599841631 +0000
+--- a/src/engine/owner.ts	2026-12-25 05:30:17.638466529 +0000
++++ b/src/engine/owner.ts	2026-12-25 05:27:50.795517573 +0000
 @@ -506,7 +506,30 @@
      return null;
    };
