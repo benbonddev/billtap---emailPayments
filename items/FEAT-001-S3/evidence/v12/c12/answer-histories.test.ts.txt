@@ -13,7 +13,7 @@ test('answers', () => { const out: string[] = []; for (const [kind, owed] of [['
     const own = [1 + rnd(8), ...Array.from({ length: rnd(2) }, () => 9 + rnd(12))], late = Array.from({ length: rnd(3) }, () => 22 + rnd(28)); if (new Set([...own, ...late]).size < own.length + late.length) continue;
     if (fee && ![...own, ...late, T0].some((t) => t >= fd && t >= T0 && owes(t) > 0) && fd > T0) continue; // a fee nothing showed
     const ev: any[] = [...own.map((t, i) => ({ n: 'o' + i, d: t, v: shown(t), claims: [claim('statement', [amt(shown(t), 'statement_balance')], dy(t))] })),
-      ...late.map((t, i) => ({ n: 'L' + i, d: t, v: shown(t), claims: shown(t) === 0 ? [claim('statement', [amt(7000, 'statement_balance'), amt(0, 'past_due')], dy(t))] : [claim('past_due', [amt(shown(t), 'past_due')], dy(t))] })),
+      ...late.map((t, i) => ({ n: 'L' + i, d: t, v: shown(t), claims: shown(t) === 0 ? [claim('statement', [amt(10000, 'statement_balance'), amt(0, 'past_due')], dy(t))] : [claim('past_due', [amt(shown(t), 'past_due')], dy(t))] })),
       ...pays.map((p) => ({ n: p.id, d: p.d + (rnd(5) === 0 ? 6 : 0), v: p.c + '@' + (p.d + p.m), pay: [p.id, p.c, dy(p.d + p.m)] })), ...dead.map((x) => ({ ...(ret('r' + x.p.id, x.p.c, dy(x.d), x.p.id) as any), after: x.p.id, d: Math.max(x.d, x.p.d + 7), v: x.p.c + '@' + x.d })),
       { n: 'ANS', d: T0 + 0.5, v: shown(T0), answer: [shown(T0), dy(T0)] }];
     const o = ev.sort((a, b) => a.d - b.d || (a.n < b.n ? -1 : 1)); if (!o.every((e, i) => e.after === undefined || o.slice(0, i).some((q) => q.n === e.after))) continue;

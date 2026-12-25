@@ -2,7 +2,7 @@ import { run, start, claim, amt, rng, OCT } from './drv';
 const perm = (a: any[]): any[][] => a.length < 2 ? [a] : a.flatMap((x, i) => perm([...a.slice(0, i), ...a.slice(i + 1)]).map((r) => [x, ...r]));
 const own = (c: number, d: string): any => ({ n: 'o' + d + c, claims: [claim('statement', [amt(c, 'statement_balance')], d)] }); const pay = (id: string, c: number, d: string): any => ({ n: id, pay: [id, c, d] });
 const U = (c: number, sent: string): any => ({ n: 'u' + c, sent, claims: [claim('statement', [amt(c, 'statement_balance')], '2026-10-15', 'due')] });
-const nx = (d: string): any => ({ n: 'z' + d, claims: [claim('statement', [amt(7000, 'statement_balance'), amt(0, 'past_due')], d)] });
+const nx = (d: string): any => ({ n: 'z' + d, claims: [claim('statement', [amt(10000, 'statement_balance'), amt(0, 'past_due')], d)] });
 const R = (id: string, c: number, d: string): any => ({ n: 'r' + id, after: id, claims: [claim('returned', [amt(c, 'paid')], d, 'payment', { confirmationNumber: id })] });
 const ok = (o: any[]): boolean => o.every((e, i) => e.after === undefined || o.slice(0, i).some((q) => q.n === e.after));
 const S = '2026-09-', O = '2026-10-', N = '2026-11-';

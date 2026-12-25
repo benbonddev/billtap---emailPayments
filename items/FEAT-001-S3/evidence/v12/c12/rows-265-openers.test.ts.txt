@@ -1,0 +1,30 @@
+import { run, start, claim, amt, rng, OCT, NOV, Variant } from './drv';
+const perm = (a: any[]): any[][] => a.length < 2 ? [a] : a.flatMap((x, i) => perm([...a.slice(0, i), ...a.slice(i + 1)]).map((r) => [x, ...r]));
+const own = (c: number, d: string): any => ({ n: 'o' + d + c, claims: [claim('statement', [amt(c, 'statement_balance')], d)] }); const pay = (id: string, c: number, d: string): any => ({ n: id, pay: [id, c, d] });
+const nx = (d: string, c = 7000): any => ({ n: 'z' + d, claims: [claim('statement', [amt(c, 'statement_balance'), amt(0, 'past_due')], d)] }); const pd = (c: number, d: string): any => ({ n: 'pd' + d, claims: [claim('past_due', [amt(c, 'past_due')], d)] });
+const U = (c: number, sent: string): any => ({ n: 'u' + c + sent, sent, claims: [claim('statement', [amt(c, 'statement_balance')], '2026-10-15', 'due')] });
+const ans = (c: number, d: string): any => ({ n: 'ans', answer: [c, d] });
+const R = (id: string, c: number, d: string): any => ({ n: 'r' + id, after: id, claims: [claim('returned', [amt(c, 'paid')], d, 'payment', { confirmationNumber: id })] });
+const ok = (o: any[]): boolean => o.every((e, i) => e.after === undefined || o.slice(0, i).some((q) => q.n === e.after)); const O = '2026-10-', N = '2026-11-', S = '2026-09-';
+const A = [own(10000, O + '01'), pay('p', 10000, O + '04'), own(11000, O + '05')];
+test('reminders and new openers', () => { const L: string[] = []; for (const [n, mode, ev, w] of [
+  ['rem', 'all', [own(10000, O + '01'), pay('p', 10000, O + '02'), own(10000, O + '08')], '0'], ['rem U', 'all', [own(10000, O + '01'), pay('p', 10000, O + '02'), U(10000, O + '10')], '0'],
+  ['rem before', 'all', [pay('p', 3000, O + '01'), own(10000, O + '03'), own(10000, O + 10)], '10000'],
+  ['rem 2nd pay near', 'all', [own(10000, O + '01'), pay('p', 4000, O + '02'), pay('q', 3000, O + '09'), own(10000, O + 10)], '3000'],
+  ['rem two parts', 'all', [own(10000, O + '01'), pay('p', 4000, O + '02'), own(6000, O + '10'), own(6000, O + 14)], '6000'],
+  ['rem after restated, paid', 'all', [own(10000, O + '01'), pay('p', 4000, O + '02'), own(6000, O + '10'), pay('q', 6000, O + 11), own(6000, O + 18)], '0'],
+  ['rem then new charge', 'all', [own(10000, O + '01'), pay('p', 10000, O + '02'), own(10000, O + '08'), own(3000, O + 14)], '3000'],
+  ['rem zero returned', 'all', [own(10000, O + '01'), pay('p', 10000, O + '02'), own(10000, O + '10'), nx(N + '01'), R('p', 10000, N + '03')], '10000'],
+  ['rem returned', 'all', [own(10000, O + '01'), pay('p', 10000, O + '02'), own(10000, O + '10'), R('p', 10000, O + 12)], '10000 (or as much again)'],
+  ['wording', 'all', [own(10000, S + 20), pay('p', 4000, S + 21), own(6000, S + 30), pay('q', 4000, O + '01'), own(6000, O + 10)], '2000 or 6000'],
+  ['failed no email', 'all', [own(10000, O + '01'), pay('p', 10000, O + '02'), own(10000, O + 10)], '10000 by the biller'],
+  ['charged again', 'all', [own(10000, O + '01'), pay('p', 4000, O + '02'), own(6000, O + '10'), pay('q', 4000, O + '11'), own(6000, O + 20)], '6000 by the biller'],
+  ['crossed near', 'all', [own(10000, O + '01'), pay('p', 10000, O + '04'), own(10000, O + '08')], '0'],
+  ['answered 1000 later pay', 'date', [...A, ans(1000, O + '09'), pay('q', 10000, O + '09')], '0 or 1000'], ['same dated 10', 'date', [...A, ans(1000, O + '09'), pay('q', 10000, O + 10)], '0 or 1000'],
+  ['nothing due, pay 10', 'date', [...A, ans(0, O + '09'), pay('q', 10000, O + 10)], '0'], ['nothing due, pay 10, returned', 'date', [...A, ans(0, O + '09'), pay('q', 10000, O + 10), R('q', 10000, O + 16)], '0 or 10000'], ['nothing due, pay 9, returned', 'date', [...A, ans(0, O + '09'), pay('q', 10000, O + '09'), R('q', 10000, O + 16)], '0 or 10000'],
+  ['credit kept', 'date', [...A, pay('q', 10000, O + '06'), ans(0, O + 10), R('q', 10000, O + 14)], '1000'], ['credit kept, both', 'date', [...A, pay('q', 10000, O + '06'), ans(0, O + 10), R('q', 10000, O + 14), R('p', 10000, O + 15)], '11000'], ['credit kept, first alone', 'date', [...A, ans(0, O + 10), R('p', 10000, O + 14)], '10000'],
+  ['before the answer', 'date', [...A, pay('q', 10000, O + '06')], '?'],
+  ['answer, own 3000 same day', 'date', [...A, ans(0, O + '09'), own(3000, O + '09')], '0 or 3000'], ['own 3000 then answer', 'date', [...A, own(3000, O + '09'), ans(0, O + '09')], '0'], ['then 3000 of 14', 'date', [...A, ans(0, O + '09'), own(3000, O + 14)], '3000'], ['answer 2000 own 5000', 'date', [...A, ans(2000, O + '09'), own(5000, O + '09')], '2000 or 5000'],
+  ['answer 0 then U3000', 'date', [...A, ans(0, O + '09'), U(3000, O + 12)], '3000'], ['answer 1000 then U3000', 'date', [...A, ans(1000, O + '09'), U(3000, O + 12)], '3000'],
+  ['answer 2000 then 8000', 'date', [...A, ans(2000, O + '09'), pay('q', 8000, O + '10')], '0 or 2000'],
+] as any[]) for (const kind of ['fixed', 'varies']) { const T: any = {}; for (const v of ['built', 'prev', 'cand'] as Variant[]) { if (mode === 'date' && v === 'built') continue; const t: any = {}; for (const o of (mode === 'date' ? [ev] : perm(ev).filter(ok))) { const k = rng(v, run(v, start({ kind }), o), OCT); t[k] = (t[k] ?? 0) + 1; } T[v] = t; } L.push(`K ${n} ${kind} want ${w} ${JSON.stringify(T)}`); } console.log(L.join('\n')); }, 200000);

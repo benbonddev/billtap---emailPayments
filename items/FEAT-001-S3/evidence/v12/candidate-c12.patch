@@ -1,6 +1,6 @@
 diff -ruN a/src/app/types.ts b/src/app/types.ts
 --- a/src/app/types.ts	2026-12-24 17:44:01.974446014 +0000
-+++ b/src/app/types.ts	2026-12-25 17:08:12.332816182 +0000
++++ b/src/app/types.ts	2026-12-25 23:09:47.630138582 +0000
 @@ -38,6 +38,8 @@
    | { readonly kind: 'will_pay' }
    | { readonly kind: 'still_paid' }
@@ -25,7 +25,7 @@ diff -ruN a/src/app/types.ts b/src/app/types.ts
    readonly pendingUserPayment?: { readonly operationId: string; readonly state: 'saving' | 'refused'; readonly reason?: string };
 diff -ruN a/src/engine/__tests__/decideStatements.test.ts b/src/engine/__tests__/decideStatements.test.ts
 --- a/src/engine/__tests__/decideStatements.test.ts	2026-12-24 17:44:01.975119744 +0000
-+++ b/src/engine/__tests__/decideStatements.test.ts	2026-12-25 17:08:12.339620112 +0000
++++ b/src/engine/__tests__/decideStatements.test.ts	2026-12-25 23:09:47.630850111 +0000
 @@ -249,7 +249,7 @@
      expect({ billId: pd.billId, occurrence: pd.occurrence }).toEqual({ billId: 'bill-A', occurrence: OCT });
      expectAcceptedSigner(pd);
@@ -37,7 +37,7 @@ diff -ruN a/src/engine/__tests__/decideStatements.test.ts b/src/engine/__tests__
    });
 diff -ruN a/src/engine/__tests__/displace.test.ts b/src/engine/__tests__/displace.test.ts
 --- a/src/engine/__tests__/displace.test.ts	2026-12-24 17:44:01.975119744 +0000
-+++ b/src/engine/__tests__/displace.test.ts	2026-12-25 17:08:12.342767671 +0000
++++ b/src/engine/__tests__/displace.test.ts	2026-12-25 23:09:47.631202543 +0000
 @@ -199,7 +199,7 @@
          { ref: 'att-1', amountCents: 6000, paidOn: '2026-10-18', source: 'reported', status: 'accepted', endedOn: null },
          { ref: 'att-2', amountCents: 2000, paidOn: '2026-10-19', source: 'reported', status: 'accepted', endedOn: null },
@@ -49,7 +49,7 @@ diff -ruN a/src/engine/__tests__/displace.test.ts b/src/engine/__tests__/displac
      expectFigures(combineView(host, facts), {
 diff -ruN a/src/engine/__tests__/fixturesB.ts b/src/engine/__tests__/fixturesB.ts
 --- a/src/engine/__tests__/fixturesB.ts	2026-12-24 17:44:01.975119744 +0000
-+++ b/src/engine/__tests__/fixturesB.ts	2026-12-25 17:08:12.339802204 +0000
++++ b/src/engine/__tests__/fixturesB.ts	2026-12-25 23:09:47.630867723 +0000
 @@ -137,6 +137,8 @@
      emailPayments: f.emailPayments.map((e) => ({ ...e, card: `card-${e.ref}`, undoUntil: null, link: null })),
      overlays: f.overlays.map((o) => ({ ...o, link: null })),
@@ -61,7 +61,7 @@ diff -ruN a/src/engine/__tests__/fixturesB.ts b/src/engine/__tests__/fixturesB.t
    if (f.expected !== undefined) v.expected = { ...f.expected, decisionRef: 'decision-ref', link: null };
 diff -ruN a/src/engine/__tests__/reviewCycle10.test.ts b/src/engine/__tests__/reviewCycle10.test.ts
 --- a/src/engine/__tests__/reviewCycle10.test.ts	2026-12-24 17:44:01.975119744 +0000
-+++ b/src/engine/__tests__/reviewCycle10.test.ts	2026-12-25 17:08:12.343964598 +0000
++++ b/src/engine/__tests__/reviewCycle10.test.ts	2026-12-25 23:09:47.631283560 +0000
 @@ -40,7 +40,7 @@
    it('[03 "Balance as of the statement": "a return dated after the statement adds its amount back"] the amount added back is the payment as the user corrected it', () => {
      const host = occ('bill-A', '2026-11-15', { owed: 9500, payments: [{ paymentId: 'p-1', amountCents: 10000, paidOn: '2026-11-10' }] });
@@ -73,7 +73,7 @@ diff -ruN a/src/engine/__tests__/reviewCycle10.test.ts b/src/engine/__tests__/re
      expect(r.remainingCents).toBe(9500);
 diff -ruN a/src/engine/__tests__/reviewCycle5.test.ts b/src/engine/__tests__/reviewCycle5.test.ts
 --- a/src/engine/__tests__/reviewCycle5.test.ts	2026-12-24 17:44:01.976172721 +0000
-+++ b/src/engine/__tests__/reviewCycle5.test.ts	2026-12-25 17:08:12.340360491 +0000
++++ b/src/engine/__tests__/reviewCycle5.test.ts	2026-12-25 23:09:47.630965556 +0000
 @@ -59,7 +59,7 @@
      const failed = { paymentId: 'p-1', status: 'failed' as const, failedOn: '2026-10-08' };
      const confirmed = { paymentId: 'p-1', status: 'confirmed' as const };
@@ -85,8 +85,8 @@ diff -ruN a/src/engine/__tests__/reviewCycle5.test.ts b/src/engine/__tests__/rev
    });
 diff -ruN a/src/engine/balance.ts b/src/engine/balance.ts
 --- a/src/engine/balance.ts	1970-01-01 00:00:00.000000000 +0000
-+++ b/src/engine/balance.ts	2026-12-25 17:08:12.344035701 +0000
-@@ -0,0 +1,188 @@
++++ b/src/engine/balance.ts	2026-12-25 23:09:47.630670387 +0000
+@@ -0,0 +1,262 @@
 +// What the biller's figures for a cycle leave owed (07 step 5; 05 MN-04, MN-62; C12). A figure does not say which payments
 +// it already counts, so each is checked against the one before it. Where payments account for the difference to the
 +// cent, it tells nothing new. Where they do not, it shows a charge or credit no email named, and a payment dated near it
@@ -113,9 +113,17 @@ diff -ruN a/src/engine/balance.ts b/src/engine/balance.ts
 +  readonly amountCents: Cents;
 +  readonly asOf: CivilDate;
 +  readonly inside: ReadonlySet<DatedPayment>;
++  /** Payments whose return it already counts, though the email dated it later. */
++  readonly gone?: ReadonlySet<DatedPayment>;
 +  /** Possible, with nothing to show for it: asked about only when a payment comes back (C12). */
 +  readonly weak?: true;
 +}
++
++/**
++ * Somewhere what was paid beyond the bill may have gone: a refund, or a later bill. At most `amountCents`, where that is
++ * known. With `whole`, a later bill came out lower by that much, which counts only where it is all that was left to the cent.
++ */
++export interface CreditUse { readonly on: CivilDate; readonly amountCents?: Cents; readonly whole?: true }
 +
 +const NEAR_DAYS = 5;
 +/** Payments beyond which only "all of them" and "none of them" are read. */
@@ -145,11 +153,15 @@ diff -ruN a/src/engine/balance.ts b/src/engine/balance.ts
 +/** `r` carried to the next figure: what it says is owed then, the payments not in it that were surely posted by then, and those near it. */
 +function carried(r: Reading, x: DatedFigure, payments: readonly DatedPayment[]) {
 +  const back = total([...r.inside].filter((p) => p.endedOn !== undefined && p.endedOn > r.asOf && p.endedOn <= x.asOf));
-+  const outside = payments.filter((p) => !r.inside.has(p) && stoodOn(p, x.asOf));
++  const outside = payments.filter((p) => !r.inside.has(p) && r.gone?.has(p) !== true && stoodOn(p, x.asOf));
 +  return { owed: r.amountCents + back, posted: outside.filter((p) => daysAfter(p, x.asOf) < -NEAR_DAYS), around: outside.filter((p) => near(p, x.asOf, payments)) };
 +}
 +
 +const counting = (x: DatedFigure, ...sets: Iterable<DatedPayment>[]): Reading => ({ amountCents: x.amountCents, asOf: x.asOf, inside: new Set(sets.flatMap((s) => [...s])) });
++
++/** The figure `x` after `r`, with the payments that are surely in it and each of `sets`: real where all of a set were paid before `r`'s own day. */
++const once = (r: Reading, x: DatedFigure, sets: readonly (readonly DatedPayment[])[], ...sure: Iterable<DatedPayment>[]): readonly Reading[] =>
++  sets.map((s) => (s.every((p) => p.paidOn < r.asOf) ? counting(x, ...sure, s) : possible(counting(x, ...sure, s))));
 +
 +/** `r` where payments account for the figure `x` to the cent: with every payment dated long before it in it, or else (`late`) with some not posted yet. */
 +function explained(r: Reading, x: DatedFigure, payments: readonly DatedPayment[], late: boolean): readonly Reading[] | undefined {
@@ -167,8 +179,9 @@ diff -ruN a/src/engine/balance.ts b/src/engine/balance.ts
 +  }
 +  const paid = choices(around).find((s) => owed - total(posted) - total(s) === x.amountCents);
 +  if (paid === undefined) return undefined;
-+  // The amount before, once more, beside a payment: a reminder that crossed it, or as much charged again.
-+  return [counting(x, r.inside, posted, paid), ...(paid.length > 0 ? [] : choices(around).slice(1).map((s) => possible(counting(x, r.inside, posted, s))))];
++  // The amount before, once more, beside a payment: a reminder that crossed it, or as much charged again. One dated before the
++  // statement before may as well be in both.
++  return paid.length > 0 ? [counting(x, r.inside, posted, paid)] : once(r, x, choices(around), r.inside, posted);
 +}
 +
 +/** `r` where payments recorded more than five days after the figure `x` account for it to the cent, and nothing less does. */
@@ -182,14 +195,30 @@ diff -ruN a/src/engine/balance.ts b/src/engine/balance.ts
 +  });
 +}
 +
++/**
++ * `r` where the figure `x` is the amount before, once more: a reminder, sent without regard to payments ("if you have paid,
++ * disregard this"). It tells nothing new, so `r` stays. A payment dated before the statement before may as well be in both.
++ * That any other is in it, and as much was charged again, is possible.
++ */
++function reminded(r: Reading, x: DatedFigure, payments: readonly DatedPayment[]): readonly Reading[] | undefined {
++  const { owed, posted, around } = carried(r, x, payments);
++  if (r.weak === true || x.amountCents === 0 || r.amountCents !== x.amountCents || owed !== x.amountCents) return undefined;
++  return once(r, x, choices([...posted, ...around]), r.inside);
++}
++
 +/** The readings carried to the next figure: those that account for it, or, where none does, all it can mean by itself. */
 +export function next(readings: readonly Reading[], x: DatedFigure, payments: readonly DatedPayment[]): readonly Reading[] {
 +  const kept = readings.flatMap((r) => {
-+    const to = explained(r, x, payments, false);
-+    return to === undefined ? [] : [{ weak: r.weak === true, to }];
++    const sum = explained(r, x, payments, false);
++    const to = (sum ?? reminded(r, x, payments))?.map((e) => ({ ...e, gone: r.gone ?? new Set() }));
++    return to === undefined ? [] : [{ weak: r.weak === true, again: sum === undefined, back: carried(r, x, payments).owed !== r.amountCents, to }];
 +  });
-+  // One reading that accounts for it is enough: the others fall away.
-+  if (kept.some((k) => !k.weak)) return kept.flatMap((k) => (k.weak ? k.to.map(possible) : k.to));
++  // One reading that accounts for it is enough: the others fall away. Beside a mere reminder, so does a possible one that a
++  // return and the payments since bring to it.
++  if (kept.some((k) => !k.weak)) {
++    const sure = kept.some((k) => !k.weak && !k.again);
++    return kept.flatMap((k) => (k.weak && (sure || !k.back) ? k.to.map(possible) : k.to));
++  }
 +  const at = readings.map((r) => carried(r, x, payments));
 +  const all = readings.map((r, i) => new Set([...r.inside, ...(at[i]?.posted ?? [])]));
 +  const counted = [...(all[0] ?? [])].filter((p) => all.every((c) => c.has(p)));
@@ -204,9 +233,10 @@ diff -ruN a/src/engine/balance.ts b/src/engine/balance.ts
 +  // A payment of a figure's day or after it, and exactly it, pays it. Any other may be in it already, recorded late.
 +  // A payment in it that came back within five days after it may have come back before it: then it adds nothing.
 +  const back = counted.filter((p) => cameBackSoon(p, x.asOf));
-+  const alone = (back.length === 0 ? [counted] : [counted, counted.filter((p) => !back.includes(p))]).flatMap((counted) => choices(around).map((s) => {
++  const alone = (back.length === 0 ? [[]] : [[], back]).flatMap((gone) => choices(around).map((s) => {
 +    const real = s.every((p) => p.paidOn < x.asOf || p.amountCents !== x.amountCents);
-+    return real && (kept.length === 0 || s.length === 0) ? counting(x, counted, s) : possible(counting(x, counted, s));
++    const reading = { ...counting(x, counted.filter((p) => !gone.includes(p)), s), gone: new Set(gone) };
++    return real && (kept.length === 0 || s.length === 0) ? reading : possible(reading);
 +  }));
 +  // Some of the payments may not have been posted yet, unless the figure before had plainly counted them already.
 +  const had = readings.some((r) => r.inside.size > 0 && [...r.inside].every((p) => p.paidOn <= r.asOf) && explained(r, x, payments, false) !== undefined);
@@ -233,8 +263,12 @@ diff -ruN a/src/engine/balance.ts b/src/engine/balance.ts
 +  if (late.length > 0) return [counting(x), ...late];
 +  const sure = settling ? held.filter((p) => daysAfter(p, x.asOf) < -NEAR_DAYS) : [];
 +  // Where BillTap has the bill at this very amount, that is the bill, and no payment near it is in it.
-+  const around = x.amountCents === billtaps ? [] : held.filter((p) => !sure.includes(p) && daysAfter(p, x.asOf) <= NEAR_DAYS);
-+  return choices(around).map((s) => (s.length === 0 ? counting(x, sure) : possible(counting(x, sure, s))));
++  const around = x.amountCents === billtaps ? [] : held.filter((p) => !sure.includes(p) && daysAfter(p, x.asOf) <= NEAR_DAYS && !makesUp(p, x.asOf, payments));
++  // One dated before it may be in it. The only one, near it and exactly its amount, is the payment of it: a bill paid by
++  // autopay just before its statement came.
++  const alone = payments.filter((p) => p.paidOn < x.asOf).length === 1;
++  const maybe = (p: DatedPayment): boolean => p.paidOn < x.asOf && !(alone && p.amountCents === x.amountCents && daysAfter(p, x.asOf) >= -NEAR_DAYS);
++  return choices(around).map((s) => (s.every(maybe) ? counting(x, sure, s) : possible(counting(x, sure, s))));
 +}
 +
 +const counted = (a: Answer, p: DatedPayment): boolean => [p.id, ...(p.also ?? [])].some((id) => a.had.includes(id));
@@ -253,10 +287,28 @@ diff -ruN a/src/engine/balance.ts b/src/engine/balance.ts
 +  const beside = payments.filter((p) => stoodOn(p, a.asOf) && !inIt.includes(p) && near(p, a.asOf, payments) && p.amountCents !== a.amountCents);
 +  const back = inIt.filter((p) => cameBackSoon(p, a.asOf));
 +  return [
-+    ...(back.length === 0 ? [inIt] : [inIt, inIt.filter((p) => !back.includes(p))]).flatMap((sure) => choices(beside).map((s) => counting(a, sure, s))),
++    ...(back.length === 0 ? [[]] : [[], back]).flatMap((gone) => choices(beside).map((s) => ({ ...counting(a, inIt.filter((p) => !gone.includes(p)), s), gone: new Set(gone) }))),
 +    ...before.filter((r) => r.weak !== true).flatMap((r) => [
 +      ...(explained(r, a, payments, false) ?? []).filter((e) => [...e.inside].some((p) => daysAfter(p, a.asOf) > NEAR_DAYS)), ...recordedLate(r, a, payments)]),
 +  ];
++}
++
++/**
++ * A past-due notice counts the payments dated by it (03:161). It leaves more where one of `readings`, the statements before
++ * it, less payments near it, is its amount to the cent: then it counts those. And where a payment of the five days after it
++ * would clear it and is not exactly its amount, that payment may be in it already, recorded late: both.
++ */
++export function noticed(x: DatedFigure, readings: readonly Reading[], payments: readonly DatedPayment[], uses: readonly CreditUse[]): Leaves {
++  const byDate = counting(x, payments.filter((p) => p.paidOn <= x.asOf && stoodOn(p, x.asOf)));
++  const plain = leaves([byDate], payments, true, uses);
++  const sums = readings.filter((r) => r.weak !== true).flatMap((r) => explained(r, x, payments, false) ?? []).filter((r) => r.weak !== true);
++  if (sums.length > 0) {
++    const said = leaves(sums, payments, true, uses);
++    return { atLeast: Math.max(plain.atLeast, said.atLeast), atMost: Math.max(plain.atMost, said.atMost) };
++  }
++  if (plain.atMost > 0) return plain;
++  const after = payments.filter((p) => p.paidOn > x.asOf && stoodOn(p, x.asOf) && near(p, x.asOf, payments) && p.amountCents !== x.amountCents);
++  return { atLeast: 0, atMost: leaves(choices(after).map((s) => counting(x, byDate.inside, s)), payments, true, uses).atMost };
 +}
 +
 +/** The payments as they are where one that BillTap still counted at the answer, and that came back that day, did so after the user looked. */
@@ -265,20 +317,42 @@ diff -ruN a/src/engine/balance.ts b/src/engine/balance.ts
 +  return payments.some(late) ? payments.map((p) => (late(p) ? { ...p, endedOn: addDays(a.asOf, 1) } : p)) : undefined;
 +}
 +
++/**
++ * How much of what `r` shows paid beyond the bill may be gone: never more than was beyond it when a refund or a later bill
++ * could take it. A payment that another had made up for by then was not.
++ */
++function mayBeGone(r: Reading, payments: readonly DatedPayment[], uses: readonly CreditUse[]): Cents {
++  const beyond = (on: CivilDate): Cents => {
++    const follows = (p: DatedPayment, ended: DatedPayment): boolean => p !== ended && ended.endedOn !== undefined && ended.endedOn <= p.paidOn;
++    const there = (p: DatedPayment): boolean => (p.paidOn > on ? daysAfter(p, on) <= NEAR_DAYS && !payments.some((q) => follows(p, q))
++      : !(p.endedOn !== undefined && p.endedOn <= on && payments.some((q) => follows(q, p) && q.paidOn <= on)));
++    return total(payments.filter((p) => !r.inside.has(p) && r.gone?.has(p) !== true && stoodOn(p, r.asOf) && there(p))) - total([...r.inside].filter((p) => !there(p))) - r.amountCents;
++  };
++  return uses.reduce((gone, u) => {
++    const left = Math.max(0, beyond(u.on) - gone);
++    return gone + (u.whole === true && u.amountCents !== left ? 0 : Math.min(left, u.amountCents ?? left));
++  }, 0);
++}
++
 +export interface Leaves { readonly atLeast: Cents; readonly atMost: Cents }
 +
-+/** What the readings leave owed now: the least and the most. Possibilities count only under a $0.00 (`settling`), or where nothing else is left. */
-+export function leaves(readings: readonly Reading[], payments: readonly DatedPayment[], settling: boolean): Leaves {
++/**
++ * What the readings leave owed now: the least and the most. Possibilities count only under a $0.00 (`settling`), or where
++ * nothing else is left. What was paid beyond the bill covers a payment that came back, unless it may be gone: then both.
++ */
++export function leaves(readings: readonly Reading[], payments: readonly DatedPayment[], settling: boolean, uses: readonly CreditUse[] = []): Leaves {
 +  const firm = readings.filter((r) => r.weak !== true);
-+  const lefts = (settling || firm.length === 0 ? readings : firm).map((r) => Math.max(0, r.amountCents +
-+    total([...r.inside].filter((p) => p.endedOn !== undefined && p.endedOn > r.asOf)) -
-+    total(payments.filter((p) => p.endedOn === undefined && !r.inside.has(p)))));
-+  return { atLeast: Math.min(...lefts), atMost: Math.max(...lefts) };
++  const lefts = (settling || firm.length === 0 ? readings : firm).map((r) => {
++    const left = r.amountCents + total([...r.inside].filter((p) => p.endedOn !== undefined && p.endedOn > r.asOf)) -
++      total(payments.filter((p) => p.endedOn === undefined && !r.inside.has(p)));
++    return { least: Math.max(0, left), most: Math.max(0, left + mayBeGone(r, payments, uses)) };
++  });
++  return { atLeast: Math.min(...lefts.map((x) => x.least)), atMost: Math.max(...lefts.map((x) => x.most)) };
 +}
 diff -ruN a/src/engine/canonical.ts b/src/engine/canonical.ts
 --- a/src/engine/canonical.ts	2026-12-24 17:44:01.976172721 +0000
-+++ b/src/engine/canonical.ts	2026-12-25 17:08:12.337479716 +0000
-@@ -20,9 +20,43 @@
++++ b/src/engine/canonical.ts	2026-12-25 23:09:47.630412927 +0000
+@@ -20,9 +20,55 @@
  }
  
  function canonicalCycles(cycles: EngineState['cycles']): EngineState['cycles'] {
@@ -290,6 +364,7 @@ diff -ruN a/src/engine/canonical.ts b/src/engine/canonical.ts
 +    ...(c.openRedacted === undefined ? {} : { openRedacted: { ...c.openRedacted, paymentsToCheck: textOrder(c.openRedacted.paymentsToCheck) } }),
 +    ...(c.shownOwed === undefined ? {} : { shownOwed: owedOrder(c.shownOwed) }),
 +    ...(c.ownStated === undefined ? {} : { ownStated: owedOrder(c.ownStated) }),
++    ...(c.credits === undefined ? {} : { credits: withCredits(c.credits, []) }),
 +  })), (c) => [c.occurrence]);
 +}
 +
@@ -309,6 +384,17 @@ diff -ruN a/src/engine/canonical.ts b/src/engine/canonical.ts
 +  return [{ amountCents: cs.expected.amountCents, ...(date === undefined ? {} : { statementDate: date }) }];
 +}
 +
++type Credits = NonNullable<EngineState['cycles'][number]['credits']>;
++
++/**
++ * The refunds and credits noted for a cycle, by date. Two of one day, amount and number are
++ * one, told twice. Two alike without a number may be one or two, and both are kept.
++ */
++export const withCredits = (noted: Credits | undefined, more: Credits): Credits => {
++  const all = [...(noted ?? []), ...more];
++  return sortByKey(all.filter((x, i) => x.number === undefined || all.findIndex((y) => y.number === x.number && y.amountCents === x.amountCents && y.on === x.on) === i), (x) => [x.on, x.amountCents ?? -1, x.number ?? '']);
++};
++
 +/** The same with one more: a set, so the order they were read in leaves no trace. */
 +export const withStated = (stated: Stated, more: Stated): Stated => owedOrder([...stated, ...more]);
 +
@@ -327,7 +413,7 @@ diff -ruN a/src/engine/canonical.ts b/src/engine/canonical.ts
  /** Numbers compare as numbers; ids, keys, dates and kinds compare as text, as the engine's own sorts do. */
 diff -ruN a/src/engine/combine.ts b/src/engine/combine.ts
 --- a/src/engine/combine.ts	2026-12-24 17:44:01.976172721 +0000
-+++ b/src/engine/combine.ts	2026-12-25 17:08:12.338651011 +0000
++++ b/src/engine/combine.ts	2026-12-25 23:09:47.630620634 +0000
 @@ -6,10 +6,13 @@
  import { emailDerived, readEmailDerived } from '../core/emailDerived';
  import type { EmailDerived } from '../core/emailDerived';
@@ -337,13 +423,13 @@ diff -ruN a/src/engine/combine.ts b/src/engine/combine.ts
  import type { EmailCycleView } from '../app/types';
  import type { Allocation } from '../records/records';
  import { allocationState, lastHeldOf } from './allocation';
-+import { afterTheLook, bill, first, fromAnswer, leaves, near, next } from './balance';
-+import type { Answer, DatedFigure, DatedPayment, Leaves, Reading } from './balance';
++import { afterTheLook, bill, first, fromAnswer, leaves, near, next, noticed } from './balance';
++import type { Answer, CreditUse, DatedFigure, DatedPayment, Leaves, Reading } from './balance';
 +import { figuresShown, sortByKey } from './canonical';
  import type { CombinedCycle, EngineState } from './types';
  
  /** `EmailCycleView` without cards and links: the fields the arithmetic reads (S3 notes, item 10). */
-@@ -33,6 +36,12 @@
+@@ -33,6 +36,14 @@
    readonly toCheck: readonly PaymentId[];
    readonly expected?: { readonly amountCents: Cents; readonly basis: 'statement' | 'minimum_due' | 'whole_bill' | 'assumed_from_range' };
    readonly balanceAsOf?: { readonly amountCents: Cents; readonly asOf: CivilDate };
@@ -351,12 +437,14 @@ diff -ruN a/src/engine/combine.ts b/src/engine/combine.ts
 +  readonly amountKind: HostBill['amount']['kind'];
 +  /** What the biller showed for the cycle, each as of a date; `own` marks the cycle's own statements' (C12). */
 +  readonly figuresShown: readonly { readonly amountCents: Cents; readonly asOf?: CivilDate; readonly own?: true }[];
++  /** Where what was paid beyond the bill may have gone: `creditUses` of the state (C12). Absent means nowhere. */
++  readonly creditUses?: readonly CreditUse[];
 +  /** What the user saw the biller show, on that day, with the payments BillTap counted then (D-017; C12). */
 +  readonly answered?: Answer;
    readonly closed?: { readonly reason: 'nothing_due' | 'settled_per_statement' | 'skipped' | 'details_removed' };
    readonly scheduled?: { readonly amountCents: Cents; readonly on: CivilDate };
    readonly revision: number;
-@@ -93,15 +102,15 @@
+@@ -93,15 +104,15 @@
  const byDateThenId = <T>(date: (t: T) => CivilDate, id: (t: T) => string) => (a: T, b: T): number =>
    date(a) < date(b) ? -1 : date(a) > date(b) ? 1 : id(a) < id(b) ? -1 : id(a) > id(b) ? 1 : 0;
  
@@ -375,7 +463,7 @@ diff -ruN a/src/engine/combine.ts b/src/engine/combine.ts
      const overlay = overlayFor(f.overlays, p.paymentId);
      const corrected = correctionFor(f.overlays, p.paymentId);
      const amountCents = corrected.amountCents ?? p.amountCents;
-@@ -122,6 +131,47 @@
+@@ -122,6 +133,47 @@
        amountChanged: overlay?.amountCents !== undefined && overlay.amountCents !== p.amountCents,
      };
    });
@@ -407,11 +495,11 @@ diff -ruN a/src/engine/combine.ts b/src/engine/combine.ts
 +  return endedPayments(billtapRows(host, f), f).some((p) => p.endedOn > date && dayNumber(p.paidOn) - dayNumber(date) <= 5);
 +}
 +
-+/** Whether a user's entry could be a payment that came back after `since`: its amount, a date within 5 days, and no answer that they are two (DD-34). */
-+function likeOneReturned(r: BilltapRow, f: EmailCycleFacts, holding: ReadonlySet<PaymentId>, since: CivilDate): boolean {
++/** Whether a user's entry could be a payment that came back: its amount, a date within 5 days, and no answer that they are two (DD-34). */
++function likeOneReturned(r: BilltapRow, f: EmailCycleFacts, holding: ReadonlySet<PaymentId>): boolean {
 +  if (holding.has(r.paymentId)) return false;
 +  const apart = (f.manualPayments ?? []).find((m) => m.paymentId === r.paymentId)?.notLinkableTo ?? [];
-+  return f.emailPayments.some((e) => e.status !== 'accepted' && e.linkedTo === undefined && e.endedOn !== null && e.endedOn > since &&
++  return f.emailPayments.some((e) => e.status !== 'accepted' && e.linkedTo === undefined && e.endedOn !== null &&
 +    e.amountCents === r.amountCents && withinDays(e.paidOn, r.paidOn, 5) && r.paidOn <= e.endedOn && !apart.includes(e.ref));
 +}
 +
@@ -423,7 +511,7 @@ diff -ruN a/src/engine/combine.ts b/src/engine/combine.ts
    const billtapCounts = (r: BilltapRow): boolean => !r.failed && !r.flagged;
  
    // Email payments: accepted ones count unless held by BillTap (linked, or paired by the same-payment test).
-@@ -145,29 +195,111 @@
+@@ -145,29 +197,131 @@
      };
    }
  
@@ -464,13 +552,17 @@ diff -ruN a/src/engine/combine.ts b/src/engine/combine.ts
 +  // The user's answer is the newest word on its day. "Nothing due" is a $0.00 like any other, so a credit it hides is kept; an
 +  // amount can hide none, and everything before it is answered. A figure of that day BillTap had not read may be newer.
 +  const answer = f.answered;
++  const uses = f.creditUses ?? [];
 +  const since = answer?.asOf ?? '';
 +  const nothingDue = answer?.amountCents === 0;
 +  const isLate = (x: { readonly amountCents: Cents; readonly asOf?: CivilDate }): boolean =>
 +    answer !== undefined && x.asOf === since && x.amountCents !== answer.amountCents && !answer.shown.includes(x.amountCents);
 +
-+  /** What is owed, the figures of the answer's own day that BillTap read only afterwards taken as newer than it (`withLate`) or left out. */
-+  const owed = (payments: readonly DatedPayment[], withLate: boolean): Leaves & { readonly basis: CombinedCycle['basis'] } => {
++  /**
++   * What is owed, the figures of the answer's own day that BillTap read only afterwards taken as newer than it (`withLate`)
++   * or left out; with `larger`, were the bill that amount and not BillTap's.
++   */
++  const owed = (payments: readonly DatedPayment[], withLate: boolean, larger?: Cents): Leaves & { readonly basis: CombinedCycle['basis'] } => {
 +    const kept = f.balanceAsOf !== undefined && (nothingDue || f.balanceAsOf.asOf > since) ? f.balanceAsOf : undefined;
 +    // An own figure's place among those of its date: a $0.00 before an amount, but the answer after what the user had seen.
 +    const placed = f.figuresShown.flatMap((x) => {
@@ -481,7 +573,7 @@ diff -ruN a/src/engine/combine.ts b/src/engine/combine.ts
 +    const own = placed.filter((x) => x.own === true && (x.amountCents === 0 || !placed.some((y) => y.own === true && y.asOf === x.asOf && y.place === x.place && y.amountCents > x.amountCents)));
 +    const notices = placed.filter((x) => x.own !== true);
 +    // BillTap's amount speaks for a bill not marked as varying (07 step 4; 03 "Expected amount").
-+    const billtaps = f.amountKind !== 'varies' && host.owedCents > 0 ? host.owedCents : undefined;
++    const billtaps = larger ?? (f.amountKind !== 'varies' && host.owedCents > 0 ? host.owedCents : undefined);
 +    const usersBill = f.expected?.basis === 'whole_bill' ? f.expected.amountCents : undefined;
 +    const zero = kept?.amountCents === 0 ? { amountCents: 0, asOf: kept.asOf, place: 1 } : undefined;
 +    const zeros = [...(zero === undefined ? [] : [zero]), ...(nothingDue && since !== zero?.asOf ? [{ amountCents: 0, asOf: since, place: 1 }] : [])];
@@ -495,30 +587,30 @@ diff -ruN a/src/engine/combine.ts b/src/engine/combine.ts
 +      (ended || p.endedOn === undefined || p.endedOn > zero.asOf)).map((p) => p.amountCents);
 +    const total = (cents: readonly Cents[]): Cents => cents.reduce((a, b) => a + b, 0);
 +    const settling = zero !== undefined && last === zero;
++    const whole = usersBill ?? billtaps;
++    const opening = (x: DatedFigure, ps: readonly DatedPayment[], settling: boolean): readonly Reading[] =>
++      (x.amountCents === 0 && whole !== undefined ? next([bill(whole)], x, ps) : first(x, ps, billtaps, settling));
 +    const read = (ps: readonly DatedPayment[]): Leaves => {
 +      if (answer !== undefined && !nothingDue) {
 +        const seen = f.figuresShown.flatMap((x) => (x.own === true && x.asOf !== undefined && x.asOf <= since && !isLate({ ...x, asOf: x.asOf }) ? [{ amountCents: x.amountCents, asOf: x.asOf }] : []));
 +        const [y, ...more] = seen;
 +        const before = y !== undefined ? walk(first(y, ps, billtaps, false), more, ps) : billtaps !== undefined ? [bill(billtaps)] : [];
-+        return leaves(walk(fromAnswer(answer, ps, before), line, ps), ps, settling);
++        return leaves(walk(fromAnswer(answer, ps, before), line, ps), ps, settling, uses);
 +      }
-+      const whole = usersBill ?? billtaps;
 +      const [x, ...rest] = line;
 +      if (x === undefined) return only(0);
-+      if (line.some((y) => y.amountCents > 0)) {
-+        const from = x.amountCents === 0 && whole !== undefined ? next([bill(whole)], x, ps)
-+          : first(x, ps, billtaps, settling);
-+        return leaves(walk(from, rest, ps), ps, settling);
-+      }
++      if (line.some((y) => y.amountCents > 0)) return leaves(walk(opening(x, ps, settling), rest, ps), ps, settling, uses);
 +      if (whole !== undefined) {
 +        // BillTap's own side also knows the payments the user marked as settling the bill (DD-45).
-+        const said = leaves(walk([bill(whole)], line, ps), ps, true);
-+        const side = usersBill === undefined ? lessCounted(undefined) : said.atMost;
-+        return { atLeast: Math.min(said.atLeast, side), atMost: ps === payments ? Math.min(said.atMost, side) : said.atMost };
++        const readings = walk([bill(whole)], line, ps);
++        const said = leaves(readings, ps, true);
++        const most = leaves(readings, ps, true, uses).atMost;
++        const side = usersBill === undefined ? lessCounted(larger) : said.atMost;
++        return { atLeast: Math.min(said.atLeast, side), atMost: ps === payments ? Math.min(said.atMost, side) + most - said.atMost : most };
 +      }
 +      // Nothing says what the bill was: at least its largest payment, at most all of them.
 +      // Only the $0.00 the cycle keeps is read: an earlier one would test a bill that was not yet all of them.
-+      return leaves(walk([bill(Math.max(0, ...took(ps, true))), bill(total(took(ps, false)))], line.slice(-1), ps), ps, true);
++      return leaves(walk([bill(Math.max(0, ...took(ps, true))), bill(total(took(ps, false)))], line.slice(-1), ps), ps, true, uses);
 +    };
 +    let out: Leaves & { readonly basis: CombinedCycle['basis'] };
 +    if (settling && zero !== undefined) {
@@ -526,39 +618,55 @@ diff -ruN a/src/engine/combine.ts b/src/engine/combine.ts
 +      // payments that stand leave the bill uncovered (05 MN-04), and never less than an older figure the biller showed still
 +      // leaves behind that $0.00: a charge added after the bill.
 +      const older = notices.filter((n) => n.asOf < zero.asOf).map((n) =>
-+        leaves(next([{ amountCents: n.amountCents, asOf: n.asOf, inside: new Set(payments.filter((p) => p.paidOn <= n.asOf && (p.endedOn === undefined || p.endedOn > n.asOf))) }], zero, payments), payments, true));
++        leaves(next([{ amountCents: n.amountCents, asOf: n.asOf, inside: new Set(payments.filter((p) => p.paidOn <= n.asOf && (p.endedOn === undefined || p.endedOn > n.asOf))) }], zero, payments), payments, true, uses));
 +      const said = read(payments);
-+      // An entry of the user's just like the payment that came back may be that payment, entered since: then it covers nothing.
-+      const again = countedBilltap.filter((r) => r.paidOn <= zero.asOf && likeOneReturned(r, f, new Set(heldBy.values()), zero.asOf)).map((r) => r.paymentId);
-+      const without = again.length === 0 ? said : read(payments.filter((p) => !again.includes(p.id)));
-+      out = { atLeast: Math.max(said.atLeast, ...older.map((x) => x.atLeast)), atMost: Math.max(said.atMost, without.atMost, ...older.map((x) => x.atMost)), basis: 'balance' };
++      out = { atLeast: Math.max(said.atLeast, ...older.map((x) => x.atLeast)), atMost: Math.max(said.atMost, ...older.map((x) => x.atMost)), basis: 'balance' };
 +    } else {
 +      // The statements are read where one of them is the newest figure, and an answer until a figure newer than it is the balance.
 +      const said = (last !== undefined && last.amountCents > 0 ? last.asOf >= (kept?.asOf ?? '') : answer !== undefined && kept === undefined) ? read(payments) : only(0);
 +      // A balance that is the newest statement's own figure is read as that statement is, and an answer as itself.
 +      const itself = kept !== undefined && last !== undefined && last.asOf === kept.asOf && last.amountCents === kept.amountCents;
-+      const plain = kept !== undefined ? owedSince(kept.amountCents, kept.asOf) : answer !== undefined ? 0 : lessCounted(f.expected?.amountCents);
++      const plain = kept !== undefined ? owedSince(kept.amountCents, kept.asOf) : answer !== undefined ? 0 : lessCounted(larger ?? f.expected?.amountCents);
++      const from: Reading = kept === undefined ? bill(larger ?? f.expected?.amountCents ?? host.owedCents)
++        : { amountCents: kept.amountCents, asOf: kept.asOf, inside: new Set(payments.filter((p) => p.paidOn <= kept.asOf && (p.endedOn === undefined || p.endedOn > kept.asOf))) };
++      const gone = itself || (kept === undefined && answer !== undefined) ? 0 : leaves([from], payments, true, uses).atMost - leaves([from], payments, true).atMost;
 +      out = {
-+        atLeast: Math.max(itself ? 0 : plain, said.atLeast), atMost: Math.max(plain, said.atMost),
++        atLeast: Math.max(itself ? 0 : plain, said.atLeast), atMost: Math.max(plain + gone, said.atMost),
 +        basis: kept !== undefined || said.atMost > plain || answer !== undefined ? 'balance' : f.expected !== undefined ? 'expected' : 'billtap',
 +      };
 +    }
 +    // Never less than a past-due figure not older than the balance still leaves: it was read when later payments had answered
 +    // it. It only raises: a past-due email never closes a bill (05 MN-01; C12).
-+    const shown = Math.max(0, ...notices.filter((x) => x.asOf >= (kept?.asOf ?? '')).map((x) => owedSince(x.amountCents, x.asOf)));
-+    return { atLeast: Math.max(out.atLeast, shown), atMost: Math.max(out.atMost, shown), basis: shown > out.atMost ? 'balance' : out.basis };
++    const shown = notices.filter((x) => x.asOf >= (kept?.asOf ?? '')).map((x) => {
++      // The statements before it say what it may count; a first $0.00 with no amount known for the bill says nothing.
++      const [y, ...more] = own.filter((z) => z.asOf <= x.asOf);
++      const before = answer !== undefined || (whole === undefined && (y?.amountCents ?? 0) === 0) ? []
++        : y === undefined ? [bill(whole ?? 0)] : walk(opening(y, payments, false), more, payments);
++      return noticed(x, before, payments, uses);
++    });
++    const most = Math.max(0, ...shown.map((x) => x.atMost));
++    return { atLeast: Math.max(out.atLeast, ...shown.map((x) => x.atLeast)), atMost: Math.max(out.atMost, most), basis: most > out.atMost ? 'balance' : out.basis };
 +  };
 +  // What came on the day of the answer, and BillTap learned of only afterwards, may have come after the user looked.
 +  const afterLook = answer === undefined ? undefined : afterTheLook(answer, allPayments);
 +  const ways = [allPayments, ...(afterLook === undefined ? [] : [afterLook])]
 +    .flatMap((ps) => (f.figuresShown.some(isLate) ? [owed(ps, false), owed(ps, true)] : [owed(ps, false)]));
++  // An entry of the user's just like a payment that came back may be that payment, entered since: then it covers nothing.
++  // With no figure of the biller's for the cycle, the user's word stands.
++  const again = countedBilltap.filter((r) => likeOneReturned(r, f, new Set(heldBy.values()))).map((r) => r.paymentId);
++  if (again.length > 0) ways.push(owed(allPayments.filter((p) => !again.includes(p.id)), false));
 +  const atLeast = Math.min(...ways.map((w) => w.atLeast));
-+  const remainingCents = Math.max(...ways.map((w) => w.atMost));
++  const most = Math.max(...ways.map((w) => w.atMost));
++  // A payment larger than BillTap's amount says that amount may be out of date. Where nothing else says what the bill was,
++  // BillTap does not call it paid on its own amount: the bill may have been that payment's.
++  const largest = Math.max(0, ...allPayments.map((p) => p.amountCents));
++  const unsaid = (f.expected?.amountCents ?? 0) === 0 && !f.figuresShown.some((x) => x.own === true && x.amountCents > 0) && (answer === undefined || nothingDue);
++  const remainingCents = most === 0 && unsaid && host.owedCents > 0 && largest > host.owedCents ? owed(allPayments, false, largest).atMost : most;
 +  const basis = ways[0]?.basis ?? 'billtap';
    const scheduledCents = f.scheduled?.amountCents ?? 0;
    return {
      owedCents: f.expected?.amountCents ?? host.owedCents,
-@@ -178,6 +310,7 @@
+@@ -178,6 +332,7 @@
      notYetScheduledCents: floor0(remainingCents - scheduledCents),
      totalsCents: sum(countedPayments),
      basis,
@@ -566,7 +674,44 @@ diff -ruN a/src/engine/combine.ts b/src/engine/combine.ts
    };
  }
  
-@@ -298,6 +431,9 @@
+@@ -278,8 +433,36 @@
+   return undefined;
+ }
+ 
++/**
++ * Where what was paid beyond a cycle's bill may have gone (C12): each verified refund or credit read for the bill, and each
++ * later cycle whose own first statement is $0.00, or lower than BillTap has it, beyond what its own payments explain. Where
++ * BillTap has no amount for that cycle, only the $0.00 says so.
++ */
++export function creditUses(key: OccurrenceKey, state: EngineState): readonly CreditUse[] {
++  const found = findOccurrence(state, key);
++  const bill = state.host.find((b) => b.billId === found?.billId);
++  if (found === undefined || bill === undefined) return [];
++  const told = state.cycles.filter((c) => c.billId === bill.billId).flatMap((c) => c.credits ?? [])
++    .map(({ on, amountCents }) => ({ on, ...(amountCents === undefined ? {} : { amountCents }) }));
++  const later = bill.occurrences.filter((o) => o.dueDate > found.occurrence.dueDate).flatMap((o): CreditUse[] => {
++    const stated = figuresShown(state.cycles.find((c) => c.occurrence === o.key)).find((x) => x.own === true && x.statementDate !== undefined);
++    const on = stated?.statementDate;
++    if (stated === undefined || on === undefined) return [];
++    const paid = combineFacts(o, factsOfCycle(o.key, state)).countedPayments.filter((p) => p.paidOn <= on).reduce((s, p) => s + p.amountCents, 0);
++    const due = bill.amount.kind !== 'varies' && o.owedCents > 0 ? o.owedCents : undefined;
++    if (due === undefined ? stated.amountCents > 0 || paid > 0 : stated.amountCents + paid >= due) return [];
++    return [{ on, ...(due === undefined ? {} : { amountCents: due - stated.amountCents - paid }), ...(stated.amountCents > 0 ? { whole: true as const } : {}) }];
++  });
++  return sortByKey([...told, ...later], (u) => [u.on, u.amountCents ?? -1]);
++}
++
+ /** Cycle facts from stored records (S3 notes, item 12); S6's `cycleViews` adds cards and links to the same mapping. */
+ export function cycleFacts(key: OccurrenceKey, state: EngineState): EmailCycleFacts {
++  const uses = creditUses(key, state);
++  return { ...factsOfCycle(key, state), ...(uses.length === 0 ? {} : { creditUses: uses }) };
++}
++
++function factsOfCycle(key: OccurrenceKey, state: EngineState): EmailCycleFacts {
+   const found = findOccurrence(state, key);
+   const cs = state.cycles.find((c) => c.occurrence === key);
+   const attemptsById = new Map(state.attempts.map((a) => [a.id, a]));
+@@ -298,6 +481,9 @@
    for (const a of state.allocations) byAttempt.set(a.attemptId, [...(byAttempt.get(a.attemptId) ?? []), a]);
    const lastHeld = new Map<string, Allocation | undefined>();
    for (const [attemptId, allocations] of byAttempt) lastHeld.set(attemptId, lastHeldOf(allocations));
@@ -576,7 +721,7 @@ diff -ruN a/src/engine/combine.ts b/src/engine/combine.ts
    for (const a of state.allocations) {
      const status = allocationState(a);
      if (a.occurrence !== key || status === 'suspended') continue;
-@@ -319,12 +455,12 @@
+@@ -319,12 +505,12 @@
          // A merged allocation counts only as the user's entry it merged into (DD-27; cycle 3, P2).
          if (status === 'reversed' || (status === 'merged' && att.linkedPaymentId === undefined)) continue;
          const row = { ref: att.id, amountCents: a.amountCents, paidOn: att.effectiveDate, source, status: 'accepted' as const, endedOn: null };
@@ -591,7 +736,7 @@ diff -ruN a/src/engine/combine.ts b/src/engine/combine.ts
          emailPayments.push(linkedTo !== undefined ? { ...row, linkedTo } : row);
        }
      }
-@@ -348,6 +484,8 @@
+@@ -348,6 +534,8 @@
      emailPayments,
      overlays,
      toCheck: cs?.openRedacted?.paymentsToCheck ?? [],
@@ -600,7 +745,7 @@ diff -ruN a/src/engine/combine.ts b/src/engine/combine.ts
      revision: cs?.cycleRevision ?? 0,
    };
    if (cs?.settledAmount !== undefined) {
-@@ -358,6 +496,7 @@
+@@ -358,6 +546,7 @@
    } else if (cs?.expected !== undefined) {
      facts.expected = { amountCents: cs.expected.amountCents, basis: cs.expected.basis };
    }
@@ -608,7 +753,7 @@ diff -ruN a/src/engine/combine.ts b/src/engine/combine.ts
    if (cs?.balanceAssertion !== undefined) {
      facts.balanceAsOf = { amountCents: cs.balanceAssertion.amountCents, asOf: cs.balanceAssertion.statementDate };
    }
-@@ -385,6 +524,15 @@
+@@ -385,6 +574,15 @@
    return facts;
  }
  
@@ -626,7 +771,7 @@ diff -ruN a/src/engine/combine.ts b/src/engine/combine.ts
    const found = findOccurrence(state, key);
 diff -ruN a/src/engine/decide.ts b/src/engine/decide.ts
 --- a/src/engine/decide.ts	2026-12-24 17:44:01.976172721 +0000
-+++ b/src/engine/decide.ts	2026-12-25 17:08:12.344194455 +0000
++++ b/src/engine/decide.ts	2026-12-25 23:09:47.630689337 +0000
 @@ -1,13 +1,14 @@
  // decide (C4): an email's claims, each against the state the earlier ones leave, in 03's order, one
  // proposal per decision (S3 notes, sections 2 to 6).
@@ -736,11 +881,22 @@ diff -ruN a/src/engine/decide.ts b/src/engine/decide.ts
    const proposal: DecisionProposal = {
      subject: { kind: 'claim', eventKey: unit.eventKey, observationId: env.observation.id },
      billId: single?.cand.view.billId ?? null,
-@@ -696,10 +714,11 @@
+@@ -696,10 +714,22 @@
    readonly changes: Change[];
    readonly effects: Effect[];
    readonly cards: CardSpec[];
 +  readonly reasons: Reason[];
++}
++
++/** A verified refund or credit, kept: it changes no balance (MN-13), and a payment that comes back later, or came back before, may need it (C12). */
++function noteCredit(claim: ClaimView, facts: CreditFacts, res: CandidateResolution, state: EngineState): Change[] {
++  if (facts.trust !== 'verified_accepted' || facts.owner !== 'one') return [];
++  const only = res.attemptIds.length === 1 ? state.attempts.find((a) => a.id === res.attemptIds[0])?.amountCents : undefined;
++  const amountCents = amountOf(claim, ['credit'])?.amountCents ?? only;
++  return [{
++    kind: 'note_credit', occurrence: res.occurrence, on: claim.effectiveDate, ...(amountCents === undefined ? {} : { amountCents }),
++    ...(claim.confirmationNumber === undefined ? {} : { number: claim.confirmationNumber }),
++  }];
  }
  
  function buildProposal(unit: Unit, facts: ClaimFacts, rule: OutcomeRule, state: EngineState, env: DecideEnv): Built {
@@ -749,15 +905,23 @@ diff -ruN a/src/engine/decide.ts b/src/engine/decide.ts
    const owner = unit.owner;
    if (owner.kind !== 'single' || unit.claim === null) {
      if (['ask', 'reconcile', 'review', 'notice'].includes(rule.outcome)) several(unit, facts, rule, out);
-@@ -715,6 +734,7 @@
+@@ -715,12 +745,15 @@
        if ((rule.ruleId === 'R8.same_payment' || rule.ruleId === 'R6.already_ended') && verified && res.attemptIds[0] !== undefined) {
          out.changes.push({ kind: 'attach_evidence', attempt: refTo(res.attemptIds[0]), observationId: env.observation.id });
        }
 +      if (rule.ruleId === 'R6.not_contradicted' && occ !== null) out.changes.push(...noteOwed(claim, occ, state));
++      if (rule.ruleId === 'R4.credit.ignore') out.changes.push(...noteCredit(claim, facts as CreditFacts, res, state));
        return out;
      case 'auto':
        autoChanges(rule, claim, res, state, env, out);
-@@ -754,6 +774,50 @@
+       return out;
+     case 'ask':
+       askCard(rule, facts as ReceivedFacts | CreditFacts, claim, res, state, out);
++      if (facts.role === 'credit') out.changes.push(...noteCredit(claim, facts, res, state));
+       return out;
+     case 'pending': case 'notice':
+       scheduledChanges(rule, facts as ScheduledFacts, claim, res, state, env, out);
+@@ -754,6 +787,53 @@
  }
  
  /**
@@ -793,6 +957,9 @@ diff -ruN a/src/engine/decide.ts b/src/engine/decide.ts
 +    if (card === undefined) continue;
 +    // The payment that came back is what the question is about.
 +    const ids = failed && o.key === unit.owner.res.occurrence ? unit.owner.res.attemptIds : [];
++    // The same question as a refund's own, with the figures: one card.
++    const own = out.cards.findIndex((c) => c.kind === 'refund_matches' && c.occurrences.includes(o.key));
++    if (own >= 0) out.cards.splice(own, 1);
 +    out.cards.push({ ...card, ...(ids.length === 0 ? {} : { attempts: ids.map(refTo) }), ...(failed && ids.length > 0 && unit.claim !== null ? amountFields(unit.claim, bill) : {}) });
 +    out.reasons.push({ code: 'balance_unconfirmed', params: card.wording.params });
 +    if (now?.atLeastCents !== 0) continue;
@@ -808,7 +975,7 @@ diff -ruN a/src/engine/decide.ts b/src/engine/decide.ts
   * Reopening a cycle a statement closed: its closure becomes the $0.00 balance it stood for, as of that statement's
   * date, so a return dated after the statement adds its amount back (03 "Balance as of the statement", "Old open
   * cycles", the Statement row; A16, A30).
-@@ -1021,14 +1085,30 @@
+@@ -1021,14 +1101,30 @@
    const zero: Change = { kind: 'set_balance_assertion', occurrence: key, amountCents: 0, statementDate: date };
    const clear: Change = { kind: 'clear_closure', occurrence: key };
    const hypothetical = applyChanges(state, [clear, zero], -1);
@@ -841,7 +1008,7 @@ diff -ruN a/src/engine/decide.ts b/src/engine/decide.ts
  function statementChanges(facts: StatementFacts, claim: ClaimView, res: CandidateResolution, state: EngineState, env: DecideEnv, out: Built): void {
    const bill = res.cand.bill;
    const billId = res.cand.view.billId;
-@@ -1042,6 +1122,8 @@
+@@ -1042,6 +1138,8 @@
    // Only a statement or sent date opens the window; a due date cannot stand for the statement's (cycles 5, 6).
    const statementDate = statementDateOf(claim);
    if (statementDate !== undefined) change.statementDate = statementDate;
@@ -850,16 +1017,20 @@ diff -ruN a/src/engine/decide.ts b/src/engine/decide.ts
    // A statement older than one of the same cycle opens no window: the newer did (03 "A newer statement replaces the
    // assertion"; A25 (1)). One whose date can't be read can't be shown newer, so it counts as older (A26 (4)).
    const stored = cycleOf(state, res.occurrence)?.statementDate;
-@@ -1050,15 +1132,32 @@
+@@ -1049,16 +1147,35 @@
+   // Its balance (expected amount, minimum due, "nothing due") changes the cycle only when it is not older than
    // anything the cycle's balance already rests on, a newer past due included, so reading order never settles a cycle
    // a newer statement says still owes (03 "Arrival order never decides what happened to the money"; cycle 13, A27).
-   const staleBalance = olderThanBalance(state, res.occurrence, statementDate);
+-  const staleBalance = olderThanBalance(state, res.occurrence, statementDate);
 -  if (sets && chosen?.amountCents !== undefined && !staleBalance) {
 -    const basis = bill.cardTarget === 'minimum_due' && chosen.meaning === 'minimum_due' ? 'minimum_due' : 'statement';
 -    change.expected = { amountCents: chosen.amountCents, basis };
 -    if (minimum?.amountCents !== undefined && qualifies(minimum, res.cand)) change.minimumDueCents = minimum.amountCents;
 -  }
 -  if (!olderStatement) out.changes.push(change);
++  // A $0.00 is a balance as of the day its figures were the biller's; an amount without a printed date is not one (rule 9 of C12).
++  const zeroOwn = sets && chosen?.amountCents === 0;
++  const staleBalance = olderThanBalance(state, res.occurrence, zeroOwn ? figuresOn : statementDate);
    const cs = cycleOf(state, res.occurrence);
 +  // Its figures are the cycle's when no newer statement of its own gives them, whenever each is read (C12). A $0.00 says
 +  // what is still owed, not what the bill was: it replaces no statement's amount, and is written only with its balance.
@@ -881,7 +1052,7 @@ diff -ruN a/src/engine/decide.ts b/src/engine/decide.ts
 +    change.figuresAsOf = figuresOn;
 +  }
 +  const stated = sets && chosen?.amountCents !== undefined && change.expected === undefined
-+    ? noteStated(res.occurrence, chosen.amountCents, chosen.amountCents > 0 ? figuresOn : statementDate, cs) : [];
++    ? noteStated(res.occurrence, chosen.amountCents, figuresOn, cs) : [];
 +  const own: Change[] = [...(!olderStatement || change.expected !== undefined || change.minimumDueCents !== undefined ? [change] : []), ...stated];
 +  out.changes.push(...own);
 +  const amount = sets && !staleBalance ? chosen?.amountCents : undefined;
@@ -890,7 +1061,7 @@ diff -ruN a/src/engine/decide.ts b/src/engine/decide.ts
    // An equal-date, equal-figure repeat keeps the financial basis after a later return.
    // The independent own statement date, expected amount and minimum still apply above.
    const sameFigure = statementDate !== undefined && (statementClosure(cs) && cs?.closedAsOf === statementDate
-@@ -1071,9 +1170,15 @@
+@@ -1071,9 +1188,15 @@
        out.changes.push({ kind: 'set_balance_assertion', occurrence: res.occurrence, amountCents: amount, statementDate });
      }
    }
@@ -903,11 +1074,11 @@ diff -ruN a/src/engine/decide.ts b/src/engine/decide.ts
 -    out.changes.push(...zeroStatementChanges(state, res.occurrence, statementDate, 'nothing_due', replace));
 +    // Tested on the amount this statement leaves, so the closure and every later read agree (C12).
 +    const written = applyChanges(state, own, -1);
-+    out.changes.push(...zeroStatementChanges(written, res.occurrence, statementDate, 'nothing_due', replace));
++    out.changes.push(...zeroStatementChanges(written, res.occurrence, figuresOn, 'nothing_due', replace));
    }
    // 03 "Old open cycles": an explicit $0.00 past due from an Auto-eligible template's past-due locator.
    const zeroPastDue = claim.amounts.find((a) => a.meaning === 'past_due' && a.amountCents === 0 && a.currency === 'usd');
-@@ -1112,6 +1217,53 @@
+@@ -1112,6 +1235,53 @@
        }
      }
    }
@@ -961,7 +1132,7 @@ diff -ruN a/src/engine/decide.ts b/src/engine/decide.ts
  }
  
  function pastDueChanges(rule: OutcomeRule, claim: ClaimView, res: CandidateResolution, occ: OccurrenceKey | null, state: EngineState, out: Built): void {
-@@ -1120,8 +1272,13 @@
+@@ -1120,8 +1290,13 @@
    const amount = amountOf(claim, ['past_due'])?.amountCents ?? 0;
    // A balance is asserted only as of a date the statement gives; a due date never stands for it (cycle 6, P1).
    const statementDate = statementDateOf(claim);
@@ -977,7 +1148,7 @@ diff -ruN a/src/engine/decide.ts b/src/engine/decide.ts
    out.changes.push(...endHold(state, occ));
    if (rule.outcome === 'reopen') {
      out.cards.push({
-@@ -1136,8 +1293,14 @@
+@@ -1136,8 +1311,14 @@
  
  function correctionOutcome(rule: OutcomeRule, claim: ClaimView, res: CandidateResolution, state: EngineState, env: DecideEnv, out: Built): void {
    const billId = res.cand.view.billId;
@@ -993,7 +1164,7 @@ diff -ruN a/src/engine/decide.ts b/src/engine/decide.ts
    out.changes.push(...endHold(state, res.occurrence));
    const event = rule.outcome === 'alert' ? 'payment_failed' : rule.outcome === 'reopen' ? 'payment_reopened' : 'payment_corrected';
    const priority = rule.outcome === 'correct' ? 'medium' : 'high';
-@@ -1162,6 +1325,7 @@
+@@ -1162,6 +1343,7 @@
      observation: {
        id: env.observation.id, location: env.observation.location, setAside: env.observation.setAsideReason !== undefined,
        ...(env.observation.sentAt !== undefined ? { sentAt: env.observation.sentAt } : {}),
@@ -1003,18 +1174,18 @@ diff -ruN a/src/engine/decide.ts b/src/engine/decide.ts
        .filter((e) => e.eventIndex !== unit.event.eventIndex && e.interpretations.some((i) => bindingIds.has(i.binding.bindingId)))
 diff -ruN a/src/engine/displace.ts b/src/engine/displace.ts
 --- a/src/engine/displace.ts	2026-12-24 17:44:01.976172721 +0000
-+++ b/src/engine/displace.ts	2026-12-25 17:08:12.337629646 +0000
++++ b/src/engine/displace.ts	2026-12-25 23:09:47.630433366 +0000
 @@ -45,6 +45,7 @@
  function holdsEmailState(cs: CycleState, allocations: readonly Allocation[]): boolean {
    return allocations.some((a) => a.occurrence === cs.occurrence && live(a)) || cs.statementDate !== undefined ||
      cs.minimumDue !== undefined || cs.expected !== undefined || cs.settledAmount !== undefined || cs.balanceAssertion !== undefined ||
-+    cs.shownOwed !== undefined || cs.ownStated !== undefined || cs.answered !== undefined ||
++    cs.shownOwed !== undefined || cs.ownStated !== undefined || cs.credits !== undefined || cs.answered !== undefined ||
      cs.closedBy !== undefined || cs.holdEndsAt !== undefined || cs.backupReminderAt !== undefined;
  }
  
 diff -ruN a/src/engine/index.ts b/src/engine/index.ts
 --- a/src/engine/index.ts	2026-12-24 17:44:01.976172721 +0000
-+++ b/src/engine/index.ts	2026-12-25 17:08:12.337767903 +0000
++++ b/src/engine/index.ts	2026-12-25 23:09:47.630454438 +0000
 @@ -17,7 +17,7 @@
  export type { OwnerInput } from './owner';
  export { assignReceipt, resolveOwner } from './owner';
@@ -1026,7 +1197,7 @@ diff -ruN a/src/engine/index.ts b/src/engine/index.ts
  export { applyChanges, provisionalId } from './state';
 diff -ruN a/src/engine/replay.ts b/src/engine/replay.ts
 --- a/src/engine/replay.ts	2026-12-24 17:44:01.976172721 +0000
-+++ b/src/engine/replay.ts	2026-12-25 17:08:12.338101653 +0000
++++ b/src/engine/replay.ts	2026-12-25 23:09:47.630505375 +0000
 @@ -40,6 +40,7 @@
        id: ctx.observation.id, location: ctx.observation.location, verdict,
        ...(ctx.observation.setAside ? { setAsideReason: 'replayed' } : {}),
@@ -1037,7 +1208,7 @@ diff -ruN a/src/engine/replay.ts b/src/engine/replay.ts
      freshness: ctx.freshness,
 diff -ruN a/src/engine/state.ts b/src/engine/state.ts
 --- a/src/engine/state.ts	2026-12-24 17:44:01.976172721 +0000
-+++ b/src/engine/state.ts	2026-12-25 17:08:12.338562612 +0000
++++ b/src/engine/state.ts	2026-12-25 23:09:47.630549262 +0000
 @@ -2,9 +2,10 @@
  // between an email's claims, so each claim is decided against the state the earlier ones leave
  // (03 "Outcomes"); S6 maps the same changes to record writes.
@@ -1047,7 +1218,7 @@ diff -ruN a/src/engine/state.ts b/src/engine/state.ts
 +import type { CivilDate, OccurrenceKey } from '../core/types';
  import type { Allocation, CycleState, Overlay, PaymentAttempt } from '../records/records';
 -import { canonicalState } from './canonical';
-+import { canonicalState, ownStated, owedOrder, withStated } from './canonical';
++import { canonicalState, ownStated, owedOrder, withCredits, withStated } from './canonical';
  import type { Change, EngineState, RecordRef } from './types';
  
  /** The ID a new record takes inside one decide call; S6 renames it `${decisionId}:${local}`. */
@@ -1056,7 +1227,7 @@ diff -ruN a/src/engine/state.ts b/src/engine/state.ts
  /** The email-side fields of a cycle that a lineage move carries to the replacing occurrence (DD-09). */
  const MOVED_FIELDS = [
 -  'statementDate', 'expected', 'minimumDue', 'settledAmount', 'closedBy', 'closedAsOf', 'balanceAssertion', 'closedRedacted',
-+  'statementDate', 'expected', 'minimumDue', 'settledAmount', 'closedBy', 'closedAsOf', 'balanceAssertion', 'answered', 'shownOwed', 'ownStated', 'closedRedacted',
++  'statementDate', 'expected', 'minimumDue', 'settledAmount', 'closedBy', 'closedAsOf', 'balanceAssertion', 'answered', 'shownOwed', 'ownStated', 'credits', 'closedRedacted',
    'openRedacted', 'holdEndsAt', 'backupReminderAt',
  ] as const satisfies readonly (keyof CycleState)[];
  
@@ -1077,7 +1248,7 @@ diff -ruN a/src/engine/state.ts b/src/engine/state.ts
  /** Returns the state with the changes applied; the input state is never modified. */
  export function applyChanges(supplied: EngineState, changes: readonly Change[], proposal: number): EngineState {
    const state = canonicalState(supplied);
-@@ -143,12 +154,31 @@
+@@ -143,12 +154,36 @@
          break;
        case 'apply_statement':
          updateCycle(c.occurrence, (cs) => {
@@ -1107,13 +1278,18 @@ diff -ruN a/src/engine/state.ts b/src/engine/state.ts
 +          cs.shownOwed = owedOrder([...(cs.shownOwed ?? []), { amountCents: c.amountCents, statementDate: c.statementDate }]);
 +        });
 +        break;
++      case 'note_credit':
++        updateCycle(c.occurrence, (cs) => {
++          cs.credits = withCredits(cs.credits, [{ on: c.on, ...(c.amountCents === undefined ? {} : { amountCents: c.amountCents }), ...(c.number === undefined ? {} : { number: c.number }) }]);
++        });
++        break;
 +      case 'note_stated':
 +        updateCycle(c.occurrence, (cs) => {
 +          cs.ownStated = withStated(ownStated(cs), [{ amountCents: c.amountCents, ...(c.statementDate === undefined ? {} : { statementDate: c.statementDate }) }]);
          });
          break;
        case 'set_balance_assertion':
-@@ -156,6 +186,14 @@
+@@ -156,6 +191,14 @@
            cs.balanceAssertion = { amountCents: c.amountCents, statementDate: c.statementDate, decisionId: null };
          });
          break;
@@ -1128,13 +1304,14 @@ diff -ruN a/src/engine/state.ts b/src/engine/state.ts
        case 'set_closure':
          updateCycle(c.occurrence, (cs) => {
            cs.closedBy = c.closedBy;
-@@ -187,10 +225,19 @@
+@@ -187,10 +230,21 @@
          const from = cycles.find((cs) => cs.occurrence === c.from);
          if (from === undefined) break;
          updateCycle(c.to, (cs) => {
 +          const now = from.statementDate ?? cs.statementDate;
 +          const shown = cs.shownOwed ?? [];
 +          const stated = ownStated(cs);
++          const credits = cs.credits ?? [];
 +          redate(cs, cs.statementDate, now);
 +          const moved: Mutable<CycleState> = { ...from };
 +          redate(moved, from.statementDate, now);
@@ -1146,12 +1323,13 @@ diff -ruN a/src/engine/state.ts b/src/engine/state.ts
 +          // What the biller showed for either is shown for the one that replaces them (C12).
 +          if (shown.length > 0) cs.shownOwed = owedOrder([...shown, ...(from.shownOwed ?? [])]);
 +          if (stated.length > 0) cs.ownStated = withStated(stated, ownStated(from));
++          if (credits.length > 0) cs.credits = withCredits(credits, from.credits ?? []);
          });
          updateCycle(c.from, (cs) => {
            for (const field of MOVED_FIELDS) delete (cs as Record<string, unknown>)[field];
 diff -ruN a/src/engine/types.ts b/src/engine/types.ts
 --- a/src/engine/types.ts	2026-12-24 17:44:01.976172721 +0000
-+++ b/src/engine/types.ts	2026-12-25 17:08:12.338482086 +0000
++++ b/src/engine/types.ts	2026-12-25 23:09:47.630534931 +0000
 @@ -94,7 +94,11 @@
  
  export interface DecideInput extends EngineState {
@@ -1165,7 +1343,7 @@ diff -ruN a/src/engine/types.ts b/src/engine/types.ts
    readonly events: readonly EngineEvent[];
    readonly copyOf: { readonly rejected: boolean } | null;
    readonly freshness: Freshness | null;
-@@ -178,6 +182,22 @@
+@@ -178,6 +182,30 @@
        readonly statementDate?: CivilDate;
        readonly expected?: { readonly amountCents: Cents; readonly basis: 'statement' | 'minimum_due' };
        readonly minimumDueCents?: Cents;
@@ -1185,10 +1363,18 @@ diff -ruN a/src/engine/types.ts b/src/engine/types.ts
 +      readonly occurrence: OccurrenceKey;
 +      readonly amountCents: Cents;
 +      readonly statementDate?: CivilDate;
++    }
++  | {
++      /** A verified refund or credit read for the bill. It changes no balance (MN-13); it says where a credit may have gone (C12). */
++      readonly kind: 'note_credit';
++      readonly occurrence: OccurrenceKey;
++      readonly on: CivilDate;
++      readonly amountCents?: Cents;
++      readonly number?: string;
      }
    | {
        readonly kind: 'set_balance_assertion';
-@@ -186,6 +206,17 @@
+@@ -186,6 +214,17 @@
        readonly statementDate: CivilDate;
      }
    | {
@@ -1206,7 +1392,7 @@ diff -ruN a/src/engine/types.ts b/src/engine/types.ts
        readonly kind: 'set_closure';
        readonly occurrence: OccurrenceKey;
        readonly closedBy: 'nothing_due' | 'settled_per_statement';
-@@ -268,7 +299,7 @@
+@@ -268,7 +307,7 @@
    readonly interpretations: EngineEvent['interpretations'];
    /** Original cached claim kind, also present on a single-bill multiple-cycle owner unit. */
    readonly claimKind: Claim['kind'] | null;
@@ -1215,7 +1401,7 @@ diff -ruN a/src/engine/types.ts b/src/engine/types.ts
    /**
     * The email's other events that a binding of the candidate bills reads, each whole, its readings of other bills
     * included: whether such an event has one owner depends on all of them (03 "Still current"; C10d; C11).
-@@ -319,6 +350,11 @@
+@@ -319,6 +358,11 @@
    readonly notYetScheduledCents: Cents;
    readonly totalsCents: Cents;
    readonly basis: 'closed' | 'balance' | 'expected' | 'billtap';
@@ -1229,7 +1415,7 @@ diff -ruN a/src/engine/types.ts b/src/engine/types.ts
  export type { Cents, CivilDate, Instant, OccurrenceKey, PaymentId, BillId };
 diff -ruN a/src/records/records.ts b/src/records/records.ts
 --- a/src/records/records.ts	2026-12-24 17:44:01.980273687 +0000
-+++ b/src/records/records.ts	2026-12-25 17:08:12.345416335 +0000
++++ b/src/records/records.ts	2026-12-25 23:09:47.631418440 +0000
 @@ -26,7 +26,7 @@
    'ask', 'early_payment', 'receipt_after_return', 'two_cycles', 'two_bills', 'partial', 'card_below_balance',
    'receipt_differs', 'another_payment_email', 'autopay_unconfirmed', 're_ask', 'earlier_open', 'failure_unverified',
@@ -1263,7 +1449,7 @@ diff -ruN a/src/records/records.ts b/src/records/records.ts
      settledAmount: opt(obj({
        amountCents: cents, basis: lit('user', 'assumed_from_range'), decisionId: nullable(str), replacedCents: cents,
      })),
-@@ -197,6 +200,15 @@
+@@ -197,6 +200,18 @@
      // statement or nothing due; the $0.00 balance the closure stands for is as of this date.
      closedAsOf: opt(civilDate),
      balanceAssertion: opt(obj({ amountCents: cents, statementDate: civilDate, decisionId: nullable(str) })),
@@ -1276,6 +1462,9 @@ diff -ruN a/src/records/records.ts b/src/records/records.ts
 +    // The amount each statement of the cycle itself gave, a $0.00 included, with its date where one could be read, once more
 +    // than `expected` is needed to tell them: the first says what the bill is, a later one what is left of it (C12).
 +    ownStated: opt(arr(obj({ amountCents: cents, statementDate: opt(civilDate) }))),
++    // Each verified refund or credit read for the bill while this was its cycle: it changes no balance, and says where what was
++    // paid beyond a bill may have gone (MN-13; C12).
++    credits: opt(arr(obj({ on: civilDate, amountCents: opt(cents), number: opt(str) }))),
      closedRedacted: bool, openRedacted: opt(obj({ paymentsToCheck: arr(str) })), holdEndsAt: opt(instant),
      backupReminderAt: opt(instant), displacedAt: opt(instant), cycleRevision: int, planRevision: int, planDigest: str,
    }),
