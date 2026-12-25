@@ -337,9 +337,9 @@ balance and closes nothing; a closure that rested on a lower amount becomes its 
 that is owed: a late charge comes after it. So each figure
 the biller showed for the cycle is also worked forward from its own date (03:161, 07 step 5).
 In one line: owed = the smaller of the $0.00 worked forward, and the larger of (the amount less the payments that stand) and
-(each shown figure worked forward); the newest figure
-the biller showed is the balance (03:161), whatever balance the cycle keeps, the larger of one date, and an older one
-read later does not replace it. A figure shown is a past-due amount, or the amount of one of the cycle's own statements
+(each shown figure worked forward). And whatever balance the cycle keeps, it never owes less than a figure shown that is
+not older than that balance still leaves, worked forward (03:161). This only raises: 05 MN-01 governs over 03:21 where a
+notice that later payments had answered is read last, so it lowers nothing, and the bill errs toward owing as before. A figure shown is a past-due amount, or the newest amount of the cycle's own statements
 after its first: the first says what the bill is, one that repeats it is a reminder, and another amount is what is left
 on its date (05 MN-62). A bill corrected after it was paid therefore reads as owed, with an alert: the email does not
 tell the two apart, and asking for too much costs less than a false "paid". A notice that raises what a cycle owes alerts or reopens. A claim

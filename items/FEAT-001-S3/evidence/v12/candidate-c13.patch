@@ -1,0 +1,94 @@
+diff -ru a/src/engine/owner.ts src/engine/owner.ts
+--- a/src/engine/owner.ts	2026-12-25 04:58:45.674191865 +0000
++++ b/src/engine/owner.ts	2026-12-25 04:32:40.599841631 +0000
+@@ -506,7 +506,30 @@
+     return null;
+   };
+ 
+-  // A known number takes precedence over every amount tie and over reported failures.
++  // A reported failure contributes its date but never an invented payment identity. The number
++  // route is independent of amount and watches; two numbered claims cannot use the amount route.
++  // The failure's word alone ties the receipt, whatever the receipt's own standing: a plain question would let a tap
++  // record a payment already returned (C10d). The rules keep it, or ask saying so when its signature failed (C10e).
++  const reported = reportedFailuresOf(cand, state).filter(({ claim: f, acted }) =>
++    (claim.confirmationNumber !== undefined && f.confirmationNumber === claim.confirmationNumber) ||
++    (amount !== undefined && claimAmount(f, cand.bill)?.amountCents === amount &&
++      !(claim.confirmationNumber !== undefined && f.confirmationNumber !== undefined) &&
++      (watchedAt(state, cand.bill, claim.effectiveDate, f, acted) ||
++        (claim.effectiveDate > f.effectiveDate && claim.effectiveDate <= addDays(f.effectiveDate, 5)))));
++  /** The user's own entries this receipt's amount and date fit, standing or ended. */
++  const entriesTied = (): { occurrence: OccurrenceKey; paymentId: PaymentId; ended: CivilDate | null | undefined }[] => {
++    const tied: { occurrence: OccurrenceKey; paymentId: PaymentId; ended: CivilDate | null | undefined }[] = [];
++    for (const o of occurrencesInOrder(cand.bill)) {
++      const facts = cycleFacts(o.key, state);
++      for (const p of entriesInOrder(o)) {
++        const now = entryNow(state, o.key, p);
++        if (now.amountCents !== amount || Math.abs(dayNumber(now.paidOn) - dayNumber(claim.effectiveDate)) > 5) continue;
++        tied.push({ occurrence: o.key, paymentId: p.paymentId, ended: entryEnded(facts, p.paymentId) });
++      }
++    }
++    return tied;
++  };
++  // A known number takes precedence over every amount tie, whether a stored payment holds it or a reported failure (C13).
+   if (claim.confirmationNumber !== undefined) {
+     const numbered = attempts.filter((a) => a.confirmationNumber === claim.confirmationNumber);
+     const standing = numbered.filter(live);
+@@ -524,7 +547,9 @@
+   const near = (a: PaymentAttempt): boolean => amount !== undefined && amount === a.amountCents && !conflictingNumber(claim, a) &&
+     Math.abs(dayNumber(a.effectiveDate) - dayNumber(claim.effectiveDate)) <= 5;
+   const failed = attempts.filter((a) => ended(a) && near(a));
+-  if (amount !== undefined) {
++  // A number a reported failure shares names that payment, ahead of any the amount alone fits (03 "Payment attempt"; C13).
++  const named = claim.confirmationNumber !== undefined && reported.some(({ claim: f }) => f.confirmationNumber === claim.confirmationNumber);
++  if (amount !== undefined && !named) {
+     const tied = attempts.filter((a) => live(a) ? samePaymentAsAttempt(claim, amount, a, calendar) : a.lifecycle === 'withdrawn' && near(a));
+     const first = tied[0];
+     if (first !== undefined) {
+@@ -532,6 +557,13 @@
+         const relation = knownRelation(first);
+         const later = relation === 'same_payment' ? laterCycle(state, cand.bill, claim.effectiveDate, occurrenceOfAttempt(state, first.id)) : null;
+         if (later !== null) return { cand, owner: ownerOf(cand, later, false), occurrence: later, early: false, relation: 'other_accepted', attemptIds: [first.id] };
++        // Its amount alone would make a scheduled or assumed payment a paid one. Where it fits a failed payment as well, it
++        // could belong to either, so it asks (03 "Possible match"; C13).
++        const entries = entriesTied().filter((e) => e.ended !== null).map((e) => e.paymentId).sort();
++        if (relation === 'confirms_scheduled' && (failed.length > 0 || reported.length > 0 || entries.length > 0)) {
++          const both = group([first, ...failed], 'failed_after');
++          return both === null || entries.length === 0 ? both : { ...both, paymentIds: [...new Set(entries)] };
++        }
+         return at(first, relation);
+       }
+       // Only withdrawn fits: the ended amount matches join them, in the original group order.
+@@ -539,16 +571,6 @@
+       return group(members, 'other_accepted');
+     }
+   }
+-  // A reported failure contributes its date but never an invented payment identity. The number
+-  // route is independent of amount and watches; two numbered claims cannot use the amount route.
+-  // The failure's word alone ties the receipt, whatever the receipt's own standing: a plain question would let a tap
+-  // record a payment already returned (C10d). The rules keep it, or ask saying so when its signature failed (C10e).
+-  const reported = reportedFailuresOf(cand, state).filter(({ claim: f, acted }) =>
+-    (claim.confirmationNumber !== undefined && f.confirmationNumber === claim.confirmationNumber) ||
+-    (amount !== undefined && claimAmount(f, cand.bill)?.amountCents === amount &&
+-      !(claim.confirmationNumber !== undefined && f.confirmationNumber !== undefined) &&
+-      (watchedAt(state, cand.bill, claim.effectiveDate, f, acted) ||
+-        (claim.effectiveDate > f.effectiveDate && claim.effectiveDate <= addDays(f.effectiveDate, 5)))));
+   if (failed.length > 0 || reported.length > 0) {
+     const relation = failedRelation([...failed.map((a) => a.endedOn), ...reported.map((f) => f.claim.effectiveDate)]);
+     if (failed.length > 0) return group(failed, relation);
+@@ -563,15 +585,7 @@
+   // "Ask when it could belong to more than one payment"; cycles 16, 17, A30, A31), so no entry is ever chosen by the
+   // order the host lists cycles or payments in.
+   if (amount !== undefined) {
+-    const tied: { occurrence: OccurrenceKey; paymentId: PaymentId; ended: CivilDate | null | undefined }[] = [];
+-    for (const o of occurrencesInOrder(cand.bill)) {
+-      const facts = cycleFacts(o.key, state);
+-      for (const p of entriesInOrder(o)) {
+-        const now = entryNow(state, o.key, p);
+-        if (now.amountCents !== amount || Math.abs(dayNumber(now.paidOn) - dayNumber(claim.effectiveDate)) > 5) continue;
+-        tied.push({ occurrence: o.key, paymentId: p.paymentId, ended: entryEnded(facts, p.paymentId) });
+-      }
+-    }
++    const tied = entriesTied();
+     const first = tied[0];
+     if (tied.length > 1 && first !== undefined) {
+       return {

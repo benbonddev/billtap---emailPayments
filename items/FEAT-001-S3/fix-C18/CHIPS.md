@@ -354,7 +354,7 @@ Current effective disposition: **fix-now**, C10/Slice 4, Triage 4 reaffirmed by 
   `R6.open.alert` (`rules.ts:113`, `:140`), so the user gets a card; the earlier cycle's figure is still the one the
   return should have changed.
 
-## X28. A reported failure the receipt's number names ranks below the receipt's other ties
+## X28. A reported failure the receipt's number names ranks below the receipt's other ties (P1; repaired by C13, Slice 6)
 - Observed (`src/engine/owner.ts:424-479`, read at closer C5's review): a reported failure tied to a receipt by
   confirmation number is read at step 3b, after a live attempt tied by amount (step 2) and an undone one (step 0), and
   never beside an ended attempt the number names (step 1 returns first). So a receipt whose number names a stored
@@ -518,11 +518,12 @@ All four are pre-existing at baa5d7c and before C10a, and are named in C10d as o
 ## X55. A cycle a statement closed keeps its first closing date (P2)
 - Found by the C18 repair's integrated review; adjudication 5, F3. $100 cycle, $60 paid. $0.00 past due on May 10 and again June 10. Return dated May 20, read last: $60 owed with a high alert; the other five orders $0, which is true (03:161, NOTES A30 (1)). The same at f91b06b. S-76 pins "existing closure/date stand" and needs a reviewed supplement (4 tests).
 - Same cause on a cycle closed by its own $0.00 statement (impact round c13, M08): $100 paid Oct 3 fails Oct 8; the cycle's own $0.00 of Oct 6, the next statement of Oct 25 with $0.00 past due. Failure read first: $0; statement first: $100. $0 is true.
+- Two own statements of one date, one $0.00 and one above it, with a next statement's $0.00 read between them: $0 or the difference by order (gate 248, note 2).
 - A form without a notice (gate 237, note 4): an own $0.00 that closes a cycle paid twice, both returned, one return read after a later $0.00: $100 or $0 with C12, $200 or $0 as built.
 - Another form once C12 is built: a past-due notice dated between the two $0.00 statements reads as newer than the first one's date and can owe a charge already paid, in some orders. Same cause.
 - To be fixed inside S3 (cycle 19). A prototype that tests the newer $0.00 as for an open cycle and moves the date corrects every order but breaks a case that is right today: closed May 10 with no payment known, $40 paid May 20, $0.00 again June 10, the $40 returned June 15: $0 is true. Carry that row.
 
-## X56. A past-due notice, or a newer statement of the cycle's own, leaves a balance in one reading order only (forms (a) and (b) folded into C12 after closing review C30; the rest P2)
+## X56. A past-due notice, or a newer statement of the cycle's own, leaves a balance in one reading order only (form (b), and what ended too low in (a), folded into C12 after closing review C30; what is left of (a) errs toward owing, and with (c) and (d) is P2)
 - Found by the assessor's histories run on C12's trial build; the same at 9a63d7d, before C12. Two forms.
 - (a) A past-due notice older than a payment that later returns. A $150 cycle, $20 past due on May 3, $60 paid May 8 and returned May 9. Notice read first: the payment answers it, no balance is kept, $150 owed. Return read first: a $20 balance, $20 owed. Near X40.
 - (b) The cycle's own $0.00 (Apr 25), then its own $90 (Apr 27), a payment of $100 (Apr 24) returned May 7. In order: $90 is kept as a balance and the return adds $100. The $90 read first: it is only the amount, and $90 is owed.
@@ -553,3 +554,6 @@ All four are pre-existing at baa5d7c and before C10a, and are named in C10d as o
 - Observed (research v19, M03, run at 9a63d7d): one transfer held by both sides, linked or paired, on a cycle with a $0.00 closure or balance. The return reopens it, $100. The user then deletes the entry in BillTap: $0, paid. The return wrote `linkedPaymentId` and a failed overlay on the entry; with the entry gone, step 5 adds back neither side. Without a $0.00 the cycle owes $100.
 - Declared: HANDOFF (about line 489) ends the link when the entry disappears, an S6 duty that is unbuilt; the engine reads the stored link whether or not the entry is in the host read. Same at f91b06b by reading.
 - Not C12's: no other payment covers here. To settle: whether the engine ignores a link to an entry the host no longer lists, or S6 alone ends it.
+
+## X62. A move to a replacing occurrence overwrites newer figures of the target (P3 candidate; to be ranked with X55)
+- Read at gate 248, and in round c14: `move_cycle_state` copies the source's fields over the target's (`state.ts:186-199`), its statement date, amount and balance included, also where the target has read a newer statement. C12 joins the two sets of figures and leaves the rest as built.

@@ -1,0 +1,27 @@
+import { start, claim, amt, OCT, Variant } from './drv';
+import * as FB from './engine/__tests__/fixturesB';
+const mods: any = { built: { ...require('./_asbuilt/engine/decide'), ...require('./_asbuilt/engine/state'), ...require('./_asbuilt/engine/combine') }, cand: { ...require('./engine/decide'), ...require('./engine/state'), ...require('./engine/combine') } };
+const perm = (a: any[]): any[][] => a.length < 2 ? [a] : a.flatMap((x, i) => perm([...a.slice(0, i), ...a.slice(i + 1)]).map((r) => [x, ...r]));
+const rec = (d: string, o: any = {}, dm = 'payment'): any => ({ n: 'rec' + d.slice(8), c: claim('received', [amt(10000, 'paid')], d, dm, o) });
+const ret = (d: string, o: any = {}): any => ({ n: 'ret', c: claim('returned', [amt(10000, 'paid')], d, 'payment', o) });
+const sch = (d: string, o: any = {}): any => ({ n: 'sch', c: claim('scheduled', [amt(10000, 'scheduled')], d, 'payment', o) });
+function go(v: string, s0: any, es: any[]): string { const m = mods[v]; let s = s0; let i = 0; const out: string[] = []; const reported: any[] = [];
+  for (const e of es) { i++; const ps = m.decide({ ...FB.decideInput({ ...s, reportedFailures: reported }, [FB.eventOf([e.c])]), observation: { id: 'o' + i, location: 'inbox', verdict: FB.VERIFIED } });
+    ps.forEach((p: any, k: number) => { s = m.applyChanges(s, p.changes, k); }); s = JSON.parse(JSON.stringify(s).replace(/@(\d+):(\d+)/g, `e${i}_$1_$2`)); delete s.reportedFailures;
+    if (e.n === 'ret' && !ps.some((p: any) => p.changes.some((c: any) => c.kind === 'set_attempt_status'))) reported.push({ billId: 'bill-A', claim: e.c });
+    out.push(`${e.n}:${ps.map((p: any) => p.ruleId + (p.cards.length ? '[' + p.cards.map((c: any) => c.kind + ' ' + (c.attempts ?? []).map((a: any) => a.id ?? 'L').join('+') + (c.payments ? ' ' + c.payments : '')) + ']' : '')).join('/')}`); }
+  const r = m.combinedOf(OCT, s); return `${r.remainingCents} ${out.join(' ')}`; }
+const A = (o: any = {}): any => ({ at: FB.attempt('A', 10000, '2026-10-02', { lifecycle: 'failed', endedOn: '2026-10-03', ...o } as any), al: FB.allocation('al-A', 'A', OCT, 10000, { reversedAt: '2026-10-03T12:00:00.000Z' }) });
+const B = (o: any = {}): any => ({ at: FB.attempt('B', 10000, '2026-10-04', { lifecycle: 'scheduled', source: 'scheduled', ...o } as any), al: FB.allocation('al-B', 'B', OCT, 10000) });
+const w = (...ps: any[]): any => { const s = start({ kind: 'fixed' }); return { ...s, attempts: ps.map((p) => p.at), allocations: ps.map((p) => p.al) }; };
+test('late receipt', () => { const L: string[] = []; const both = (n: string, s: any, es: any[]): void => { for (const v of ['built', 'cand']) { try { L.push(`${n} | ${v} | ${go(v, s, es)}`); } catch (e: any) { L.push(`${n} | ${v} | ${e.message}`); } } };
+  for (const d of ['02', '03', '04', '05', '07', '08', '09']) both('receipt ' + d, w(A(), B()), [rec('2026-10-' + d)]);
+  both('assumed', w(A(), B({ lifecycle: 'accepted', source: 'assumed' })), [rec('2026-10-05')]);
+  both('receipt number, A none', w(A(), B()), [rec('2026-10-05', { confirmationNumber: 'N' })]); both('numbers differ (retry)', w(A({ confirmationNumber: 'M' }), B()), [rec('2026-10-05', { confirmationNumber: 'N' })]);
+  both('both A number', w(A({ confirmationNumber: 'N' }), B()), [rec('2026-10-02', { confirmationNumber: 'N' })]); both('B numbered', w(A(), B({ confirmationNumber: 'N' })), [rec('2026-10-05', { confirmationNumber: 'N' })]);
+  both('no failed, control', w(B()), [rec('2026-10-05')]); both('A other amount', w({ ...A(), at: { ...A().at, amountCents: 5000 } }, B()), [rec('2026-10-05')]); both('live accepted C, failed A', w(A(), { at: FB.attempt('C', 10000, '2026-10-04'), al: FB.allocation('al-C', 'C', OCT, 10000) }), [rec('2026-10-05')]);
+  both('cancelled A', w(A({ lifecycle: 'cancelled' }), B()), [rec('2026-10-05')]);
+  { const s = w(B()); const host = s.host.map((b: any) => ({ ...b, occurrences: b.occurrences.map((o: any) => o.key !== OCT ? o : { ...o, payments: [{ paymentId: 'E', amountCents: 10000, paidOn: '2026-10-02', intent: 'partial' }] }) })); both('user entry failed', { ...s, host, overlays: [{ id: 'ov', billId: 'bill-A', paymentId: 'E', evidenceIds: [], status: 'failed', failedOn: '2026-10-03', decisionId: null }] }, [rec('2026-10-05')]); }
+  both('reported only', w(B()), [ret('2026-10-03'), rec('2026-10-02')]);
+  for (const num of [undefined, 'N']) for (const o of perm([ret('2026-10-03', num ? { confirmationNumber: num } : {}), sch('2026-10-04'), rec('2026-10-02', num ? { confirmationNumber: num } : {})])) both('orders ' + (num ?? '-') + ' ' + o.map((e: any) => e.n).join('>'), w(), o);
+  console.log(L.join('\n')); });

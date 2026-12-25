@@ -2181,3 +2181,10 @@ The re-gates are spent. STOP-19.
 - The user's "that was the whole bill" would have been overruled by a statement read before it. While the user's amount stands, the own statements add no figure; a newer statement removes it, as built.
 - One date, $0.00 and a figure: the larger stands. It repairs the notice and next-statement pair of M14.
 - Left: X33 (a split payment), a cycle with details removed, an undo of a payment newer than the closure. Each as built.
+
+## 87. Gate 248 folded; X28 designed with it
+
+- *The gate's case.* "The newest figure is the balance" also lowers. An ignored notice took an owing bill to $0.00 in silence: 05 MN-01, a must-not case. The conflict is real: read first, the notice does that as built, by way of the payment. MN-01 governs, and the order difference stays as built, toward owing.
+- *The rule is now a floor:* each figure not older than the kept balance, worked forward. For the cycle's own statements only the newest later one, so that a newer statement can say less. Every row of C12 gives what it gave. Of X56 (a), what ended too low is repaired; what ended too high in one order stays (P2).
+- *Checked:* 1432 tests with the two lists; the ledger histories unchanged, 45,813 runs, 57 low, all the coincidence; 47,813 mixed steps: no ignored notice changes what is owed, none takes a paid cycle to owing untold; 1,695 random histories, 82,316 runs, the one X55 difference, replays 0 bad.
+- *X28 (C13).* A live tie by amount outranked a failed one on the premise that the receipt records nothing. A scheduled payment breaks the premise. The receipt asks. A number that a reported return carries is read before any amount.

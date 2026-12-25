@@ -1,0 +1,9 @@
+import { run, start, claim, amt, ret, rem, OCT, Variant } from './drv';
+const perm = (a: any[]): any[][] => a.length < 2 ? [a] : a.flatMap((x, i) => perm([...a.slice(0, i), ...a.slice(i + 1)]).map((r) => [x, ...r]));
+const pay = (id: string, c: number, d: string): any => ({ n: id, pay: [id, c, d] });
+const pd = (n: string, c: number, d: string): any => ({ n, claims: [claim('past_due', [amt(c, 'past_due')], d)] });
+const nx = (d: string): any => ({ n: 'z', claims: [claim('statement', [amt(7000, 'statement_balance'), amt(0, 'past_due')], d)] });
+const S = (id: string, c: number, d: string): any => ({ n: 'r' + id, after: id, claims: [claim('returned', [amt(c, 'paid')], d, 'sent', { confirmationNumber: id })] });
+const ok = (o: any[]): boolean => o.every((e, i) => e.after === undefined || o.slice(0, i).some((q) => q.n === e.after));
+test('sent', () => { for (const [n, ev] of [['return sent before the newer notice', [pay('a', 10000, '2026-10-12'), nx('2026-10-18'), pay('b', 3000, '2026-11-01'), S('b', 3000, '2026-11-04'), pd('n', 3000, '2026-11-06')]], ['answered notice, sent after it', [pd('n', 2000, '2026-11-03'), pay('a', 6000, '2026-11-08'), S('a', 6000, '2026-11-09')]], ['answered notice, sent before it', [pd('n', 2000, '2026-11-03'), pay('a', 6000, '2026-10-30'), pay('b', 2000, '2026-11-08'), S('a', 6000, '2026-11-02')]]] as any[])
+  for (const v of ['built', 'prev', 'cand'] as Variant[]) { const t: any = {}; for (const o of perm(ev).filter(ok)) { const tr: string[] = []; const s = run(v, start({ kind: 'fixed' }), o, tr); const k = rem(v, s, OCT) + ' ' + (tr.find((x) => x.startsWith('r')) ?? '').split(' ')[1]; t[k] = (t[k] ?? 0) + 1; } console.log(n, v, JSON.stringify(t)); } });

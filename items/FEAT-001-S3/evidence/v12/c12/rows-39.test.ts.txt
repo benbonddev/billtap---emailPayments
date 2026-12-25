@@ -1,0 +1,4 @@
+import { run, start, claim, amt, rem, OCT, Variant } from './drv';
+const own = (n: string, c: number, d: string): any => ({ n, claims: [claim('statement', [amt(c, 'statement_balance')], d)] });
+test('user', () => { const a = { n: 'a', pay: ['a', 6000, '2026-10-01'] } as any, o1 = own('o1', 10000, '2026-09-25'), o2 = own('o2', 4000, '2026-10-05'), u = { n: 'u', user: [OCT, 6000] } as any, o3 = own('o3', 3000, '2026-10-09');
+  for (const [n, o] of [['user after both', [o1, a, o2, u]], ['repeat read again', [o1, a, o2, u, o2]], ['older read late', [a, o2, u, o1]], ['newer after', [o1, a, o2, u, o3]], ['user before second', [o1, a, u, o2]]] as any[]) console.log(n, (['built', 'prev', 'cand'] as Variant[]).map((v) => v + ' ' + rem(v, run(v, start({ kind: 'fixed' }), o), OCT)).join(', ')); });
