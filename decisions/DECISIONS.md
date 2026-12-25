@@ -328,7 +328,8 @@ stops as the policy says and the stop goes to the owner.
 A biller prints $0.00 when nothing is due, and prints the same $0.00 when the cycle was overpaid. And a statement does not say which payments it
 already counts. So a cycle's own statements are read in date order, each against what was owed before it. The first says what the bill is. A later
 one that payments account for to the cent tells nothing new: what is owed is the bill less the payments that stand. One that nothing accounts for
-shows a charge or credit no email named; it is read by itself, and a payment dated in the five days up to it may or may not be in it. What was paid
+shows a charge or credit no email named; it is read by itself, and a payment dated in the five days up to it may or may not be in it. A biller posts
+late and a user records late (03:33), so a payment dated up to five days after a $0.00 is in it where that $0.00 needs it. What was paid
 beyond the bill stays a credit under a $0.00, so a payment that comes back is owed only as far as the others leave the bill uncovered (MN-04).
 Where every reading gives one figure, that is what the cycle owes. Where they give two, D-017 applies.
 BillTap's amount stands for the bill where the bill is not marked as varying and no statement shows another amount. Where that amount is below the
@@ -349,6 +350,6 @@ that does so raises `payment_reopened`, which 03 lists for the Reopen outcome on
 
 When a cycle's emails fit two balances (D-016), BillTap states neither as fact. It keeps the bill open at the higher figure with its reminder on,
 marks that figure as not confirmed, and asks what the biller shows: nothing due, enter the balance, or check later. The answer is the cycle's
-balance as of that day. It is not a payment, not a whole-bill amount, and does not undo a payment's return, which is recorded whatever the balance.
+balance as of that day: it answers what the biller showed up to that day, and what comes after is read against it. It is not a payment, not a whole-bill amount, and does not undo a payment's return, which is recorded whatever the balance.
 Two bills whose emails are the same get the same question. The specs have no such card: 03's outcome table, 07's card table and `CombinedCycle`'s
 readers gain it. How the coordinator applies it (its card and action names, its events, `atLeastCents`) is in the item's design, C12.

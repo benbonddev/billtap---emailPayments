@@ -698,3 +698,4 @@ RAISE-X33.md verbatim. Truth: confirmed on a constructed state. Relationship: un
 - Triage 23 (258): C12 kept, in a smaller form; N1, N2, N5, N6 new and unstated in the text as folded. C12's present text is withdrawn from the next check. Waiting for DC-14.
 - DC-14: C12 rewritten (D-016 rewritten, D-017 new). Owed: C18-12 (1) to (51), X61's row (51). Impact round c18, then gate 259+.
 - Impact round c18: folded; no change to the rule. 23 missions, none partial.
+- Gate 261: incomplete (25/30). ME-1 to ME-6 and N1 to N5 folded. Owed: C18-12 (52) to (54), and (45) and (47) as changed; impact round c19 on the stored answer before the closing review; the Experience doc's wording and 07's card table (N5: D-017, Phase 2).

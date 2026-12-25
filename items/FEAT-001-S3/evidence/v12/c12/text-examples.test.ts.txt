@@ -1,0 +1,27 @@
+import { run, start, claim, amt, rng, OCT, NOV, M, cyc } from './drv';
+const perm = (a: any[]): any[][] => a.length < 2 ? [a] : a.flatMap((x, i) => perm([...a.slice(0, i), ...a.slice(i + 1)]).map((r) => [x, ...r]));
+const own = (c: number, d: string): any => ({ n: 'o' + d + c, claims: [claim('statement', [amt(c, 'statement_balance')], d)] }); const pay = (id: string, c: number, d: string): any => ({ n: id, pay: [id, c, d] });
+const nx = (d: string): any => ({ n: 'z' + d, claims: [claim('statement', [amt(7000, 'statement_balance'), amt(0, 'past_due')], d)] });
+const pd = (c: number, d: string): any => ({ n: 'pd' + d, claims: [claim('past_due', [amt(c, 'past_due')], d)] });
+const R = (id: string, c: number, d: string): any => ({ n: 'r' + id, after: id, claims: [claim('returned', [amt(c, 'paid')], d, 'payment', { confirmationNumber: id })] });
+const ok = (o: any[]): boolean => o.every((e, i) => e.after === undefined || o.slice(0, i).some((q) => q.n === e.after));
+const O = '2026-10-', N = '2026-11-', S = '2026-09-';
+test('text examples', () => { const L: string[] = []; for (const [n, ks, ev, w] of [
+  ['40 and 20 one day, fee 20', ['fixed 10000', 'varies 9000'], [own(10000, O + '01'), pay('a', 4000, O + '05'), pay('b', 2000, O + '05'), own(6000, O + '08')], 6000],
+  ['BillTap 50, two halves', ['fixed 5000'], [pay('a', 5000, O + '01'), pay('b', 5000, O + '05'), nx(O + 20), R('b', 5000, O + 24)], 5000],
+  ['BillTap 120, 20 paid before 100 stated', ['fixed 12000'], [pay('a', 2000, O + '03'), own(10000, O + '05')], 8000],
+  ['fee none showed', ['fixed 10000'], [pay('a', 10000, O + '01'), pay('b', 10000, O + '05'), nx(O + 20), R('b', 10000, O + 24)], 1000],
+  ['credit 50, stated 50, paid 50', ['fixed 10000'], [own(10000, O + '01'), own(5000, O + '10'), pay('a', 5000, O + 11)], 0],
+  ['only 60 paid, 40 stated', ['varies 9000', 'fixed 10000'], [pay('a', 6000, O + '01'), own(4000, O + '05')], 4000],
+  ['only 60 paid long before, 40 stated', ['varies 9000', 'fixed 10000'], [pay('a', 6000, S + '20'), own(4000, O + '05')], 4000],
+  ['late mark exact', ['fixed 10000', 'varies 9000'], [own(10000, O + '01'), pay('a', 6000, O + '06'), own(6000, O + '05')], 6000],
+  ['notice counts late mark', ['fixed 10000'], [pd(5000, N + '01'), pay('b', 5000, N + '02'), pay('a', 5000, O + '10')], 5000],
+] as any[]) for (const k of ks) { const [kind, owed] = k.split(' '); const t: any = {}; for (const v of ['built', 'cand'] as any[]) { t[v] = {}; for (const o of perm(ev).filter(ok)) { const g = rng(v, run(v, start({ kind, owed: Number(owed) }), o), OCT); t[v][g] = (t[v][g] ?? 0) + 1; } } L.push(`E ${n} [${k}] true ${w} ${JSON.stringify(t)}`); }
+  const m = M.cand; const s0 = run('cand', start({ kind: 'fixed' }), [own(10000, O + '01'), pay('a', 10000, O + '04'), own(11000, O + '05')]); const s1 = m.applyChanges(s0, m.balanceAnswer(OCT, 1000, O + '05', s0), 0);
+  L.push('E answered ' + rng('cand', s1, OCT) + ' ' + JSON.stringify(cyc(s1, OCT).answered)); const s2 = m.applyChanges(s1, [{ kind: 'set_settled_amount', occurrence: OCT, amountCents: 10000, basis: 'user', replacedCents: 0 }], 1); L.push('E then whole bill 100: ' + rng('cand', s2, OCT) + ' ' + JSON.stringify(cyc(s2, OCT).answered ?? null) + JSON.stringify(cyc(s2, OCT).balanceAssertion ?? null));
+  const cl = run('cand', start({ kind: 'fixed' }), [pay('a', 10000, O + '04'), own(0, O + '08')]); L.push('E closed ' + JSON.stringify(cyc(cl, OCT))); const c2 = m.applyChanges(cl, m.balanceAnswer(OCT, 2500, O + 12, cl), 1); L.push('E closed then answered 25: ' + rng('cand', c2, OCT) + ' settled ' + m.combinedOf(OCT, c2).settled + ' basis ' + m.combinedOf(OCT, c2).basis);
+  const mv = m.applyChanges(s1, [{ kind: 'move_cycle_state', from: OCT, to: NOV }], 2); L.push('E moved ' + JSON.stringify(cyc(mv, NOV)?.answered ?? null) + ' ' + rng('cand', mv, NOV));
+  L.push('E answered 120 Oct 7, notice 80 Nov 5 (8000): ' + rng('cand', run('cand', m.applyChanges(s0, m.balanceAnswer(OCT, 12000, O + '07', s0), 1), [pd(8000, N + '05')]), OCT));
+  { const q = [own(10000, O + '01'), pay('a', 4000, O + 12), own(12000, O + 13)]; const x = run('cand', start({ kind: 'fixed' }), q); L.push('E 100, 40 paid Oct 12, 120 Oct 13: ' + rng('cand', x, OCT) + ' then answered 120: ' + rng('cand', m.applyChanges(x, m.balanceAnswer(OCT, 12000, O + 13, x), 1), OCT)); }
+  const back = m.applyChanges(s1, m.balanceAnswer(OCT, 0, O + '07', s1), 3); L.push('E answered again 0: ' + rng('cand', back, OCT) + ' ' + JSON.stringify(m.balanceQuestion === undefined));
+  console.log(L.join('\n')); }, 300000);

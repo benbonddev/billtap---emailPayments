@@ -2262,3 +2262,15 @@ It rebuilt both rules from the text: 144,000 runs against its own ledger with no
 - 23 missions answered (`research/IMPACT-c18.md`). No finding changes the rule. The change list was made exact on the mission writer's 23 points; the one conflict it named was real: which payments count does change, for a payment whose entry is gone (DD-30 (4)).
 - Two findings looked at and left: a past due below what is owed becomes the balance, which 03:161 prescribes; `settled_per_statement` and `skipped` are not lifted by the cycle's own later statement. The first cannot be postdated by one; the second is the user's own word.
 - Its follow-ups F1 to F4 are S6's supply of failures (X39, C10d), the host's rows after an edit (Phase 2), a payment on two cycles (X33) and wider order sets (the harness here runs them).
+
+## 99. Gate 261 folded
+
+- *ME-1.* Rule 2 allowed for a payment recorded late, and rules 1, 3 and 4 did not. A $0.00 now takes a payment dated up to five days after it where it needs it; the first statement asks where BillTap's amount less such a payment gives it to the cent; a later statement asks where the amount fell. Two forms stay limits, as built: nothing shows them (B on a bill that varies), or asking would ask of everyone who pays a changed statement in full (C).
+- *ME-2.* The answer was written as a plain balance, so the statement that raised the question still outvoted it. It is now kept as itself (`answered`). Tried and dropped: the answer as one more own statement. It cannot say which payments of its day it had, and a statement of the same day read later would stand beside it.
+- *ME-3.* The cap by step 5 is gone. It held only while no payment dated after a $0.00 could be in it, which ME-1 ended. An older notice is read through the $0.00 like any other amount, so a notice that a payment crossed leaves nothing.
+- *ME-4* is one sentence, and what the trial build did. *ME-5* asks: a payment not posted yet is a real reading where the sums meet. Not where the statement before had plainly counted it (dated by it), or every repeated statement would ask.
+- *ME-6.* A first dated statement is compared with the cycle's undated amounts too, so that history is now exact.
+- *N1* as proposed: where the statement is BillTap's own amount, the bill is settled. It moves one line of the expected list from a question to a limit: BillTap's amount and the statement agree at $100, the bill was $130, and the $130 statement was never read.
+- *Found by the sweeps on the way, and fixed.* The largest the bill can have been counted payments that had come back before the $0.00, so that reading fell away and one wrong figure was left. And a $0.00 beside an amount of the same date depended on which was read last.
+- *Histories that go on after an answer* (new, `answer-histories`) found one defect of mine: a notice dated after the answer, with a lower amount, left the answer's figure standing. An answer now gives way to any newer balance.
+- *Cost:* more questions, 5,641 against 4,571 in 318,243 drawn runs. Fewer false "paid": 1,118 against 1,365, and 8,524 as built.

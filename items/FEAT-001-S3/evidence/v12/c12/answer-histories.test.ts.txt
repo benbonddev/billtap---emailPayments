@@ -1,0 +1,24 @@
+import { run, start, claim, amt, ret, rem, rng, OCT } from './drv';
+let seed = Number(process.env.SEED ?? 71); const rnd = (n: number): number => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) % n; };
+const dy = (i: number): string => new Date(Date.UTC(2026, 8, 24 + i)).toISOString().slice(0, 10);
+const MARK = process.env.MARK === '1', LAG = process.env.LAG === '1';
+test('answers', () => { const out: string[] = []; for (const [kind, owed] of [['fixed', 10000], ['varies', 9000], ['unset', 0], ['fixed', 12000], ['fixed', 5000]] as any[]) {
+  const T = { n: 0, right: 0, low: 0, high: 0, ask: 0, out: 0, paid: 0 }; const ex: string[] = [];
+  for (let h = 0; h < Number(process.env.N ?? 40000); h++) {
+    const pays = Array.from({ length: 1 + rnd(4) }, (_, i) => ({ id: 'p' + i, c: [10000, 5000, 5000, 6000, 4000, 2000][rnd(6)]!, d: rnd(44), m: MARK ? rnd(3) : 0, l: LAG ? rnd(4) : 0 }));
+    const dead = pays.filter(() => rnd(3) === 0).map((p) => ({ p, d: p.d + 3 + rnd(12) })); const fee = rnd(2) ? [500, 2000][rnd(2)]! : 0, fd = 5 + rnd(30);
+    const raw = (t: number, post: boolean): number => 10000 + (t >= fd ? fee : 0) - pays.filter((p) => p.d + (post ? p.l : 0) <= t && !dead.some((x) => x.p === p && x.d <= t)).reduce((s, p) => s + p.c, 0);
+    const owes = (t: number): number => Math.max(0, raw(t, false)), shown = (t: number): number => Math.max(0, raw(t, true));
+    const T0 = 12 + rnd(25); if (raw(T0, true) < 0) continue; // an overpaid cycle answered nothing due loses the credit: counted apart
+    const own = [1 + rnd(8), ...Array.from({ length: rnd(2) }, () => 9 + rnd(12))], late = Array.from({ length: rnd(3) }, () => 22 + rnd(28)); if (new Set([...own, ...late]).size < own.length + late.length) continue;
+    if (fee && ![...own, ...late, T0].some((t) => t >= fd && t >= T0 && owes(t) > 0) && fd > T0) continue; // a fee nothing showed
+    const ev: any[] = [...own.map((t, i) => ({ n: 'o' + i, d: t, v: shown(t), claims: [claim('statement', [amt(shown(t), 'statement_balance')], dy(t))] })),
+      ...late.map((t, i) => ({ n: 'L' + i, d: t, v: shown(t), claims: shown(t) === 0 ? [claim('statement', [amt(7000, 'statement_balance'), amt(0, 'past_due')], dy(t))] : [claim('past_due', [amt(shown(t), 'past_due')], dy(t))] })),
+      ...pays.map((p) => ({ n: p.id, d: p.d + (rnd(5) === 0 ? 6 : 0), v: p.c + '@' + (p.d + p.m), pay: [p.id, p.c, dy(p.d + p.m)] })), ...dead.map((x) => ({ ...(ret('r' + x.p.id, x.p.c, dy(x.d), x.p.id) as any), after: x.p.id, d: Math.max(x.d, x.p.d + 7), v: x.p.c + '@' + x.d })),
+      { n: 'ANS', d: T0 + 0.5, v: shown(T0), answer: [shown(T0), dy(T0)] }];
+    const o = ev.sort((a, b) => a.d - b.d || (a.n < b.n ? -1 : 1)); if (!o.every((e, i) => e.after === undefined || o.slice(0, i).some((q) => q.n === e.after))) continue;
+    const at = o.findIndex((e) => e.n === 'ANS'); if (!rng('cand', run('cand', start({ kind, owed }), o.slice(0, at)), OCT).includes('..')) continue; const truth = owes(90); const st = run('cand', start({ kind, owed }), o); const g = rng('cand', st, OCT), hi = rem('cand', st, OCT), lo = g.includes('..') ? Number(g.split('..')[0]) : hi;
+    const k = lo < hi ? (lo <= truth && truth <= hi ? 'ask' : 'out') : hi === truth ? 'right' : hi < truth ? 'low' : 'high'; (T as any)[k]++; if (k === 'low' && hi === 0) T.paid++; T.n++;
+    if (k === 'low' || k === 'high' || k === 'out') ex.push(`${k} true ${truth} got ${g} fee ${fee}@${fd} ` + o.map((e: any) => `${e.n}@${Math.floor(e.d)}:${e.v}`).join(' ')); }
+  ex.sort((a, b) => a.length - b.length); out.push(`Z ${kind} ${owed} ${JSON.stringify(T)}\n   ` + ex.slice(0, Number(process.env.SHOW ?? 7)).join('\n   ')); }
+  console.log(out.join('\n')); }, 600000);

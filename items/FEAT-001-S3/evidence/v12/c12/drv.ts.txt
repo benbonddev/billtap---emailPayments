@@ -31,6 +31,10 @@ export function run(v: Variant, s0: any, emails: Email[], trace?: string[]): any
       trace?.push(`${e.n}: recorded -> ${m.combinedOf(key, s).remainingCents}`);
       continue;
     }
+    if ('entry' in e) { const [id, cents, on] = (e as any).entry; const key = (e as any).key ?? OCT;
+      s = { ...s, host: s.host.map((b: any) => ({ ...b, occurrences: b.occurrences.map((o: any) => { if (o.key !== key) return o; const payments = [...o.payments, { paymentId: id, amountCents: cents, paidOn: on, intent: (e as any).intent ?? 'partial' }]; const left = Math.max(0, o.owedCents - payments.reduce((x: number, p: any) => x + p.amountCents, 0)); return { ...o, payments, remainingCents: left, state: left === 0 ? 'settled' : 'open' }; }) })) };
+      trace?.push(`${e.n}: entered -> ${m.combinedOf(key, s).remainingCents}`); continue; }
+    if ('answer' in e) { const [cents, on] = (e as any).answer; s = m.applyChanges(s, m.balanceAnswer(OCT, cents, on, s), 0); s = JSON.parse(JSON.stringify(s)); trace?.push(`answered ${cents} -> ${m.combinedOf(OCT, s).remainingCents}`); continue; }
     if ('user' in e) { s = m.applyChanges(s, [{ kind: 'set_settled_amount', occurrence: e.user[0], amountCents: e.user[1], basis: 'user', replacedCents: 0 }], 0); continue; }
     const ps = m.decide({ ...FB.decideInput({ ...s, reportedFailures: reported }, [FB.eventOf(e.claims as any)]), observation: { id: 'obs' + i, location: 'inbox', verdict: FB.VERIFIED } });
     ps.forEach((p: any, pi: number) => { s = m.applyChanges(s, p.changes, pi); });
