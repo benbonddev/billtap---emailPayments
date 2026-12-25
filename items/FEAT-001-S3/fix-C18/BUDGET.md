@@ -8,7 +8,7 @@ Earlier extensions D-004, D-008 and D-015 remain history. No consumed counter re
 | --- | ---: | ---: | ---: |
 | Problem research rounds per question set | Preserve each published set's history; later set records unavailable | 3 | 7 |
 | Impact rounds per candidate | 18 (c18, C12 as rewritten under DC-14) | 16 | 20 |
-| Scoped re-gates after the first gate | 29 | 24 | 30 |
+| Scoped re-gates after the first gate | 29 | 24 | 32 |
 | Deep review cycles per lineage | 31 | 33 | 36 |
 | Review returns across lineages | 31 | 36 | 40 |
 | Dispatches across roles and re-entries | 265 | 265 | 285 |
@@ -457,3 +457,5 @@ DC-11, 2026-12-24: assignments 220 to 231, 221 used; deep review cycles 26 to 29
 264: Scoped re-gate 28/30 on APPROACH.md, C12 after gate 263, vet2-gate. opus high, fresh Claude subagent.
 
 265: Scoped re-gate 29/30 on APPROACH.md, C12 after gate 264, vet2-gate. opus high, fresh Claude subagent.
+
+Limit raised 2026-12-25 by the owner (OWNER-2026-12-25b.md): scoped re-gates 30 to 32, for the refund change.
