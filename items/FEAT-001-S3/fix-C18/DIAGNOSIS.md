@@ -2158,3 +2158,11 @@ The re-gates are spent. STOP-19.
 - Good with targeted amendments; one Medium finding. C12 made a newer figure the balance where it works out what is owed, and not where it decides whether a notice is newer than the balance. An older notice then set a positive balance under it.
 - One test now ranks the notice against that figure in both places. It is a bounded completion of the cleared approach: no new re-gate.
 - *Checked:* 1432 tests; the finding's case and its same-date pair; 5,419 order histories, no new order difference but X55's; the truthful histories as before.
+
+## 84. Closing review C29 and research v19 folded
+
+- **C29-1, High.** C12 lets a cycle owe nothing because a second payment covers a returned one. A closure and a kept $0.00 balance then stop meaning the same: the balance is worked again when payments change, the closure is not. Undo, Remove and a deletion in BillTap change payments with no email read.
+- *Research (v19).* Every ending the engine records has a date, and step 5 already uses it: paid on or before the statement, ended after it. Nothing else stores what a closure reflected. Correct is the only outcome that ends a payment and leaves a closure. The two forms differ only when such a payment exists (M15). Taken together, one test in two places is enough.
+- *Not taken:* reading a closure as its balance wherever it is read. It would also cover changes no decision sees, but it changes what "closed" means for every reader, and the built engine has no case that needs it: S6's own endings apply the rule (B3).
+- *Kept as built:* a closure whose only payment the user undoes stays settled. The biller's $0.00 stands.
+- *Checked:* 1432 tests; (34) in every order; 1,146 random histories with a payment undone or deleted, each in every order: no order difference that is not so as built, and fewer of them (35 against 47); the earlier runs unchanged.

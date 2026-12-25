@@ -1,0 +1,17 @@
+import { run, start, claim, amt, ret, rem, OCT, NOV } from './drv';
+const perm = (a: any[]): any[][] => a.length < 2 ? [a] : a.flatMap((x, i) => perm([...a.slice(0, i), ...a.slice(i + 1)]).map((r) => [x, ...r]));
+const pay = (id: string, c: number, d: string): any => ({ n: id, pay: [id, c, d] });
+const z = (d: string): any => ({ n: 'z', claims: [claim('statement', [amt(7000, 'statement_balance'), amt(0, 'past_due')], d)] });
+const own0 = (d: string): any => ({ n: 'own0', claims: [claim('statement', [amt(0, 'statement_balance')], d)] });
+const undo = (id: string): any => ({ n: 'undo' + id, undo: id }); const ent = (id: string, c: number, d: string): any => ({ n: id, ent: [id, c, d] }); const del = (id: string): any => ({ n: 'del' + id, del: id });
+function go(v: any, evs: any[]): any { let s = start({ kind: 'fixed' }); for (const e of evs) {
+  if (e.undo) s = { ...s, attempts: s.attempts.map((a: any) => a.id === e.undo ? { ...a, lifecycle: 'withdrawn' } : a), allocations: s.allocations.map((a: any) => a.attemptId === e.undo ? { ...a, reversedAt: '2026-12-01T12:00:00.000Z' } : a) };
+  else if (e.ent) s = { ...s, host: s.host.map((b: any) => ({ ...b, occurrences: b.occurrences.map((o: any) => o.key !== OCT ? o : { ...o, payments: [...o.payments, { paymentId: e.ent[0], amountCents: e.ent[1], paidOn: e.ent[2], intent: 'partial' }] }) })) };
+  else if (e.del) s = { ...s, host: s.host.map((b: any) => ({ ...b, occurrences: b.occurrences.map((o: any) => ({ ...o, payments: o.payments.filter((p: any) => p.paymentId !== e.del) })) })) };
+  else s = run(v, s, [e]); } return s; }
+const after = (o: any[], a: string, b: string): boolean => o.findIndex((e) => e.n === a) < o.findIndex((e) => e.n === b);
+test('35', () => { const A = pay('a', 10000, '2026-10-01'), B = pay('b', 10000, '2026-10-06'); const R = ret('r', 10000, '2026-10-14', 'a') as any; const R2 = ret('r', 10000, '2026-11-10', 'a') as any;
+ for (const [n, ev, w] of [['own0, undo B', [A, B, own0('2026-10-09'), R, undo('b')], 10000], ['next0, undo B', [A, B, z('2026-11-05'), R2, undo('b')], 10000], ['entry deleted, own0', [A, ent('b', 10000, '2026-10-09'), own0('2026-10-10'), R, del('b')], 10000], ['entry deleted, next0', [A, ent('b', 10000, '2026-10-09'), z('2026-11-05'), R2, del('b')], 10000],
+  ['control, B stands', [A, B, own0('2026-10-09'), R], 0], ['control next0', [A, B, z('2026-11-05'), R2], 0], ['undo only payment, own0 (as built)', [A, own0('2026-10-09'), undo('a')], -1]] as any[])
+ for (const v of ['f91', 'built', 'cand'] as any[]) { const t: any = {}; let ex = ''; for (const o of perm(ev)) { if (ev.includes(R) || ev.includes(R2)) { if (!after(o, 'a', 'r')) continue; } if (ev.some((e: any) => e.undo) && !after(o, ev.find((e: any) => e.undo).undo, ev.find((e: any) => e.undo).n)) continue; if (ev.some((e: any) => e.del) && !after(o, 'b', 'delb')) continue;
+  const s = go(v, o); const r = rem(v, s, OCT); t[r] = (t[r] ?? 0) + 1; if (w >= 0 && r !== w && !ex) ex = o.map((e: any) => e.n).join('>'); } console.log(`${n} want ${w} ${v} ${JSON.stringify(t)} ${ex}`); } });

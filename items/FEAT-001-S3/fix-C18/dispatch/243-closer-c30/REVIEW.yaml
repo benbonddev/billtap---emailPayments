@@ -1,0 +1,19 @@
+dispatch: 243
+role: closer
+model: opus
+effort: high
+isolation: procedural
+judge_independence: same-model
+source_state:
+  application_root: /home/claude/ep-c12
+  head: 9a63d7dda8f396226254044be333b8acb185de43
+  paths: {}
+  design_copies:
+    08_HANDOFF.md: 8d879455896dc7c65c4d17e1f9339bfd7473627a3122a8552c21d2d954c168e1
+    04_DECISIONS.md: 00d86b5124b80f10e8ece5f1efac2cd35e37dc72c214f4200e774fb6b41e98df
+    S3-DESIGN-NOTES.md: 818c7d54a9f043d1ce7e57f312ca27316fd459a8e419f8de5aa8e777ae6fa4f5
+    D-014.md: 38d711df74d91b3b7aafc14250c47435afd6ed96db34d84886c5925996733513
+    D-016.md: eae400e9884c5838f2a410e829e961a7dbd59db58eb4ea791ca6d56c91f2d984
+review_copy: 07_CYCLES/C30.handoff.md
+review_copy_sha256: 67bcc92a307cd553951f8a1560ca836ed1e0ebf3cfc6b36284afa285ee6e8228
+design_digest: sha256:7ce5ba1fc79d8e9144280e8672de7e5a35bf888700e3bf36aa9601856f0afa19

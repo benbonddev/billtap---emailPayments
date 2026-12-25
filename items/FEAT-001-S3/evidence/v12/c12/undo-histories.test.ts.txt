@@ -1,0 +1,20 @@
+import { run, start, claim, amt, ret, rem, OCT } from './drv';
+let seed = 11; const rnd = (n: number): number => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return Math.floor((seed / 0x7fffffff) * n) % n; };
+const pick = <T,>(a: T[]): T => a[rnd(a.length)]!; const day = (i: number): string => new Date(Date.UTC(2026, 8, 25 + i)).toISOString().slice(0, 10);
+const perm = (a: any[]): any[][] => a.length < 2 ? [a] : a.flatMap((x, i) => perm([...a.slice(0, i), ...a.slice(i + 1)]).map((r) => [x, ...r]));
+const go = (v: any, s0: any, evs: any[]): any => { let s = s0; for (const e of evs) {
+  if (e.undo) s = { ...s, attempts: s.attempts.map((a: any) => a.id === e.undo ? { ...a, lifecycle: 'withdrawn' } : a), allocations: s.allocations.map((a: any) => a.attemptId === e.undo ? { ...a, reversedAt: '2026-12-01T12:00:00.000Z' } : a) };
+  else if (e.ent) s = { ...s, host: s.host.map((b: any) => ({ ...b, occurrences: b.occurrences.map((o: any) => o.key !== OCT ? o : { ...o, payments: [...o.payments, { paymentId: e.ent[0], amountCents: e.ent[1], paidOn: e.ent[2], intent: 'partial' }] }) })) };
+  else if (e.del) s = { ...s, host: s.host.map((b: any) => ({ ...b, occurrences: b.occurrences.map((o: any) => ({ ...o, payments: o.payments.filter((p: any) => p.paymentId !== e.del) })) })) };
+  else s = run(v, s, [e]); } return s; };
+test('36', () => { const st: any = {}; const ex: any = {}; const inc = (k: string, e?: string): void => { st[k] = (st[k] ?? 0) + 1; if (e && !ex[k]) ex[k] = e; };
+ for (let h = 0; h < 1500; h++) { const n = 2 + rnd(2); const kind = pick(['fixed', 'varies']); const ev: any[] = []; const ps: any[] = [];
+  for (let i = 0; i < n; i++) { const p = { id: 'p' + i, c: pick([10000, 10000, 5000, 6000]) + i, d: 1 + rnd(30), user: rnd(3) === 0 }; ps.push(p); ev.push(p.user ? { n: p.id, ent: [p.id, p.c, day(p.d)] } : { n: p.id, pay: [p.id, p.c, day(p.d)] }); }
+  const em = ps.filter((p) => !p.user); if (!em.length) continue; const x = pick(em); const rd = x.d + 1 + rnd(14); ev.push({ ...(ret('r', x.c, day(rd), x.id) as any), dep: x.id });
+  const y = pick(ps.filter((p) => p !== x)); ev.push(y.user ? { n: 'del', del: y.id, dep: y.id } : { n: 'undo', undo: y.id, dep: y.id });
+  if (rnd(2)) ev.push({ n: 'own0', claims: [claim('statement', [amt(0, 'statement_balance')], day(10 + rnd(20)))] }); if (rnd(3)) ev.push({ n: 'z', claims: [claim('statement', [amt(7000, 'statement_balance'), amt(0, 'past_due')], day(22 + rnd(20)))] });
+  if (ev.length > 6) continue; const R: any = { built: new Map(), cand: new Map() };
+  for (const o of perm(ev)) { if (!o.every((e, i) => !e.dep || o.slice(0, i).some((q) => q.n === e.dep))) continue; for (const v of ['built', 'cand']) { const r = rem(v as any, go(v, start({ kind }), o), OCT); if (!R[v].has(r)) R[v].set(r, o.map((e) => e.n + '@' + (e.claims?.[0].effectiveDate ?? e.pay?.[2] ?? e.ent?.[2] ?? '')).join(' > ')); } }
+  const b = [...R.built.keys()], c = [...R.cand.keys()]; inc('histories'); if (b.length > 1) inc('order-dep built'); if (c.length > 1) inc('order-dep cand'); if (c.length > 1 && b.length === 1) inc('order-dep cand only', kind + JSON.stringify(ps) + ' built ' + b + ' cand ' + JSON.stringify([...R.cand]));
+  if (Math.min(...c) === 0 && Math.min(...b) > 0) inc('cand can read 0, built not', kind + JSON.stringify(ps) + ' built ' + b + ' cand ' + JSON.stringify([...R.cand])); }
+ console.log(JSON.stringify(st, null, 1) + '\nEX ' + JSON.stringify(ex).replace(/\\"/g, "'")); });
