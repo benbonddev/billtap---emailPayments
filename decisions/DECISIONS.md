@@ -331,7 +331,7 @@ one that payments account for to the cent tells nothing new: what is owed is the
 shows a charge or credit no email named; it is read by itself, and a payment dated within five days of it, either way, may or may not be in it, since a biller posts
 late and a user records late (03:33). For the same reason a payment dated up to five days after a $0.00 is in it where that $0.00 needs it. What was paid
 beyond the bill stays a credit under a $0.00, so a payment that comes back is owed only as far as the others leave the bill uncovered (MN-04).
-Where every reading gives one figure, that is what the cycle owes. Where they give two, D-017 applies.
+A statement that prints only a due date gives its figures as of the day its email was sent (03:21). Where every reading gives one figure, that is what the cycle owes. Where they give two, D-017 applies.
 BillTap's amount stands for the bill where the bill is not marked as varying and no statement shows another amount. Where that amount is below the
 real bill and no email shows it, a bill can read paid with part still owed. The owner accepted that limit (DC-14).
 A cycle never owes less than a figure the biller showed still leaves, worked forward from its date (03:161), where that figure is not older than

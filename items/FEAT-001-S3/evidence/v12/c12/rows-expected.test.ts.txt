@@ -1,7 +1,7 @@
 import { run, start, claim, amt, rng, OCT } from './drv';
 const perm = (a: any[]): any[][] => a.length < 2 ? [a] : a.flatMap((x, i) => perm([...a.slice(0, i), ...a.slice(i + 1)]).map((r) => [x, ...r]));
 const own = (c: number, d: string): any => ({ n: 'o' + d + c, claims: [claim('statement', [amt(c, 'statement_balance')], d)] }); const pay = (id: string, c: number, d: string): any => ({ n: id, pay: [id, c, d] });
-const U = (c: number): any => ({ n: 'u', claims: [claim('statement', [amt(c, 'statement_balance')], '2026-10-15', 'due')] });
+const U = (c: number, sent: string): any => ({ n: 'u' + c, sent, claims: [claim('statement', [amt(c, 'statement_balance')], '2026-10-15', 'due')] });
 const nx = (d: string): any => ({ n: 'z' + d, claims: [claim('statement', [amt(7000, 'statement_balance'), amt(0, 'past_due')], d)] });
 const R = (id: string, c: number, d: string): any => ({ n: 'r' + id, after: id, claims: [claim('returned', [amt(c, 'paid')], d, 'payment', { confirmationNumber: id })] });
 const ok = (o: any[]): boolean => o.every((e, i) => e.after === undefined || o.slice(0, i).some((q) => q.n === e.after));
@@ -20,7 +20,7 @@ const ROWS: [string, any[], Record<string, string>][] = [
  ['36 paid then stated', [own(10000, S + 25), pay('a', 8000, O + '01'), own(8000, O + '05')], { F: '0..8000', V: '0..8000' }], ['36 stated then paid', [own(10000, S + 25), own(8000, O + '05'), pay('a', 8000, O + '06')], { F: '0', V: '0' }],
  ['36 fee', [own(10000, S + 25), pay('a', 6000, O + '01'), own(4500, O + '05')], { F: '0..4500', V: '0..4500' }], ['36 only one', [pay('a', 6000, O + '01'), own(4000, O + '05')], { F: '4000', V: '0' }],
  ['38', [own(10000, S + 25), pay('a', 6000, O + '01'), pay('b', 4000, O + '03'), own(4500, O + 11)], { F: '4500', V: '4500' }],
- ['43 b', f43([R('b', 4000, N + '08')]), { F: '4000', V: '0..4000' }], ['43 a', f43([R('a', 6000, N + '08')]), { F: '6000', V: '0..6000' }], ['43 undated', [pay('a', 6000, O + '01'), U(4000), pay('b', 4000, O + '08'), nx(N + '05'), R('b', 4000, N + '08')], { F: '4000', V: '0..4000' }],
+ ['43 b', f43([R('b', 4000, N + '08')]), { F: '4000', V: '0..4000' }], ['43 a', f43([R('a', 6000, N + '08')]), { F: '6000', V: '0..6000' }], ['43 undated', [pay('a', 6000, O + '01'), U(4000, O + '05'), pay('b', 4000, O + '08'), nx(N + '05'), R('b', 4000, N + '08')], { F: '4000', V: '0..4000' }],
  ['43 halves', half, { F: '5000', V: '0..5000', H: '0' }], ['43 fee like a payment', [own(10000, S + 25), pay('a', 2000, O + '01'), own(10000, O + '05'), pay('b', 10000, O + '08'), nx(N + '05'), R('b', 10000, N + '08')], { F: '8000..10000', V: '8000..10000' }],
  ['43 two before', [pay('a', 10000, S + 26), pay('b', 10000, S + 27), own(10000, S + 28), nx(N + '05'), R('b', 10000, N + '08')], { F: '0', V: '0..10000' }],
  ['43 reminder, no zero', [own(10000, S + 25), pay('a', 4000, O + '01'), own(6000, O + 10), pay('b', 6000, O + 13), own(6000, O + 15)], { F: '0', V: '0', Z: '0' }],
@@ -33,7 +33,7 @@ const ROWS: [string, any[], Record<string, string>][] = [
  ['47 N2', [own(13000, S + 28), pay('a', 3000, O + '04'), own(10000, O + '03'), pay('b', 10000, O + '08'), nx(N + '05'), R('b', 10000, N + '08')], { F: '10000', V: '10000' }], ['47 N2 first unread', [pay('a', 3000, O + '04'), own(10000, O + '03'), pay('b', 10000, O + '08'), nx(N + '05'), R('b', 10000, N + '08')], { F: '7000', V: '7000..10000' }],
  ['47 N5', [pay('a', 10000, O + '09'), own(0, O + 11), own(10000, O + 14)], { F: '10000', V: '10000' }], ['47 N5 returned', [pay('a', 10000, O + '09'), own(0, O + 11), own(10000, O + 14), pay('b', 10000, O + 20), nx(N + '05'), R('b', 10000, N + '08')], { F: '10000', V: '10000' }],
  ['47 N6', [own(10000, S + 28), pay('a', 10000, O + '09'), own(0, O + 11), own(10000, O + 14), pay('b', 10000, O + 20), nx(N + '05'), R('b', 10000, N + '08')], { F: '10000', V: '10000' }],
- ['47 N7', [U(10000), pay('a', 5000, O + '01'), own(5000, O + '03'), pay('b', 5000, O + '08'), nx(N + '05'), R('b', 5000, N + '08')], { H: '5000' }],
+ ['47 N7', [U(10000, S + 28), pay('a', 5000, O + '01'), own(5000, O + '03'), pay('b', 5000, O + '08'), nx(N + '05'), R('b', 5000, N + '08')], { H: '5000' }],
  ['47 N4', [own(10000, S + 26), pay('a', 10000, O + '07'), own(10000, O + '09'), pay('b', 10000, N + '02'), nx(N + '05'), R('b', 10000, N + '08')], { F: '0..10000', V: '0..10000' }],
  ['48 no amount', [pay('a', 10000, O + '01'), pay('b', 10000, O + '09'), nx(N + '05'), R('a', 10000, N + '08')], { F: '0', V: '0..10000' }], ['48 one payment', [pay('a', 10000, O + '01'), nx(N + '05'), R('a', 10000, N + '08')], { F: '10000', V: '10000' }],
  ['48 two sizes', [pay('a', 6000, O + '01'), pay('b', 4000, O + '09'), nx(N + '05'), R('a', 6000, N + '08')], { F: '6000', V: '2000..6000' }],

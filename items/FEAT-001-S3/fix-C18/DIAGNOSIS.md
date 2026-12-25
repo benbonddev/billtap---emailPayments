@@ -2293,3 +2293,11 @@ It rebuilt both rules from the text: 144,000 runs against its own ledger with no
 - *M6.* Tried and dropped: keeping refunds (X63). It makes this history ask, and changes what every refund decision writes, against MN-13's own rows. It is the first limit under which this rule reads paid and the built one did not, on a bill BillTap has right, so the owner is asked (DC-15).
 - *The gate's test, "right as built and wrong now",* is now drawn for: 121,290 wider runs. None is newly too low where BillTap's amount is right or unknown. The newly too high are notices read late, which now give what date order always gave.
 - *Ordinary months* (new): with one statement in the month, 0 questions in 60,000 less those with a second statement.
+
+## 102. Gate 264 folded
+
+- *Element 1.* A return near a statement is now like a payment near it: it may be in it already. Only where nothing accounts for the statement; where the sums meet they settle it. A return known only by its sent day, later than that, goes to Reconcile where the day matters, as 03:161 says and as built for a balance.
+- *Element 2* is the mirror of late posting, and asks under the same test. Tried and dropped: the same under a $0.00. It changes a fourth built test (S-76, an older closed date), and the gate allowed a limit there.
+- *Element 3.* First answered by reading an undated amount at every place it could have (before all, after all, alone): about forty lines, wide questions (up to $0 or $120 with $10 owed), and in ordinary months with an undated first statement 641 questions in 8,000 against 152 to 194. Then the plain question: why has it no date? Every email has the day it was sent. 03:21 keeps it, NOTES A20 takes it as the statement's date where no other date is printed, and only an email that also prints a due date loses it. Given that day, every case of element 3 is exact, rule 9 is one sentence, and all code for undated amounts goes. A20's bar stays: a due date stands for nothing, and such a statement still opens no window and writes no balance.
+- *What it cost:* one optional input, `observation.sentOn`, kept in the stored context. The engine converts no instants, so S6 gives the day, as the parser does for a claim's own sent date.
+- *Result:* false "paid" 499 in 318,243 drawn runs, from 846; truth outside the two figures 4, from 29.

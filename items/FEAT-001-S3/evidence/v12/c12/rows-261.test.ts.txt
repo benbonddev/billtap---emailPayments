@@ -1,7 +1,7 @@
 import { run, start, claim, amt, rng, OCT, Variant } from './drv';
 const perm = (a: any[]): any[][] => a.length < 2 ? [a] : a.flatMap((x, i) => perm([...a.slice(0, i), ...a.slice(i + 1)]).map((r) => [x, ...r]));
 const own = (c: number, d: string): any => ({ n: 'o' + d + c, claims: [claim('statement', [amt(c, 'statement_balance')], d)] }); const pay = (id: string, c: number, d: string): any => ({ n: id, pay: [id, c, d] });
-const U = (c: number): any => ({ n: 'u', claims: [claim('statement', [amt(c, 'statement_balance')], '2026-10-15', 'due')] });
+const U = (c: number, sent: string): any => ({ n: 'u' + c, sent, claims: [claim('statement', [amt(c, 'statement_balance')], '2026-10-15', 'due')] });
 const pd = (c: number, d: string): any => ({ n: 'pd' + d, claims: [claim('past_due', [amt(c, 'past_due')], d)] });
 const ent = (id: string, c: number, d: string): any => ({ n: id, entry: [id, c, d] }); const ans = (c: number, d: string): any => ({ n: 'ans', answer: [c, d] });
 const nx = (d: string): any => ({ n: 'z' + d, claims: [claim('statement', [amt(7000, 'statement_balance'), amt(0, 'past_due')], d)] });
@@ -22,7 +22,7 @@ test('gate 261', () => { const L: string[] = []; for (const [n, ev, w, fixedOrde
   ['answer, paid, zero, returned', [own(10000, O + '01'), pay('a', 10000, O + '04'), own(11000, O + '05'), ans(1000, O + '20'), pay('b', 1000, O + 22), nx(N + '05'), R('b', 1000, N + '08')], 1000, 1],
   ['ME3', [pay('a', 10000, O + 16), pd(10000, O + 18), nx(N + '01')], 0], ['ME3 returned', [pay('a', 10000, O + 16), pd(10000, O + 18), nx(N + '01'), R('a', 10000, N + '05')], 10000],
   ['ME4', [own(10000, O + '01'), pay('a', 10000, O + '04'), own(11000, O + '05'), pay('b', 5000, O + '08'), own(6000, O + 12)], 6000],
-  ['ME5', [own(10000, O + '01'), pay('a', 10000, O + '02'), own(10000, O + '08')], 0], ['ME6', [U(10000), pay('a', 5000, O + '08'), own(5000, O + '09')], 5000],
+  ['ME5', [own(10000, O + '01'), pay('a', 10000, O + '02'), own(10000, O + '08')], 0], ['ME6', [U(10000, '2026-10-01'), pay('a', 5000, O + '08'), own(5000, O + '09')], 5000],
   ['N1', [own(10000, O + '08'), pay('a', 6000, O + 12), pay('b', 10000, O + 14), nx(O + 20), R('a', 6000, O + 22)], 0],
   ['partial after raise', [own(10000, O + '01'), own(11000, O + '08'), pay('a', 6000, O + '09')], 5000], ['partial after fall', [own(10000, O + '01'), own(8000, O + '08'), pay('a', 3000, O + '09')], 5000], ['paid after fall', [own(10000, O + '01'), own(8000, O + '08'), pay('a', 8000, O + '09')], 0],
 ] as any[]) for (const [kind, owed] of [['fixed', 10000], ['varies', 10000]] as any[]) { const T: any = {}; for (const v of (fixedOrder ? ['cand'] : ['built', 'prev', 'cand']) as Variant[]) { const t: any = {}; for (const o of (fixedOrder ? [ev] : perm(ev).filter(ok))) { const k = rng(v, run(v, start({ kind, owed }), o), OCT); t[k] = (t[k] ?? 0) + 1; } T[v] = t; } L.push(`G ${n} ${kind} want ${w} ${JSON.stringify(T)}`); } console.log(L.join('\n')); }, 300000);

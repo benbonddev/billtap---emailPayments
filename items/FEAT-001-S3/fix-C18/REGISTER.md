@@ -701,3 +701,4 @@ RAISE-X33.md verbatim. Truth: confirmed on a constructed state. Relationship: un
 - Gate 261: incomplete (25/30). ME-1 to ME-6 and N1 to N5 folded. Owed: C18-12 (52) to (54), and (45) and (47) as changed; impact round c19 on the stored answer before the closing review; the Experience doc's wording and 07's card table (N5: D-017, Phase 2).
 - Gate 262: incomplete (26/30). Elements 1 to 5 and the wording folded; every false "paid" left in the drawn histories is matched to a named limit. Owed: C18-12 (52) to (54) as extended, (43) and (45) as changed; S-76 P-after's supplement.
 - Gate 263: incomplete (27/30). M1 is the text's (the trial gave its figures); M2 to M5 folded; M6 a limit put to the owner (DC-15, X63); F1 to F9 folded. Owed: C18-12 (55), and (53) as changed.
+- Gate 264: incomplete (28/30). Elements 1 to 3 and the nine wording points folded. Owed: C18-12 (56), and (43), (47) and (54) as changed; c19 with `observation.sentOn`.
