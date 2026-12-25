@@ -8,14 +8,14 @@ Earlier extensions D-004, D-008 and D-015 remain history. No consumed counter re
 | --- | ---: | ---: | ---: |
 | Problem research rounds per question set | Preserve each published set's history; later set records unavailable | 3 | 7 |
 | Impact rounds per candidate | 16 (c16, C12d and C12e) | 16 | 20 |
-| Scoped re-gates after the first gate | 17 | 16 | 24 |
+| Scoped re-gates after the first gate | 18 | 16 | 24 |
 | Deep review cycles per lineage | 30 | 29 | 33 |
 | Review returns across lineages | 30 | 36 | 40 |
-| Dispatches across roles and re-entries | 246 | 245 | 265 |
+| Dispatches across roles and re-entries | 248 | 245 | 265 |
 | Outer S3 code review cycles | 18 | 27 | 31 |
 
-Current role totals: plan1 34; plan2 128; verify 10; investigate 6; gate 18;
-red-team 1; closer 26; architect 23. Sum: 246. Next new dispatch: 247.
+Current role totals: plan1 34; plan2 129; verify 10; investigate 6; gate 19;
+red-team 1; closer 26; architect 23. Sum: 248. Next new dispatch: 249.
 
 The last published orientation only counted 100 dispatches and impact c1-c5. The
 later session's conversation record reports completed consumption through dispatch
@@ -419,3 +419,7 @@ DC-11, 2026-12-24: assignments 220 to 231, 221 used; deep review cycles 26 to 29
 245: Problem research on MISSIONS-v20, all five groups, round v20, plan2-research-questions-fix. sonnet high, fresh Claude subagent.
 
 246: Impact questions on CHANGE.md, C12d and C12e only, round c16, plan1-turn-into-questions-fix (change). opus high, fresh Claude subagent.
+
+247: Impact research on MISSIONS-c16, all four groups, round c16, plan2-research-questions-fix. sonnet high, fresh Claude subagent.
+
+248: Scoped re-gate 18/24 on APPROACH.md, the C12 delta after closing reviews C29 and C30 and round c16, vet2-gate. opus high, fresh Claude subagent.

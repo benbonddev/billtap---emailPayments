@@ -74,8 +74,8 @@ diff -ru a/src/engine/__tests__/reviewCycle5.test.ts src/engine/__tests__/review
    });
 diff -ru a/src/engine/canonical.ts src/engine/canonical.ts
 --- a/src/engine/canonical.ts	2026-12-24 17:44:01.976172721 +0000
-+++ b/src/engine/canonical.ts	2026-12-25 03:11:45.532942887 +0000
-@@ -20,9 +20,45 @@
++++ b/src/engine/canonical.ts	2026-12-25 03:43:43.085130449 +0000
+@@ -20,9 +20,46 @@
  }
  
  function canonicalCycles(cycles: EngineState['cycles']): EngineState['cycles'] {
@@ -114,10 +114,11 @@ diff -ru a/src/engine/canonical.ts src/engine/canonical.ts
 +/**
 + * The amounts the biller has shown the cycle to owe on a date: each past-due notice's, and each of its own statements'
 + * after the first. The first says what the bill is, and one that repeats its amount is a reminder of it; another amount
-+ * is what was left on its date, which the payments made before it no longer lower (05 MN-62; C12).
++ * is what was left on its date, which the payments made before it no longer lower (05 MN-62; C12). The user's word that a
++ * payment was the whole bill answers the statements read before it; one read later takes it away (03 "expected amount").
 + */
 +export function figuresShown(cs: EngineState['cycles'][number] | undefined): Shown {
-+  const stated = ownStated(cs);
++  const stated = cs?.settledAmount?.basis === 'user' ? [] : ownStated(cs);
 +  const first = stated.reduce<string | undefined>((d, x) => (d === undefined || x.statementDate < d ? x.statementDate : d), undefined);
 +  const bill = stated.filter((x) => x.statementDate === first).map((x) => x.amountCents);
 +  return [...(cs?.shownOwed ?? []), ...stated.filter((x) => x.amountCents > 0 && !bill.includes(x.amountCents))];
@@ -268,7 +269,7 @@ diff -ru a/src/engine/combine.ts src/engine/combine.ts
    if (cs?.settledAmount !== undefined) {
 diff -ru a/src/engine/decide.ts src/engine/decide.ts
 --- a/src/engine/decide.ts	2026-12-24 17:44:01.976172721 +0000
-+++ b/src/engine/decide.ts	2026-12-25 03:20:09.354200001 +0000
++++ b/src/engine/decide.ts	2026-12-25 03:55:11.083129959 +0000
 @@ -4,10 +4,10 @@
  import { bankingCalendar } from '../core/bankingCalendar';
  import type { BankingCalendar } from '../core/bankingCalendar';
@@ -292,7 +293,18 @@ diff -ru a/src/engine/decide.ts src/engine/decide.ts
  import { applyChanges, refId, refTo } from './state';
  import type {
    CardSpec, Change, ClaimView, DecideInput, DecisionContext, DecisionProposal, Effect, EngineEvent, EngineState, Reason, RecordRef,
-@@ -541,10 +541,11 @@
+@@ -518,7 +518,9 @@
+     coverage = combinedOf(res.occurrence, after)?.settled === true ? 'covered' : 'uncovered';
+   }
+   // A return dated only by when it was sent can't be placed against the balance's date once sent after it (03).
+-  const asOf = balanceAsOf(state, res.occurrence);
++  // The balance is the newest figure shown, wherever it is kept (C12).
++  const asOf = figuresShown(cycleOf(state, res.occurrence)).reduce<string | undefined>(
++    (d, x) => (d === undefined || x.statementDate > d ? x.statementDate : d), balanceAsOf(state, res.occurrence));
+   const dateKnown = !(claim.dateMeaning === 'sent' && asOf !== undefined && claim.effectiveDate > asOf) &&
+     !(link === 'one' && undatedStatementClosure(state, res.occurrence));
+   const linkedAttempt = linkedId === undefined ? undefined : state.attempts.find((a) => a.id === linkedId);
+@@ -541,10 +543,11 @@
    // A statement older than what the cycle's balance already rests on contradicts nothing: the newer stands (03 "A
    // newer statement replaces the assertion"; "a later past-due statement reopens it"; cycles 10 and 13, A27). One whose
    // date can't be read is asked about below (03 "Statements": "When the dates can't be read, Ask").
@@ -306,7 +318,7 @@ diff -ru a/src/engine/decide.ts src/engine/decide.ts
      };
    }
    // Only payments after the statement's date are outside its balance. With that date unreadable, none can be placed
-@@ -552,7 +553,7 @@
+@@ -552,7 +555,7 @@
    const after = statementDate === undefined ? 0 : counted.filter((p) => p.paidOn > statementDate).reduce((s, p) => s + p.amountCents, 0);
    return {
      ...common, role: 'past_due', probation: res.cand.view.probation, cycle: isClosed(state, key) ? 'closed' : 'open',
@@ -315,7 +327,7 @@ diff -ru a/src/engine/decide.ts src/engine/decide.ts
    };
  }
  
-@@ -715,6 +716,7 @@
+@@ -715,6 +718,7 @@
        if ((rule.ruleId === 'R8.same_payment' || rule.ruleId === 'R6.already_ended') && verified && res.attemptIds[0] !== undefined) {
          out.changes.push({ kind: 'attach_evidence', attempt: refTo(res.attemptIds[0]), observationId: env.observation.id });
        }
@@ -323,7 +335,16 @@ diff -ru a/src/engine/decide.ts src/engine/decide.ts
        return out;
      case 'auto':
        autoChanges(rule, claim, res, state, env, out);
-@@ -1021,14 +1023,30 @@
+@@ -842,7 +846,7 @@
+ function variableSettlement(state: EngineState, res: CandidateResolution, amount: number, matchedIn: EngineState): Change[] {
+   const facts = cycleOf(state, res.occurrence);
+   const variable = res.cand.bill.amount.kind === 'varies' && facts?.expected === undefined && facts?.settledAmount === undefined &&
+-    facts?.balanceAssertion === undefined;
++    facts?.balanceAssertion === undefined && facts?.shownOwed === undefined;
+   // Only "with the user's setting on" and the amount in the usual range (03 "Variable bills: payment and settlement";
+   // the Auto row): otherwise the payment counts and settles nothing (cycle 15, A29). `matchedIn` is the state the
+   // amount is matched in: the cycle apart from a payment being confirmed.
+@@ -1021,14 +1025,30 @@
    const zero: Change = { kind: 'set_balance_assertion', occurrence: key, amountCents: 0, statementDate: date };
    const clear: Change = { kind: 'clear_closure', occurrence: key };
    const hypothetical = applyChanges(state, [clear, zero], -1);
@@ -356,7 +377,7 @@ diff -ru a/src/engine/decide.ts src/engine/decide.ts
  function statementChanges(facts: StatementFacts, claim: ClaimView, res: CandidateResolution, state: EngineState, env: DecideEnv, out: Built): void {
    const bill = res.cand.bill;
    const billId = res.cand.view.billId;
-@@ -1050,15 +1068,30 @@
+@@ -1050,15 +1070,30 @@
    // anything the cycle's balance already rests on, a newer past due included, so reading order never settles a cycle
    // a newer statement says still owes (03 "Arrival order never decides what happened to the money"; cycle 13, A27).
    const staleBalance = olderThanBalance(state, res.occurrence, statementDate);
@@ -394,7 +415,7 @@ diff -ru a/src/engine/decide.ts src/engine/decide.ts
    // An equal-date, equal-figure repeat keeps the financial basis after a later return.
    // The independent own statement date, expected amount and minimum still apply above.
    const sameFigure = statementDate !== undefined && (statementClosure(cs) && cs?.closedAsOf === statementDate
-@@ -1071,9 +1104,15 @@
+@@ -1071,9 +1106,15 @@
        out.changes.push({ kind: 'set_balance_assertion', occurrence: res.occurrence, amountCents: amount, statementDate });
      }
    }
@@ -411,7 +432,7 @@ diff -ru a/src/engine/decide.ts src/engine/decide.ts
    }
    // 03 "Old open cycles": an explicit $0.00 past due from an Auto-eligible template's past-due locator.
    const zeroPastDue = claim.amounts.find((a) => a.meaning === 'past_due' && a.amountCents === 0 && a.currency === 'usd');
-@@ -1112,6 +1151,53 @@
+@@ -1112,6 +1153,53 @@
        }
      }
    }
@@ -465,7 +486,7 @@ diff -ru a/src/engine/decide.ts src/engine/decide.ts
  }
  
  function pastDueChanges(rule: OutcomeRule, claim: ClaimView, res: CandidateResolution, occ: OccurrenceKey | null, state: EngineState, out: Built): void {
-@@ -1120,8 +1206,13 @@
+@@ -1120,8 +1208,13 @@
    const amount = amountOf(claim, ['past_due'])?.amountCents ?? 0;
    // A balance is asserted only as of a date the statement gives; a due date never stands for it (cycle 6, P1).
    const statementDate = statementDateOf(claim);
@@ -481,7 +502,7 @@ diff -ru a/src/engine/decide.ts src/engine/decide.ts
    out.changes.push(...endHold(state, occ));
    if (rule.outcome === 'reopen') {
      out.cards.push({
-@@ -1136,8 +1227,14 @@
+@@ -1136,8 +1229,14 @@
  
  function correctionOutcome(rule: OutcomeRule, claim: ClaimView, res: CandidateResolution, state: EngineState, env: DecideEnv, out: Built): void {
    const billId = res.cand.view.billId;
@@ -508,6 +529,19 @@ diff -ru a/src/engine/displace.ts src/engine/displace.ts
      cs.closedBy !== undefined || cs.holdEndsAt !== undefined || cs.backupReminderAt !== undefined;
  }
  
+diff -ru a/src/engine/relate.ts src/engine/relate.ts
+--- a/src/engine/relate.ts	2026-12-24 17:44:01.976172721 +0000
++++ b/src/engine/relate.ts	2026-12-25 03:55:11.081454341 +0000
+@@ -247,7 +247,8 @@
+   const combined = combinedOf(key, state);
+   const cs = cycleOf(state, key);
+   const statementBacked = cs !== undefined &&
+-    (cs.expected !== undefined || cs.settledAmount !== undefined || cs.balanceAssertion !== undefined);
++    (cs.expected !== undefined || cs.settledAmount !== undefined || cs.balanceAssertion !== undefined ||
++      cs.shownOwed !== undefined);
+   if (statementBacked || bill.amount.kind === 'fixed' || bill.amount.kind === 'unset') {
+     const remaining = combined?.remainingCents ?? 0;
+     if (remaining > 0 && amountCents === remaining) return 'equal';
 diff -ru a/src/engine/state.ts src/engine/state.ts
 --- a/src/engine/state.ts	2026-12-24 17:44:01.976172721 +0000
 +++ b/src/engine/state.ts	2026-12-25 03:11:45.533247346 +0000

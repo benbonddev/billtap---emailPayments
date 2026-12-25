@@ -2174,3 +2174,10 @@ The re-gates are spent. STOP-19.
 - *Research (v20).* The cycle keeps one amount and one balance, no history of its statements (M10). No text says what a second own amount means after a payment (M16). The email does not say (M13). A second amount is built as the bill when no balance stands, and as a balance when one does (M03, M08).
 - *The rule.* The newest figure shown is the balance. The first own statement is the bill, a repeat of it a reminder, any other a figure. It takes less code than the clause it replaces.
 - *Checked on a trial build* (`evidence/v12/candidate-c12.patch`): 1432 tests, with S-28's and S-75 G's lists changed. The finding: $45 in all orders run, both forms. Histories true to a biller's ledger, with one to three own statements, notices, returns, and any last figure: no charge, 26,218 runs, all right (as built 24,279); a charge some email showed, 19,595 runs, 19,538 right and 57 too low, all the coincidence stated as a limit (as built 18,528 right). With a last $0.00: 9,905 runs, all right (as built 7,094). No history's result depends on order. None is wrong where the built engine is right. Earlier rows unchanged, but (29)'s two mixed orders, now right in all 360. 3,038 random histories, 146,380 runs: one order difference not so as built, X55's known form; replays 0 bad. 47,813 reading steps: no paid cycle comes to owe untold.
+
+## 86. Impact round c16 folded
+
+- Two readers tested the kept balance only: the date for a send-dated return, and whether a varying cycle is statement-backed (M03, M13). Both now read the newest figure. Without that, the order in which a notice and a payment were read still chose between asking and deciding.
+- The user's "that was the whole bill" would have been overruled by a statement read before it. While the user's amount stands, the own statements add no figure; a newer statement removes it, as built.
+- One date, $0.00 and a figure: the larger stands. It repairs the notice and next-statement pair of M14.
+- Left: X33 (a split payment), a cycle with details removed, an undo of a payment newer than the closure. Each as built.
