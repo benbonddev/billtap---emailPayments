@@ -2188,3 +2188,9 @@ The re-gates are spent. STOP-19.
 - *The rule is now a floor:* each figure not older than the kept balance, worked forward. For the cycle's own statements only the newest later one, so that a newer statement can say less. Every row of C12 gives what it gave. Of X56 (a), what ended too low is repaired; what ended too high in one order stays (P2).
 - *Checked:* 1432 tests with the two lists; the ledger histories unchanged, 45,813 runs, 57 low, all the coincidence; 47,813 mixed steps: no ignored notice changes what is owed, none takes a paid cycle to owing untold; 1,695 random histories, 82,316 runs, the one X55 difference, replays 0 bad.
 - *X28 (C13).* A live tie by amount outranked a failed one on the premise that the receipt records nothing. A scheduled payment breaks the premise. The receipt asks. A number that a reported return carries is read before any amount.
+
+## 88. Impact round c17 folded
+
+- C13: the round's twelve orders (M03) hold three that end at $0 with the return already read. C13 changes those and no other. Relations `failed_*` lead only to asks and ignores (M04), so naming a live attempt beside failed ones is safe for every built reader.
+- The floor: no reader branches on `basis` (M09). The dated sums are step 5's own (M07).
+- Added to the text: a receipt whose signature is not confirmed now asks where it was ignored. It follows from the relation and is what a receipt after a return does today.

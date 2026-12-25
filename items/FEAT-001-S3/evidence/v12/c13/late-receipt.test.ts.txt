@@ -25,3 +25,5 @@ test('late receipt', () => { const L: string[] = []; const both = (n: string, s:
   both('reported only', w(B()), [ret('2026-10-03'), rec('2026-10-02')]);
   for (const num of [undefined, 'N']) for (const o of perm([ret('2026-10-03', num ? { confirmationNumber: num } : {}), sch('2026-10-04'), rec('2026-10-02', num ? { confirmationNumber: num } : {})])) both('orders ' + (num ?? '-') + ' ' + o.map((e: any) => e.n).join('>'), w(), o);
   console.log(L.join('\n')); });
+
+test('unverified', () => { const s = w(A(), B()); for (const cls of ['unverified', 'mismatch', 'key_unavailable']) for (const v of ['built', 'cand']) { const ps = mods[v].decide({ ...FB.decideInput(s, [FB.eventOf([rec('2026-10-05').c])]), observation: { id: 'o', location: 'inbox', verdict: { ...FB.VERIFIED, class: cls, verifiedSigners: [] } } }); console.log(cls, v, ps.map((p: any) => p.ruleId + ' ' + p.cards.map((c: any) => c.kind)).join()); } });
