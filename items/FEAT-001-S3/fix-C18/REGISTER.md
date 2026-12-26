@@ -714,3 +714,4 @@ RAISE-X33.md verbatim. Truth: confirmed on a constructed state. Relationship: un
 - Gate 272 (35/36): incomplete, four elements: two in rule 13 (from when), one in the card, one limit's wording. Folded with notes 1 and 3 to 8 (DIAGNOSIS 112); note 2 is answered by the rule's own words (a payment recorded). One re-gate is left (36/36).
 - Gate 273 (36/36, the last): incomplete, two elements and five notes, folded (DIAGNOSIS 113). STOP-22.
 - Triage 25: C12 `owner` (DC-17: go on without another re-gate, or two more, or stop). Four edits folded (DIAGNOSIS 114). New ticket to draft, proposed P2: a fee named in a failed or returned payment's own email is read and dropped (02:215, 02:237); it belongs to the email reader. File it at the merge with the other X-tickets.
+- DC-17: answered, go on, with a one-time waiver for C12 of a cleared scoped gate before the final review. No limit moves. The final review answers six points by name (OWNER-2026-12-26b.md).

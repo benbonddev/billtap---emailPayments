@@ -10,15 +10,9 @@ DC-10 and DC-11 are answered (OWNER-2026-12-24.md). Repairs 1 to 4 are built and
 
 ## In flight
 
-STOPPED for the owner: **DC-17**. Scoped re-gates are used up (36 of 36; fix-C18/STOP-22.md). Gates 270 to 273 returned 4, 3, 4 and 2 gaps, all folded; stop triage 25 added four wording edits, folded too (DIAGNOSIS 110 to 114). Assignments 274/285, impact rounds 18/20, cycles 31/36, returns 31/40, repair 4 review 3/14, outer 18/31.
+DC-17 is answered (OWNER-2026-12-26b.md): **go on**, with a one-time waiver, for C12 alone, of the cleared gate before the final review. No limit moves: re-gates 36/36 (closed), assignments 274/285, impact rounds 18/20, cycles 31/36, returns 31/40, repair 4 review 3/14, outer 18/31.
 
-**DC-17. The rule for when BillTap may say "paid": one more design check, or on to the final review?**
-
-- *Go on* (recommended): impact round c19 and closing review C32. No limit moves. Waived: that this piece comes back from its own design check with nothing found before the final review reads it.
-- *One more check first:* re-gates 36 to 38, one planned and one spare, then the same.
-- *Stop:* C12 is not built, and today's code stays.
-
-Whatever the answer, before the final design approval the owner gets the new counts, every remaining false "paid" by cause, the comparison with and without the five-day exception, and the eleven limits by name (SCOPE.md, Triage 25, question 4). The counts are taken on the present form and stand in APPROACH.md; the owner's list is fix-C18/FALSE-PAID-2026-12-26.md. Next, on "go on": impact round c19 (CHANGE.md is ready), then the handoff and closing review C32.
+Now: impact round c19 (19/20) on CHANGE.md; beside it the answers the owner asked for: the 20 false "paid" that were not among the 499, the 119 overstated balances by cause, and what each of the three limits costs to handle otherwise (fix-C18/REVIEW-QUESTIONS-C32.md). Then fold c19, render the handoff, and closing review C32, whose brief carries the owner's six points. "Good as is" on the exact digest is required; a material correction goes to a fresh closer. Then the owner's final design approval, with the three limits by name.
 
 ## Existing closing obligations
 
