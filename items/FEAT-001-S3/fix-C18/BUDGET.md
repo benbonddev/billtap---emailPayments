@@ -11,11 +11,11 @@ Earlier extensions D-004, D-008 and D-015 remain history. No consumed counter re
 | Scoped re-gates after the first gate | 33 | 32 | 36 |
 | Deep review cycles per lineage | 31 | 33 | 36 |
 | Review returns across lineages | 31 | 36 | 40 |
-| Dispatches across roles and re-entries | 273 | 265 | 285 |
+| Dispatches across roles and re-entries | 274 | 265 | 285 |
 | Outer S3 code review cycles | 18 | 27 | 31 |
 
 Current role totals: plan1 36; plan2 131; verify 10; investigate 6; gate 37;
-red-team 1; closer 27; architect 25. Sum: 273. Next new dispatch: 274.
+red-team 1; closer 27; architect 26. Sum: 274. Next new dispatch: 275.
 
 The last published orientation only counted 100 dispatches and impact c1-c5. The
 later session's conversation record reports completed consumption through dispatch
@@ -477,3 +477,5 @@ DC-16 (the owner, 2026-12-26, OWNER-2026-12-26.md): scoped re-gates 32 to 36. No
 272: Scoped re-gate 35/36 on APPROACH.md, C12 after gate 271, vet2-gate. opus high, fresh Claude subagent.
 
 273: Scoped re-gate 36/36, the last, on APPROACH.md, C12 after gate 272, vet2-gate. opus high, fresh Claude subagent.
+
+274: Stop triage 25, scoped re-gates exhausted 36/36, project-architect (triage). The one dispatch a stop allows. opus xhigh, fresh Claude subagent.

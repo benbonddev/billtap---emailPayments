@@ -2405,3 +2405,18 @@ It rebuilt both rules from the text: 144,000 runs against its own ledger with no
 - *One more limit, for what is left:* which of two months owes it. Where the sum is right and the next month's reminder is on, a payment recorded late can sit on the wrong month.
 - *Checked:* the lists again. Four rows changed, worked by hand first: (29), and three of gate 270's. Eleven new ones. The built tests: the same 56 expected values.
 - *Then the card, answered from the biller's page* (`answers-from-the-page`): the same accounts, and while a month asks the user now and then types what the page shows, less what the card names. 11,000 accounts, some 450 answers. Naming a next month that BillTap never read (gate 272's second point) could make a user leave out October's own debt, where November's bill is not on the page yet. So the card never says that such a bill is there; it says to leave it out if it is (`unread`). With that, each answer gives the right sum, but where it already counted a payment recorded on the other month, or recorded later (limit).
+
+## 113. Gate 273 (36/36, the last): two phrases, and a stop
+
+- *What it found* (05_GATE-36.md). Rule 13 held. (1) Rule 14 finds money that left this month by a fall in another month's figures, and its list of figures leaves out the user's answer and a skip, which rule 13 counts. So where October's own statement asks for the whole bill, and the user skips September, October still read paid. (2) A limit says that a payment marked in BillTap as settling the bill settles it (DD-45). That is the default mark, and the words take back rules 10, 12 and 13 for the plainest double payment. In the trial build the rules already win, so (2) and the answer in (1) were wrong in the text alone; the skip was missing in both.
+- *Folded,* under the owner's stopping rule (DC-16: ask there too, no new clause), with the five notes. A skip and an answer are figures of their month. The mark says what the bill was, and no more. An older month's bill was out all along, so it may have taken a payment on that payment's own day (note 2); that also drops the difference between an older month that keeps a day and one that does not. A payment for the next month that comes before every dated word of it still says the bill was out before (note 1). Two limits, by a phrase (3, 4).
+- *Checked:* the lists again, four new rows, the gate's own histories with their twins (`gate-273`: 11), and the built tests. One expected value of mine was wrong and corrected by hand: with a statement of Nov 8 that shows nothing past due for October, a return of Oct 20 is in it.
+- *Not checked by a fresh reviewer.* The counter is used up: 36 of 36. STOP-22.
+
+| Gate | Found | In rule 13 | False "paid" as a fact |
+| --- | ---: | ---: | ---: |
+| 268 (32) | 3 | 2 | 2 |
+| 270 (33) | 4 | 3 | 3 |
+| 271 (34) | 3 | 0 | 1 |
+| 272 (35) | 4 | 2 | 3, one of them a limit that stopped short |
+| 273 (36) | 2 | 0 | 2, one of them in the words alone |

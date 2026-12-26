@@ -1,0 +1,15 @@
+import { run, start, claim, amt, rng, OCT, NOV, DEC } from './drv';
+// Gate 273's histories. Expected by hand.
+const SEP = 'bill-A@2026-09-15', dy = (i: number): string => new Date(Date.UTC(2026, 9, i)).toISOString().slice(0, 10);
+const P = (id: string, d: number, key = OCT, c = 10000): any => ({ n: id, pay: [id, c, dy(d)], key }); const O = (d: number, c = 10000): any => ({ n: 'o' + d, sent: dy(d), claims: [claim('statement', [amt(c, 'statement_balance')], dy(d))] });
+const R = (id: string, d: number, c = 10000): any => ({ n: 'r' + id, claims: [claim('returned', [amt(c, 'paid')], dy(d), 'payment', { confirmationNumber: id })] }); const skip = { n: 'skip', fn: () => [{ kind: 'set_closure', occurrence: SEP, closedBy: 'skipped' }] } as any;
+const E = (id: string, d: number, c = 10000): any => ({ n: id, entry: [id, c, dy(d)], intent: 'settled' }); const Z = (d: number, c: number): any => ({ n: 'z' + d, claims: [claim('statement', [amt(c, 'statement_balance'), amt(0, 'past_due')], dy(d))] }); const C = (d: number, c: number): any => ({ n: 'c' + d, claims: [claim('credit', [amt(c, 'credit')], dy(d), 'payment')] });
+const say = (k: string, d: number, v: number): any => ({ n: 'say', fn: (m: any, s: any) => m.balanceAnswer(k, v, dy(d), s) });
+const go = (name: string, evs: any[], want: string, occ: string[] = [SEP, OCT, NOV, DEC]): string => { const s = run('cand', start({ kind: 'fixed', owed: 10000, occ } as any), evs); const g = [SEP, OCT, NOV].filter((k) => occ.includes(k)).map((k) => rng('cand', s, k)).join(' + '); return (g === want ? 'ok   ' : 'BAD  ') + name + ' got ' + g + ' want ' + want; };
+test('g36', () => { console.log([
+  go('A skip', [P('a', -1), O(1), skip], '0 + 0..10000 + 10000'), go('A skip first', [skip, P('a', -1), O(1)], '0 + 0..10000 + 10000'), go('A no skip', [P('a', -1), O(1)], '10000 + 0 + 10000'),
+  go('A paid after its statement', [O(1), P('a', 3), skip], '0 + 0 + 10000'), go('A Sept paid', [P('s', -10, SEP), P('a', -1), O(1)], '0 + 0 + 10000'),
+  go('B answer', [P('a', 1), O(10), O(35), P('q', 40, NOV), say(OCT, 41, 0), O(43)], '0 + 0..10000', [OCT, NOV, DEC]),
+  go('DD-45 plain', [E('e', 5), P('b', 12), Z(39, 0), R('b', 43)], '0..10000 + 0', [OCT, NOV, DEC]), go('DD-45 refund', [E('e', 5), P('b', 12), C(16, 10000), R('b', 20)], '0..10000 + 10000', [OCT, NOV, DEC]),
+  go('DD-45 same entry', [P('r', 10), E('e', 9), R('r', 14)], '0..10000 + 10000', [OCT, NOV, DEC]), go('DD-45 short, settled', [E('e', 5, 9000)], '0 + 10000', [OCT, NOV, DEC]), go('DD-45 short, settled, other back', [E('e', 5, 9000), P('b', 12), R('b', 14)], '0 + 10000', [OCT, NOV, DEC]),
+].join('\n')); });

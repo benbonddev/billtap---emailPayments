@@ -10,7 +10,7 @@ DC-10 and DC-11 are answered (OWNER-2026-12-24.md). Repairs 1 to 4 are built and
 
 ## In flight
 
-Gate 270 (33/36): incomplete, four places, all folded by the owner's stopping rule (DIAGNOSIS 110). Gate 271 (34/36): nothing missing in rule 13; three things beside it, folded (DIAGNOSIS 111). Gate 272 (35/36): four things, folded (DIAGNOSIS 112). Gate 273 (36/36, the last) reads that form; the whole measurement is nearly done, and its counts go into APPROACH after it. If the gate is not clean: STOP, one stop triage, then one question to the owner. Assignments 273/285, re-gates 36/36, impact rounds 18/20, cycles 31/36, returns 31/40, repair 4 review 3/14, outer 18/31. The owner has the breakdown (fix-C18/FALSE-PAID-2026-12-25.md) and the first comparison with and without the five-day exception; the final design approval comes after a clean closing review, with both taken again.
+STOPPED: scoped re-gates 36 of 36 (fix-C18/STOP-22.md). Gates 270 to 273 returned 4, 3, 4 and 2 gaps, all folded (DIAGNOSIS 110 to 113). Stop triage 25 (dispatch 274) is running; its card goes to the owner as DC-17. The counts in APPROACH are being taken again. Assignments 274/285, re-gates 36/36, impact rounds 18/20, cycles 31/36, returns 31/40, repair 4 review 3/14, outer 18/31.
 
 ## Existing closing obligations
 
