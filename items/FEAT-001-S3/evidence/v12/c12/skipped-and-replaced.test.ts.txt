@@ -7,4 +7,7 @@ test('host', () => { const h = [P('a', 5), P('b', 12), R('b', 25)];
   const g = (s: any): string => rng('cand', run('cand', s, h), OCT);
   console.log(['open ' + g(w((o) => o)) + ' want 0', 'skipped ' + g(w((o) => ({ ...o, state: 'canceled' }))) + ' want 0..10000'].join('\n'));
   const s = start({ kind: 'fixed', owed: 10000 } as any); const moved = { ...s, host: s.host.map((b: any) => ({ ...b, occurrences: b.occurrences.map((o: any) => (o.key === OCT ? { ...o, replaces: [NOV] } : o.key === NOV ? { ...o, state: 'canceled' } : o)) })) };
-  console.log('replaced ' + g(moved) + ' want 0'); });
+  console.log('replaced ' + g(moved) + ' want 0'); 
+  const late = [P('a', 5), P('b', 12), R('b', 50)]; const d = (s: any): string => rng('cand', run('cand', s, late), OCT);
+  console.log(['deferred ' + d(w((o) => ({ ...o, dueDate: '2026-12-10', deferred: true }))) + ' want 0..10000', 'not deferred, due later ' + d(w((o) => ({ ...o, dueDate: '2026-12-10' }))) + ' want 0'].join('\n'));
+});

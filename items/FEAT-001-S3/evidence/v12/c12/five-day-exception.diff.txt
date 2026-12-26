@@ -1,6 +1,6 @@
 diff -ru /tmp/t58/src/engine/balance.ts /tmp/t59/src/engine/balance.ts
---- /tmp/t58/src/engine/balance.ts	2026-12-26 12:05:34.198907714 +0000
-+++ /tmp/t59/src/engine/balance.ts	2026-12-26 12:05:34.333270391 +0000
+--- /tmp/t58/src/engine/balance.ts	2026-12-26 12:38:39.467180837 +0000
++++ /tmp/t59/src/engine/balance.ts	2026-12-26 12:38:39.496373688 +0000
 @@ -281,8 +281,9 @@
  function mayBeGone(r: Reading, payments: readonly DatedPayment[], words: readonly CivilDate[]): Cents {
    const whole = r.amountCents + total([...r.inside].filter((p) => stoodOn(p, r.asOf)));
@@ -14,8 +14,8 @@ diff -ru /tmp/t58/src/engine/balance.ts /tmp/t59/src/engine/balance.ts
      return on > r.asOf ? beyond : Math.min(beyond, total(there.filter((p) => !r.inside.has(p))) - r.amountCents);
    }));
 diff -ru /tmp/t58/src/engine/combine.ts /tmp/t59/src/engine/combine.ts
---- /tmp/t58/src/engine/combine.ts	2026-12-26 12:05:34.210916692 +0000
-+++ /tmp/t59/src/engine/combine.ts	2026-12-26 12:05:34.334970711 +0000
+--- /tmp/t58/src/engine/combine.ts	2026-12-26 12:38:39.467485256 +0000
++++ /tmp/t59/src/engine/combine.ts	2026-12-26 12:38:39.496756138 +0000
 @@ -507,7 +507,14 @@
      return [cs?.statementDate, cs?.minimumDue?.statementDate, ...figuresOf(o, state).map((x) => x.on), ...payments.map((p) => p.paidOn), ...held.map((a) => a.effectiveDate), ...noticed,
        ...(undated ? anyDay : []), o.dueDate > found.occurrence.dueDate ? o.dueDate : undefined];

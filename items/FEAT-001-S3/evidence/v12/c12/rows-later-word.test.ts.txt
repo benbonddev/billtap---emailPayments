@@ -81,6 +81,11 @@ const RW: [string, string, string, { k?: string; owed?: number; src?: string }?]
   ['next part by receipt', 'o1@1:10000 p1@5:10000 p2@12:10000 q1@41:2000 r@43:10000/p1', '0..10000 + 8000', { k: 'f', src: 'reported' }],
   ['carried, marked late', 'o1@1:10000 p1@28:10000 p2@33:10000 m@32:-/0 q1@36:10000 r@39:10000/q1', '0 + 0..10000', { k: 'f' }], ['carried, marked a week late', 'o1@1:10000 p1@28:10000 p2@38:10000 m@32:-/0 q1@36:10000 r@39:10000/q1', '0 + 10000', { k: 'f' }],
   ['notice after a return', 'o1@1:10000 p1@5:10000 o2@20:0 r@25:10000/p1 n@28:10000 p2@30:6000', '4000 + *'],
+  // Gate 271.
+  ['full bill nine days after', 'p1@1:10000 o1@10:10000', '0..10000 + 10000', { k: 'f' }], ['full bill six days after', 'p1@4:10000 o1@10:10000', '0..10000 + 10000', { k: 'f' }], ['full bill five days after', 'p1@5:10000 o1@10:10000', '0 + 10000', { k: 'f' }],
+  ['full bill nine days after, paid again', 'p1@1:10000 o1@10:10000 p2@12:10000', '0 + 10000', { k: 'f' }], ['full bill nine days after, part', 'p1@1:4000 o1@10:10000', '6000..10000 + 10000', { k: 'f' }],
+  ['older debt paid, full bill', 'p1@-10:10000 o1@1:10000 k@3:', '0 + 0..10000 + *', { k: 'f' }],
+  ['answered between', 'o1@1:10000 p1@5:10000 p2@12:10000 p3@20:10000 m@39:0/0 r1@43:10000/p1 A@44:0 r2@51:10000/p2', '0..10000 + 0'],
   ['next autopay scheduled', 'o1@1:10000 p1@5:10000 p2@12:10000 a@39:2000 r@43:10000/p2', '0..10000 + 10000', { k: 'f' }], ['next autopay scheduled, back before', 'o1@1:10000 p1@5:10000 p2@12:10000 r@30:10000/p2 a@39:2000', '0 + 10000', { k: 'f' }],
   ['next minimum only', 'o1@1:10000 p1@5:10000 p2@12:10000 i@39:2500 r@43:10000/p2', '0..10000 + 2500', { k: 'f' }], ['next minimum only, back before', 'o1@1:10000 p1@5:10000 p2@12:10000 r@16:10000/p2 i@39:2500', '0 + 2500', { k: 'f' }],
   ['extra after the statement, back after the due date', 'o1@1:10000 p1@5:10000 m@32:0/10000 p2@39:10000 r@50:10000/p1', '0..10000 + 10000', { k: 'f' }], ['extra after the statement, back before the due date', 'o1@1:10000 p1@5:10000 m@32:0/10000 p2@39:10000 r@43:10000/p1', '0 + 10000', { k: 'f' }],
@@ -90,5 +95,7 @@ test('word', () => { const out: string[] = []; let bad = 0, runs = 0; for (const
   for (const x of orders(es)) { const at = x.findIndex((e: any) => /^a@/.test(e.n)); if (at >= 0 && x.findIndex((e: any) => e.n === 'p1') > at) continue; runs++; // a notice of a payment goes to the month that is open when it is read, as built
   const st = run('cand', start({ kind, owed: kind === 'fixed' ? o.owed ?? 10000 : 9000, ...(sep ? { occ: [SEP, OCT, NOV, DEC] } : {}) } as any), x); const g = (sep ? [SEP, OCT, NOV] : [OCT, NOV]).map((k, i, all) => (want.endsWith('*') && i === all.length - 1 ? '*' : rng('cand', st, k))).join(' + '); got.set(g, (got.get(g) ?? 0) + 1); }
   if (got.size !== 1 || !got.has(want)) { bad++; out.push(`BAD ${name} ${kind} want ${want} ${JSON.stringify(Object.fromEntries(got))}`); } }
-  const st = run('cand', start({ kind: 'fixed', owed: 6000 } as any), RW[0]![1].split(' ').map(ev2)); out.push('beside ' + JSON.stringify(M.cand.laterMonthsOwe(OCT, st, '2026-11-20')) + ' ' + JSON.stringify(M.cand.laterMonthsOwe(NOV, st, '2026-11-20')));
+  const st = run('cand', start({ kind: 'fixed', owed: 6000 } as any), RW[0]![1].split(' ').map(ev2)); out.push('beside ' + JSON.stringify(M.cand.otherMonthsOwe(OCT, st, '2026-11-20')) + ' ' + JSON.stringify(M.cand.otherMonthsOwe(NOV, st, '2026-11-20')));
+  const two = run('cand', start({ kind: 'fixed', owed: 10000 } as any), 'o1@1:10000 m@35:10000/10000 q1@40:6000 m2@41:4000/10000'.split(' ').map(ev2)); out.push('older ' + rng('cand', two, NOV) + ' ' + JSON.stringify(M.cand.otherMonthsOwe(NOV, two, '2026-11-11')));
+  const less = run('cand', start({ kind: 'fixed', owed: 10000 } as any), 'o1@1:10000 p1@12:10000 m@32:0/10000 p2@34:13000 r@43:10000/p1'.split(' ').map(ev2)); out.push('less ' + rng('cand', less, OCT) + ' ' + JSON.stringify(M.cand.otherMonthsOwe(OCT, less, '2026-11-13')));
   console.log(['WORD ' + RW.length + ' runs ' + runs + ' bad ' + bad, ...out].join('\n')); }, 900000);

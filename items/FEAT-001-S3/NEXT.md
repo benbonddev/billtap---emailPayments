@@ -10,7 +10,7 @@ DC-10 and DC-11 are answered (OWNER-2026-12-24.md). Repairs 1 to 4 are built and
 
 ## In flight
 
-Gate 270 (33/36): incomplete, four places, all folded by the owner's stopping rule (DIAGNOSIS 110). Gate 271 (34/36) reads that form, with the whole measurement beside it. Assignments 271/285, re-gates 34/36, impact rounds 18/20, cycles 31/36, returns 31/40, repair 4 review 3/14, outer 18/31. The owner has the breakdown (fix-C18/FALSE-PAID-2026-12-25.md) and the first comparison with and without the five-day exception; the final design approval comes after a clean closing review, with both taken again.
+Gate 270 (33/36): incomplete, four places, all folded by the owner's stopping rule (DIAGNOSIS 110). Gate 271 (34/36): nothing missing in rule 13; three things beside it, folded (DIAGNOSIS 111). The whole measurement runs on that form, then gate 272 (35/36). Assignments 271/285, re-gates 34/36, impact rounds 18/20, cycles 31/36, returns 31/40, repair 4 review 3/14, outer 18/31. The owner has the breakdown (fix-C18/FALSE-PAID-2026-12-25.md) and the first comparison with and without the five-day exception; the final design approval comes after a clean closing review, with both taken again.
 
 ## Existing closing obligations
 
