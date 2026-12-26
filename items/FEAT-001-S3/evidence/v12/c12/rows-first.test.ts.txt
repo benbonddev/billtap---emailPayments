@@ -1,0 +1,42 @@
+import { run, start, claim, amt, rng, OCT, NOV } from './drv';
+// The first rows of the listed histories, as they stand since DC-16. Expected by hand: paid less the bill, and what of it may be gone.
+const O = '2026-10-', N = '2026-11-';
+const pay = (id: string, c: number, on: string, src = 'reported'): any => ({ n: id, src, pay: [id, c, on] });
+const ent = (id: string, c: number, on: string, intent = 'partial'): any => ({ n: id, entry: [id, c, on], intent });
+const R = (id: string, c: number, on: string, kind = 'returned'): any => ({ n: 'r' + id, after: id, claims: [claim(kind, [amt(c, 'paid')], on, 'payment', { confirmationNumber: id })] });
+const own = (c: number, on: string): any => ({ n: 'o' + c + on, claims: [claim('statement', [amt(c, 'statement_balance')], on)] });
+const nx = (on: string, due = 10000): any => ({ n: 'z' + on, claims: [claim('statement', [amt(due, 'statement_balance'), amt(0, 'past_due')], on)] });
+const pd = (c: number, on: string): any => ({ n: 'n' + c + on, claims: [claim('past_due', [amt(c, 'past_due')], on)] });
+const A = (c = 10000): any => pay('a', c, O + '12'), B = (c = 10000, on = O + '20'): any => pay('b', c, on), Z = nx(O + '24'), RA = (c = 10000): any => R('a', c, N + '03'), RB = (c = 10000): any => R('b', c, N + '03');
+const perms = (xs: any[]): any[][] => xs.length <= 1 ? [xs] : xs.flatMap((x, i) => perms([...xs.slice(0, i), ...xs.slice(i + 1)]).map((r) => [x, ...r]));
+const orders = (xs: any[]): any[][] => (xs.length > 6 ? [xs] : perms(xs)).filter((o) => o.every((e, i) => e.after === undefined || o.slice(0, i).some((q) => q.n === e.after)));
+type Row = [string, any[], string, any?];
+const F = { kind: 'fixed', owed: 10000 };
+const rows: Row[] = [
+  ['1', [A(), B(), Z, RA()], '0..10000'], ['2', [A(), B(5000), Z, RA()], '5000..10000'], ['3', [A(), B(15000), Z, RA()], '0..10000'], ['4', [A(), B(5000), Z, RB(5000)], '0..5000'],
+  ['5', [A(6000), B(), Z, RB()], '4000..10000'], ['6', [A(15000), Z, RA(15000)], '10000..15000'], ['7', [A(), B(), Z, RA(), R('b', 10000, N + '05')], '10000..20000'],
+  ['8 a', [A(), Z, RA()], '10000'], ['8 b', [A(6000), Z, RA(6000)], '6000'], ['8 c', [A(6000), B(4000), Z, RA(6000)], '6000'],
+  ['9 same day', [A(), B(10000, O + '24'), Z, RA()], '0..10000'], ['9 after', [A(), B(10000, O + '26'), Z, RA()], '0'], ['9 after, entry', [A(), ent('b', 10000, O + '26'), Z, RA()], '0..10000'], ['9 back before', [A(), B(), Z, R('a', 10000, O + '23')], '0'],
+  ['11 entry', [A(), ent('b', 10000, O + '20'), Z, RA()], '0..10000'], ['12', [A(), B(), Z, R('a', 10000, N + '03', 'cancelled')], '0..10000'],
+  ['13 1', [own(10000, O + '01'), A(), B(), Z, RA()], '0..10000'], ['13 2', [own(10000, O + '01'), A(), B(5000), Z, RA()], '5000..10000'], ['13 8', [own(10000, O + '01'), A(), Z, RA()], '10000'],
+  ['15 1', [A(), pay('b', 10000, O + '13'), own(0, O + '14'), RA()], '0'], ['15 2', [A(), pay('b', 5000, O + '13'), own(0, O + '14'), RA()], '5000'], ['15 7', [A(), pay('b', 10000, O + '13'), own(0, O + '14'), RA(), R('b', 10000, N + '05')], '10000'],
+  ['17 unset', [A(), B(), Z, RA()], '0..10000', { kind: 'unset', owed: 0 }], ['17 varies', [A(), B(), Z, RA()], '0..10000', { kind: 'varies', owed: 0 }], ['17 varies own', [own(10000, O + '01'), A(), B(), Z, RA()], '0..10000', { kind: 'varies', owed: 0 }],
+  ['17 parts', [A(6000), B(4000), Z, RA(6000)], '2000..6000', { kind: 'varies', owed: 4000 }], ['19', [A(), B(8000), Z, RA()], '0..10000', { kind: 'fixed', owed: 8000 }], ['23', [A(), Z, RA()], '8000..10000', { kind: 'fixed', owed: 8000 }],
+  ['21 a', [own(10000, O + '01'), A(), B(), Z, RA()], '0..10000', { kind: 'varies', owed: 8000 }], ['21 b', [own(10000, O + '01'), A(), B(), Z, RA(), R('b', 10000, N + '05')], '10000..20000', { kind: 'varies', owed: 8000 }], ['21 c', [own(15000, O + '01'), A(), B(5000), Z, RA()], '10000', { kind: 'fixed', owed: 8000 }],
+  ['21 closure', [own(15000, O + '01'), A(), pay('b', 15000, O + '14'), Z, RB(15000)], '5000..15000', { kind: 'fixed', owed: 8000 }],
+  ['24', [pay('a', 5000, O + '10'), pay('b', 5000, O + '14'), pd(2000, N + '01'), pay('c', 2000, N + '03'), nx(N + '05'), R('c', 2000, N + '08')], '2000'], ['24 late', [pd(11000, N + '01'), pay('a', 10000, N + '02'), pay('c', 1000, N + '03'), nx(N + '05'), R('a', 10000, N + '08')], '10000'],
+  ['24 twice', [pd(10000, N + '01'), pay('a', 10000, N + '02'), pay('b', 10000, N + '03'), nx(N + '05'), R('a', 10000, N + '08')], '0..10000'], ['24 two', [pd(10000, N + '01'), pay('a', 10000, N + '02'), pd(2000, N + '04'), pay('c', 2000, N + '05'), nx(N + '08'), R('c', 2000, N + '10')], '2000'],
+  ['25', [own(10000, '2026-09-25'), pay('a', 6000, O + '01'), own(4000, O + '05'), pay('b', 4000, O + '08'), nx(N + '05'), R('b', 4000, N + '08')], '4000'],
+  ['26', [A(), B(), Z, RA()], '0..10000'], ['29', [pay('a', 10000, O + '20'), nx(N + '02'), pd(3000, N + '08'), pay('b', 3000, N + '10'), R('b', 3000, N + '14'), pay('c', 3000, N + '11')], '0'],
+  ['30', [own(10000, '2026-09-25'), pay('a', 5000, O + '10'), pay('b', 5000, O + '14'), pay('c', 2000, N + '03'), nx(N + '11'), R('c', 2000, N + '15'), R('a', 5000, N + '16')], '5000..7000'],
+  ['31 fee', [pay('a', 10000, O + '20'), pay('c', 3000, O + '20'), nx(N + '02'), R('c', 3000, N + '08')], '0..3000'], ['31 settled', [ent('a', 6000, O + '12', 'settled'), pay('b', 4000, O + '14'), nx(N + '02'), R('b', 4000, N + '08')], '0..4000'],
+  ['32', [own(4000, O + '05'), own(10000, O + '08'), pay('a', 5000, O + '20'), pay('b', 8000, O + '23'), nx(N + '06'), R('b', 8000, N + '13')], '5000..8000'],
+  ['14 a', [A(), ent('e', 8000, O + '04', 'settled'), Z, RA()], '0..10000'], ['14 b', [A(), ent('e', 8000, O + '20', 'settled'), Z, RA()], '2000..10000'],
+  ['49 whole bill', [pay('a', 5000, O + '01'), own(5000, O + '03'), pay('b', 5000, O + '09'), nx(N + '05'), R('b', 5000, N + '08')], '0..5000', { kind: 'varies', owed: 0 }],
+  ['51 re-entered, dated after', [own(10000, '2026-09-25'), pay('a', 10000, O + '04'), nx(N + '05'), R('a', 10000, N + '08'), ent('e', 10000, N + '09')], '0..10000'], ['51 a week', [own(10000, '2026-09-25'), pay('a', 10000, O + '04'), nx(N + '05'), R('a', 10000, N + '08'), ent('e', 10000, N + '11')], '0'], ['51 receipt', [own(10000, '2026-09-25'), pay('a', 10000, O + '04'), nx(N + '05'), R('a', 10000, N + '08'), pay('e', 10000, N + '09')], '0'],
+  ['54', [own(10000, O + '08'), pay('a', 6000, O + '12'), pay('b', 10000, O + '14'), nx(O + '20'), R('a', 6000, O + '22')], '0..6000'], ['55 receipt', [own(10000, O + '01'), pay('a', 10000, O + '20'), nx(N + '01'), R('a', 10000, N + '02'), pay('b', 10000, N + '03')], '0'], ['55 entry', [own(10000, O + '01'), pay('a', 10000, O + '20'), nx(N + '01'), R('a', 10000, N + '02'), ent('b', 10000, N + '03')], '0..10000'],
+  ['59 large zero', [pay('a', 15000, O + '06'), pay('b', 10000, O + '08'), nx(N + '01'), R('a', 15000, N + '03')], '0..15000'], ['59 large none', [pay('a', 15000, O + '06'), pay('b', 10000, O + '08'), R('a', 15000, N + '03')], '0..5000'], ['59 notice', [own(10000, O + '01'), pd(11000, O + '22'), pay('a', 5000, O + '24')], '6000..11000'],
+  ['60 long before', [own(10000, O + '10'), pay('a', 10000, O + '01'), pay('b', 10000, O + '12'), nx(N + '01'), R('b', 10000, N + '03')], '10000', { kind: 'varies', owed: 9000 }], ['60 next receipt', [own(10000, O + '01'), pay('a', 10000, O + '26'), pay('b', 10000, N + '02'), nx(N + '01'), R('a', 10000, N + '12')], '0'], ['60 next entry', [own(10000, O + '01'), pay('a', 10000, O + '26'), ent('b', 10000, N + '02'), nx(N + '01'), R('a', 10000, N + '12')], '0..10000'],
+];
+test('first', () => { const out: string[] = []; let bad = 0, runs = 0; for (const [name, es, want, o] of rows) { const got = new Map<string, number>(); for (const x of orders(es)) { const g = rng('cand', run('cand', start({ ...F, ...(o ?? {}) } as any), x), OCT); got.set(g, (got.get(g) ?? 0) + 1); runs++; } if (got.size !== 1 || !got.has(want)) { bad++; out.push(`BAD ${name} want ${want} ${JSON.stringify(Object.fromEntries(got))}`); } } console.log(['FIRST ' + rows.length + ' runs ' + runs + ' bad ' + bad, ...out].join('\n')); }, 900000);
+void NOV;

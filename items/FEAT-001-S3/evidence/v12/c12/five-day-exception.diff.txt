@@ -1,0 +1,71 @@
+--- /tmp/t58/src/engine/balance.ts	2026-12-26 10:24:52.205919829 +0000
++++ /tmp/t59/src/engine/balance.ts	2026-12-26 10:09:49.190071232 +0000
+@@ -283,8 +283,9 @@
+ function mayBeGone(r: Reading, payments: readonly DatedPayment[], words: readonly CivilDate[]): Cents {
+   const whole = r.amountCents + total([...r.inside].filter((p) => stoodOn(p, r.asOf)));
+   const known = payments.filter((p) => r.gone?.has(p) !== true && !ruledOut(r, p) && stoodOn(p, r.asOf));
+-  return Math.max(0, ...words.map((on) => {
+-    const there = known.filter((p) => madeBy(p, on) && stoodOn(p, on));
++  return Math.max(0, ...words.filter((w) => !w.startsWith('u')).map((on) => {
++    const usual = words.includes('u' + on);
++    const there = known.filter((p) => (usual ? daysAfter(p, on) < -NEAR_DAYS : madeBy(p, on)) && stoodOn(p, on));
+     const beyond = total(there) - whole;
+     return on > r.asOf ? beyond : Math.min(beyond, total(there.filter((p) => !r.inside.has(p))) - r.amountCents);
+   }));
+--- /tmp/t58/src/engine/combine.ts	2026-12-26 10:24:52.206241730 +0000
++++ /tmp/t59/src/engine/combine.ts	2026-12-26 10:09:49.190359981 +0000
+@@ -286,7 +286,7 @@
+     const last = line[line.length - 1];
+     // Money that went to another month matters by itself only beside this month's own statement; elsewhere it is one more later word.
+     const payments = last !== undefined && last.amountCents > 0 ? all : all.filter((p) => p.moved !== true);
+-    const words = [...(f.laterWords ?? []), ...(zero !== undefined && !(nothingDue && zero.asOf === since) && !own.some((x) => x.amountCents === 0 && x.asOf === zero.asOf) ? [zero.asOf] : [])];
++    const words = [...(f.laterWords ?? []), ...(zero !== undefined && !own.some((x) => x.amountCents === 0 && x.asOf === zero.asOf) ? [zero.asOf] : [])];
+     const away: Away = { refunds: payments.some(isRefund) && lessThanOnce(payments.filter((p) => !isRefund(p)), newest), words };
+     const walk = (from: readonly Reading[], figures: readonly DatedFigure[], ps: readonly DatedPayment[]): readonly Reading[] =>
+       figures.reduce((r, x) => next(r, x, ps), from);
+@@ -310,15 +310,14 @@
+       if (x === undefined) return only(0);
+       if (line.some((y) => y.amountCents > 0)) return leaves(walk(opening(x, ps, settling), rest, ps), ps, settling, away);
+       if (whole !== undefined) {
+-        // BillTap's own side also knows the payments the user marked as settling the bill (DD-45); after a later word, what they
+-        // left beyond it may be gone.
++        // BillTap's own side also knows the payments the user marked as settling the bill (DD-45).
+         const readings = walk([bill(whole)], line, ps);
+         // It knows of no refund, so it says nothing of a reading that holds one.
+         const bare = readings.filter((r) => ![...r.inside].some(isRefund));
+         const said = leaves(bare.length > 0 ? bare : readings, ps, true);
+         const side = usersBill === undefined ? lessCounted(larger, ps) : said.atMost;
+         const every = leaves(readings, ps, true, away);
+-        return { atLeast: Math.min(said.atLeast, every.atLeast, side), atMost: ps === payments && bare.length > 0 && words.length === 0 ? Math.min(said.atMost, side) + every.atMost - said.atMost : every.atMost };
++        return { atLeast: Math.min(said.atLeast, every.atLeast, side), atMost: ps === payments && bare.length > 0 ? Math.min(said.atMost, side) + every.atMost - said.atMost : every.atMost };
+       }
+       // Nothing says what the bill was: at least its largest payment, at most all of them.
+       // Only the $0.00 the cycle keeps is read: an earlier one would test a bill that was not yet all of them.
+@@ -508,20 +507,14 @@
+     const closed = cs?.closedBy === undefined ? [] : cs.closedAsOf !== undefined ? [cs.closedAsOf] : paidOf(found.occurrence, state).map((p) => p.paidOn);
+     return [...figuresShown(cs).map((x) => x.statementDate), cs?.balanceAssertion?.statementDate, cs?.answered?.asOf, ...closed, paid.reduce((a, b) => (a > b ? a : b), '') || undefined];
+   });
+-  return [...new Set(days.flatMap((on) => (on === undefined ? [] : [on])))].sort();
+-}
+-
+-/**
+- * What the bill's later months owe, each one BillTap has read a bill for. The question about `key` names them, so that the
+- * user does not enter the same money for two months (C12; D-018; S6, B3).
+- */
+-export function laterMonthsOwe(key: OccurrenceKey, state: EngineState): readonly { readonly occurrence: OccurrenceKey; readonly cents: Cents }[] {
+-  const found = findOccurrence(state, key);
+-  const later = state.host.find((b) => b.billId === found?.billId)?.occurrences.filter((o) => o.dueDate > (found?.occurrence.dueDate ?? '')) ?? [];
+-  return sortByKey(later, (o) => [o.dueDate]).flatMap((o) => {
+-    const cents = figuresShown(state.cycles.find((c) => c.occurrence === o.key)).length === 0 ? 0 : combinedOf(o.key, state)?.remainingCents ?? 0;
+-    return cents > 0 ? [{ occurrence: o.key, cents }] : [];
++  // Trial only: the five-day exception. A later month's first statement, for exactly BillTap's amount, and no older month fell by then.
++  const falls = bill.occurrences.filter((o) => o.key !== key && o.dueDate < found.occurrence.dueDate).flatMap((o) => fallsOf(o, bill, state, true).map((x) => x.on));
++  const usual = bill.occurrences.filter((o) => o.key !== key && o.dueDate > found.occurrence.dueDate && bill.amount.kind !== 'varies').flatMap((o) => {
++    const [x] = sortByKey(figuresShown(state.cycles.find((c) => c.occurrence === o.key)).filter((f) => f.own === true && f.statementDate !== undefined), (f) => [f.statementDate ?? '']);
++    const on = x?.statementDate;
++    return x !== undefined && on !== undefined && x.amountCents === o.owedCents && !falls.some((d) => d <= on) ? ['u' + on] : [];
+   });
++  return [...new Set([...days.flatMap((on) => (on === undefined ? [] : [on])), ...usual])].sort();
+ }
+ 
+ /**

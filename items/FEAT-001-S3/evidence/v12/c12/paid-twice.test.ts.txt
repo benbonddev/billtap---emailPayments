@@ -1,0 +1,33 @@
+import { run, start, claim, amt, M, OCT, NOV } from './drv';
+// A bill paid more than once and a payment that comes back: the account is the truth, oldest month first. For the comparison the owner asked for (DC-16).
+const dy = (i: number): string => new Date(Date.UTC(2026, 9, i)).toISOString().slice(0, 10);
+const V = (process.env.VAR ?? 'cand') as any, N = Number(process.env.N ?? 2000), KIND = process.env.KIND ?? 'fixed';
+let seed = Number(process.env.SEED ?? 11); const rnd = (n: number): number => { seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff; return (seed >>> 8) % n; };
+test('twice', () => {
+  const T: Record<string, Record<string, number>> = {}; const ex: Record<string, string[]> = {};
+  for (let i = 0; i < N; i++) {
+    const nov = [10000, 10000, 10000, 8000, 9000, 11000, 12000, 20000][rnd(8)]!; const zd = 32 + rnd(3);
+    const ps: any[] = []; const n = 1 + rnd(3);
+    for (let k = 0; k < n; k++) { const d = rnd(2) ? 2 + rnd(24) : 25 + rnd(14); const hand = rnd(2) === 0; ps.push({ id: 'p' + k, d, c: rnd(4) ? 10000 : [5000, 13000, 6000][rnd(3)]!, hand, m: hand && rnd(3) === 0 ? 1 + rnd(5) : 0, back: undefined as number | undefined }); }
+    ps.sort((a, b) => a.d - b.d); const back = ps[rnd(ps.length)]!; back.back = Math.max(back.d + 2 + rnd(12), zd - 6);
+    // Now and then it is paid again after the return.
+    if (rnd(3) === 0) { const hand = rnd(2) === 0; ps.push({ id: 'pr', d: back.back + rnd(4), c: back.c, hand, m: hand && rnd(3) === 0 ? 1 + rnd(5) : 0, back: undefined }); }
+    // A payment made after the next bill, with October covered, is mostly recorded on November.
+    ps.sort((x, y) => x.d - y.d); for (const p of ps) p.key = p.d > zd && ps.filter((q) => q.key === OCT && q !== p && q.d <= p.d && (q.back === undefined || q.back > p.d)).reduce((t, q) => t + q.c, 0) >= 10000 && rnd(4) > 0 ? NOV : OCT;
+    const z2 = rnd(4) === 0 ? zd + 5 + rnd(6) : undefined;
+    const stood = (t: number): number => ps.filter((p) => p.d <= t && (p.back === undefined || p.back > t)).reduce((s, p) => s + p.c, 0);
+    const shown = (t: number): [number, number] => { const b = 10000 - stood(t); return [Math.max(0, b), Math.max(0, nov + Math.min(0, b))]; };
+    const st = (t: number): any => { const [past, due] = shown(t); return { d: t, n: 'z' + t, claims: [claim('statement', [amt(due, 'statement_balance'), ...(past === 0 ? [amt(0, 'past_due')] : [])], dy(t)), ...(past > 0 ? [claim('past_due', [amt(past, 'past_due')], dy(t))] : [])] }; };
+    const ev = [{ d: 1, n: 'o1', claims: [claim('statement', [amt(10000, 'statement_balance')], dy(1))] }, st(zd), ...(z2 === undefined ? [] : [st(z2)]),
+      ...ps.map((p) => ({ d: p.d + p.m + 0.2, n: p.id, key: p.key, src: p.hand ? 'manual' : 'reported', pay: [p.id, p.c, dy(p.d + p.m)] })),
+      ...ps.filter((p) => p.back !== undefined).map((p) => ({ d: Math.max(p.back + 0.5, p.d + p.m + 0.3), n: 'r' + p.id, claims: [claim('returned', [amt(p.c, 'paid')], dy(p.back), 'payment', { confirmationNumber: p.id })] }))].sort((a: any, b: any) => a.d - b.d);
+    const s = run(V, start({ kind: KIND, owed: 10000 } as any), ev as any); const c = [OCT, NOV].map((k) => M[V as 'cand'].combinedOf(k, s));
+    const hi = c.reduce((x, y) => x + y.remainingCents, 0), lo = c.reduce((x, y) => x + (y.atLeastCents ?? y.remainingCents), 0); const truth = Math.max(0, 10000 + nov - stood(99));
+    const last = Math.max(zd, z2 ?? 0); const cls = back.back < zd ? 'back before the next bill' : back.back <= last ? 'back before the last statement' : ps.some((p) => p.id === 'pr') ? 'back after, paid again' : stood(back.back! - 1) - 0 > 10000 ? 'back after, paid more than the bill' : 'back after, paid once';
+    const k = lo === hi ? (hi === truth ? 'right' : hi < truth ? (c[0].remainingCents === 0 && truth > c[1].remainingCents ? 'false Paid' : 'too low') : 'too high') : truth < lo || truth > hi ? 'ask, truth outside' : truth === lo ? 'ask, October covered' : 'ask, money owed';
+    const t = (T[cls] ??= { hist: 0 }); t.hist!++; t[k] = (t[k] ?? 0) + 1;
+    if (process.env.SHOW !== undefined && k === process.env.SHOW) (ex[cls] ??= []).push(`nov ${nov} true ${truth} got ${lo}..${hi} [${c.map((x) => (x.atLeastCents ?? x.remainingCents) + '-' + x.remainingCents)}] ` + ev.map((e: any) => e.pay ? `${e.n}@${ps.find((p) => p.id === e.n).d}(${e.pay[2].slice(5)}${e.src === 'manual' ? 'h' : ''}${e.key === NOV ? 'N' : ''}):${e.pay[1]}` : e.n[0] === 'z' ? `${e.n}:${shown(e.d).join('/')}` : e.n[0] === 'r' ? `${e.n}@${ps.find((p) => 'r' + p.id === e.n).back}` : e.n).join(' '));
+  }
+  const all: Record<string, number> = {}; for (const t of Object.values(T)) for (const [k, v] of Object.entries(t)) all[k] = (all[k] ?? 0) + v;
+  console.log([V + ' ' + KIND + ' ' + JSON.stringify(all), ...Object.entries(T).map(([k, v]) => '  ' + k + ' ' + JSON.stringify(v)), ...Object.entries(ex).flatMap(([k, v]) => ['  -- ' + k, ...v.sort((a, b) => a.length - b.length).slice(0, 8).map((x) => '     ' + x)])].join('\n'));
+}, 3600000);

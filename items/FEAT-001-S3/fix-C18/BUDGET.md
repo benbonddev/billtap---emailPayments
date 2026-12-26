@@ -8,7 +8,7 @@ Earlier extensions D-004, D-008 and D-015 remain history. No consumed counter re
 | --- | ---: | ---: | ---: |
 | Problem research rounds per question set | Preserve each published set's history; later set records unavailable | 3 | 7 |
 | Impact rounds per candidate | 18 (c18, C12 as rewritten under DC-14) | 16 | 20 |
-| Scoped re-gates after the first gate | 32 | 24 | 32 |
+| Scoped re-gates after the first gate | 32 | 32 | 36 |
 | Deep review cycles per lineage | 31 | 33 | 36 |
 | Review returns across lineages | 31 | 36 | 40 |
 | Dispatches across roles and re-entries | 269 | 265 | 285 |
@@ -467,3 +467,5 @@ Limit raised 2026-12-25 by the owner (OWNER-2026-12-25b.md): scoped re-gates 30 
 268: Scoped re-gate 32/32 on APPROACH.md, C12 after gate 267, vet2-gate. opus high, fresh Claude subagent.
 
 269: Stop triage 24, scoped re-gates exhausted 32/32, project-architect (triage). The one dispatch a stop allows. opus xhigh, fresh Claude subagent.
+
+DC-16 (the owner, 2026-12-26, OWNER-2026-12-26.md): scoped re-gates 32 to 36. No other limit moves. Two planned (the changed rule, and one for what it returns), two spare. Stopping rule: one more place the extra money went is answered by asking there, a question that was not needed is stated as a cost.

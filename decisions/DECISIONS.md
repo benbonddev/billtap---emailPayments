@@ -333,8 +333,8 @@ more is a reminder and tells nothing new either. One that nothing else accounts 
 shows a charge or credit no email named; it is read by itself, and a payment dated within five days of it, either way, may or may not be in it, since a biller posts
 late and a user records late (03:33). For the same reason a payment dated up to five days after a $0.00 is in it where that $0.00 needs it. What was paid
 beyond the bill stays a credit under a $0.00, so a payment that comes back is owed only as far as the others leave the bill uncovered (MN-04).
-That credit may have left since, used by another month of the bill; money recorded on one month may have paid an
-older one, which the biller takes first; and money may have been refunded. A refund an email told of moves nothing by itself (MN-13). A
+Once there is a later word on another month of the bill, BillTap can't show that credit is still there, and asks (D-018). Money
+recorded on one month may have paid an older one, which the biller takes first; and money may have been refunded. A refund an email told of moves nothing by itself (MN-13). A
 later statement may hold it, and where a payment comes back and is not made good it counts, so BillTap asks (D-017; DC-15).
 A statement that prints only a due date gives its figures as of the day its email was sent (03:21). Where every reading gives one figure, that is what the cycle owes. Where they give two, D-017 applies.
 BillTap's amount stands for the bill where the bill is not marked as varying and no statement shows another amount. Where that amount is below the
@@ -361,3 +361,20 @@ makes it uncertain that a bill is still covered after a payment comes back (DC-1
 keeps the reminder on. A refund alone changes no balance (MN-13). The coordinator applies the standard the owner set with it to an overpayment the
 next bill used: what may stay a limit is what BillTap cannot know, or follows from an amount the user set wrong. The specs have no such card: 03's outcome table, 07's card table and `CombinedCycle`'s
 readers gain it. How the coordinator applies it (its card and action names, its events, `atLeastCents`) is in the item's design, C12.
+
+## D-018: Payment coverage needs evidence, never only the absence of contrary evidence
+- Decider: owner
+- Authority: DC-16 (`items/FEAT-001-S3/OWNER-2026-12-26.md`); spec 00 principles 4, 5 and 7
+- Advice: stop triage 24 (`items/FEAT-001-S3/fix-C18/SCOPE.md`) advised one smaller rule in place of tracing where a biller put an overpayment; the owner took it without its five-day exception
+- Disposition: adopt
+- Reach: module
+- Item: FEAT-001-S3
+
+BillTap may automatically establish payment coverage from sufficient evidence. It must never infer payment coverage solely from the absence
+of contradictory evidence. Payment timing and a next bill of the usual amount say what may have happened, not where the biller put the money.
+
+Applied to a bill paid beyond its amount: once there is a later word on another month of the bill, BillTap can't show that the extra is still
+this month's. A payment that then comes back asks (D-017), with the reminder on until it is settled. A payment made after the return settles it
+by itself only where it demonstrably covers what is owed: one recorded late may have been made before the return. The question tells the
+earlier month's balance apart from the later month's bill. This goes past what 05 MN-04 was read to promise where an overpaid bill has a normal
+next bill; MN-04 still holds where another payment shows the bill covered. How the coordinator applies it is in the item's design, C12.

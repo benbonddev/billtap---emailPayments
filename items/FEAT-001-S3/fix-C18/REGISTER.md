@@ -708,3 +708,4 @@ RAISE-X33.md verbatim. Truth: confirmed on a constructed state. Relationship: un
 - Before gate 268, from my own draw (§106): rule 14, money recorded on one month that paid another; it takes in gate 267's M2. Owed: (61) as extended.
 - Gate 268: incomplete (32/32, the last); elements 1 to 3 not folded, notes 1 to 3 open. Owed: whatever the owner chooses at STOP-21, with these three histories as rows.
 - Triage 24: element 1 and 2 `fix-now` through a new rule 13, element 3 `fix-now` by one clause; C12 as a whole `owner` (DC-16). Not folded.
+- DC-16: answered, Ask, without the five-day exception. Gate 268's elements 1 to 3 folded (DIAGNOSIS 109); notes 1 (X55 is the next repair, not an accepted limit), 2 and 3 fall away with the old rule 13. Owed: C18-12 (62) and the rows it changes.

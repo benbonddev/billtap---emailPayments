@@ -27,7 +27,7 @@ export function run(v: Variant, s0: any, emails: Email[], trace?: string[]): any
     if ('pay' in e) {
       const [id, cents, on] = e.pay;
       const key = (e as any).key ?? OCT;
-      s = { ...s, attempts: [...s.attempts, FB.attempt(id, cents, on, { confirmationNumber: id })], allocations: [...s.allocations, FB.allocation('al-' + id, id, key, cents)] };
+      s = { ...s, attempts: [...s.attempts, FB.attempt(id, cents, on, { confirmationNumber: id, source: (e as any).src ?? process.env.SRC ?? 'manual' } as any)], allocations: [...s.allocations, FB.allocation('al-' + id, id, key, cents)] };
       if (m.closuresThatFall !== undefined) s = m.applyChanges(s, s.host.flatMap((b: any) => m.closuresThatFall(b, s)), 0);
       trace?.push(`${e.n}: recorded -> ${m.combinedOf(key, s).remainingCents}`);
       continue;

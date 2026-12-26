@@ -16,8 +16,8 @@
 - workspace: `items/FEAT-001-S3/fix-C18/` (the caller's mount); current e1 roots per `CONTEXT.md`, historical roots in `SOURCE.md`
 - dispatches: plan1 36 · plan2 131 · verify 10 · investigate 6 · gate 33 · red-team 1 · closer 27 · architect 25 · total 269 (prior consumption recovered from the session record; original later outputs unavailable).
 
-- stage: Re-entry 3. C12 under D-016 and D-017, with rules 12 to 14 for DC-15 (DIAGNOSIS 97 to 106); impact round c18 folded. Gate 268 on C12, the last allowed. Assignments 268/285, impact rounds 18/20, re-gates 32/32, cycles 31/36, returns 31/40.
-- next: Gate 268's result, impact round c19, closing review C32.
+- stage: Re-entry 3. C12 under D-016 and D-017, with rules 12 and 14 for DC-15 and rule 13 for DC-16 (D-018; DIAGNOSIS 97 to 109); impact round c18 folded. Gate 268 incomplete, stop triage 24, DC-16 answered. Assignments 269/285, impact rounds 18/20, re-gates 32/36, cycles 31/36, returns 31/40.
+- next: gate 270 on C12 with rule 13 replaced (33/36), impact round c19, closing review C32.
 - ready: no
 - transcribed under D-010 so far: every p1/p1f report but p1f-g2; triages 1 and 2; c1 groups A, C, D, E, F (B extracted
   by script); c1f groups A-D, G; c2 groups 1-4; c3 groups 1, 5, 6 (2 from the runtime's saved copy); c4 groups 1, 3, 4, 5 (2 wrote its own files); c5 groups 1, 3, 4, 5, 7 (6 wrote its own files; 2 from the runtime's saved copy); v1 groups 1-5, 7 (6 wrote its own files)
