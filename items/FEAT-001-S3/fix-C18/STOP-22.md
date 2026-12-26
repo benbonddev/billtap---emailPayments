@@ -7,7 +7,7 @@
 - The owner chose Ask without the five-day exception (DC-16), and 36 re-gates. Rule 13 is replaced whole.
 - Gates 270 to 273 each found the form right and returned 4, 3, 4 and 2 gaps. All are folded, each by asking in one more place, by a condition taken out, or by the wording of a limit. None added a rule. The last two gates found nothing that would change the direction.
 - The last one's two: the user's answer and a skip were not in rule 14's list, and a limit's words contradicted rule 13. Both are phrases. They are folded and tried, and no fresh reviewer has read them.
-- What the trial shows on 20,000 histories of a payment that comes back: reads paid with money owed 411 today, 74 with the five-day exception, 3 without. On 318,243 histories drawn to break the rule: 8,524 today, 499 at check 29, 117 now. No drawn history reads paid by an email BillTap passed over.
+- What the trial shows on 20,000 histories of a payment that comes back: reads paid with money owed 411 today, 74 with the five-day exception, 3 without. On 318,243 histories drawn to break the rule: 8,524 today, 499 at check 29, 117 now. The big draw has no history that reads paid by an email BillTap passed over; three in the widest draw do so by reading order (X55).
 
 ## Counters
 

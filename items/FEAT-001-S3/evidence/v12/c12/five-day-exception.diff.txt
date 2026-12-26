@@ -1,6 +1,6 @@
 diff -ru /tmp/t58/src/engine/balance.ts /tmp/t59/src/engine/balance.ts
---- /tmp/t58/src/engine/balance.ts	2026-12-26 13:18:08.667051096 +0000
-+++ /tmp/t59/src/engine/balance.ts	2026-12-26 15:31:34.042955975 +0000
+--- /tmp/t58/src/engine/balance.ts	2026-12-26 16:38:39.167946569 +0000
++++ /tmp/t59/src/engine/balance.ts	2026-12-26 16:38:39.194770990 +0000
 @@ -281,15 +281,16 @@
  function mayBeGone(r: Reading, payments: readonly DatedPayment[], words: readonly Word[]): Cents {
    const whole = r.amountCents + total([...r.inside].filter((p) => stoodOn(p, r.asOf)));
@@ -21,9 +21,9 @@ diff -ru /tmp/t58/src/engine/balance.ts /tmp/t59/src/engine/balance.ts
  /** What the biller may no longer have: `refunds`, whether one that no figure holds counts, and the days of a later word on another month. */
  export interface Away { readonly refunds?: boolean; readonly words?: readonly Word[] }
 diff -ru /tmp/t58/src/engine/combine.ts /tmp/t59/src/engine/combine.ts
---- /tmp/t58/src/engine/combine.ts	2026-12-26 15:30:49.779270631 +0000
-+++ /tmp/t59/src/engine/combine.ts	2026-12-26 15:31:34.046994024 +0000
-@@ -518,7 +518,13 @@
+--- /tmp/t58/src/engine/combine.ts	2026-12-26 16:38:39.168455428 +0000
++++ /tmp/t59/src/engine/combine.ts	2026-12-26 16:38:39.195195555 +0000
+@@ -521,7 +521,13 @@
    }
    const from = [...told, ...out].reduce<CivilDate | undefined>((a, b) => (a === undefined || b < a ? b : a), undefined);
    const again = from === undefined ? [] : paidOf(found.occurrence, state).flatMap((p) => (p.endedOn === undefined && p.paidOn > from ? [p.paidOn] : []));

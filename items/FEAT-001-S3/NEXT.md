@@ -18,7 +18,7 @@ STOPPED for the owner: **DC-17**. Scoped re-gates are used up (36 of 36; fix-C18
 - *One more check first:* re-gates 36 to 38, one planned and one spare, then the same.
 - *Stop:* C12 is not built, and today's code stays.
 
-Whatever the answer, before the final design approval the owner gets the new counts, every remaining false "paid" by cause, the comparison with and without the five-day exception, and the eleven limits by name (SCOPE.md, Triage 25, question 4). The counts are being taken again on the present form.
+Whatever the answer, before the final design approval the owner gets the new counts, every remaining false "paid" by cause, the comparison with and without the five-day exception, and the eleven limits by name (SCOPE.md, Triage 25, question 4). The counts are taken on the present form and stand in APPROACH.md; the owner's list is fix-C18/FALSE-PAID-2026-12-26.md. Next, on "go on": impact round c19 (CHANGE.md is ready), then the handoff and closing review C32.
 
 ## Existing closing obligations
 
