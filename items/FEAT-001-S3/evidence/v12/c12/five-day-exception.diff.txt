@@ -1,18 +1,34 @@
-286,287c286,288
-<   return Math.max(0, ...words.map((on) => {
-<     const there = known.filter((p) => madeBy(p, on) && stoodOn(p, on));
----
->   return Math.max(0, ...words.filter((w) => !w.startsWith('u')).map((on) => {
->     const usual = words.includes('u' + on);
->     const there = known.filter((p) => (usual ? daysAfter(p, on) < -NEAR_DAYS : madeBy(p, on)) && stoodOn(p, on));
-513c513,520
-<   return [...new Set(days.flatMap((on) => (on === undefined ? [] : [on])))].sort();
----
->   // Trial only: the five-day exception. A later month's first statement, for exactly BillTap's amount, and no older month fell by then.
->   const falls = bill.occurrences.filter((o) => o.key !== key && o.dueDate < found.occurrence.dueDate).flatMap((o) => fallsOf(o, bill, state, true).map((x) => x.on));
->   const usual = bill.occurrences.filter((o) => o.key !== key && o.dueDate > found.occurrence.dueDate && bill.amount.kind !== 'varies').flatMap((o) => {
->     const [x] = sortByKey(figuresShown(state.cycles.find((c) => c.occurrence === o.key)).filter((f) => f.own === true && f.statementDate !== undefined), (f) => [f.statementDate ?? '']);
->     const on = x?.statementDate;
->     return x !== undefined && on !== undefined && x.amountCents === o.owedCents && !falls.some((d) => d <= on) ? ['u' + on] : [];
->   });
->   return [...new Set([...days.flatMap((on) => (on === undefined ? [] : [on])), ...usual])].sort();
+diff -ru /tmp/t58/src/engine/balance.ts /tmp/t59/src/engine/balance.ts
+--- /tmp/t58/src/engine/balance.ts	2026-12-26 11:51:06.280100636 +0000
++++ /tmp/t59/src/engine/balance.ts	2026-12-26 11:59:15.814519560 +0000
+@@ -281,8 +281,9 @@
+ function mayBeGone(r: Reading, payments: readonly DatedPayment[], words: readonly CivilDate[]): Cents {
+   const whole = r.amountCents + total([...r.inside].filter((p) => stoodOn(p, r.asOf)));
+   const known = payments.filter((p) => r.gone?.has(p) !== true && !ruledOut(r, p) && stoodOn(p, r.asOf));
+-  return Math.max(0, ...words.map((on) => {
+-    const there = known.filter((p) => madeBy(p, on) && stoodOn(p, on));
++  return Math.max(0, ...words.filter((w) => !w.startsWith('u')).map((on) => {
++    const usual = words.includes('u' + on);
++    const there = known.filter((p) => (usual ? daysAfter(p, on) < -NEAR_DAYS : madeBy(p, on)) && stoodOn(p, on));
+     const beyond = total(there) - whole;
+     return on > r.asOf ? beyond : Math.min(beyond, total(there.filter((p) => !r.inside.has(p))) - r.amountCents);
+   }));
+diff -ru /tmp/t58/src/engine/combine.ts /tmp/t59/src/engine/combine.ts
+--- /tmp/t58/src/engine/combine.ts	2026-12-26 11:51:06.280704692 +0000
++++ /tmp/t59/src/engine/combine.ts	2026-12-26 11:59:15.815103828 +0000
+@@ -506,7 +506,14 @@
+     return [cs?.statementDate, cs?.minimumDue?.statementDate, ...figuresOf(o, state).map((x) => x.on), ...paidOf(o, state).map((p) => p.paidOn), ...held.map((a) => a.effectiveDate), ...noticed,
+       ...(undated ? anyDay : []), o.dueDate > found.occurrence.dueDate ? o.dueDate : undefined];
+   });
+-  return [...new Set(days.flatMap((on) => (on === undefined || on === null ? [] : [on])))].sort();
++  // Trial only: the five-day exception. A later month's first statement, for exactly BillTap's amount, and no older month fell by then.
++  const falls = bill.occurrences.filter((o) => o.key !== key && o.dueDate < found.occurrence.dueDate).flatMap((o) => fallsOf(o, bill, state, true).map((x) => x.on));
++  const usual = bill.occurrences.filter((o) => o.key !== key && o.dueDate > found.occurrence.dueDate && bill.amount.kind !== 'varies').flatMap((o) => {
++    const [x] = sortByKey(figuresShown(state.cycles.find((c) => c.occurrence === o.key)).filter((f) => f.own === true && f.statementDate !== undefined), (f) => [f.statementDate ?? '']);
++    const on = x?.statementDate;
++    return x !== undefined && on !== undefined && x.amountCents === o.owedCents && !falls.some((d) => d <= on) ? ['u' + on] : [];
++  });
++  return [...new Set([...days.flatMap((on) => (on === undefined || on === null ? [] : [on])), ...usual])].sort();
+ }
+ 
+ /** What a month's bill was: its first own statement above $0.00, or BillTap's amount for a bill not marked as varying. */
