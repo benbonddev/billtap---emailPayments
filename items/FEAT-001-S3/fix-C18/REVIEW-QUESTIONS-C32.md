@@ -52,11 +52,32 @@ Question: is there a place where the design still states "paid" because nothing 
 
 ## 3. The false "paid" that are left
 
-@POINT3@
+The big test (`ledger-adversarial`) draws 318,243 runs with a fixed seed. The histories are the same each time, so any difference between two counts is the rule's.
+
+| | Runs | From the 499 of check 29 | Not among them |
+| --- | ---: | ---: | ---: |
+| Check 29 | 499 | 499 | |
+| Before round c19 | 117 | 97 | 20 |
+| Now | 52 | 51 | 1 |
+
+- *The 20 were new failures, not other histories.* They are runs that check 29's form read right or asked about, and that the form of check 36 read as paid. Five histories: one gave 1 of the runs and the others 4, 6, 6 and 3. All came with one clause, added after check 29: the same amount again is a reminder. In each the biller stated again, on a dated statement, an amount that BillTap took for paid. Today's code reads all 20 as paid too.
+- *What the clause does now.* It holds only for a repeat that prints no statement date. 76 of the 117 had a repeat after the payment; 65 of the 117 now ask or read right. One of the 20 is left: a payment made on the 27th and entered for the 28th, the day of a statement that already counts it.
+- *The 499:* 448 are resolved. The 51 left are among the 52 below.
+- *The 52, by cause* (each history run again with one thing put right): 29 BillTap's own amount for the bill is wrong; 15 a charge that no email named; 8 a payment on record under a later day than it was made. None depends on the reading order.
+- *What BillTap holds against "paid" in them:* in 6, the same amount again with only a due date (limit 1 of point 6). In 4, a second dated statement on the very day for which a payment was entered late. In the other 42, nothing.
+- In the other tests: two months of one account 0, three months 0, everything together 0, payments the biller never got 0 of 11,400 (137 before), ordinary months 0 of 60,000. Of 20,000 histories with a returned payment (`paid-twice`): 411 as built, 67 with the five-day exception, 2 without it.
 
 ## 4. The balances stated too high
 
-@POINT4@
+119 before round c19, **92 now**, in the same runs.
+
+| Cause | Before | Now | In hand and passed over? |
+| --- | ---: | ---: | --- |
+| BillTap's own amount is wrong, or it has none, and an overpayment hides under a $0.00 | 85 | 87 | No email gives the right amount. BillTap at $120 for a $100 bill, $100 and $60 paid, $0.00, the $60 returned: it says $20, and nothing is owed. To ask would mean not trusting BillTap's amount on a fixed bill (DC-14) |
+| A statement with only a due date gave the lower, true amount, and the trial build kept the older $0.00 beside it | 29 | 0 | Yes. It was the trial's mistake against rule 9; the rule says it in so many words now. Two of the runs behind it have the cause above as well |
+| A payment posted late, so that the sums meet by chance | 5 | 5 | No. $20 paid three days after a statement of $120: another payment, if posted late, makes $120 to the cent, so the $20 is read as counted already (limit "An account to the cent can be a coincidence") |
+
+A balance that is too high keeps the reminder on. It never closes a bill. In the wider tests: 295 of 50,300 runs too high where money paid beyond November was put on October by the biller (limit), and 518 of 27,052 where September's own payment comes back while October was paid too much (limit).
 
 ## 5. What the question does to everything else
 
@@ -65,7 +86,7 @@ Question: is there a place where the design still states "paid" because nothing 
 | Reminder | Stays on; its wording asks to check (B3). A scheduled payment moves it to its backup time only when it covers the higher figure | "Nothing due" ends it as a $0.00 does; an amount keeps it for that amount | Engine: `remainingCents` is the higher figure and `settled` is false. The reminder itself is S6's and is not built (research c19, M03) |
 | Which month a payment goes to | The month counts as open and owing the higher figure. A receipt that could be for it or the next month is asked about | Once it is settled, the next receipt goes to the next month by itself | `after-the-question` (`r120`): the same outcomes as today's code in each case where today's code has the month owing |
 | Settlement | Not settled, not closed. The next statement's $0.00 past due settles it, as today | The answer is a balance of its day; a later statement is read against it | `r120`; rows (49), (50), (53) |
-| Replay | A decision keeps the whole state it was taken on, other months included, and gives the same outcome, changes and card again | The same | `histories`: @REPLAYS@ |
+| Replay | A decision keeps the whole state it was taken on, other months included, and gives the same outcome, changes and card again | The same | `histories`: 999, 49,108 orders, 233,480 replays, none differing. |
 | Sums | Every reader that adds up what is owed takes the higher figure, so a total can be too high until the answer, never too low. It is said not to be confirmed (B3) | Exact as the answer | No such reader is built (research c19, M04) |
 | Another month | One email can bring the question on an earlier month; one decision can carry a card for each | The card names the other month's bill, so that it is not entered twice | "The question"; `answers-from-the-page` |
 
@@ -75,4 +96,16 @@ Questions: does any built reader take the lower figure, or the absence of `atLea
 
 Each reads paid with money owed. The owner has accepted none of them.
 
-@POINT6@
+| | 1. A repeat with no statement date is a reminder | 2. A payment just before the first bill read, exactly its amount | 3. An older month never paid |
+| --- | --- | --- | --- |
+| Rule | 2 | 1 | 13, 14 |
+| Example | $100 billed Oct 1, paid Oct 2. An email of Oct 8 says "$100.00 due Oct 15" and prints no statement date. The payment never arrived | A bill that varies. $50 of $100 paid Oct 1; the first bill BillTap reads, Oct 3, says $50, which is what is left | The user skips September, which was not paid, and pays October's $100. The biller uses it for September |
+| Says / owed | $0 / $100 | $0 / $50 | $0 / $100 for October |
+| What BillTap holds | An email that asks for money after the payment. Paid customers of the same biller get the same email | One payment and one bill that fit each other | A payment of the whole bill, and a month closed without one |
+| How long it lasts | Until a statement with a date, a past-due notice, or the next month's statement | Until a second statement (dated or not), a notice, or the next month's statement | Until October's own statement dated after the payment, or the next one shows it past due |
+| Runs in the big test | 6 of 52 | 0 of 52 | Not drawn there. `month-by-month`: 15 of 33,880 accounts, each with November's bill never read |
+| Cost of asking instead | 5,602 of 15,000 months ask, where 40 in 100 have such a reminder; 1,409 of 60,000 as it stands | Every month of everyone whose autopay runs just before the bill comes, on a bill that varies | Every later month after a skip, until a month is shown clear. Cheaper, and outside the engine: ask once at the skip whether the month was paid some other way (S6) |
+
+**On 1.** The form of check 36 took every repeat for a reminder. Measured for this point, 76 of the 117 held such a repeat, 70 of them on a dated statement. The designer judged that DC-15 does not allow that as a limit, and narrowed it before this review. A biller that prints a new statement date on its reminders and ignores payments is asked about each time: 8,864 of 60,000 months where half of the reminders do so.
+
+**Left out of the three, for the reviewer to weigh:** the other limits in APPROACH and C12 are called unknowable (money that moved with no email, a charge no email showed, a payment entered under a later day, the user's own amount or mark), decided already (a refund alone; a return dated before a $0.00), or repairs put off with a number (a fee named only in the return's own email; X55, the reading order). Is any of them in the wrong group?

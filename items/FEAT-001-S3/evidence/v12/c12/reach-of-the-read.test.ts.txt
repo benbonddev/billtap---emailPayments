@@ -1,0 +1,9 @@
+import { run, start, claim, amt, ret, rng, OCT, NOV, DEC } from './drv';
+const SEP = 'bill-A@2026-09-15';
+const st = (n: string, on: string, cur: number, pd: number): any => ({ n, sent: on, claims: [claim('statement', [amt(cur, 'statement_balance'), amt(pd, 'past_due')], on)] });
+const pay = (n: string, c: number, on: string, key = OCT): any => ({ n, key, pay: [n, c, on] });
+test('range', () => { const out: string[] = []; const ev = [st('octS', '2026-10-01', 10000, 0), pay('A', 10000, '2026-10-03'), pay('B', 10000, '2026-10-05'), ret('ra', 10000, '2026-10-10', 'A')];
+  for (const [n, occ] of [['from September', [SEP, OCT, NOV, DEC]], ['from October', [OCT, NOV, DEC]], ['October alone', [OCT]]] as any[]) { const tr: string[] = []; const s = run('cand', start({ kind: 'fixed', owed: 10000, occ }), ev as any, tr); out.push(`${n}: ${rng('cand', s, OCT)} | ${tr.join(' ; ')}`); }
+  const ev2 = [pay('A', 10000, '2026-10-05'), pay('B', 10000, '2026-10-08'), ret('ra', 10000, '2026-11-20', 'A')];
+  for (const [n, occ] of [['later month listed', [OCT, NOV, DEC]], ['later month not listed', [OCT]]] as any[]) { const tr: string[] = []; const s = run('cand', start({ kind: 'fixed', owed: 10000, occ }), ev2 as any, tr); out.push(`${n}: ${rng('cand', s, OCT)} | ${tr.join(' ; ')}`); }
+  console.log(out.join('\n')); });

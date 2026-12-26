@@ -1,0 +1,18 @@
+import { run, start, claim, amt, ret, rng, OCT, NOV, Variant } from './drv';
+const st = (n: string, on: string, cur: number, pd: number): any => ({ n, sent: on, claims: [claim('statement', [amt(cur, 'statement_balance'), amt(pd, 'past_due')], on)] });
+const rc = (n: string, c: number, on: string, num?: string): any => ({ n, sent: on, claims: [claim('received', [amt(c, 'paid')], on, 'payment', num === undefined ? {} : { confirmationNumber: num })] });
+const sc = (n: string, c: number, on: string): any => ({ n, sent: '2026-11-07', claims: [claim('scheduled', [amt(c, 'scheduled')], on, 'scheduled')] });
+const pay = (n: string, c: number, on: string, key = OCT): any => ({ n, key, pay: [n, c, on] });
+const base = [pay('A', 10000, '2026-10-05'), pay('B', 10000, '2026-10-08'), st('novS', '2026-11-04', 10000, 0), ret('ra', 10000, '2026-11-06', 'A')];
+const once = [pay('A', 10000, '2026-10-05'), st('novS', '2026-11-04', 10000, 0), ret('ra', 10000, '2026-11-06', 'A')];
+const T: [string, any[]][] = [
+  ['paid twice, one returned', base], ['.. November receipt Nov 9', [...base, rc('rN', 10000, '2026-11-09')]], ['.. November receipt read before the return', [...base.slice(0, 3), rc('rN', 10000, '2026-11-09'), base[3]]],
+  ['.. a scheduled payment for Nov 12', [...base, sc('sN', 10000, '2026-11-12')]], ['.. scheduled read before the return', [...base.slice(0, 3), sc('sN', 10000, '2026-11-12'), base[3]]],
+  ['.. answered nothing due, then the receipt', [...base, { n: 'ans', answer: [0, '2026-11-08'] }, rc('rN', 10000, '2026-11-09')]],
+  ['.. answered 100, then the receipt', [...base, { n: 'ans', answer: [10000, '2026-11-08'] }, rc('rN', 10000, '2026-11-09')]],
+  ['.. answered 100, then two receipts', [...base, { n: 'ans', answer: [10000, '2026-11-08'] }, rc('rN', 10000, '2026-11-09'), rc('rO', 10000, '2026-11-11')]],
+  ['.. December statement, past due 0', [...base, st('decS', '2026-12-04', 10000, 0)]], ['.. December statement, past due 100', [...base, st('decS', '2026-12-04', 10000, 10000)]],
+  ['.. November paid by the user, December statement 0', [...base, pay('C', 10000, '2026-11-10', NOV), st('decS', '2026-12-04', 10000, 0)]],
+  ['paid once, returned', once], ['once .. November receipt Nov 9', [...once, rc('rN', 10000, '2026-11-09')]], ['once .. scheduled for Nov 12', [...once, sc('sN', 10000, '2026-11-12')]],
+];
+test('after', () => { const out: string[] = []; for (const [n, ev] of T) for (const v of ['built', 'cand'] as Variant[]) { if (v === 'built' && ev.some((e) => e.answer)) continue; const tr: string[] = []; const s = run(v, start({ kind: 'fixed', owed: 10000 }), ev, tr); out.push(`${v === 'built' ? 'today ' : 'design'} ${n}: Oct ${rng(v, s, OCT)} Nov ${rng(v, s, NOV)} | ${tr[tr.length - 1]}`); } console.log(out.join('\n')); });

@@ -14,7 +14,9 @@ DC-17 is answered (OWNER-2026-12-26b.md): **go on**, with a one-time waiver, for
 
 Impact round c19 (19/20) is done and folded (DIAGNOSIS 115). It gave S6 one obligation, the reach of a bill's read (B3). And the owner's sixth point changed one clause before the final review: the same amount stated again is a reminder only where its email prints no statement date (rule 2, C18-12 (67)). 76 of the 117 false "paid" held such a dated statement.
 
-Now, in this order: (1) the counts of APPROACH's first section are being taken again on that form (`/tmp/all61.sh`; those in the text are of the form before); (2) `fix-C18/REVIEW-QUESTIONS-C32.md`, the evidence for the owner's points, among it the 20 that were not among the 499, the 119 overstated balances by cause, and the cost of handling each of the three limits otherwise; (3) the evidence patch, the owner's page (FALSE-PAID-2026-12-26.md), the handoff rendered; (4) closing review C32, whose brief carries the six points and names what changed after check 36, the clause above among it. "Good as is" on the exact digest is required; a material correction goes to a fresh closer. Then the owner's final design approval, with the limits by name.
+The counts are taken again on that form: 52 of 318,243 runs read paid with money owed (117 before), 92 too high (119). Of the 499 of check 29, 51 are left, and 1 of the 20 that were not among them. The evidence for the owner's six points is `fix-C18/REVIEW-QUESTIONS-C32.md`; his page is `fix-C18/FALSE-PAID-2026-12-26.md`.
+
+Now: closing review C32 (dispatch 277) of the rendered handoff, whose brief carries the six points and names what changed after check 36. "Good as is" on the exact digest is required; a material correction goes to a fresh closer. Then the owner's final design approval, with the limits by name (three need his yes).
 
 ## Existing closing obligations
 
