@@ -75,20 +75,26 @@ const RW: [string, string, string, { k?: string; owed?: number; src?: string }?]
   ['receipt with no day', 'o1@1:10000 p1@28:10000 m@39:-/0 r@40:10000/p1 p2@41:10000', '0..10000 + 0', { src: 'reported' }],
   ['older skipped', 'o1@1:10000 p1@5:10000 p2@6:10000 k@7: r@20:10000/p1', '0 + 0..10000 + *', { k: 'f' }],
   ['older answered', 'x1@-28:10000 s1@-26:10000 x2@-25:11000 p1@5:10000 p2@6:1000 B@7:0 r@20:1000/p2', '0 + 0..1000 + *', { k: 'f' }],
-  ['older paid the same week', 'o1@1:10000 s1@5:10000 p1@5:10000 p2@6:10000 r@20:10000/p2', '0 + 0..10000 + *', { k: 'f' }],
+  ['older paid the same week', 'o1@1:10000 s1@5:10000 p1@5:10000 p2@6:10000 r@20:10000/p2', '0 + 0 + *', { k: 'f' }],
   ['older paid before', 'o1@1:10000 s1@-10:10000 p1@5:10000 p2@6:10000 r@20:10000/p2', '0 + 0 + *', { k: 'f' }],
   ['next skipped', 'o1@1:10000 p1@5:10000 p2@12:10000 K@13: r@25:10000/p2', '0..10000 + 0', { k: 'f' }],
   ['next part by receipt', 'o1@1:10000 p1@5:10000 p2@12:10000 q1@41:2000 r@43:10000/p1', '0..10000 + 8000', { k: 'f', src: 'reported' }],
   ['carried, marked late', 'o1@1:10000 p1@28:10000 p2@33:10000 m@32:-/0 q1@36:10000 r@39:10000/q1', '0 + 0..10000', { k: 'f' }], ['carried, marked a week late', 'o1@1:10000 p1@28:10000 p2@38:10000 m@32:-/0 q1@36:10000 r@39:10000/q1', '0 + 10000', { k: 'f' }],
   ['notice after a return', 'o1@1:10000 p1@5:10000 o2@20:0 r@25:10000/p1 n@28:10000 p2@30:6000', '4000 + *'],
+  // Gate 272.
+  ['extra after the next bill, more than five days', 'o1@1:10000 p1@5:10000 m@39:0/10000 p2@45:10000 r@51:10000/p1', '0..10000 + 10000'], ['paid again after the return', 'o1@1:10000 p1@5:10000 m@39:0/10000 r@43:10000/p1 p2@45:10000', '0 + 10000'],
+  ['a retry too', 'o1@1:10000 p1@5:10000 m@39:0/10000 r1@43:10000/p1 p2@45:10000 p3@46:10000 r2@51:10000/p2', '0..10000 + 10000'], ['extra after it, itself back', 'o1@1:10000 p1@5:10000 m@39:0/10000 p2@45:10000 r@51:10000/p2', '0 + 10000'],
+  ['paper bill paid after the return', 'o1@1:10000 p1@5:10000 p2@12:8000 r@41:8000/p2 q1@43:2000 w1@43:2000', '0..8000 + 0', { k: 'f' }], ['paper bill, back before this one was due', 'o1@1:10000 p1@5:10000 p2@12:8000 r@14:8000/p2 q1@43:2000 w1@43:2000', '0 + 0', { k: 'f' }],
+  ['bounced and made again, paper bill paid', 'o1@1:10000 p1@13:10000 r@17:10000/p1 p2@18:10000 q1@43:10000', '0 + 0', { k: 'f' }], ['next statement read, back before it', 'o1@1:10000 p1@5:10000 p2@12:10000 r@20:10000/p2 m@39:0/10000 q1@43:10000', '0 + 0'],
+  ['own statement with nothing past due', 'x1@-27:10000 s1@-10:10000 m@1:0/10000 p1@3:10000 p2@5:10000 r@10:10000/p1', '0 + 0 + *'], ['own statement with nothing past due, the older unpaid here', 'x1@-27:10000 m@1:0/10000 p1@3:10000 p2@5:10000 r@10:10000/p1', '0 + 0..10000 + *'],
   // Gate 271.
   ['full bill nine days after', 'p1@1:10000 o1@10:10000', '0..10000 + 10000', { k: 'f' }], ['full bill six days after', 'p1@4:10000 o1@10:10000', '0..10000 + 10000', { k: 'f' }], ['full bill five days after', 'p1@5:10000 o1@10:10000', '0 + 10000', { k: 'f' }],
   ['full bill nine days after, paid again', 'p1@1:10000 o1@10:10000 p2@12:10000', '0 + 10000', { k: 'f' }], ['full bill nine days after, part', 'p1@1:4000 o1@10:10000', '6000..10000 + 10000', { k: 'f' }],
   ['older debt paid, full bill', 'p1@-10:10000 o1@1:10000 k@3:', '0 + 0..10000 + *', { k: 'f' }],
   ['answered between', 'o1@1:10000 p1@5:10000 p2@12:10000 p3@20:10000 m@39:0/0 r1@43:10000/p1 A@44:0 r2@51:10000/p2', '0..10000 + 0'],
-  ['next autopay scheduled', 'o1@1:10000 p1@5:10000 p2@12:10000 a@39:2000 r@43:10000/p2', '0..10000 + 10000', { k: 'f' }], ['next autopay scheduled, back before', 'o1@1:10000 p1@5:10000 p2@12:10000 r@30:10000/p2 a@39:2000', '0 + 10000', { k: 'f' }],
+  ['next autopay scheduled', 'o1@1:10000 p1@5:10000 p2@12:10000 a@39:2000 r@43:10000/p2', '0..10000 + 10000', { k: 'f' }], ['next autopay scheduled, back before', 'o1@1:10000 p1@5:10000 p2@12:10000 r@14:10000/p2 a@39:2000', '0 + 10000', { k: 'f' }], ['next autopay scheduled, back before it', 'o1@1:10000 p1@5:10000 p2@12:10000 r@30:10000/p2 a@39:2000', '0..10000 + 10000', { k: 'f' }],
   ['next minimum only', 'o1@1:10000 p1@5:10000 p2@12:10000 i@39:2500 r@43:10000/p2', '0..10000 + 2500', { k: 'f' }], ['next minimum only, back before', 'o1@1:10000 p1@5:10000 p2@12:10000 r@16:10000/p2 i@39:2500', '0 + 2500', { k: 'f' }],
-  ['extra after the statement, back after the due date', 'o1@1:10000 p1@5:10000 m@32:0/10000 p2@39:10000 r@50:10000/p1', '0..10000 + 10000', { k: 'f' }], ['extra after the statement, back before the due date', 'o1@1:10000 p1@5:10000 m@32:0/10000 p2@39:10000 r@43:10000/p1', '0 + 10000', { k: 'f' }],
+  ['extra after the statement, back after the due date', 'o1@1:10000 p1@5:10000 m@32:0/10000 p2@39:10000 r@50:10000/p1', '0..10000 + 10000', { k: 'f' }], ['extra after the statement, back before the due date', 'o1@1:10000 p1@5:10000 m@32:0/10000 p2@39:10000 r@43:10000/p1', '0..10000 + 10000', { k: 'f' }],
   ['notice', 'o1@1:10000 p1@23:5000 n@22:6000', '1000..6000 + *'],
 ];
 test('word', () => { const out: string[] = []; let bad = 0, runs = 0; for (const [name, line, want, o = {}] of RW) for (const kind of o.k === 'f' ? ['fixed'] : ['fixed', 'varies']) { process.env.SRC = o.src ?? 'manual'; const sep = /(^| )s\d|(^| )o\w*@-|(^| )x|(^| )[kB]@/.test(line); const es = line.split(' ').map(ev2); const got = new Map<string, number>();
@@ -98,4 +104,5 @@ test('word', () => { const out: string[] = []; let bad = 0, runs = 0; for (const
   const st = run('cand', start({ kind: 'fixed', owed: 6000 } as any), RW[0]![1].split(' ').map(ev2)); out.push('beside ' + JSON.stringify(M.cand.otherMonthsOwe(OCT, st, '2026-11-20')) + ' ' + JSON.stringify(M.cand.otherMonthsOwe(NOV, st, '2026-11-20')));
   const two = run('cand', start({ kind: 'fixed', owed: 10000 } as any), 'o1@1:10000 m@35:10000/10000 q1@40:6000 m2@41:4000/10000'.split(' ').map(ev2)); out.push('older ' + rng('cand', two, NOV) + ' ' + JSON.stringify(M.cand.otherMonthsOwe(NOV, two, '2026-11-11')));
   const less = run('cand', start({ kind: 'fixed', owed: 10000 } as any), 'o1@1:10000 p1@12:10000 m@32:0/10000 p2@34:13000 r@43:10000/p1'.split(' ').map(ev2)); out.push('less ' + rng('cand', less, OCT) + ' ' + JSON.stringify(M.cand.otherMonthsOwe(OCT, less, '2026-11-13')));
+  const paper = run('cand', start({ kind: 'fixed', owed: 10000 } as any), 'o1@1:10000 p1@5:10000 p2@12:10000 c@20:10000 r@41:10000/p1'.split(' ').map(ev2)); out.push('paper ' + rng('cand', paper, OCT) + ' ' + JSON.stringify(M.cand.otherMonthsOwe(OCT, paper, '2026-11-11')) + ' before due ' + JSON.stringify(M.cand.otherMonthsOwe(OCT, paper, '2026-10-15')));
   console.log(['WORD ' + RW.length + ' runs ' + runs + ' bad ' + bad, ...out].join('\n')); }, 900000);

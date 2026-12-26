@@ -1,34 +1,40 @@
 diff -ru /tmp/t58/src/engine/balance.ts /tmp/t59/src/engine/balance.ts
---- /tmp/t58/src/engine/balance.ts	2026-12-26 12:38:39.467180837 +0000
-+++ /tmp/t59/src/engine/balance.ts	2026-12-26 12:38:39.496373688 +0000
-@@ -281,8 +281,9 @@
- function mayBeGone(r: Reading, payments: readonly DatedPayment[], words: readonly CivilDate[]): Cents {
+--- /tmp/t58/src/engine/balance.ts	2026-12-26 13:18:08.667051096 +0000
++++ /tmp/t59/src/engine/balance.ts	2026-12-26 13:12:18.732786080 +0000
+@@ -281,15 +281,16 @@
+ function mayBeGone(r: Reading, payments: readonly DatedPayment[], words: readonly Word[]): Cents {
    const whole = r.amountCents + total([...r.inside].filter((p) => stoodOn(p, r.asOf)));
    const known = payments.filter((p) => r.gone?.has(p) !== true && !ruledOut(r, p) && stoodOn(p, r.asOf));
--  return Math.max(0, ...words.map((on) => {
--    const there = known.filter((p) => madeBy(p, on) && stoodOn(p, on));
-+  return Math.max(0, ...words.filter((w) => !w.startsWith('u')).map((on) => {
-+    const usual = words.includes('u' + on);
-+    const there = known.filter((p) => (usual ? daysAfter(p, on) < -NEAR_DAYS : madeBy(p, on)) && stoodOn(p, on));
++  // Trial only: the five-day exception.
+   return Math.max(0, ...words.map(({ on, exact }) => {
+-    const there = known.filter((p) => (exact === true ? p.paidOn <= on : madeBy(p, on)) && stoodOn(p, on));
++    const there = known.filter((p) => (words.some((w) => w.usual === true && w.on === on) ? daysAfter(p, on) < -NEAR_DAYS : exact === true ? p.paidOn <= on : madeBy(p, on)) && stoodOn(p, on));
      const beyond = total(there) - whole;
      return on > r.asOf ? beyond : Math.min(beyond, total(there.filter((p) => !r.inside.has(p))) - r.amountCents);
    }));
+ }
+ 
+ /** A day on which another month may have taken what was paid beyond this one; a payment dated up to five days later counts, unless `exact`. */
+-export interface Word { readonly on: CivilDate; readonly exact?: true }
++export interface Word { readonly on: CivilDate; readonly exact?: true; readonly usual?: true }
+ export interface Leaves { readonly atLeast: Cents; readonly atMost: Cents }
+ /** What the biller may no longer have: `refunds`, whether one that no figure holds counts, and the days of a later word on another month. */
+ export interface Away { readonly refunds?: boolean; readonly words?: readonly Word[] }
 diff -ru /tmp/t58/src/engine/combine.ts /tmp/t59/src/engine/combine.ts
---- /tmp/t58/src/engine/combine.ts	2026-12-26 12:38:39.467485256 +0000
-+++ /tmp/t59/src/engine/combine.ts	2026-12-26 12:38:39.496756138 +0000
-@@ -507,7 +507,14 @@
-     return [cs?.statementDate, cs?.minimumDue?.statementDate, ...figuresOf(o, state).map((x) => x.on), ...payments.map((p) => p.paidOn), ...held.map((a) => a.effectiveDate), ...noticed,
-       ...(undated ? anyDay : []), o.dueDate > found.occurrence.dueDate ? o.dueDate : undefined];
-   });
--  return [...new Set(days.flatMap((on) => (on === undefined || on === null ? [] : [on])))].sort();
+--- /tmp/t58/src/engine/combine.ts	2026-12-26 13:18:08.667645222 +0000
++++ /tmp/t59/src/engine/combine.ts	2026-12-26 13:12:18.733173895 +0000
+@@ -518,7 +518,13 @@
+   }
+   const from = [...told, ...out].reduce<CivilDate | undefined>((a, b) => (a === undefined || b < a ? b : a), undefined);
+   const again = from === undefined ? [] : paidOf(found.occurrence, state).flatMap((p) => (p.endedOn === undefined && p.paidOn > from ? [p.paidOn] : []));
+-  return [...[...new Set([...told, ...old])].sort().map((on) => ({ on })), ...[...new Set([...(from === undefined ? [] : [from]), ...again])].sort().map((on) => ({ on, exact: true as const }))];
 +  // Trial only: the five-day exception. A later month's first statement, for exactly BillTap's amount, and no older month fell by then.
-+  const falls = bill.occurrences.filter((o) => o.key !== key && o.dueDate < found.occurrence.dueDate).flatMap((o) => fallsOf(o, bill, state, true).map((x) => x.on));
-+  const usual = bill.occurrences.filter((o) => o.key !== key && o.dueDate > found.occurrence.dueDate && bill.amount.kind !== 'varies').flatMap((o) => {
++  const usual = otherMonths(bill, key).filter((o) => o.dueDate > due && bill.amount.kind !== 'varies').flatMap((o) => {
 +    const [x] = sortByKey(figuresShown(state.cycles.find((c) => c.occurrence === o.key)).filter((f) => f.own === true && f.statementDate !== undefined), (f) => [f.statementDate ?? '']);
 +    const on = x?.statementDate;
-+    return x !== undefined && on !== undefined && x.amountCents === o.owedCents && !falls.some((d) => d <= on) ? ['u' + on] : [];
++    return x !== undefined && on !== undefined && x.amountCents === o.owedCents && !old.some((d) => d <= on) ? [on] : [];
 +  });
-+  return [...new Set([...days.flatMap((on) => (on === undefined || on === null ? [] : [on])), ...usual])].sort();
++  return [...[...new Set([...told, ...old])].sort().map((on) => (usual.includes(on) ? { on, usual: true as const } : { on })), ...[...new Set([...(from === undefined || usual.includes(from) ? [] : [from]), ...again.filter((on) => !usual.some((d) => on >= addDays(d, -5) && on <= addDays(d, 5)))])].sort().map((on) => ({ on, exact: true as const }))];
  }
  
  /** The bill's months but `key`. One that another replaces (DD-09) is no month of its own. */
