@@ -333,7 +333,8 @@ more is a reminder and tells nothing new either. One that nothing else accounts 
 shows a charge or credit no email named; it is read by itself, and a payment dated within five days of it, either way, may or may not be in it, since a biller posts
 late and a user records late (03:33). For the same reason a payment dated up to five days after a $0.00 is in it where that $0.00 needs it. What was paid
 beyond the bill stays a credit under a $0.00, so a payment that comes back is owed only as far as the others leave the bill uncovered (MN-04).
-That credit may have left since, used by another month of the bill; and money may have been refunded. A refund an email told of moves nothing by itself (MN-13). A
+That credit may have left since, used by another month of the bill; money recorded on one month may have paid an
+older one, which the biller takes first; and money may have been refunded. A refund an email told of moves nothing by itself (MN-13). A
 later statement may hold it, and where a payment comes back and is not made good it counts, so BillTap asks (D-017; DC-15).
 A statement that prints only a due date gives its figures as of the day its email was sent (03:21). Where every reading gives one figure, that is what the cycle owes. Where they give two, D-017 applies.
 BillTap's amount stands for the bill where the bill is not marked as varying and no statement shows another amount. Where that amount is below the
