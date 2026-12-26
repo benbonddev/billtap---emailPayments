@@ -1,0 +1,10 @@
+import { run, start, claim, amt, rng, OCT, NOV } from './drv';
+// A month skipped in BillTap itself, and one that another replaces. Expected by hand.
+const dy = (i: number): string => new Date(Date.UTC(2026, 9, i)).toISOString().slice(0, 10);
+const w = (f: (o: any) => any, nov = 10000): any => { const s = start({ kind: 'fixed', owed: 10000 } as any); return { ...s, host: s.host.map((b: any) => ({ ...b, occurrences: b.occurrences.map((o: any) => (o.key === NOV ? f(o) : o)) })) }; };
+const P = (id: string, d: number): any => ({ n: id, d, pay: [id, 10000, dy(d)] }); const R = (id: string, d: number): any => ({ n: 'r' + id, d, claims: [claim('returned', [amt(10000, 'paid')], dy(d), 'payment', { confirmationNumber: id })] });
+test('host', () => { const h = [P('a', 5), P('b', 12), R('b', 25)];
+  const g = (s: any): string => rng('cand', run('cand', s, h), OCT);
+  console.log(['open ' + g(w((o) => o)) + ' want 0', 'skipped ' + g(w((o) => ({ ...o, state: 'canceled' }))) + ' want 0..10000'].join('\n'));
+  const s = start({ kind: 'fixed', owed: 10000 } as any); const moved = { ...s, host: s.host.map((b: any) => ({ ...b, occurrences: b.occurrences.map((o: any) => (o.key === OCT ? { ...o, replaces: [NOV] } : o.key === NOV ? { ...o, state: 'canceled' } : o)) })) };
+  console.log('replaced ' + g(moved) + ' want 0'); });
