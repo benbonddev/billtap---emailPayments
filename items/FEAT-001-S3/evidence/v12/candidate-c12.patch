@@ -1,6 +1,6 @@
 diff -ruN a/src/app/types.ts b/src/app/types.ts
 --- a/src/app/types.ts	2026-12-24 17:44:01.974446014 +0000
-+++ b/src/app/types.ts	2026-12-26 03:56:59.029376713 +0000
++++ b/src/app/types.ts	2026-12-26 05:14:26.374774848 +0000
 @@ -38,6 +38,8 @@
    | { readonly kind: 'will_pay' }
    | { readonly kind: 'still_paid' }
@@ -28,7 +28,7 @@ diff -ruN a/src/app/types.ts b/src/app/types.ts
    readonly pendingUserPayment?: { readonly operationId: string; readonly state: 'saving' | 'refused'; readonly reason?: string };
 diff -ruN a/src/engine/__tests__/decideStatements.test.ts b/src/engine/__tests__/decideStatements.test.ts
 --- a/src/engine/__tests__/decideStatements.test.ts	2026-12-24 17:44:01.975119744 +0000
-+++ b/src/engine/__tests__/decideStatements.test.ts	2026-12-26 03:56:59.030060520 +0000
++++ b/src/engine/__tests__/decideStatements.test.ts	2026-12-26 05:14:26.375794367 +0000
 @@ -249,7 +249,7 @@
      expect({ billId: pd.billId, occurrence: pd.occurrence }).toEqual({ billId: 'bill-A', occurrence: OCT });
      expectAcceptedSigner(pd);
@@ -40,7 +40,7 @@ diff -ruN a/src/engine/__tests__/decideStatements.test.ts b/src/engine/__tests__
    });
 diff -ruN a/src/engine/__tests__/displace.test.ts b/src/engine/__tests__/displace.test.ts
 --- a/src/engine/__tests__/displace.test.ts	2026-12-24 17:44:01.975119744 +0000
-+++ b/src/engine/__tests__/displace.test.ts	2026-12-26 03:56:59.030499048 +0000
++++ b/src/engine/__tests__/displace.test.ts	2026-12-26 05:14:26.376617718 +0000
 @@ -199,7 +199,7 @@
          { ref: 'att-1', amountCents: 6000, paidOn: '2026-10-18', source: 'reported', status: 'accepted', endedOn: null },
          { ref: 'att-2', amountCents: 2000, paidOn: '2026-10-19', source: 'reported', status: 'accepted', endedOn: null },
@@ -52,7 +52,7 @@ diff -ruN a/src/engine/__tests__/displace.test.ts b/src/engine/__tests__/displac
      expectFigures(combineView(host, facts), {
 diff -ruN a/src/engine/__tests__/fixturesB.ts b/src/engine/__tests__/fixturesB.ts
 --- a/src/engine/__tests__/fixturesB.ts	2026-12-24 17:44:01.975119744 +0000
-+++ b/src/engine/__tests__/fixturesB.ts	2026-12-26 03:56:59.030100799 +0000
++++ b/src/engine/__tests__/fixturesB.ts	2026-12-26 05:14:26.375836317 +0000
 @@ -137,6 +137,8 @@
      emailPayments: f.emailPayments.map((e) => ({ ...e, card: `card-${e.ref}`, undoUntil: null, link: null })),
      overlays: f.overlays.map((o) => ({ ...o, link: null })),
@@ -64,7 +64,7 @@ diff -ruN a/src/engine/__tests__/fixturesB.ts b/src/engine/__tests__/fixturesB.t
    if (f.expected !== undefined) v.expected = { ...f.expected, decisionRef: 'decision-ref', link: null };
 diff -ruN a/src/engine/__tests__/reviewCycle10.test.ts b/src/engine/__tests__/reviewCycle10.test.ts
 --- a/src/engine/__tests__/reviewCycle10.test.ts	2026-12-24 17:44:01.975119744 +0000
-+++ b/src/engine/__tests__/reviewCycle10.test.ts	2026-12-26 03:56:59.030576282 +0000
++++ b/src/engine/__tests__/reviewCycle10.test.ts	2026-12-26 05:14:26.376805287 +0000
 @@ -40,7 +40,7 @@
    it('[03 "Balance as of the statement": "a return dated after the statement adds its amount back"] the amount added back is the payment as the user corrected it', () => {
      const host = occ('bill-A', '2026-11-15', { owed: 9500, payments: [{ paymentId: 'p-1', amountCents: 10000, paidOn: '2026-11-10' }] });
@@ -76,7 +76,7 @@ diff -ruN a/src/engine/__tests__/reviewCycle10.test.ts b/src/engine/__tests__/re
      expect(r.remainingCents).toBe(9500);
 diff -ruN a/src/engine/__tests__/reviewCycle5.test.ts b/src/engine/__tests__/reviewCycle5.test.ts
 --- a/src/engine/__tests__/reviewCycle5.test.ts	2026-12-24 17:44:01.976172721 +0000
-+++ b/src/engine/__tests__/reviewCycle5.test.ts	2026-12-26 03:56:59.030229845 +0000
++++ b/src/engine/__tests__/reviewCycle5.test.ts	2026-12-26 05:14:26.375975462 +0000
 @@ -59,7 +59,7 @@
      const failed = { paymentId: 'p-1', status: 'failed' as const, failedOn: '2026-10-08' };
      const confirmed = { paymentId: 'p-1', status: 'confirmed' as const };
@@ -88,7 +88,7 @@ diff -ruN a/src/engine/__tests__/reviewCycle5.test.ts b/src/engine/__tests__/rev
    });
 diff -ruN a/src/engine/balance.ts b/src/engine/balance.ts
 --- a/src/engine/balance.ts	1970-01-01 00:00:00.000000000 +0000
-+++ b/src/engine/balance.ts	2026-12-26 03:56:59.029807429 +0000
++++ b/src/engine/balance.ts	2026-12-26 05:14:26.375291571 +0000
 @@ -0,0 +1,316 @@
 +// What the biller's figures for a cycle leave owed (07 step 5; 05 MN-04, MN-62; C12). A figure does not say which payments
 +// it already counts, so each is checked against the one before it. Where payments account for the difference to the
@@ -380,9 +380,9 @@ diff -ruN a/src/engine/balance.ts b/src/engine/balance.ts
 +      : stoodOn(p, u.on) || (dayNumber(u.on) - dayNumber(p.endedOn ?? '') <= NEAR_DAYS && !known.some((q) => q !== p && q.amountCents > 0 && q.paidOn >= (p.endedOn ?? '') && q.paidOn <= u.on))));
 +    const told = known.filter((p) => isRefund(p) && p.paidOn > u.on && daysAfter(p, u.on) <= NEAR_DAYS);
 +    const elsewhere = [...used].reduce((s, [of, cents]) => (of === u.of ? s : s + cents), 0);
-+    // By the reading's own figure no more had gone than the credit it leaves.
-+    const room = Math.min(u.upTo ?? Infinity, u.on <= r.asOf ? Math.max(0, -r.amountCents) - elsewhere : Infinity);
-+    const took = Math.max(0, ...[posted, maybe, [...posted, ...told], [...maybe, ...told]].map((ps) => Math.min(total(ps) - whole - elsewhere, room)));
++    // By the reading's own figure no more had gone than the credit it leaves, and what it may have missed.
++    const room = (ps: readonly DatedPayment[]): Cents => (u.on > r.asOf ? Infinity : Math.max(0, total(ps.filter((p) => !r.inside.has(p))) - r.amountCents) - elsewhere);
++    const took = Math.max(0, ...[posted, maybe, [...posted, ...told], [...maybe, ...told]].map((ps) => Math.min(total(ps) - whole - elsewhere, u.upTo ?? Infinity, room(ps))));
 +    if (took > (u.back ?? 0)) used.set(u.of, Math.max(used.get(u.of) ?? 0, took));
 +  }
 +  return [...used.values()].reduce((s, cents) => s + cents, 0);
@@ -408,7 +408,7 @@ diff -ruN a/src/engine/balance.ts b/src/engine/balance.ts
 +}
 diff -ruN a/src/engine/canonical.ts b/src/engine/canonical.ts
 --- a/src/engine/canonical.ts	2026-12-24 17:44:01.976172721 +0000
-+++ b/src/engine/canonical.ts	2026-12-26 03:56:59.029654833 +0000
++++ b/src/engine/canonical.ts	2026-12-26 05:14:26.375045956 +0000
 @@ -20,9 +20,55 @@
  }
  
@@ -470,7 +470,7 @@ diff -ruN a/src/engine/canonical.ts b/src/engine/canonical.ts
  /** Numbers compare as numbers; ids, keys, dates and kinds compare as text, as the engine's own sorts do. */
 diff -ruN a/src/engine/combine.ts b/src/engine/combine.ts
 --- a/src/engine/combine.ts	2026-12-24 17:44:01.976172721 +0000
-+++ b/src/engine/combine.ts	2026-12-26 03:56:59.029853264 +0000
++++ b/src/engine/combine.ts	2026-12-26 05:14:26.375598672 +0000
 @@ -2,14 +2,17 @@
  // computation of "what's paid, and what's still owed?" for an occurrence, used by the engine's
  // matching and coverage tests and by every surface through `combineCycle`.
@@ -527,7 +527,7 @@ diff -ruN a/src/engine/combine.ts b/src/engine/combine.ts
      const overlay = overlayFor(f.overlays, p.paymentId);
      const corrected = correctionFor(f.overlays, p.paymentId);
      const amountCents = corrected.amountCents ?? p.amountCents;
-@@ -122,6 +135,82 @@
+@@ -122,6 +135,81 @@
        amountChanged: overlay?.amountCents !== undefined && overlay.amountCents !== p.amountCents,
      };
    });
@@ -579,8 +579,7 @@ diff -ruN a/src/engine/combine.ts b/src/engine/combine.ts
 +  let back = 0;
 +  return told.flatMap(({ on, amountCents, unsure, moved }, i): DatedPayment[] => {
 +    if (moved === 'in') return [{ id: `moved-${i}`, amountCents: amountCents ?? 0, paidOn: on, unsure: true }];
-+    // Money can have paid another month only from the day it was paid.
-+    const by = payments.filter((p) => p.paidOn <= (moved === 'out' ? on : addDays(on, 5)));
++    const by = payments.filter((p) => p.paidOn <= addDays(on, 5));
 +    const stood = by.filter((p) => p.endedOn === undefined || p.endedOn > on);
 +    const gone = by.filter((p) => p.endedOn !== undefined && p.endedOn <= on && addDays(p.endedOn, 5) >= on);
 +    const both = sum(stood) + sum(gone);
@@ -610,7 +609,7 @@ diff -ruN a/src/engine/combine.ts b/src/engine/combine.ts
    const billtapCounts = (r: BilltapRow): boolean => !r.failed && !r.flagged;
  
    // Email payments: accepted ones count unless held by BillTap (linked, or paired by the same-payment test).
-@@ -145,29 +234,143 @@
+@@ -145,29 +233,143 @@
      };
    }
  
@@ -777,7 +776,7 @@ diff -ruN a/src/engine/combine.ts b/src/engine/combine.ts
    const scheduledCents = f.scheduled?.amountCents ?? 0;
    return {
      owedCents: f.expected?.amountCents ?? host.owedCents,
-@@ -178,6 +381,7 @@
+@@ -178,6 +380,7 @@
      notYetScheduledCents: floor0(remainingCents - scheduledCents),
      totalsCents: sum(countedPayments),
      basis,
@@ -785,7 +784,7 @@ diff -ruN a/src/engine/combine.ts b/src/engine/combine.ts
    };
  }
  
-@@ -278,8 +482,105 @@
+@@ -278,8 +481,105 @@
    return undefined;
  }
  
@@ -891,7 +890,7 @@ diff -ruN a/src/engine/combine.ts b/src/engine/combine.ts
    const found = findOccurrence(state, key);
    const cs = state.cycles.find((c) => c.occurrence === key);
    const attemptsById = new Map(state.attempts.map((a) => [a.id, a]));
-@@ -298,6 +599,9 @@
+@@ -298,6 +598,9 @@
    for (const a of state.allocations) byAttempt.set(a.attemptId, [...(byAttempt.get(a.attemptId) ?? []), a]);
    const lastHeld = new Map<string, Allocation | undefined>();
    for (const [attemptId, allocations] of byAttempt) lastHeld.set(attemptId, lastHeldOf(allocations));
@@ -901,7 +900,7 @@ diff -ruN a/src/engine/combine.ts b/src/engine/combine.ts
    for (const a of state.allocations) {
      const status = allocationState(a);
      if (a.occurrence !== key || status === 'suspended') continue;
-@@ -319,12 +623,12 @@
+@@ -319,12 +622,12 @@
          // A merged allocation counts only as the user's entry it merged into (DD-27; cycle 3, P2).
          if (status === 'reversed' || (status === 'merged' && att.linkedPaymentId === undefined)) continue;
          const row = { ref: att.id, amountCents: a.amountCents, paidOn: att.effectiveDate, source, status: 'accepted' as const, endedOn: null };
@@ -916,7 +915,7 @@ diff -ruN a/src/engine/combine.ts b/src/engine/combine.ts
          emailPayments.push(linkedTo !== undefined ? { ...row, linkedTo } : row);
        }
      }
-@@ -348,6 +652,8 @@
+@@ -348,6 +651,8 @@
      emailPayments,
      overlays,
      toCheck: cs?.openRedacted?.paymentsToCheck ?? [],
@@ -925,7 +924,7 @@ diff -ruN a/src/engine/combine.ts b/src/engine/combine.ts
      revision: cs?.cycleRevision ?? 0,
    };
    if (cs?.settledAmount !== undefined) {
-@@ -358,6 +664,7 @@
+@@ -358,6 +663,7 @@
    } else if (cs?.expected !== undefined) {
      facts.expected = { amountCents: cs.expected.amountCents, basis: cs.expected.basis };
    }
@@ -933,7 +932,7 @@ diff -ruN a/src/engine/combine.ts b/src/engine/combine.ts
    if (cs?.balanceAssertion !== undefined) {
      facts.balanceAsOf = { amountCents: cs.balanceAssertion.amountCents, asOf: cs.balanceAssertion.statementDate };
    }
-@@ -385,6 +692,15 @@
+@@ -385,6 +691,15 @@
    return facts;
  }
  
@@ -951,7 +950,7 @@ diff -ruN a/src/engine/combine.ts b/src/engine/combine.ts
    const found = findOccurrence(state, key);
 diff -ruN a/src/engine/decide.ts b/src/engine/decide.ts
 --- a/src/engine/decide.ts	2026-12-24 17:44:01.976172721 +0000
-+++ b/src/engine/decide.ts	2026-12-26 03:56:59.029821986 +0000
++++ b/src/engine/decide.ts	2026-12-26 05:14:26.375312234 +0000
 @@ -1,13 +1,14 @@
  // decide (C4): an email's claims, each against the state the earlier ones leave, in 03's order, one
  // proposal per decision (S3 notes, sections 2 to 6).
@@ -1383,7 +1382,7 @@ diff -ruN a/src/engine/decide.ts b/src/engine/decide.ts
        .filter((e) => e.eventIndex !== unit.event.eventIndex && e.interpretations.some((i) => bindingIds.has(i.binding.bindingId)))
 diff -ruN a/src/engine/displace.ts b/src/engine/displace.ts
 --- a/src/engine/displace.ts	2026-12-24 17:44:01.976172721 +0000
-+++ b/src/engine/displace.ts	2026-12-26 03:56:59.029676302 +0000
++++ b/src/engine/displace.ts	2026-12-26 05:14:26.375099180 +0000
 @@ -45,6 +45,7 @@
  function holdsEmailState(cs: CycleState, allocations: readonly Allocation[]): boolean {
    return allocations.some((a) => a.occurrence === cs.occurrence && live(a)) || cs.statementDate !== undefined ||
@@ -1394,7 +1393,7 @@ diff -ruN a/src/engine/displace.ts b/src/engine/displace.ts
  
 diff -ruN a/src/engine/index.ts b/src/engine/index.ts
 --- a/src/engine/index.ts	2026-12-24 17:44:01.976172721 +0000
-+++ b/src/engine/index.ts	2026-12-26 03:56:59.029701880 +0000
++++ b/src/engine/index.ts	2026-12-26 05:14:26.375159260 +0000
 @@ -17,7 +17,7 @@
  export type { OwnerInput } from './owner';
  export { assignReceipt, resolveOwner } from './owner';
@@ -1406,7 +1405,7 @@ diff -ruN a/src/engine/index.ts b/src/engine/index.ts
  export { applyChanges, provisionalId } from './state';
 diff -ruN a/src/engine/replay.ts b/src/engine/replay.ts
 --- a/src/engine/replay.ts	2026-12-24 17:44:01.976172721 +0000
-+++ b/src/engine/replay.ts	2026-12-26 03:56:59.029754908 +0000
++++ b/src/engine/replay.ts	2026-12-26 05:14:26.375212159 +0000
 @@ -40,6 +40,7 @@
        id: ctx.observation.id, location: ctx.observation.location, verdict,
        ...(ctx.observation.setAside ? { setAsideReason: 'replayed' } : {}),
@@ -1417,7 +1416,7 @@ diff -ruN a/src/engine/replay.ts b/src/engine/replay.ts
      freshness: ctx.freshness,
 diff -ruN a/src/engine/state.ts b/src/engine/state.ts
 --- a/src/engine/state.ts	2026-12-24 17:44:01.976172721 +0000
-+++ b/src/engine/state.ts	2026-12-26 03:56:59.029794091 +0000
++++ b/src/engine/state.ts	2026-12-26 05:14:26.375278097 +0000
 @@ -2,9 +2,10 @@
  // between an email's claims, so each claim is decided against the state the earlier ones leave
  // (03 "Outcomes"); S6 maps the same changes to record writes.
@@ -1542,7 +1541,7 @@ diff -ruN a/src/engine/state.ts b/src/engine/state.ts
            for (const field of MOVED_FIELDS) delete (cs as Record<string, unknown>)[field];
 diff -ruN a/src/engine/types.ts b/src/engine/types.ts
 --- a/src/engine/types.ts	2026-12-24 17:44:01.976172721 +0000
-+++ b/src/engine/types.ts	2026-12-26 03:56:59.029777688 +0000
++++ b/src/engine/types.ts	2026-12-26 05:14:26.375262864 +0000
 @@ -94,7 +94,11 @@
  
  export interface DecideInput extends EngineState {
@@ -1634,7 +1633,7 @@ diff -ruN a/src/engine/types.ts b/src/engine/types.ts
  export type { Cents, CivilDate, Instant, OccurrenceKey, PaymentId, BillId };
 diff -ruN a/src/records/records.ts b/src/records/records.ts
 --- a/src/records/records.ts	2026-12-24 17:44:01.980273687 +0000
-+++ b/src/records/records.ts	2026-12-26 03:56:59.030678266 +0000
++++ b/src/records/records.ts	2026-12-26 05:14:26.376956429 +0000
 @@ -26,7 +26,7 @@
    'ask', 'early_payment', 'receipt_after_return', 'two_cycles', 'two_bills', 'partial', 'card_below_balance',
    'receipt_differs', 'another_payment_email', 'autopay_unconfirmed', 're_ask', 'earlier_open', 'failure_unverified',
