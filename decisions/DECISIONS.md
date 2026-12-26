@@ -333,13 +333,14 @@ more is a reminder and tells nothing new either. One that nothing else accounts 
 shows a charge or credit no email named; it is read by itself, and a payment dated within five days of it, either way, may or may not be in it, since a biller posts
 late and a user records late (03:33). For the same reason a payment dated up to five days after a $0.00 is in it where that $0.00 needs it. What was paid
 beyond the bill stays a credit under a $0.00, so a payment that comes back is owed only as far as the others leave the bill uncovered (MN-04).
-That credit may have left since: refunded, or used by the next bill. Where an email says so, a returned payment asks (D-017; DC-15).
+That credit may have left since, used by a later bill; and money may have been refunded. A refund an email told of moves nothing by itself (MN-13). A
+later statement may hold it, and where a payment comes back and is not made good it counts, so BillTap asks (D-017; DC-15).
 A statement that prints only a due date gives its figures as of the day its email was sent (03:21). Where every reading gives one figure, that is what the cycle owes. Where they give two, D-017 applies.
 BillTap's amount stands for the bill where the bill is not marked as varying and no statement shows another amount. Where that amount is below the
 real bill and no email shows it, a bill can read paid with part still owed. The owner accepted that limit (DC-14).
 A cycle never owes less than a figure the biller showed still leaves, worked forward from its date (03:161), where that figure is not older than
 the balance the cycle keeps. This only raises: 05 MN-01 governs over 03:21 where a notice that later payments had answered is read last.
-A $0.00 closes a cycle only while no payment it reflected has ended since; then the cycle keeps the $0.00 as its balance, settled or not (a step
+A $0.00 closes a cycle only while no payment it reflected has ended since, and nothing read since leaves it owing; then the cycle keeps the $0.00 as its balance, settled or not (a step
 past 03's Statement row and D-014). A claim that takes a cycle from paid to owing is never silent: a past-due notice reopens it, and a statement
 that does so raises `payment_reopened`, which 03 lists for the Reopen outcome only. This is a proposed rule, listed for the owner at S3's close.
 
@@ -354,8 +355,8 @@ that does so raises `payment_reopened`, which 03 lists for the Reopen outcome on
 When a cycle's emails fit two balances (D-016), BillTap states neither as fact. It keeps the bill open at the higher figure with its reminder on,
 marks that figure as not confirmed, and asks what the biller shows: nothing due, enter the balance, or check later. The answer is the cycle's
 balance as of that day: it answers what the biller showed up to then, and what comes after is read against it. What BillTap learns later of that same day is read both ways. It is not a payment, not a whole-bill amount, and does not undo a payment's return, which is recorded whatever the balance.
-Two bills whose emails are the same get the same question. The owner decided the same where a refund may
-have taken what was paid beyond the bill and another payment then comes back (DC-15, `items/FEAT-001-S3/OWNER-2026-12-25b.md`): BillTap asks and
+Two bills whose emails are the same get the same question. The owner decided the same where a known refund
+makes it uncertain that a bill is still covered after a payment comes back (DC-15, `items/FEAT-001-S3/OWNER-2026-12-25b.md`): BillTap asks and
 keeps the reminder on. A refund alone changes no balance (MN-13). The coordinator applies the standard the owner set with it to an overpayment the
 next bill used: what may stay a limit is what BillTap cannot know, or follows from an amount the user set wrong. The specs have no such card: 03's outcome table, 07's card table and `CombinedCycle`'s
 readers gain it. How the coordinator applies it (its card and action names, its events, `atLeastCents`) is in the item's design, C12.

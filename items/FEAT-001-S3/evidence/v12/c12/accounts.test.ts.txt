@@ -1,0 +1,37 @@
+import { run, start, claim, amt, rng, OCT, NOV } from './drv';
+// Two months of one account, with refunds of any size: of money the bill needed or not, told up to three days later, told twice, or
+// with no amount; statements of either month more than once; returns before and after. Truth is the account's.
+let seed = Number(process.env.SEED ?? 93); const rnd = (n: number): number => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) % n; };
+const shuffle = (xs: any[]): any[] => { const a = xs.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const ok = (o: any[]): boolean => o.every((e, i) => e.after === undefined || o.slice(0, i).some((q) => q.n === e.after));
+const dy = (i: number): string => new Date(Date.UTC(2026, 9, i)).toISOString().slice(0, 10); // Oct i
+const two = (x: string): [number, number] => { const p = x.split('..').map(Number); return [p[0]!, p[p.length - 1]!]; };
+test('accounts', () => { const out: string[] = [];
+  for (const [kind, owed] of [['fixed', 10000], ['varies', 9000]] as any[]) { const T: Record<string, any> = {}; const ex: Record<string, string[]> = {}; let od = 0, hist = 0, asked = 0;
+    for (let h = 0; h < Number(process.env.N ?? 1500); h++) { const nov = kind === 'fixed' ? 10000 : [6000, 10000, 14000][rnd(3)]!;
+      const pays = Array.from({ length: 1 + rnd(3) }, (_, i) => ({ id: 'p' + i, c: [10000, 10000, 13000, 6000, 4000][rnd(5)]!, d: 3 + rnd(16) }));
+      const dead = pays.filter(() => rnd(3) === 0).map((p) => ({ p, d: p.d + 2 + rnd(14) }));
+      const refunds: { d: number; c: number; told: number; amt: boolean; twice: boolean; num: boolean }[] = [];
+      const chg = process.env.CHG && rnd(2) ? { d: 2 + rnd(17), c: [3000, 1000, 5000][rnd(3)]! } : { d: 99, c: 0 };
+      const net = (t: number): number => pays.filter((p) => p.d <= t && !dead.some((x) => x.p === p && x.d <= t)).reduce((s, p) => s + p.c, 0) - refunds.filter((r) => r.d <= t).reduce((s, r) => s + r.c, 0);
+      for (let k = rnd(3); k > 0; k--) { const d = 6 + rnd(20); const have = net(d), over = have - 10000; if (have <= 0) continue; const c = [have, over, 4000, 3000, 1000][rnd(5)]!; if (c <= 0 || c > have) continue; refunds.push({ d, c, told: d + (process.env.LAGR ? rnd(4) : 0), amt: !process.env.NOAMT || rnd(3) > 0 || !pays.some((p) => p.c === c && p.d <= d && p.c === Math.max(...pays.filter((q) => q.d <= d && !dead.some((x) => x.p === q && x.d <= d)).map((q) => q.c))), twice: process.env.TWICE !== undefined && rnd(3) === 0, num: rnd(2) === 0 }); }
+      const nd = 20 + rnd(4), n2 = rnd(3) === 0 ? nd + 5 + rnd(6) : 0, o1 = rnd(3) ? 1 : 0, o2 = rnd(2) ? 6 + rnd(12) : 0;
+      if (o2 >= nd || o2 > 14) continue; { let p = 0, bad = false; for (let t = 1; t < 60; t++) { p = net(t); if (p < 0 && pays.every((x) => !dead.some((y) => y.p === x && y.d <= t))) bad = true; } if (bad) continue; const r = refunds.slice().sort((a, b) => a.d - b.d); if (r.some((x) => pays.filter((y) => y.d <= x.d && !dead.some((z) => z.p === y && z.d <= x.d)).reduce((a, y) => a + y.c, 0) - r.filter((y) => y.d <= x.d).reduce((a, y) => a + y.c, 0) < 0)) continue; if (process.env.NONOV && kind === 'varies' && !o1) continue; }
+      if (chg.c > 0 && !o2 && process.env.NONOV) continue; if (chg.c > 0 && chg.d > (o2 || 1)) { if (!o2 || chg.d > o2) chg.c = 0; }
+      const days = [o1, o2, chg.d < 90 ? chg.d : 0, nd, n2, ...pays.map((p) => p.d), ...dead.map((x) => x.d), ...refunds.map((r) => r.d)].filter((d) => d > 0); if (new Set(days).size < days.length) continue; hist++;
+      const oct = (t: number): number => 10000 + (t >= chg.d ? chg.c : 0) - net(t); const bal = (t: number): number => oct(t) + (t >= nd ? nov : 0);
+      const stated = (t: number): any => { const pre = oct(t), past = Math.max(0, pre), due = Math.max(0, nov - Math.max(0, -pre)); return { n: 'z' + t, d: t, v: past + '/' + due, claims: [claim('statement', [amt(due, 'statement_balance'), ...(past === 0 ? [amt(0, 'past_due')] : [])], dy(t)), ...(past > 0 ? [claim('past_due', [amt(past, 'past_due')], dy(t))] : [])] }; };
+      const own = (t: number): any => ({ n: 'o' + t, d: t, v: Math.max(0, oct(t)), claims: [claim('statement', [amt(Math.max(0, oct(t)), 'statement_balance')], dy(t))] });
+      const ev: any[] = [...(o1 ? [own(o1)] : []), ...(o2 ? [own(o2)] : []), ...(process.env.NONOV ? [] : [stated(nd), ...(n2 ? [stated(n2)] : [])]),
+        ...pays.map((p) => ({ n: p.id, d: p.d, v: p.c, pay: [p.id, p.c, dy(p.d)] })), ...dead.map((x) => ({ n: 'r' + x.p.id, after: x.p.id, d: x.d, v: x.p.c, claims: [claim('returned', [amt(x.p.c, 'paid')], dy(x.d), 'payment', { confirmationNumber: x.p.id })] })),
+        ...refunds.flatMap((r, i) => { const e = (n: string, d: number): any => ({ n, d, v: r.amt ? r.c : '?' + r.c, claims: [claim('credit', r.amt ? [amt(r.c, 'credit')] : [], dy(d), 'payment', r.num ? { confirmationNumber: 'RF' + i } : {})] }); return [e('c' + i, r.told), ...(r.twice ? [e('C' + i, r.told + (rnd(2) ? 0 : 1 + rnd(3)))] : [])]; })];
+      const truth = Math.max(0, bal(90)); const lastRef = Math.max(0, ...refunds.map((r) => r.d)); let max = 0; for (let t = 1; t < 60; t++) max = Math.max(max, pays.filter((p) => p.d <= t && !dead.some((x) => x.p === p && x.d <= t)).reduce((s, p) => s + p.c, 0)); const now = pays.filter((p) => !dead.some((x) => x.p === p)).reduce((s, p) => s + p.c, 0);
+      const after = [o2, ...(process.env.NONOV ? [] : [nd, n2])].some((t) => t > lastRef); const lastFig = Math.max(o1, o2, ...(process.env.NONOV ? [] : [nd, n2])); const open = now < max && dead.some((x) => x.d > lastFig); const cls = refunds.length === 0 ? 'no refund' : open ? 'refund, open return' : after ? 'refund, statement after' : 'refund alone';
+      const t = (T[cls] ??= { hist: 0, asked: 0, right: 0, askin: 0, low: 0, high: 0, out: 0, paid: 0 }); t.hist++; const got = new Set<string>(); let q = false;
+      for (const o of [ev.slice().sort((a, b) => a.d - b.d), ...Array.from({ length: 3 }, () => shuffle(ev))].filter(ok)) { const s = run('cand', start({ kind, owed }), o); const a = rng('cand', s, OCT), b = process.env.NONOV ? '0' : rng('cand', s, NOV); got.add(a + '+' + b); const lo = two(a)[0] + two(b)[0], hi = two(a)[1] + two(b)[1]; const want = process.env.NONOV ? Math.max(0, oct(90)) : truth; if (lo < hi) q = true;
+        const k = lo < hi ? (lo <= want && want <= hi ? 'askin' : 'out') : lo === want ? 'right' : lo < want ? 'low' : 'high'; t[k]++; if (hi === 0 && want > 0) t.paid++;
+        if (k !== 'askin' && k !== 'right') (ex[cls] ??= []).push(`${k} true ${want} cand ${a}+${b} ` + o.map((e: any) => `${e.n}@${e.d}:${e.v}`).join(' ') + (chg.c ? ` +charge ${chg.c}@${chg.d}` : '')); }
+      if (q) { t.asked++; asked++; } if (got.size > 1) od++; }
+    out.push(`M ${kind} hist ${hist} asked ${asked} order-dep ${od}`); if (process.env.JS) require('fs').appendFileSync(process.env.JS, JSON.stringify(T) + '\n');
+    for (const [c, t] of Object.entries(T)) { const xs = (ex[c] ?? []).sort((a, b) => a.length - b.length); const seen = new Set<string>(); const show = xs.filter((l) => { const k = l.split(' ').slice(0, 7).join(' '); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, Number(process.env.SHOW ?? 6)); out.push(`  ${c} ${JSON.stringify(t)}` + show.map((l) => '\n      ' + l).join('')); } }
+  console.log(out.join('\n')); }, 900000);

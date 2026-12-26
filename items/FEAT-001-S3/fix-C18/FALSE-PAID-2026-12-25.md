@@ -7,9 +7,11 @@ For the owner, 2026-12-25. Asked for with DC-15 (`OWNER-2026-12-25b.md`), before
 | | Today's code | Design at check 29 | Now |
 | --- | ---: | ---: | ---: |
 | Reads paid with money owed | 8,524 | 499 | **133** |
-| States too much as a fact | 5,780 | 220 | 136 |
-| Asks | 0 | 8,807 | 12,641 |
-| Ordinary months that ask, of 60,000 | 0 | 1,241 | 1,241 |
+| States too much as a fact | 5,780 | 220 | 130 |
+| Asks | 0 | 8,807 | 18,663 |
+| Ordinary months that ask, of 60,000 | 0 | 1,241 | 1,247 |
+
+About 5,500 of the questions come from one choice made at check 30. On a bill that varies you pay $100 twice, the next bill says $80, and then one payment bounces. BillTap can't tell whether $80 is the next bill, or what was left of it after the biller used your extra $100. It used to say paid. It now asks.
 
 ## The 499, by your six causes
 
@@ -42,7 +44,11 @@ One case in the first group still reads paid on purpose. You make one payment, a
 
 **BillTap's amount.** You accepted this in DC-14, on a bill not marked as varying. Two things now limit it. Any statement that shows another amount replaces it. And a payment larger than BillTap's amount puts it in doubt, so a bounce there asks. What is left has nothing in any email against the amount.
 
-**Not in these histories,** and also limits: a payment that failed when no email said so, followed by the same amount stated again, reads as a reminder; a refund no email told of; an overpayment the next bill used, on a bill that varies, when the next amount is above $0.00. In each, nothing BillTap has read says it. Two more follow a text and not a gap in the evidence: a payment that bounced the day before a $0.00 statement, which the spec counts as already in that statement (03, "Balance as of the statement"); and an entry you type yourself that looks like a bounced payment, when BillTap has read no statement for that bill. There your word stands.
+**Not in these histories,** and also limits: a payment that failed when no email said so, followed by the same amount stated again, reads as a reminder; a refund no email told of. In each, nothing BillTap has read says it. Three more follow a text, or your word, and not a gap in the evidence:
+
+- *A refund by itself.* You asked that it change nothing (MN-13). You pay $100, $40 is refunded, and nothing more comes: BillTap keeps saying paid, and $40 is owed. The next statement shows it, and then BillTap follows the statement.
+- *A refund that could belong to two of your bills.* The spec lets a refund act only when it has one owner (03, rule 4). BillTap knows money went back, not on which bill. This is a choice, so you see it here.
+- *A payment that bounced the day before a $0.00 statement,* which the spec counts as already in that statement (03, "Balance as of the statement").
 
 ## How it was worked out
 
