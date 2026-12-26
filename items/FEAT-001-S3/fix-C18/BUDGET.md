@@ -8,14 +8,14 @@ Earlier extensions D-004, D-008 and D-015 remain history. No consumed counter re
 | --- | ---: | ---: | ---: |
 | Problem research rounds per question set | Preserve each published set's history; later set records unavailable | 3 | 7 |
 | Impact rounds per candidate | 18 (c18, C12 as rewritten under DC-14) | 16 | 20 |
-| Scoped re-gates after the first gate | 32 | 32 | 36 |
+| Scoped re-gates after the first gate | 33 | 32 | 36 |
 | Deep review cycles per lineage | 31 | 33 | 36 |
 | Review returns across lineages | 31 | 36 | 40 |
-| Dispatches across roles and re-entries | 269 | 265 | 285 |
+| Dispatches across roles and re-entries | 270 | 265 | 285 |
 | Outer S3 code review cycles | 18 | 27 | 31 |
 
-Current role totals: plan1 36; plan2 131; verify 10; investigate 6; gate 33;
-red-team 1; closer 27; architect 25. Sum: 269. Next new dispatch: 270.
+Current role totals: plan1 36; plan2 131; verify 10; investigate 6; gate 34;
+red-team 1; closer 27; architect 25. Sum: 270. Next new dispatch: 271.
 
 The last published orientation only counted 100 dispatches and impact c1-c5. The
 later session's conversation record reports completed consumption through dispatch
@@ -469,3 +469,5 @@ Limit raised 2026-12-25 by the owner (OWNER-2026-12-25b.md): scoped re-gates 30 
 269: Stop triage 24, scoped re-gates exhausted 32/32, project-architect (triage). The one dispatch a stop allows. opus xhigh, fresh Claude subagent.
 
 DC-16 (the owner, 2026-12-26, OWNER-2026-12-26.md): scoped re-gates 32 to 36. No other limit moves. Two planned (the changed rule, and one for what it returns), two spare. Stopping rule: one more place the extra money went is answered by asking there, a question that was not needed is stated as a cost.
+
+270: Scoped re-gate 33/36 on APPROACH.md, C12 with rule 13 replaced (DC-16), vet2-gate. opus high, fresh Claude subagent.
