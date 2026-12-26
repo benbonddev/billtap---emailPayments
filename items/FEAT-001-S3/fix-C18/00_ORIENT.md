@@ -14,7 +14,7 @@
   their `out/` report files; the coordinator transcribed them (D-010). A replacement session checks its own tooling
   and records actual models/independence from the preserved `roles/<runtime>.yaml` bindings.
 - workspace: `items/FEAT-001-S3/fix-C18/` (the caller's mount); current e1 roots per `CONTEXT.md`, historical roots in `SOURCE.md`
-- dispatches: plan1 37 · plan2 131 · verify 10 · investigate 6 · gate 37 · red-team 1 · closer 27 · architect 26 · total 275 (prior consumption recovered from the session record; original later outputs unavailable).
+- dispatches: plan1 37 · plan2 132 · verify 10 · investigate 6 · gate 37 · red-team 1 · closer 27 · architect 26 · total 276 (prior consumption recovered from the session record; original later outputs unavailable).
 
 - stage: Re-entry 3. C12 under D-016 and D-017, with rules 12 and 14 for DC-15 and rule 13 for DC-16 (D-018; DIAGNOSIS 97 to 114); impact round c18 folded. Gate 268 incomplete, stop triage 24, DC-16 answered. Assignments 270/285, impact rounds 18/20, re-gates 33/36, cycles 31/36, returns 31/40.
 - next: DC-17 answered, go on with a one-time waiver of the cleared gate for C12 (OWNER-2026-12-26b.md): impact round c19, then closing review C32.

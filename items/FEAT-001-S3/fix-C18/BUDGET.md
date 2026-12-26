@@ -7,15 +7,15 @@ Earlier extensions D-004, D-008 and D-015 remain history. No consumed counter re
 | Counter | Used / current state | Previous effective limit | Current limit |
 | --- | ---: | ---: | ---: |
 | Problem research rounds per question set | Preserve each published set's history; later set records unavailable | 3 | 7 |
-| Impact rounds per candidate | 18 (c18, C12 as rewritten under DC-14) | 16 | 20 |
+| Impact rounds per candidate | 19 (c19, C12 after gate 265 to triage 25) | 16 | 20 |
 | Scoped re-gates after the first gate | 33 | 32 | 36 |
 | Deep review cycles per lineage | 31 | 33 | 36 |
 | Review returns across lineages | 31 | 36 | 40 |
-| Dispatches across roles and re-entries | 275 | 265 | 285 |
+| Dispatches across roles and re-entries | 276 | 265 | 285 |
 | Outer S3 code review cycles | 18 | 27 | 31 |
 
-Current role totals: plan1 37; plan2 131; verify 10; investigate 6; gate 37;
-red-team 1; closer 27; architect 26. Sum: 275. Next new dispatch: 276.
+Current role totals: plan1 37; plan2 132; verify 10; investigate 6; gate 37;
+red-team 1; closer 27; architect 26. Sum: 276. Next new dispatch: 277.
 
 The last published orientation only counted 100 dispatches and impact c1-c5. The
 later session's conversation record reports completed consumption through dispatch
@@ -481,3 +481,5 @@ DC-16 (the owner, 2026-12-26, OWNER-2026-12-26.md): scoped re-gates 32 to 36. No
 274: Stop triage 25, scoped re-gates exhausted 36/36, project-architect (triage). The one dispatch a stop allows. opus xhigh, fresh Claude subagent.
 
 275: Impact questions on CHANGE.md, C12 after gate 265 to triage 25, round c19, plan1-turn-into-questions-fix (change). opus high, fresh Claude subagent.
+
+276: Impact research on MISSIONS-c19, all four groups, round c19, plan2-research-questions-fix. sonnet high, fresh Claude subagent.
