@@ -2420,3 +2420,11 @@ It rebuilt both rules from the text: 144,000 runs against its own ledger with no
 | 271 (34) | 3 | 0 | 1 |
 | 272 (35) | 4 | 2 | 3, one of them a limit that stopped short |
 | 273 (36) | 2 | 0 | 2, one of them in the words alone |
+
+## 114. Stop triage 25 (274): four wording edits, and the owner's word on the last check
+
+- *Its advice:* no further re-gate. Go on to impact round c19 and closing review C32, which reads the whole text cold. Only the owner can waive a cleared gate: DC-17.
+- *Two histories of its own,* both in my fold of gate 273, both reading paid. A skip that counted only "from the day this month had been paid as much" passes over a month that owed more than that (H1); and a payment and "That was the whole bill" on one day fell through (H2). Run on the trial: H1 read $0, H2 asked already. Both fixed, in the words and on the trial, with their twins (`gate-273`: 18).
+- *How far a skip reaches.* It left this to the designer. With no end, someone whose autopay runs before each statement would be asked every month after one skip. It ends where a later month is shown clear, by a $0.00 of the biller's or the user's answer, since the biller takes the oldest month first.
+- *Owed before C32:* the counts in APPROACH's first section, on this form.
+- *For the design approval,* by name: its list of eleven (SCOPE.md, Triage 25, question 4). Three need the owner's yes: the same bill again taken for a reminder; a payment of exactly the amount just before the first bill read; an older month never paid. Two are repairs put off and not limits: a fee named in the return's own email (a ticket, P2, for the email reader), and X55.

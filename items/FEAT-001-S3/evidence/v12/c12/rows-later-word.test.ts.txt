@@ -81,6 +81,9 @@ const RW: [string, string, string, { k?: string; owed?: number; src?: string }?]
   ['next part by receipt', 'o1@1:10000 p1@5:10000 p2@12:10000 q1@41:2000 r@43:10000/p1', '0..10000 + 8000', { k: 'f', src: 'reported' }],
   ['carried, marked late', 'o1@1:10000 p1@28:10000 p2@33:10000 m@32:-/0 q1@36:10000 r@39:10000/q1', '0 + 0..10000', { k: 'f' }], ['carried, marked a week late', 'o1@1:10000 p1@28:10000 p2@38:10000 m@32:-/0 q1@36:10000 r@39:10000/q1', '0 + 10000', { k: 'f' }],
   ['notice after a return', 'o1@1:10000 p1@5:10000 o2@20:0 r@25:10000/p1 n@28:10000 p2@30:6000', '4000 + *'],
+  // Gate 273.
+  ['paper bill paid, a later statement', 'o1@1:10000 p1@5:10000 p2@12:8000 r@41:8000/p2 q1@43:2000 m@50:-/3000', '0..8000 + *', { k: 'f' }], ['next paid before its statement was read, back in between', 'o1@1:10000 p1@5:10000 p2@12:10000 r@20:10000/p2 q1@36:10000 m@39:0/10000', '0 + 0'],
+  ['older cleared after the return', 'x1@-27:10000 o1@1:10000 p1@5:10000 p2@12:10000 r@20:10000/p2 x9@22:0', '0 + 0..10000 + *'], ['older cleared after the return, paid by its own', 'x1@-27:10000 s1@-10:10000 o1@1:10000 p1@5:10000 p2@12:10000 r@20:10000/p2 x9@22:0', '0 + 0 + *'],
   // Gate 272.
   ['extra after the next bill, more than five days', 'o1@1:10000 p1@5:10000 m@39:0/10000 p2@45:10000 r@51:10000/p1', '0..10000 + 10000'], ['paid again after the return', 'o1@1:10000 p1@5:10000 m@39:0/10000 r@43:10000/p1 p2@45:10000', '0 + 10000'],
   ['a retry too', 'o1@1:10000 p1@5:10000 m@39:0/10000 r1@43:10000/p1 p2@45:10000 p3@46:10000 r2@51:10000/p2', '0..10000 + 10000'], ['extra after it, itself back', 'o1@1:10000 p1@5:10000 m@39:0/10000 p2@45:10000 r@51:10000/p2', '0 + 10000'],
