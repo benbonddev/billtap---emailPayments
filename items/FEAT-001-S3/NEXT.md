@@ -10,9 +10,11 @@ DC-10 and DC-11 are answered (OWNER-2026-12-24.md). Repairs 1 to 4 are built and
 
 ## In flight
 
-DC-17 is answered (OWNER-2026-12-26b.md): **go on**, with a one-time waiver, for C12 alone, of the cleared gate before the final review. No limit moves: re-gates 36/36 (closed), assignments 274/285, impact rounds 18/20, cycles 31/36, returns 31/40, repair 4 review 3/14, outer 18/31.
+DC-17 is answered (OWNER-2026-12-26b.md): **go on**, with a one-time waiver, for C12 alone, of the cleared gate before the final review. No limit moves: re-gates 36/36 (closed), assignments 276/285, impact rounds 19/20, cycles 31/36, returns 31/40, repair 4 review 3/14, outer 18/31.
 
-Now: impact round c19 (19/20) on CHANGE.md; beside it the answers the owner asked for: the 20 false "paid" that were not among the 499, the 119 overstated balances by cause, and what each of the three limits costs to handle otherwise (fix-C18/REVIEW-QUESTIONS-C32.md). Then fold c19, render the handoff, and closing review C32, whose brief carries the owner's six points. "Good as is" on the exact digest is required; a material correction goes to a fresh closer. Then the owner's final design approval, with the three limits by name.
+Impact round c19 (19/20) is done and folded (DIAGNOSIS 115). It gave S6 one obligation, the reach of a bill's read (B3). And the owner's sixth point changed one clause before the final review: the same amount stated again is a reminder only where its email prints no statement date (rule 2, C18-12 (67)). 76 of the 117 false "paid" held such a dated statement.
+
+Now, in this order: (1) the counts of APPROACH's first section are being taken again on that form (`/tmp/all61.sh`; those in the text are of the form before); (2) `fix-C18/REVIEW-QUESTIONS-C32.md`, the evidence for the owner's points, among it the 20 that were not among the 499, the 119 overstated balances by cause, and the cost of handling each of the three limits otherwise; (3) the evidence patch, the owner's page (FALSE-PAID-2026-12-26.md), the handoff rendered; (4) closing review C32, whose brief carries the six points and names what changed after check 36, the clause above among it. "Good as is" on the exact digest is required; a material correction goes to a fresh closer. Then the owner's final design approval, with the limits by name.
 
 ## Existing closing obligations
 

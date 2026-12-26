@@ -277,3 +277,20 @@ Comparison source for this entry: 9a63d7d, where C1 to C11 are built. Only this 
 - *Two figures are now common, and can arise late.* A month that was settled can come to have two figures through an email about another month, a refund, a skip, an answer, or the user's own entry or undo, long after its own last email. While it has them, `remainingCents` is the higher figure and `settled` is false. So whatever reads a cycle as open or settled, or adds up what is owed, now meets a month that was settled before and may owe nothing: the reminder and its hold and backup time, which month a receipt or a scheduled payment is placed on, the partial payment's card, a statement's settling of earlier months, coverage, displacement, replay, the application's contracts, and the figures that BillTap's own views, budget, paycheck, debt and forecast take from them.
 - *What an answer or a later email then does* to the same readers: the month settles again, or owes a lower amount; a card is replaced or withdrawn; a reminder stops.
 
+**Answers to the mission writer's eleven points (c19).**
+1. `sentOn` is read for an own statement with no printed date, and nowhere else: it dates that statement's amounts, and closes the cycle as of that day where it says $0.00. The sentence in C12(b) that nothing else reads it holds for windows and for balances above $0.00; other months read the dates kept for this one, this among them.
+2. A credit or refund that comes alone changes no figure (MN-13). It counts only beside a payment that came back, a statement that shows it, or an answer.
+3. The question is worked out for every month of the bill in the read; one card for each month whose two figures are new. The outcome, rule and occurrence stay those of the email.
+4. After a change made in BillTap S6 applies `closuresThatFall` and then asks `balanceQuestion` (B3). No event is raised.
+5. `CycleState.answered` is the user's answer to `balance_check`, written by `answer_balance`. `credits[].answered` is the answer to a refund's own card, written by `note_credit`. Where `balance_check` takes that card's place, only the first is written.
+6. `closuresThatFall` is the one rule for a dated $0.00 closure and takes in C12(c)'s. A closure with no date (a skip, removed details, an unreadable one) never falls by it.
+7. The bound is a cap: under a $0.00 the figure was held to what today's rule gives. It is gone.
+8. A cycle with one statement and nothing else keeps its change list and record, but for a statement with no printed date (below), one read after a payment, and a credit's note.
+9. `R6.date_unknown`: a return dated only by its email's day that falls after a balance's date, or more than five days after an own statement that may count the payment and that nothing accounts for; or a closure with no day at all.
+10. The rules are APPROACH.md's; `exact` marks a day on which money must have been there, with no five-day allowance. S-78-T's K-missing changes by a supplement.
+11. A statement read again is known by its date and amount, not by its email.
+
+**Added by round c19.**
+- An own statement that gives the amount before once more, and prints a statement date, can leave two figures: each payment dated before it and not yet counted may be in it or not. As built, and in the form before, it changed nothing. One that prints none stays a reminder.
+- `ownStated` entries, `EmailCycleFacts.figuresShown` and `EmailCycleView.figuresShown` gain the optional `sent: true`; `apply_statement` gains `figuresSent`, `note_stated` gains `sent`. A cycle whose only statement printed no date keeps an `ownStated` of one, where its email's day is given.
+- S6's read of a bill reaches back to its oldest open month and the month before the one decided.

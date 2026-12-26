@@ -329,7 +329,8 @@ A biller prints $0.00 when nothing is due, and prints the same $0.00 when the cy
 already counts. So a cycle's own statements are read in date order, each against what was owed before it. The first says what the bill is; a payment
 made before it may be in it or not. A later
 one that payments account for to the cent tells nothing new: what is owed is the bill less the payments that stand. The same amount once
-more is a reminder and tells nothing new either. One that nothing else accounts for
+more, in an email with no statement date, is a reminder and tells nothing new either; on a statement that prints a date of its own it is the
+biller's word of that day, and a payment made before it may be in it or not (DC-15; impact round c19). One that nothing else accounts for
 shows a charge or credit no email named; it is read by itself, and a payment dated within five days of it, either way, may or may not be in it, since a biller posts
 late and a user records late (03:33). For the same reason a payment dated up to five days after a $0.00 is in it where that $0.00 needs it. What was paid
 beyond the bill stays a credit under a $0.00, so a payment that comes back is owed only as far as the others leave the bill uncovered (MN-04).
