@@ -1,13 +1,15 @@
 import { run, start, claim, amt, rng, OCT, NOV, DEC } from './drv';
+const SEP = 'bill-A@2026-09-15';
 // The histories of gate 266 and those beside them, every reading order that keeps a return after its payment. Expected by hand from the account.
 const dy = (i: number): string => new Date(Date.UTC(2026, 9, i)).toISOString().slice(0, 10);
-const KEY: any = { p: OCT, q: NOV, d: DEC };
-const ev = (tok: string): any => { const m = /^(\w)(\w*)@(\d+):(.*)$/.exec(tok)!; const t = m[1]!, id = t + m[2]!, d = Number(m[3]), v = m[4]!; const conf = (): any => { const [a, n, tail] = v.split('#'); return { a, n, tail }; };
+const KEY: any = { p: OCT, q: NOV, d: DEC, s: SEP };
+const ev = (tok: string): any => { const m = /^(\w)(\w*)@(-?\d+):(.*)$/.exec(tok)!; const t = m[1]!, id = t + m[2]!, d = Number(m[3]), v = m[4]!; const conf = (): any => { const [a, n, tail] = v.split('#'); return { a, n, tail }; };
   if (KEY[t]) return { n: id, d, pay: [id, Number(v), dy(d)], key: KEY[t] };
   if (t === 'r') { const [c, w] = v.split('/'); return { n: id, d, after: w, claims: [claim('returned', [amt(Number(c), 'paid')], dy(d), 'payment', { confirmationNumber: w })] }; }
   if (t === 'o') return { n: id, d, claims: [claim('statement', [amt(Number(v), 'statement_balance')], dy(d))] };
   if (t === 'n') return { n: id, d, claims: [claim('past_due', [amt(Number(v), 'past_due')], dy(d))] };
   if (t === 'e') return { n: id, d, entry: [id, Number(v), dy(d)] };
+  if (t === 'S') { const [c, nn] = v.split('/'); return { n: id, d: d + 0.5, last: true, stillpaid: [Number(c), dy(d), nn] }; }
   if (t === 'X') { const [w, c, nn] = v.split('/'); return { n: id, d: d + 0.5, last: true, notpaid: [w, Number(c), dy(d), nn] }; }
   if (t === 'A') return { n: id, d, last: true, answer: [Number(v), dy(d)] };
   if (t === 'c') { const { a, n } = conf(); return { n: id, d, claims: [claim('credit', a === '?' ? [] : [amt(Number(a), 'credit')], dy(d), 'payment', n === undefined ? {} : { confirmationNumber: n })] }; }
@@ -30,17 +32,30 @@ const R: [string, string, string, string?][] = [
   ['w5 number', 'o1@1:10000 p1@4:10000 p2@6:10000 c1@8:4000#R1 c2@10:4000#R1 r@12:10000/p1', '0..4000'], ['w5 none', 'o1@1:10000 p1@4:10000 p2@6:10000 c1@8:4000 c2@8:4000 r@12:10000/p1', '0..8000'],
   ['reversal', 'o1@1:10000 p1@4:10000 r@8:10000/p1 c@9:10000', '10000'], ['reversal part', 'o1@1:10000 p1@4:6000 p2@5:4000 r@8:6000/p1 c@9:6000', '6000..10000'],
   ['not paid', 'o1@1:10000 p1@4:10000 p2@6:10000 c@8:10000 X@8:p1/10000', '0'], ['not paid, other back', 'o1@1:10000 p1@4:10000 p2@6:10000 c@8:10000 X@8:p1/10000 r@14:10000/p2', '10000'], ['not paid, told again', 'o1@1:10000 p1@4:10000 p2@6:10000 c@8:10000#R1 X@8:p1/10000/R1 c2@11:10000#R1 r@14:10000/p2', '10000'],
-  ['answer, then refund', 'o1@1:10000 p1@4:10000 p2@6:10000 A@10:0 c@12:4000 r@14:10000/p1', '0..4000', '0..14000'], ['pd after', 'o1@1:10000 p1@5:10000 c@8:4000 p2@15:4000 r@20:4000/p2 n@25:4000', '4000'], ['entry like it', 'p1@10:10000 r@14:10000/p1 e1@12:10000', '0..10000', '-'], ['entry other', 'p1@10:10000 r@14:10000/p1 e1@12:9000', '1000', '-'], ['entry after', 'p1@10:10000 r@14:10000/p1 e1@15:10000', '0', '-'],
+  ['answer, then refund', 'o1@1:10000 p1@4:10000 p2@6:10000 A@10:0 c@12:4000 r@14:10000/p1', '0..4000', '0..14000'], ['still paid', 'o1@1:10000 p1@2:10000 c@5:10000 S@5:10000 o2@8:10000', '0..10000'], ['still paid, other back', 'o1@1:10000 p1@4:10000 p2@6:10000 c@8:10000 S@8:10000 r@14:10000/p2', '0..10000'], ['still paid alone', 'o1@1:10000 p1@2:10000 c@5:10000 S@5:10000', '0'],
+  ['n older', 'o1@1:10000 p1@10:10000 n@22:10000', '10000'], ['n part', 'o1@1:10000 p1@10:3000 n@22:7000 p2@23:7500', '0'], ['n full, more after', 'o1@1:10000 p1@10:10000 n@22:10000 p2@23:10500', '0'], ['n refund', 'o1@1:10000 p1@5:10000 p2@6:10000 c@10:4000 r@14:10000/p2 n@36:4000', '4000'], ['n refund, return after', 'o1@1:10000 p1@5:10000 c@10:4000 n@36:4000 r@39:10000/p1', '14000'],
+  ['entry that day', 'p1@10:10000 r@14:10000/p1 e1@14:10000', '0', '-'], ['late mark, same day back', 'o1@1:10000 p1@4:10000 p2@9:3000 c@7:3000 r@9:3000/p2', '0..3000'],
+  ['pd after', 'o1@1:10000 p1@5:10000 c@8:4000 p2@15:4000 r@20:4000/p2 n@25:4000', '4000'], ['entry like it', 'p1@10:10000 r@14:10000/p1 e1@12:10000', '0..10000', '-'], ['entry other', 'p1@10:10000 r@14:10000/p1 e1@12:9000', '1000', '-'], ['entry after', 'p1@10:10000 r@14:10000/p1 e1@15:10000', '0', '-'],
 ];
 const N: [string, string, string, string][] = [ // October + November (+ December)
   ['6', 'o1@1:10000 p1@26:10000 p2@33:10000 m1@32:-/10000 m2@41:-/0 r@43:10000/p1', '0..10000 + 0', '0..10000 + 0'], ['6 b', 'o1@1:10000 p1@26:13000 m1@32:-/10000 m2@41:-/7000 r@43:13000/p1', '10000..13000 + 7000', '10000..13000 + 7000'],
   ['6 same', 'o1@1:10000 p1@26:10000 p2@33:10000 m1@32:-/10000 r@43:10000/p1', '0 + 10000', '0..10000 + 10000'], ['w8 names Nov', 'o1@1:10000 p1@20:10000 p2@21:10000 m1@32:-/10000 q1@33:10000 c@36:10000#q1 r@40:10000/p1', '0 + 0', '0..10000 + 0'],
-  ['130 and 100', 'o1@1:10000 p1@20:13000 m1@32:-/10000 r@40:13000/p1', '10000 + 10000', '10000..13000 + 10000'], ['80 varies', 'o1@1:10000 p1@20:10000 p2@21:10000 m1@32:-/8000 r@40:10000/p2', '0 + 8000', '0..10000 + 8000'],
-  ['price', 'o1@1:10000 p1@20:10000 p2@21:10000 m1@32:-/8000 r@40:10000/p1', '0 + 8000', '0..10000 + 8000'], ['small credit', 'o1@1:10000 p1@20:11000 m1@32:-/8000 r@40:11000/p1', '10000..11000 + 8000', '10000..11000 + 8000'],
+  ['130 and 100', 'o1@1:10000 p1@20:13000 m1@32:-/10000 r@40:13000/p1', '10000 + 10000', '10000..13000 + 10000'], ['80 varies', 'o1@1:10000 p1@20:10000 p2@21:10000 m1@32:-/8000 r@40:10000/p2', '0..10000 + 8000', '0..10000 + 8000'],
+  ['price', 'o1@1:10000 p1@20:10000 p2@21:10000 m1@32:-/8000 r@40:10000/p1', '0..10000 + 8000', '0..10000 + 8000'],
+  ['M1 a', 'o1@1:10000 p1@5:10000 p2@12:10000 m@39:0/1000 r@43:10000/p2', '0..10000 + 1000', '0..10000 + 1000'], ['M1 b', 'o1@1:10000 p1@5:13000 m@39:0/8500 r@43:13000/p1', '10000..13000 + 8500', '10000..13000 + 8500'], ['M1 same', 'o1@1:10000 p1@5:10000 p2@12:10000 m@39:0/10000 r@43:10000/p2', '0 + 10000', '0..10000 + 10000'],
+  ['answered 0', 'o1@1:10000 p1@5:10000 p2@12:10000 m@39:0/1000 r@43:10000/p2 A@44:0', '0 + 1000', '0 + 1000'], ['answered 0, other back', 'o1@1:10000 p1@5:10000 p2@12:10000 m@39:0/1000 r@43:10000/p2 A@44:0 r1@52:10000/p1', '10000 + 1000', '10000 + 1000'], ['answered 100', 'o1@1:10000 p1@5:10000 p2@12:10000 m@39:0/1000 r@43:10000/p2 A@44:10000', '10000 + 1000', '10000 + 1000'], ['answered 100, paid', 'o1@1:10000 p1@5:10000 p2@12:10000 m@39:0/1000 r@43:10000/p2 A@44:10000 p3@50:10000', '0 + 1000', '0 + 1000'],
+  ['refund and next bill', 'o1@1:10000 p1@5:10000 p2@12:10000 c@20:8000 m@39:0/8000 r@43:10000/p2', '0..10000 + 8000', '0..10000 + 8000'], ['repaid after', 'o1@1:10000 p1@5:10000 p2@12:10000 m@39:0/1000 r@43:10000/p2 p3@45:10000', '0 + 1000', '0 + 1000'],
+  ['put back', 'o1@1:10000 p1@5:10000 p2@12:10000 m@39:0/0 r@43:10000/p2 m2@45:-/10000', '0 + 10000', '0..10000 + 10000'], ['not put back', 'o1@1:10000 p1@5:10000 p2@12:10000 m@39:0/0 r@43:10000/p2 m2@45:-/2000', '0..10000 + 2000', '0..10000 + 2000'], ['small credit', 'o1@1:10000 p1@20:11000 m1@32:-/8000 r@40:11000/p1', '10000..11000 + 8000', '10000..11000 + 8000'],
+];
+const S3: [string, string, string, string][] = [ // September + October + November, September open
+  ['M2 a', 'o1@1:10000 p1@5:10000 p2@12:10000 m@39:0/10000 r@43:10000/p2', '0 + 0..10000 + 10000', '0 + 0..10000 + 10000'], ['M2 a none back', 'o1@1:10000 p1@5:10000 p2@12:10000 m@39:0/10000', '0 + 0 + 10000', '0 + 0 + 10000'],
+  ['M2 b', 'o1@1:10000 p1@12:20000 m@39:0/10000 r@43:20000/p1', '0 + 10000..20000 + 10000', '0 + 10000..20000 + 10000'], ['M2 b Sept', 'o1@1:10000 s1@12:20000 m@39:0/10000 r@43:20000/s1', '10000..20000 + 0 + 10000', '20000 + 0 + 10000'],
+  ['CYC-29', 'o1@1:10000 p1@5:10000 m@39:0/10000 r@43:10000/p1', '0 + 10000 + 10000', '0 + 10000 + 10000'], ['both paid', 'o1@1:10000 s1@-6:10000 p1@5:10000 p2@12:10000 m@39:0/10000 r@43:10000/p2', '0 + 0 + 10000', '0 + 0..10000 + 10000'],
 ];
 test('rows', () => { let bad = 0, runs = 0; const out: string[] = [];
-  const go = (name: string, line: string, want: string, kind: string, keys: string[]): void => { const got = new Map<string, number>(); for (const o of name.startsWith('entry') ? [line.split(' ').map(ev)] : orders(line.split(' ').map(ev))) { runs++; const s = run('cand', start({ kind, owed: kind === 'fixed' ? 10000 : 9000 }), o); const g = keys.map((k) => rng('cand', s, k)).join(' + '); got.set(g, (got.get(g) ?? 0) + 1); if (process.env.W && g !== want && name === process.env.W) out.push('   ' + g + ' ' + o.map((e: any) => e.n + '@' + e.d).join(' ')); }
+  const go = (name: string, line: string, want: string, kind: string, keys: string[], occ?: string[]): void => { const got = new Map<string, number>(); for (const o of name.startsWith('entry') ? [line.split(' ').map(ev)] : orders(line.split(' ').map(ev))) { runs++; const s = run('cand', start({ kind, owed: kind === 'fixed' ? 10000 : 9000, ...(occ === undefined ? {} : { occ }) }), o); const g = keys.map((k) => rng('cand', s, k)).join(' + '); got.set(g, (got.get(g) ?? 0) + 1); if (process.env.W && g !== want && name === process.env.W) out.push('   ' + g + ' ' + o.map((e: any) => e.n + '@' + e.d).join(' ')); }
     if (got.size !== 1 || !got.has(want)) { bad++; out.push(`BAD ${name} ${kind[0]} want ${want} ` + JSON.stringify(Object.fromEntries(got))); } };
   for (const [name, line, want, v] of R) { go(name, line, want, 'fixed', [OCT]); if (v !== '-') go(name, line, v === undefined || v === '?' ? want : v, 'varies', [OCT]); }
   for (const [name, line, f, v] of N) { go(name, line, f, 'fixed', [OCT, NOV]); go(name, line, v, 'varies', [OCT, NOV]); }
-  console.log([`ROWS ${R.length + N.length} runs ${runs} bad ${bad}`, ...out].join('\n')); }, 600000);
+  for (const [name, line, f, v] of S3) { const occ = [SEP, OCT, NOV, DEC]; go(name, line, f, 'fixed', [SEP, OCT, NOV], occ); go(name, line, v, 'varies', [SEP, OCT, NOV], occ); }
+  console.log([`ROWS ${R.length + N.length + S3.length} runs ${runs} bad ${bad}`, ...out].join('\n')); }, 600000);

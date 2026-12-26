@@ -1,0 +1,23 @@
+import * as FB from './engine/__tests__/fixturesB';
+import { M, claim, amt } from './drv';
+// Two bills of one sender that a refund's email does not tell apart. Expected by hand.
+const A = 'bill-A@2026-10-15', B = 'bill-B@2026-10-15'; const m = M.cand; const dy = (d: number): string => `2026-10-${String(d).padStart(2, '0')}`;
+const start = (): any => { const base = FB.hostBill([FB.occurrence(A, { owedCents: 10000, remainingCents: 10000 })] as any, {}); const two = { ...base, billId: 'bill-B', billName: 'Water 2', occurrences: base.occurrences.map((o: any) => ({ ...o, key: B })) } as any;
+  return FB.world({ host: [base, two], bindings: [FB.bindingA({ autoBasis: { templateId: 't', digest: 'dig' } } as any), FB.bindingA({ bindingId: 'bnd-B', billId: 'bill-B', autoBasis: { templateId: 't', digest: 'dig' } } as any)] }); };
+type E = { n: string; d: number; after?: string; pay?: [string, number, string]; claims?: any[]; on?: string[] };
+const pay = (id: string, key: string, c: number, d: number): E => ({ n: id, d, pay: [id, c, key] });
+const ret = (id: string, c: number, d: number, bnd: string): E => ({ n: 'r' + id, d, after: id, on: [bnd], claims: [claim('returned', [amt(c, 'paid')], dy(d), 'payment', { confirmationNumber: id })] });
+const cr = (c: number, d: number, on = ['bnd-A', 'bnd-B'], o: any = {}): E => ({ n: 'c' + d + (o.confirmationNumber ?? ''), d, on, claims: [claim('credit', [amt(c, 'credit')], dy(d), 'payment', o)] });
+const own = (c: number, d: number, bnd: string): E => ({ n: 'o' + d + bnd, d, on: [bnd], claims: [claim('statement', [amt(c, 'statement_balance')], dy(d))] });
+const run = (evs: E[], log?: string[]): any => { let s = start(); evs.forEach((e, i) => { if (e.pay) { const [id, c, key] = e.pay; s = { ...s, attempts: [...s.attempts, FB.attempt(id, c, dy(e.d), { confirmationNumber: id, billId: key.split('@')[0] } as any)], allocations: [...s.allocations, FB.allocation('al-' + id, id, key, c)] }; return; }
+  const ps = m.decide({ ...FB.decideInput(s, [FB.eventOf(e.claims as any, e.on!.map((bindingId) => ({ bindingId, revision: 1 })))]), observation: { id: 'obs' + i, location: 'inbox', verdict: FB.VERIFIED } }); ps.forEach((p: any, k: number) => { s = m.applyChanges(s, p.changes, k); }); s = JSON.parse(JSON.stringify(s).replace(/@(\d+):(\d+)/g, `e${i}_$1_$2`));
+  for (const p of ps) log?.push(`${e.n}: ${p.outcome} ${p.ruleId} ${p.occurrence} {${p.changes.map((c: any) => c.kind + (c.shared ? '*' : '') + ':' + (c.occurrence ?? ''))}} [${p.cards.map((c: any) => c.kind + ':' + c.billIds)}] ${p.effects.map((x: any) => x.event + ':' + x.billId)}`); }); return s; };
+const fig = (s: any, k: string): string => { const c = m.combinedOf(k, s); return c.atLeastCents === undefined ? String(c.remainingCents) : `${c.atLeastCents}..${c.remainingCents}`; };
+const perms = (xs: E[]): E[][] => xs.length <= 1 ? [xs] : xs.flatMap((x, i) => perms([...xs.slice(0, i), ...xs.slice(i + 1)]).map((r) => [x, ...r]));
+const oA = own(10000, 1, 'bnd-A'), a1 = pay('a1', A, 10000, 4), a2 = pay('a2', A, 10000, 6), b1 = pay('b1', B, 10000, 5);
+test('two bills', () => { const out: string[] = []; let bad = 0;
+  for (const [name, evs, want] of [
+    ['M4', [a1, a2, cr(10000, 10), ret('a1', 10000, 14, 'bnd-A')], '0..10000 | 10000'], ['alone', [a1, a2, b1, cr(10000, 10)], '0 | 0'], ['other bill back', [a1, b1, cr(4000, 10), ret('b1', 10000, 14, 'bnd-B')], '0 | 10000..14000'],
+    ['none back but A repaid', [a1, cr(4000, 10), ret('a1', 10000, 14, 'bnd-A'), pay('a3', A, 10000, 16)], '0 | 10000'], ['stated again', [oA, a1, cr(10000, 6), own(10000, 10, 'bnd-A')], '0..10000 | 10000'], ['one owner stated', [oA, a1, cr(10000, 6, ['bnd-A']), own(10000, 10, 'bnd-A')], '10000 | 10000'],
+  ] as [string, E[], string][]) { const got = new Map<string, number>(); for (const o of perms(evs).filter((o) => o.every((e, i) => e.after === undefined || o.slice(0, i).some((q) => q.n === e.after)))) { const s = run(o); const g = `${fig(s, A)} | ${fig(s, B)}`; got.set(g, (got.get(g) ?? 0) + 1); } const ok = got.size === 1 && got.has(want); if (!ok) bad++; const log: string[] = []; const fin = run(evs, log); if (process.env.CY && !ok) log.push(JSON.stringify(fin.cycles), JSON.stringify(m.cycleFacts(A, fin))); out.push(`${ok ? 'ok ' : 'BAD'} ${name} want ${want} ${JSON.stringify(Object.fromEntries(got))}`, ...log.map((l) => '     ' + l)); }
+  console.log(`TWO ${bad} bad\n` + out.join('\n')); });

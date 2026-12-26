@@ -1,0 +1,27 @@
+import { run, start, claim, amt, rng, OCT, NOV } from './drv';
+// Three months of one account: September may be open and short, November may cost more or less than BillTap has it at. Refunds, returns,
+// one credit carried forward and back. Every statement is net of the account. Truth is the account's.
+const SEP = 'bill-A@2026-09-15', DEC = 'bill-A@2026-12-15';
+let seed = Number(process.env.SEED ?? 98); const rnd = (n: number): number => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) % n; };
+const shuffle = (xs: any[]): any[] => { const a = xs.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const ok = (o: any[]): boolean => o.every((e, i) => e.after === undefined || o.slice(0, i).some((q) => q.n === e.after));
+const dy = (i: number): string => new Date(Date.UTC(2026, 9, i)).toISOString().slice(0, 10); const two = (x: string): [number, number] => { const p = x.split('..').map(Number); return [p[0]!, p[p.length - 1]!]; };
+test('three months', () => { const out: string[] = [];
+  for (const [kind, owed] of [['fixed', 10000], ['varies', 9000]] as any[]) { const T: Record<string, any> = {}; const ex: Record<string, string[]> = {}; let hist = 0;
+    for (let h = 0; h < Number(process.env.N ?? 1500); h++) { const nov = [10000, 10000, 11000, 11500, 8000, 9000][rnd(6)]!; const sepPaid = [0, 0, 10000, 6000][rnd(4)]!;
+      const pays: any[] = [...(sepPaid ? [{ id: 's0', c: sepPaid, d: -10 + rnd(6), key: SEP }] : [])]; for (let i = 0, n = 1 + rnd(3); i < n; i++) pays.push({ id: 'p' + i, c: [10000, 10000, 10000, 20000, 13000, 4000][rnd(6)]!, d: 4 + rnd(18), key: OCT });
+      const nd = 32 + rnd(8), n2 = rnd(3) === 0 && nd < 40 ? nd + 3 + rnd(3) : 0; const dead = pays.filter(() => rnd(3) === 0).map((p) => ({ p, d: Math.max(p.d + 2, (rnd(2) ? nd + 1 + rnd(10) : p.d + 2 + rnd(12))) }));
+      const live = (t: number): number => pays.filter((p) => p.d <= t && !dead.some((x) => x.p === p && x.d <= t)).reduce((s, p) => s + p.c, 0);
+      const refunds: any[] = []; if (rnd(3) === 0) { const d = 10 + rnd(20); const over = live(d) - 20000, c = [4000, 10000, over][rnd(3)]!; if (c > 0 && c <= live(d)) refunds.push({ d, c }); }
+      const net = (t: number): number => live(t) - refunds.filter((r) => r.d <= t).reduce((s, r) => s + r.c, 0); const prior = (t: number): number => 20000 - net(t); // September and October
+      const days = [nd, n2, ...pays.map((p) => p.d), ...dead.map((x) => x.d), ...refunds.map((r) => r.d)].filter((d) => d !== 0); if (new Set(days).size < days.length || prior(60) > 20000) continue; hist++;
+      const st = (t: number): any => { const pre = prior(t), past = Math.max(0, pre), due = Math.max(0, nov - Math.max(0, -pre)); return { n: 'z' + t, d: t, v: past + '/' + due, past, claims: [claim('statement', [amt(due, 'statement_balance'), ...(past === 0 ? [amt(0, 'past_due')] : [])], dy(t))] }; };
+      const S = [st(nd), ...(n2 ? [st(n2)] : [])]; if (S.some((x) => x.past > 0)) continue; // a past-due amount for two months names neither (03): left out
+      const ev: any[] = [{ n: 'o1', d: 1, v: 10000, claims: [claim('statement', [amt(10000, 'statement_balance')], dy(1))] }, ...S, ...pays.map((p) => ({ n: p.id, d: p.d, v: p.c, pay: [p.id, p.c, dy(p.d)], key: p.key })), ...dead.map((x) => ({ n: 'r' + x.p.id, after: x.p.id, d: x.d, v: x.p.c, claims: [claim('returned', [amt(x.p.c, 'paid')], dy(x.d), 'payment', { confirmationNumber: x.p.id })] })), ...refunds.map((r, i) => ({ n: 'c' + i, d: r.d, v: r.c, claims: [claim('credit', [amt(r.c, 'credit')], dy(r.d), 'payment')] }))];
+      const truth = Math.max(0, prior(90) + nov); const last = Math.max(nd, n2); const cls = dead.some((x) => x.d > last && x.p.key === SEP) ? 'a September payment back' : dead.some((x) => x.d > last) ? (refunds.length ? 'returned after, refund' : 'returned after') : refunds.some((r) => r.d > last) ? 'refund last' : 'settled';
+      const t = (T[cls] ??= { hist: 0, asked: 0, right: 0, askin: 0, low: 0, high: 0, out: 0, paid: 0 }); t.hist++; let q = false;
+      for (const o of [ev.slice().sort((a, b) => a.d - b.d), ...Array.from({ length: 3 }, () => shuffle(ev))].filter(ok)) { const s = run('cand', start({ kind, owed, occ: [SEP, OCT, NOV, DEC] }), o); const g = [SEP, OCT, NOV].map((k) => rng('cand', s, k)); const lo = g.reduce((a, x) => a + two(x)[0], 0), hi = g.reduce((a, x) => a + two(x)[1], 0); if (lo < hi) q = true;
+        const k = lo < hi ? (lo <= truth && truth <= hi ? 'askin' : 'out') : lo === truth ? 'right' : lo < truth ? 'low' : 'high'; t[k]++; if (hi === 0 && truth > 0) t.paid++; if (k !== 'askin' && k !== 'right') (ex[cls] ??= []).push(`${k} true ${truth} cand ${g.join('+')} nov ${nov} ` + o.map((e: any) => `${e.n}@${e.d}:${e.v}`).join(' ')); }
+      if (q) t.asked++; }
+    out.push(`M ${kind} hist ${hist}`); if (process.env.JS) require('fs').appendFileSync(process.env.JS, JSON.stringify(T) + '\n'); for (const [c, t] of Object.entries(T)) { const xs = (ex[c] ?? []).sort((a, b) => a.length - b.length); const seen = new Set<string>(); const show = xs.filter((l) => { const k = l.split(' ').slice(0, 8).join(' '); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, Number(process.env.SHOW ?? 7)); out.push(`  ${c} ${JSON.stringify(t)}` + show.map((l) => '\n      ' + l).join('')); } }
+  console.log(out.join('\n')); }, 900000);
