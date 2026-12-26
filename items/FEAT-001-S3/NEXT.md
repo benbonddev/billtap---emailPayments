@@ -10,7 +10,7 @@ DC-10 and DC-11 are answered (OWNER-2026-12-24.md). Repairs 1 to 4 are built and
 
 ## In flight
 
-None. The measurements of the last form run again before gate 268 is dispatched. Assignments 268/285, re-gates 32/32, impact rounds 18/20, cycles 31/36, returns 31/40, repair 4 review 3/14, outer 18/31. The owner has the breakdown (fix-C18/FALSE-PAID-2026-12-25.md); final design approval comes after it. Publish only to the item branch. Read OWNER-2026-12-20.md to OWNER-2026-12-25b.md.
+Gate (dispatch 268). The whole measurement runs once more beside it, on the last form. Assignments 268/285, re-gates 32/32, impact rounds 18/20, cycles 31/36, returns 31/40, repair 4 review 3/14, outer 18/31. The owner has the breakdown (fix-C18/FALSE-PAID-2026-12-25.md); final design approval comes after it. Publish only to the item branch. Read OWNER-2026-12-20.md to OWNER-2026-12-25b.md.
 
 ## Existing closing obligations
 
