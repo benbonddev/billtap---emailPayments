@@ -1,0 +1,27 @@
+import { run, start, claim, amt, ret, rng, M } from './drv';
+export const SEP = 'bill-A@2026-09-15', OCT = 'bill-A@2026-10-15', NOV = 'bill-A@2026-11-15', DEC = 'bill-A@2026-12-15';
+export const D = (x: string): string => { const [m, d] = x.split('/'); return `2026-${m!.padStart(2, '0')}-${d!.padStart(2, '0')}`; };
+let c = 0;
+/** own dated statement of the month whose window the date falls in; pd = past due */
+export const S = (on: string, cur: number, pd?: number, o: any = {}): any => ({ n: `S${on}=${cur}${pd === undefined ? '' : '/' + pd}`, d: D(on), sent: D(on), claims: pd !== undefined && pd > 0 ? [claim('past_due', [amt(pd * 100, 'past_due')], D(on)), claim('statement', [amt(cur * 100, 'statement_balance')], D(on), 'statement', o)] : [claim('statement', [amt(cur * 100, 'statement_balance'), ...(pd === undefined ? [] : [amt(pd * 100, 'past_due')])], D(on), 'statement', o)] });
+/** only a due date printed */
+export const U = (sent: string, cur: number, due = '10/15', pd?: number): any => ({ n: `U${sent}=${cur}`, d: D(sent), sent: D(sent), claims: [claim('statement', [amt(cur * 100, 'statement_balance'), ...(pd === undefined ? [] : [amt(pd * 100, 'past_due')])], D(due), 'due')] });
+export const N = (on: string, a: number): any => ({ n: `N${on}=${a}`, d: D(on), sent: D(on), claims: [claim('past_due', [amt(a * 100, 'past_due')], D(on))] });
+export const P = (id: string, a: number, on: string, key = OCT, src = 'reported'): any => ({ n: `P${id}@${on}=${a}${key === OCT ? '' : key.slice(12, 15)}`, d: D(on), key, src, pay: [id, a * 100, D(on)] });
+export const R = (id: string, a: number, on: string): any => ({ ...(ret(`R${id}@${on}`, a * 100, D(on), id) as any), d: D(on) });
+export const RS = (id: string, a: number, on: string): any => ({ n: `RS${id}@${on}`, d: D(on), sent: D(on), claims: [claim('returned', [amt(a * 100, 'paid')], D(on), 'sent', { confirmationNumber: id })] });
+export const C = (a: number, on: string, o: any = {}): any => ({ n: `C@${on}=${a}`, d: D(on), claims: [claim('credit', [amt(a * 100, 'credit')], D(on), 'payment', o)] });
+export const SK = (key = SEP): any => ({ n: 'skip' + key.slice(12, 14), fn: () => [{ kind: 'set_closure', occurrence: key, closedBy: 'skipped' }] });
+export const A = (a: number, on: string, key = OCT): any => ({ n: `A${key.slice(12, 14)}@${on}=${a}`, d: D(on), fn: (m: any, s: any) => m.balanceAnswer(key, a * 100, D(on), s) });
+export const W = (key: string, a: number): any => ({ n: `whole${key.slice(12, 14)}=${a}`, user: [key, a * 100] });
+export const KINDS: Record<string, any> = { fixed: { kind: 'fixed', owed: 10000 }, varies: { kind: 'varies', owed: 9000 }, unset: { kind: 'unset', owed: 0 } };
+const $ = (x: string): string => x.split('..').map((v) => String(Number(v) / 100)).join('..');
+export function show(label: string, evs: any[], o: any = {}): string {
+  const months: string[] = o.months ?? [OCT, NOV]; const occ = o.occ ?? [SEP, OCT, NOV, DEC]; const kinds = o.kinds ?? ['fixed', 'varies']; const out: string[] = [];
+  for (const k of kinds) { const tr: string[] = []; const cfg = { ...KINDS[k], ...(o.owed ? { owed: o.owed } : {}), occ };
+    const s = run('cand', start(cfg), evs, tr); const b = o.built === false ? undefined : (() => { try { return run('built', start(cfg), evs.filter((e) => !('fn' in e) || e.n.startsWith('skip'))); } catch { return undefined; } })();
+    out.push(`  ${k}: ` + months.map((m) => `${m.slice(12, 14)} ${$(rng('cand', s, m))}`).join('  ') + (b === undefined ? '' : `   [built ${months.map((m) => $(rng('built', b, m))).join(' ')}]`) + (o.trace ? '\n      ' + tr.join('\n      ') : '')); }
+  return `${label}\n   ` + evs.map((e) => e.n).join(', ') + '\n' + out.join('\n');
+}
+export const byDate = (evs: any[]): any[] => evs.slice().sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0));
+export { run, start, rng, M };

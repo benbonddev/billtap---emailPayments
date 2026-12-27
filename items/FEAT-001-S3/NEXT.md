@@ -14,7 +14,9 @@ DC-17 is answered (OWNER-2026-12-26b.md): **go on**, with a one-time waiver, for
 
 Closing review C32 (dispatch 277) returned **good with targeted amendments**: Slices 1 to 4 and C13 clear; five findings on C12, all folded (DIAGNOSIS 116). Then my own check of every row against the text, and of the spec's own money scenarios, found one more: a payment after a past-due notice (DIAGNOSIS 117).
 
-Now: the counts are being taken again on this form (the figures in APPROACH, DESIGN and FALSE-PAID-2026-12-26.md are still those of the form C32 read). When they are in: write them, extend the evidence patch and the five-day measurement, write REVIEW-QUESTIONS-C33.md, render, and send **closing review C33** (dispatch 278, a fresh closer, the same brief of six points). "Good as is" on the exact digest is required; another material correction goes to C34. Then the owner's final design approval, with the limits by name (three need his yes).
+The counts are taken again on this form: 38 of 318,243 runs read paid with money owed (117 after check 36, 52 on the form C32 read), all among the 499 of check 29; 95 too high; 20,827 ask. The evidence for the owner's six points is `fix-C18/REVIEW-QUESTIONS-C33.md`; his page is `fix-C18/FALSE-PAID-2026-12-26.md`.
+
+Now: **closing review C33** (dispatch 278, a fresh closer, the same brief of six points). "Good as is" on the exact digest is required; another material correction goes to C34 (at most C36). Then the owner's final design approval, with the limits by name (three need his yes).
 
 ## Existing closing obligations
 

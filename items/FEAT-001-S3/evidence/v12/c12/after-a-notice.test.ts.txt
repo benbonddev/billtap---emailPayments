@@ -1,0 +1,11 @@
+import { S, N, P, R, SEP, OCT, NOV, DEC, KINDS, run, start, rng } from './h';
+const orders = (a: any[]): any[][] => a.length < 2 ? [a] : a.flatMap((x, i) => orders([...a.slice(0, i), ...a.slice(i + 1)]).map((r) => [x, ...r]));
+// A later payment after a past-due notice, worked by hand from the design's text (step 5's bullet; C18-12 (18)).
+const $ = (x: string): string => x.split('..').map((v) => String(Number(v) / 100)).join('..'); const N1 = N('10/22', 20), A = S('10/1', 100);
+const T: [string, any[], string][] = [
+  ['owed before, smaller', [A, N1, P('a', 10, '10/23')], '10'], ['owed before, larger', [A, N1, P('a', 30, '10/23')], '0..20'], ['owed before, explains', [A, N1, P('a', 85, '10/23')], '0..20'], ['owed before, two that make it', [A, N1, P('a', 5, '10/23'), P('b', 15, '10/24')], '0'],
+  ['paid before, smaller', [A, P('p', 100, '10/10'), N1, P('a', 10, '10/23')], '10'], ['paid before, larger', [A, P('p', 100, '10/10'), N1, P('a', 25, '10/23')], '0'], ['no statement, smaller', [N1, P('a', 10, '10/23')], '10'], ['no statement, larger', [N1, P('a', 30, '10/23')], '0..20'],
+  ['paid before, came back, smaller', [A, P('p', 100, '10/10'), R('p', 100, '10/12'), N1, P('a', 10, '10/23')], '10'], ['fee in it', [A, N('10/22', 60), P('a', 50, '10/23')], '10..60'], ['fee in it, more', [A, N('10/22', 60), P('a', 50, '10/23'), P('b', 10, '10/26')], '0..60'], ['little', [A, N('10/22', 5), P('a', 100, '10/23')], '0..5'],
+  ['returned after', [A, P('p', 100, '10/10'), N1, P('a', 10, '10/23'), R('p', 100, '10/25')], '110'],
+];
+test('notice', () => { const out: string[] = []; for (const k of ['fixed', 'varies']) for (const [n, ev, w] of T) { const m = new Map<string, number>(); for (const o of orders(ev)) { const g = $(rng('cand', run('cand', start({ ...KINDS[k], occ: [SEP, OCT, NOV, DEC] }), o), OCT)); m.set(g, (m.get(g) ?? 0) + 1); } if (m.size !== 1 || !m.has(w)) out.push(`NOTICE ${n} [${k}] text ${w}, got ${[...m].map(([a, b]) => a + ' x' + b).join(', ')}`); } console.log(`NOTICE ${T.length * 2} checked\n` + out.join('\n')); });

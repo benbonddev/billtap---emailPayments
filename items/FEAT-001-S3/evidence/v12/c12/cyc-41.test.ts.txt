@@ -1,0 +1,7 @@
+import { S, N, P, R, SEP, OCT, NOV, DEC, KINDS, run, start, rng } from './h'; import { claim, amt } from './drv';
+// 07:383 and 05 CYC-41 through the whole decision: two $50 payments, a statement of Nov 1 with $20 past due, $10 on Nov 3, the same statement again, another $10.
+const $ = (x: string): string => x.split('..').map((v) => String(Number(v) / 100)).join('..');
+test('spec', () => { const out: string[] = []; const base = [P('a', 50, '10/5'), P('b', 50, '10/8'), S('11/1', 100, 20), P('c', 10, '11/3'), S('11/1', 100, 20), P('d', 10, '11/6')];
+  for (const k of ['fixed', 'varies']) for (const own of [false, true]) { const line: string[] = []; const pre = own ? [S('9/25', 100)] : []; for (let i = 2; i <= base.length; i++) line.push($(rng('cand', run('cand', start({ ...KINDS[k], occ: [SEP, OCT, NOV, DEC] }), [...pre, ...base.slice(0, i)]), OCT))); out.push(`CYC-41 ${k}${own ? ' with its own statement' : ''}: ${line.join(', ')} (spec 0, 20, 10, 10, 0)`);
+    for (const [n, d, w] of [['returned Oct 28', '10/28', '10'], ['returned Nov 4', '11/4', '60']] as any[]) out.push(`   ${n}: ${$(rng('cand', run('cand', start({ ...KINDS[k], occ: [SEP, OCT, NOV, DEC] }), [...pre, ...base.slice(0, 4), R('a', 50, d)]), OCT))} (spec ${w})`); }
+  console.log(out.join('\n')); });
