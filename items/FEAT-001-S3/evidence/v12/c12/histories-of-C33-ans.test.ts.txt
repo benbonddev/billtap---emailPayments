@@ -1,0 +1,34 @@
+import { S, U, N, P, R, SEP, OCT, NOV, DEC, KINDS, run, start, rng, A, M } from '../h';
+let seed = Number(process.env.SEED ?? 1); const rnd = (): number => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; const pick = <T,>(xs: readonly T[]): T => xs[Math.floor(rnd() * xs.length)]!;
+const iso = (n: number): string => (n <= 31 ? `10/${n}` : `11/${n - 31}`);
+test('ans', () => {
+  const res: Record<string, number> = {}, ex: Record<string, string[]> = {}; const T = Number(process.env.T ?? 20000);
+  const bump = (k: string, s: string): void => { res[k] = (res[k] ?? 0) + 1; const l = (ex[k] ??= []); l.push(s); l.sort((a, b) => a.length - b.length); if (l.length > 25) l.pop(); };
+  for (let n = 0; n < T; n++) {
+    const kind = pick(['fixed', 'varies']);
+    const ps = Array.from({ length: pick([1, 2, 2, 3]) }, (_, i) => { const day = pick([2, 4, 6, 8, 10, 12]); const mode = pick(['ok', 'ok', 'ok', 'lost', 'post']); const back = mode === 'lost' ? undefined : pick([undefined, undefined, day + 4, day + 9]); return { id: 'abc'[i]!, amt: pick([40, 60, 100]), day, mode, back }; });
+    if (ps.filter((p) => p.mode === 'lost').length > 1) continue;
+    const fee = pick([0, 0, 0, 10]);
+    const bal = (day: number): number => 100 + (day >= 5 ? fee : 0) - ps.reduce((s, p) => s + (p.mode === 'lost' || (p.back !== undefined && p.back <= day) ? 0 : p.day + (p.mode === 'post' ? 2 : 0) <= day ? p.amt : 0), 0);
+    let st = start({ ...KINDS[kind], occ: [SEP, OCT, NOV, DEC] }); const log: string[] = []; let last = 0; let words = 0; let answered = false, rep = false, lastWord = 0, lastWordAmt = -1;
+    const biller = [[1, 'S'], [pick([5, 7]), pick(['S', 'U', 'rem', '-'])], [9, pick(['A', 'A', '-'])], [pick([11, 13]), pick(['S', 'U', 'rem', '-'])], [14, pick(['A', '-'])], [pick([17, 19]), pick(['N', '-', '-'])]] as [number, string][];
+    const all: { day: number; o: number; f: () => any }[] = [];
+    for (const p of ps) { all.push({ day: p.day, o: 0, f: () => P(p.id, p.amt, iso(p.day)) }); if (p.back !== undefined) all.push({ day: p.back, o: 1, f: () => R(p.id, p.amt, iso(p.back!)) }); }
+    for (const [day, t] of biller) if (t !== '-') all.push({ day, o: 2, f: () => {
+      const b = Math.max(0, bal(day));
+      if (t === 'A') { const c = M.cand.combinedOf(OCT, st); if (c.atLeastCents === undefined) return undefined; answered = true; words++; lastWord = day; lastWordAmt = b; last = b; return A(b, iso(day)); }
+      if (t === 'N') { if (b === 0) return undefined; lastWord = day; lastWordAmt = b; return N(iso(day), b); }
+      if (t === 'rem') { if (last === 0) return undefined; rep = true; return U(iso(day), last); }
+      if (t === 'U' && b === last) rep = true; last = b; lastWord = day; lastWordAmt = b; words++; return t === 'S' ? S(iso(day), b) : U(iso(day), b); } });
+    all.sort((x, y) => x.day - y.day || x.o - y.o); let bad = false;
+    for (const e of all) { const v = e.f(); if (v === undefined) continue; log.push(v.n); st = run('cand', st, [v]); }
+    const cy = st.cycles.find((c: any) => c.occurrence === OCT); if (st.cycles.some((c: any) => c.occurrence !== OCT && ((c.ownStated ?? []).length > 0 || (c.shownOwed ?? []).length > 0 || c.balanceAssertion !== undefined))) bad = true; if (bad || cy === undefined) { bump('elsewhere', ''); continue; }
+    const truth = Math.max(0, bal(40)); const c = M.cand.combinedOf(OCT, st); const hi = c.remainingCents / 100, lo = (c.atLeastCents ?? c.remainingCents) / 100;
+    const known = ps.every((p) => p.mode !== 'lost' || p.day < lastWord); const feeShown = fee === 0 || lastWord >= 5;
+    const tag = `${known && feeShown ? 'SHOWN' : 'unshown'}${rep ? ' rep' : ''}${answered ? ' ans' : ''}${ps.some((p) => p.mode === 'post') ? ' post' : ''}`;
+    const standing = ps.reduce((a, p) => a + (p.back === undefined ? p.amt : 0), 0); const unc = standing < 100 && log.some((x) => x.startsWith('S10/1=')) ? ' UNCOVERED' : ''; const label = `[${kind}] ${log.join(', ')} | ${lo === hi ? lo : lo + '..' + hi} true ${truth} {${ps.map((p) => p.id + ':' + p.mode).join(' ')}${fee ? ' fee' : ''}}`;
+    if (lo !== hi) bump(truth < lo || truth > hi ? `ask-outside ${tag}` : `ask ${tag}`, label);
+    else bump(lo === truth ? `right ${tag}` : lo === 0 ? `FALSE-PAID${unc} ${tag}` : lo < truth ? `low ${tag}` : `high ${tag}`, lo === truth ? '' : label);
+  }
+  require('fs').writeFileSync(`/tmp/c33-278/out/ans${process.env.SEED}.json`, JSON.stringify({ res, ex }));
+}, 3000000);

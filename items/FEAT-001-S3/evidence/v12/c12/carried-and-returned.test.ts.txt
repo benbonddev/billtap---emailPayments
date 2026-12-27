@@ -1,0 +1,12 @@
+import { S, U, N, P, R, SEP, OCT, NOV, DEC, KINDS, run, start, rng } from './h';
+const g = (v: 'cand' | 'built', k: string, ev: any[]): string => { const s = run(v, start({ ...KINDS[k]!, occ: [SEP, OCT, NOV, DEC] }), ev); return [OCT, NOV].map((m) => rng(v, s, m).split('..').map((x) => Number(x) / 100).join('..')).join(' / '); };
+test('n', () => { const out: string[] = [];
+ const sh = (n: string, ev: any[]): void => { out.push(`${n}  (Oct / Nov; fixed | varies | built)`); for (let i = 1; i <= ev.length; i++) out.push(`   + ${ev[i - 1].n}  =>  ${['fixed', 'varies'].map((k) => g('cand', k, ev.slice(0, i))).join('  |  ')}  |  ${g('built', 'fixed', ev.slice(0, i))}`); };
+ const A = [S('10/1', 100), P('a', 100, '10/10'), P('c', 100, '10/13'), S('11/1', 0, 0)];
+ sh('V1', [...A, P('b', 100, '11/5', NOV), R('b', 100, '11/8')]);
+ sh('V2', [...A, R('c', 100, '11/2'), P('b', 100, '11/5', NOV), R('b', 100, '11/8')]);
+ sh('V3', [...A, R('c', 100, '11/2'), P('b', 100, '11/7', NOV), S('11/12', 0, 0), R('b', 100, '11/15')]);
+ sh('V4', [S('10/1', 100), P('a', 40, '10/10'), P('d', 100, '10/10'), S('10/12', 0), P('c', 100, '10/13'), S('11/1', 0, 0), R('c', 100, '11/2'), P('b', 100, '11/7', NOV), S('11/12', 0, 0), R('b', 100, '11/15')]);
+ sh('V5 carried 60', [S('10/1', 100), P('a', 100, '10/6'), P('c', 60, '10/26'), S('11/1', 40, 0), R('c', 60, '11/3'), P('b', 40, '11/5', NOV)]);
+ sh('V6 carried 60, next own', [S('10/1', 100), P('a', 100, '10/6'), P('c', 60, '10/26'), S('11/1', 40, 0), R('c', 60, '11/3'), P('b', 100, '11/5', NOV), S('11/12', 0, 0), R('b', 100, '11/15')]);
+ console.log(out.join('\n')); });

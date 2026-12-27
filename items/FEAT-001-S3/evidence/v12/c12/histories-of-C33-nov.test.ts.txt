@@ -1,0 +1,10 @@
+import { S, U, N, P, R, SEP, OCT, NOV, DEC, KINDS, run, start, rng, A } from '../h';
+const f = (ev: any[]): string => ['fixed', 'varies', 'unset'].map((k) => { const s = run('cand', start({ ...KINDS[k]!, occ: [SEP, OCT, NOV, DEC] }), ev); const q = (m: string): string => rng('cand', s, m).split('..').map((x) => Number(x) / 100).join('..'); const b = run('built', start({ ...KINDS[k]!, occ: [SEP, OCT, NOV, DEC] }), ev); return `${k}: Oct ${q(OCT)} Nov ${q(NOV)} (built ${Number(rng('built', b, OCT)) / 100}/${Number(rng('built', b, NOV)) / 100})`; }).join(' | ');
+test('n', () => { const out: string[] = [];
+ for (const day of ['11/3', '10/31', '10/28', '10/26']) for (const pd of [0, 10, 40, 100]) out.push(`paid ${day} on Nov, S11/4=100/${pd}: ` + f([S('10/1', 100), P('a', 100, day, NOV), S('11/4', 100, pd)]));
+ for (const [a, pd] of [[60, 40], [60, 100], [110, 0], [90, 10], [100, 25]] as [number, number][]) out.push(`paid ${a} on 11/3 Nov, S11/4=100/${pd}: ` + f([S('10/1', 100), P('a', a, '11/3', NOV), S('11/4', 100, pd)]));
+ out.push('then the 10 paid on Oct: ' + f([S('10/1', 100), P('a', 100, '11/3', NOV), S('11/4', 100, 10), P('b', 10, '11/6')]));
+ out.push('.. no Oct statement: ' + f([P('a', 100, '11/3', NOV), S('11/4', 100, 10), P('b', 10, '11/6')]));
+ out.push('.. paid 10/28: ' + f([S('10/1', 100), P('a', 100, '10/28', NOV), S('11/4', 100, 10), P('b', 10, '11/6')]));
+ out.push('.. pd first own later stmt: ' + f([S('10/1', 100), S('11/1', 100, 100), P('a', 100, '11/3', NOV), S('11/8', 100, 10), P('b', 10, '11/9')]));
+ console.log(out.join('\n')); });

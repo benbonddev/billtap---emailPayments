@@ -1,0 +1,13 @@
+import { S, U, N, P, R, SEP, OCT, NOV, DEC, KINDS, run, start, rng, A } from '../h';
+const f = (ev: any[]): string => ['fixed', 'varies'].map((k) => k + ' ' + rng('cand', run('cand', start({ ...KINDS[k]!, occ: [SEP, OCT, NOV, DEC] }), ev), OCT).split('..').map((x) => Number(x) / 100).join('..')).join(' | ');
+test('r', () => { const out: string[] = []; const sh = (n: string, base: any[], tail: any[]): void => { out.push(n); for (let i = 0; i <= tail.length; i++) out.push(`   ${i === 0 ? base.map((e) => e.n).join(', ') : '+ ' + tail[i - 1].n}  =>  ${f([...base, ...tail.slice(0, i)])}`); };
+ sh('A no answer, charged again or never arrived', [S('10/1', 100), P('a', 100, '10/2'), S('10/8', 100)], [R('a', 100, '10/10'), U('10/12', 100), P('b', 100, '10/13')]);
+ sh('A2 same, no reminder', [S('10/1', 100), P('a', 100, '10/2'), S('10/8', 100)], [R('a', 100, '10/10'), P('b', 100, '10/13')]);
+ sh('B 110', [S('10/1', 100), P('a', 100, '10/4'), S('10/5', 110)], [R('a', 100, '10/9'), U('10/12', 110), P('b', 110, '10/13')]);
+ sh('C answer then return, reminder, paid', [S('10/1', 100), P('a', 60, '10/4'), S('10/5', 100), A(40, '10/6')], [R('a', 60, '10/9'), U('10/10', 40), P('b', 40, '10/11')]);
+ sh('C2 same, no reminder', [S('10/1', 100), P('a', 60, '10/4'), S('10/5', 100), A(40, '10/6')], [R('a', 60, '10/9'), P('b', 40, '10/11')]);
+ sh('C3 same, then notice of next month', [S('10/1', 100), P('a', 60, '10/4'), S('10/5', 100), A(40, '10/6')], [R('a', 60, '10/9'), U('10/10', 40), P('b', 40, '10/11'), S('11/5', 100, 60)]);
+ sh('D no answer', [S('10/1', 100), P('a', 60, '10/2'), S('10/5', 40)], [R('a', 60, '10/8'), U('10/10', 40), P('b', 40, '10/11')]);
+ sh('E fee stated with the return, reminder', [S('10/1', 100), P('a', 100, '10/5'), S('10/12', 125)], [R('a', 100, '10/13'), U('10/14', 125), P('b', 125, '10/15')]);
+ sh('F paid first, answer', [S('10/1', 100), P('a', 60, '10/4'), S('10/5', 100), A(40, '10/6')], [P('b', 40, '10/8'), R('a', 60, '10/9'), U('10/10', 40)]);
+ console.log(out.join('\n')); });

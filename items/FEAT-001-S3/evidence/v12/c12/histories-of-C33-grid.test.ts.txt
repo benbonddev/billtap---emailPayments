@@ -1,0 +1,40 @@
+import { S, U, N, P, R, SEP, OCT, NOV, DEC, KINDS, run, start, rng, A } from '../h';
+// my own ledger: the biller posts what really reached it; BillTap sees emails and recorded payments.
+type Pay = { id: string; amt: number; day: number; mode: 'ok' | 'lost' | 'post3' | 'rec3' };
+const d = (n: number): string => `10/${n}`;
+const J = Number(process.env.J ?? 0), OF = Number(process.env.OF ?? 1);
+test('grid', () => {
+  const res: Record<string, number> = {}; const ex: Record<string, string[]> = {}; let n = 0;
+  const bump = (k: string, s: string): void => { res[k] = (res[k] ?? 0) + 1; (ex[k] ??= []).length < 40 && ex[k]!.push(s); };
+  const modes: Pay['mode'][] = ['ok', 'lost', 'post3', 'rec3'];
+  const one: Pay[] = []; for (const day of [2, 5, 8, 11, 17, 20]) for (const amt of [40, 60, 100]) for (const mode of modes) one.push({ id: 'a', amt, day, mode });
+  const sets: Pay[][] = [...one.map((p) => [p])];
+  for (const p of one) for (const q of one) if (q.day > p.day && !(p.mode !== 'ok' && q.mode !== 'ok') && p.amt + q.amt <= 140) sets.push([p, { ...q, id: 'b' }]);
+  for (const kind of ['fixed', 'varies']) for (const first of ['S', 'U', '-']) for (const t2 of ['S', 'U', 'N', 'rem', '-']) for (const t3 of ['S', 'U', 'N', 'rem', '-']) for (const fee of [0, 10]) for (const ps of sets) {
+    if (n++ % OF !== J) continue;
+    const bal = (day: number): number => 100 + (day >= 6 ? fee : 0) - ps.reduce((s, p) => s + (p.mode === 'lost' ? 0 : (p.day + (p.mode === 'post3' ? 3 : 0) <= day ? p.amt : 0)), 0);
+    const ev: any[] = []; let last = 0;
+    if (first !== '-') { ev.push(first === 'S' ? S('10/1', 100) : U('10/1', 100)); last = 100; }
+    const word: { day: number; amt: number; t: string }[] = [];
+    for (const [t, day] of [[t2, t2 === 'N' ? 16 : 7], [t3, t3 === 'N' ? 18 : 13]] as [string, number][]) {
+      if (t === '-') continue; const b = Math.max(0, bal(day)); const a = t === 'rem' ? last : b;
+      if (t === 'rem' && last === 0) continue; if (t === 'N' && b === 0) continue;
+      ev.push(t === 'S' ? S(d(day), a) : t === 'N' ? N(d(day), a) : U(d(day), a));
+      if (t !== 'rem') word.push({ day, amt: a, t }); if (t !== 'N') last = a;
+    }
+    for (const p of ps) ev.push(P(p.id, p.amt, d(p.day + (p.mode === 'rec3' ? 3 : 0))));
+    ev.sort((x, y) => (x.d < y.d ? -1 : x.d > y.d ? 1 : 0));
+    const truth = Math.max(0, bal(31));
+    const st = start({ ...KINDS[kind], occ: [SEP, OCT, NOV, DEC] });
+    const fin = run('cand', st, ev); const cy = fin.cycles.find((c: any) => c.occurrence === OCT); if ((cy?.ownStated ?? []).length + (cy?.shownOwed ?? []).length < new Set(ev.filter((e) => /^[SUN]/.test(e.n)).map((e) => e.n)).size) { bump('elsewhere', ''); continue; } const g = rng('cand', fin, OCT); const [lo, hi] = g.includes('..') ? g.split('..').map((v) => Number(v) / 100) as [number, number] : [Number(g) / 100, Number(g) / 100];
+    const abn = ps.map((p) => p.mode).filter((m) => m !== 'ok')[0] ?? 'none';
+    let tag = `${abn}${fee ? '+fee' : ''}`;
+    const ev2 = word.some((w) => w.amt > 0 && (ps.some((p) => p.mode === 'lost' && p.day < w.day) || (ps.every((p) => p.mode !== 'lost') && fee > 0 && w.day >= 6))) ? ' EVID' : ''; const lw = word[word.length - 1]; const against = lw !== undefined && lw.amt > 0 && ps.every((p) => p.day + (p.mode === 'rec3' ? 3 : 0) < lw.day) ? ' AGAINST' : '';
+    const us = ev.filter((e) => /^[SU]/.test(e.n)); const rep = us.some((e, i) => i > 0 && e.n[0] === 'U' && e.n.split('=')[1] === us[i - 1].n.split('=')[1]) ? ' REPEAT-LIMIT' : ''; const label = `[${kind}] ${ev.map((e) => e.n).join(', ')} | says ${lo === hi ? lo : lo + '..' + hi} true ${truth}`;
+    tag += rep; if (lo !== hi) bump(truth < lo || truth > hi ? `ask-outside ${tag}` : `ask ${tag}`, label);
+    else if (lo === truth) bump(`right ${tag}`, '');
+    else if (lo === 0) bump(`FALSE-PAID ${tag}${ev2}${against}`, label);
+    else bump(lo > truth ? `high ${tag}` : `low ${tag}${against}`, label);
+  }
+  require('fs').writeFileSync(`/tmp/c33-278/out/grid${J}.json`, JSON.stringify({ n, res, ex }, null, 1));
+}, 3000000);
