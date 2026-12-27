@@ -331,13 +331,13 @@ made before it may be in it or not. A later
 one that payments account for to the cent tells nothing new: what is owed is the bill less the payments that stand. But a payment made before it that this leaves out may be in it or not: the biller's
 word of that day speaks against it, and that it was made only a day or two before is no ground for "paid" (DC-15; DC-16; closing review C32). The
 same amount once more, in an email with no statement date, is a reminder; another amount shown before, in such an email, may be one. A reminder
-settles nothing: every reading stays as it was (closing review C33). One that nothing else accounts for
+settles nothing: every reading stays as it was (closing review C33); a refund BillTap was told of, or money another month may have taken, that accounts for its amount stands beside them (closing review C34). One that nothing else accounts for
 shows a charge or credit no email named; it is read by itself, and a payment dated within five days of it, either way, may or may not be in it, since a biller posts
 late and a user records late (03:33). For the same reason a payment dated up to five days after a $0.00 is in it where that $0.00 needs it. What was paid
 beyond the bill stays a credit under a $0.00, so a payment that comes back is owed only as far as the others leave the bill uncovered (MN-04).
 Once there is a later word on another month of the bill, BillTap can't show that credit is still there, and asks (D-018). Money
 recorded on one month may have paid an older one, which the biller takes first: this month's own statement or the older month's own figures may show it, and
-then BillTap asks. And money may have been refunded. A refund an email told of moves nothing by itself (MN-13). A
+then BillTap asks. A month's own payments explain its clearing first, and one payment clears one month. And money may have been refunded. A refund an email told of moves nothing by itself (MN-13). A
 later statement may hold it, and where a payment comes back and is not made good it counts, so BillTap asks (D-017; DC-15).
 A statement that prints only a due date gives its figures as of the day its email was sent (03:21). Where every reading gives one figure, that is what the cycle owes. Where they give two, D-017 applies.
 BillTap's amount stands for the bill where the bill is not marked as varying and no statement shows another amount. Where that amount is below the

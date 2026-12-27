@@ -564,3 +564,14 @@ All four are pre-existing at baa5d7c and before C10a, and are named in C10d as o
 - Tried on a throwaway build: each matched refund kept on the cycle (`note_refund`), and a credit under a $0.00 taken to be paid back by that much, so the return asks, $0 or $100. It works, and changes the stored changes of every refund decision: 35 built tests, S-39's MN-13 rows among them.
 - To settle: whether the answer "Still paid" should record it instead (S6), which changes no decision. The owner is asked whether the limit stands (DC-15).
 - Settled: the owner declined it (OWNER-2026-12-25b.md). Rule 12 of C12: a refund is money that went back on its own day (gate 266), kept as `note_credit`; rule 13 for the next bill.
+
+## X64. One month behind is told a month too much, growing with each statement (P1 proposed; found by closing review C34; to the owner by name)
+- $100 a month. September never paid, October's $100 paid Oct 5, November's statement of Nov 4 with $100 and $100 past due: BillTap shows $100 for each of the three months, $300. True $200. The same again in December: $400 against $200. As built at 9a63d7d, and not touched by this repair.
+- Cause: a later bill's past-due amount becomes the balance of the month before that bill, and nothing lowers the months before it, though the email's amount is all that is owed from before.
+- It never reads paid. The risk is a month paid twice.
+- It ends when a statement shows $0.00 past due.
+- To settle: whether the older open months together owe no more than that amount, oldest first; what a user's own answer on one of them then says; and what the reminders of the months it lowers do. Specs to read first: 03 "Balance as of the statement", 07 steps 4 and 5, 05 CYC-41.
+
+## X65. A fee named only in a returned payment's own email is dropped (P2 proposed; found by triage and named by closing review C33; to the owner by name)
+- "Your payment was returned, and a $29 fee has been charged" (02:215, 02:237). No field carries the fee, so the month owes the payment and not the fee, until the next statement or notice.
+- To settle: the claim's amount kind, its record and codec, and whether the fee is a figure of the month or an amount added to it.
