@@ -2504,11 +2504,13 @@ It rebuilt both rules from the text: 144,000 runs against its own ledger with no
   - *But a payment can't clear two months.* September missed, and each later month paid just before its bill: September took October's payment and October takes November's. What may have gone to an older month no longer explains this one, so November asks. The question moves on by a month until the user answers once.
   - *A month skipped while it had two figures* may still have owed the higher one.
   - 1,300 accounts of six months: on the form C34 read 19 read paid with money owed; now 3, each a payment on the very day of a first statement, for another amount (limit).
+  - *Four more turns of the same arithmetic,* each found by drawing accounts until nothing was left outside a stated limit, each worked by hand before it was changed: where a statement of the payment's own day gives the same amount again, the payment may be in it (rule 2), as rule 3 has it; a reading that holds money which left holds payments of as much; a payment that came back counts in full, whichever month it had paid; and an older month owes again what a later month's payment had brought it, once that comes back. No accepted row moved.
+  - *Weighed and not taken:* one sentence in place of all this, "a fall is the higher figure the month had just before, less the new one". It is shorter to read. To build it, every month has to be worked again as of every earlier figure, of every other month too. The arithmetic leaves nothing outside the stated limits in the accounts drawn.
 - *F3, Medium: a refund, then a reminder.* One rule said $0, another $100, and the trial both. By DC-15 it is both: two emails speak against "paid". The same for money that a skipped month may have taken. A $40 refund with a reminder of $100 stays $0, as the owner decided (MN-13).
 - *A skip ends where a later month is shown clear,* in rule 13 as in rule 14. And one whose price nobody knows may have taken any amount, if nothing was paid on it (rule 14 said so; the trial did not).
 - *F4, Medium: one month behind is told a month too much, and more each month.* As built. A limit with its size, a ticket of its own (X64), and a line for the owner by name. No new rule here: it changes what older months owe, which this repair does not touch.
 - *F5:* the owner's page. *F6:* the overview, the residual risks, Slice 5's "Preserve" and the two sentences on credits say what the rules say.
-- *Checked:* 55 checks worked by hand first (`rows-of-C34`), in every order; every earlier list: no row moved; the built tests: the same 56 expected values.
+- *Checked:* 65 checks worked by hand first (`rows-of-C34`), in every order; every earlier list: no row moved; the built tests: the same 56 expected values.
 - *Accounts with everything told by email, payments on a statement's day among them.* @ACC@
 - *Six months at a time* (`accounts-of-six-months`): @SIX@
 - *Counts on this form.* @COUNTS@
