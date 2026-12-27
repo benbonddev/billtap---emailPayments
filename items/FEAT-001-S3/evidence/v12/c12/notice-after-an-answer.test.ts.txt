@@ -1,0 +1,7 @@
+import { S, N, P, R, A as ANS, SEP, OCT, NOV, DEC, KINDS, run, start, rng } from './h';
+const $ = (x: string): string => x.split('..').map((v) => String(Number(v) / 100)).join('..'); const N1 = N('10/22', 20), A = S('10/1', 100);
+test('t', () => { const out: string[] = []; const T: [string, any[], string][] = [
+ ['nothing due, 10', [A, P('p', 100, '10/10'), ANS(0, '10/12'), N1, P('a', 10, '10/23')], '10'], ['nothing due, 30', [A, P('p', 100, '10/10'), ANS(0, '10/12'), N1, P('a', 30, '10/23')], '0'], ['nothing due, 25', [A, P('p', 100, '10/10'), ANS(0, '10/12'), N1, P('a', 25, '10/23')], '0'],
+ ['100 answered, 10', [A, ANS(100, '10/12'), N1, P('a', 10, '10/23')], '10'], ['100 answered, 30', [A, ANS(100, '10/12'), N1, P('a', 30, '10/23')], '0..20'], ['100 answered, 85', [A, ANS(100, '10/12'), N1, P('a', 85, '10/23')], '0..20'],
+ ['100 answered, no statement, 10', [ANS(100, '10/12'), N1, P('a', 10, '10/23')], '10'], ['$0 own then notice, 10', [A, P('p', 100, '10/5'), S('10/8', 0), N1, P('a', 10, '10/23')], '10'], ['$0 own then notice, 25', [A, P('p', 100, '10/5'), S('10/8', 0), N1, P('a', 25, '10/23')], '0'] ];
+ for (const k of ['fixed', 'varies']) for (const [n, ev, w] of T) { const g = $(rng('cand', run('cand', start({ ...KINDS[k], occ: [SEP, OCT, NOV, DEC] }), ev), OCT)); out.push(`${g === w ? 'ok ' : 'NOT'} ${n} [${k}] text ${w} got ${g}`); } console.log(out.join('\n')); });
