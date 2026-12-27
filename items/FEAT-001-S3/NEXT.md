@@ -10,13 +10,13 @@ DC-10 and DC-11 are answered (OWNER-2026-12-24.md). Repairs 1 to 4 are built and
 
 ## In flight
 
-DC-17 is answered (OWNER-2026-12-26b.md): **go on**, with a one-time waiver, for C12 alone, of the cleared gate before the final review. No limit moves: re-gates 36/36 (closed), assignments 278/285, impact rounds 19/20, cycles 33/36, returns 33/40, repair 4 review 3/14, outer 18/31.
+DC-17 is answered (OWNER-2026-12-26b.md): **go on**, with a one-time waiver, for C12 alone, of the cleared gate before the final review. No limit moves: re-gates 36/36 (closed), assignments 279/285, impact rounds 19/20, cycles 34/36, returns 34/40, repair 4 review 3/14, outer 18/31.
 
-Closing review C32 (dispatch 277) returned **good with targeted amendments**: Slices 1 to 4 and C13 clear; five findings on C12, all folded (DIAGNOSIS 116). Then my own check of every row against the text, and of the spec's own money scenarios, found one more: a payment after a past-due notice (DIAGNOSIS 117).
+Closing reviews C32 (dispatch 277) and C33 (278) each returned **good with targeted amendments**: Slices 1 to 4 and C13 clear; five findings each on C12, all folded (DIAGNOSIS 116 to 118). C33's two High findings (a reminder that closed an open question; an older month that took this month's payment, forgotten) led to a test of accounts in which nothing is hidden, `accounts-in-full`, and three more folds of the same cause before it goes back.
 
-The counts are taken again on this form: 38 of 318,243 runs read paid with money owed (117 after check 36, 52 on the form C32 read), all among the 499 of check 29; 95 too high; 20,827 ask. The evidence for the owner's six points is `fix-C18/REVIEW-QUESTIONS-C33.md`; his page is `fix-C18/FALSE-PAID-2026-12-26.md`.
+The counts are taken again on this form: 36 of 318,243 runs read paid with money owed (117 after check 36), all among the 499 of check 29; 88 too high; 20,813 ask. The evidence for the owner's six points is `fix-C18/REVIEW-QUESTIONS-C34.md`; his page is `fix-C18/FALSE-PAID-2026-12-26.md`.
 
-Now: **closing review C33** is running (dispatch 278, a fresh closer, the same brief of six points). "Good as is" on the exact digest is required; another material correction goes to C34 (at most C36). Then the owner's final design approval, with the limits by name (three need his yes).
+Now: **closing review C34** is running (dispatch 279, a fresh closer, the same brief of six points). "Good as is" on the exact digest is required; another material correction goes to C35 (at most C36). Then the owner's final design approval, with the limits by name: three need his yes, and so does putting off the fee named in a return's own email.
 
 ## Existing closing obligations
 

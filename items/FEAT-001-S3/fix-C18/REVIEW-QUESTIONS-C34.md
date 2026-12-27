@@ -20,7 +20,7 @@ Closing review C32 read items 1 to 4, and C33 items 1 to 6; each asked for five 
    - Rows of C18-12 that older rules had left behind: (9), (41), (43), (50), (54), (60), (62), and those that the new text of rule 2 moves, (36), (44), (66) and (67).
 6. *A payment after a past-due notice* (DIAGNOSIS 117; step 5's bullets under "What stays from the earlier form"). The text broke the spec's own example (07:383; 05 CYC-41). Now such a payment comes off the notice, and may be in it only where something was owed before it, and it explains the notice or is more than it asks for. Rows (18) and (37); one more sentence in the limit on a payment recorded late.
 7. *The corrections after C33* (DIAGNOSIS 118):
-   - Rule 2: a reminder settles nothing. Every real reading stays as it was, and for rules 12 to 14 the email is no figure of the biller's.
+   - Rule 2: a reminder settles nothing. Every real reading stays as it was, and for rules 12 and 14 the email is no figure of the biller's.
    - Rule 3: that a return was already in a figure is said of that figure alone.
    - Rule 1: where a payment entered a week late completes the sum, the ordinary readings stay beside it.
    - Rule 14, out of this month: the first statement holds all the payments before it together with the money that may have gone, whatever the two amounts are; the reading stays under a later $0.00; and *new,* an older month's own notice or statement can show that this month's payment went there, after this month's last statement. If that payment comes back, the older month may owe it again.
@@ -48,7 +48,7 @@ Closing review C32 read items 1 to 4, and C33 items 1 to 6; each asked for five 
 | Triage 25, H1: a skip counted only once the month had been "paid as much" | read paid | Rule 14: any payment's day | (66) |
 | Triage 25, H2: a payment and "the whole bill" on one day | words | Rule 13, first bullet | (66) |
 | C32: a payment left out by a dated statement taken as cover | read paid | Rule 2, "A payment that it leaves out" | (67), (54), (60) |
-| C32: a reminder of an amount before the last owed as a fact | too high | Rule 2, "Any other amount shown for the bill before" | (67) |
+| C32: a reminder of an amount before the last owed as a fact | too high | Rule 2, "Where no real reading leaves that amount" | (67) |
 | C32: a skipped month outside the read | read paid | B3, the read | (66) |
 | C32: rows left behind by later rules; limit 2 too narrow | words | C18-12; the limit | as listed above |
 | C33: a reminder closed an open question | read paid | Rule 2, "It settles nothing" | (68) |
@@ -90,7 +90,7 @@ The big test (`ledger-adversarial`) draws 318,243 runs with a fixed seed. The hi
 - *The 36, by cause* (each history run again with one thing put right): 23 BillTap's own amount for the bill is wrong; 6 a charge that no email named; 7 a payment on record under a later day than it was made. None depends on the reading order.
 - *What BillTap holds against "paid" in them:* in 6, the same amount again with only a due date (limit 1 of point 6). In 4, a second dated statement on the very day for which a payment was entered late. In the other 26, nothing.
 - In the other tests: two months of one account 0, three months 0, everything together 0, payments the biller never got 0 of 11,400 (137 at check 36), ordinary months 0 of 60,000. Of 20,000 histories with a returned payment (`paid-twice`): 411 as built, 67 with the five-day exception, 2 without it. In `last-word`, 40,465 drawn months whose last dated statement asks for money: none reads paid, unless what was paid since covers it.
-- *Where nothing is hidden* (`accounts-in-full`): two months of one account with every return, refund, fee and notice told by email, reminders, prepayments, and the user's answers read off the biller's page. In the last 44,000 accounts none reads paid with money owed where both months' bills were read. In 18 the sum is too low and still owed: a price BillTap does not know, an answer given on the day of a payment on the other month, or a late fee that hides a part of a fall (limits). Where November's bill was never read, 61 read paid: an unread bill, a fee nobody told of, or a payment for October recorded on November.
+- *Where nothing is hidden* (`accounts-in-full`): two months of one account with every return, refund, fee and notice told by email, reminders, prepayments, and the user's answers read off the biller's page. In the last 44,000 accounts none reads paid with money owed where both months' bills were read. In 18 the sum is too low and still owed: a price BillTap does not know, an answer given on the day of a payment on the other month, or a late fee that hides a part of a fall (limits). Where November's bill was never read, 61 read paid: an unread bill, a fee nobody told of, or a payment for October recorded on November. In 18,000 more, each read in a random order, none reads paid once both bills were read.
 
 ## 4. The balances stated too high
 
