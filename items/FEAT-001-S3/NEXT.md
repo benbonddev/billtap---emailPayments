@@ -10,13 +10,11 @@ DC-10 and DC-11 are answered (OWNER-2026-12-24.md). Repairs 1 to 4 are built and
 
 ## In flight
 
-DC-17 is answered (OWNER-2026-12-26b.md): **go on**, with a one-time waiver, for C12 alone, of the cleared gate before the final review. No limit moves: re-gates 36/36 (closed), assignments 276/285, impact rounds 19/20, cycles 31/36, returns 31/40, repair 4 review 3/14, outer 18/31.
+DC-17 is answered (OWNER-2026-12-26b.md): **go on**, with a one-time waiver, for C12 alone, of the cleared gate before the final review. No limit moves: re-gates 36/36 (closed), assignments 277/285, impact rounds 19/20, cycles 32/36, returns 32/40, repair 4 review 3/14, outer 18/31.
 
-Impact round c19 (19/20) is done and folded (DIAGNOSIS 115). It gave S6 one obligation, the reach of a bill's read (B3). And the owner's sixth point changed one clause before the final review: the same amount stated again is a reminder only where its email prints no statement date (rule 2, C18-12 (67)). 76 of the 117 false "paid" held such a dated statement.
+Closing review C32 (dispatch 277) returned **good with targeted amendments**: Slices 1 to 4 and C13 clear; five findings on C12, all folded (DIAGNOSIS 116). Then my own check of every row against the text, and of the spec's own money scenarios, found one more: a payment after a past-due notice (DIAGNOSIS 117).
 
-The counts are taken again on that form: 52 of 318,243 runs read paid with money owed (117 before), 92 too high (119). Of the 499 of check 29, 51 are left, and 1 of the 20 that were not among them. The evidence for the owner's six points is `fix-C18/REVIEW-QUESTIONS-C32.md`; his page is `fix-C18/FALSE-PAID-2026-12-26.md`.
-
-Now: closing review C32 (dispatch 277) of the rendered handoff, whose brief carries the six points and names what changed after check 36. "Good as is" on the exact digest is required; a material correction goes to a fresh closer. Then the owner's final design approval, with the limits by name (three need his yes).
+Now: the counts are being taken again on this form (the figures in APPROACH, DESIGN and FALSE-PAID-2026-12-26.md are still those of the form C32 read). When they are in: write them, extend the evidence patch and the five-day measurement, write REVIEW-QUESTIONS-C33.md, render, and send **closing review C33** (dispatch 278, a fresh closer, the same brief of six points). "Good as is" on the exact digest is required; another material correction goes to C34. Then the owner's final design approval, with the limits by name (three need his yes).
 
 ## Existing closing obligations
 
