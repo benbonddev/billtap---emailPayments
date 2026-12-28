@@ -1,6 +1,6 @@
-// What the engine drops before C12 (X66, X67, X69, X70; DIAGNOSIS 121), and C12 once the missing fact is given to it (DC-18, condition 4).
+// What the engine drops before C12 (X66, X67, X69, X70; DIAGNOSIS 121), X68's forms (a) and (b), and C12 once the missing fact is given to it (DC-18, condition 4).
 // Each row: the history; the months read; what the biller has open on them at the end (worked by hand, oldest month paid first); what the trial gives.
-import { S, N, P, R, SK, SEP, OCT, NOV, DEC, KINDS, run, start, rng, D } from './h'; import { claim, amt } from './drv';
+import { S, N, P, R, A, SK, SEP, OCT, NOV, DEC, KINDS, run, start, rng, D } from './h'; import { claim, amt } from './drv';
 const $ = (x: string): string => x.split('..').map((v) => String(Number(v) / 100)).join('..');
 const F = [SEP, OCT, NOV, DEC], G = [OCT, NOV, DEC]; const M1 = { ...S('9/1', 100), n: 'S9/1=100' }, m9 = P('m', 100, '9/5', SEP), O1 = S('10/1', 100, 0);
 const E = (n: string, kind: string, amounts: any[], on: string, dm = 'payment', o: any = {}, sent?: string): any => ({ n, d: D(sent ?? on), ...(sent === undefined ? {} : { sent: D(sent) }), claims: [claim(kind, amounts, D(on), dm, o)] });
@@ -19,6 +19,10 @@ const T: [string, any[], string[], string[], string, string[]][] = [
   ['X70 (a) a receipt: 40 left', [M1, m9, O1, E('receipt 100, balance 40', 'received', [amt(10000, 'paid'), amt(4000, 'balance')], '10/12', 'payment', { confirmationNumber: 'a' })], F, [OCT], '40', ['0']],
   ['X70 (a) a receipt: amount due 40', [M1, m9, O1, E('receipt 100, due 40', 'received', [amt(10000, 'paid'), amt(4000, 'due')], '10/12', 'payment', { confirmationNumber: 'a' })], F, [OCT], '40', ['0']],
   ['X70 (b) a bounce: amount now due 129', [M1, m9, O1, P('a', 100, '10/5'), E('bounce of a, due 129', 'returned', [amt(10000, 'paid'), amt(12900, 'due')], '10/9', 'payment', { confirmationNumber: 'a' }), P('b', 100, '10/10')], F, [OCT], '29', ['0']],
+  // X68, in rule 14: recorded a month ahead. The plain case asks; the three forms do not
+  ['X68 the plain case', [M1, m9, O1, P('o', 100, '10/5'), S('11/1', 100, 0), P('b', 100, '11/9', DEC), A(0, '11/10', NOV), R('b', 100, '11/20')], F, [NOV], '100', ['0..100']],
+  ['X68 (a) after a true "Nothing due"', [M1, m9, O1, S('11/1', 100, 100), P('a', 100, '11/3', NOV), S('11/8', 100, 0), P('b', 100, '11/9', DEC), A(0, '11/10', NOV), R('b', 100, '11/20')], F, [NOV], '100', ['0']],
+  ['X68 (b) cleared by the bill between', [M1, m9, O1, P('x', 60, '10/5'), S('11/1', 100, 40), P('y', 40, '11/4', DEC), S('11/6', 100, 0), R('y', 40, '11/8')], F, [OCT], '40', ['0']],
   // condition 4: the missing fact given
   ['X66 given: a month before, left open', [S('10/1', 100, 100), P('a', 100, '10/5'), N('10/9', 100)], F, [SEP, OCT], '100 in all', ['100', '0']],
   ['X66 given: that month skipped', [S('10/1', 100, 100), SK(SEP), P('a', 100, '10/5')], F, [OCT], '100', ['0..100']],

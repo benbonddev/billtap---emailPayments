@@ -184,7 +184,7 @@ An independent assessment sorted these by your own words of December 25 and 26. 
 
 17. *The next repair, before this part of the module closes* (X55, with X68).
     - *X55:* the first $0.00 of a month is the one kept. Emails read out of order, or money that comes and bounces between two $0.00 bills, can still read paid.
-    - *X68:* you record a payment on December before December's bill is out, the biller uses it for November, and it bounces. BillTap shows December as owing. November, which is late, reads paid until the next bill. Three uncommon forms.
+    - *X68:* you record a payment on December before December's bill is out, the biller uses it for November, and it bounces. In the plain case BillTap asks. In three uncommon ones it shows December as owing, and November, which is late, reads paid until the next bill.
 
 *None of them upsets the rule itself* (your fourth condition). I gave the rule the missing fact in each of lines 13 to 16, and it was right or asked. The second half of line 17 is a small gap in the rule, and its repair adds to it. X66 has to be designed together with line 12, or the next bill would say a month too much.
 
