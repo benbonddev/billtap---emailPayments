@@ -23,7 +23,7 @@ The counts are taken again on this form: 36 of 318,243 runs read paid with money
 - For the owner's list, beside B2: one email with a payment, its return and its retry can show the bill paid with nothing said, as before this repair, until X43 is built (adjudication 4).
 
 - D-016 to D-019 are recorded in decisions/DECISIONS.md on this branch only. Carry them to main and render at the merge.
-- **At the merge, on main (D-019):** queue BUG-001 (X66) and BUG-002 (X67), and make FEAT-002, which carries the acceptance for host integration, depend on both. File X42, X39, X43, X64 and X65 the same way, and give each its `item` in `context/release-blockers.json`.
+- **At the merge, on main (D-019):** queue BUG-001 (X66), BUG-002 (X67), BUG-003 (X69) and BUG-004 (X70), and make FEAT-002, which carries the acceptance for host integration, depend on all four. File X42, X39, X43, X64 and X65 the same way, and give each its `item` in `context/release-blockers.json`.
 - **Before S3 closes:** X55's repair with X68 in it; `npm run release-gate -- FEAT-001-S3` must exit 0.
 - **Standing, DC-18 condition 4:** if work on X66 or X67 shows that it undermines C12, or would mean significant rework later, stop and bring it forward. First look, 2026-12-28: neither does (each defect's last section). X66 is to be designed with X64.
 - `scripts/release-gate.mjs` and its tests are new code, not yet reviewed by anyone else. They go into the next blind code review.

@@ -593,3 +593,11 @@ All four are pre-existing at baa5d7c and before C10a, and are named in C10d as o
 - It does not undermine C12. One field that C12 adds, `shownOwed`, would take an optional amount.
 
 ## X68. Part of X55 since DC-18 (2026-12-28): see there
+
+## X69. A bounce of a payment that BillTap has no record of is told once and then forgotten (P1, release blocker **proposed**; found by the coordinator's check of what the engine drops, 2026-12-28; to the owner by name)
+- The defect, three forms, expected behavior, components and acceptance criteria: `items/BUG-003-bounce-of-unknown-payment.md`.
+- It does not undermine C12: with the unseen payment on record C12 gives the right figures.
+
+## X70. What a receipt or a bounce email says is still owed is not read (P1, release blocker **proposed**; found with X69; to the owner by name)
+- The defect, two forms, expected behavior, components and acceptance criteria: `items/BUG-004-balance-on-a-receipt.md`.
+- It does not undermine C12: with the amount given as a figure of that day C12 asks. Neighbor of X65, where the record has no field for the fee.

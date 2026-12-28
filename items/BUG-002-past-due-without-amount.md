@@ -32,6 +32,11 @@ False "paid" until the next bill. **With "$100.00" in the same email** BillTap r
 
 The same where the email has several amounts and none with a known label: 02:239 then gives no amount.
 
+**Two more forms of it,** found on 2026-12-28 by the coordinator's check of every email that the engine drops. Run in the same way.
+
+- *A past-due email that gives an amount and only a due date.* "Your account is past due. $100.00 was due Oct 15", sent Oct 22, in the same history: BillTap dates it by the due date, asks "Which payment failed?" about **September**, and **October stays $0**. Read before the payment, with $110 past due, it leaves October at $100, and $100 paid Oct 24 closes it with $10 owed. Dated by the day it was sent, BillTap has both right.
+- *"No payment received for your October bill."* It has no role at all: the specs put it under Other, which never changes a bill (02:196, 02:202; 05 ROLE-09). So a verified email that says October is not paid is not read.
+
 ## Why it happens
 
 - The subject alone can make an email past due (02:118, 02:198), and an email may give no amount (02:239).
@@ -48,7 +53,9 @@ From D-018, 00 principles 5 and 7, and 03:160.
 4. A payment dated after the email is not contradicted (03:160).
 5. No payment is marked failed by it (03:160).
 
-**For the design to settle:** which of several payments is in doubt, and what the question says; whether 03 step 6 needs a recorded deviation.
+6. An email that prints only a due date is dated by the day it was sent, and is about the month that was due then.
+
+**For the design to settle:** which of several payments is in doubt, and what the question says; whether 03 step 6, and 02:202 for "No payment received", need a recorded deviation.
 
 ## Affected components
 
@@ -74,7 +81,8 @@ Each through scenarios written and worked blind from the biller's ledger, on a f
 7. A bill whose amount BillTap doesn't know: it asks for the amount and states none.
 8. An unverified email: Review, as today. A verified one from spam counts (03:42). "You have no past due balance" is not one (ROLE-04).
 9. The same email again asks nothing more. Replay gives the same decision.
-10. The rows of C18-12 and every built test stand, or change through a reviewed supplement.
+10. Both further forms: from the day the email was sent October is not settled, and no question is about September.
+11. The rows of C18-12 and every built test stand, or change through a reviewed supplement.
 
 ## Effect on C12, checked on 2026-12-28 (DC-18, condition 4)
 

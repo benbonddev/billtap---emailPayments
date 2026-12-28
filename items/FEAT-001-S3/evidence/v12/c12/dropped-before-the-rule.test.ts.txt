@@ -1,0 +1,35 @@
+// What the engine drops before C12 (X66, X67, X69, X70; DIAGNOSIS 121), and C12 once the missing fact is given to it (DC-18, condition 4).
+// Each row: the history; the months read; what the biller has open on them at the end (worked by hand, oldest month paid first); what the trial gives.
+import { S, N, P, R, SK, SEP, OCT, NOV, DEC, KINDS, run, start, rng, D } from './h'; import { claim, amt } from './drv';
+const $ = (x: string): string => x.split('..').map((v) => String(Number(v) / 100)).join('..');
+const F = [SEP, OCT, NOV, DEC], G = [OCT, NOV, DEC]; const M1 = { ...S('9/1', 100), n: 'S9/1=100' }, m9 = P('m', 100, '9/5', SEP), O1 = S('10/1', 100, 0);
+const E = (n: string, kind: string, amounts: any[], on: string, dm = 'payment', o: any = {}, sent?: string): any => ({ n, d: D(sent ?? on), ...(sent === undefined ? {} : { sent: D(sent) }), claims: [claim(kind, amounts, D(on), dm, o)] });
+const back = (a: number, on: string): any => E(`bounce, no such payment ${on}=${a}`, 'returned', [amt(a * 100, 'paid')], on);
+const T: [string, any[], string[], string[], string, string[]][] = [
+  // the defects: true, then what is given today and with C12
+  ['X66 a month before the first is past due', [S('10/1', 100, 100), P('a', 100, '10/5'), N('10/9', 100)], G, [OCT], '100', ['0']],
+  ['X67 a past-due email with no amount', [M1, m9, O1, P('a', 100, '10/5'), E('past due, no amount', 'past_due', [], '10/22', 'statement', {}, '10/22')], F, [OCT], '100', ['0']],
+  ['X67 with an amount and only a due date', [M1, m9, O1, P('a', 100, '10/5'), E('past due 100, due Oct 15', 'past_due', [amt(10000, 'past_due')], '10/15', 'due', {}, '10/22')], F, [OCT], '100', ['0']],
+  ['X67 the same, read before the payment', [M1, m9, O1, E('past due 110, due Oct 15', 'past_due', [amt(11000, 'past_due')], '10/15', 'due', {}, '10/22'), P('a', 100, '10/24')], F, [OCT], '10', ['0']],
+  ['X69 (a) an older month\'s unseen payment bounces, this month open', [M1, O1, back(100, '10/8'), P('a', 100, '10/10')], F, [SEP, OCT], '100 in all', ['0', '0']],
+  ['X69 (a) the older month not listed', [O1, back(100, '10/4'), P('a', 100, '10/5')], G, [OCT], '100', ['0']],
+  ['X69 (b) a part of this month, unseen, bounces', [M1, m9, O1, S('10/12', 60, 0), back(40, '10/14'), P('a', 60, '10/15')], F, [OCT], '40', ['0']],
+  ['X69 (b) read after the rest is paid', [M1, m9, O1, S('10/12', 60, 0), P('a', 60, '10/13'), back(40, '10/16')], F, [OCT], '40', ['0']],
+  ['X69 (c) a second bounce taken for the first', [M1, m9, O1, P('a', 100, '10/2'), back(100, '10/5'), S('10/8', 0, 0), back(100, '10/12')], F, [OCT], '100', ['0']],
+  ['X70 (a) a receipt: 40 left', [M1, m9, O1, E('receipt 100, balance 40', 'received', [amt(10000, 'paid'), amt(4000, 'balance')], '10/12', 'payment', { confirmationNumber: 'a' })], F, [OCT], '40', ['0']],
+  ['X70 (a) a receipt: amount due 40', [M1, m9, O1, E('receipt 100, due 40', 'received', [amt(10000, 'paid'), amt(4000, 'due')], '10/12', 'payment', { confirmationNumber: 'a' })], F, [OCT], '40', ['0']],
+  ['X70 (b) a bounce: amount now due 129', [M1, m9, O1, P('a', 100, '10/5'), E('bounce of a, due 129', 'returned', [amt(10000, 'paid'), amt(12900, 'due')], '10/9', 'payment', { confirmationNumber: 'a' }), P('b', 100, '10/10')], F, [OCT], '29', ['0']],
+  // condition 4: the missing fact given
+  ['X66 given: a month before, left open', [S('10/1', 100, 100), P('a', 100, '10/5'), N('10/9', 100)], F, [SEP, OCT], '100 in all', ['100', '0']],
+  ['X66 given: that month skipped', [S('10/1', 100, 100), SK(SEP), P('a', 100, '10/5')], F, [OCT], '100', ['0..100']],
+  ['X67 given: the amount', [M1, m9, O1, P('a', 100, '10/5'), N('10/22', 100)], F, [OCT], '100', ['100']],
+  ['X69 (a) given: the unseen payment', [M1, O1, P('u', 100, '9/10', SEP), R('u', 100, '10/8'), P('a', 100, '10/10')], F, [SEP, OCT], '100 in all', ['100', '0']],
+  ['X69 (b) given', [M1, m9, O1, P('u', 40, '10/8'), S('10/12', 60, 0), R('u', 40, '10/14'), P('a', 60, '10/15')], F, [OCT], '40', ['40']],
+  ['X69 (c) given', [M1, m9, O1, P('a', 100, '10/2'), R('a', 100, '10/5'), P('u', 100, '10/6'), S('10/8', 0, 0), R('u', 100, '10/12')], F, [OCT], '100', ['100']],
+  ['X70 (a) given as a figure of that day', [M1, m9, O1, P('a', 100, '10/12'), S('10/12', 40, 0)], F, [OCT], '40', ['0..40']],
+  ['X70 given: nothing left', [M1, m9, O1, P('a', 100, '10/12'), S('10/12', 0, 0)], F, [OCT], '0', ['0']],
+  ['X70 (b) given: 129 stated after the bounce', [M1, m9, O1, P('a', 100, '10/5'), R('a', 100, '10/9'), S('10/10', 129, 0), P('b', 100, '10/11')], F, [OCT], '29', ['29..129']],
+];
+test('what is dropped before the rule', () => { const out: string[] = []; let bad = 0;
+  for (const [n, ev, occ, months, truth, want] of T) for (const k of ['fixed', 'varies']) { const st = run('cand', start({ ...KINDS[k], occ }), ev); const got = months.map((m) => $(rng('cand', st, m))); const ok = got.join() === want.join(); if (!ok) bad++; out.push(`${ok ? 'agree' : 'DIFF '} ${n} [${k}]: gives ${got.join(' ')}, the biller has ${truth}${ok ? '' : `, expected ${want.join(' ')}`}`); }
+  console.log(out.join('\n') + `\n${2 * T.length} checks, ${bad} not as expected`); expect(bad).toBe(0); }, 600000);
