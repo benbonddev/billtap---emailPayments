@@ -36,6 +36,6 @@ Finding 1 rests on one thing not checked: that BillTap lists no month before a n
 | Integrated review | 1/15 |
 | Outer S3 review | 18/31 |
 
-## Not the owner's to settle, and not done yet
+## Also on the record
 
-- The big test on the final form of the trial: the first half is the same run for run; the second half is running.
+- The big test, 318,243 runs, was run in full on the final form of the trial while C36 read. It is the same run for run: 36 read paid with money owed, 88 too high, 20,813 ask. C36 asked for this outcome before the owner relies on the figures.
