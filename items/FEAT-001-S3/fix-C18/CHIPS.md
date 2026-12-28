@@ -575,3 +575,15 @@ All four are pre-existing at baa5d7c and before C10a, and are named in C10d as o
 ## X65. A fee named only in a returned payment's own email is dropped (P2 proposed; found by triage and named by closing review C33; to the owner by name)
 - "Your payment was returned, and a $29 fee has been charged" (02:215, 02:237). No field carries the fee, so the month owes the payment and not the fee, until the next statement or notice.
 - To settle: the claim's amount kind, its record and codec, and whether the fee is a figure of the month or an amount added to it.
+
+## X66. A past-due amount for a month before the bill's first one is dropped (P1 proposed; found by closing review C36; to the owner by name)
+- A new bill, October the first month listed, one month behind. October's bill: $100, and $100 past due. $100 paid Oct 5. A notice of Oct 9: $100. BillTap: October $0, and both past-due figures `R6.no_owner`, Ignore. True: $100, since the biller paid September first. As built at 9a63d7d.
+- It ends with November's bill.
+- To settle: whether BillTap ever lists a month before a new bill's first; if not, whether that amount counts as an older month's, as after a skip (rule 14), or raises a card of its own.
+
+## X67. A verified past-due email with no amount changes nothing (P1 proposed; found by closing review C36; to the owner by name)
+- October's $100 of Oct 1, a payment of $100 on Oct 5 that never arrived, a past-due email of Oct 22 that names no amount: `R6.not_contradicted`, Ignore. True: $100. With the amount in it BillTap reopens October. As built.
+- To settle: 03 step 6 reopens "for that amount"; whether one without an amount, dated after the payments, asks $0 or the bill's amount.
+
+## X68. A payment recorded ahead that paid an older month and bounces (proposed; found by closing review C36; for X55's repair)
+- Three forms, in `07_CYCLES/C36.closer.md`, finding 3. The month it was recorded on shows the money as owing; the older one reads paid. In the third the text asks and the trial does not, since the trial reads all money carried in as one choice.
