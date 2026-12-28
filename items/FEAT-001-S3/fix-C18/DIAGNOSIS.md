@@ -2515,3 +2515,21 @@ It rebuilt both rules from the text: 144,000 runs against its own ledger with no
 - *Six months at a time* (`accounts-of-six-months`): 8,000 accounts, nearly one month in five not paid: five read paid by that same limit, six after a skip. 5,462 state too much; in a further draw 663 of 677 have F4's cause.
 - *Counts on this form.* Every one taken again. The big test, `paid-twice`, `lost-payments`, `accounts`, `three-months`, `everything`, `last-word`, the ordinary months and the 999 histories: each number as on the form C34 read, 36 and 88 among them, so none of these tests could have shown any of this. `month-by-month`: eight accounts with a skip no longer ask, rightly. New: `read-six-months`, `accounts-of-six-months`, `ordinary-accounts`, `rows-of-C34`.
 - *Escape:* a test that leaves a case out has to say so in what it reports. Mine said "none in 44,000".
+
+## 120. Closing review C35: good with targeted amendments; two findings, both on what the user says
+
+- *The review* (`07_CYCLES/C35.closer.md`). Slices 1 to 4 and C13 stand. It tried item 8, the new arithmetic of rule 14, hardest: its own accounts of three months, with prices that change, fees, refunds, notices and bounces, 10,726 of them without answers, and found no false "paid" outside limit 2 and no wrong sum. 720 ordinary payers: none asked.
+- *F1, High: a true "Nothing due" about October made November's debt vanish.* October paid twice, November's $0.00 had used the extra, one payment back. The question sits on October; the money is owed for November. The card spoke of October alone and named November only where BillTap had it owing. *Folded in both places.*
+  - *What the card asks.* Everything the biller shows but the months it names, with one line that is always there: "Count anything else it shows, for any month." It keeps DC-16's condition (no debt entered twice) and adds the other side (none left out).
+  - *What an answer leaves.* As the review proposed: what had been carried into November ends on the day it came back, once the user has said what October owes. So November asks. As far as something else was left over, it does not.
+  - *An answer can open another month.* November was closed by its own $0.00. So an answer is followed by `closuresThatFall` too (B3). My trial programs had left that out, and the review's own copy had it.
+- *F2, Medium: limit 3 said that BillTap holds nothing against "paid".* In two forms it does. The review offered to say so, or to ask. The owner's words on DC-15 and DC-16 settle it: ask.
+  - *An answer below the least that BillTap had.* October $60 or $100, and the user says nothing: at least $60 was paid by something. November's payment may have done it, so November asks. The least is kept with the answer (`least`).
+  - *A skip of a month that the biller had said was past due.* The month after it asks, until one of them is shown clear. One question, since an answer ends it. A skip with no such word stays a limit, now a smaller one.
+  - *The third form of the limit,* an answer that already counted another month's payment, is gone with the first two.
+- *Four older rows moved,* all of the one kind, an answer about one month: after "nothing due" for October the next month asks where its bill had used October's extra (`rows-266`, twice); a $10 that two months may owe is asked on both ((63)); and after three payments, on a bill whose price is unknown, the next month asks too ((64)).
+- *Weighed and not taken:* a check on the whole account, that the months together owe no less than what was billed less what stands. It would catch every fault of this kind at once, and it needs every price and every payment, which BillTap often lacks.
+- *New test:* four months, and the user answers each question when it is asked, truly, as the card asks it or for the one month alone (`answers-by-month`). @ANS@
+- *Checked:* 33 checks worked by hand first (`rows-of-C35`); every earlier list: no row moved but those four; the built tests: the same 56 expected values.
+- *Counts on this form.* @COUNTS120@
+- *Escape:* I read the question as BillTap's, a figure for October. The user reads it with the biller's page before him.
