@@ -33,13 +33,13 @@ The reviews found these by drawing accounts in which every bill, bounce, fee and
 
 | Drawn accounts | How many | Say "paid" with money owed |
 | --- | ---: | --- |
-| Two months, everything told by email, November's bill read | 33,440 | 12: nine by line 9 below, three by line 3 |
+| Two months, everything told by email, November's bill read | 33,434 | 12: nine by line 9 below, three by line 3 |
 | Six months, nearly one month in five not paid | 8,000 | 9: five by line 9, four where the user skipped a month (lines 5 and 10) |
 | Four months, and nobody answers the questions | 5,000 | None |
-| Four months, and you answer what the question asks | 10,000 | None |
+| Four months, and you answer what the question asks | 15,000 | None |
 | Four months, the same, on a bill whose price changes each month | 5,000 | 2 (line 9) |
 | Four months, and you answer for one month alone | 5,000 | 3: two by line 5, one by line 9 |
-| Four months, and you skip one month in eight | 5,000 | 5: three where you skipped a month you had paid and the payment then bounced (line 5), two where the skipped month was owed (line 10) |
+| Four months, and you skip one month in eight | 5,000 | 6: four where you skipped a month you had paid and the payment then bounced (line 5), two where the skipped month was owed (line 10) |
 | Five ordinary months, paid in full around the bill's day | 4,800 | None. None asks either |
 
 In the six-month accounts another fault is common: 5,462 of the 8,000 say that too much is owed. That is line 12 below.
@@ -119,7 +119,7 @@ An independent assessment sorted these by your own words of December 25 and 26. 
 2. *Money that moved with no email BillTap can use.* You pay October twice. The extra is refunded, or a paper bill for November uses it, and BillTap reads nothing of it. Then one payment bounces. $100 is owed.
 3. *A charge no email shows.* A $10 fee is added in silence, and the rest is covered. $10 is owed.
 4. *A payment entered under a later day than it was made.* You pay $60 on the 4th and enter it for the 6th. The bill of the 5th asks for $60 and already counts it. $60 is owed.
-5. *Your own amount or mark.* BillTap has $50 for a $100 bill (you accepted this, DC-14), you mark $60 as paying the $100 bill, or you skip a month that is owed. Also when you skip a month you had paid, and that payment then bounces: BillTap tells you of the bounce, but a skipped month stays at $0 (the specs). Or you answer for one month alone, where the question asks for everything your biller shows.
+5. *Your own amount or mark.* BillTap has $50 for a $100 bill (you accepted this, DC-14), you mark $60 as paying the $100 bill, or you skip a month that is owed. Also when you skip a month you had paid, and that payment then bounces: BillTap tells you of the bounce, but a skipped month stays at $0 (the specs). Or you answer for one month alone, where the question asks for everything your biller shows. Or you answer "Nothing due" before a month's bill is out, and BillTap never reads the email with that bill.
 
 **Already decided, by you or by the specs**
 
