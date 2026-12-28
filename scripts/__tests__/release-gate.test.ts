@@ -19,7 +19,7 @@ const gate = (root: string, ...args: string[]): { status: number | null; text: s
   return { status: r.status, text: r.stdout + r.stderr };
 };
 const entry = (o: object): object => ({ id: 'X1', title: 'A defect', blocks: 'release', decided: 'owner', record: 'items/BUG-1.md', item: 'BUG-1', ...o });
-const list = (...blockers: object[]): string => JSON.stringify({ blockers });
+const list = (...blockers: object[]): string => JSON.stringify({ required: blockers.length === 0 ? ['X1'] : blockers.map((b) => (b as { id: string }).id), blockers });
 const bug = (state: string, more = ''): string => `---\nid: BUG-1\nstate: ${state}          # queued | complete\n${more}---\n\nstate: complete is only said here in the text.\n`;
 
 describe('[logic] release-gate.mjs', () => {
@@ -58,9 +58,22 @@ describe('[logic] release-gate.mjs', () => {
     const r = gate(workspace({ 'context/release-blockers.json': list(entry({ item: null })), 'items/BUG-1.md': bug('complete', 'release_blocking: true\n') }));
     expect(r.status).toBe(2); expect(r.text).toContain('is marked release_blocking');
   });
+  test('one with no item of its own can\'t be taken off without a sign', () => {
+    const { blockers } = JSON.parse(list(entry({}))) as { blockers: object[] };
+    const r = gate(workspace({ 'context/release-blockers.json': JSON.stringify({ required: ['X1', 'X42'], blockers }), 'items/BUG-1.md': bug('complete') }));
+    expect(r.status).toBe(2); expect(r.text).toContain('X42 is required and is not on the list');
+    expect(gate(workspace({ 'context/release-blockers.json': JSON.stringify({ blockers }), 'items/BUG-1.md': bug('complete') })).status).toBe(2);
+  });
+  test('a "blocks" that names nothing is an error, not a pass', () => {
+    const r = gate(workspace({ 'context/release-blockers.json': list(entry({ blocks: 's3', item: undefined, gate: { item: 'S3', name: 'g' } })), 'items/BUG-1.md': bug('complete'), 'items/S3/ITEM.yaml': 'state: active\n- gate: g\n  result: pending\n' }), 'S3');
+    expect(r.status).toBe(2); expect(r.text).toContain('it blocks "s3"');
+  });
   test('an item that does not exist can\'t be closed', () => { expect(gate(workspace({ 'context/release-blockers.json': list(entry({})), 'items/BUG-1.md': bug('complete') }), 'S9').status).toBe(2); });
-  test('this repository: X66 and X67 are on the list as release blockers with their own items', () => {
-    const { blockers } = JSON.parse(readFileSync(path.join(REPO, 'context', 'release-blockers.json'), 'utf8')) as { blockers: { id: string; blocks: string; item: string }[] };
+  // The owner's word takes one off this list (D-019). A change here needs his decision beside it.
+  test('this repository: every defect that must be repaired before release is on the list', () => {
+    const { required, blockers } = JSON.parse(readFileSync(path.join(REPO, 'context', 'release-blockers.json'), 'utf8')) as { required: string[]; blockers: { id: string; blocks: string; item: string }[] };
+    expect([...required].sort()).toEqual(['X39', 'X42', 'X43', 'X55', 'X64', 'X65', 'X66', 'X67', 'X68', 'X69', 'X70', 'X71', 'X72']);
+    expect(blockers.filter((b) => b.blocks === 'FEAT-001-S3').map((b) => b.id)).toEqual(['X55', 'X68']);
     expect(blockers.filter((b) => b.id === 'X66' || b.id === 'X67').map((b) => [b.blocks, b.item])).toEqual([['release', 'BUG-001-past-due-before-first-month'], ['release', 'BUG-002-past-due-without-amount']]);
     expect(gate(REPO).status).not.toBe(2);
   });

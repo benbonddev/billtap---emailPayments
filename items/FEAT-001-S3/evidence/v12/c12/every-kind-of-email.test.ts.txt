@@ -1,0 +1,70 @@
+// Every kind of verified email that can speak against "paid", tried on a month that BillTap has as paid. It lists each one after which
+// the month still reads paid (DIAGNOSIS 122). No figure here is expected from the engine: the question is only whether the email leaves a trace.
+import * as FB from './engine/__tests__/fixturesB'; import { M } from './drv';
+const m = M.cand; const SEP = 'bill-A@2026-09-15', OCT = 'bill-A@2026-10-15', NOV = 'bill-A@2026-11-15', DEC = 'bill-A@2026-12-15';
+const BILLB = ['bill-B@2026-09-15', 'bill-B@2026-10-15', 'bill-B@2026-11-15', 'bill-B@2026-12-15'];
+type Ctx = { base: string; src: string; dm: string; on: string; trust: string; mail: string; bind: string; num: string; kind: string };
+const verdict = (t: string): any => (t === 'verified' ? FB.VERIFIED : { ...FB.VERIFIED, class: t === 'mismatch' ? 'failed' : 'unsigned', verifiedSigners: [], reasonCodes: t === 'mismatch' ? ['body_hash_mismatch'] : [] });
+const amount = (c: number, meaning: string, src: string): any => (src === 'other' ? { amountCents: c, currency: 'usd', meaning, source: 'template', locatorId: 'l-' + meaning, templateDigest: 'old' } : src === 'generic' ? { amountCents: c, currency: 'usd', meaning, source: 'generic' } : src === 'foreign' ? { currency: 'unsupported', meaning, source: 'template', locatorId: 'l-' + meaning, templateDigest: 'dig' } : { amountCents: c, currency: 'usd', meaning, source: 'template', locatorId: 'l-' + meaning, templateDigest: 'dig' });
+function base(x: Ctx): any {
+  const mk = (keys: string[], id: string): any => FB.hostBill(keys.map((k) => FB.occurrence(k, { owedCents: 10000, remainingCents: 10000 })) as any, { billId: id, amount: { kind: x.kind as any } } as any);
+  const two = x.bind === 'two bills'; const view = (o: any): any => FB.bindingA({ autoBasis: { templateId: 't', digest: 'dig' }, probation: x.bind === 'new sender', ...o } as any);
+  const bindings = x.bind === 'earlier sender' ? [view({ current: true, revision: 2 })] : two ? [view({}), view({ bindingId: 'bnd-B', billId: 'bill-B' })] : [view({})];
+  let s = FB.world({ host: [mk([SEP, OCT, NOV, DEC], 'bill-A'), ...(two ? [mk(BILLB, 'bill-B')] : [])], bindings }) as any;
+  const pay = (id: string, c: number, on: string, key = OCT): void => { s = { ...s, attempts: [...s.attempts, FB.attempt(id, c, on, { confirmationNumber: 'n' + id } as any)], allocations: [...s.allocations, FB.allocation('al-' + id, id, key, c)] }; };
+  pay('m', 10000, '2026-09-05', SEP);
+  const say = (claims: any[], id: string): void => { for (const [i, p] of m.decide({ ...FB.decideInput(s, [FB.eventOf(claims, [{ bindingId: 'bnd-A', revision: x.bind === 'earlier sender' ? 2 : 1 }])]), observation: { id, location: 'inbox', verdict: FB.VERIFIED } }).entries()) s = m.applyChanges(s, p.changes, i); s = JSON.parse(JSON.stringify(s).replace(/@(\d+):(\d+)/g, `${id}_$1_$2`)); };
+  const st = (c: number, on: string): any => ({ kind: 'statement', amounts: [amount(c, 'statement_balance', 'fresh'), amount(0, 'past_due', 'fresh')], effectiveDate: on, dateMeaning: 'statement', identifiers: [], plainTextAgrees: true });
+  if (x.bind !== 'new sender') say([st(10000, '2026-10-01')], 'o1');
+  if (x.base === 'paid once') pay('a', 10000, '2026-10-05');
+  if (x.base === 'paid in two halves') { pay('a', 5000, '2026-10-04'); pay('b', 5000, '2026-10-06'); }
+  if (x.base === 'cleared by its own $0.00, one payment known') { pay('a', 10000, '2026-10-05'); say([st(0, '2026-10-08')], 'o2'); }
+  if (x.base === 'cleared by its own $0.00, no payment known') say([st(0, '2026-10-08')], 'o2');
+  if (x.base === 'part known, part unseen') { say([st(6000, '2026-10-08')], 'o2'); pay('a', 6000, '2026-10-09'); }
+  return { s, view: x.bind === 'earlier sender' ? 1 : 1 };
+}
+function after(x: Ctx, kind: string, amounts: [number, string][]): { low: number; high: number; settled: boolean; cards: string[]; rule: string } {
+  const { s } = base(x); const c: any = { kind, amounts: amounts.map(([a, mm]) => amount(process.env.BEFORE !== undefined && OWED.includes(mm) ? 14000 : a, mm, x.src === 'stale' ? 'fresh' : x.src)), effectiveDate: x.dm === 'due' ? '2026-10-15' : x.on, dateMeaning: x.dm, identifiers: [], plainTextAgrees: true, ...(x.num === '' ? {} : { confirmationNumber: x.num }) };
+  const BEFORE = process.env.BEFORE !== undefined; const refs = x.bind === 'two bills' ? [{ bindingId: 'bnd-A', revision: 1 }, { bindingId: 'bnd-B', revision: 1 }] : [{ bindingId: 'bnd-A', revision: 1 }];
+  const ps = m.decide({ ...FB.decideInput(s, [FB.eventOf([c], refs)]), freshness: { sequence: 7, fresh: x.src !== 'stale' }, observation: { id: 'obs', location: x.mail, verdict: verdict(x.trust), sentOn: x.on } }); let t = s; ps.forEach((p: any, i: number) => { t = m.applyChanges(t, p.changes, i); });
+  // BEFORE: the email comes first, on a month still open, and says that 140 is owed (or that an unseen payment is gone). Then 100 is paid, all that BillTap has the month at.
+  if (BEFORE) { t = { ...t, attempts: [...t.attempts, FB.attempt('late', 10000, '2026-10-24', { confirmationNumber: 'nlate' } as any)], allocations: [...t.allocations, FB.allocation('al-late', 'late', OCT, 10000)] }; if (m.closuresThatFall !== undefined) t = m.applyChanges(t, t.host.flatMap((b: any) => m.closuresThatFall(b, t)), 0); }
+  const r = m.combinedOf(OCT, t); return { low: r.atLeastCents ?? r.remainingCents, high: r.remainingCents, settled: r.settled, cards: [...new Set(ps.flatMap((p: any) => p.cards.map((q: any) => q.kind)))] as string[], rule: ps.map((p: any) => p.ruleId).join('+') };
+}
+/** What each kind may carry, as 02 "Field meaning" and the record allow. The first amount is the claim's own. */
+const OWED = ['due', 'balance', 'statement_balance', 'minimum_due', 'past_due'];
+const SHAPES: [string, [number, string][]][] = [['no amount', []], ...OWED.map((o): [string, [number, string][]] => [o + ' 40', [[4000, o]]]), ['the paid amount', [[10000, 'paid']]], ['half the paid amount', [[5000, 'paid']]], ['another amount', [[7000, 'paid']]], ...OWED.map((o): [string, [number, string][]] => ['the paid amount, ' + o + ' 40', [[10000, 'paid'], [4000, o]]]), ...['due', 'balance'].map((o): [string, [number, string][]] => ['credit 40, ' + o + ' 40', [[4000, 'credit'], [4000, o]]])];
+const DATES: Record<string, string[]> = { received: ['payment'], scheduled: ['scheduled'], failed: ['payment', 'sent'], returned: ['payment', 'sent'], cancelled: ['payment', 'sent'], past_due: ['statement', 'sent', 'due'], credit: ['payment'], statement: ['statement', 'sent', 'due'] };
+/** Does the email say that a payment is gone, that the month is late, or that something is still owed? */
+const against = (kind: string, a: [number, string][]): boolean => ['failed', 'returned', 'cancelled', 'past_due'].includes(kind) || a.some(([c, q]) => c > 0 && OWED.includes(q));
+/** Which known defect a case belongs to, or why it is none. A case that fits nothing fails the test: the list would not be whole. */
+function belongs(kind: string, a: [number, string][], x: Ctx, r: { cards: string[]; rule: string }): string {
+  const owed = a.some(([, q]) => OWED.includes(q)), gone = ['failed', 'returned', 'cancelled'].includes(kind);
+  if (['R2.spam', 'R4.earlier_sender'].includes(r.rule)) return 'none: the trust rules (spam, an earlier sender)';
+  if (gone) { if (owed) return 'X70'; if (['R5.review', 'R6.several', 'R6.failed.reconcile', 'R6.date_unknown'].includes(r.rule)) return 'X71'; if (['R6.no_owner', 'R6.not_contradicted', 'R6.already_ended', 'R6.open.alert'].includes(r.rule)) return 'X69'; }
+  if (['received', 'scheduled', 'credit'].includes(kind) && owed) return 'X70';
+  if (kind === 'past_due') { if (['R5.review', 'R6.several'].includes(r.rule)) return 'X71'; if (r.rule === 'R6.past_due.date_unknown') return 'X67';
+    if (r.rule === 'R6.not_contradicted' && (x.src === 'foreign' || !a.some(([, q]) => q === 'past_due'))) return 'X67';
+    if (r.rule === 'R6.past_due.reopen' && x.on < '2026-10-15') return 'none: a notice before the due date is about the month before'; }
+  if (kind === 'statement') { if (a.every(([, q]) => q === 'past_due' || q === 'paid')) return 'none: a bill\'s past-due amount speaks through its own claim, for the month before'; if (r.rule === 'R7.ambiguous') return 'X72';
+    const own = x.dm === 'due' || x.on <= '2026-10-15'; if (r.rule === 'R7.statement') return !own ? 'none: a bill after the due date is the next month\'s' : x.src !== 'fresh' || a.some(([, q]) => q === 'balance') ? 'X72' : '?'; }
+  return '?';
+}
+test('what leaves no trace', () => {
+  const seen: Record<string, Record<string, Set<string>>> = {}; const tally: Record<string, number> = {}; let tried = 0, traced = 0, cards = 0, silent = 0;
+  const add = (g: string, k: string, v: string): void => { ((seen[g] ??= {})[k] ??= new Set()).add(v); };
+  for (const kind of Object.keys(DATES)) for (const [label, a] of SHAPES) { if (!against(kind, a)) continue; if ((label.startsWith('credit') || a.some(([, q]) => q === 'credit')) !== (kind === 'credit') && kind !== 'credit' && label.startsWith('credit')) continue;
+    for (const dm of DATES[kind]!) for (const on of ['2026-10-12', '2026-10-22']) for (const src of ['fresh', 'stale', 'other', 'generic', 'foreign']) for (const bind of ['current', 'new sender', 'earlier sender', 'two bills']) for (const mail of ['inbox', 'spam']) for (const trust of (process.env.TRUST ?? 'verified').split(',')) for (const b of process.env.BEFORE !== undefined ? ['open'] : ['paid once', 'paid in two halves', 'cleared by its own $0.00, one payment known', 'cleared by its own $0.00, no payment known', 'part known, part unseen']) for (const k of ['fixed', 'varies']) for (const num of ['failed', 'returned', 'cancelled'].includes(kind) ? ['', 'na', 'zz'] : ['']) {
+      const x: Ctx = { base: b, src, dm, on, trust, mail, bind, num, kind: k }; if (b.includes('cleared') && num === 'na' && b.includes('no payment')) continue;
+      // at most WIDE of the circumstances away from the ordinary: the inbox, today's sender, read by a fresh template, paid once, one price, on Oct 22
+      if ([dm !== DATES[kind]![0], on !== '2026-10-22', src !== 'fresh', bind !== 'current', mail !== 'inbox', b !== 'paid once' && b !== 'open', k !== 'fixed', num === 'zz'].filter(Boolean).length > Number(process.env.WIDE ?? 2)) continue; tried++;
+      let r; try { r = after(x, kind, a); } catch (e) { add('ERROR ' + String(e).slice(0, 80), kind, label); continue; }
+      if (r.high > 0) { traced++; continue; } if (r.cards.length > 0) cards++; else silent++; const to = belongs(kind, a, x, r); tally[to] = (tally[to] ?? 0) + 1;
+      add(`${to.replace(/:.*/, '')} | ${kind} | ${r.cards.length > 0 ? 'ASKS (' + r.cards.join(',') + ')' : 'silent'} | ${r.rule}`, label, [dm, on.slice(8) === '12' ? 'before due' : 'after due', src, bind, mail, trust, b, num === '' ? 'no number' : num === 'na' ? 'its number' : 'another number'].join(' ; ')); }
+  }
+  const out: string[] = []; const DIM = ['date', 'day', 'amount read', 'sender', 'folder', 'trust', 'month', 'number'];
+  for (const g of Object.keys(seen).sort()) { out.push('## ' + g); const same: Record<string, string[]> = {};
+    for (const l of Object.keys(seen[g]!)) { const rows = [...seen[g]![l]!].map((q) => q.split(' ; ')); (same[DIM.map((d, i) => `${d}: ${[...new Set(rows.map((q) => q[i]!))].sort().join('/')}`).join('; ')] ??= []).push(l); }
+    for (const [d, ls] of Object.entries(same)) out.push(`  [${ls.length === SHAPES.length ? 'any amount' : ls.join(' | ')}]\n      ${d}`); }
+  console.log(out.join('\n') + `\n${tried} tried: ${traced} the month is open or asked about, ${cards} only a card, ${silent} nothing\n` + Object.keys(tally).sort().map((q) => `  ${tally[q]}  ${q}`).join('\n')); expect(tried).toBeGreaterThan(0); expect(tally['?']).toBeUndefined(); expect(Object.keys(seen).filter((g) => g.startsWith('ERROR'))).toEqual([]);
+}, 3000000);

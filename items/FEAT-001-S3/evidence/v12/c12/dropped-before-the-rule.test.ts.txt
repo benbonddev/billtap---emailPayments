@@ -1,11 +1,11 @@
-// What the engine drops before C12 (X66, X67, X69, X70; DIAGNOSIS 121), X68's forms (a) and (b), and C12 once the missing fact is given to it (DC-18, condition 4).
+// What the engine drops before C12 (X66, X67, X69 to X72; DIAGNOSIS 121, 122), and X68's four forms, and C12 once the missing fact is given to it (DC-18, condition 4).
 // Each row: the history; the months read; what the biller has open on them at the end (worked by hand, oldest month paid first); what the trial gives.
 import { S, N, P, R, A, SK, SEP, OCT, NOV, DEC, KINDS, run, start, rng, D } from './h'; import { claim, amt } from './drv';
 const $ = (x: string): string => x.split('..').map((v) => String(Number(v) / 100)).join('..');
 const F = [SEP, OCT, NOV, DEC], G = [OCT, NOV, DEC]; const M1 = { ...S('9/1', 100), n: 'S9/1=100' }, m9 = P('m', 100, '9/5', SEP), O1 = S('10/1', 100, 0);
 const E = (n: string, kind: string, amounts: any[], on: string, dm = 'payment', o: any = {}, sent?: string): any => ({ n, d: D(sent ?? on), ...(sent === undefined ? {} : { sent: D(sent) }), claims: [claim(kind, amounts, D(on), dm, o)] });
 const back = (a: number, on: string): any => E(`bounce, no such payment ${on}=${a}`, 'returned', [amt(a * 100, 'paid')], on);
-const T: [string, any[], string[], string[], string, string[]][] = [
+const T: [string, any[], string[], string[], string, string[], string?][] = [
   // the defects: true, then what is given today and with C12
   ['X66 a month before the first is past due', [S('10/1', 100, 100), P('a', 100, '10/5'), N('10/9', 100)], G, [OCT], '100', ['0']],
   ['X67 a past-due email with no amount', [M1, m9, O1, P('a', 100, '10/5'), E('past due, no amount', 'past_due', [], '10/22', 'statement', {}, '10/22')], F, [OCT], '100', ['0']],
@@ -19,10 +19,27 @@ const T: [string, any[], string[], string[], string, string[]][] = [
   ['X70 (a) a receipt: 40 left', [M1, m9, O1, E('receipt 100, balance 40', 'received', [amt(10000, 'paid'), amt(4000, 'balance')], '10/12', 'payment', { confirmationNumber: 'a' })], F, [OCT], '40', ['0']],
   ['X70 (a) a receipt: amount due 40', [M1, m9, O1, E('receipt 100, due 40', 'received', [amt(10000, 'paid'), amt(4000, 'due')], '10/12', 'payment', { confirmationNumber: 'a' })], F, [OCT], '40', ['0']],
   ['X70 (b) a bounce: amount now due 129', [M1, m9, O1, P('a', 100, '10/5'), E('bounce of a, due 129', 'returned', [amt(10000, 'paid'), amt(12900, 'due')], '10/9', 'payment', { confirmationNumber: 'a' }), P('b', 100, '10/10')], F, [OCT], '29', ['0']],
+  // the further forms (closing review C37, and the sweep `every-kind-of-email`)
+  ['X67 the amount under "Amount due"', [M1, m9, O1, P('a', 100, '10/5'), E('past due, amount due 100', 'past_due', [amt(10000, 'due')], '10/22', 'statement', {}, '10/22')], F, [OCT], '100', ['0']],
+  ['X67 the amount under "Balance"', [M1, m9, O1, P('a', 100, '10/5'), E('past due, balance 100', 'past_due', [amt(10000, 'balance')], '10/22', 'statement', {}, '10/22')], F, [OCT], '100', ['0']],
+  ['X67 an amount in another currency', [M1, m9, O1, P('a', 100, '10/5'), E('past due, C$', 'past_due', [{ currency: 'unsupported', meaning: 'past_due', source: 'template', locatorId: 'l', templateDigest: 'dig' }], '10/22', 'statement', {}, '10/22')], F, [OCT], '100', ['0']],
+  ['X69 a cancellation of a payment BillTap never saw', [M1, m9, O1, S('10/12', 60, 0), P('a', 60, '10/13'), E('cancelled 40', 'cancelled', [amt(4000, 'paid')], '10/16')], F, [OCT], '40', ['0']],
+  ['X70 (c) a refund\'s email: 40 left', [M1, m9, O1, P('a', 100, '10/3'), E('refund 40, balance 40', 'credit', [amt(4000, 'credit'), amt(4000, 'balance')], '10/8')], F, [OCT], '40', ['0']],
+  ['X70 (d) a scheduled notice: due 40', [M1, m9, O1, P('a', 100, '10/3'), E('scheduled 40, due 40', 'scheduled', [amt(4000, 'scheduled'), amt(4000, 'due')], '10/14', 'scheduled', {}, '10/10')], F, [OCT], '40', ['0']],
+  ['X71 (a) one of two halves, no number', [M1, m9, O1, P('a', 50, '10/3'), P('b', 50, '10/9'), back(50, '10/12')], F, [OCT], '50', ['0']],
+  ['X71 (b) its day can\'t be placed', [M1, m9, O1, P('a', 100, '10/3'), S('10/8', 0, 0), E('bounce of a, sent 10/12', 'returned', [amt(10000, 'paid')], '10/12', 'sent', { confirmationNumber: 'a' }, '10/12')], F, [OCT], '100', ['0']],
+  ['X71 (c) no amount and no number', [M1, m9, O1, P('a', 100, '10/3'), E('bounce, no amount', 'returned', [], '10/6')], F, [OCT], '100', ['0']],
+  ['X72 (a) read by the general rules: 100 again', [M1, m9, O1, P('a', 100, '10/2'), E('own 100, general', 'statement', [amt(10000, 'statement_balance', false)], '10/12', 'statement', {}, '10/12')], F, [OCT], '100', ['0']],
+  ['X72 (a) read by the general rules: 140, then paid 100', [M1, m9, O1, E('own 140, general', 'statement', [amt(14000, 'statement_balance', false)], '10/7', 'statement', {}, '10/7'), P('a', 100, '10/10')], F, [OCT], '40', ['0']],
+  ['X72 (c) read by a template since replaced', [M1, m9, O1, P('a', 100, '10/2'), E('own 100, old template', 'statement', [{ ...amt(10000, 'statement_balance'), templateDigest: 'old' }], '10/12', 'statement', {}, '10/12')], F, [OCT], '100', ['0']],
+  ['X72 (d) only under "Balance"', [M1, m9, O1, P('a', 100, '10/2'), E('own balance 100', 'statement', [amt(10000, 'balance')], '10/12', 'statement', {}, '10/12')], F, [OCT], '100', ['0']],
+  ['X72 (e) its two parts disagree', [M1, m9, O1, P('a', 100, '10/2'), E('own 100, parts differ', 'statement', [amt(10000, 'statement_balance')], '10/12', 'statement', { plainTextAgrees: false }, '10/12')], F, [OCT], '100', ['0']],
   // X68, in rule 14: recorded a month ahead. The plain case asks; the three forms do not
   ['X68 the plain case', [M1, m9, O1, P('o', 100, '10/5'), S('11/1', 100, 0), P('b', 100, '11/9', DEC), A(0, '11/10', NOV), R('b', 100, '11/20')], F, [NOV], '100', ['0..100']],
   ['X68 (a) after a true "Nothing due"', [M1, m9, O1, S('11/1', 100, 100), P('a', 100, '11/3', NOV), S('11/8', 100, 0), P('b', 100, '11/9', DEC), A(0, '11/10', NOV), R('b', 100, '11/20')], F, [NOV], '100', ['0']],
   ['X68 (b) cleared by the bill between', [M1, m9, O1, P('x', 60, '10/5'), S('11/1', 100, 40), P('y', 40, '11/4', DEC), S('11/6', 100, 0), R('y', 40, '11/8')], F, [OCT], '40', ['0']],
+  ['X68 (c) an old overpayment beside it, one price', [M1, m9, P('m2', 100, '9/20', SEP), S('10/1', 0, 0), S('11/1', 100, 0), P('a', 100, '11/2', NOV), P('b', 100, '11/8', DEC), R('a', 100, '11/11'), S('11/14', 0, 0), R('b', 100, '11/20')], F, [NOV], '100', ['0'], 'fixed'],
+  ['X68 (d) its own $0.00 is its first word, price not known', [M1, m9, P('a', 100, '10/3', NOV), S('10/10', 0, 0), R('a', 100, '10/20')], F, [OCT], '100', ['0'], 'varies'],
   // condition 4: the missing fact given
   ['X66 given: a month before, left open', [S('10/1', 100, 100), P('a', 100, '10/5'), N('10/9', 100)], F, [SEP, OCT], '100 in all', ['100', '0']],
   ['X66 given: that month skipped', [S('10/1', 100, 100), SK(SEP), P('a', 100, '10/5')], F, [OCT], '100', ['0..100']],
@@ -32,8 +49,14 @@ const T: [string, any[], string[], string[], string, string[]][] = [
   ['X69 (c) given', [M1, m9, O1, P('a', 100, '10/2'), R('a', 100, '10/5'), P('u', 100, '10/6'), S('10/8', 0, 0), R('u', 100, '10/12')], F, [OCT], '100', ['100']],
   ['X70 (a) given as a figure of that day', [M1, m9, O1, P('a', 100, '10/12'), S('10/12', 40, 0)], F, [OCT], '40', ['0..40']],
   ['X70 given: nothing left', [M1, m9, O1, P('a', 100, '10/12'), S('10/12', 0, 0)], F, [OCT], '0', ['0']],
+  ['X69 a cancellation given: tied to the unseen payment', [M1, m9, O1, P('u', 40, '10/8'), S('10/12', 60, 0), P('a', 60, '10/13'), E('cancelled u', 'cancelled', [amt(4000, 'paid')], '10/16', 'payment', { confirmationNumber: 'u' })], F, [OCT], '40', ['40']],
+  ['X70 (c) given: 40 stated after the refund', [M1, m9, O1, P('a', 100, '10/3'), E('refund 40', 'credit', [amt(4000, 'credit')], '10/8'), S('10/9', 40, 0)], F, [OCT], '40', ['40']],
+  ['X71 (a) given: either half', [M1, m9, O1, P('a', 50, '10/3'), P('b', 50, '10/9'), R('a', 50, '10/12')], F, [OCT], '50', ['50']],
+  ['X71 (a) given: the other half', [M1, m9, O1, P('a', 50, '10/3'), P('b', 50, '10/9'), R('b', 50, '10/12')], F, [OCT], '50', ['50']],
+  ['X72 (a) given: 100 again by a fresh template', [M1, m9, O1, P('a', 100, '10/2'), S('10/12', 100, 0)], F, [OCT], '100', ['0..100']],
+  ['X72 (a) given: 140', [M1, m9, O1, S('10/7', 140, 0), P('a', 100, '10/10')], F, [OCT], '40', ['40..140']],
   ['X70 (b) given: 129 stated after the bounce', [M1, m9, O1, P('a', 100, '10/5'), R('a', 100, '10/9'), S('10/10', 129, 0), P('b', 100, '10/11')], F, [OCT], '29', ['29..129']],
 ];
-test('what is dropped before the rule', () => { const out: string[] = []; let bad = 0;
-  for (const [n, ev, occ, months, truth, want] of T) for (const k of ['fixed', 'varies']) { const st = run('cand', start({ ...KINDS[k], occ }), ev); const got = months.map((m) => $(rng('cand', st, m))); const ok = got.join() === want.join(); if (!ok) bad++; out.push(`${ok ? 'agree' : 'DIFF '} ${n} [${k}]: gives ${got.join(' ')}, the biller has ${truth}${ok ? '' : `, expected ${want.join(' ')}`}`); }
-  console.log(out.join('\n') + `\n${2 * T.length} checks, ${bad} not as expected`); expect(bad).toBe(0); }, 600000);
+test('what is dropped before the rule', () => { const out: string[] = []; let bad = 0, all = 0;
+  for (const [n, ev, occ, months, truth, want, only] of T) for (const k of only === undefined ? ['fixed', 'varies'] : [only]) { all++; const st = run('cand', start({ ...KINDS[k], occ }), ev); const got = months.map((m) => $(rng('cand', st, m))); const ok = got.join() === want.join(); if (!ok) bad++; out.push(`${ok ? 'agree' : 'DIFF '} ${n} [${k}]: gives ${got.join(' ')}, the biller has ${truth}${ok ? '' : `, expected ${want.join(' ')}`}`); }
+  console.log(out.join('\n') + `\n${all} checks, ${bad} not as expected`); expect(bad).toBe(0); }, 600000);

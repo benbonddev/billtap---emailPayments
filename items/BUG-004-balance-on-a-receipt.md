@@ -1,7 +1,7 @@
 ---
 id: BUG-004-balance-on-a-receipt
 type: bug
-title: What a receipt or a bounce email says is still owed is not read, and the bill reads paid
+title: What an email other than a bill or a past-due notice says is still owed is not read, and the bill reads paid
 state: queued
 severity: P1
 confidence: high
@@ -31,7 +31,13 @@ A monthly bill of $100, due on the 15th, September paid. Every email is from the
 
 **(b) A bounce.** $100 paid Oct 5. Oct 9: "Your payment of $100.00 was returned. Amount now due: $129.00". BillTap has October at $100. $100 paid Oct 10: **October $0, and $29 is owed.**
 
-False "paid" until the next bill or notice. The same with "Amount due" in place of "Remaining balance".
+**(c) A refund's email.** $100 paid Oct 3. Oct 8: "$40.00 was refunded. Remaining balance: $40.00": `R4.credit.ignore`, no card. **October $0, and $40 is owed.** A refund alone changes nothing (DC-15, MN-13), but here its email says what is left. Found by closing review C37.
+
+**(d) A scheduled payment.** $100 paid Oct 3, and a $40 charge that no other email names. Oct 10: "Your payment of $40.00 is scheduled for Oct 14. Amount due: $40.00": `R8.notice`, placed on November. **October $0, and $40 is owed.** Found by closing review C37.
+
+**(e) A cancellation,** in the same way as (b).
+
+So it is any email but a bill or a past-due notice. False "paid" until the next bill or notice. The same with "Amount due", "Balance" or any other label for what is owed.
 
 ## Why it happens
 
@@ -44,7 +50,7 @@ False "paid" until the next bill or notice. The same with "Amount due" in place 
 
 From D-018 and 00 principles 5 and 7.
 
-1. An amount above $0.00 that a verified receipt or bounce email says is still owed speaks against "paid" as of that email's day.
+1. An amount above $0.00 that a verified email of any kind says is still owed speaks against "paid" as of that email's day.
 2. BillTap then does not show the month as paid without more. It asks, or takes the amount as the biller's figure of that day where it can be told what it covers.
 3. Such an amount never becomes a paid amount (05 EXT-13), and never settles a month by itself.
 4. A receipt that shows $0.00 left asks nothing.
@@ -65,13 +71,15 @@ From D-018 and 00 principles 5 and 7.
 
 Each through scenarios written and worked blind from the biller's ledger, on a fixed bill and on one that varies, in every order in which the emails can be read. Never with a figure taken from the code.
 
-1. (a) and (b): October is not shown as paid while the amount may be owed, and the reminder stays on.
+1. (a) to (e): October is not shown as paid while the amount may be owed, and the reminder stays on.
 2. The same receipt with $0.00 left: October paid, no question.
 3. A part payment whose receipt shows exactly the rest, $40 of $100 paid and $60 left: $60, no question.
 4. A balance that is the next month's bill, or one from before the payment was posted: not stated as October's debt.
 5. An email that shows only "Remaining balance": no payment (EXT-13).
 6. An unverified email changes nothing.
-7. The same email again changes nothing. Replay gives the same decision. The rows of C18-12 and every built test stand, or change through a reviewed supplement.
+7. A refund whose email says nothing of what is left: nothing changes (MN-13).
+8. `every-kind-of-email` lists no row of a receipt, a bounce, a refund, a scheduled or a cancelled payment with an amount owed in which the month reads paid.
+9. The same email again changes nothing. Replay gives the same decision. The rows of C18-12 and every built test stand, or change through a reviewed supplement.
 
 ## Effect on C12, checked on 2026-12-28 (DC-18, condition 4)
 

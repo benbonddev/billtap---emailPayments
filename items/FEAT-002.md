@@ -45,6 +45,6 @@ Phase 1 requirement accounted for, the supplied scenario IDs and their phase/sta
 executable scenario catalog connected to tests, and every future host obligation documented with
 its expected contract and acceptance test or recipe. It can't make that claim while a release-blocking defect is
 open (D-019): `npm run release-gate` must exit 0, and its output is part of the terminal review's evidence. BUG-001 and
-BUG-002 are such defects, by the owner's word (DC-18, 2026-12-28). BUG-003 and BUG-004 are proposed as such. The complete real-app 1a gate, real-device
+BUG-002 are such defects, by the owner's word (DC-18, 2026-12-28). BUG-003 to BUG-006 are proposed as such. The complete real-app 1a gate, real-device
 behavior, live-mail qualification and production readiness are not its completion claim.
 BillTap modifications remain the owner's later Phase 2.

@@ -10,7 +10,8 @@
 //
 // A blocker is resolved only by a record: its item's `state: complete` (`items/<ID>/ITEM.yaml`, or the header of
 // `items/<ID>.md`), or its gate's `result: passed` in that item's ITEM.yaml. No item and no gate: open. An item marked
-// `release_blocking: true` that the list leaves out is an error, so a defect can't be lost by leaving it off.
+// `release_blocking: true` that the list leaves out is an error, and so is an ID under "required" that is not listed or a
+// "blocks" that names nothing. This repository's own IDs are pinned by its test, so taking one off changes that too.
 
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
@@ -38,23 +39,30 @@ function gateResult(text, name) {
   return entry === undefined ? undefined : /^[ \t]+result:[ \t]*(\S+)/m.exec(entry)?.[1];
 }
 
-let list;
-try { list = JSON.parse(read('context/release-blockers.json')).blockers; } catch (e) { stop(`context/release-blockers.json can't be read (${e.message})`); }
+let list, required;
+try { ({ blockers: list, required } = JSON.parse(read('context/release-blockers.json'))); } catch (e) { stop(`context/release-blockers.json can't be read (${e.message})`); }
 if (!Array.isArray(list) || list.length === 0) stop('context/release-blockers.json lists nothing: an empty list accepts nothing');
+
+if (!Array.isArray(required) || required.length === 0) stop('context/release-blockers.json has no "required" list of IDs');
+
+/** The items there are, by the exact name of their folder or file. */
+const names = existsSync(path.join(root, 'items')) ? readdirSync(path.join(root, 'items')) : [];
+const ids = new Set(names.flatMap((name) => (statSync(path.join(root, 'items', name)).isDirectory() ? [name] : name.endsWith('.md') ? [name.slice(0, -3)] : [])));
 
 const seen = new Set();
 for (const b of list) {
   for (const key of ['id', 'title', 'blocks', 'decided', 'record']) if (typeof b[key] !== 'string' || b[key] === '') stop(`an entry has no "${key}": ${JSON.stringify(b)}`);
   if (seen.has(b.id)) stop(`${b.id} is listed twice`);
+  if (b.blocks !== 'release' && !ids.has(b.blocks)) stop(`${b.id}: it blocks "${b.blocks}", which is neither "release" nor an item`);
   seen.add(b.id);
   if (!existsSync(path.join(root, b.record))) stop(`${b.id}: its record ${b.record} does not exist`);
   if (typeof b.item === 'string' && recordOf(b.item) === undefined) stop(`${b.id}: its item ${b.item} does not exist`);
 }
 
-const items = existsSync(path.join(root, 'items')) ? readdirSync(path.join(root, 'items')) : [];
-for (const name of items) {
-  const id = statSync(path.join(root, 'items', name)).isDirectory() ? name : name.endsWith('.md') ? name.slice(0, -3) : undefined;
-  const text = id === undefined ? undefined : recordOf(id);
+for (const id of required) if (!seen.has(id)) stop(`${id} is required and is not on the list: only the owner's word takes it off`);
+
+for (const id of ids) {
+  const text = recordOf(id);
   if (text !== undefined && field(text, 'release_blocking') === 'true' && !list.some((b) => b.item === id)) stop(`${id} is marked release_blocking and is not in context/release-blockers.json`);
 }
 
@@ -65,7 +73,7 @@ function why(b) {
 }
 
 const asked = list.filter((b) => scope === 'release' || b.blocks === scope);
-if (scope !== 'release' && recordOf(scope) === undefined) stop(`there is no item ${scope}`);
+if (scope !== 'release' && !ids.has(scope)) stop(`there is no item ${scope}`);
 const open = asked.flatMap((b) => { const reason = why(b); return reason === undefined ? [] : [{ b, reason }]; });
 const claim = scope === 'release' ? 'module accepted for host integration' : `${scope} closed`;
 if (open.length > 0) {

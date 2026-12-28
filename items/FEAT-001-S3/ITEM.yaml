@@ -53,7 +53,11 @@ gates:
 - gate: repair-X55
   result: pending
   cleared_commit: null
-  record: X55 with X68, closing review C36's third finding, in fix-C18/CHIPS.md. The owner, DC-18 (OWNER-2026-12-28.md), requires it before S3 closes. `npm run release-gate -- FEAT-001-S3` reads this result.
+  record: X55 in fix-C18/CHIPS.md. The owner, DC-18 (OWNER-2026-12-28.md), requires it before S3 closes. `npm run release-gate -- FEAT-001-S3` reads this result.
+- gate: repair-X68
+  result: pending
+  cleared_commit: null
+  record: X68, closing review C36's third finding, in X55's entry in fix-C18/CHIPS.md. Repaired with X55, and proved by its own acceptance rows. The owner, DC-18, requires it before S3 closes. `npm run release-gate -- FEAT-001-S3` reads this result too.
 - gate: verification
   result: pending
   cleared_commit: null

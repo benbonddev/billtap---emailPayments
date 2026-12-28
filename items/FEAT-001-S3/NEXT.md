@@ -10,13 +10,15 @@ DC-10 and DC-11 are answered (OWNER-2026-12-24.md). Repairs 1 to 4 are built and
 
 ## In flight
 
-**Closing review C37 is running** (dispatch 282, opus high) on `fix-C18/07_CYCLES/C37.handoff.md`, digest 56f9b6d1. Its evidence: `fix-C18/REVIEW-QUESTIONS-C37.md`, the owner's page `fix-C18/FALSE-PAID-2026-12-26.md`, and BUG-001 to BUG-004. On its return: copy the report to `07_CYCLES/C37.closer.md` and run each finding again before folding it.
+**Closing review C38 is running, the last** (dispatch 283, opus high) on `fix-C18/07_CYCLES/C38.handoff.md`. Its evidence: `fix-C18/REVIEW-QUESTIONS-C38.md`, the owner's page `fix-C18/FALSE-PAID-2026-12-26.md`, and BUG-001 to BUG-006. On its return: copy the report to `07_CYCLES/C38.closer.md` and run each finding again before folding it.
 - *Good as is on that digest:* take the design to the owner for his final approval. He keeps it (DC-17, DC-18). Then freeze.
-- *A small correction:* fold, re-render, C38, the last. *If the cycles run out again:* stop, with the choice to the owner.
+- *Anything else:* the cycles are used up, 38 of 38. Stop, with the choice to the owner.
 
-**DC-18 is answered** (OWNER-2026-12-28.md): option A, five conditions, done (DIAGNOSIS 121). C36 (dispatch 281) had found the rule sound, and X66, X67 and X68. A check of every email that the engine drops then found X69 and X70. Limits: assignments 282/285, cycles 37/38, returns 37/40, impact rounds 19/20, re-gates 36/36 (closed; waived for C12 once, DC-17), repair 4 review 3/14, integrated 1/15, outer 18/31.
+**Closing review C37** (dispatch 282) returned good with targeted amendments: no High, three Medium, no rule changed (DIAGNOSIS 122). It found X71 and X72, and that X67 to X70 were stated too narrowly. A program now makes the list of every verified email that leaves a paid month paid (`every-kind-of-email`), and C12 gives it as one table.
 
-**Needed from the owner with the final approval, each by name:** limits 8, 9 and 10 of his page; X64, X65, X69 and X70 as defects put off and blocking the release.
+**DC-18 is answered** (OWNER-2026-12-28.md): option A, five conditions, done (DIAGNOSIS 121). C36 (dispatch 281) had found the rule sound, and X66, X67 and X68. A check of every email that the engine drops then found X69 and X70. Limits: assignments 283/285, cycles 38/38, returns 38/40, impact rounds 19/20, re-gates 36/36 (closed; waived for C12 once, DC-17), repair 4 review 3/14, integrated 1/15, outer 18/31.
+
+**Needed from the owner with the final approval, each by name:** limits 8, 9 and 10 of his page; X64, X65 and X69 to X72 as defects put off and blocking the release.
 
 The counts on this form: 36 of 318,243 runs read paid with money owed, all among the 499 of check 29; 88 too high; 20,813 ask. No rule has changed since they were taken.
 
@@ -25,8 +27,8 @@ The counts on this form: 36 of 318,243 runs read paid with money owed, all among
 - For the owner's list, beside B2: one email with a payment, its return and its retry can show the bill paid with nothing said, as before this repair, until X43 is built (adjudication 4).
 
 - D-016 to D-019 are recorded in decisions/DECISIONS.md on this branch only. Carry them to main and render at the merge.
-- **At the merge, on main (D-019):** queue BUG-001 (X66), BUG-002 (X67), BUG-003 (X69) and BUG-004 (X70), and make FEAT-002, which carries the acceptance for host integration, depend on all four. File X42, X39, X43, X64 and X65 the same way, and give each its `item` in `context/release-blockers.json`.
-- **Before S3 closes:** X55's repair with X68 in it; `npm run release-gate -- FEAT-001-S3` must exit 0.
+- **At the merge, on main (D-019):** queue BUG-001 (X66), BUG-002 (X67), BUG-003 (X69), BUG-004 (X70), BUG-005 (X71) and BUG-006 (X72), and make FEAT-002, which carries the acceptance for host integration, depend on all six. File X42, X39, X43, X64 and X65 the same way, and give each its `item` in `context/release-blockers.json`.
+- **Before S3 closes:** X55's repair with X68 in it; its own gate `repair-X68`; `npm run release-gate -- FEAT-001-S3` must exit 0.
 - **Standing, DC-18 condition 4:** if work on X66 or X67 shows that it undermines C12, or would mean significant rework later, stop and bring it forward. First look, 2026-12-28: neither does (each defect's last section). X66 is to be designed with X64.
 - `scripts/release-gate.mjs` and its tests are new code, not yet reviewed by anyone else. They go into the next blind code review.
 - At the merge, change the fable pins in `roles/claude.yaml` to opus (owner, 2026-12-23).

@@ -526,9 +526,11 @@ All four are pre-existing at baa5d7c and before C10a, and are named in C10d as o
   - (a) *After a true answer.* October not paid. November's bill of Nov 1: $100, and $100 past due. $100 paid Nov 3 for November; its bill of Nov 8: $100, and $0.00 past due: November $0 or $100. $100 paid Nov 9, recorded for December. "Nothing due" for November on Nov 10, which is true. The payment of Nov 9 returned Nov 20. November $0; **$100 is owed for it.** Expected: November asks, $0 or $100.
   - (b) *Cleared by the bill between.* October $60 of $100 paid. Nov 1: $100, and $40 past due. $40 paid Nov 4, recorded for December. Nov 6: $100, and $0.00 past due. The $40 returned Nov 8. $100 paid for November Nov 27. October $0, November $0; **$40 is owed.** Expected: one of the two asks, $0 or $40.
   - (c) *An old overpayment beside it,* on a fixed bill. September paid twice, October's own $0.00 of Oct 1. November's bill of Nov 1, $100 paid Nov 2. $100 paid Nov 8, recorded for December. The payment of Nov 2 returned Nov 11. November's own $0.00 of Nov 14. The payment of Nov 8 returned Nov 20. November $0; **$100 is owed for it.** Expected: November asks, $0 or $100. The cause is one line: all money that may have been carried in is read as one choice, all of it or none (`combine.ts`, `sent`), so September's spent $100 hides the bounce. C36 read each source by itself, and it then asks.
-  - *Acceptance:* the three histories on both kinds of bill where the figures allow, each with its control (the same payment recorded on the older month, which asks today); no new question in accounts whose payments are all on their own month; every row of C18-12.
+  - (d) *The older month's own first word is its $0.00,* on a bill that varies. October paid $100 on Oct 3, recorded on November. October's own $0.00 of Oct 10. The payment returned Oct 20. October $0; **$100 is owed for it.** On a fixed bill it asks. Found by closing review C37, finding 2, and run again. Expected: October asks.
+  - *Acceptance:* the four histories on both kinds of bill where the figures allow, each with its control (the same payment recorded on the older month, which asks today); no new question in accounts whose payments are all on their own month; every row of C18-12.
   - *Direction,* not a rule: when a payment recorded on a later month comes back, each older month that was cleared after it was paid, by a figure or an answer, may owe it again, unless that month's own payments explain the clearing.
-- *Due:* before S3 closes. S3's close checks it (`npm run release-gate -- FEAT-001-S3`; `context/release-blockers.json`).
+  - *And a search, not only these four:* drawn accounts of three months or more, everything told by email, in which payments are often recorded a month ahead and come back, with answers and skips, on both kinds of bill. None reads paid outside the stated limits.
+- *Due:* before S3 closes. S3's close checks it (`npm run release-gate -- FEAT-001-S3`; `context/release-blockers.json`), with a gate of its own for X68 (`repair-X68`).
 
 ## X56. A past-due notice, or a newer statement of the cycle's own, leaves a balance in one reading order only (form (b), and what ended too low in (a), folded into C12 after closing review C30; what is left of (a) errs toward owing, and with (c) and (d) is P2)
 - Found by the assessor's histories run on C12's trial build; the same at 9a63d7d, before C12. Two forms.
@@ -594,10 +596,18 @@ All four are pre-existing at baa5d7c and before C10a, and are named in C10d as o
 
 ## X68. Part of X55 since DC-18 (2026-12-28): see there
 
-## X69. A bounce of a payment that BillTap has no record of is told once and then forgotten (P1, release blocker **proposed**; found by the coordinator's check of what the engine drops, 2026-12-28; to the owner by name)
-- The defect, three forms, expected behavior, components and acceptance criteria: `items/BUG-003-bounce-of-unknown-payment.md`.
+## X69. A bounce or a cancellation of a payment that BillTap has no record of leaves nothing behind (P1, release blocker **proposed**; found by the coordinator's check of what the engine drops, 2026-12-28; to the owner by name)
+- The defect, five forms, expected behavior, components and acceptance criteria: `items/BUG-003-bounce-of-unknown-payment.md`.
 - It does not undermine C12: with the unseen payment on record C12 gives the right figures.
 
-## X70. What a receipt or a bounce email says is still owed is not read (P1, release blocker **proposed**; found with X69; to the owner by name)
-- The defect, two forms, expected behavior, components and acceptance criteria: `items/BUG-004-balance-on-a-receipt.md`.
+## X70. What an email other than a bill or a past-due notice says is still owed is not read (P1, release blocker **proposed**; found with X69; to the owner by name)
+- The defect, five forms, expected behavior, components and acceptance criteria: `items/BUG-004-balance-on-a-receipt.md`.
 - It does not undermine C12: with the amount given as a figure of that day C12 asks. Neighbor of X65, where the record has no field for the fee.
+
+## X71. While BillTap asks about a bounce or a past-due email, the bill reads paid (P1, release blocker **proposed**; found by closing review C37; to the owner by name)
+- The defect, five forms, expected behavior, components and acceptance criteria: `items/BUG-005-paid-while-asking.md`. The specs say "nothing changes until answered" (03; CYC-33); DC-15 and D-018 ask for more.
+- It does not undermine C12: with the bounce tied to either payment C12 is right.
+
+## X72. A bill's amount that BillTap read but may not use is not kept (P1, release blocker **proposed**; found by closing review C37; to the owner by name)
+- The defect, six forms, expected behavior, components and acceptance criteria: `items/BUG-006-statement-amount-not-used.md`.
+- It does not undermine C12: with the same figure from a fresh template C12 asks.

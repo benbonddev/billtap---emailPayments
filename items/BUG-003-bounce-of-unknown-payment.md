@@ -1,7 +1,7 @@
 ---
 id: BUG-003-bounce-of-unknown-payment
 type: bug
-title: A bounce of a payment that BillTap has no record of is told once and then forgotten, and the bill reads paid
+title: A bounce or a cancellation of a payment that BillTap has no record of leaves nothing behind, and the bill reads paid
 state: queued
 severity: P1
 confidence: high
@@ -37,6 +37,10 @@ False "paid" from Oct 10 until the next bill or notice. The same where September
 
 **(c) Taken for an old one.** $100 paid Oct 2 and returned Oct 5, both known. $100 paid again, unseen, and a bill of Oct 8 for $0.00. A second email of a $100 return on Oct 12, with no number: `R6.already_ended`, Ignore, as if it told of the first one again. **October $0, and $100 is owed.** No card.
 
+**(d) A cancellation.** As (b), but the email says "Your payment of $40.00 was cancelled", on Oct 16, after the $60 of Oct 13: `R6.not_contradicted`, Ignore. **October $0, and $40 is owed. No alert and no card.** The same with no amount, "Your payment was cancelled". The specs count the cancellation of a payment that had gone out as that payment's failure (`rules.ts`, E5). Found by closing review C37.
+
+**(e) An earlier sender.** The user has since picked another sender for the bill. A bounce from the earlier one that fits none of its own payments: `R6.no_owner`, Ignore, with no card.
+
 ## Why it happens
 
 - A returned payment is tied to a payment on record, by its number or its amount. Where there is none, the claim goes to the month whose window is open (`resolveCorrection`, `src/engine/owner.ts`), and an open month gives an alert (03:52; `src/engine/rules.ts`).
@@ -47,13 +51,13 @@ False "paid" from Oct 10 until the next bill or notice. The same where September
 
 From D-018, 00 principles 5 and 7, and 03:161.
 
-1. A verified bounce that fits no payment on record is kept with its amount and its day.
+1. A verified bounce or cancellation that fits no payment on record is kept with its amount and its day.
 2. While that amount may be owed, no month that it may belong to is shown as paid. BillTap asks, or shows the amount as owed. The reminder stays on.
 3. "None of these" on "Which payment failed?" does not close the matter while the amount may be owed.
 4. It ends with a dated bill or notice that already counts the bounce, or with the user's answer.
 5. A bounce of a payment that never counted for anything adds nothing: a payment declined at once, with no figure of the biller's in between that had it.
 
-**For the design to settle:** which month it belongs to; how a second notice of one bounce is told from a second bounce; what the alert says.
+**For the design to settle:** which month it belongs to; an earlier sender, which the specs let correct only its own payments (03); how a second notice of one bounce is told from a second bounce; what the alert says.
 
 ## Affected components
 
@@ -70,13 +74,14 @@ From D-018, 00 principles 5 and 7, and 03:161.
 Each through scenarios written and worked blind from the biller's ledger, on a fixed bill and on one that varies, in every order in which the emails can be read. Never with a figure taken from the code.
 
 1. (a), with September listed and not: the two months never both read paid between Oct 10 and the next bill.
-2. (b) in both orders, and (c).
+2. (b) in both orders, (c), (d) in both orders, and (e) as the design settles it. A cancelled payment that was only scheduled, and never counted, changes nothing.
 3. The payment's own receipt read afterwards, or the user entering it: one payment and one return, never counted twice.
 4. A second email about the same bounce changes nothing.
 5. "Your payment was declined", and the user pays another way the same day: October paid, no debt made up.
 6. After (a), a bill with $0.00 past due dated after the bounce: nothing owed for September. With $100 past due: $100.
 7. An unverified bounce: Review, as today.
-8. Replay gives the same decision. The rows of C18-12 and every built test stand, or change through a reviewed supplement.
+8. `every-kind-of-email` lists no row of a failed, returned or cancelled payment that fits none on record in which the month reads paid.
+9. Replay gives the same decision. The rows of C18-12 and every built test stand, or change through a reviewed supplement.
 
 ## Effect on C12, checked on 2026-12-28 (DC-18, condition 4)
 
