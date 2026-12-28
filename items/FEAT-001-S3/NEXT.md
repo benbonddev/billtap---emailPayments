@@ -16,7 +16,7 @@ Closing reviews C32, C33 and C34 (dispatches 277 to 279) each returned **good wi
 
 The counts are taken again on this form: 36 of 318,243 runs read paid with money owed (117 after check 36), all among the 499 of check 29; 88 too high; 20,813 ask. New: accounts of two and of six months in which everything is told by email, and ordinary payers over five months (DIAGNOSIS 119). The evidence for the owner's six points is `fix-C18/REVIEW-QUESTIONS-C35.md`; his page is `fix-C18/FALSE-PAID-2026-12-26.md`.
 
-Now: **closing review C35** is running (dispatch 280, a fresh closer, the same brief of six points). "Good as is" on the exact digest is required; another material correction goes to C36, the last within the limits. If C36 fails too, stop and take it to the owner. Then the owner's final design approval, with the limits by name: three need his yes, and so do two things put off to tickets that block the release, X64 (one month behind is told a month too much) and X65 (the fee named in a return's own email).
+**Closing review C35** (dispatch 280) returned good with targeted amendments (`07_CYCLES/C35.closer.md`): one High (a true answer about one month loses what the next month owes), one Medium (limit 3 is not said truly). It is being folded; then C36. "Good as is" on the exact digest is required; another material correction goes to C36, the last within the limits. If C36 fails too, stop and take it to the owner. Then the owner's final design approval, with the limits by name: three need his yes, and so do two things put off to tickets that block the release, X64 (one month behind is told a month too much) and X65 (the fee named in a return's own email).
 
 ## Existing closing obligations
 
