@@ -7,7 +7,7 @@ test('all', () => { const res: Record<string, number> = {}, ex: Record<string, s
   const bump = (k: string, s: string): void => { res[k] = (res[k] ?? 0) + 1; if (s === '') return; const l = (ex[k] ??= []); l.push(s); l.sort((a, b) => a.length - b.length); if (l.length > 40) l.pop(); };
   for (let n = 0; n < Number(process.env.T ?? 10000); n++) {
     const kind = pick(['fixed', 'varies']); const fee = pick([0, 0, 0, 10]), feeDay = pick([8, 30]); const lag = LAG === 0 ? 0 : pick([0, 0, LAG]);
-    const ps = Array.from({ length: pick([1, 2, 2, 3, 3, 4]) }, (_, i) => { const day = pick([2, 4, 6, 10, 13, 20, 26, 30, 33, 34, 36, 38, 41, 44]); const back = pick([undefined, undefined, undefined, day + 3, day + 5, day + 8, day + 20]); return { id: 'abcd'[i]!, amt: pick([100, 100, 100, 60, 40, 30]), day, back, key: day < 28 ? pick([OCT, OCT, OCT, OCT, NOV]) : pick([OCT, NOV, NOV]) }; });
+    const ps = Array.from({ length: pick([1, 2, 2, 3, 3, 4]) }, (_, i) => { const day = process.env.SAME ? pick([1, 5, 7, 9, 12, 14, 20, 27, 32, 35, 37, 40, 43, 46]) : pick([2, 4, 6, 10, 13, 20, 26, 30, 33, 34, 36, 38, 41, 44]); const back = pick([undefined, undefined, undefined, day + 3, day + 5, day + 8, day + 20]); return { id: 'abcd'[i]!, amt: pick([100, 100, 100, 60, 40, 30]), day, back, key: day < 28 ? pick([OCT, OCT, OCT, OCT, NOV]) : pick([OCT, NOV, NOV]) }; });
     const refunds: { day: number; amt: number }[] = [];
     const net = (d: number): number => ps.reduce((s, p) => s + (p.back !== undefined && p.back <= d ? 0 : p.day + lag <= d ? p.amt : 0), 0) - refunds.reduce((s, r) => s + (r.day <= d ? r.amt : 0), 0);
     const tot = (d: number): number => 100 + (d >= feeDay ? fee : 0) + (d >= 32 ? 100 : 0) - net(d);

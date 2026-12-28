@@ -10,11 +10,13 @@ DC-10 and DC-11 are answered (OWNER-2026-12-24.md). Repairs 1 to 4 are built and
 
 ## In flight
 
-DC-17 is answered (OWNER-2026-12-26b.md): **go on**, with a one-time waiver, for C12 alone, of the cleared gate before the final review. No limit moves: re-gates 36/36 (closed), assignments 279/285, impact rounds 19/20, cycles 34/36, returns 34/40, repair 4 review 3/14, outer 18/31.
+DC-17 is answered (OWNER-2026-12-26b.md): **go on**, with a one-time waiver, for C12 alone, of the cleared gate before the final review. No limit moves: re-gates 36/36 (closed), assignments 280/285, impact rounds 19/20, cycles 35/36, returns 35/40, repair 4 review 3/14, outer 18/31.
 
 Closing reviews C32, C33 and C34 (dispatches 277 to 279) each returned **good with targeted amendments**: Slices 1 to 4 and C13 clear; findings on C12 alone. C34's are folded in the text (DIAGNOSIS 119): the months S6 must read; a payment on the day of a statement; a refund before a reminder; and, found while folding, a question every month for a user who pays just before the bill.
 
-Now: the counts are being taken again on this form. Then: write them into APPROACH, DESIGN and the owner's page; the question sheet for C35; the evidence patch; **closing review C35** (dispatch 280, a fresh closer, the same brief of six points). "Good as is" on the exact digest is required; another material correction goes to C36, the last. Then the owner's final design approval, with the limits by name: three need his yes, and so do two things put off to tickets that block the release, X64 (one month behind is told a month too much) and X65 (the fee named in a return's own email).
+The counts are taken again on this form: 36 of 318,243 runs read paid with money owed (117 after check 36), all among the 499 of check 29; 88 too high; 20,813 ask. New: accounts of two and of six months in which everything is told by email, and ordinary payers over five months (DIAGNOSIS 119). The evidence for the owner's six points is `fix-C18/REVIEW-QUESTIONS-C35.md`; his page is `fix-C18/FALSE-PAID-2026-12-26.md`.
+
+Now: **closing review C35** is running (dispatch 280, a fresh closer, the same brief of six points). "Good as is" on the exact digest is required; another material correction goes to C36, the last within the limits. If C36 fails too, stop and take it to the owner. Then the owner's final design approval, with the limits by name: three need his yes, and so do two things put off to tickets that block the release, X64 (one month behind is told a month too much) and X65 (the fee named in a return's own email).
 
 ## Existing closing obligations
 

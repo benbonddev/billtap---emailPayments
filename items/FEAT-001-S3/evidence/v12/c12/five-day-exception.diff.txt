@@ -1,7 +1,7 @@
 diff -ru /tmp/t58/src/engine/balance.ts /tmp/t59/src/engine/balance.ts
---- /tmp/t58/src/engine/balance.ts	2026-12-27 14:10:58.151881232 +0000
-+++ /tmp/t59/src/engine/balance.ts	2026-12-27 14:10:58.174346908 +0000
-@@ -303,8 +303,9 @@
+--- /tmp/t58/src/engine/balance.ts	2026-12-27 22:37:21.381063626 +0000
++++ /tmp/t59/src/engine/balance.ts	2026-12-27 22:37:21.441912801 +0000
+@@ -310,8 +310,9 @@
  function mayBeGone(r: Reading, payments: readonly DatedPayment[], words: readonly Word[]): Cents {
    const whole = r.amountCents + total([...r.inside].filter((p) => stoodOn(p, r.asOf)));
    const known = payments.filter((p) => r.gone?.has(p) !== true && !ruledOut(r, p) && stoodOn(p, r.asOf));
@@ -12,7 +12,7 @@ diff -ru /tmp/t58/src/engine/balance.ts /tmp/t59/src/engine/balance.ts
      const beyond = total(there) - whole;
      return on > r.asOf ? beyond : Math.min(beyond, total(there.filter((p) => !r.inside.has(p))) - r.amountCents);
    }));
-@@ -315,7 +316,7 @@
+@@ -322,7 +323,7 @@
    Math.max(0, ...moved.filter((m) => m.paidOn > r.asOf).map((m) => Math.min(-m.amountCents, total(payments.filter((p) => !isRefund(p) && p.endedOn === undefined && r.gone?.has(p) !== true && madeBy(p, m.paidOn))))));
  
  /** A day on which another month may have taken what was paid beyond this one; a payment dated up to five days later counts, unless `exact`. */
@@ -22,8 +22,8 @@ diff -ru /tmp/t58/src/engine/balance.ts /tmp/t59/src/engine/balance.ts
  /** What the biller may no longer have: `refunds`, whether one that no figure holds counts, and the days of a later word on another month. */
  export interface Away { readonly refunds?: boolean; readonly words?: readonly Word[]; readonly moved?: readonly DatedPayment[] }
 diff -ru /tmp/t58/src/engine/combine.ts /tmp/t59/src/engine/combine.ts
---- /tmp/t58/src/engine/combine.ts	2026-12-27 14:10:58.152110837 +0000
-+++ /tmp/t59/src/engine/combine.ts	2026-12-27 14:10:58.174753751 +0000
+--- /tmp/t58/src/engine/combine.ts	2026-12-27 22:37:21.381446605 +0000
++++ /tmp/t59/src/engine/combine.ts	2026-12-27 22:37:21.442362774 +0000
 @@ -529,7 +529,13 @@
    }
    const from = [...told, ...out].reduce<CivilDate | undefined>((a, b) => (a === undefined || b < a ? b : a), undefined);
