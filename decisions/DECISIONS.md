@@ -381,3 +381,17 @@ this month's. A payment that then comes back asks (D-017), with the reminder on 
 by itself only where it demonstrably covers what is owed: one recorded late may have been made before the return. The question tells the
 earlier month's balance apart from the later month's bill. This goes past what 05 MN-04 was read to promise where an overpaid bill has a normal
 next bill; MN-04 still holds where another payment shows the bill covered. How the coordinator applies it is in the item's design, C12.
+
+## D-019: No acceptance for host integration while a release-blocking defect is open
+- Decider: owner
+- Authority: DC-18 (`items/FEAT-001-S3/OWNER-2026-12-28.md`); D-001 (final acceptance); D-018
+- Advice: the coordinator proposed to separate closing review C36's three findings from C12; the owner agreed on five conditions
+- Disposition: adopt
+- Reach: module
+- Item: FEAT-001-S3
+
+"Module accepted for host integration" (`context/SCOPE.md`) may not be claimed while a defect on `context/release-blockers.json` is unresolved.
+X66 and X67 are on it as mandatory release-blocking defects. The owner approved the order of these repairs and did not accept them as permanent limitations.
+`npm run release-gate` answers for the acceptance, and `npm run release-gate -- <ITEM-ID>` for an item's close. It fails while a blocker's item is not complete.
+A defect leaves the list only by the owner's word. If either deferred defect turns out to undermine C12's design, or would mean significant rework later, it is brought forward at once.
+C36's third finding (X68) belongs to X55 and is resolved before FEAT-001-S3 closes.

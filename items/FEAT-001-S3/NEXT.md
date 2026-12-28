@@ -22,7 +22,11 @@ The counts are taken again on this form: 36 of 318,243 runs read paid with money
 
 - For the owner's list, beside B2: one email with a payment, its return and its retry can show the bill paid with nothing said, as before this repair, until X43 is built (adjudication 4).
 
-- D-016 is recorded in decisions/DECISIONS.md on this branch only. Carry it to main and render at the merge.
+- D-016 to D-019 are recorded in decisions/DECISIONS.md on this branch only. Carry them to main and render at the merge.
+- **At the merge, on main (D-019):** queue BUG-001 (X66) and BUG-002 (X67), and make FEAT-002, which carries the acceptance for host integration, depend on both. File X42, X39, X43, X64 and X65 the same way, and give each its `item` in `context/release-blockers.json`.
+- **Before S3 closes:** X55's repair with X68 in it; `npm run release-gate -- FEAT-001-S3` must exit 0.
+- **Standing, DC-18 condition 4:** if work on X66 or X67 shows that it undermines C12, or would mean significant rework later, stop and bring it forward. First look, 2026-12-28: neither does (each defect's last section). X66 is to be designed with X64.
+- `scripts/release-gate.mjs` and its tests are new code, not yet reviewed by anyone else. They go into the next blind code review.
 - At the merge, change the fable pins in `roles/claude.yaml` to opus (owner, 2026-12-23).
 
 - **X42 is the next piece of work after repair 4 and is required before release** (owner, 2026-12-23). S3 may close with it open only as a queued P1 that blocks release; nobody may put it aside. File its bug item at the merge, with SCOPE.md Triage 17's drafted ticket and both questions; the owner has answered the second in principle. Its acceptance is the table in CHIPS.md X42, results and not the recheck. X43's fourth form (a late copy of a recorded payment's receipt silences that payment's late return) is a P1 of the same family: design it with X42.

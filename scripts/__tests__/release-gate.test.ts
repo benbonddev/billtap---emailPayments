@@ -1,0 +1,67 @@
+// The gate on an acceptance (owner, DC-18, 2026-12-28). Each case writes a small workspace and runs the script on it.
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+const SCRIPT = path.resolve(__dirname, '..', 'release-gate.mjs');
+const REPO = path.resolve(__dirname, '..', '..');
+const made: string[] = [];
+afterAll(() => { for (const d of made) rmSync(d, { recursive: true, force: true }); });
+
+function workspace(files: Record<string, string>): string {
+  const root = mkdtempSync(path.join(os.tmpdir(), 'release-gate-')); made.push(root);
+  for (const [name, text] of Object.entries(files)) { mkdirSync(path.dirname(path.join(root, name)), { recursive: true }); writeFileSync(path.join(root, name), text); }
+  return root;
+}
+const gate = (root: string, ...args: string[]): { status: number | null; text: string } => {
+  const r = spawnSync(process.execPath, [SCRIPT, ...args, '--root', root], { encoding: 'utf8' });
+  return { status: r.status, text: r.stdout + r.stderr };
+};
+const entry = (o: object): object => ({ id: 'X1', title: 'A defect', blocks: 'release', decided: 'owner', record: 'items/BUG-1.md', item: 'BUG-1', ...o });
+const list = (...blockers: object[]): string => JSON.stringify({ blockers });
+const bug = (state: string, more = ''): string => `---\nid: BUG-1\nstate: ${state}          # queued | complete\n${more}---\n\nstate: complete is only said here in the text.\n`;
+
+describe('[logic] release-gate.mjs', () => {
+  test.each(['queued', 'active', 'parked', 'backlog', 'rejected'])('a blocker whose item is %s stops the acceptance', (state) => {
+    const r = gate(workspace({ 'context/release-blockers.json': list(entry({})), 'items/BUG-1.md': bug(state) }));
+    expect(r.status).toBe(1); expect(r.text).toContain('NOT "module accepted for host integration"'); expect(r.text).toContain(`BUG-1 is ${state}`);
+  });
+  test('it passes once the item is complete, in its header or its ITEM.yaml', () => {
+    expect(gate(workspace({ 'context/release-blockers.json': list(entry({})), 'items/BUG-1.md': bug('complete') })).status).toBe(0);
+    expect(gate(workspace({ 'context/release-blockers.json': list(entry({ record: 'items/BUG-1/BUG.md' })), 'items/BUG-1/BUG.md': 'x', 'items/BUG-1/ITEM.yaml': 'id: BUG-1\nstate: complete\n' })).status).toBe(0);
+  });
+  test('the item opened as a folder speaks, not the queued file it came from', () => {
+    expect(gate(workspace({ 'context/release-blockers.json': list(entry({})), 'items/BUG-1.md': bug('complete'), 'items/BUG-1/ITEM.yaml': 'id: BUG-1\nstate: active\n' })).status).toBe(1);
+  });
+  test('one with no item yet is open, and one that is only proposed too', () => {
+    const r = gate(workspace({ 'context/release-blockers.json': list(entry({ item: null, status: 'proposed' })), 'items/BUG-1.md': bug('complete') }));
+    expect(r.status).toBe(1); expect(r.text).toContain('no item has been opened');
+  });
+  test('a gate of an item counts by its own result', () => {
+    const files = (result: string): Record<string, string> => ({ 'context/release-blockers.json': list(entry({ item: undefined, blocks: 'S3', record: 'items/S3/ITEM.yaml', gate: { item: 'S3', name: 'repair-X55' } })), 'items/S3/ITEM.yaml': `id: S3\nstate: complete\ngates:\n- gate: other\n  result: passed\n- gate: repair-X55\n  result: ${result}\n  record: result passed\n- gate: last\n  result: passed\n` });
+    expect(gate(workspace(files('pending')), 'S3').status).toBe(1); expect(gate(workspace(files('pending'))).status).toBe(1); expect(gate(workspace(files('passed')), 'S3').status).toBe(0);
+  });
+  test('an item asks only for its own, and the release for all', () => {
+    const root = workspace({ 'context/release-blockers.json': list(entry({}), entry({ id: 'X2', blocks: 'S3', item: undefined, gate: { item: 'S3', name: 'g' } })), 'items/BUG-1.md': bug('queued'), 'items/S3/ITEM.yaml': 'state: active\n- gate: g\n  result: passed\n' });
+    expect(gate(root, 'S3').status).toBe(0); expect(gate(root).status).toBe(1);
+  });
+  test('a list that is missing, empty, broken or names a file that is not there accepts nothing', () => {
+    expect(gate(workspace({ 'items/BUG-1.md': bug('complete') })).status).toBe(2);
+    expect(gate(workspace({ 'context/release-blockers.json': list() })).status).toBe(2);
+    expect(gate(workspace({ 'context/release-blockers.json': '{' })).status).toBe(2);
+    expect(gate(workspace({ 'context/release-blockers.json': list(entry({ record: 'gone.md' })), 'items/BUG-1.md': bug('complete') })).status).toBe(2);
+    expect(gate(workspace({ 'context/release-blockers.json': list(entry({ item: 'BUG-9' })), 'items/BUG-1.md': bug('complete') })).status).toBe(2);
+    expect(gate(workspace({ 'context/release-blockers.json': list(entry({}), entry({})), 'items/BUG-1.md': bug('complete') })).status).toBe(2);
+  });
+  test('an item marked release_blocking that the list leaves out is an error', () => {
+    const r = gate(workspace({ 'context/release-blockers.json': list(entry({ item: null })), 'items/BUG-1.md': bug('complete', 'release_blocking: true\n') }));
+    expect(r.status).toBe(2); expect(r.text).toContain('is marked release_blocking');
+  });
+  test('an item that does not exist can\'t be closed', () => { expect(gate(workspace({ 'context/release-blockers.json': list(entry({})), 'items/BUG-1.md': bug('complete') }), 'S9').status).toBe(2); });
+  test('this repository: X66 and X67 are on the list as release blockers with their own items', () => {
+    const { blockers } = JSON.parse(readFileSync(path.join(REPO, 'context', 'release-blockers.json'), 'utf8')) as { blockers: { id: string; blocks: string; item: string }[] };
+    expect(blockers.filter((b) => b.id === 'X66' || b.id === 'X67').map((b) => [b.blocks, b.item])).toEqual([['release', 'BUG-001-past-due-before-first-month'], ['release', 'BUG-002-past-due-without-amount']]);
+    expect(gate(REPO).status).not.toBe(2);
+  });
+});

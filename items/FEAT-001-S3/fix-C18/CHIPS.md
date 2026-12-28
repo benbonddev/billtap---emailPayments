@@ -515,13 +515,20 @@ All four are pre-existing at baa5d7c and before C10a, and are named in C10d as o
 ## X54. Does an earlier revision's reading of the current sender's email own a new receipt? (P3)
 - Found by the comparison of S-82 (`../scenarios/REVIEW-C18-R4-C.md` 2.1). One receipt read by the current revision (Oct 10) and an earlier one (Oct 3): two owners, so BillTap asks. 03:125 and 03:133 bar an earlier *sender* from creating a payment and do not speak of a second reading. NOTES section 4 counts both. Older than this repair, and safe: it asks. Settle the text; if the earlier reading is dropped, the receipt is recorded.
 
-## X55. A cycle a statement closed keeps its first closing date (P2)
+## X55. A cycle a statement closed keeps its first closing date (P1 since DC-18: due before S3 closes)
 - Found by the C18 repair's integrated review; adjudication 5, F3. $100 cycle, $60 paid. $0.00 past due on May 10 and again June 10. Return dated May 20, read last: $60 owed with a high alert; the other five orders $0, which is true (03:161, NOTES A30 (1)). The same at f91b06b. S-76 pins "existing closure/date stand" and needs a reviewed supplement (4 tests).
 - Same cause on a cycle closed by its own $0.00 statement (impact round c13, M08): $100 paid Oct 3 fails Oct 8; the cycle's own $0.00 of Oct 6, the next statement of Oct 25 with $0.00 past due. Failure read first: $0; statement first: $100. $0 is true.
 - Two own statements of one date, one $0.00 and one above it, with a next statement's $0.00 read between them: $0 or the difference by order (gate 248, note 2).
 - A form without a notice (gate 237, note 4): an own $0.00 that closes a cycle paid twice, both returned, one return read after a later $0.00: $100 or $0 with C12, $200 or $0 as built.
 - Another form once C12 is built: a past-due notice dated between the two $0.00 statements reads as newer than the first one's date and can owe a charge already paid, in some orders. Same cause.
 - To be fixed inside S3 (cycle 19). A prototype that tests the newer $0.00 as for an open cycle and moves the date corrects every order but breaks a case that is right today: closed May 10 with no payment known, $40 paid May 20, $0.00 again June 10, the $40 returned June 15: $0 is true. Carry that row.
+- **X68, part of this repair (owner, DC-18, 2026-12-28: "Include finding 3 in X55 and resolve it before S3 closes").** Closing review C36, finding 3 (`07_CYCLES/C36.closer.md`), run again by the coordinator. A payment recorded on a month whose bill is not out yet pays an older month and comes back. The month it was recorded on shows the money as owing; the older one, which is late, reads paid until the next bill. $100 a month, everything told by email.
+  - (a) *After a true answer.* October not paid. November's bill of Nov 1: $100, and $100 past due. $100 paid Nov 3 for November; its bill of Nov 8: $100, and $0.00 past due: November $0 or $100. $100 paid Nov 9, recorded for December. "Nothing due" for November on Nov 10, which is true. The payment of Nov 9 returned Nov 20. November $0; **$100 is owed for it.** Expected: November asks, $0 or $100.
+  - (b) *Cleared by the bill between.* October $60 of $100 paid. Nov 1: $100, and $40 past due. $40 paid Nov 4, recorded for December. Nov 6: $100, and $0.00 past due. The $40 returned Nov 8. $100 paid for November Nov 27. October $0, November $0; **$40 is owed.** Expected: one of the two asks, $0 or $40.
+  - (c) *An old overpayment beside it,* on a fixed bill. September paid twice, October's own $0.00 of Oct 1. November's bill of Nov 1, $100 paid Nov 2. $100 paid Nov 8, recorded for December. The payment of Nov 2 returned Nov 11. November's own $0.00 of Nov 14. The payment of Nov 8 returned Nov 20. November $0; **$100 is owed for it.** Expected: November asks, $0 or $100. The cause is one line: all money that may have been carried in is read as one choice, all of it or none (`combine.ts`, `sent`), so September's spent $100 hides the bounce. C36 read each source by itself, and it then asks.
+  - *Acceptance:* the three histories on both kinds of bill where the figures allow, each with its control (the same payment recorded on the older month, which asks today); no new question in accounts whose payments are all on their own month; every row of C18-12.
+  - *Direction,* not a rule: when a payment recorded on a later month comes back, each older month that was cleared after it was paid, by a figure or an answer, may owe it again, unless that month's own payments explain the clearing.
+- *Due:* before S3 closes. S3's close checks it (`npm run release-gate -- FEAT-001-S3`; `context/release-blockers.json`).
 
 ## X56. A past-due notice, or a newer statement of the cycle's own, leaves a balance in one reading order only (form (b), and what ended too low in (a), folded into C12 after closing review C30; what is left of (a) errs toward owing, and with (c) and (d) is P2)
 - Found by the assessor's histories run on C12's trial build; the same at 9a63d7d, before C12. Two forms.
@@ -576,14 +583,13 @@ All four are pre-existing at baa5d7c and before C10a, and are named in C10d as o
 - "Your payment was returned, and a $29 fee has been charged" (02:215, 02:237). No field carries the fee, so the month owes the payment and not the fee, until the next statement or notice.
 - To settle: the claim's amount kind, its record and codec, and whether the fee is a figure of the month or an amount added to it.
 
-## X66. A past-due amount for a month before the bill's first one is dropped (P1 proposed; found by closing review C36; to the owner by name)
-- A new bill, October the first month listed, one month behind. October's bill: $100, and $100 past due. $100 paid Oct 5. A notice of Oct 9: $100. BillTap: October $0, and both past-due figures `R6.no_owner`, Ignore. True: $100, since the biller paid September first. As built at 9a63d7d.
-- It ends with November's bill.
-- To settle: whether BillTap ever lists a month before a new bill's first; if not, whether that amount counts as an older month's, as after a skip (rule 14), or raises a card of its own.
+## X66. A past-due amount for a month before the bill's first one is dropped (P1, **mandatory release blocker**: owner, DC-18, 2026-12-28; found by closing review C36)
+- The defect, its reproduction, expected behavior, components and acceptance criteria: `items/BUG-001-past-due-before-first-month.md`.
+- The assumption behind it is verified: BillTap lists no month before a bill's first due date (`e7a512b0`, and the same at the tip `e9d0ad93`).
+- It does not undermine C12. It is to be designed together with X64, or it trades a false "paid" for a false debt.
 
-## X67. A verified past-due email with no amount changes nothing (P1 proposed; found by closing review C36; to the owner by name)
-- October's $100 of Oct 1, a payment of $100 on Oct 5 that never arrived, a past-due email of Oct 22 that names no amount: `R6.not_contradicted`, Ignore. True: $100. With the amount in it BillTap reopens October. As built.
-- To settle: 03 step 6 reopens "for that amount"; whether one without an amount, dated after the payments, asks $0 or the bill's amount.
+## X67. A verified past-due email with no amount changes nothing (P1, **mandatory release blocker**: owner, DC-18, 2026-12-28; found by closing review C36)
+- The defect, its reproduction, expected behavior, components and acceptance criteria: `items/BUG-002-past-due-without-amount.md`.
+- It does not undermine C12. One field that C12 adds, `shownOwed`, would take an optional amount.
 
-## X68. A payment recorded ahead that paid an older month and bounces (proposed; found by closing review C36; for X55's repair)
-- Three forms, in `07_CYCLES/C36.closer.md`, finding 3. The month it was recorded on shows the money as owing; the older one reads paid. In the third the text asks and the trial does not, since the trial reads all money carried in as one choice.
+## X68. Part of X55 since DC-18 (2026-12-28): see there

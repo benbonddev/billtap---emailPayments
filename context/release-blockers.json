@@ -1,0 +1,13 @@
+{
+  "about": "What must be repaired before an acceptance may be claimed. Read by scripts/release-gate.mjs (npm run release-gate). An entry is resolved only when its item is complete, or its gate has passed. An entry leaves this list only by the owner's word.",
+  "blockers": [
+    { "id": "X66", "title": "A past-due amount for a month before the bill's first one is dropped, and this month then reads paid", "blocks": "release", "status": "decided", "decided": "Owner, DC-18, 2026-12-28", "record": "items/BUG-001-past-due-before-first-month.md", "item": "BUG-001-past-due-before-first-month" },
+    { "id": "X67", "title": "A verified past-due email that names no amount is dropped, and the bill stays paid", "blocks": "release", "status": "decided", "decided": "Owner, DC-18, 2026-12-28", "record": "items/BUG-002-past-due-without-amount.md", "item": "BUG-002-past-due-without-amount" },
+    { "id": "X42", "title": "A bounce that BillTap could not tie is not looked at again when another payment is learned of", "blocks": "release", "status": "decided", "decided": "Owner, DC-8, 2026-12-23", "record": "items/FEAT-001-S3/fix-C18/CHIPS.md", "item": null },
+    { "id": "X39", "title": "A receipt that several open months could own ignores a known return after the user answers", "blocks": "release", "status": "decided", "decided": "Owner, 2026-12-24", "record": "items/FEAT-001-S3/fix-C18/CHIPS.md", "item": null },
+    { "id": "X43", "title": "In one email, a claim that the engine would not act on silences the other", "blocks": "release", "status": "decided", "decided": "Owner, 2026-12-24", "record": "items/FEAT-001-S3/fix-C18/CHIPS.md", "item": null },
+    { "id": "X64", "title": "A user one month behind is told a month too much, and more with each bill", "blocks": "release", "status": "proposed", "decided": "Proposed by the coordinator; the owner's yes is due with the final design approval", "record": "items/FEAT-001-S3/fix-C18/CHIPS.md", "item": null },
+    { "id": "X65", "title": "A fee named only in a returned payment's own email is dropped", "blocks": "release", "status": "proposed", "decided": "Proposed by the coordinator; the owner's yes is due with the final design approval", "record": "items/FEAT-001-S3/fix-C18/CHIPS.md", "item": null },
+    { "id": "X55", "title": "The first $0.00 of a month is the one kept; with X68, a payment recorded ahead that paid an older month and comes back", "blocks": "FEAT-001-S3", "status": "decided", "decided": "Owner, DC-18, 2026-12-28", "record": "items/FEAT-001-S3/fix-C18/CHIPS.md", "gate": { "item": "FEAT-001-S3", "name": "repair-X55" } }
+  ]
+}
