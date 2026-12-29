@@ -2626,3 +2626,13 @@ It rebuilt both rules from the text: 144,000 runs against its own ledger with no
 - *F1, High:* an email with no printed date at all. Rule 9 speaks only of one that prints a due date. *F2, High:* the bracket "Only possible where the one left out is itself dated on its day or after it" was mine, in item 14, to save questions; it costs a false "paid", and saves 2 questions in 3,820 histories.
 - *Why I missed them.* F2 was in my own output: `every-small-history` with `PRE=1` printed it as `PAID, today low too`, and I filed the whole group under one limit without reading each. F1: none of my programs drew a bill or a reminder with no date. The field has three values, and I had drawn two.
 - *Drawn since* (`every-small-history-2` with `RV` and `UND`): two more of F1's family, in the month itself and for a past-due amount.
+
+## 126. C40 folded, on the owner's DC-20 (2026-12-29)
+
+- *F1 (High), and two more of its family.* Rule 9 gains the owner's distinction (D-020). An email's own marks show a duplicate: the same message, or the printed date of the statement before. The same amount shows nothing by itself. What an email with no statement date gives a second time is read with it and without it. The same for the $0.00 it gives an older month beside its own bill repeated.
+- *My first form was too broad.* It let no undated email clear another month, and broke five built tests of S-76, where such a bill comes for the first time. A figure not given before is the biller's word of its day, as built.
+- *An email that prints only its due date, with a month's own amount again,* stays rule 2's reminder. DC-20 read strictly would ask there too. It is line 8 of the owner's page, with what asking costs, and needs his yes by name.
+- *F2 (High).* The bracket is gone from rule 2. On the first statement read, rule 1 and its limit stand.
+- *F3.* The limit on a payment recorded late now covers any amount, where the statement holds a new charge. *F4.* The owner's page: line 5 takes in what went into a later month and out again; line 9 says on which bills the day's payment counts for any amount.
+- *Searches on this form* (every short history, `every-small-history` and `-2`, 26 lists): each history that reads too low was sorted by a program from the history alone, not from the answer. Late entries: 244 and 157, all a payment on record after a statement that counted it, or a charge under a $0.00. Bounces dated on a bill's own day: 303, 63, 349 and 53, all of the limit of 03:161. The rest: a skipped month's own payments, or an answer for one month alone. No other.
+
