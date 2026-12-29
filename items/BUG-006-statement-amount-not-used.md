@@ -31,7 +31,8 @@ $100 a month, due on the 15th, September paid. October's bill of Oct 1: $100.00,
 - (c) the template has been replaced since;
 - (d) the amount stands only under "Balance";
 - (e) the email's two parts, plain and formatted, disagree, or the amount is in another currency, or BillTap isn't sure of its own read of the bill;
-- (f) the sender serves two bills and the email doesn't say which.
+- (f) the sender serves two bills and the email doesn't say which;
+- (g) the bill is a card that BillTap tracks by its statement balance, and the email prints only a minimum due. $100.00 stated, $100 paid Oct 3, which never arrives, a bill of Oct 12 with "Minimum payment due: $25.00". Found by closing review C38. (A card tracked by its minimum asks.)
 
 No card in any of them. It lasts until the next bill or notice that BillTap can use. (a) bears on every biller with no template and no confirmed label.
 
@@ -64,7 +65,7 @@ From D-018 and 00 principles 5 and 7.
 
 Each through scenarios written and worked blind from the biller's ledger, on a fixed bill and on one that varies, in every order in which the emails can be read. Never with a figure taken from the code.
 
-1. (a), both histories, and (b) to (f): October is not shown as paid while the amount may be owed.
+1. (a), both histories, and (b) to (g): October is not shown as paid while the amount may be owed. In (g) the minimum is never taken for the whole bill.
 2. A bill read by the general rules that shows $0.00: closes nothing (MN-40).
 3. One that shows what BillTap has, before any payment: no question, and the bill's amount is not set from it.
 4. A wrong read, such as the amount of another line: BillTap asks and never states it.

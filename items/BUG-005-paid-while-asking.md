@@ -1,7 +1,7 @@
 ---
 id: BUG-005-paid-while-asking
 type: bug
-title: While BillTap asks about a bounce or a past-due email, the bill reads paid
+title: While BillTap asks about a bounce, a past-due email or a smaller receipt, the bill reads paid
 state: queued
 severity: P1
 confidence: high
@@ -29,8 +29,11 @@ $100 a month, due on the 15th, September paid. October's bill of Oct 1: $100.00,
 | (c) It names nothing | $100 paid Oct 3. Oct 6: "Your payment was returned", no amount, no number | $100 | `R6.failed.reconcile`: the same card. **October $0, settled** |
 | (d) A new sender | A sender still on probation. $100 paid Oct 5, a bounce with its number Oct 9, or a notice of $100 past due Oct 22 | $100 | `R5.review`: "Check this payment", medium. **October $0, settled** |
 | (e) Two bills | One sender for two bills, both paid. A bounce or a past-due notice that names neither | One of them owes | `R6.several`: a card. **Both $0, settled** |
+| (f) The biller got less | The user marks October paid with $100 on Oct 5, and had sent $60. Oct 5: "We received your payment of $60.00" | $40 | `R9.ask`, "Update your $100.00 entry?" **October $0, settled** |
+| (g) Less than BillTap assumed | An autopay that BillTap assumed paid at $100, then a receipt for $60; or a receipt for $100, then one for $60 with the same number | $40 | `R9.ask`: a card. **October $0, settled** |
+| (h) Later than BillTap assumed | An autopay that BillTap assumed paid on Oct 15. Then a notice with the same schedule number: it is now set for Oct 25 | $100 until then | `R8.same_payment`: **nothing at all. October $0, settled** |
 
-It lasts until the user answers, or the next bill or a notice that BillTap can use. With the payment's own number in (a), October is $50.
+It lasts until the user answers, or the next bill or a notice that BillTap can use. With the payment's own number in (a), October is $50. (f) to (h) were found by closing review C38 and run again.
 
 ## Why it happens
 
@@ -40,7 +43,7 @@ It is what the specs say: for Reconcile and Review "nothing changes until answer
 
 From DC-15, D-017, D-018 and 00 principles 4, 5 and 7.
 
-1. While BillTap asks about a verified bounce or past-due email, no month it may concern is shown as paid, and the reminder stays on.
+1. While BillTap asks about a verified bounce, a past-due email, or a receipt or notice that says a payment was less or later than it counts, no month it may concern is shown as paid, and the reminder stays on.
 2. Where every reading leaves the same amount owed, as in (a), that amount is shown. Where they differ, the higher one is kept and BillTap asks, as in D-017.
 3. The answer settles it. "None of these" does not by itself make the month paid (X69).
 4. No payment is marked failed before the answer.
@@ -62,11 +65,11 @@ Each through scenarios written and worked blind from the biller's ledger, on a f
 
 1. (a) to (c): October is not settled from the bounce until the answer, and its reminder is on. (a) shows $50.
 2. (a) answered with either payment: $50, as with the number.
-3. (d) and (e) as the design settles them, each stated.
+3. (d) and (e) as the design settles them, each stated. (f) and (g) show $40, or ask with $40 as the higher figure. (h): October owes until the new day, and the reminder is on.
 4. A bounce that a dated bill after it already counts: the bill decides, no question left.
 5. An unverified bounce: Review, as today.
 6. The same email again adds no card. Replay gives the same decision.
-7. `every-kind-of-email` lists no Reconcile or Review row in which the month reads paid.
+7. `every-kind-of-email` lists no Reconcile or Review row, no receipt for less and no moved autopay in which the month reads paid.
 8. CYC-33 changes through a recorded deviation; the rows of C18-12 and every other built test stand, or change through a reviewed supplement.
 
 ## Effect on C12, checked on 2026-12-28 (DC-18, condition 4)

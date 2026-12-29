@@ -10,7 +10,7 @@ DC-10 and DC-11 are answered (OWNER-2026-12-24.md). Repairs 1 to 4 are built and
 
 ## In flight
 
-**Stopped: the review cycles are used up, 38 of 38** (`fix-C18/STOP-24.md`). Closing review C38 (dispatch 283) returned good with targeted amendments: one High, new with C12 (a reminder drops a past-due notice), and three Medium. The corrections are being tried on the trial, with a wider test of my own that draws everything at once and checks after every day (`accounts-all-in`). Then the choice goes to the owner: two more cycles, for C39 and, if needed, C40.
+**Stopped: the review cycles are used up, 38 of 38** (`fix-C18/STOP-24.md`). Closing review C38 (dispatch 283) returned good with targeted amendments: one High, new with C12 (a reminder drops a past-due notice), and three Medium. All four are folded (DIAGNOSIS 123), with a wider test of my own that draws everything at once and compares after every day (`accounts-all-in`). The built tests: the same 56 expected changes of 1,432. **Asked of the owner on 2026-12-29: cycles 38 to 40** (DC-19), for C39 and, if needed, C40. No other limit moves. Running: every count on this form (trial backup `keep-trial/engine-c38f`, outside Git; the patch in evidence is that form). Then C39's packet: `fix-C18/REVIEW-QUESTIONS-C39.md` and the page, with the new counts.
 
 **Closing review C37** (dispatch 282) returned good with targeted amendments: no High, three Medium, no rule changed (DIAGNOSIS 122). It found X71 and X72, and that X67 to X70 were stated too narrowly. A program now makes the list of every verified email that leaves a paid month paid (`every-kind-of-email`), and C12 gives it as one table.
 

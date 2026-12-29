@@ -20,7 +20,7 @@ const gate = (root: string, ...args: string[]): { status: number | null; text: s
 };
 const entry = (o: object): object => ({ id: 'X1', title: 'A defect', blocks: 'release', decided: 'owner', record: 'items/BUG-1.md', item: 'BUG-1', ...o });
 const list = (...blockers: object[]): string => JSON.stringify({ required: blockers.length === 0 ? ['X1'] : blockers.map((b) => (b as { id: string }).id), blockers });
-const bug = (state: string, more = ''): string => `---\nid: BUG-1\nstate: ${state}          # queued | complete\n${more}---\n\nstate: complete is only said here in the text.\n`;
+const bug = (state: string, more = ''): string => `---\nid: BUG-1\nstate: ${state}          # queued | complete\n${more}---\n\nKnown as X1 and X2. state: complete is only said here in the text.\n`;
 
 describe('[logic] release-gate.mjs', () => {
   test.each(['queued', 'active', 'parked', 'backlog', 'rejected'])('a blocker whose item is %s stops the acceptance', (state) => {
@@ -29,7 +29,7 @@ describe('[logic] release-gate.mjs', () => {
   });
   test('it passes once the item is complete, in its header or its ITEM.yaml', () => {
     expect(gate(workspace({ 'context/release-blockers.json': list(entry({})), 'items/BUG-1.md': bug('complete') })).status).toBe(0);
-    expect(gate(workspace({ 'context/release-blockers.json': list(entry({ record: 'items/BUG-1/BUG.md' })), 'items/BUG-1/BUG.md': 'x', 'items/BUG-1/ITEM.yaml': 'id: BUG-1\nstate: complete\n' })).status).toBe(0);
+    expect(gate(workspace({ 'context/release-blockers.json': list(entry({ record: 'items/BUG-1/BUG.md' })), 'items/BUG-1/BUG.md': 'x', 'items/BUG-1/ITEM.yaml': 'id: BUG-1\nstate: complete\ntitle: X1, a defect\n' })).status).toBe(0);
   });
   test('the item opened as a folder speaks, not the queued file it came from', () => {
     expect(gate(workspace({ 'context/release-blockers.json': list(entry({})), 'items/BUG-1.md': bug('complete'), 'items/BUG-1/ITEM.yaml': 'id: BUG-1\nstate: active\n' })).status).toBe(1);
@@ -67,6 +67,18 @@ describe('[logic] release-gate.mjs', () => {
   test('a "blocks" that names nothing is an error, not a pass', () => {
     const r = gate(workspace({ 'context/release-blockers.json': list(entry({ blocks: 's3', item: undefined, gate: { item: 'S3', name: 'g' } })), 'items/BUG-1.md': bug('complete'), 'items/S3/ITEM.yaml': 'state: active\n- gate: g\n  result: pending\n' }), 'S3');
     expect(r.status).toBe(2); expect(r.text).toContain('it blocks "s3"');
+  });
+  test('an item that is finished and is about something else resolves nothing', () => {
+    const r = gate(workspace({ 'context/release-blockers.json': list(entry({ item: 'FEAT-9' })), 'items/BUG-1.md': bug('queued'), 'items/FEAT-9/ITEM.yaml': 'id: FEAT-9\nstate: complete\ntitle: X12 and more\n' }));
+    expect(r.status).toBe(2); expect(r.text).toContain('does not name it');
+  });
+  test('a gate counts by its own lines: twice is an error, without a result it is open, indented it is found', () => {
+    const files = (gates: string): Record<string, string> => ({ 'context/release-blockers.json': list(entry({ item: undefined, blocks: 'S3', record: 'items/S3/ITEM.yaml', gate: { item: 'S3', name: 'g' } })), 'items/S3/ITEM.yaml': `id: S3\nstate: active\ngates:\n${gates}` });
+    expect(gate(workspace(files('- gate: g\n  result: passed\n- gate: g\n  result: failed\n')), 'S3').status).toBe(2);
+    expect(gate(workspace(files('- gate: g\n  record: none\nother:\n  result: passed\n')), 'S3').status).toBe(1);
+    expect(gate(workspace(files('- gate: g\n  record: none\n- gate: h\n  result: passed\n')), 'S3').status).toBe(1);
+    expect(gate(workspace(files('  - gate: g\n    result: passed\n')), 'S3').status).toBe(0);
+    expect(gate(workspace(files('  - gate: g\n    result: pending\n')), 'S3').status).toBe(1);
   });
   test('an item that does not exist can\'t be closed', () => { expect(gate(workspace({ 'context/release-blockers.json': list(entry({})), 'items/BUG-1.md': bug('complete') }), 'S9').status).toBe(2); });
   // The owner's word takes one off this list (D-019). A change here needs his decision beside it.

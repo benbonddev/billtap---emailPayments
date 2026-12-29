@@ -1,4 +1,4 @@
-// What the engine drops before C12 (X66, X67, X69 to X72; DIAGNOSIS 121, 122), and X68's four forms, and C12 once the missing fact is given to it (DC-18, condition 4).
+// What the engine drops before C12 (X66, X67, X69 to X72; DIAGNOSIS 121, 122), and X68's five forms, and C12 once the missing fact is given to it (DC-18, condition 4).
 // Each row: the history; the months read; what the biller has open on them at the end (worked by hand, oldest month paid first); what the trial gives.
 import { S, N, P, R, A, SK, SEP, OCT, NOV, DEC, KINDS, run, start, rng, D } from './h'; import { claim, amt } from './drv';
 const $ = (x: string): string => x.split('..').map((v) => String(Number(v) / 100)).join('..');
@@ -40,6 +40,9 @@ const T: [string, any[], string[], string[], string, string[], string?][] = [
   ['X68 (b) cleared by the bill between', [M1, m9, O1, P('x', 60, '10/5'), S('11/1', 100, 40), P('y', 40, '11/4', DEC), S('11/6', 100, 0), R('y', 40, '11/8')], F, [OCT], '40', ['0']],
   ['X68 (c) an old overpayment beside it, one price', [M1, m9, P('m2', 100, '9/20', SEP), S('10/1', 0, 0), S('11/1', 100, 0), P('a', 100, '11/2', NOV), P('b', 100, '11/8', DEC), R('a', 100, '11/11'), S('11/14', 0, 0), R('b', 100, '11/20')], F, [NOV], '100', ['0'], 'fixed'],
   ['X68 (d) its own $0.00 is its first word, price not known', [M1, m9, P('a', 100, '10/3', NOV), S('10/10', 0, 0), R('a', 100, '10/20')], F, [OCT], '100', ['0'], 'varies'],
+  ['X68 (e) it had lowered the older month\'s bill, price not known', [M1, m9, P('x', 40, '9/29', NOV), S('10/1', 60, 0), P('a', 60, '10/9'), R('x', 40, '10/23')], F, [OCT], '40', ['0'], 'varies'],
+  ['X68 (e) the same, one price', [M1, m9, P('x', 40, '9/29', NOV), S('10/1', 60, 0), P('a', 60, '10/9'), R('x', 40, '10/23')], F, [OCT], '40', ['0..40'], 'fixed'],
+  ['X72 (g) a card tracked by its balance: only a minimum', [M1, m9, O1, P('a', 100, '10/3'), E('minimum due 25', 'statement', [amt(2500, 'minimum_due')], '10/12', 'statement', {}, '10/12')], F, [OCT], '100', ['0'], 'card'],
   // condition 4: the missing fact given
   ['X66 given: a month before, left open', [S('10/1', 100, 100), P('a', 100, '10/5'), N('10/9', 100)], F, [SEP, OCT], '100 in all', ['100', '0']],
   ['X66 given: that month skipped', [S('10/1', 100, 100), SK(SEP), P('a', 100, '10/5')], F, [OCT], '100', ['0..100']],
@@ -58,5 +61,5 @@ const T: [string, any[], string[], string[], string, string[], string?][] = [
   ['X70 (b) given: 129 stated after the bounce', [M1, m9, O1, P('a', 100, '10/5'), R('a', 100, '10/9'), S('10/10', 129, 0), P('b', 100, '10/11')], F, [OCT], '29', ['29..129']],
 ];
 test('what is dropped before the rule', () => { const out: string[] = []; let bad = 0, all = 0;
-  for (const [n, ev, occ, months, truth, want, only] of T) for (const k of only === undefined ? ['fixed', 'varies'] : [only]) { all++; const st = run('cand', start({ ...KINDS[k], occ }), ev); const got = months.map((m) => $(rng('cand', st, m))); const ok = got.join() === want.join(); if (!ok) bad++; out.push(`${ok ? 'agree' : 'DIFF '} ${n} [${k}]: gives ${got.join(' ')}, the biller has ${truth}${ok ? '' : `, expected ${want.join(' ')}`}`); }
+  for (const [n, ev, occ, months, truth, want, only] of T) for (const k of only === undefined ? ['fixed', 'varies'] : [only]) { all++; const st = run('cand', start(k === 'card' ? { ...KINDS.varies, occ, bill: { cardTarget: 'statement_balance' } } : { ...KINDS[k], occ }), ev); const got = months.map((m) => $(rng('cand', st, m))); const ok = got.join() === want.join(); if (!ok) bad++; out.push(`${ok ? 'agree' : 'DIFF '} ${n} [${k}]: gives ${got.join(' ')}, the biller has ${truth}${ok ? '' : `, expected ${want.join(' ')}`}`); }
   console.log(out.join('\n') + `\n${all} checks, ${bad} not as expected`); expect(bad).toBe(0); }, 600000);

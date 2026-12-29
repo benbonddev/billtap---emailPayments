@@ -1,6 +1,6 @@
 # What still reads "paid" with money owed, by cause (C12)
 
-For the owner, first written 2026-12-26, with the design as it goes to the final review. You asked for it with DC-15, DC-16 and DC-17 (`OWNER-2026-12-25b.md`, `OWNER-2026-12-26.md`, `OWNER-2026-12-26b.md`). Your decision of December 28 (DC-18) is in it. The final reviewers check it too (`REVIEW-QUESTIONS-C38.md`).
+For the owner, first written 2026-12-26, with the design as it goes to the final review. You asked for it with DC-15, DC-16 and DC-17 (`OWNER-2026-12-25b.md`, `OWNER-2026-12-26.md`, `OWNER-2026-12-26b.md`). Your decision of December 28 (DC-18) is in it. The final reviewers check it too (`REVIEW-QUESTIONS-C39.md`).
 
 **Read the counts with care.** They come from 318,243 histories drawn to break the rule: half the payments bounce, half the bills are restated, and equal amounts are common. They show what can go wrong, not how often it would. In 60,000 ordinary months the rule reads none too low; today's code reads 1,187. The big test was run once more in full on the final form, with the same result, run for run.
 
@@ -15,7 +15,7 @@ For the owner, first written 2026-12-26, with the design as it goes to the final
 
 ## What changed since check 36, and why
 
-Your third and sixth points made me look at the 117 from the other side: not what was wrong in each history, but what BillTap held against "paid". Six final reviews (C32 to C37, December 27 and 28) then looked for more of the same. Each found some, and so did I. All of it is fixed, but for what C36 and C37 found and what I found between them: those are the known defects, lines 13 to 19 below. None of them is in the rule itself, but for one small gap (line 19).
+Your third and sixth points made me look at the 117 from the other side: not what was wrong in each history, but what BillTap held against "paid". Seven final reviews (C32 to C38, December 27 to 29) then looked for more of the same. Each found some, and so did I. What was wrong in the rule is fixed, but for one small gap (line 19). What BillTap drops before the rule are the known defects, lines 13 to 18 below.
 
 | Found by | What BillTap got wrong | Now |
 | --- | --- | --- |
@@ -30,12 +30,14 @@ Your third and sixth points made me look at the 117 from the other side: not wha
 | C35 | October's bill says that September is $100 past due. You skip September in BillTap and pay October. BillTap said October was paid, though the biller will use the money for September. | It asks. |
 | My own accounts, after C35 | You pay October twice. An email says $100 was refunded, and the other payment bounces. BillTap asks about October, and you don't answer. You pay November just before its bill, and the biller uses that for October. BillTap dropped the question and said "paid". | It asks about November. |
 | My own accounts, after C35 | You pay October twice, November's $0.00 bill uses the extra, and one payment bounces. BillTap asks about October, and you skip October instead of answering. It then showed November as paid, and $100 is owed. | A skip counts like "Nothing due" here: it asks about November. |
-
 | C36 | A new bill, and you are already a month behind; a past-due email with no amount; a payment recorded a month ahead that bounces. | *Not fixed yet.* Your decision (DC-18): lines 17, 18 and 19. |
 | My own check after C36, of every email that BillTap drops | A bounce of a payment BillTap never saw; an amount still owed that a receipt or a bounce email prints. | *Not fixed yet.* Lines 13 and 14. |
 | C37 | A bounce that BillTap has to ask about; a bill's amount that BillTap read but may not use. And my list of what BillTap drops was not whole. | *Not fixed yet.* Lines 15 and 16. The list is now made by a program. |
+| C38 | A past-due notice says that you owe $100. Three days later the usual reminder comes, "$100 due Oct 15". My rule let the reminder take the notice's place, and said "paid". Today's code has this right. | A mere reminder takes nothing's place. It says $100. |
+| C38 | You pay September three times, and the extra pays October and November. One payment bounces, and you skip September. The same $100 counted for both months, and all three read paid. | It asks about November. |
+| C38 | Two more kinds of lines 15 and 16: a receipt for less than you marked, and a card's email that prints only a minimum. | *Not fixed yet.* Lines 15 and 16. |
 
-The reviews found these by drawing accounts in which every bill, bounce, fee and refund was told by email, and comparing BillTap's total with the biller's. I do the same now:
+The reviews found these by drawing accounts in which every bill, bounce, fee and refund was told by email, and comparing BillTap's total with the biller's. I do the same now, and one test draws everything at once and compares after every day (`accounts-all-in`). In 9,400 of its accounts each "paid" with money owed is by line 5, 6, 9 or 19 below.
 
 | Drawn accounts | How many | Say "paid" with money owed |
 | --- | ---: | --- |
@@ -125,7 +127,7 @@ An independent assessment sorted these by your own words of December 25 and 26. 
 2. *Money that moved with no email BillTap can use.* You pay October twice. The extra is refunded, or a paper bill for November uses it, and BillTap reads nothing of it. Then one payment bounces. $100 is owed.
 3. *A charge no email shows.* A $10 fee is added in silence, and the rest is covered. $10 is owed.
 4. *A payment entered under a later day than it was made.* You pay $60 on the 4th and enter it for the 6th. The bill of the 5th asks for $60 and already counts it. $60 is owed.
-5. *Your own amount or mark.* BillTap has $50 for a $100 bill (you accepted this, DC-14), you mark $60 as paying the $100 bill, or you skip a month that is owed. Also when you skip a month you had paid, and that payment then bounces: BillTap tells you of the bounce, but a skipped month stays at $0 (the specs). Or you answer for one month alone, where the question asks for everything your biller shows. Or you answer "Nothing due" before a month's bill is out, and BillTap never reads the email with that bill.
+5. *Your own amount or mark.* BillTap has $50 for a $100 bill (you accepted this, DC-14), you mark $60 as paying the $100 bill, or you skip a month that is owed. Also when you skip a month you had paid, and that payment then bounces. BillTap does know of this bounce, and tells you. But the specs keep a skipped month at $0. The biller then takes the money from another month, mostly the next one, and that month reads paid until the next bill or notice. Or you answer for one month alone, where the question asks for everything your biller shows. Or you answer "Nothing due" before a month's bill is out, and BillTap never reads the email with that bill.
 
 **Already decided, by you or by the specs**
 
@@ -172,13 +174,13 @@ An independent assessment sorted these by your own words of December 25 and 26. 
     - *To do it now instead:* it needs care, since some billers print the balance of the whole account there, or the balance from before the payment.
     - *Where:* `items/BUG-004-balance-on-a-receipt.md`.
 
-15. *While BillTap asks about a bounce, the bill says paid* (X71). You pay October in two halves of $50. An email says "Your payment of $50 was returned", and not which one. BillTap asks "Which payment failed?" and meanwhile says October is paid, with no reminder. $50 is owed whichever came back.
+15. *While BillTap asks about a payment, the bill says paid* (X71). You pay October in two halves of $50. An email says "Your payment of $50 was returned", and not which one. BillTap asks "Which payment failed?" and meanwhile says October is paid, with no reminder. $50 is owed whichever came back. The same where you mark $100 as paid and the biller's receipt says $60: BillTap asks, and says paid meanwhile. And where a payment that BillTap had assumed is moved to a later day, it says nothing at all.
     - *How long:* until you answer, or the next bill or notice.
     - *Why:* the specs say that nothing changes until you answer. You said on December 25 that the reminder should stay on until the doubt is gone.
     - *To do it now instead:* a change to two of the specs' outcomes, which is outside this repair.
     - *Where:* `items/BUG-005-paid-while-asking.md`.
 
-16. *A bill's amount that BillTap read but may not use* (X72). BillTap trusts an amount only where it knows the biller's layout. You pay $100 on October 2, and it never arrives. The biller's bill of October 12 says $100 again. If BillTap doesn't know the layout, it drops the $100 and says October is paid. If it does, it asks.
+16. *A bill's amount that BillTap read but may not use* (X72). BillTap trusts an amount only where it knows the biller's layout. You pay $100 on October 2, and it never arrives. The biller's bill of October 12 says $100 again. If BillTap doesn't know the layout, it drops the $100 and says October is paid. If it does, it asks. The same for a card tracked by its full balance, when an email prints only the minimum due.
     - *How long:* until the next bill or notice that it can use.
     - *How common:* it can touch every biller whose layout BillTap doesn't know. I can't count it without real emails.
     - *To do it now instead:* first find out how often such an amount is simply misread, or BillTap would ask for nothing.
@@ -195,13 +197,13 @@ An independent assessment sorted these by your own words of December 25 and 26. 
     - *How long:* until the next bill, or a notice that BillTap can use.
     - *Where:* `items/BUG-002-past-due-without-amount.md`.
 
-*Is this list whole?* C37 showed that my first one was not. So a program now tries every kind of verified email, with every amount it can carry, against a month that is paid. It names the line for each case in which the month still says paid, and it fails if a case has no line. None is left over in 16,602 cases. It can't show an email that BillTap's reader has no field for (line 11), or a month that BillTap doesn't list (line 17).
+*Is this list whole?* C37 showed that my first one was not. So a program now tries every kind of verified email, with every amount it can carry, against a month that is paid: by a receipt, by your own mark or by an assumed payment, on a bill and on a card. It names the line for each case in which the month still says paid, or why it is no defect, and it fails if a case has neither. None is left over in 29,122 cases. No defect are: what BillTap may not trust (an unverified email, spam, a sender you replaced), a bill or a notice that is about another month, and a bill's past-due amount, which is read on its own. It can't show an email that BillTap's reader has no field for (line 11), or a month that BillTap doesn't list (line 17).
 
 19. *The next repair, before this part of the module closes* (X55 and X68).
     - *X55:* the first $0.00 of a month is the one kept. Emails read out of order, or money that comes and bounces between two $0.00 bills, can still read paid.
-    - *X68:* you record a payment on December before December's bill is out, the biller uses it for November, and it bounces. In the plain case BillTap asks. In four uncommon ones it shows December as owing, and November, which is late, reads paid until the next bill.
+    - *X68:* you record a payment on December before December's bill is out, the biller uses it for November, and it bounces. In the plain case BillTap asks. In five uncommon ones it shows December as owing, and November, which is late, reads paid until the next bill.
 
-*None of them upsets the rule itself* (your fourth condition). I gave the rule the missing fact in each of lines 13 to 18, and it was right or asked; C37 agrees. The second half of line 19 is a small gap in the rule, and its repair adds to it. X66 has to be designed together with line 12, or the next bill would say a month too much.
+*None of them upsets the rule itself* (your fourth condition). I gave the rule the missing fact in each of lines 13 to 18, and it was right or asked; C37 and C38 agree. The second half of line 19 is a small gap in the rule, and its repair adds to it. X66 has to be designed together with line 12, or the next bill would say a month too much.
 
 *For information:* where two months are open, BillTap can show the wrong one of the two as owing. The total is right until the next bill (then see line 12), and a reminder is on.
 
@@ -220,4 +222,4 @@ An independent assessment sorted these by your own words of December 25 and 26. 
 
 ## How it was worked out
 
-Each remaining history was run again with one thing put right: BillTap's amount, then the day of the payments. Where that alone gave the true figure or a question, it is the cause. The rest have a charge no email showed. The programs are in `../evidence/v12/c12/` (`ledger-causes`, `causes.py`, `paid-twice`, `lost-payments`, `month-by-month`, `false-paid-again`, `date-or-due-date`, `accounts-in-full`, `accounts-of-six-months`, `answers-by-month`, `ordinary-accounts`, `dropped-before-the-rule`, `every-kind-of-email`). They run on a trial build of the design, not on the product.
+Each remaining history was run again with one thing put right: BillTap's amount, then the day of the payments. Where that alone gave the true figure or a question, it is the cause. The rest have a charge no email showed. The programs are in `../evidence/v12/c12/` (`ledger-causes`, `causes.py`, `paid-twice`, `lost-payments`, `month-by-month`, `false-paid-again`, `date-or-due-date`, `accounts-in-full`, `accounts-of-six-months`, `answers-by-month`, `ordinary-accounts`, `dropped-before-the-rule`, `every-kind-of-email`, `accounts-all-in`). They run on a trial build of the design, not on the product.

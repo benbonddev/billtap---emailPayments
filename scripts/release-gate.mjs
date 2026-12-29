@@ -33,11 +33,19 @@ function recordOf(id) {
 }
 const field = (text, name) => new RegExp(`^${name}:[ \\t]*([^\\s#]+)`, 'm').exec(text)?.[1];
 
-/** The result of one gate in an ITEM.yaml's `gates:` list. */
+/** The result of one gate in an ITEM.yaml's `gates:` list: from its own lines alone, and never where the gate is there twice. */
 function gateResult(text, name) {
-  const entry = text.split(/^- gate:[ \t]*/m).slice(1).find((g) => g.split('\n')[0].trim() === name);
-  return entry === undefined ? undefined : /^[ \t]+result:[ \t]*(\S+)/m.exec(entry)?.[1];
+  const lines = text.split('\n'), at = lines.flatMap((l, i) => { const m = /^([ \t]*)- gate:[ \t]*(\S+)/.exec(l); return m !== null && m[2] === name ? [{ i, indent: m[1].length }] : []; });
+  if (at.length > 1) stop(`gate ${name} is there ${at.length} times`);
+  if (at.length === 0) return undefined;
+  for (const l of lines.slice(at[0].i + 1)) {
+    if (l.trim() !== '' && l.length - l.trimStart().length <= at[0].indent) return undefined;
+    const m = /^[ \t]+result:[ \t]*(\S+)/.exec(l); if (m !== null) return m[1];
+  }
+  return undefined;
 }
+/** Whether a text names a defect's ID as a word of its own. */
+const namesId = (text, id) => new RegExp(`(^|[^A-Za-z0-9])${id}([^A-Za-z0-9]|$)`).test(text ?? '');
 
 let list, required;
 try { ({ blockers: list, required } = JSON.parse(read('context/release-blockers.json'))); } catch (e) { stop(`context/release-blockers.json can't be read (${e.message})`); }
@@ -57,6 +65,8 @@ for (const b of list) {
   seen.add(b.id);
   if (!existsSync(path.join(root, b.record))) stop(`${b.id}: its record ${b.record} does not exist`);
   if (typeof b.item === 'string' && recordOf(b.item) === undefined) stop(`${b.id}: its item ${b.item} does not exist`);
+  // The item has to be this defect's own, not some other one that is finished.
+  if (typeof b.item === 'string' && ![`items/${b.item}.md`, `items/${b.item}/ITEM.yaml`].some((p) => existsSync(path.join(root, p)) && namesId(read(p), b.id))) stop(`${b.id}: its item ${b.item} does not name it`);
 }
 
 for (const id of required) if (!seen.has(id)) stop(`${id} is required and is not on the list: only the owner's word takes it off`);
