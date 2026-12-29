@@ -4,6 +4,7 @@ const $ = (x: string): string => x.split('..').map((v) => String(Number(v) / 100
 /** no date printed at all: only the day it was sent */
 const V = (on: string, cur: number, pd = 0): any => ({ n: `V${on}=${cur}/${pd}`, d: D(on), sent: D(on), claims: [claim('statement', [amt(cur * 100, 'statement_balance'), amt(pd * 100, 'past_due')], D(on), 'sent'), ...(pd > 0 ? [claim('past_due', [amt(pd * 100, 'past_due')], D(on), 'sent')] : [])] });
 const m = P('q', 100, '9/5', SEP), O1 = z('10/1', 100), a = P('a', 100, '10/5'), N1 = z('11/1', 100), Ra = R('a', 100, '11/5'), top = [m, O1, a, N1, Ra];
+const O1b = z('10/1', 80), O1p = z('10/1', 100, 60);
 const once = [m, O1, a, z('10/8', 0)], Ro = R('a', 100, '10/10'), U0 = (on: string, cur: number): any => ({ n: `U${on}=${cur}`, d: D(on), sent: D(on), claims: [claim('statement', [amt(cur * 100, 'statement_balance'), amt(0, 'past_due')], D('10/15'), 'due')] });
 const T: [string, any[], Record<string, string>, Record<string, string>?][] = [
   // An email with no printed date that gives again what its month's bill gave: read with it and without it. A new amount is the word of its day.
@@ -11,13 +12,25 @@ const T: [string, any[], Record<string, string>, Record<string, string>?][] = [
   ['... November paid', [...top, V('11/8', 100), P('n', 100, '11/20', NOV)], { [OCT]: '0..100', [NOV]: '0' }],
   ['... the reminder before the return', [m, O1, a, N1, V('11/3', 100), Ra], { [OCT]: '100', [NOV]: '100' }],
   ['... sent twice', [...top, V('11/8', 100), V('11/10', 100)], { [OCT]: '0..100', [NOV]: '100' }],
-  ['... past due on the bill, a new word, and that word again after a return', [m, O1, a, z('11/1', 100, 100), V('11/3', 100), Ra, V('11/8', 100)], { [OCT]: '0..100', [NOV]: '100' }],
+  ['... past due on the bill, a new word, and that word again after a return', [m, O1b, a, z('11/1', 100, 100), V('11/3', 100), Ra, V('11/8', 100)], { [OCT]: '0..100', [NOV]: '100' }],
   ['... read before the bill it repeats', [m, O1, a, V('11/8', 100), Ra, N1], { [OCT]: '0..100', [NOV]: '100' }],
   ['... all bills undated', [m, V('10/1', 100), a, V('11/1', 100), Ra, V('11/8', 100)], { [OCT]: '0..100', [NOV]: '100' }],
   ['... a dated bill after it settles it', [...top, V('11/8', 100), z('11/12', 100, 100)], { [OCT]: '100', [NOV]: '100' }],
-  ['... the bill had October past due: new word, not a repeat', [m, O1, z('11/1', 100, 100), V('11/8', 100)], { [OCT]: '0', [NOV]: '100' }],
+  ['... the bill had October past due, and no bill gave these figures: new word, not a repeat', [m, O1b, z('11/1', 100, 100), V('11/8', 100)], { [OCT]: '0', [NOV]: '100' }],
+  ['... but October\'s own bill gave them: it may be that one', [m, O1, z('11/1', 100, 100), V('11/8', 100)], { [OCT]: '0..100', [NOV]: '100' }],
   ['... a new amount with no date is the word of its day (03:161; limit)', [...top, V('11/8', 150)], { [OCT]: '0' }],
-  ['... and so is a first bill of November with no date', [m, O1, V('11/1', 100)], { [OCT]: '0', [NOV]: '100' }],
+  ['... and so is a first bill of November with no date', [m, V('11/1', 100)], { [OCT]: '0', [NOV]: '100' }],
+  ['... of a new amount', [m, O1b, V('11/1', 100)], { [OCT]: '0', [NOV]: '100' }],
+  // The bill of an older month once more. Sent after its due date it goes to the next month (as built).
+  ['October\'s bill again after its due date, nothing paid', [m, O1, V('10/20', 100)], { [OCT]: '0..100' }],
+  ['... in part paid', [m, O1, P('a', 40, '10/5'), V('10/20', 100)], { [OCT]: '0..60' }],
+  ['... paid and returned', [m, O1, a, R('a', 100, '10/18'), V('10/20', 100)], { [OCT]: '0..100' }],
+  ['... paid: nothing is asked', [m, O1, a, V('10/20', 100)], { [OCT]: '0' }],
+  ['... and November\'s bill settles it', [m, O1, V('10/20', 100), z('11/1', 100, 100)], { [OCT]: '100', [NOV]: '100' }],
+  ['... clear', [m, O1, V('10/20', 100), z('11/1', 100)], { [OCT]: '0', [NOV]: '100' }],
+  ['October\'s own $0.00 again, after November\'s bill', [m, O1, a, z('10/8', 0), N1, V('11/5', 0)], { [OCT]: '0', [NOV]: '0..100' }],
+  ['... a new charge for November, and October\'s bill again', [m, O1, a, z('11/1', 200), V('11/2', 100)], { [OCT]: '0', [NOV]: '100..200' }],
+  ['September past due on October\'s bill, and that bill again after October\'s due date', [O1p, V('10/20', 100, 60)], { [OCT]: '60..100' }],
   ['control: the same bill, dated, clears it', [m, O1, N1], { [OCT]: '0', [NOV]: '100' }],
   ['control: October paid, all bills undated: nothing is asked', [m, V('10/1', 100), a, V('11/1', 100), P('n', 100, '11/5', NOV)], { [OCT]: '0', [NOV]: '0' }],
   ['a $0.00 told again keeps the question', [m, O1, a, P('b', 100, '10/8'), z('11/1', 0), R('b', 100, '11/5'), V('11/8', 0)], { [OCT]: '0..100', [NOV]: '0' }],
