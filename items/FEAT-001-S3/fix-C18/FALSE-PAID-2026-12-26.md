@@ -38,7 +38,7 @@ Your third and sixth points made me look at the 117 from the other side: not wha
 | My own test, after C38 | Three more ways to count such money twice, each after a skip or an answer for one month alone. | It asks about the later month. |
 | C38 | Two more kinds of lines 15 and 16: a receipt for less than you marked, and a card's email that prints only a minimum. | *Not fixed yet.* Lines 15 and 16. |
 
-The reviews found these by drawing accounts in which every bill, bounce, fee and refund was told by email, and comparing BillTap's total with the biller's. I do the same now, and one test draws everything at once and compares after every day (`accounts-all-in`). In 17,800 of its accounts each "paid" with money owed is by line 5, 6, 9 or 19 below.
+The reviews found these by drawing accounts in which every bill, bounce, fee and refund was told by email, and comparing BillTap's total with the biller's. I do the same now, and one test draws everything at once and compares after every day (`accounts-all-in`). In 17,800 of its accounts each "paid" with money owed is by line 5, 6, 9 or 19 below. (I am running most of them once more on the last wording of the rule.)
 
 | Drawn accounts | How many | Say "paid" with money owed |
 | --- | ---: | --- |
@@ -52,6 +52,8 @@ The reviews found these by drawing accounts in which every bill, bounce, fee and
 | Five ordinary months, paid in full around the bill's day | 4,800 | None. None asks either |
 
 In the six-month accounts another fault is common: 5,462 of the 8,000 say that too much is owed. That is line 12 below.
+
+**Is anything worse than today?** That was C38's serious finding, so I looked for it directly: the same made-up accounts read by today's code and by the new rule, after every day. In 3,200 accounts and 47,792 days there is no day on which today's code shows enough and the new rule shows less. On 1,428 of those days today's code says "paid" with money owed, and the new rule does not.
 
 **What it costs.** Little where reminders print no bill date: 1,410 of 60,000 ordinary months ask, with reminders in 40 of 100. If a biller puts a new bill date on its reminders and ignores payments, BillTap asks: 8,865 of 60,000 where half of the reminders do. After you have answered such a question, a further dated bill is taken as the biller's newer word: BillTap says that the money is owed, too high if it was only a reminder.
 

@@ -65,7 +65,8 @@ Closing review C32 read items 1 to 4, C33 items 1 to 6, C34 items 1 to 7, C35 it
    - Row C18-12 (71) (`rows-of-C38`, 102 checks worked by hand first; the form that C38 read fails 26).
    - X71 and X72 are wider (`BUG-005`, forms (f) to (h); `BUG-006`, form (g)), and the table in C12 has a fourth way in which an email speaks against "paid". `every-kind-of-email` draws the user's own entries, assumed payments and cards, and names its reasons for "no defect", which C12 and the page give too.
    - The limit on a skipped month names the month that then reads paid. X68 has a fifth form.
-   - *A new test,* `accounts-all-in`: everything at once, after every day. 17,800 accounts; please draw your own beside it, and look for what it does not draw.
+   - *A new test,* `accounts-all-in`: everything at once, after every day. 17,800 accounts, most of them on the form just before the last wording and running again now; please draw your own beside it, and look for what it does not draw.
+   - *Beside today's code* (the same program with `AGAINST=1`; nobody answers). C38's High finding was a history that today's code has right. So every account is read by both, after every day, for any day on which today's code has at least what is owed and this rule has less. On the form that C38 read: 106 of 900 accounts. On this form: none of 3,200 accounts, 47,792 days. On 1,428 of those days today's code reads paid with money owed and this rule does not.
    - The release gate is closed on three more sides (18 tests).
 
 ## 1. Every finding of checks 33 to 36 and the assessment
@@ -145,7 +146,7 @@ The big test (`ledger-adversarial`) draws 318,243 runs with a fixed seed. The hi
 | Read by C35 | 36 | 36 | 0 |
 | Now | 36 | 36 | 0 |
 
-- *How these were counted.* The whole test was run on the final form of the trial, the one in `candidate-c12.patch`, and gave the same result as the form C35 read, run for run. Nothing in the trial has changed since.
+- *How these were counted.* The whole test was run in full on the form that C37 and C38 read, with the same result as the form C35 read, run for run. Item 13 changed the trial twice since. What those changes can reach is a test with a past-due notice, a reminder, an answer or a skip. Those are being run again on the form in `candidate-c12.patch`, some while you read. So far: `accounts-in-full` (50,000) and `accounts-of-six-months` (8,000), the same to the last figure; the first half of the big test, the same run for run; `answers-by-month`, four settings, the same number that read paid (a few accounts are asked something else, and the draws after them differ). The designer adds the rest to the record. The ordinary months have none of the four, so their counts stand.
 - *What the counts can't show:* emails that the engine drops before the rule. No test of the designer's drew a past-due amount for a month that is not listed, a past-due email without an amount, a bounce of a payment not on record, a balance on a receipt, or a bill read by the general rules. No count speaks for X65 to X72.
 - *The 20 were new failures, not other histories.* They are runs that check 29's form read right or asked about, and that the form of check 36 read as paid. Five histories: one gave 1 of the runs and the others 4, 6, 6 and 3. All came with one clause, added after check 29: the same amount again is a reminder. In each the biller stated again, on a dated statement, an amount that BillTap took for paid. Today's code reads all 20 as paid too. None is left.
 - *The 499:* 463 are resolved. The 36 that are left are all from them.
