@@ -50,6 +50,7 @@ const T: [string, any[], Record<string, string>, Record<string, string>?][] = [
   ['... paid since, then told again: it may be the old one', [m, O1, z('11/1', 100, 100), P('a', 100, '11/3'), V('11/8', 100, 100)], { [OCT]: '0..100', [NOV]: '100' }],
   // The month's own amount again, with no date at all.
   ['the bill again, no date, after it was paid', [m, O1, a, V('10/12', 100)], { [OCT]: '0..100' }],
+  ['... both on one day', [m, O1, a, V('10/12', 100), U0('10/12', 100)], { [OCT]: '0..100' }],
   ['... with its due date: a mere reminder (limit 8)', [m, O1, a, U0('10/12', 100)], { [OCT]: '0' }],
   ['... not paid: 100', [m, O1, V('10/12', 100)], { [OCT]: '100' }],
   ['... paid after it: 0', [m, O1, V('10/4', 100), a], { [OCT]: '0' }],
