@@ -29,3 +29,7 @@
 | Repair 4 code review | 3/14, cleared |
 | Integrated review | 1/15 |
 | Outer S3 review | 18/31 |
+
+## Lifted
+
+The owner raised the cycles to 40 on 2026-12-28 (DC-19, `../OWNER-2026-12-28b.md`).

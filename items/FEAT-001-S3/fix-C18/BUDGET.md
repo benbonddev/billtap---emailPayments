@@ -9,7 +9,7 @@ Earlier extensions D-004, D-008 and D-015 remain history. No consumed counter re
 | Problem research rounds per question set | Preserve each published set's history; later set records unavailable | 3 | 7 |
 | Impact rounds per candidate | 19 (c19, C12 after gate 265 to triage 25) | 16 | 20 |
 | Scoped re-gates after the first gate | 36 (closed) | 32 | 36 |
-| Deep review cycles per lineage | 38 | 36 | 38 |
+| Deep review cycles per lineage | 38 | 36 | 40 |
 | Review returns across lineages | 38 | 36 | 40 |
 | Dispatches across roles and re-entries | 283 | 265 | 285 |
 | Outer S3 code review cycles | 18 | 27 | 31 |
@@ -497,3 +497,5 @@ DC-16 (the owner, 2026-12-26, OWNER-2026-12-26.md): scoped re-gates 32 to 36. No
 282: Closing review C37 of 07_CYCLES/C37.handoff.md, fix-plan-review-red. opus high, fresh Claude subagent.
 
 283: Closing review C38 of 07_CYCLES/C38.handoff.md, fix-plan-review-red. opus high, fresh Claude subagent.
+
+DC-19 (owner, 2026-12-28, `../OWNER-2026-12-28b.md`): deep review cycles 38 to 40, for C39 and, if needed, C40. No other limit moves.
