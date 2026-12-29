@@ -32,7 +32,7 @@ function go(n: Node, left: number, kind: string): void { if (left === 0) return;
     if (LAG) for (const p of n.pays) if (!p.back && when - p.d <= 3) say(Math.max(0, bal + p.a), `, without ${p.id}`, {});
     if (PRE && n.pays.length < MAXP) for (const a of PA) say(Math.max(0, bal - a), `, with the next ${a}`, { bal: bal - a, owe: a }); } };
   if (n.next === 0 && d <= DUE && n.stm < MAXS) bills(d, 0, (v, c, note) => [{ ...S(on, v, 0), n: `S${on}=${v}${c > 0 ? `(+${c})` : ''}${note}` }, { stm: n.stm + 1 }]);
-  if (REM && n.next === 0 && d <= DUE && n.lastS > 0) kids.push(step(n, d, U(on, n.lastS), {}));
+  if (REM && n.next === 0 && d <= DUE + 10) for (const v of new Set([BILL, ...(n.lastS > 0 ? [n.lastS] : [])])) kids.push(step(n, d, U(on, v), {}));
   if (n.next === 0 && d >= DUE + 2 && n.bal > 0 && !n.path.some((x) => x.startsWith('N'))) bills(d, 0, (v, c) => [N(on, v), { stm: n.stm }]);
   if (NEXT && n.next === 0) { const w = Math.max(d, 42), o = day(w); bills(w, 100, (v, c, note) => { const pd = Math.max(0, v - 100 - c), cur = v - pd; return [{ ...S(o, cur, pd), n: `S${o}=${cur}/${pd}${c > 0 ? `(+${c})` : ''}${note}` }, { next: 1 }]; }); }
   if (n.rets < MAXR) n.pays.forEach((p, i) => { if (p.back) return; kids.push(step(n, d, R(p.id, p.a, on), { bal: n.bal + p.a, rets: n.rets + 1, pays: n.pays.map((q, j) => (i === j ? { ...q, back: true } : q)), same: false })); });

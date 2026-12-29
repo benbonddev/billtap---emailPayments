@@ -17,7 +17,7 @@
 - dispatches: plan1 37 · plan2 132 · verify 10 · investigate 6 · gate 37 · red-team 1 · closer 35 · architect 26 · total 284 (prior consumption recovered from the session record; original later outputs unavailable).
 
 - stage: Re-entry 3. C39 (284): good with targeted amendments, folded (DIAGNOSIS 124). Assignments 284/285, cycles 39/40, returns 39/40.
-- next: Counts on the final form (trial backup `keep-trial/engine-c39a`, outside Git; the patch in evidence). Then C40 (285), the last review the limits allow.
+- next: Counts on the final form (trial backup `keep-trial/engine-c39b`, outside Git; the patch in evidence). Then C40 (285), the last review the limits allow.
 - ready: no
 - transcribed under D-010 so far: every p1/p1f report but p1f-g2; triages 1 and 2; c1 groups A, C, D, E, F (B extracted
   by script); c1f groups A-D, G; c2 groups 1-4; c3 groups 1, 5, 6 (2 from the runtime's saved copy); c4 groups 1, 3, 4, 5 (2 wrote its own files); c5 groups 1, 3, 4, 5, 7 (6 wrote its own files; 2 from the runtime's saved copy); v1 groups 1-5, 7 (6 wrote its own files)

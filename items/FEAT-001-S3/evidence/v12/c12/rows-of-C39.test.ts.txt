@@ -1,5 +1,5 @@
 // The rows of closing review C39, and those the search over every small history found. Worked by hand first, the oldest month paid first.
-import { S, N, P, R, C, A, SK, SEP, OCT, NOV, DEC, KINDS, run, start, rng } from './h';
+import { S, N, P, R, C, U, A, SK, SEP, OCT, NOV, DEC, KINDS, run, start, rng } from './h';
 const $ = (x: string): string => x.split('..').map((v) => String(Number(v) / 100)).join('..');
 const F = [SEP, OCT, NOV, DEC], z = (on: string, a: number, pd = 0): any => ({ ...S(on, a, pd), n: `S${on}=${a}/${pd}` });
 const O1 = z('10/1', 100), M1 = z('9/1', 100), paid = P('m', 100, '9/5', SEP), a = P('a', 100, '10/3'), charge = [O1, a, z('10/7', 50)], b = P('b', 50, '10/8'), own0 = z('10/12', 0);
@@ -19,6 +19,11 @@ const T: [string, any[], Record<string, string>, Record<string, string>?][] = [
   ['a refund told after a second bill is not surely in it: 100 owed', [...charge, P('b', 100, '10/8'), C(50, '10/12'), R('a', 100, '10/14')], { [OCT]: '50..100' }],
   ['... nothing back: nothing owed', [...charge, P('b', 100, '10/8'), C(50, '10/12')], { [OCT]: '0' }],
   ['a refund before the bill that shows it: both payments in it (as before)', [O1, P('a', 60, '10/2'), P('b', 40, '10/2'), C(100, '10/5'), z('10/8', 100)], { [OCT]: '100' }],
+  ['a second bill and the usual reminder on one day', [...charge, U('10/7', 100)], { [OCT]: '0..50' }],
+  ['... the reminder read first', [O1, a, U('10/7', 100), z('10/7', 50)], { [OCT]: '0..50' }],
+  ['a second bill, and as much paid on its very day', [O1, P('a', 50, '10/3'), z('10/7', 50), P('b', 50, '10/7')], { [OCT]: '0..50' }],
+  ['... paid the day after: 0', [paid, O1, P('a', 50, '10/3'), z('10/7', 50), P('b', 50, '10/8')], { [OCT]: '0' }],
+  ['the first amount again, on the day of the second half', [O1, P('a', 50, '10/3'), P('b', 50, '10/12'), z('10/12', 100)], { [OCT]: '0..100' }],
   // What was left over on September went to something BillTap has read. One payment comes back; the user speaks for September alone. 100 is owed for October.
   ['left over, refunded', [...three, C(100, '9/25'), z('10/1', 0), R('c', 100, '10/10'), nd('10/11')], { [SEP]: '0', [OCT]: '0..100' }],
   ['left over, September raised', [M1, z('9/8', 200), P('a', 200, '9/10', SEP), P('b', 100, '9/20', SEP), z('10/1', 0), R('b', 100, '10/10'), nd('10/11')], { [SEP]: '0', [OCT]: '0..100' }],
