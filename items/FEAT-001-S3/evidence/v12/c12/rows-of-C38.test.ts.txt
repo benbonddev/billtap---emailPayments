@@ -4,6 +4,7 @@ const $ = (x: string): string => x.split('..').map((v) => String(Number(v) / 100
 const F = [SEP, OCT, NOV, DEC]; const M1 = { ...S('9/1', 100), n: 'S9/1=100' }, m9 = P('m', 100, '9/5', SEP), O1 = S('10/1', 100, 0);
 const three = [M1, P('a', 100, '9/5', SEP), P('b', 100, '9/10', SEP), P('c', 100, '9/20', SEP), S('10/1', 0, 0), S('11/1', 0, 0), R('c', 100, '11/10')];
 const four = [M1, P('a', 100, '9/5', SEP), P('b', 100, '9/10', SEP), P('c', 100, '9/20', SEP), P('d', 100, '9/25', SEP), S('10/1', 0, 0), S('11/1', 0, 0), R('c', 100, '11/10')];
+const own0 = [M1, P('a', 100, '9/5', SEP), { ...S('9/14', 0), n: 'S9/14=0' }];
 const T: [string, any[], Record<string, string>, Record<string, string>?][] = [
   ['notice, then a reminder', [M1, m9, O1, P('a', 100, '10/5'), N('10/22', 100), U('10/25', 100)], { [SEP]: '0', [OCT]: '100' }],
   ['the reminder read first', [M1, m9, O1, P('a', 100, '10/5'), U('10/25', 100), N('10/22', 100)], { [OCT]: '100' }],
@@ -20,8 +21,25 @@ const T: [string, any[], Record<string, string>, Record<string, string>?][] = [
   ['four payments, one back: all covered', [...four, A(0, '11/11', SEP)], { [SEP]: '0', [OCT]: '0', [NOV]: '0' }, { [SEP]: '0', [OCT]: '0..100', [NOV]: '0..100' }],
   ['four payments, two back', [...four, R('d', 100, '11/12'), A(0, '11/13', SEP)], { [SEP]: '0', [OCT]: '0', [NOV]: '0..100' }, { [SEP]: '0', [OCT]: '0..200', [NOV]: '0..200' }],
   ['the second paid by its own: the other extra covers the third', [M1, P('a', 100, '9/5', SEP), P('b', 100, '9/10', SEP), P('c', 100, '9/20', SEP), P('o', 100, '9/28', OCT), S('10/1', 0, 0), S('11/1', 0, 0), R('c', 100, '11/10'), A(0, '11/11', SEP)], { [SEP]: '0', [OCT]: '0', [NOV]: '0' }, { [SEP]: '0', [OCT]: '0', [NOV]: '0..100' }],
+  // Its own $0.00 had counted the payment that came back: what was paid after it makes that good first (found by `accounts-all-in`).
+  ['paid, its own 0, 60 and 100 more, the first back, skipped: 40 owed', [...own0, P('b', 60, '9/21', SEP), P('c', 100, '9/26', SEP), S('10/1', 0, 0), R('a', 100, '10/11'), SK(SEP)], { [SEP]: '0', [OCT]: '0..40' }, { [SEP]: '0', [OCT]: '0..100' }],
+  ['... "Nothing due" in place of the skip', [...own0, P('b', 60, '9/21', SEP), P('c', 100, '9/26', SEP), S('10/1', 0, 0), R('a', 100, '10/11'), A(0, '10/11', SEP)], { [SEP]: '0', [OCT]: '0..40' }, { [SEP]: '0', [OCT]: '0..100' }],
+  ['... only 100 more: 100 owed', [...own0, P('c', 100, '9/26', SEP), S('10/1', 0, 0), R('a', 100, '10/11'), SK(SEP)], { [SEP]: '0', [OCT]: '0..100' }],
+  // Covered, and asked about all the same: a payment made after that day is not among what was left over by it (a cost, as before).
+  ['... and 100 paid again on it: covered, and it asks', [...own0, P('b', 60, '9/21', SEP), P('c', 100, '9/26', SEP), S('10/1', 0, 0), R('a', 100, '10/11'), P('d', 100, '10/12', SEP), SK(SEP)], { [SEP]: '0', [OCT]: '0..40' }, { [SEP]: '0', [OCT]: '0..100' }],
+  ['... nothing back: all covered', [...own0, P('b', 60, '9/21', SEP), P('c', 100, '9/26', SEP), S('10/1', 0, 0), SK(SEP)], { [SEP]: '0', [OCT]: '0' }],
+  ['its first word is 0, price not known, 100 more, the first back, skipped: 100 owed', [P('a', 100, '8/29', SEP), { ...S('9/1', 0), n: 'S9/1=0' }, P('c', 100, '9/26', SEP), S('10/1', 0, 0), R('a', 100, '10/11'), SK(SEP)], { [SEP]: '0', [OCT]: '0..100' }],
+];
+// With a month before them (August). What an older month took of a month's money, and a first bill that says what was left after a payment of its day.
+const AUG = 'bill-A@2026-08-15', F5 = [AUG, SEP, OCT, NOV, DEC]; const z = (on: string, a: number): any => ({ ...S(on, a, 0), n: `S${on}=${a}` }), S8 = z('8/1', 100);
+const T5: [string, any[], Record<string, string>, string?][] = [
+  ['recorded on Oct before its bill, it paid Aug; two more on Oct, Nov used one; one back, Oct skipped: 100 for Nov', [S8, P('a', 100, '9/1', OCT), z('9/1', 100), P('b', 100, '9/26', SEP), z('10/1', 100), P('c', 100, '10/5', OCT), P('d', 100, '10/13', OCT), z('11/1', 0), R('d', 100, '11/10'), SK(OCT)], { [OCT]: '0', [NOV]: '0..100' }],
+  ['Aug had paid Sep; a payment of Sep back before, another after Oct used it; Sep skipped: 80 for Oct', [S8, P('a', 60, '8/2', AUG), P('b', 100, '8/3', AUG), P('c', 60, '8/18', AUG), z('9/1', 0), P('d', 100, '9/2', SEP), z('9/10', 0), P('e', 100, '9/13', SEP), R('d', 100, '9/14'), z('10/1', 0), R('e', 100, '10/11'), SK(SEP)], { [SEP]: '0', [OCT]: '0..100' }],
+  ['the first of two back before, the second after Nov used it; Oct skipped: 100 for Nov', [S8, P('m', 100, '8/3', AUG), z('9/1', 100), P('a', 100, '9/3', SEP), P('b', 100, '9/5', SEP), z('10/1', 0), P('c', 100, '10/9', OCT), z('10/14', 0), P('d', 100, '10/18', OCT), R('c', 100, '10/21'), z('11/1', 0), R('d', 100, '11/12'), SK(OCT)], { [OCT]: '0', [NOV]: '0..100' }],
+  ['its first bill says what was left after a payment of that day; Sep skipped: 80 for Oct', [S8, P('m', 100, '8/3', AUG), P('a', 60, '9/1', SEP), z('9/1', 40), P('b', 60, '9/5', SEP), P('c', 60, '9/18', SEP), z('10/1', 20), SK(SEP), R('c', 60, '10/12')], { [SEP]: '0', [OCT]: '20..80' }, 'fixed'],
 ];
 const LONG = [M1, P('p1', 130, '9/4', SEP), P('p2', 60, '9/9', SEP), { ...S('9/15', 0), n: 'S9/15=0' }, S('10/2', 10, 0), P('p3', 40, '10/5', OCT), P('p4', 100, '10/25', SEP), S('10/30', 0, 0), P('p5', 60, '11/10', NOV), R('p4', 100, '11/15'), A(10, '11/16', SEP), R('p5', 60, '11/26')];
 test('rows of C38', () => { const out: string[] = []; let bad = 0, all = 0;
   for (const [n, ev, fixed, varies] of [...T, ['a true and full answer: 70 owed', LONG, { [SEP]: '10' }] as [string, any[], Record<string, string>]]) for (const k of ['fixed', 'varies']) { const st = run('cand', start({ ...KINDS[k], occ: F }), ev); const want = k === 'varies' && varies !== undefined ? varies : fixed; const got = F.map((m) => $(rng('cand', st, m))).join(' '); for (const [m, w] of Object.entries(want)) { all++; const g = $(rng('cand', st, m)); if (g !== w) { bad++; out.push(`DIFF ${n} [${k}] ${m.slice(12, 14)}: ${g}, expected ${w} | ${got}`); } } if (n.startsWith('a true and')) out.push(`${n} [${k}] ${got}`); }
+  for (const [n, ev, want, only] of T5) for (const k of only === undefined ? ['fixed', 'varies'] : [only]) { const st = run('cand', start({ ...KINDS[k], occ: F5 }), ev); for (const [m, w] of Object.entries(want)) { all++; const g = $(rng('cand', st, m)); if (g !== w) { bad++; out.push(`DIFF ${n} [${k}] ${m.slice(12, 14)}: ${g}, expected ${w}`); } } }
   console.log(out.join('\n') + `\nC38 ${all} checks, ${bad} not as expected`); expect(bad).toBe(0); }, 600000);

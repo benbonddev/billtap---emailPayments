@@ -35,9 +35,10 @@ Your third and sixth points made me look at the 117 from the other side: not wha
 | C37 | A bounce that BillTap has to ask about; a bill's amount that BillTap read but may not use. And my list of what BillTap drops was not whole. | *Not fixed yet.* Lines 15 and 16. The list is now made by a program. |
 | C38 | A past-due notice says that you owe $100. Three days later the usual reminder comes, "$100 due Oct 15". My rule let the reminder take the notice's place, and said "paid". Today's code has this right. | A mere reminder takes nothing's place. It says $100. |
 | C38 | You pay September three times, and the extra pays October and November. One payment bounces, and you skip September. The same $100 counted for both months, and all three read paid. | It asks about November. |
+| My own test, after C38 | Three more ways to count such money twice, each after a skip or an answer for one month alone. | It asks about the later month. |
 | C38 | Two more kinds of lines 15 and 16: a receipt for less than you marked, and a card's email that prints only a minimum. | *Not fixed yet.* Lines 15 and 16. |
 
-The reviews found these by drawing accounts in which every bill, bounce, fee and refund was told by email, and comparing BillTap's total with the biller's. I do the same now, and one test draws everything at once and compares after every day (`accounts-all-in`). In 9,400 of its accounts each "paid" with money owed is by line 5, 6, 9 or 19 below.
+The reviews found these by drawing accounts in which every bill, bounce, fee and refund was told by email, and comparing BillTap's total with the biller's. I do the same now, and one test draws everything at once and compares after every day (`accounts-all-in`). In 17,800 of its accounts each "paid" with money owed is by line 5, 6, 9 or 19 below.
 
 | Drawn accounts | How many | Say "paid" with money owed |
 | --- | ---: | --- |

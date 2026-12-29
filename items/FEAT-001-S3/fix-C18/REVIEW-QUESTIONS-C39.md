@@ -61,11 +61,11 @@ Closing review C32 read items 1 to 4, C33 items 1 to 6, C34 items 1 to 7, C35 it
    - *Please check four judgments of the designer's:* (a) that none of X65 to X72 undermines C12 or would mean significant rework of it later (DC-18, condition 4; `dropped-before-the-rule`, 90 checks); (b) that the program's dimensions and its four reasons for "none" are right, so that the table is whole; (c) that each defect is stated truly and widely enough, in C12, in its own file (`BUG-001` to `BUG-006`, and `X55.md` for X68) and on the owner's page; (d) that each file's acceptance would fail with one of its forms open. That they are not repaired here is no finding, by the owner's decision.
 13. *After C38* (DIAGNOSIS 123). **Two sentences of C12 changed what it gives:**
    - *A mere reminder leaves no notice out* ("The figures are kept"). C38's High finding: $100 stated, a payment that never arrived, a notice for $100, then the biller's usual reminder: C12 gave $0, where today's code gives $100. `combineCycle` leaves a notice out now, and not `figuresShown`.
-   - *What an older month had used of money left over is not left over for a later one* (rule 14, "What was left over came back"). The months are worked the oldest first.
-   - Row C18-12 (71) (`rows-of-C38`, 64 checks worked by hand first; the form that C38 read fails 14).
+   - *What else was left over is taken at its least* (rule 14, "What was left over came back"). C38: money that had paid two months counted as left over for each. The designer's own accounts then found three more ways in the same sentence, and it is now said once: what stood on that month, less the larger of its first statement and BillTap's amount, less what an older month's fall may have taken.
+   - Row C18-12 (71) (`rows-of-C38`, 102 checks worked by hand first; the form that C38 read fails 26).
    - X71 and X72 are wider (`BUG-005`, forms (f) to (h); `BUG-006`, form (g)), and the table in C12 has a fourth way in which an email speaks against "paid". `every-kind-of-email` draws the user's own entries, assumed payments and cards, and names its reasons for "no defect", which C12 and the page give too.
    - The limit on a skipped month names the month that then reads paid. X68 has a fifth form.
-   - *A new test,* `accounts-all-in`: everything at once, after every day. 9,400 accounts; please draw your own beside it, and look for what it does not draw.
+   - *A new test,* `accounts-all-in`: everything at once, after every day. 17,800 accounts; please draw your own beside it, and look for what it does not draw.
    - The release gate is closed on three more sides (18 tests).
 
 ## 1. Every finding of checks 33 to 36 and the assessment
