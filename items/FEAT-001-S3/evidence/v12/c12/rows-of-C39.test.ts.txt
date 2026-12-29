@@ -1,0 +1,33 @@
+// The rows of closing review C39, and those the search over every small history found. Worked by hand first, the oldest month paid first.
+import { S, N, P, R, C, A, SK, SEP, OCT, NOV, DEC, KINDS, run, start, rng } from './h';
+const $ = (x: string): string => x.split('..').map((v) => String(Number(v) / 100)).join('..');
+const F = [SEP, OCT, NOV, DEC], z = (on: string, a: number, pd = 0): any => ({ ...S(on, a, pd), n: `S${on}=${a}/${pd}` });
+const O1 = z('10/1', 100), M1 = z('9/1', 100), paid = P('m', 100, '9/5', SEP), a = P('a', 100, '10/3'), charge = [O1, a, z('10/7', 50)], b = P('b', 50, '10/8'), own0 = z('10/12', 0);
+const three = [M1, P('a', 100, '9/5', SEP), P('b', 100, '9/10', SEP), P('c', 100, '9/20', SEP)], nd = (on: string, k = SEP): any => A(0, on, k);
+const T: [string, any[], Record<string, string>, Record<string, string>?][] = [
+  ['a new charge, paid the day after, cleared', [...charge, b, own0], { [OCT]: '0' }],
+  ['... that payment back: 50 owed', [...charge, b, own0, R('b', 50, '10/14')], { [OCT]: '0..50' }],
+  ['... the first back instead: 100 owed', [...charge, b, own0, R('a', 100, '10/14')], { [OCT]: '50..100' }],
+  ['... both back: 150 owed', [...charge, b, own0, R('b', 50, '10/14'), R('a', 100, '10/15')], { [OCT]: '100..150' }],
+  ['... paid in parts, 20 back: 20 owed', [...charge, P('c', 20, '10/8'), P('d', 30, '10/9'), own0, R('c', 20, '10/14')], { [OCT]: '0..20' }],
+  ['... cleared by the next bill in place of its own', [...charge, b, z('11/1', 100), R('b', 50, '11/3')], { [OCT]: '0..50' }],
+  ['... paid on the very day of the second bill', [...charge, P('b', 50, '10/7'), own0, R('b', 50, '10/14')], { [OCT]: '0..50' }],
+  ['a payment marked late that it had counted, both after it', [O1, z('10/3', 50), P('a', 100, '10/7'), P('b', 50, '10/8'), z('10/12', 0), R('b', 50, '10/14')], { [OCT]: '0..50' }],
+  ['control: a payment on account, no other near: the bill had it', [O1, z('10/7', 50), P('a', 50, '10/8')], { [OCT]: '50' }],
+  ['a new charge after a refund of what was over: 50 owed', [O1, a, P('b', 50, '10/7'), C(50, '10/8'), z('10/12', 50)], { [OCT]: '0..50' }],
+  ['... paid: nothing owed', [O1, a, P('b', 50, '10/7'), C(50, '10/8'), z('10/12', 50), P('c', 50, '10/14')], { [OCT]: '0' }],
+  ['a refund told after a second bill is not surely in it: 100 owed', [...charge, P('b', 100, '10/8'), C(50, '10/12'), R('a', 100, '10/14')], { [OCT]: '50..100' }],
+  ['... nothing back: nothing owed', [...charge, P('b', 100, '10/8'), C(50, '10/12')], { [OCT]: '0' }],
+  ['a refund before the bill that shows it: both payments in it (as before)', [O1, P('a', 60, '10/2'), P('b', 40, '10/2'), C(100, '10/5'), z('10/8', 100)], { [OCT]: '100' }],
+  // What was left over on September went to something BillTap has read. One payment comes back; the user speaks for September alone. 100 is owed for October.
+  ['left over, refunded', [...three, C(100, '9/25'), z('10/1', 0), R('c', 100, '10/10'), nd('10/11')], { [SEP]: '0', [OCT]: '0..100' }],
+  ['left over, September raised', [M1, z('9/8', 200), P('a', 200, '9/10', SEP), P('b', 100, '9/20', SEP), z('10/1', 0), R('b', 100, '10/10'), nd('10/11')], { [SEP]: '0', [OCT]: '0..100' }],
+  ['left over, a new charge of the same amount', [M1, P('a', 100, '9/3', SEP), z('9/10', 100), P('b', 100, '9/11', SEP), P('c', 100, '9/20', SEP), z('10/1', 0), R('c', 100, '10/10'), nd('10/11')], { [SEP]: '0', [OCT]: '0..100' }],
+  ['... September skipped instead', [M1, P('a', 100, '9/3', SEP), z('9/10', 100), P('b', 100, '9/11', SEP), P('c', 100, '9/20', SEP), z('10/1', 0), R('c', 100, '10/10'), SK(SEP)], { [SEP]: '0', [OCT]: '0..100' }],
+  ['two falls of November', [M1, paid, O1, P('a', 100, '10/5'), z('11/1', 100), P('b', 100, '11/2', OCT), z('11/4', 0), z('11/7', 100), P('c', 100, '11/9', OCT), z('11/12', 0), R('c', 100, '11/18'), nd('11/19', OCT)], { [OCT]: '0', [NOV]: '0..100' }],
+  ['three on a month, one back: covered, and it asks (a cost)', [...three, z('10/1', 0), R('c', 100, '10/10'), nd('10/11')], { [SEP]: '0', [OCT]: '0..100' }],
+  ['... with October paid by its own payment: nothing is asked', [...three, z('10/1', 0), P('o', 100, '10/5'), R('c', 100, '10/10'), nd('10/11')], { [SEP]: '0', [OCT]: '0' }, { [SEP]: '0', [OCT]: '0..100' }],
+];
+test('rows of C39', () => { let bad = 0, all = 0; const out: string[] = [];
+  for (const [n, ev, fixed, varies] of T) for (const k of ['fixed', 'varies']) { const st = run('cand', start({ ...KINDS[k], occ: F }), ev); for (const [m, w] of Object.entries(k === 'varies' && varies !== undefined ? varies : fixed)) { all++; const g = $(rng('cand', st, m)); if (g !== w) { bad++; out.push(`DIFF ${n} [${k}] ${m.slice(12, 14)}: ${g}, expected ${w}`); } } }
+  console.log([...out, `C39 ${all - bad} of ${all} agree`].join('\n')); expect(bad).toBe(0); }, 600000);

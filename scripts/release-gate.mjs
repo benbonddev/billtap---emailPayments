@@ -65,6 +65,9 @@ for (const b of list) {
   seen.add(b.id);
   if (!existsSync(path.join(root, b.record))) stop(`${b.id}: its record ${b.record} does not exist`);
   if (typeof b.item === 'string' && recordOf(b.item) === undefined) stop(`${b.id}: its item ${b.item} does not exist`);
+  // Two ways to be resolved, and only one read, would hide the other; one item for two defects would resolve both when it is done with one.
+  if (typeof b.item === 'string' && b.gate !== undefined) stop(`${b.id}: it has both an item and a gate; give the one that resolves it`);
+  if (typeof b.item === 'string' && list.some((o) => o !== b && o.item === b.item)) stop(`${b.id}: its item ${b.item} is another defect's too; each needs its own`);
   // The item has to be this defect's own, not some other one that is finished.
   if (typeof b.item === 'string' && ![`items/${b.item}.md`, `items/${b.item}/ITEM.yaml`].some((p) => existsSync(path.join(root, p)) && namesId(read(p), b.id))) stop(`${b.id}: its item ${b.item} does not name it`);
 }

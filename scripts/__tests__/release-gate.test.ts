@@ -80,6 +80,13 @@ describe('[logic] release-gate.mjs', () => {
     expect(gate(workspace(files('  - gate: g\n    result: passed\n')), 'S3').status).toBe(0);
     expect(gate(workspace(files('  - gate: g\n    result: pending\n')), 'S3').status).toBe(1);
   });
+  test('an item and a gate at once, or one item for two defects, is an error', () => {
+    const both = gate(workspace({ 'context/release-blockers.json': list(entry({ gate: { item: 'S3', name: 'g' } })), 'items/BUG-1.md': bug('complete'), 'items/S3/ITEM.yaml': 'id: S3\nstate: active\ngates:\n- gate: g\n  result: pending\n' }));
+    expect(both.status).toBe(2); expect(both.text).toContain('both an item and a gate');
+    const { blockers } = JSON.parse(list(entry({}))) as { blockers: Record<string, unknown>[] };
+    const two = gate(workspace({ 'context/release-blockers.json': JSON.stringify({ required: ['X1'], blockers: [...blockers, { ...blockers[0], id: 'X2' }] }), 'items/BUG-1.md': bug('complete').replace('X1', 'X1 and X2') }));
+    expect(two.status).toBe(2); expect(two.text).toContain('each needs its own');
+  });
   test('an item that does not exist can\'t be closed', () => { expect(gate(workspace({ 'context/release-blockers.json': list(entry({})), 'items/BUG-1.md': bug('complete') }), 'S9').status).toBe(2); });
   // The owner's word takes one off this list (D-019). A change here needs his decision beside it.
   test('this repository: every defect that must be repaired before release is on the list', () => {

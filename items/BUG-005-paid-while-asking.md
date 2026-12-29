@@ -32,8 +32,10 @@ $100 a month, due on the 15th, September paid. October's bill of Oct 1: $100.00,
 | (f) The biller got less | The user marks October paid with $100 on Oct 5, and had sent $60. Oct 5: "We received your payment of $60.00" | $40 | `R9.ask`, "Update your $100.00 entry?" **October $0, settled** |
 | (g) Less than BillTap assumed | An autopay that BillTap assumed paid at $100, then a receipt for $60; or a receipt for $100, then one for $60 with the same number | $40 | `R9.ask`: a card. **October $0, settled** |
 | (h) Later than BillTap assumed | An autopay that BillTap assumed paid on Oct 15. Then a notice with the same schedule number: it is now set for Oct 25 | $100 until then | `R8.same_payment`: **nothing at all. October $0, settled** |
+| (i) Still to come | The user marks October paid on Oct 10. A verified email of that day: "Your payment of $100.00 is scheduled for Oct 25" | $100 until then | `R8.notice`: **nothing at all. October $0, settled** |
+| (j) Less, and later than the mark | The user marks October paid with $100 on Oct 10. Oct 22: "We received your payment of $50.00", no number | $50, if that is the payment the user meant | `R9.ask`: a card. **October $0, settled** |
 
-It lasts until the user answers, or the next bill or a notice that BillTap can use. With the payment's own number in (a), October is $50. (f) to (h) were found by closing review C38 and run again.
+It lasts until the user answers, or the next bill or a notice that BillTap can use. With the payment's own number in (a), October is $50. (f) to (h) were found by closing review C38, (i) by C39, (j) by the program it corrected; all were run again. In (i) and (j) the email may be about another payment, such as the next month's: that is a reason to ask, not to say "paid".
 
 ## Why it happens
 
@@ -65,11 +67,11 @@ Each through scenarios written and worked blind from the biller's ledger, on a f
 
 1. (a) to (c): October is not settled from the bounce until the answer, and its reminder is on. (a) shows $50.
 2. (a) answered with either payment: $50, as with the number.
-3. (d) and (e) as the design settles them, each stated. (f) and (g) show $40, or ask with $40 as the higher figure. (h): October owes until the new day, and the reminder is on.
+3. (d) and (e) as the design settles them, each stated. (f) and (g) show $40, or ask with $40 as the higher figure. (h) and (i): October owes until the new day, or BillTap asks with $100 as the higher figure, and the reminder is on. (j) shows $50, or asks with $50 as the higher figure.
 4. A bounce that a dated bill after it already counts: the bill decides, no question left.
 5. An unverified bounce: Review, as today.
 6. The same email again adds no card. Replay gives the same decision.
-7. `every-kind-of-email` lists no Reconcile or Review row, no receipt for less and no moved autopay in which the month reads paid.
+7. `every-kind-of-email` lists no Reconcile or Review row, no receipt for less, no moved autopay and no payment still to come in which the month reads paid.
 8. CYC-33 changes through a recorded deviation; the rows of C18-12 and every other built test stand, or change through a reviewed supplement.
 
 ## Effect on C12, checked on 2026-12-28 (DC-18, condition 4)
