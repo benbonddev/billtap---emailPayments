@@ -8,8 +8,8 @@
 // the list must be resolved, an item's own among them. With an ID, only those that block that item's close.
 // Exit 0 when none is open; 1 with one line for each that is; 2 when the list can't be read, or is not complete.
 //
-// A blocker is resolved only by a record: its item's `state: complete` (`items/<ID>/ITEM.yaml`, or the header of
-// `items/<ID>.md`), or its gate's `result: passed` in that item's ITEM.yaml. No item and no gate: open. An item marked
+// A blocker is resolved only by a record: `state: complete` of the item that says `resolves: <its ID>` (`items/<ID>/ITEM.yaml`,
+// or the header of `items/<ID>.md`), or the `result: passed` of its own gate, in the `gates:` list of that item's ITEM.yaml. No item and no gate: open. An item marked
 // `release_blocking: true` that the list leaves out is an error, and so is an ID under "required" that is not listed or a
 // "blocks" that names nothing. This repository's own IDs are pinned by its test, so taking one off changes that too.
 
@@ -31,18 +31,31 @@ function recordOf(id) {
   if (existsSync(path.join(root, 'items', `${id}.md`))) return /^---\n([\s\S]*?)\n---/.exec(read(`items/${id}.md`))?.[1];
   return undefined;
 }
-const field = (text, name) => new RegExp(`^${name}:[ \\t]*([^\\s#]+)`, 'm').exec(text)?.[1];
+/** A top-level field of a record. Given twice it says two things, so neither counts. */
+function field(text, name) {
+  const all = [...text.matchAll(new RegExp(`^${name}:[ \\t]*([^\\s#]+)`, 'gm'))].map((m) => m[1]);
+  if (all.length > 1) stop(`"${name}" is there ${all.length} times in one record`);
+  return all[0];
+}
 
-/** The result of one gate in an ITEM.yaml's `gates:` list: from its own lines alone, and never where the gate is there twice. */
-function gateResult(text, name) {
-  const lines = text.split('\n'), at = lines.flatMap((l, i) => { const m = /^([ \t]*)- gate:[ \t]*(\S+)/.exec(l); return m !== null && m[2] === name ? [{ i, indent: m[1].length }] : []; });
-  if (at.length > 1) stop(`gate ${name} is there ${at.length} times`);
-  if (at.length === 0) return undefined;
-  for (const l of lines.slice(at[0].i + 1)) {
-    if (l.trim() !== '' && l.length - l.trimStart().length <= at[0].indent) return undefined;
-    const m = /^[ \t]+result:[ \t]*(\S+)/.exec(l); if (m !== null) return m[1];
-  }
-  return undefined;
+/**
+ * The one entry of a gate in an ITEM.yaml's own `gates:` list, and its own result (X73). Only a line `- gate: <name>` of that list
+ * opens it, and only a `result:` at the depth of the entry's own keys is its result: one deeper is an earlier round's, or a note's.
+ */
+function gateEntry(text, name) {
+  const lines = text.split('\n'), heads = lines.flatMap((l, i) => (/^gates:[ \t]*(#.*)?$/.test(l) ? [i] : []));
+  if (heads.length > 1) stop('one record has two "gates:" lists');
+  if (heads.length === 0) return undefined;
+  const list = []; for (const l of lines.slice(heads[0] + 1)) { if (/^[^\s#-]/.test(l)) break; list.push(l); }
+  const depth = /^([ \t]*)- /.exec(list.find((l) => /^[ \t]*- /.test(l)) ?? '')?.[1];
+  if (depth === undefined) return undefined;
+  const starts = list.flatMap((l, i) => (l.startsWith(`${depth}- `) ? [i] : []));
+  const entries = starts.map((at, k) => list.slice(at, starts[k + 1])).filter((e) => /^[ \t]*- gate:[ \t]*(\S+)/.exec(e[0])?.[1] === name);
+  if (entries.length > 1) stop(`gate ${name} is there ${entries.length} times`);
+  if (entries.length === 0) return undefined;
+  const own = entries[0].flatMap((l) => { const m = new RegExp(`^${depth}  result:[ \\t]*(.*?)[ \\t]*(#.*)?$`).exec(l); return m === null ? [] : [m[1]]; });
+  if (own.length > 1) stop(`gate ${name} has ${own.length} results of its own`);
+  return { result: own[0], text: entries[0].join('\n') };
 }
 /** Whether a text names a defect's ID as a word of its own. */
 const namesId = (text, id) => new RegExp(`(^|[^A-Za-z0-9])${id}([^A-Za-z0-9]|$)`).test(text ?? '');
@@ -68,8 +81,13 @@ for (const b of list) {
   // Two ways to be resolved, and only one read, would hide the other; one item for two defects would resolve both when it is done with one.
   if (typeof b.item === 'string' && b.gate !== undefined) stop(`${b.id}: it has both an item and a gate; give the one that resolves it`);
   if (typeof b.item === 'string' && list.some((o) => o !== b && o.item === b.item)) stop(`${b.id}: its item ${b.item} is another defect's too; each needs its own`);
-  // The item has to be this defect's own, not some other one that is finished.
-  if (typeof b.item === 'string' && ![`items/${b.item}.md`, `items/${b.item}/ITEM.yaml`].some((p) => existsSync(path.join(root, p)) && namesId(read(p), b.id))) stop(`${b.id}: its item ${b.item} does not name it`);
+  // The item has to be this defect's own, not some other one that is finished: it says so in a field, `resolves: <ID>`. That it
+  // names the ID somewhere is not enough, for a finished item may name a defect that it put off.
+  if (typeof b.item === 'string' && field(recordOf(b.item), 'resolves') !== b.id) stop(`${b.id}: its item ${b.item} does not say "resolves: ${b.id}"`);
+  // One gate for two defects would resolve both when it passes for one (X74), and its own entry has to name the defect.
+  if (b.gate !== undefined && (typeof b.gate.item !== 'string' || typeof b.gate.name !== 'string')) stop(`${b.id}: its gate needs an "item" and a "name"`);
+  if (b.gate !== undefined && list.some((o) => o !== b && o.gate !== undefined && o.gate.item === b.gate.item && o.gate.name === b.gate.name)) stop(`${b.id}: gate ${b.gate.name} is another defect's too; each needs its own`);
+  if (b.gate !== undefined) { const text = recordOf(b.gate.item), entry = text === undefined ? undefined : gateEntry(text, b.gate.name); if (entry !== undefined && !namesId(entry.text, b.id)) stop(`${b.id}: gate ${b.gate.name} of ${b.gate.item} does not name it`); }
 }
 
 for (const id of required) if (!seen.has(id)) stop(`${id} is required and is not on the list: only the owner's word takes it off`);
@@ -81,7 +99,7 @@ for (const id of ids) {
 
 function why(b) {
   if (typeof b.item === 'string') { const state = field(recordOf(b.item), 'state'); return state === 'complete' ? undefined : `${b.item} is ${state ?? 'without a state'}`; }
-  if (b.gate !== undefined) { const text = recordOf(b.gate.item), result = text === undefined ? undefined : gateResult(text, b.gate.name); return result === 'passed' ? undefined : `gate ${b.gate.name} of ${b.gate.item} is ${result ?? 'not there'}`; }
+  if (b.gate !== undefined) { const text = recordOf(b.gate.item), result = text === undefined ? undefined : gateEntry(text, b.gate.name)?.result; return result === 'passed' ? undefined : `gate ${b.gate.name} of ${b.gate.item} is ${result ?? 'not there'}`; }
   return 'no item has been opened for it';
 }
 

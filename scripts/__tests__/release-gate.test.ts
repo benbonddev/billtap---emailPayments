@@ -20,7 +20,7 @@ const gate = (root: string, ...args: string[]): { status: number | null; text: s
 };
 const entry = (o: object): object => ({ id: 'X1', title: 'A defect', blocks: 'release', decided: 'owner', record: 'items/BUG-1.md', item: 'BUG-1', ...o });
 const list = (...blockers: object[]): string => JSON.stringify({ required: blockers.length === 0 ? ['X1'] : blockers.map((b) => (b as { id: string }).id), blockers });
-const bug = (state: string, more = ''): string => `---\nid: BUG-1\nstate: ${state}          # queued | complete\n${more}---\n\nKnown as X1 and X2. state: complete is only said here in the text.\n`;
+const bug = (state: string, more = 'resolves: X1\n'): string => `---\nid: BUG-1\nstate: ${state}          # queued | complete\n${more}---\n\nKnown as X1 and X2. state: complete is only said here in the text.\n`;
 
 describe('[logic] release-gate.mjs', () => {
   test.each(['queued', 'active', 'parked', 'backlog', 'rejected'])('a blocker whose item is %s stops the acceptance', (state) => {
@@ -29,21 +29,21 @@ describe('[logic] release-gate.mjs', () => {
   });
   test('it passes once the item is complete, in its header or its ITEM.yaml', () => {
     expect(gate(workspace({ 'context/release-blockers.json': list(entry({})), 'items/BUG-1.md': bug('complete') })).status).toBe(0);
-    expect(gate(workspace({ 'context/release-blockers.json': list(entry({ record: 'items/BUG-1/BUG.md' })), 'items/BUG-1/BUG.md': 'x', 'items/BUG-1/ITEM.yaml': 'id: BUG-1\nstate: complete\ntitle: X1, a defect\n' })).status).toBe(0);
+    expect(gate(workspace({ 'context/release-blockers.json': list(entry({ record: 'items/BUG-1/BUG.md' })), 'items/BUG-1/BUG.md': 'x', 'items/BUG-1/ITEM.yaml': 'id: BUG-1\nstate: complete\nresolves: X1\n' })).status).toBe(0);
   });
   test('the item opened as a folder speaks, not the queued file it came from', () => {
-    expect(gate(workspace({ 'context/release-blockers.json': list(entry({})), 'items/BUG-1.md': bug('complete'), 'items/BUG-1/ITEM.yaml': 'id: BUG-1\nstate: active\n' })).status).toBe(1);
+    expect(gate(workspace({ 'context/release-blockers.json': list(entry({})), 'items/BUG-1.md': bug('complete'), 'items/BUG-1/ITEM.yaml': 'id: BUG-1\nstate: active\nresolves: X1\n' })).status).toBe(1);
   });
   test('one with no item yet is open, and one that is only proposed too', () => {
     const r = gate(workspace({ 'context/release-blockers.json': list(entry({ item: null, status: 'proposed' })), 'items/BUG-1.md': bug('complete') }));
     expect(r.status).toBe(1); expect(r.text).toContain('no item has been opened');
   });
   test('a gate of an item counts by its own result', () => {
-    const files = (result: string): Record<string, string> => ({ 'context/release-blockers.json': list(entry({ item: undefined, blocks: 'S3', record: 'items/S3/ITEM.yaml', gate: { item: 'S3', name: 'repair-X55' } })), 'items/S3/ITEM.yaml': `id: S3\nstate: complete\ngates:\n- gate: other\n  result: passed\n- gate: repair-X55\n  result: ${result}\n  record: result passed\n- gate: last\n  result: passed\n` });
+    const files = (result: string): Record<string, string> => ({ 'context/release-blockers.json': list(entry({ item: undefined, blocks: 'S3', record: 'items/S3/ITEM.yaml', gate: { item: 'S3', name: 'repair-X55' } })), 'items/S3/ITEM.yaml': `id: S3\nstate: complete\ngates:\n- gate: other\n  result: passed\n- gate: repair-X55\n  result: ${result}\n  record: X1, result passed\n- gate: last\n  result: passed\n` });
     expect(gate(workspace(files('pending')), 'S3').status).toBe(1); expect(gate(workspace(files('pending'))).status).toBe(1); expect(gate(workspace(files('passed')), 'S3').status).toBe(0);
   });
   test('an item asks only for its own, and the release for all', () => {
-    const root = workspace({ 'context/release-blockers.json': list(entry({}), entry({ id: 'X2', blocks: 'S3', item: undefined, gate: { item: 'S3', name: 'g' } })), 'items/BUG-1.md': bug('queued'), 'items/S3/ITEM.yaml': 'state: active\n- gate: g\n  result: passed\n' });
+    const root = workspace({ 'context/release-blockers.json': list(entry({}), entry({ id: 'X2', blocks: 'S3', item: undefined, gate: { item: 'S3', name: 'g' } })), 'items/BUG-1.md': bug('queued'), 'items/S3/ITEM.yaml': 'state: active\ngates:\n- gate: g\n  result: passed\n  record: X2\n' });
     expect(gate(root, 'S3').status).toBe(0); expect(gate(root).status).toBe(1);
   });
   test('a list that is missing, empty, broken or names a file that is not there accepts nothing', () => {
@@ -70,28 +70,75 @@ describe('[logic] release-gate.mjs', () => {
   });
   test('an item that is finished and is about something else resolves nothing', () => {
     const r = gate(workspace({ 'context/release-blockers.json': list(entry({ item: 'FEAT-9' })), 'items/BUG-1.md': bug('queued'), 'items/FEAT-9/ITEM.yaml': 'id: FEAT-9\nstate: complete\ntitle: X12 and more\n' }));
-    expect(r.status).toBe(2); expect(r.text).toContain('does not name it');
+    expect(r.status).toBe(2); expect(r.text).toContain('does not say "resolves: X1"');
   });
   test('a gate counts by its own lines: twice is an error, without a result it is open, indented it is found', () => {
     const files = (gates: string): Record<string, string> => ({ 'context/release-blockers.json': list(entry({ item: undefined, blocks: 'S3', record: 'items/S3/ITEM.yaml', gate: { item: 'S3', name: 'g' } })), 'items/S3/ITEM.yaml': `id: S3\nstate: active\ngates:\n${gates}` });
     expect(gate(workspace(files('- gate: g\n  result: passed\n- gate: g\n  result: failed\n')), 'S3').status).toBe(2);
-    expect(gate(workspace(files('- gate: g\n  record: none\nother:\n  result: passed\n')), 'S3').status).toBe(1);
-    expect(gate(workspace(files('- gate: g\n  record: none\n- gate: h\n  result: passed\n')), 'S3').status).toBe(1);
-    expect(gate(workspace(files('  - gate: g\n    result: passed\n')), 'S3').status).toBe(0);
-    expect(gate(workspace(files('  - gate: g\n    result: pending\n')), 'S3').status).toBe(1);
+    expect(gate(workspace(files('- gate: g\n  record: X1\nother:\n  result: passed\n')), 'S3').status).toBe(1);
+    expect(gate(workspace(files('- gate: g\n  record: X1\n- gate: h\n  result: passed\n')), 'S3').status).toBe(1);
+    expect(gate(workspace(files('  - gate: g\n    result: passed\n    record: X1\n')), 'S3').status).toBe(0);
+    expect(gate(workspace(files('  - gate: g\n    result: pending\n    record: X1\n')), 'S3').status).toBe(1);
   });
+  // X73 (owner, DC-20): only the gate's own result counts. Each of these passed, or could, on the script before.
+  test.each([
+    ['an earlier round in the entry, then its own result', '- gate: g\n  record: X1\n  rounds:\n  - round: 1\n    result: passed\n  result: pending\n', 1],
+    ['its own result, then an earlier round', '- gate: g\n  record: X1\n  result: failed\n  rounds:\n    - result: passed\n', 1],
+    ['an earlier round and no result of its own', '- gate: g\n  record: X1\n  rounds:\n    - result: passed\n', 1],
+    ['the words in a note', '- gate: g\n  record: |\n    X1\n    result: passed\n  result: pending\n', 1],
+    ['the gate itself only in a note', '- gate: h\n  record: |\n    X1\n    - gate: g\n      result: passed\n', 1],
+    ['the gate itself in another list', '- gate: h\n  result: passed\nolder:\n- gate: g\n  result: passed\n  record: X1\n', 1],
+    ['two results of its own', '- gate: g\n  record: X1\n  result: passed\n  result: pending\n', 2],
+    ['two gates lists', '- gate: g\n  record: X1\n  result: pending\ngates:\n- gate: g\n  record: X1\n  result: passed\n', 2],
+    ['passed with a condition', '- gate: g\n  record: X1\n  result: passed with X1 deferred\n', 1],
+    ['its own result, passed, beside an earlier failed round', '- gate: g\n  record: X1\n  rounds:\n    - result: failed\n  result: passed # second round\n', 0],
+  ])('the gate\'s own result alone counts: %s', (_name, gates, status) => {
+    const files = { 'context/release-blockers.json': list(entry({ item: undefined, blocks: 'S3', record: 'items/S3/ITEM.yaml', gate: { item: 'S3', name: 'g' } })), 'items/S3/ITEM.yaml': `id: S3\nstate: active\ngates:\n${gates}` };
+    expect(gate(workspace(files), 'S3').status).toBe(status); expect(gate(workspace(files)).status).toBe(status);
+  });
+  test('an item with two states says two things, and that is an error', () => {
+    const r = gate(workspace({ 'context/release-blockers.json': list(entry({})), 'items/BUG-1.md': bug('complete', 'resolves: X1\nstate: queued\n') }));
+    expect(r.status).toBe(2); expect(r.text).toContain('is there 2 times');
+  });
+  // X74 (owner, DC-20): each defect needs its own proof.
+  test('one gate for two defects, or a gate that does not name its defect, is an error', () => {
+    const item = (record: string): Record<string, string> => ({ 'items/S3/ITEM.yaml': `id: S3\nstate: active\ngates:\n- gate: g\n  result: passed\n  record: ${record}\n` });
+    const by = (id: string, name = 'g'): object => entry({ id, item: undefined, blocks: 'S3', record: 'items/S3/ITEM.yaml', gate: { item: 'S3', name } });
+    const two = gate(workspace({ 'context/release-blockers.json': list(by('X1'), by('X2')), ...item('X1 and X2') }), 'S3'); expect(two.status).toBe(2); expect(two.text).toContain('each needs its own');
+    const other = gate(workspace({ 'context/release-blockers.json': list(by('X1')), ...item('X12 is repaired') }), 'S3'); expect(other.status).toBe(2); expect(other.text).toContain('does not name it');
+    expect(gate(workspace({ 'context/release-blockers.json': list(by('X1')), ...item('X1 is repaired') }), 'S3').status).toBe(0);
+  });
+  test('a finished item that only says it put the defect off resolves nothing', () => {
+    const r = gate(workspace({ 'context/release-blockers.json': list(entry({ item: 'FEAT-9' })), 'items/BUG-1.md': bug('queued'), 'items/FEAT-9.md': '---\nid: FEAT-9\nstate: complete\n---\n\nX1 is deferred to a later item.\n' }));
+    expect(r.status).toBe(2); expect(r.text).toContain('does not say "resolves: X1"');
+  });
+  // The owner's sentence itself: no deferred defect of this repository is ever taken for resolved. All the others are finished here.
+  test('this repository: with any one blocker open, whichever it is, the release is refused', () => {
+    const { required, blockers } = JSON.parse(readFileSync(path.join(REPO, 'context', 'release-blockers.json'), 'utf8')) as { required: string[]; blockers: { id: string; blocks: string; gate?: { name: string } }[] };
+    const all = (open: string | null, how: 'state' | 'deferred' | 'none'): { status: number | null; text: string } => {
+      const files: Record<string, string> = { 'items/R.md': 'x' }; let gates = '';
+      const entries = blockers.map((b) => { const isOpen = b.id === open;
+        if (b.gate !== undefined) { gates += `- gate: ${b.gate.name}\n  record: ${b.id}\n${isOpen ? (how === 'state' ? '  result: pending\n' : how === 'deferred' ? '  rounds:\n    - result: passed\n  result: deferred\n' : '') : '  result: passed\n'}`; return { ...b, record: 'items/R.md', gate: { item: 'FEAT-001-S3', name: b.gate.name } }; }
+        if (!(isOpen && how === 'none')) files[`items/I-${b.id}.md`] = `---\nid: I-${b.id}\nstate: ${isOpen ? (how === 'deferred' ? 'deferred' : 'queued') : 'complete'}\nresolves: ${b.id}\n---\n`;
+        return { ...b, record: 'items/R.md', item: isOpen && how === 'none' ? null : `I-${b.id}` }; });
+      files['items/FEAT-001-S3/ITEM.yaml'] = `id: FEAT-001-S3\nstate: complete\ngates:\n${gates}`; files['context/release-blockers.json'] = JSON.stringify({ required, blockers: entries });
+      return gate(workspace(files));
+    };
+    expect(all(null, 'state').status).toBe(0);
+    for (const id of required) for (const how of ['state', 'deferred', 'none'] as const) { const r = all(id, how); expect([id, how, r.status]).toEqual([id, how, 1]); expect(r.text).toContain(`  ${id}  `); expect(r.text).toContain('1 of'); }
+  }, 120000);
   test('an item and a gate at once, or one item for two defects, is an error', () => {
     const both = gate(workspace({ 'context/release-blockers.json': list(entry({ gate: { item: 'S3', name: 'g' } })), 'items/BUG-1.md': bug('complete'), 'items/S3/ITEM.yaml': 'id: S3\nstate: active\ngates:\n- gate: g\n  result: pending\n' }));
     expect(both.status).toBe(2); expect(both.text).toContain('both an item and a gate');
     const { blockers } = JSON.parse(list(entry({}))) as { blockers: Record<string, unknown>[] };
-    const two = gate(workspace({ 'context/release-blockers.json': JSON.stringify({ required: ['X1'], blockers: [...blockers, { ...blockers[0], id: 'X2' }] }), 'items/BUG-1.md': bug('complete').replace('X1', 'X1 and X2') }));
+    const two = gate(workspace({ 'context/release-blockers.json': JSON.stringify({ required: ['X1'], blockers: [...blockers, { ...blockers[0], id: 'X2' }] }), 'items/BUG-1.md': bug('complete') }));
     expect(two.status).toBe(2); expect(two.text).toContain('each needs its own');
   });
   test('an item that does not exist can\'t be closed', () => { expect(gate(workspace({ 'context/release-blockers.json': list(entry({})), 'items/BUG-1.md': bug('complete') }), 'S9').status).toBe(2); });
   // The owner's word takes one off this list (D-019). A change here needs his decision beside it.
   test('this repository: every defect that must be repaired before release is on the list', () => {
     const { required, blockers } = JSON.parse(readFileSync(path.join(REPO, 'context', 'release-blockers.json'), 'utf8')) as { required: string[]; blockers: { id: string; blocks: string; item: string }[] };
-    expect([...required].sort()).toEqual(['X39', 'X42', 'X43', 'X55', 'X64', 'X65', 'X66', 'X67', 'X68', 'X69', 'X70', 'X71', 'X72']);
+    expect([...required].sort()).toEqual(['X39', 'X42', 'X43', 'X55', 'X64', 'X65', 'X66', 'X67', 'X68', 'X69', 'X70', 'X71', 'X72', 'X73', 'X74']);
     expect(blockers.filter((b) => b.blocks === 'FEAT-001-S3').map((b) => b.id)).toEqual(['X55', 'X68']);
     expect(blockers.filter((b) => b.id === 'X66' || b.id === 'X67').map((b) => [b.blocks, b.item])).toEqual([['release', 'BUG-001-past-due-before-first-month'], ['release', 'BUG-002-past-due-without-amount']]);
     expect(gate(REPO).status).not.toBe(2);

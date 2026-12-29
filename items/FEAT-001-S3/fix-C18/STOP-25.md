@@ -15,3 +15,5 @@ Outside the design: the release gate can pass in two more ways.
 - Direction for the design, not yet designed: an email that prints no date and gives again what the last bill gave is that bill, sent again, and is read as of that bill's day (03:161, "processing the same statement again changes nothing").
 
 **Asked of the owner:** two more cycles (42) and two more assignments (287). No other limit moves. The build needs more assignments later; that is asked with the final approval.
+
+**Lifted 2026-12-29 by DC-20** (`../OWNER-2026-12-29.md`): 42 cycles, 287 assignments; C42 only for amendments, and after it no further raise as a matter of course.

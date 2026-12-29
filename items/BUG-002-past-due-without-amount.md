@@ -13,6 +13,7 @@ investigation: pending
 disposition: owner
 exposure: null
 release_blocking: true
+resolves: X67
 decided: "Owner, 2026-12-28 (DC-18): mandatory release-blocking defect. The order of the repair is approved, the defect is not accepted as a limit."
 ---
 

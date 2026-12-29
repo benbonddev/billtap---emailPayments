@@ -612,3 +612,9 @@ All four are pre-existing at baa5d7c and before C10a, and are named in C10d as o
 ## X72. A bill's amount that BillTap read but may not use is not kept (P1, release blocker **proposed**; found by closing review C37; to the owner by name)
 - The defect, seven forms, expected behavior, components and acceptance criteria: `items/BUG-006-statement-amount-not-used.md`.
 - It does not undermine C12: with the same figure from a fresh template C12 asks.
+
+## X73. The release gate takes a nested or earlier "result: passed" for the gate's own (P1, **mandatory**: owner, DC-20, 2026-12-29; found by closing review C40)
+- `items/BUG-007-gate-reads-a-nested-result.md`. Corrected 2026-12-29; open until an independent code review clears it. Outside C12.
+
+## X74. One gate, or an item that only names a defect, can resolve a defect that was put off (P1, **mandatory**: owner, DC-20, 2026-12-29; found by closing review C40)
+- `items/BUG-008-one-gate-for-two-defects.md`. Corrected 2026-12-29; open until an independent code review clears it. Outside C12.

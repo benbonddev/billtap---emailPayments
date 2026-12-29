@@ -13,6 +13,7 @@ investigation: pending
 disposition: owner
 exposure: null
 release_blocking: true
+resolves: X72
 decided: "Proposed as release-blocking by the coordinator, 2026-12-28, by the standard the owner set for X66 and X67 (DC-18). The owner's yes by name is due with the final design approval."
 ---
 

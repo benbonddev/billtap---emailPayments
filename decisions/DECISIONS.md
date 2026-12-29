@@ -395,3 +395,16 @@ X66 and X67 are on it as mandatory release-blocking defects. The owner approved 
 `npm run release-gate` answers for the acceptance, and `npm run release-gate -- <ITEM-ID>` for an item's close. It fails while a blocker's item is not complete.
 A defect leaves the list only by the owner's word. If either deferred defect turns out to undermine C12's design, or would mean significant rework later, it is brought forward at once.
 C36's third finding (X68) belongs to X55 and is resolved before FEAT-001-S3 closes.
+
+## D-020: The same amount again does not make an email a duplicate
+- Decider: owner
+- Authority: DC-20 (`items/FEAT-001-S3/OWNER-2026-12-29.md`); D-018
+- Advice: closing review C40 and the coordinator's search found that a reminder with no printed date can undo a bounce; the coordinator proposed to read every such repeat as the old bill sent again; the owner corrected that
+- Disposition: adopt
+- Reach: module
+- Item: FEAT-001-S3
+
+Only evidence of the very same email or statement makes a duplicate: the same message, or a mark of the statement itself such as its printed date.
+An email that merely repeats an amount shows neither that nothing has changed nor that something has.
+Where the difference decides whether money is owed, BillTap keeps what was owed, or asks.
+The release gate (D-019) is relied on for no acceptance until X73 and X74 are closed. A deferred defect is never taken for resolved.

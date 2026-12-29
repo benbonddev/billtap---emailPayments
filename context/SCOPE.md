@@ -41,7 +41,8 @@ external services and host seams under test.
 defect on [`release-blockers.json`](release-blockers.json) is unresolved, whatever else is complete. `npm run release-gate`
 is the check. It must exit 0, and its output goes into the terminal review's evidence. It reads the state of each defect's own item, so a
 note or a plan resolves nothing. An item that has a blocker of its own can't close while `npm run release-gate -- <ITEM-ID>`
-fails. A defect leaves the list only by the owner's word.
+fails. A defect leaves the list only by the owner's word. The gate's own two defects (X73, X74; D-020) are on the list as well:
+no acceptance rests on it before both are closed.
 
 The feature design must account for every applicable Phase 1 requirement and preserve the supplied scenario IDs, expected behavior and product phase/status. An executable scenario catalog should connect applicable cases to tests. A module test result must say whether it ran production logic, a fake adapter, a real adapter or a real device.
 
