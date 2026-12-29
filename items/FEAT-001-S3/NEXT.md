@@ -10,9 +10,7 @@ DC-10 and DC-11 are answered (OWNER-2026-12-24.md). Repairs 1 to 4 are built and
 
 ## In flight
 
-**Closing review C38 is running, the last** (dispatch 283, opus high) on `fix-C18/07_CYCLES/C38.handoff.md`. Its evidence: `fix-C18/REVIEW-QUESTIONS-C38.md`, the owner's page `fix-C18/FALSE-PAID-2026-12-26.md`, and BUG-001 to BUG-006. On its return: copy the report to `07_CYCLES/C38.closer.md` and run each finding again before folding it.
-- *Good as is on that digest:* take the design to the owner for his final approval. He keeps it (DC-17, DC-18). Then freeze.
-- *Anything else:* the cycles are used up, 38 of 38. Stop, with the choice to the owner.
+**Stopped: the review cycles are used up, 38 of 38** (`fix-C18/STOP-24.md`). Closing review C38 (dispatch 283) returned good with targeted amendments: one High, new with C12 (a reminder drops a past-due notice), and three Medium. The corrections are being tried on the trial, with a wider test of my own that draws everything at once and checks after every day (`accounts-all-in`). Then the choice goes to the owner: two more cycles, for C39 and, if needed, C40.
 
 **Closing review C37** (dispatch 282) returned good with targeted amendments: no High, three Medium, no rule changed (DIAGNOSIS 122). It found X71 and X72, and that X67 to X70 were stated too narrowly. A program now makes the list of every verified email that leaves a paid month paid (`every-kind-of-email`), and C12 gives it as one table.
 
