@@ -3,7 +3,10 @@
 // is held against the rule's figures; today's code is asked only where the rule has less than the truth. A charge that no email has shown is no part
 // of the truth. LAG=1: a bill may also leave out a payment of the three days before it (not posted yet). PRE=1: a bill may count a payment that is
 // recorded only at the next step (the user records late).
-import { S, N, P, R, C, U, A, SK, OCT, NOV, KINDS, run, start, M } from './h';
+import { S, N, P, R, C, U, A, SK, OCT, NOV, KINDS, D, run, start, M } from './h'; import { claim, amt } from './drv';
+// RV=1: the last bill sent again, printing no date at all. UND=1: every bill after the first prints no date.
+const V = (on: string, cur: number, pd = 0): any => ({ n: `V${on}=${cur}/${pd}`, d: D(on), sent: D(on), claims: [claim('statement', [amt(cur * 100, 'statement_balance'), amt(pd * 100, 'past_due')], D(on), 'sent'), ...(pd > 0 ? [claim('past_due', [amt(pd * 100, 'past_due')], D(on), 'sent')] : [])] });
+const S0 = S; const SS = (on: string, cur: number, pd: number): any => (process.env.UND === '1' ? V(on, cur, pd) : S0(on, cur, pd));
 const env = (k: string, d: string): string => process.env[k] ?? d, num = (k: string, d: string): number => Number(env(k, d));
 const L = num('L', '5'), PA = env('PA', '50,100').split(',').map(Number), CA = env('CA', '50,100').split(',').map(Number), GAPS = env('GAPS', '2,4,1,4').split(',').map(Number), KS = env('KIND', 'fixed').split(','), SHOW = num('SHOW', '12'), BILL = 100;
 const MAXP = num('MAXP', '3'), MAXR = num('MAXR', '2'), MAXC = num('MAXC', '1'), MAXF = num('MAXF', '0'), MAXS = num('MAXS', '3'), NEXT = env('NEXT', '1') === '1', LAG = env('LAG', '0') === '1', PRE = env('PRE', '0') === '1', REM = env('REM', '0') === '1', D0 = num('D0', '0');
@@ -31,7 +34,7 @@ function go(n: Node, left: number, kind: string): void { if (left === 0) return;
   if (n.owe !== undefined) { kids.push(pay(n.owe, { bal: n.bal, owe: undefined })); } else {
   if (n.pays.length < MAXP) for (const a of PA) { kids.push(pay(a)); if (TWO && (n.next > 0 || d >= 27)) kids.push(pay(a, {}, NOV)); }
   if (TWO && n.next > 0) { const T = Math.max(0, n.bal - n.hidden), nov = Math.min(T, n.nov), oct = T - nov;
-    if (n.stm < MAXS && d <= 56) for (const c of n.charges < MAXC ? [0, ...CA] : [0]) { const bal = n.bal + c, v = Math.max(0, bal); if (bal <= 0 && c > 0) continue; if (c > 0 && n.bal < 0) continue; if (n.same && c === 0 && n.lastS === v) continue; const cur = Math.min(v, n.nov + c); kids.push(step(n, d, { ...S(on, cur, v - cur), n: `S${on}=${cur}/${v - cur}${c > 0 ? `(+${c})` : ''}` }, { bal, hidden: 0, nov: n.nov + c, charges: n.charges + (c > 0 ? 1 : 0), stm: n.stm + 1, lastS: v, same: true })); }
+    if (n.stm < MAXS && d <= 56) for (const c of n.charges < MAXC ? [0, ...CA] : [0]) { const bal = n.bal + c, v = Math.max(0, bal); if (bal <= 0 && c > 0) continue; if (c > 0 && n.bal < 0) continue; if (n.same && c === 0 && n.lastS === v) continue; const cur = Math.min(v, n.nov + c); kids.push(step(n, d, { ...SS(on, cur, v - cur), n: `S${on}=${cur}/${v - cur}${c > 0 ? `(+${c})` : ''}` }, { bal, hidden: 0, nov: n.nov + c, charges: n.charges + (c > 0 ? 1 : 0), stm: n.stm + 1, lastS: v, same: true })); }
     for (const [k, own, other] of [[OCT, oct, NOV], [NOV, nov, OCT]] as [string, number, string][]) { const [lo, hi] = at('cand', n.c, k); if (lo === hi) continue; const o = at('cand', n.c, other)[0], said = new Set<number>();
       for (const v of [...(WORDS.includes('page') ? [Math.max(0, T - o)] : []), ...(WORDS.includes('month') ? [own] : [])]) { if (said.has(v)) continue; said.add(v); kids.push(step(n, d, A(v, on, k), {})); } }
     if (WORDS.includes('skip') && oct === 0 && !n.path.some((x) => x.startsWith('skip'))) kids.push(step(n, d, SK(OCT), {})); }
@@ -40,10 +43,11 @@ function go(n: Node, left: number, kind: string): void { if (left === 0) return;
     say(Math.max(0, bal), '', {});
     if (LAG) for (const p of n.pays) if (!p.back && when - p.d <= 3) say(Math.max(0, bal + p.a), `, without ${p.id}`, {});
     if (PRE && n.pays.length < MAXP) for (const a of PA) say(Math.max(0, bal - a), `, with the next ${a}`, { bal: bal - a, owe: a }); } };
-  if (n.next === 0 && d <= DUE && n.stm < MAXS) bills(d, 0, (v, c, note) => [{ ...S(on, v, 0), n: `S${on}=${v}${c > 0 ? `(+${c})` : ''}${note}` }, { stm: n.stm + 1, oct: n.oct + c }]);
+  if (n.next === 0 && d <= DUE && n.stm < MAXS) bills(d, 0, (v, c, note) => [{ ...SS(on, v, 0), n: `S${on}=${v}${c > 0 ? `(+${c})` : ''}${note}` }, { stm: n.stm + 1, oct: n.oct + c }]);
   if (REM && n.next === 0 && d <= DUE + 10) for (const v of new Set([BILL, ...(n.lastS > 0 ? [n.lastS] : [])])) kids.push(step(n, d, U(on, v), {}));
   if (n.next === 0 && d >= DUE + 2 && n.bal > 0 && !n.path.some((x) => x.startsWith('N'))) bills(d, 0, (v, c) => [N(on, v), { stm: n.stm, oct: n.oct + c }]);
-  if (NEXT && n.next === 0) { const w = Math.max(d, 42), o = day(w); bills(w, 100, (v, c, note) => { const pd = Math.max(0, v - 100 - c), cur = v - pd; return [{ ...S(o, cur, pd), n: `S${o}=${cur}/${pd}${c > 0 ? `(+${c})` : ''}${note}` }, { next: 1, nov: 100 + c }]; }); }
+  if (NEXT && n.next === 0) { const w = Math.max(d, 42), o = day(w); bills(w, 100, (v, c, note) => { const pd = Math.max(0, v - 100 - c), cur = v - pd; return [{ ...SS(o, cur, pd), n: `S${o}=${cur}/${pd}${c > 0 ? `(+${c})` : ''}${note}` }, { next: 1, nov: 100 + c }]; }); }
+  if (env('RV', '0') === '1') { const last = n.evs.filter((e) => /^[S]/.test(e.n)).pop(), m0 = /=(\d+)(?:\/(\d+))?/.exec(last.n)!; if (d <= DUE || (n.next > 0 && d <= 56)) kids.push(step(n, d, V(on, Number(m0[1]), Number(m0[2] ?? 0)), {})); }
   if (n.rets < MAXR) n.pays.forEach((p, i) => { if (p.back) return; kids.push(step(n, d, R(p.id, p.a, on), { bal: n.bal + p.a, rets: n.rets + 1, pays: n.pays.map((q, j) => (i === j ? { ...q, back: true } : q)), same: false })); });
   if (n.refs < MAXF && n.bal < 0) for (const a of PA) if (a <= -n.bal) kids.push(step(n, d, C(a, on), { bal: n.bal + a, refs: n.refs + 1, same: false })); }
   for (const k of kids) { if (depth === 1 && PARTS > 1 && top++ % PARTS !== PART) continue; if (k.owe === undefined) look(k, kind); go(k, left - 1, kind); }
