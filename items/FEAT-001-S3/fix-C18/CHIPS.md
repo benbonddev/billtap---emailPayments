@@ -606,7 +606,7 @@ All four are pre-existing at baa5d7c and before C10a, and are named in C10d as o
 - It does not undermine C12: with the amount given as a figure of that day C12 asks. Neighbor of X65, where the record has no field for the fee.
 
 ## X71. While BillTap asks about a bounce, a past-due email or a smaller receipt, the bill reads paid (P1, release blocker **proposed**; found by closing review C37; to the owner by name)
-- The defect, eight forms, expected behavior, components and acceptance criteria: `items/BUG-005-paid-while-asking.md`. The specs say "nothing changes until answered" (03; CYC-33); DC-15 and D-018 ask for more.
+- The defect, ten forms ((i) and (j) with C39), expected behavior, components and acceptance criteria: `items/BUG-005-paid-while-asking.md`. The specs say "nothing changes until answered" (03; CYC-33); DC-15 and D-018 ask for more.
 - It does not undermine C12: with the bounce tied to either payment C12 is right.
 
 ## X72. A bill's amount that BillTap read but may not use is not kept (P1, release blocker **proposed**; found by closing review C37; to the owner by name)
