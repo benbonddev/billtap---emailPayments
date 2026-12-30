@@ -2650,3 +2650,12 @@ It rebuilt both rules from the text: 144,000 runs against its own ledger with no
 - *F4 (Medium).* The owner's page: where today's code still says that money is owed and the rule does not, one more kind is named.
 - *Run again on this form* (the change touches only what an email with no date gives): every search with such an email, 296,274 histories, sorted by the same program, nothing new; `accounts-all-in` with bills and notices sent again, 2,756 accounts, 47 read paid at some time, 43 by limit 9 and four by a skip; beside today's code, 700 accounts: none worse. Every row; the built suite, 56 expected failures.
 - *A limit named for the first time:* a receipt with no date and no number, sent again a month later, counts as that month's payment (as built).
+
+## 128. C42's four corrections, on the owner's DC-21 (2026-12-30)
+
+- *F1 (High).* Rule 9 said how such an email is read for its own month, and not that it may speak for no other. It now shows no month clear, ends no doubt (rules 13 and 14) and lifts no skip. The day on which a skip's doubt ends passes such figures over.
+- *The part that nobody had tried,* a past-due notice sent again with no date after the skip: in the form that C42 read it opened the skipped month as a fact, and the next month read $0. Now the skip stands and the next month asks. With its own date, or for an amount not given before, the notice opens the month as before. A repeat before the skip leaves no two figures on the skipped month.
+- *F2 (Medium).* B3 names every field that `cycleFacts` works out. Two guards hold it: a check at compile time that the view's type carries every field of the facts, which refused each of seven fields taken out in turn; and a test that hands every month over as B3 says, after every email, and compares.
+- *F3 (Medium).* A payment of the skipped month that came back counts as the biller's word that it is owed, in either order. What is left of the limit on a skipped month is an older month that the payment had paid.
+- *F4 (Medium).* The search skips a month that owes, before and after an email says so. After a skip the biller's account is kept by month. The excuse covers what the skipped month itself still owes, and an older one, and not the next month. On the form that C42 read it fails, as it must.
+- *My own slip while doing it.* My first judge asked that the next month show all of the biller's money even where the skipped month had been opened again and the total was right. It is now judged by the total there.
