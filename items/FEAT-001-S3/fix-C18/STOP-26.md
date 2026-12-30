@@ -43,3 +43,5 @@ What this can't promise: that no rare history is left. The release stays blocked
 ## Outside the design
 
 C42 found one more way for the release gate to pass: `state: complete pending code review` counted as complete. Corrected the same day in `scripts/release-gate.mjs`, with a test, under BUG-007, which stays open until an independent code review.
+
+**Lifted 2026-12-30 by DC-21** (`../OWNER-2026-12-30.md`): the four corrections as above, then one targeted verification (288). No further review of the whole design.

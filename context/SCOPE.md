@@ -44,6 +44,10 @@ note or a plan resolves nothing. An item that has a blocker of its own can't clo
 fails. A defect leaves the list only by the owner's word. The gate's own two defects (X73, X74; D-020) are on the list as well:
 no acceptance rests on it before both are closed.
 
+**To evaluate before that acceptance (D-021; owner, DC-21, 2026-12-30).** How often BillTap asks about reminders that print no date is a product
+usability concern, `items/FEAT-003-undated-reminder-questions.md`. It is no defect and not on the list above. It needs a written evaluation and the
+owner's decision before "module accepted for host integration" is claimed.
+
 The feature design must account for every applicable Phase 1 requirement and preserve the supplied scenario IDs, expected behavior and product phase/status. An executable scenario catalog should connect applicable cases to tests. A module test result must say whether it ran production logic, a fake adapter, a real adapter or a real device.
 
 Document future host obligations with the expected contract, source evidence where available, and acceptance tests or recipes for the later real adapter. Do not mark the full BillTap 1a gate, real-device behavior, live-mail qualification or production readiness complete from fake-host results.

@@ -1,6 +1,6 @@
 # fix-C18 resource record
 
-Current authority: `../OWNER-2026-12-28.md` (DC-18) for deep review cycles; `../OWNER-2026-12-25.md` (DC-14) for total dispatches and scoped re-gates; `../OWNER-2026-12-24.md` (DC-13) for impact rounds; and `../OWNER-2026-12-20.md` for all other limits. The owner increased all applicable
+Current authority: `../OWNER-2026-12-29.md` (DC-20) for deep review cycles; `../OWNER-2026-12-30.md` (DC-21) for the last assignment; `../OWNER-2026-12-25.md` (DC-14) for total dispatches and scoped re-gates; `../OWNER-2026-12-24.md` (DC-13) for impact rounds; and `../OWNER-2026-12-20.md` for all other limits. The owner increased all applicable
 resource/review limits by four and authorized the seventh targeted impact round.
 Earlier extensions D-004, D-008 and D-015 remain history. No consumed counter resets.
 
@@ -11,7 +11,7 @@ Earlier extensions D-004, D-008 and D-015 remain history. No consumed counter re
 | Scoped re-gates after the first gate | 36 (closed) | 32 | 36 |
 | Deep review cycles per lineage | 42 | 36 | 42 |
 | Review returns across lineages | 42 | 36 | 42 |
-| Dispatches across roles and re-entries | 287 | 265 | 287 |
+| Dispatches across roles and re-entries | 287 | 287 | 288 |
 | Outer S3 code review cycles | 18 | 27 | 31 |
 
 Current role totals: plan1 37; plan2 132; verify 10; investigate 6; gate 37;
@@ -509,3 +509,5 @@ DC-20 (owner, 2026-12-29, `../OWNER-2026-12-29.md`): deep review cycles 40 to 42
 286: Closing review C41 of 07_CYCLES/C41.handoff.md, fix-plan-review-red. opus high, fresh Claude subagent.
 
 287: Closing review C42 of 07_CYCLES/C42.handoff.md, fix-plan-review-red. opus high, fresh Claude subagent.
+
+DC-21 (owner, 2026-12-30, `../OWNER-2026-12-30.md`): assignments 287 to 288, for one targeted verification of C42's four corrections. No other limit moves, and no further review of the whole design.

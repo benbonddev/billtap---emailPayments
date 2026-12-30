@@ -408,3 +408,16 @@ Only evidence of the very same email or statement makes a duplicate: the same me
 An email that merely repeats an amount shows neither that nothing has changed nor that something has.
 Where the difference decides whether money is owed, BillTap keeps what was owed, or asks.
 The release gate (D-019) is relied on for no acceptance until X73 and X74 are closed. A deferred defect is never taken for resolved.
+
+## D-021: C42's four corrections, one targeted verification, then the owner's final approval
+- Decider: owner
+- Authority: DC-21 (`items/FEAT-001-S3/OWNER-2026-12-30.md`); D-018; D-019; D-020
+- Advice: the coordinator proposed to fold the four corrections of STOP-26 and nothing else, with one narrow independent check in place of another review of the whole design
+- Disposition: adopt
+- Reach: module
+- Item: FEAT-001-S3
+
+No further review of the whole design. One independent verification of the four corrections, their interactions and scenarios, the app layer against the engine, and the permanent tests' exclusions.
+What it meets elsewhere is recorded as a release-blocking defect of its own. A finding that invalidates a correction or the design goes to the owner first.
+How often BillTap asks about reminders that print no date is a product usability concern (`items/FEAT-003-undated-reminder-questions.md`), to be evaluated before the release. Financial correctness is kept.
+The final design approval is the owner's. Implementation, executable regression tests and independent code review follow it.
