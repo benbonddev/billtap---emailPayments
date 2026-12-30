@@ -421,3 +421,18 @@ No further review of the whole design. One independent verification of the four 
 What it meets elsewhere is recorded as a release-blocking defect of its own. A finding that invalidates a correction or the design goes to the owner first.
 How often BillTap asks about reminders that print no date is a product usability concern (`items/FEAT-003-undated-reminder-questions.md`), to be evaluated before the release. Financial correctness is kept.
 The final design approval is the owner's. Implementation, executable regression tests and independent code review follow it.
+
+## D-022: Correctness within what is supported, features step by step; the repair's design is approved
+- Decider: owner
+- Authority: DC-22 (`items/FEAT-001-S3/OWNER-2026-12-30b.md`); D-018; D-019; D-020
+- Advice: the coordinator proposed the design at digest `sha256:56d6d66c…` with limits 8, 9 and 10 and nine defects postponed
+- Disposition: adopt
+- Reach: module
+- Item: FEAT-001-S3
+
+The design phase of this repair is over. Common scenarios come first; a scenario that is not supported gets a safe fallback, a question and the reminder, not another exception.
+This orders capabilities. It allows no knowingly wrong figure, no silent failure and no regression within what is supported, and D-018 stays in force but for limits 8, 9 and 10 as he worded them.
+A discovery is classified by its impact: a correctness defect within supported functionality is fixed before the release; a regression of the current work, within it; an unsupported scenario
+with a safe fallback, more automation or a usability gain becomes a ticket; what no information shows is a documented limit; an architectural defect that compromises the design goes to the owner.
+A scenario that silently gives a wrong amount although the evidence is there is a correctness defect. This replaces D-021's rule that every unrelated discovery blocks the release.
+No existing release blocker leaves the list, or changes its closure, before the owner approves the reclassification. No further full design review, unless the build finds a fundamental problem.

@@ -47,6 +47,7 @@ no acceptance rests on it before both are closed.
 **To evaluate before that acceptance (D-021; owner, DC-21, 2026-12-30).** How often BillTap asks about reminders that print no date is a product
 usability concern, `items/FEAT-003-undated-reminder-questions.md`. It is no defect and not on the list above. It needs a written evaluation and the
 owner's decision before "module accepted for host integration" is claimed.
+The same for limit 9, a payment just before the first bill (`items/FEAT-005-payment-just-before-the-first-bill.md`; D-022).
 
 The feature design must account for every applicable Phase 1 requirement and preserve the supplied scenario IDs, expected behavior and product phase/status. An executable scenario catalog should connect applicable cases to tests. A module test result must say whether it ran production logic, a fake adapter, a real adapter or a real device.
 
