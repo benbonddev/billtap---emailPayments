@@ -1,0 +1,46 @@
+import { VIEWS } from './drv';
+// The rows of closing review C40. Worked by hand first, the oldest month paid first.
+import { S, P, R, A, SK, SEP, OCT, NOV, DEC, KINDS, D, run, start, rng } from './h'; import { claim, amt } from './drv';
+const $ = (x: string): string => x.split('..').map((v) => String(Number(v) / 100)).join('..'), z = (on: string, a: number, pd = 0): any => ({ ...S(on, a, pd), n: `S${on}=${a}/${pd}` });
+/** no date printed at all: only the day it was sent */
+const V = (on: string, cur: number, pd = 0): any => ({ n: `V${on}=${cur}/${pd}`, d: D(on), sent: D(on), claims: [claim('statement', [amt(cur * 100, 'statement_balance'), amt(pd * 100, 'past_due')], D(on), 'sent'), ...(pd > 0 ? [claim('past_due', [amt(pd * 100, 'past_due')], D(on), 'sent')] : [])] });
+const m = P('q', 100, '9/5', SEP), O1 = z('10/1', 100), a = P('a', 100, '10/5'), N1 = z('11/1', 100), Ra = R('a', 100, '11/5'), top = [m, O1, a, N1, Ra];
+const O1b = z('10/1', 80), O1p = z('10/1', 100, 60);
+const NN = (on: string, v: number): any => ({ n: `N${on}=${v}`, d: D(on), sent: D(on), claims: [claim('past_due', [amt(v * 100, 'past_due')], D(on))] }), NU = (on: string, v: number): any => ({ n: `NU${on}=${v}`, d: D(on), sent: D(on), claims: [claim('past_due', [amt(v * 100, 'past_due')], D(on), 'sent')] });
+const n40 = [m, O1, P('a', 60, '10/10'), NN('10/22', 40), z('11/1', 100, 40)];
+const once = [m, O1, a, z('10/8', 0)], Ro = R('a', 100, '10/10'), U0 = (on: string, cur: number): any => ({ n: `U${on}=${cur}`, d: D(on), sent: D(on), claims: [claim('statement', [amt(cur * 100, 'statement_balance'), amt(0, 'past_due')], D('10/15'), 'due')] });
+const m0 = P('q', 100, '9/5', SEP);
+const T: [string, any[], Record<string, string>, Record<string, string>?][] = [
+  ['F1: skipped, its bill again with no date', [m0, O1, z('11/1', 100, 100), SK(OCT), V('11/20', 100), P('n', 100, '11/22', NOV)], { [NOV]: '0..100' }],
+  ['F1 control: without that email', [m0, O1, z('11/1', 100, 100), SK(OCT), P('n', 100, '11/22', NOV)], { [NOV]: '0..100' }],
+  ['F1 b: September\'s $0.00 again', [z('9/2', 0), O1, z('11/1', 100, 100), SK(OCT), V('11/3', 0), P('n', 100, '11/5', NOV)], { [NOV]: '0..100' }],
+  ['F1 c: a month earlier', [z('9/1', 100), z('10/1', 100, 100), SK(SEP), V('10/20', 100), P('n', 100, '10/22')], { [OCT]: '0..100' }],
+  ['F1 control: a dated $0.00 of November after the payment still ends it', [m0, O1, z('11/1', 100, 100), SK(OCT), P('n', 100, '11/5', NOV), z('11/12', 0)], { [NOV]: '0' }],
+  ['F1 d: the repeat comes before the skip', [z('9/1', 100), z('10/1', 100, 100), V('10/17', 100), SK(SEP), P('n', 100, '10/23')], { [SEP]: '0', [OCT]: '0..100' }],
+  ['F1 e: October\'s notice again with no date after the skip', [m0, O1, NN('10/22', 100), z('11/1', 100, 100), SK(OCT), NU('11/10', 100), P('n', 100, '11/12', NOV)], { [OCT]: '0', [NOV]: '0..100' }],
+  ['... the payment first', [m0, O1, NN('10/22', 100), z('11/1', 100, 100), SK(OCT), P('n', 100, '11/8', NOV), NU('11/10', 100)], { [OCT]: '0', [NOV]: '0..100' }],
+  ['... told first by November\'s bill alone', [m0, O1, z('11/1', 100, 100), SK(OCT), NU('11/10', 100), P('n', 100, '11/12', NOV)], { [OCT]: '0', [NOV]: '0..100' }],
+  ['... nothing paid for November', [m0, O1, NN('10/22', 100), z('11/1', 100, 100), SK(OCT), NU('11/10', 100)], { [OCT]: '0', [NOV]: '100' }],
+  ['... after November\'s due date', [m0, O1, NN('10/22', 100), z('11/1', 100, 100), SK(OCT), P('n', 100, '11/8', NOV), NU('11/18', 100)], { [OCT]: '0', [NOV]: '0..100' }],
+  ['... twice', [m0, O1, NN('10/22', 100), z('11/1', 100, 100), SK(OCT), NU('11/6', 100), NU('11/10', 100), P('n', 100, '11/12', NOV)], { [OCT]: '0', [NOV]: '0..100' }],
+  ['... control: with its date it opens the month (row 70)', [m0, O1, NN('10/22', 100), z('11/1', 100, 100), SK(OCT), NN('11/10', 100), P('n', 100, '11/12', NOV)], { [OCT]: '100', [NOV]: '0' }],
+  ['... control: an amount not given before opens it', [m0, O1, NN('10/22', 100), z('11/1', 100, 100), SK(OCT), NU('11/10', 110), P('n', 100, '11/12', NOV)], { [OCT]: '110' }],
+  ['... control: the bounce comes back, then the notice again', [m0, O1, a, R('a', 100, '10/18'), NN('10/22', 100), z('11/1', 100, 100), SK(OCT), NU('11/10', 100), P('n', 100, '11/12', NOV)], { [OCT]: '0', [NOV]: '0..100' }],
+  ['F3: bounce, skip, November paid', [m0, O1, a, z('11/1', 100), R('a', 100, '11/3'), SK(OCT), P('n', 100, '11/9', NOV)], { [OCT]: '0', [NOV]: '0..100' }],
+  ['F3: skip, bounce, November paid', [m0, O1, a, z('11/1', 100), SK(OCT), R('a', 100, '11/3'), P('n', 100, '11/9', NOV)], { [OCT]: '0', [NOV]: '0..100' }],
+  ['F3 control: with a notice', [m0, O1, a, R('a', 100, '10/18'), NN('10/22', 100), z('11/1', 100, 100), SK(OCT), P('n', 100, '11/9', NOV)], { [OCT]: '0', [NOV]: '0..100' }],
+  ['F3 control: made good, then skipped', [m0, O1, a, R('a', 100, '10/12'), P('b', 100, '10/14'), z('11/1', 100), SK(OCT), P('n', 100, '11/9', NOV)], { [OCT]: '0', [NOV]: '0' }],
+  ['limit: an older month that the skipped month\'s payment had paid', [m0, O1, P('a', 50, '10/9'), z('11/1', 100, 50), P('n', 100, '11/8', NOV), z('11/14', 50), SK(NOV), R('n', 100, '11/20')], { [OCT]: '0', [NOV]: '0' }],
+  ['F3 control: a skip with no bounce', [m0, O1, z('11/1', 100), SK(OCT), P('n', 100, '11/9', NOV)], { [OCT]: '0' }],
+];
+test('rows of C42', () => { let bad = 0, all = 0; const out: string[] = [];
+  for (const [n, ev, fixed, varies] of T) for (const k of ['fixed', 'varies']) { const st = run('cand', start({ ...KINDS[k], occ: [SEP, OCT, NOV, DEC] }), ev); for (const [x, w] of Object.entries(k === 'varies' && varies !== undefined ? varies : fixed)) { all++; const g = $(rng('cand', st, x)); if (g !== w) { bad++; out.push(`DIFF ${n} [${k}] ${x.slice(12, 14)}: ${g}, expected ${w}`); } } }
+  console.log([...out, `C42 ${all - bad} of ${all} agree`].join('\n')); expect(bad).toBe(0); }, 600000);
+// Every order in which the emails can be read, a payment before its own return: the same figures (03 "Arrival order never decides").
+test('rows of C42 in every reading order', () => { let runs = 0; const bad: Record<string, number> = {};
+  const perms = <X,>(xs: X[]): X[][] => (xs.length <= 1 ? [xs] : xs.flatMap((x, i) => perms([...xs.slice(0, i), ...xs.slice(i + 1)]).map((r) => [x, ...r])));
+  for (const [n, ev] of T) { const [first, rest] = ev[0] === m ? [[m], ev.slice(1)] : [[], ev]; if (rest.length > 6) continue;
+    for (const k of ['fixed', 'varies']) { const at = (xs: any[]): string => { const st = run('cand', start({ ...KINDS[k], occ: [SEP, OCT, NOV, DEC] }), [...first, ...xs]); return [OCT, NOV].map((x) => $(rng('cand', st, x))).join(' / '); }; const want = at(rest);
+      for (const o of perms(rest)) { if (o.some((e, i) => /^R([a-z])@/.test(e.n) && !o.slice(0, i).some((q) => q.n.startsWith('P' + e.n[1] + '@')))) continue; runs++; const g = at(o); if (g !== want) { const key = `${n} [${k}] ${want} -> ${g}`; bad[key] = (bad[key] ?? 0) + 1; } } } }
+  console.log(`ORDERS ${runs} runs, ${Object.values(bad).reduce((a, b) => a + b, 0)} differ\n` + Object.entries(bad).map(([k, v]) => `ORDER ${v} x ${k}`).join('\n')); }, 3000000);
+afterAll(() => { if (process.env.VIEW === '1') console.log('VIEWS ' + JSON.stringify(VIEWS)); });

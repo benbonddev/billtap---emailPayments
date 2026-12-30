@@ -1,3 +1,4 @@
+import { VIEWS } from './drv';
 import { SK, S, U, N, P, R, C, A, SEP, OCT, NOV, DEC, KINDS, run, start, rng } from './h';
 // After closing review C34: a month that was cleared, a payment of the statement's own day, money taken under a zero, and what a refund or a skip makes of a reminder. Worked by hand from the text; [October, November].
 const $ = (x: string): string => x.split('..').map((v) => String(Number(v) / 100)).join('..'); const ok = (o: any[]): boolean => o.every((e, i) => { const m = /^R([^@]+)@/.exec(e.n); return !m || o.slice(0, i).some((q) => q.n.startsWith('P' + m[1] + '@')); });
@@ -22,3 +23,4 @@ const T: [string, any[], string, string, string, any?][] = [
  ['a skip ends', [SK(), K1, P('o', 100, '10/5'), S('11/4', 100, 0), P('a', 100, '11/10', NOV), P('b', 100, '11/20', NOV), R('b', 100, '11/25')], '0', '0', B],
 ];
 test('c34', () => { const out: string[] = []; let good = 0; for (const [n, ev, w, x, kk, o = {}] of T) for (const k of kk === B ? ['fixed', 'varies'] : [kk]) { const m = new Map<string, number>(); for (const p of o.asRead ? [ev] : orders(ev)) { const s = run('cand', start({ ...KINDS[k], occ: [SEP, OCT, NOV, DEC] }), p); const g = `${o.sep === undefined ? '' : $(rng('cand', s, SEP)) + '/'}${w === '' ? '' : $(rng('cand', s, OCT))}/${x === '' ? '' : $(rng('cand', s, NOV))}`; m.set(g, (m.get(g) ?? 0) + 1); } if (m.size === 1 && m.has(`${o.sep === undefined ? '' : o.sep + '/'}${w}/${x}`)) good++; else out.push(`C34 DIFF ${n} [${k}] text ${w}/${x}, got ${[...m].map(([a, b]) => a + ' x' + b).join(', ')}`); } console.log(`C34 ${good} agree\n` + out.join('\n')); }, 600000);
+afterAll(() => { if (process.env.VIEW === '1') console.log('VIEWS ' + JSON.stringify(VIEWS)); });

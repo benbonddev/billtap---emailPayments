@@ -1,3 +1,4 @@
+import { VIEWS } from './drv';
 // The rows of closing review C40. Worked by hand first, the oldest month paid first.
 import { S, P, R, A, SEP, OCT, NOV, DEC, KINDS, D, run, start, rng } from './h'; import { claim, amt } from './drv';
 const $ = (x: string): string => x.split('..').map((v) => String(Number(v) / 100)).join('..'), z = (on: string, a: number, pd = 0): any => ({ ...S(on, a, pd), n: `S${on}=${a}/${pd}` });
@@ -81,3 +82,4 @@ test('rows of C40 in every reading order', () => { let runs = 0; const bad: Reco
     for (const k of ['fixed', 'varies']) { const at = (xs: any[]): string => { const st = run('cand', start({ ...KINDS[k], occ: [SEP, OCT, NOV, DEC] }), [...first, ...xs]); return [OCT, NOV].map((x) => $(rng('cand', st, x))).join(' / '); }; const want = at(rest);
       for (const o of perms(rest)) { if (o.some((e, i) => /^R([a-z])@/.test(e.n) && !o.slice(0, i).some((q) => q.n.startsWith('P' + e.n[1] + '@')))) continue; runs++; const g = at(o); if (g !== want) { const key = `${n} [${k}] ${want} -> ${g}`; bad[key] = (bad[key] ?? 0) + 1; } } } }
   console.log(`ORDERS ${runs} runs, ${Object.values(bad).reduce((a, b) => a + b, 0)} differ\n` + Object.entries(bad).map(([k, v]) => `ORDER ${v} x ${k}`).join('\n')); }, 3000000);
+afterAll(() => { if (process.env.VIEW === '1') console.log('VIEWS ' + JSON.stringify(VIEWS)); });

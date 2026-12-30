@@ -20,6 +20,25 @@ export function start(o: { kind?: string; owed?: number; hostOver?: any; bill?: 
     { amount: { kind: (o.kind ?? 'fixed') as any }, ...(o.bill ?? {}) });
   return FB.world({ host: [host], bindings: [FB.bindingA({ autoBasis: { templateId: 't', digest: 'dig' } } as any)] });
 }
+// VIEW=1: after every step, each month as the app layer hands it over (B3's list, field by field) must give what the engine gives.
+// DROP=<name> leaves one mark out: the check must then fail, or it proves nothing.
+const DROP = process.env.DROP ?? '';
+const pick1 = (x: any, keys: string[]): any => Object.fromEntries(keys.filter((k) => k !== DROP && x[k] !== undefined).map((k) => [k, x[k]]));
+export const VIEWS = { months: 0, bad: 0, two: 0, settledTwo: 0, asked: 0, unasked: 0, ex: [] as string[], mute: [] as string[] };
+export function viewOf(m: any, key: string, s: any): any { const f = m.cycleFacts(key, s);
+  return { emailPayments: f.emailPayments.map((p: any) => ({ ...p, card: 'c', undoUntil: null, link: null })), overlays: f.overlays, toCheck: f.toCheck, revision: f.revision, amountKind: f.amountKind,
+    ...(f.expected === undefined ? {} : { expected: { ...f.expected, decisionRef: 'd', link: null } }), ...(f.balanceAsOf === undefined ? {} : { balanceAsOf: { ...f.balanceAsOf, decisionRef: 'd', link: null } }),
+    ...(f.scheduled === undefined ? {} : { scheduled: f.scheduled }), ...(f.answered === undefined ? {} : { answered: f.answered }),
+    figuresShown: f.figuresShown.map((x: any) => pick1(x, ['amountCents', 'asOf', 'own', 'sent', 'undated', 'again'])),
+    ...(f.refunds === undefined || DROP === 'refunds' ? {} : { refunds: f.refunds.map((x: any) => pick1(x, ['on', 'amountCents', 'unsure', 'moved', 'shown', 'older', 'endedOn'])) }),
+    ...(f.laterWords === undefined || DROP === 'laterWords' ? {} : { laterWords: f.laterWords }), ...pick1(f, ['zeroAgainOf']),
+    ...(f.closed === undefined ? {} : { closed: { ...pick1(f.closed, ['reason', ...(DROP === 'closedAsOf' ? [] : ['asOf'])]), link: null } }) }; }
+export function checkViews(m: any, before: any, s: any, cards: any[] | undefined, name: string): void {
+  for (const b of s.host) for (const o of b.occurrences) { VIEWS.months++;
+    const e = m.combinedOf(o.key, s), w = m.combineCycle(o, { emailDerived: true, value: viewOf(m, o.key, s) }).value, x = JSON.stringify(e), y = JSON.stringify(w);
+    if (x !== y) { VIEWS.bad++; if (VIEWS.ex.length < 6) VIEWS.ex.push(`${name} ${o.key}: engine ${e.atLeastCents ?? ''}..${e.remainingCents} settled ${e.settled}; view ${w.atLeastCents ?? ''}..${w.remainingCents} settled ${w.settled}`); }
+    if (e.atLeastCents !== undefined) { VIEWS.two++; if (e.settled || e.atLeastCents >= e.remainingCents) VIEWS.settledTwo++;
+      const was = m.combinedOf(o.key, before); if (cards !== undefined && was.atLeastCents === undefined) { if (cards.some((c: any) => c.kind === 'balance_check' && c.occurrences.includes(o.key))) VIEWS.asked++; else { VIEWS.unasked++; if (VIEWS.mute.length < 8) VIEWS.mute.push(`${name} ${o.key} ${e.atLeastCents}..${e.remainingCents} cards ${cards.map((c: any) => c.kind + ':' + c.occurrences)}`); } } } } }
 export function run(v: Variant, s0: any, emails: Email[], trace?: string[]): any {
   const m = mods[v]; let s = s0; let i = 0; const reported: any[] = [];
   for (const e of emails) {
@@ -40,10 +59,12 @@ export function run(v: Variant, s0: any, emails: Email[], trace?: string[]): any
     if ('fn' in e) { s = m.applyChanges(s, (e as any).fn(m, s), 0); if (m.closuresThatFall !== undefined) s = m.applyChanges(s, s.host.flatMap((b: any) => m.closuresThatFall(b, s)), 0); s = JSON.parse(JSON.stringify(s)); continue; }
     if ('answer' in e) { const [cents, on] = (e as any).answer; s = m.applyChanges(s, m.balanceAnswer(OCT, cents, on, s), 0); s = JSON.parse(JSON.stringify(s)); trace?.push(`answered ${cents} -> ${m.combinedOf(OCT, s).remainingCents}`); continue; }
     if ('user' in e) { s = m.applyChanges(s, [{ kind: 'set_settled_amount', occurrence: e.user[0], amountCents: e.user[1], basis: 'user', replacedCents: 0 }], 0); continue; }
+    const s1 = s;
     const ps = m.decide({ ...FB.decideInput({ ...s, reportedFailures: reported }, [FB.eventOf(e.claims as any)]), observation: { id: 'obs' + i, location: 'inbox', verdict: FB.VERIFIED, ...((e as any).sent === undefined ? {} : { sentOn: (e as any).sent }), ...((e as any).sentAt === undefined ? {} : { sentAt: (e as any).sentAt }) } });
     ps.forEach((p: any, pi: number) => { s = m.applyChanges(s, p.changes, pi); });
     s = JSON.parse(JSON.stringify(s).replace(/@(\d+):(\d+)/g, `e${i}_$1_$2`));
     delete s.reportedFailures;
+    if (process.env.VIEW === '1' && v === 'cand') checkViews(m, s1, s, ps.flatMap((p: any) => p.cards), e.n);
     for (const p of ps) trace?.push(`${e.n}: ${p.ruleId} ${p.occurrence} [${p.cards.map((c: any) => c.kind)}] -> ${m.combinedOf(OCT, s).remainingCents}/${m.combinedOf(OCT, s).settled}`);
   }
   return s;

@@ -145,7 +145,7 @@ describe('[logic] release-gate.mjs', () => {
   // The owner's word takes one off this list (D-019). A change here needs his decision beside it.
   test('this repository: every defect that must be repaired before release is on the list', () => {
     const { required, blockers } = JSON.parse(readFileSync(path.join(REPO, 'context', 'release-blockers.json'), 'utf8')) as { required: string[]; blockers: { id: string; blocks: string; item: string }[] };
-    expect([...required].sort()).toEqual(['X39', 'X42', 'X43', 'X55', 'X64', 'X65', 'X66', 'X67', 'X68', 'X69', 'X70', 'X71', 'X72', 'X73', 'X74', 'X75']);
+    expect([...required].sort()).toEqual(['X39', 'X42', 'X43', 'X55', 'X64', 'X65', 'X66', 'X67', 'X68', 'X69', 'X70', 'X71', 'X72', 'X73', 'X74', 'X75', 'X76']);
     expect(blockers.filter((b) => b.blocks === 'FEAT-001-S3').map((b) => b.id)).toEqual(['X55', 'X68']);
     expect(blockers.filter((b) => b.id === 'X66' || b.id === 'X67').map((b) => [b.blocks, b.item])).toEqual([['release', 'BUG-001-past-due-before-first-month'], ['release', 'BUG-002-past-due-without-amount']]);
     expect(gate(REPO).status).not.toBe(2);

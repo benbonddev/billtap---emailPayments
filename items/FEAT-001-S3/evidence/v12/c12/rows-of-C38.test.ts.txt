@@ -1,3 +1,4 @@
+import { VIEWS } from './drv';
 // (Since C39 nothing else is counted as left over, so a fixed bill asks as one that varies does.)
 // The rows of closing review C38: a mere reminder after a past-due notice, and money of one month that paid two others. Worked by hand first, the oldest month paid first.
 import { S, N, P, R, U, C, A, SK, SEP, OCT, NOV, DEC, KINDS, run, start, rng } from './h';
@@ -44,3 +45,4 @@ test('rows of C38', () => { const out: string[] = []; let bad = 0, all = 0;
   for (const [n, ev, fixed, varies] of [...T, ['a true and full answer: 70 owed', LONG, { [SEP]: '10' }] as [string, any[], Record<string, string>]]) for (const k of ['fixed', 'varies']) { const st = run('cand', start({ ...KINDS[k], occ: F }), ev); const want = k === 'varies' && varies !== undefined ? varies : fixed; const got = F.map((m) => $(rng('cand', st, m))).join(' '); for (const [m, w] of Object.entries(want)) { all++; const g = $(rng('cand', st, m)); if (g !== w) { bad++; out.push(`DIFF ${n} [${k}] ${m.slice(12, 14)}: ${g}, expected ${w} | ${got}`); } } if (n.startsWith('a true and')) out.push(`${n} [${k}] ${got}`); }
   for (const [n, ev, want, only] of T5) for (const k of only === undefined ? ['fixed', 'varies'] : [only]) { const st = run('cand', start({ ...KINDS[k], occ: F5 }), ev); for (const [m, w] of Object.entries(want)) { all++; const g = $(rng('cand', st, m)); if (g !== w) { bad++; out.push(`DIFF ${n} [${k}] ${m.slice(12, 14)}: ${g}, expected ${w}`); } } }
   console.log(out.join('\n') + `\nC38 ${all} checks, ${bad} not as expected`); expect(bad).toBe(0); }, 600000);
+afterAll(() => { if (process.env.VIEW === '1') console.log('VIEWS ' + JSON.stringify(VIEWS)); });

@@ -1,3 +1,4 @@
+import { VIEWS } from './drv';
 // The rows of closing review C39, and those the search over every small history found. Worked by hand first, the oldest month paid first.
 import { S, N, P, R, C, U, A, SK, SEP, OCT, NOV, DEC, KINDS, run, start, rng } from './h';
 const $ = (x: string): string => x.split('..').map((v) => String(Number(v) / 100)).join('..');
@@ -36,3 +37,4 @@ const T: [string, any[], Record<string, string>, Record<string, string>?][] = [
 test('rows of C39', () => { let bad = 0, all = 0; const out: string[] = [];
   for (const [n, ev, fixed, varies] of T) for (const k of ['fixed', 'varies']) { const st = run('cand', start({ ...KINDS[k], occ: F }), ev); for (const [m, w] of Object.entries(k === 'varies' && varies !== undefined ? varies : fixed)) { all++; const g = $(rng('cand', st, m)); if (g !== w) { bad++; out.push(`DIFF ${n} [${k}] ${m.slice(12, 14)}: ${g}, expected ${w}`); } } }
   console.log([...out, `C39 ${all - bad} of ${all} agree`].join('\n')); expect(bad).toBe(0); }, 600000);
+afterAll(() => { if (process.env.VIEW === '1') console.log('VIEWS ' + JSON.stringify(VIEWS)); });

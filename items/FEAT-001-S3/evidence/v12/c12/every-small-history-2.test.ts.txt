@@ -15,15 +15,37 @@ const PART = num('PART', '0'), PARTS = num('PARTS', '1'), DUE = 25;
 const TWO = env('TWO', '0') === '1', WORDS = env('WORDS', 'page,month,skip').split(',');
 type Pay = { id: string; k: string; a: number; back: boolean; d: number };
 type Node = { c: any; evs: any[]; bal: number; hidden: number; day: number; pays: Pay[]; charges: number; rets: number; refs: number; stm: number; lastS: number; next: number; nov: number; oct: number; path: string[]; same: boolean; owe?: number };
+// SKO=1: October is skipped also while it owes, before or after an email says so. What the biller then still asks for November must stand,
+// unless no email that BillTap holds shows October owing: a past-due figure for it, or a payment of it that came back (C42, F4).
+const SKO = env('SKO', '0') === '1';
+const shownOwing = (n: Node): boolean => n.path.some((x) => /^N/.test(x) || /^S11[^=]*=\d+\/[1-9]/.test(x)) || n.pays.some((q) => q.k === OCT && q.back);
+// What the biller asks for November itself: its last bill says what is left of each month; money after it pays October first, and money that
+// comes back opens what it had paid (one from before that bill: the month it was recorded on).
+const novemberOwes = (n: Node): number => { let o = 0, v = 0; const used = new Map<string, [number, number]>(), a = new Map(n.pays.map((q) => [q.id, q] as const));
+  for (const x of n.path) { const s1 = /^S11[^=]*=(\d+)\/(\d+)/.exec(x), p1 = /^P([a-z])@/.exec(x), r1 = /^R([a-z])@/.exec(x), a1 = /^A(1[01])@[^=]*=(\d+)/.exec(x);
+    if (s1 !== null) { v = Number(s1[1]); o = Number(s1[2]); used.clear(); }
+    // The user's true answer says how much of the whole is of the month asked about.
+    else if (a1 !== null) { const t = o + v, w = Math.min(t, Number(a1[2])); if (a1[1] === '11') { v = w; o = t - w; } else { o = w; v = t - w; } }
+    else if (p1 !== null) { const q = a.get(p1[1]!)!, x1 = Math.min(o, q.a), x2 = Math.min(v, q.a - x1); o -= x1; v -= x2; used.set(q.id, [x1, x2]); }
+    else if (r1 !== null) { const q = a.get(r1[1]!)!, u = used.get(q.id); if (u !== undefined) { o += u[0]; v += u[1]; } else if (q.k === OCT) o += q.a; else v += q.a; } }
+  return v; };
 const res: Record<string, number> = {}, ex: Record<string, string[]> = {}; let nodes = 0;
 // Day 0 is Sep 20; October's bill is due Oct 15 (day 25); November's bill comes on Nov 1 (day 42).
 const day = (d: number): string => (d <= 10 ? `9/${20 + d}` : d <= 41 ? `10/${d - 10}` : d <= 71 ? `11/${d - 41}` : `12/${d - 71}`);
 const at = (v: 'cand' | 'built', s: any, k: string): [number, number] => { const y = M[v].combinedOf(k, s); return [(y.atLeastCents ?? y.remainingCents) / 100, y.remainingCents / 100]; };
+// META=1: the same history without its emails sent again (V, NU, U) never gives a higher figure for any month (rule 9): no account and no limit needed.
+const meta: string[] = [];
+const again = (e: any): boolean => /^(V|NU|U)\d/.test(e.n);
+function without(n: Node, kind: string): void { if (!n.evs.some(again) || n.evs.some((e) => /^A1/.test(e.n))) return;
+  let b = start(KINDS[kind]); for (const e of n.evs) if (!again(e)) b = run('cand', b, [e]);
+  for (const k of [OCT, NOV]) { const w = at('cand', b, k)[1], h = at('cand', n.c, k)[1]; if (w > h) { res['META a repeat lowers a month'] = (res['META a repeat lowers a month'] ?? 0) + 1; meta.push(`[${kind}] ${n.path.join(', ')} | ${k.slice(12, 14)} ${h}, without the repeats ${w}`); return; } } }
 function look(n: Node, kind: string): void { nodes++;
+  if (env('META', '0') === '1') without(n, kind);
   const T = Math.max(0, n.bal - n.hidden), ks = n.next > 0 ? [OCT, NOV] : [OCT], ys = ks.map((k) => at('cand', n.c, k)), hi = ys.reduce((s, y) => s + y[1], 0), lo = ys.reduce((s, y) => s + y[0], 0);
   let tag = lo > T ? 'high' : lo < T && hi > T ? 'between' : lo < hi ? 'asks, right' : 'right';
   // A month that the user skipped owes nothing, whatever comes back (07 step 3; the limit on the user's word).
-  if (hi < T && n.path.some((x) => x.startsWith('skip')) && hi >= T - Math.max(0, n.oct - n.pays.reduce((t, q) => t + (q.k === OCT && !q.back ? q.a : 0), 0))) tag = 'short by what the skipped month\'s own payments leave (limit)';
+  if (SKO && n.path.some((x) => x.startsWith('skip'))) { const nov = n.next > 0 ? Math.min(T, novemberOwes(n)) : 0; if (n.next === 0) tag = 'skipped, November not billed'; else if (hi >= nov) tag = 'skipped: ' + (lo < hi ? 'asks, November stands' : hi > T ? 'high' : 'November stands'); else { tag = shownOwing(n) ? 'SKIP low, an email shows October owing' : 'skipped: November short, no email shows October owing (limit 3)'; (ex[tag] ??= []).push(`[${kind}] ${n.path.join(', ')} | now ${ys.map((y) => `${y[0]}..${y[1]}`).join(' ')} | November ${nov}, total ${T}`); } }
+  else if (hi < T && n.path.some((x) => x.startsWith('skip')) && hi >= T - Math.max(0, n.oct - n.pays.reduce((t, q) => t + (q.k === OCT && !q.back ? q.a : 0), 0))) tag = 'short by what the skipped month\'s own payments leave (limit)';
   else if (hi < T) { let b = start(KINDS[kind]); for (const e of n.evs) if (!('fn' in e) || e.n.startsWith('skip')) b = run('built', b, [e]); const bs = ks.map((k) => at('built', b, k)[1]), B = bs.reduce((s, x) => s + x, 0); tag = `${hi === 0 || (n.next > 0 && ys[0]![1] === 0 && T > 100) ? 'PAID' : 'low'}, today ${B >= T ? 'right or high' : 'low too'}`; (ex[tag] ??= []).push(`[${kind}] ${n.path.join(', ')} | now ${ys.map((y) => `${y[0]}..${y[1]}`).join(' ')} | today ${bs.join(' ')} | true ${T}`); }
   res[tag] = (res[tag] ?? 0) + 1;
 }
@@ -37,7 +59,8 @@ function go(n: Node, left: number, kind: string): void { if (left === 0) return;
     if (n.stm < MAXS && d <= 56) for (const c of n.charges < MAXC ? [0, ...CA] : [0]) { const bal = n.bal + c, v = Math.max(0, bal); if (bal <= 0 && c > 0) continue; if (c > 0 && n.bal < 0) continue; if (n.same && c === 0 && n.lastS === v) continue; const cur = Math.min(v, n.nov + c); kids.push(step(n, d, { ...SS(on, cur, v - cur), n: `S${on}=${cur}/${v - cur}${c > 0 ? `(+${c})` : ''}` }, { bal, hidden: 0, nov: n.nov + c, charges: n.charges + (c > 0 ? 1 : 0), stm: n.stm + 1, lastS: v, same: true })); }
     for (const [k, own, other] of [[OCT, oct, NOV], [NOV, nov, OCT]] as [string, number, string][]) { const [lo, hi] = at('cand', n.c, k); if (lo === hi) continue; const o = at('cand', n.c, other)[0], said = new Set<number>();
       for (const v of [...(WORDS.includes('page') ? [Math.max(0, T - o)] : []), ...(WORDS.includes('month') ? [own] : [])]) { if (said.has(v)) continue; said.add(v); kids.push(step(n, d, A(v, on, k), {})); } }
-    if (WORDS.includes('skip') && oct === 0 && !n.path.some((x) => x.startsWith('skip'))) kids.push(step(n, d, SK(OCT), {})); }
+    if (WORDS.includes('skip') && (oct === 0 || SKO) && !n.path.some((x) => x.startsWith('skip'))) kids.push(step(n, d, SK(OCT), {})); }
+  if (SKO && WORDS.includes('skip') && n.next === 0 && n.day > 0 && !n.path.some((x) => x.startsWith('skip'))) kids.push(step(n, d, SK(OCT), {}));
   const bills = (when: number, add: number, mk: (v: number, c: number, note: string) => [any, Partial<Node>]): void => { for (const c of n.charges < MAXC ? [0, ...CA] : [0]) { const bal = n.bal + c + add; if (bal <= 0 && c > 0) continue; if (TWO && c > 0 && n.bal - n.hidden < 0) continue; const seen = new Set<number>();
     const say = (v: number, note: string, o: Partial<Node>): void => { if (seen.has(v) && o.owe === undefined) return; seen.add(v); if (n.same && c === 0 && add === 0 && n.lastS === v) return; const [e, more] = mk(v, c, note); kids.push(step(n, when, e, { bal, hidden: 0, charges: n.charges + (c > 0 ? 1 : 0), lastS: v, same: true, ...more, ...o })); };
     say(Math.max(0, bal), '', {});
@@ -62,6 +85,7 @@ test('every small history of two months', () => {
   for (const kind of KS) { top = 0; const f = day(D0), s0 = { ...S(f, BILL, 0), n: `S${f}=100` };
     go({ c: run('cand', start(KINDS[kind]), [s0]), evs: [s0], bal: BILL, hidden: 0, day: D0, pays: [], charges: 0, rets: 0, refs: 0, stm: 1, lastS: BILL, next: 0, nov: 0, oct: BILL, path: [s0.n], same: true }, L, kind); }
   const out = [`SMALL nodes ${nodes} ${JSON.stringify(res)}`]; for (const k of Object.keys(ex)) { out.push(`SMALL == ${k} ${ex[k]!.length}`); const xs = ex[k]!.sort((p, q) => p.length - q.length); out.push(...xs.slice(0, SHOW).map((x) => 'SMALL   ' + x)); }
+  if (meta.length > 0) out.push(...meta.sort((p, q) => p.length - q.length).slice(0, SHOW).map((x) => 'SMALL META ' + x));
   if (process.env.OUT) require('fs').writeFileSync(process.env.OUT, Object.values(ex).flat().join('\n') + '\n');
   console.log(out.join('\n'));
 }, 9e8);
