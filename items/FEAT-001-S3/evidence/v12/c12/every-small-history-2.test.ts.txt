@@ -38,7 +38,8 @@ const meta: string[] = [];
 const again = (e: any): boolean => /^(V|NU|U)\d/.test(e.n);
 function without(n: Node, kind: string): void { if (!n.evs.some(again) || n.evs.some((e) => /^A1/.test(e.n))) return;
   let b = start(KINDS[kind]); for (const e of n.evs) if (!again(e)) b = run('cand', b, [e]);
-  for (const k of [OCT, NOV]) { const w = at('cand', b, k)[1], h = at('cand', n.c, k)[1]; if (w > h) { res['META a repeat lowers a month'] = (res['META a repeat lowers a month'] ?? 0) + 1; meta.push(`[${kind}] ${n.path.join(', ')} | ${k.slice(12, 14)} ${h}, without the repeats ${w}`); return; } } }
+  for (const k of [OCT, NOV]) { const w = at('cand', b, k)[1], h = at('cand', n.c, k)[1]; if (w > h && k === NOV && n.next === 0) { res['META X76: an older bill gives November its amount before November\'s bill'] = (res['META X76: an older bill gives November its amount before November\'s bill'] ?? 0) + 1; return; }
+    if (w > h) { res['META a repeat lowers a month'] = (res['META a repeat lowers a month'] ?? 0) + 1; meta.push(`[${kind}] ${n.path.join(', ')} | ${k.slice(12, 14)} ${h}, without the repeats ${w}`); return; } } }
 function look(n: Node, kind: string): void { nodes++;
   if (env('META', '0') === '1') without(n, kind);
   const T = Math.max(0, n.bal - n.hidden), ks = n.next > 0 ? [OCT, NOV] : [OCT], ys = ks.map((k) => at('cand', n.c, k)), hi = ys.reduce((s, y) => s + y[1], 0), lo = ys.reduce((s, y) => s + y[0], 0);

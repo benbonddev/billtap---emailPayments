@@ -38,6 +38,7 @@ The same where the email has several amounts and none with a known label: 02:239
 - *The amount stands under another label.* "Your account is past due. Amount due: $100.00", or "Balance: $100.00", dated Oct 22: `R6.not_contradicted`, Ignore. **October stays $0.** The record holds the $100, and only the meaning "past due" is read.
 - *The amount is in another currency,* so BillTap keeps no number: the same.
 - *A past-due email that gives an amount and only a due date.* "Your account is past due. $100.00 was due Oct 15", sent Oct 22, in the same history: BillTap dates it by the due date, asks "Which payment failed?" about **September**, and **October stays $0**. Read before the payment, with $110 past due, it leaves October at $100, and $100 paid Oct 24 closes it with $10 owed. Dated by the day it was sent, BillTap has both right.
+- *The same line on a bill that prints only its due date,* for a month the user skipped (found 2026-12-30, by the coordinator's check of the skip rule). October's bill of Oct 1: $100, and $100 past due for September, which is paid on Oct 8. The user skips October. November's first bill prints only "due Nov 15": $100, and $100 past due. Dated by the due date, the past-due line does nothing and **October stays $0**. Dated by the day it was sent, October opens at $100 (C12, rule 9).
 - *"No payment received for your October bill."* It has no role at all: the specs put it under Other, which never changes a bill (02:196, 02:202; 05 ROLE-09). So a verified email that says October is not paid is not read.
 
 ## Why it happens

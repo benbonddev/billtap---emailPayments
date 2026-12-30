@@ -10,6 +10,7 @@ const NN = (on: string, v: number): any => ({ n: `N${on}=${v}`, d: D(on), sent: 
 const n40 = [m, O1, P('a', 60, '10/10'), NN('10/22', 40), z('11/1', 100, 40)];
 const once = [m, O1, a, z('10/8', 0)], Ro = R('a', 100, '10/10'), U0 = (on: string, cur: number): any => ({ n: `U${on}=${cur}`, d: D(on), sent: D(on), claims: [claim('statement', [amt(cur * 100, 'statement_balance'), amt(0, 'past_due')], D('10/15'), 'due')] });
 const m0 = P('q', 100, '9/5', SEP);
+const DU = (on: string, cur: number, pd: number): any => ({ n: `DU${on}=${cur}/${pd}`, d: D(on), sent: D(on), claims: [claim('statement', [amt(cur * 100, 'statement_balance'), amt(pd * 100, 'past_due')], D('11/15'), 'due'), claim('past_due', [amt(pd * 100, 'past_due')], D(on), 'sent')] });
 const T: [string, any[], Record<string, string>, Record<string, string>?][] = [
   ['F1: skipped, its bill again with no date', [m0, O1, z('11/1', 100, 100), SK(OCT), V('11/20', 100), P('n', 100, '11/22', NOV)], { [NOV]: '0..100' }],
   ['F1 control: without that email', [m0, O1, z('11/1', 100, 100), SK(OCT), P('n', 100, '11/22', NOV)], { [NOV]: '0..100' }],
@@ -26,6 +27,14 @@ const T: [string, any[], Record<string, string>, Record<string, string>?][] = [
   ['... control: with its date it opens the month (row 70)', [m0, O1, NN('10/22', 100), z('11/1', 100, 100), SK(OCT), NN('11/10', 100), P('n', 100, '11/12', NOV)], { [OCT]: '100', [NOV]: '0' }],
   ['... control: an amount not given before opens it', [m0, O1, NN('10/22', 100), z('11/1', 100, 100), SK(OCT), NU('11/10', 110), P('n', 100, '11/12', NOV)], { [OCT]: '110' }],
   ['... control: the bounce comes back, then the notice again', [m0, O1, a, R('a', 100, '10/18'), NN('10/22', 100), z('11/1', 100, 100), SK(OCT), NU('11/10', 100), P('n', 100, '11/12', NOV)], { [OCT]: '0', [NOV]: '0..100' }],
+  // A bill that prints its due date names its month: it is no older month's once more.
+  ['a new bill with only its due date opens the skipped month', [z('9/1', 100), z('10/1', 100, 100), P('s', 100, '10/8', SEP), SK(OCT), DU('11/1', 100, 100)], { [OCT]: '100', [NOV]: '100' }],
+  ['... skipped again, the same bill again', [z('9/1', 100), z('10/1', 100, 100), P('s', 100, '10/8', SEP), SK(OCT), DU('11/1', 100, 100), SK(OCT), DU('11/3', 100, 100)], { [OCT]: '0', [NOV]: '100' }],
+  ['... control: with its date', [z('9/1', 100), z('10/1', 100, 100), P('s', 100, '10/8', SEP), SK(OCT), z('11/1', 100, 100)], { [OCT]: '100', [NOV]: '100' }],
+  // Rule 13: the old bill doesn't say when November's came out either.
+  ['October paid twice, one back, its bill again after its due date, money for November', [m0, O1, a, P('b', 100, '10/12'), R('a', 100, '10/18'), V('10/22', 100), P('n', 50, '10/31', NOV)], { [OCT]: '0..100' }],
+  ['... control: without that email', [m0, O1, a, P('b', 100, '10/12'), R('a', 100, '10/18'), P('n', 50, '10/31', NOV)], { [OCT]: '0..100' }],
+  ['... control: November\'s own bill, with its date', [m0, O1, a, P('b', 100, '10/12'), R('a', 100, '10/18'), z('10/22', 120, 0), P('n', 50, '10/31', NOV)], { [OCT]: '0' }],
   ['F3: bounce, skip, November paid', [m0, O1, a, z('11/1', 100), R('a', 100, '11/3'), SK(OCT), P('n', 100, '11/9', NOV)], { [OCT]: '0', [NOV]: '0..100' }],
   ['F3: skip, bounce, November paid', [m0, O1, a, z('11/1', 100), SK(OCT), R('a', 100, '11/3'), P('n', 100, '11/9', NOV)], { [OCT]: '0', [NOV]: '0..100' }],
   ['F3 control: with a notice', [m0, O1, a, R('a', 100, '10/18'), NN('10/22', 100), z('11/1', 100, 100), SK(OCT), P('n', 100, '11/9', NOV)], { [OCT]: '0', [NOV]: '0..100' }],
