@@ -33,7 +33,7 @@ function recordOf(id) {
 }
 /** A top-level field of a record. Given twice it says two things, so neither counts. */
 function field(text, name) {
-  const all = [...text.matchAll(new RegExp(`^${name}:[ \\t]*([^\\s#]+)`, 'gm'))].map((m) => m[1]);
+  const all = [...text.matchAll(new RegExp(`^${name}:[ \\t]+(\\S.*)$`, 'gm'))].map((m) => m[1].replace(/(^|[ \t])#.*$/, '').trim()).filter((v) => v !== '');
   if (all.length > 1) stop(`"${name}" is there ${all.length} times in one record`);
   return all[0];
 }

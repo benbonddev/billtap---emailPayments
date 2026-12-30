@@ -29,7 +29,8 @@ Known as **X73**. Found by closing review C40 (`items/FEAT-001-S3/fix-C18/07_CYC
 2. Two own results, two entries of one name, or two `gates:` lists are an error (exit 2), never a pass.
 3. An entry of that name in a note or another list is not the gate. Anything but the plain word `passed` is open.
 4. The same for an item's `state:` given twice.
+5. The whole value of `state:` and `resolves:` counts, up to a comment. "complete pending code review" is open. (Found by closing review C42, 2026-12-30: only the first word was read.)
 
 ## Where it stands
 
-Corrected in `scripts/release-gate.mjs` on 2026-12-29, with tests in `scripts/__tests__/release-gate.test.ts` that fail on the script before it. **It stays open** until a code review by someone other than its author has cleared the correction. Until then it is on `context/release-blockers.json` itself, so the gate can't pass on its own word.
+Corrected in `scripts/release-gate.mjs` on 2026-12-29, and point 5 on 2026-12-30, with tests in `scripts/__tests__/release-gate.test.ts` that fail on the script before it. **It stays open** until a code review by someone other than its author has cleared the correction. Until then it is on `context/release-blockers.json` itself, so the gate can't pass on its own word.
