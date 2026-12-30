@@ -14,10 +14,10 @@
   their `out/` report files; the coordinator transcribed them (D-010). A replacement session checks its own tooling
   and records actual models/independence from the preserved `roles/<runtime>.yaml` bindings.
 - workspace: `items/FEAT-001-S3/fix-C18/` (the caller's mount); current e1 roots per `CONTEXT.md`, historical roots in `SOURCE.md`
-- dispatches: plan1 37 · plan2 132 · verify 10 · investigate 6 · gate 37 · red-team 1 · closer 38 · architect 26 · total 287 (prior consumption recovered from the session record; original later outputs unavailable).
+- dispatches: plan1 37 · plan2 132 · verify 11 · investigate 6 · gate 37 · red-team 1 · closer 38 · architect 26 · total 288 (prior consumption recovered from the session record; original later outputs unavailable).
 
-- stage: Re-entry 3. **Stopped for the owner** (STOP-26, DC-20): closing review C42 returned good with targeted amendments, no fundamental problem. The design text is as C42 read it. Assignments 287/287, cycles 42/42, returns 42/42.
-- next: The owner's word on STOP-26: fold the four corrections, then one narrow check (288), then his final approval.
+- stage: Re-entry 3. Under way on the owner's DC-21: C42's four corrections are folded and tried (DIAGNOSIS 128); one independent, targeted verification (288). Assignments 287/288, cycles 42/42, returns 42/42.
+- next: Verification 288 (VERIFY-C42.md). If it passes: the consolidated design to the owner for his final approval. No further full design review.
 - ready: no
 - transcribed under D-010 so far: every p1/p1f report but p1f-g2; triages 1 and 2; c1 groups A, C, D, E, F (B extracted
   by script); c1f groups A-D, G; c2 groups 1-4; c3 groups 1, 5, 6 (2 from the runtime's saved copy); c4 groups 1, 3, 4, 5 (2 wrote its own files); c5 groups 1, 3, 4, 5, 7 (6 wrote its own files; 2 from the runtime's saved copy); v1 groups 1-5, 7 (6 wrote its own files)

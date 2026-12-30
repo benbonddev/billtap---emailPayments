@@ -11,11 +11,11 @@ Earlier extensions D-004, D-008 and D-015 remain history. No consumed counter re
 | Scoped re-gates after the first gate | 36 (closed) | 32 | 36 |
 | Deep review cycles per lineage | 42 | 36 | 42 |
 | Review returns across lineages | 42 | 36 | 42 |
-| Dispatches across roles and re-entries | 287 | 287 | 288 |
+| Dispatches across roles and re-entries | 288 | 287 | 288 |
 | Outer S3 code review cycles | 18 | 27 | 31 |
 
-Current role totals: plan1 37; plan2 132; verify 10; investigate 6; gate 37;
-red-team 1; closer 38; architect 26. Sum: 287. Next new dispatch: 288.
+Current role totals: plan1 37; plan2 132; verify 11; investigate 6; gate 37;
+red-team 1; closer 38; architect 26. Sum: 288. Next new dispatch: 289.
 
 The last published orientation only counted 100 dispatches and impact c1-c5. The
 later session's conversation record reports completed consumption through dispatch
@@ -511,3 +511,5 @@ DC-20 (owner, 2026-12-29, `../OWNER-2026-12-29.md`): deep review cycles 40 to 42
 287: Closing review C42 of 07_CYCLES/C42.handoff.md, fix-plan-review-red. opus high, fresh Claude subagent.
 
 DC-21 (owner, 2026-12-30, `../OWNER-2026-12-30.md`): assignments 287 to 288, for one targeted verification of C42's four corrections. No other limit moves, and no further review of the whole design.
+
+288: Targeted verification of C42's four corrections (DC-21), VERIFY-C42.md. opus high, fresh Claude subagent.
