@@ -10,6 +10,10 @@ DC-10 and DC-11 are answered (OWNER-2026-12-24.md). Repairs 1 to 4 are built and
 
 ## In flight
 
+**Stopped for the owner, 2026-12-30** (`fix-C18/STOP-26.md`; DC-20). Closing review C42 (dispatch 287) returned good with targeted amendments: one High, three Medium, no fundamental problem. Nothing of it is folded; the design text is as C42 read it. Recommended: fold the four corrections in the words of STOP-26, one narrow independent check of them alone (288), then his final approval. C40 and C41 are folded (DIAGNOSIS 126, 127); C41 also gave X75 (BUG-009). Limits: assignments 287/287, cycles 42/42.
+
+**Needed from the owner with the final approval, each by name** (this replaces the older line below): limits 8, 9 and 10 of his page; X64, X65, X69 to X72 and X75 as defects put off and blocking the release.
+
 **The stop at 38 of 38 cycles (`fix-C18/STOP-24.md`) is lifted.** Closing review C38 (dispatch 283) returned good with targeted amendments: one High, new with C12 (a reminder drops a past-due notice), and three Medium. All four are folded (DIAGNOSIS 123), with a wider test of my own that draws everything at once and compares after every day (`accounts-all-in`). The built tests: the same 56 expected changes of 1,432. **The owner raised the cycles to 40** (DC-19, `OWNER-2026-12-28b.md`), for C39 and, if needed, C40. No other limit moves. **Closing review C39 returned good with targeted amendments:** one High (rule 2, a later payment taken into an earlier bill), two Medium. All folded, with two more forms that a new search over every small history found (`every-small-history`; DIAGNOSIS 124). Every count was taken again on this form (trial backup `keep-trial/engine-c39b`, outside Git; the patch in evidence is that form): 32 of 318,243 in the big test, none new. **STOP: `fix-C18/STOP-25.md`.** Closing review C40 (dispatch 285) returned good with targeted amendments: two High, two Medium. 40/40 cycles and 285/285 assignments are used. **Lifted by DC-20** (`OWNER-2026-12-29.md`): 42 cycles, 287 assignments. In work, in this order: (1) the release gate's X73 and X74: corrected, 33 tests, open until an independent code review; (2) C40's four findings and the undated emails by D-020 (trial backup `keep-trial/engine-c40a`, outside Git); (3) the short-history searches as permanent tests of Slice 5; (4) every count again; (5) C41 (286). C42 (287) only for amendments. If C42 still asks for corrections: stop, with a recommendation that sorts what is left into fundamental design problems, implementation-level corrections and independently repairable defects.
 
 **Closing review C37** (dispatch 282) returned good with targeted amendments: no High, three Medium, no rule changed (DIAGNOSIS 122). It found X71 and X72, and that X67 to X70 were stated too narrowly. A program now makes the list of every verified email that leaves a paid month paid (`every-kind-of-email`), and C12 gives it as one table.
@@ -18,14 +22,14 @@ DC-10 and DC-11 are answered (OWNER-2026-12-24.md). Repairs 1 to 4 are built and
 
 **Needed from the owner with the final approval, each by name:** limits 8, 9 and 10 of his page; X64, X65 and X69 to X72 as defects put off and blocking the release.
 
-The counts on this form: 36 of 318,243 runs read paid with money owed, all among the 499 of check 29; 88 too high; 20,813 ask. No rule has changed since they were taken.
+The counts on the form of C38: 36 of 318,243 runs read paid with money owed, all among the 499 of check 29; 88 too high; 20,813 ask. No rule has changed since they were taken.
 
 ## Existing closing obligations
 
 - For the owner's list, beside B2: one email with a payment, its return and its retry can show the bill paid with nothing said, as before this repair, until X43 is built (adjudication 4).
 
-- D-016 to D-019 are recorded in decisions/DECISIONS.md on this branch only. Carry them to main and render at the merge.
-- **At the merge, on main (D-019):** queue BUG-001 (X66), BUG-002 (X67), BUG-003 (X69), BUG-004 (X70), BUG-005 (X71) and BUG-006 (X72), and make FEAT-002, which carries the acceptance for host integration, depend on all six. File X42, X39, X43, X64 and X65 the same way, and give each its `item` in `context/release-blockers.json`.
+- D-016 to D-020 are recorded in decisions/DECISIONS.md on this branch only. Carry them to main and render at the merge.
+- **At the merge, on main (D-019):** queue BUG-001 (X66), BUG-002 (X67), BUG-003 (X69), BUG-004 (X70), BUG-005 (X71), BUG-006 (X72) and BUG-009 (X75), with BUG-007 and BUG-008 (the release gate itself), and make FEAT-002, which carries the acceptance for host integration, depend on all nine. File X42, X39, X43, X64 and X65 the same way, and give each its `item` in `context/release-blockers.json`.
 - **Before S3 closes:** X55's repair with X68 in it; its own gate `repair-X68`; `npm run release-gate -- FEAT-001-S3` must exit 0.
 - **Standing, DC-18 condition 4:** if work on X66 or X67 shows that it undermines C12, or would mean significant rework later, stop and bring it forward. First look, 2026-12-28: neither does (each defect's last section). X66 is to be designed with X64.
 - `scripts/release-gate.mjs` and its tests are new code, not yet reviewed by anyone else. They go into the next blind code review.
