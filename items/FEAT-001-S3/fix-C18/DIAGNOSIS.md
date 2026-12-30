@@ -2648,4 +2648,5 @@ It rebuilt both rules from the text: 144,000 runs against its own ledger with no
 - *F2 (Medium), the permanent tests.* A predicate alone would have excused C40's own history. Slice 5 now needs a reviewed list of the histories excused, and a proof that the search fails on the forms that C39 and C40 refused.
 - *F3 (Medium).* A dated notice about an older month, or a first one, lowers the newer month as well. Older than this repair: X75, `BUG-009`, on the release list as proposed. Not folded into C12: which month a notice means is X64's question, and the dated notice is the biller's word of its day (03:161).
 - *F4 (Medium).* The owner's page: where today's code still says that money is owed and the rule does not, one more kind is named.
-
+- *Run again on this form* (the change touches only what an email with no date gives): every search with such an email, 296,274 histories, sorted by the same program, nothing new; `accounts-all-in` with bills and notices sent again, 2,756 accounts, 47 read paid at some time, 43 by limit 9 and four by a skip; beside today's code, 700 accounts: none worse. Every row; the built suite, 56 expected failures.
+- *A limit named for the first time:* a receipt with no date and no number, sent again a month later, counts as that month's payment (as built).

@@ -1,6 +1,6 @@
 # What still reads "paid" with money owed, by cause (C12)
 
-For the owner, first written 2026-12-26, with the design as it goes to the final review. You asked for it with DC-15, DC-16 and DC-17 (`OWNER-2026-12-25b.md`, `OWNER-2026-12-26.md`, `OWNER-2026-12-26b.md`). Your decisions of December 28 and 29 (DC-18, DC-20) are in it. The final reviewers check it too (`REVIEW-QUESTIONS-C41.md`).
+For the owner, first written 2026-12-26, with the design as it goes to the final review. You asked for it with DC-15, DC-16 and DC-17 (`OWNER-2026-12-25b.md`, `OWNER-2026-12-26.md`, `OWNER-2026-12-26b.md`). Your decisions of December 28 and 29 (DC-18, DC-20) are in it. The final reviewers check it too (`REVIEW-QUESTIONS-C42.md`).
 
 **Read the counts with care.** They come from 318,243 histories drawn to break the rule: half the payments bounce, half the bills are restated, and equal amounts are common. They show what can go wrong, not how often it would. In 60,000 ordinary months the rule reads none too low; today's code reads 1,187. The big test was run once more in full on the final form: four of the 36 runs that read "paid" are gone, and none is new.
 
@@ -15,7 +15,7 @@ For the owner, first written 2026-12-26, with the design as it goes to the final
 
 ## What changed since check 36, and why
 
-Your third and sixth points made me look at the 117 from the other side: not what was wrong in each history, but what BillTap held against "paid". Nine final reviews (C32 to C40, December 27 to 29) then looked for more of the same. Each found some, and so did I. What was wrong in the rule is fixed, but for one small gap (line 19). What BillTap drops before the rule are the known defects, lines 13 to 18 below.
+Your third and sixth points made me look at the 117 from the other side: not what was wrong in each history, but what BillTap held against "paid". Ten final reviews (C32 to C41, December 27 to 30) then looked for more of the same. Each found some, and so did I. What was wrong in the rule is fixed, but for one small gap (line 19). What BillTap drops before the rule are the known defects, lines 13 to 18 and 20 below.
 
 | Found by | What BillTap got wrong | Now |
 | --- | --- | --- |
@@ -47,8 +47,10 @@ Your third and sixth points made me look at the 117 from the other side: not wha
 | My new test, after C40 | The same with October's own "$0.00", or with the same past-due amount, sent again with no date. | It asks. |
 | My own accounts, after C40 | October's $100 bill, which says that nothing is past due, comes again after October's due date, with no date. BillTap took it for November's bill, and said that October is clear. Nobody had paid it. | It asks: $0 or $100? |
 | C40 | You pay $100 and enter it a day late, a bill for $50 comes between, you pay the $50 too, and it bounces. BillTap set the $50 against the wrong payment, and said "paid". | It asks: $0 or $50? |
+| C41 | October has $40 left, and a past-due email of October 22 says so. November's $100 is unpaid. The same past-due email comes again on November 16, with no date. BillTap took it for November, and said that November has only $40 left. | It asks: $40 or $100? |
+| C41 | The same, but with a dated past-due email. | *Not fixed yet.* Line 20. |
 
-The reviews found these by drawing accounts at random in which every bill, bounce, fee and refund was told by email, and comparing BillTap's total with the biller's. A random draw seldom gives two equal amounts. So a new test goes through *every* short history of one month, and of two, in order: 74,790 of one month, 64,660 of two, and since C40 245,036 of two in which emails come again with no date. Each one that reads paid, or too low, is by a line below; a program sorts them, not I by eye. They become permanent tests of the product, as you asked. Another test draws everything at once and compares after every day (`accounts-all-in`). In 15,373 of its accounts each "paid" with money owed is by line 5, 6, 9 or 19 below.
+The reviews found these by drawing accounts at random in which every bill, bounce, fee and refund was told by email, and comparing BillTap's total with the biller's. A random draw seldom gives two equal amounts. So a new test goes through *every* short history of one month, and of two, in order: 74,790 of one month, 64,660 of two, and since C40 296,274 of two in which emails come again with no date. Each one that reads paid, or too low, is by a line below; a program sorts them, not I by eye. They become permanent tests of the product, as you asked. Another test draws everything at once and compares after every day (`accounts-all-in`). In 16,395 of its accounts each "paid" with money owed is by line 5, 6, 9 or 19 below.
 
 | Drawn accounts | How many | Say "paid" with money owed |
 | --- | ---: | --- |
@@ -63,7 +65,7 @@ The reviews found these by drawing accounts at random in which every bill, bounc
 
 In the six-month accounts another fault is common: 5,462 of the 8,000 say that too much is owed. That is line 12 below.
 
-**Is anything worse than today?** I look for it directly: the same made-up accounts, read by today's code and by the new rule, after every day. My last version of this page said "no", and C39 found a case that my accounts could not contain, a new charge told by a second bill. They contain it now. In 3,726 accounts and 60,847 days there is one such day: a reminder prints $100 and leaves out $60 that is past due. Today's code says $200, the new rule $100, and $160 is owed. The searches through every short history found two more kinds: at line 7 below, and where a payment entered late hides a charge that a $0.00 had not named (lines 3 and 4). On 2,237 of those days today's code says "paid" with money owed, and the new rule does not.
+**Is anything worse than today?** I look for it directly: the same made-up accounts, read by today's code and by the new rule, after every day. My last version of this page said "no", and C39 found a case that my accounts could not contain, a new charge told by a second bill. They contain it now. In 3,726 accounts and 60,847 days there is one such day: a reminder prints $100 and leaves out $60 that is past due. Today's code says $200, the new rule $100, and $160 is owed. The searches through every short history found two more kinds: at line 7 below, and where a payment entered late hides a charge that a $0.00 had not named (lines 3 and 4). C41 found a plainer form of line 3: you pay October's $100 and $50 more, a $40 charge that no email names is hidden under October's own $0.00, and the $50 bounces. $40 is owed. Today's code says $50, because it ignores every overpayment, and the new rule says $0. I had left accounts with such a hidden charge out of this comparison. On 2,237 of those days today's code says "paid" with money owed, and the new rule does not.
 
 **What it costs.** Little where reminders print no bill date: 1,564 of 60,000 ordinary months ask, with reminders in 40 of 100. If a biller puts a new bill date on its reminders and ignores payments, BillTap asks: 9,651 of 60,000 where half of the reminders do. After you have answered such a question, a further dated bill is taken as the biller's newer word: BillTap says that the money is owed, too high if it was only a reminder.
 
@@ -136,7 +138,7 @@ An independent assessment sorted these by your own words of December 25 and 26. 
 
 **BillTap can't know**
 
-1. *A payment that never arrived, and no email says so.* BillTap has your payment on record, and the biller sends nothing after it.
+1. *A payment that never arrived, and no email says so.* BillTap has your payment on record, and the biller sends nothing after it. Or the biller sends October's receipt once more in November, and it prints no date and no number: BillTap takes it for November's payment. A real receipt of November looks the same.
 2. *Money that moved with no email BillTap can use.* You pay October twice. The extra is refunded, or a paper bill for November uses it, and BillTap reads nothing of it. Then one payment bounces. $100 is owed.
 3. *A charge no email shows.* A $10 fee is added in silence, and the rest is covered. $10 is owed.
 4. *A payment entered under a later day than it was made.* You pay $60 on the 4th and enter it for the 6th. The bill of the 5th asks for $60 and already counts it. $60 is owed. The same with any amount, where that bill holds a new charge: $100 billed, $50 paid on the 6th and entered for the 8th, the bill of the 7th says $100, and you pay $50 on the 10th. $50 is owed.
@@ -167,7 +169,7 @@ An independent assessment sorted these by your own words of December 25 and 26. 
    - *To ask instead:* every month after a skip asks, until you answer once or a month is shown clear. A better way, for the app later: ask once, at the skip, whether that month was paid some other way. I will file it.
    - *Smaller than before.* Where a dated email had said that September was past due, BillTap now asks.
 
-**These six are defects. I propose to put them off, each to its own ticket that blocks the release.** They need your yes by name too. Lines 13 to 16 were found on December 28, after your decision. By the standard you set for lines 17 and 18 they belong with them, so they are on the release list already.
+**These six are defects, and so is line 20. I propose to put them off, each to its own ticket that blocks the release.** They need your yes by name too. Lines 13 to 16 were found on December 28, after your decision. By the standard you set for lines 17 and 18 they belong with them, so they are on the release list already.
 
 11. *A fee named in the bounce's own email.* "Your payment was returned, and a $29 fee has been charged." BillTap reads that email and drops the $29, because the part that reads emails has no place for it. By your own words this is evidence passed over.
     - *How long:* until the next bill or notice, which shows the fee.
@@ -200,7 +202,7 @@ An independent assessment sorted these by your own words of December 25 and 26. 
     - *To do it now instead:* first find out how often such an amount is simply misread, or BillTap would ask for nothing.
     - *Where:* `items/BUG-006-statement-amount-not-used.md`.
 
-**Decided by you on December 28 (DC-18): defects, not limits.** You approved the order of the repairs, not the defects. A check, `npm run release-gate`, fails while any of lines 11 to 19, or X39, X42 or X43, is open.
+**Decided by you on December 28 (DC-18): defects, not limits.** You approved the order of the repairs, not the defects. A check, `npm run release-gate`, fails while any of lines 11 to 20, or X39, X42 or X43, is open.
 
 17. *A new bill, and you are already a month behind* (X66, blocks the release). You add the bill in October. Its first bill says $100, and $100 past due. BillTap has no September to put the past-due $100 on, and drops it. You pay $100, and the biller uses it for September. BillTap says October is paid, and $100 is owed.
     - *How long:* until the next bill, or a past-due notice after October's due date.
@@ -216,6 +218,13 @@ An independent assessment sorted these by your own words of December 25 and 26. 
 19. *The next repair, before this part of the module closes* (X55 and X68).
     - *X55:* the first $0.00 of a month is the one kept. Emails read out of order, or money that comes and bounces between two $0.00 bills, can still read paid.
     - *X68:* you record a payment on December before December's bill is out, the biller uses it for November, and it bounces. In the plain case BillTap asks. In five uncommon ones it shows December as owing, and November, which is late, reads paid until the next bill.
+
+**Found on December 30 (C41). It belongs with lines 13 to 16, and needs your yes by name too.**
+
+20. *A past-due email about an older month* (X75). October has $40 left, and November's bill is $100. One day after November's due date a past-due email says $40, and means October. BillTap gives it to November, the newest month that is due, and says that October has $40 left and November $40. You pay both. BillTap says both are paid, and $60 is owed. Today's code does the same.
+    - *How long:* until the next bill or notice.
+    - *To do it now instead:* a rule for which month a past-due amount means when two are open. That is line 12's question, so the two should be designed together.
+    - *Where:* `items/BUG-009-older-months-notice.md`.
 
 *None of them upsets the rule itself* (your fourth condition). I gave the rule the missing fact in each of lines 13 to 18, and it was right or asked; C37 and C38 agree. The second half of line 19 is a small gap in the rule, and its repair adds to it. X66 has to be designed together with line 12, or the next bill would say a month too much.
 
