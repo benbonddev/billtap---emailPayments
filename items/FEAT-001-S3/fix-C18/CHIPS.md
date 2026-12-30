@@ -627,3 +627,7 @@ All four are pre-existing at baa5d7c and before C10a, and are named in C10d as o
 ## X76. An older bill sent again with no date gives the next month its amount before that month's bill is out (P2, release blocker by DC-21, point 4; found 2026-12-30 while C42's fourth correction was tested)
 - The defect, its reproduction, expected behavior, components and acceptance criteria: `items/BUG-010-older-bill-as-next-amount.md`.
 - As built; C12's rule 9 leaves it and says so ("where the month has another one"). It ends when the month's own bill is read. It does not undermine C12.
+
+## X77. An older bill sent again with no date overrides the next month's own $0.00 (P2, release blocker by DC-21, point 4; found 2026-12-30 by verification 288, O1)
+
+November's own bill of Nov 1 says $0.00, since October was paid twice. October's $100 bill comes again on Nov 10 with no date: November $100, as built. Nothing is owed. Too high, never paid. `items/BUG-011-older-bill-over-a-zero.md`; to be designed with X76.
