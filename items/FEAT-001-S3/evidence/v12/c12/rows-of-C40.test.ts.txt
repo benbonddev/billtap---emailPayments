@@ -64,6 +64,7 @@ const T: [string, any[], Record<string, string>, Record<string, string>?][] = [
   ['... told first by November\'s bill', [m, O1, P('a', 60, '10/10'), z('11/1', 100, 40), NU('11/16', 40)], { [OCT]: '40', [NOV]: '40..100' }],
   ['... another amount is the word of its day', [...n40, NU('11/16', 30)], { [NOV]: '30' }],
   ['... before November\'s due date it is October\'s', [...n40, NU('11/10', 40)], { [OCT]: '40', [NOV]: '100' }],
+  ['October\'s second bill again after its due date, with September\'s notice sent again on the day of that bill', [O1p, P('a', 60, '10/8'), z('10/12', 100), NU('10/12', 60), V('10/20', 100)], { [OCT]: '0..100' }],
   ['two emails sent again after November\'s due date', [m, O1, P('a', 50, '10/5'), z('11/1', 150, 50), V('11/19', 150, 50), V('11/28', 100)], { [OCT]: '0..50', [NOV]: '0..150' }],
   // A payment marked late.
   ['marked two days late, a new charge, that payment back: 50 owed', [m, O1, z('10/5', 50), P('a', 100, '10/6'), P('b', 50, '10/8'), R('b', 50, '10/10')], { [OCT]: '0..50' }],
