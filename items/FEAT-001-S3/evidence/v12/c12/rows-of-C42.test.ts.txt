@@ -27,6 +27,16 @@ const T: [string, any[], Record<string, string>, Record<string, string>?][] = [
   ['... control: with its date it opens the month (row 70)', [m0, O1, NN('10/22', 100), z('11/1', 100, 100), SK(OCT), NN('11/10', 100), P('n', 100, '11/12', NOV)], { [OCT]: '100', [NOV]: '0' }],
   ['... control: an amount not given before opens it', [m0, O1, NN('10/22', 100), z('11/1', 100, 100), SK(OCT), NU('11/10', 110), P('n', 100, '11/12', NOV)], { [OCT]: '110' }],
   ['... control: the bounce comes back, then the notice again', [m0, O1, a, R('a', 100, '10/18'), NN('10/22', 100), z('11/1', 100, 100), SK(OCT), NU('11/10', 100), P('n', 100, '11/12', NOV)], { [OCT]: '0', [NOV]: '0..100' }],
+  // Verification 288: a $0.00 from before the bounce says nothing of it.
+  ...(() => { const top = [z('9/1', 100), P('s', 100, '9/5', SEP), z('10/1', 100), a, z('11/1', 100)], n8 = P('n', 100, '11/8', NOV), w = { [SEP]: '0', [OCT]: '0', [NOV]: '0..100' }, Rs = R('s', 100, '11/3'); return [
+    ['F3, a month between: bounce, skip, November paid', [...top, Rs, SK(SEP), n8], w], ['... skip, bounce', [...top, SK(SEP), Rs, n8], w], ['... September paid late, Oct 27', [z('9/1', 100), z('10/1', 100, 100), a, P('s', 100, '10/27', SEP), z('11/1', 100), Rs, SK(SEP), n8], w],
+    ['... a $0.00 after the bounce ends it', [...top, Rs, SK(SEP), n8, z('11/12', 0)], { [SEP]: '0', [OCT]: '0', [NOV]: '0' }], ['... and November paid in full once more', [...top, Rs, SK(SEP), n8, P('n2', 100, '11/10', NOV)], { [SEP]: '0', [OCT]: '0', [NOV]: '0' }],
+    ['F3, both bounce', [...top.slice(0, 5), P('n', 100, '11/3', NOV), z('11/6', 0), R('a', 100, '11/9'), SK(OCT), R('n', 100, '11/12'), P('m', 100, '11/14', NOV)], { [OCT]: '0', [NOV]: '0..100' }],
+    ['... a dated notice in place of that return', [...top.slice(0, 5), P('n', 100, '11/3', NOV), z('11/6', 0), NN('11/9', 100), SK(OCT), R('n', 100, '11/12'), P('m', 100, '11/14', NOV)], { [OCT]: '0', [NOV]: '0..100' }],
+    ['F3, a month with no charge', [z('9/1', 100), P('s', 100, '9/5', SEP), z('10/1', 100), z('11/1', 0, 100), SK(OCT), z('11/6', 50), P('n', 50, '11/8', NOV)], { [OCT]: '0', [NOV]: '0..50' }],
+    ['F1: November\'s bill again clears no October', [m0, O1, a, z('11/1', 100), R('a', 100, '11/3'), V('11/8', 100), SK(OCT), P('n', 100, '11/9', NOV)], { [OCT]: '0', [NOV]: '0..100' }],
+    ['... the skip before it', [m0, O1, a, z('11/1', 100), R('a', 100, '11/3'), SK(OCT), V('11/8', 100), P('n', 100, '11/9', NOV)], { [OCT]: '0', [NOV]: '0..100' }],
+  ] as any[]; })(),
   // A bill that prints its due date names its month: it is no older month's once more.
   ['a new bill with only its due date opens the skipped month', [z('9/1', 100), z('10/1', 100, 100), P('s', 100, '10/8', SEP), SK(OCT), DU('11/1', 100, 100)], { [OCT]: '100', [NOV]: '100' }],
   ['... skipped again, the same bill again', [z('9/1', 100), z('10/1', 100, 100), P('s', 100, '10/8', SEP), SK(OCT), DU('11/1', 100, 100), SK(OCT), DU('11/3', 100, 100)], { [OCT]: '0', [NOV]: '100' }],

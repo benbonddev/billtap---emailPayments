@@ -1,0 +1,26 @@
+import { S, P, R, SK, SEP, OCT, NOV, DEC, KINDS, D, run, start, M } from './h'; import { checkViews, VIEWS, claim, amt } from './drv';
+// Every short history of three months, one of them skipped: September and October are billed and paid, November is billed (verification 288).
+// PA: the payments' amounts; STEP: days between two events; RV: any bill read so far may come again with no date; FROM: a start of its own.
+const PA = (process.env.PA ?? '100').split(',').map(Number), STEP = (process.env.STEP ?? '2').split(',').map(Number), RV = process.env.RV === '1';
+const V = (on: string, cur: number, pd: number): any => ({ n: `V${on}=${cur}/${pd}`, d: D(on), sent: D(on), claims: [claim('statement', [amt(cur * 100, 'statement_balance'), amt(pd * 100, 'past_due')], D(on), 'sent'), ...(pd > 0 ? [claim('past_due', [amt(pd * 100, 'past_due')], D(on), 'sent')] : [])] });
+const L = Number(process.env.L ?? '4'), KIND = process.env.KIND ?? 'fixed';
+const z = (on: string, a: number, pd = 0): any => ({ ...S(on, a, pd), n: `S${on}=${a}/${pd}` });
+type Pay = { id: string; a: number; back: boolean; used: Record<string, number> };
+type N = { s: any; owe: Record<string, number>; pays: Pay[]; sk: string[]; path: string[]; d: number; lastS: string; same: boolean };
+const MM = ['s', 'o', 'n'], KEY: Record<string, string> = { s: SEP, o: OCT, n: NOV };
+const res: Record<string, number> = {}, ex: string[] = []; let nodes = 0;
+const hi = (s: any, k: string): number => M.cand.combinedOf(k, s).remainingCents / 100;
+function look(x: N): void { nodes++; const m: any = M.cand; checkViews(m, x.s, x.s, undefined, x.path[x.path.length - 1]!);
+  const T = MM.reduce((t, k) => t + (x.sk.includes(k) ? 0 : x.owe[k]!), 0), H = MM.reduce((t, k) => t + hi(x.s, KEY[k]!), 0), lo = MM.reduce((t, k) => { const c = m.combinedOf(KEY[k]!, x.s); return t + (c.atLeastCents ?? c.remainingCents) / 100; }, 0);
+  const tag = H < T ? 'LOW' : lo > T ? 'high' : lo < H ? 'asks' : 'right'; res[tag] = (res[tag] ?? 0) + 1; if (H < T) ex.push(`${x.path.join(', ')} | ${MM.map((k) => hi(x.s, KEY[k]!)).join(' ')} | true ${MM.map((k) => x.owe[k]).join(' ')} skipped ${x.sk}`); }
+function go(x: N, left: number): void { if (left === 0) return; const d = x.d + STEP[Math.min(x.path.length, STEP.length - 1)]!, on = `11/${d}`; const kids: N[] = [];
+  const st = (e: any, o: Partial<N>): void => { kids.push({ ...x, d, same: false, ...o, s: run('cand', x.s, [e]), path: [...x.path, e.n] }); };
+  x.pays.forEach((p, i) => { if (!p.back) { const owe = { ...x.owe }; for (const k of MM) owe[k]! += p.used[k] ?? 0; st(R(p.id, p.a, on), { owe, pays: x.pays.map((q, j) => (i === j ? { ...q, back: true } : q)) }); } });
+  if (x.pays.length < 5) for (const A of PA) { let rest = A; const owe = { ...x.owe }, used: Record<string, number> = {}; for (const k of MM) { const t = Math.min(rest, owe[k]!); owe[k]! -= t; used[k] = t; rest -= t; } if (rest === 0) { const id = 'xyzw'[x.pays.length - 2]!; st(P(id, A, on, NOV), { owe, pays: [...x.pays, { id, a: A, back: false, used }] }); } }
+  for (const k of ['s', 'o']) if (!x.sk.includes(k) && x.sk.length === 0) st(SK(KEY[k]!), { sk: [k], same: x.same });
+  const pd = x.owe.s! + x.owe.o!; if (d < 15 && !x.same && process.env.BILLS !== '0') st(z(on, x.owe.n!, pd), { same: true, sk: pd > 0 ? x.sk.filter((k) => k !== 'o') : x.sk });
+  if (RV && d < 15) for (const w of new Set(['100/0', ...x.path.filter((e) => /^S/.test(e)).map((e) => e.split('=')[1]!)])) { const [c, p] = w.split('/').map(Number); st(V(on, c!, p!), {}); }
+  for (const k of kids) { look(k); go(k, left - 1); } }
+test('v2', () => { const evs = [z('9/1', 100), P('s', 100, '9/5', SEP), z('10/1', 100), P('a', 100, '10/5'), z('11/1', 100)];
+  go({ s: run('cand', start({ ...KINDS[KIND], occ: [SEP, OCT, NOV, DEC] }), evs), owe: { s: 0, o: 0, n: 100 }, pays: [{ id: 's', a: 100, back: false, used: { s: 100 } }, { id: 'a', a: 100, back: false, used: { o: 100 } }], sk: [], path: [], d: 1, lastS: '', same: true }, L);
+  console.log(`V2 nodes ${nodes} ${JSON.stringify(res)} views ${VIEWS.months} bad ${VIEWS.bad} settledTwo ${VIEWS.settledTwo}\n` + ex.sort((a, b) => a.length - b.length).slice(0, 14).map((e) => 'V2 ' + e).join('\n')); }, 9e8);
