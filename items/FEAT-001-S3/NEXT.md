@@ -10,11 +10,21 @@ DC-10 and DC-11 are answered (OWNER-2026-12-24.md). Repairs 1 to 4 are built and
 
 ## In flight
 
-**With the owner, 2026-12-30: final approval of the design** (`fix-C18/FINAL-APPROVAL.md`, digest `sha256:56d6d66cdd51f8229001d4220d007dda4c40f8464155003b25958dead64d7bb5`). C42's four corrections were folded (DIAGNOSIS 128) and verified (288): *verified with amendments,* five, all folded and tried by the coordinator (DIAGNOSIS 129). No independent reviewer has read the five together, and he is told so. Limits: assignments 288/288, cycles 42/42, returns 42/42, impact rounds 19/20, re-gates 36/36 (closed), repair 4 review 3/14, integrated 1/15, outer 18/31. The build of Slices 5 and 6 needs no limit raised; X55 with X68 needs a small budget of its own, asked for with its plan.
+**The build of Slices 5 and 6, since 2026-12-30.** The owner approved the design and authorized the build (DC-22, D-022, `OWNER-2026-12-30b.md`); it is frozen in `fix-C18/08_HANDOFF.md`, digest `sha256:56d6d66c…`. No limit is raised. No further design review unless the build finds a fundamental problem.
 
-**On his yes:** record it (DC-22, D-022), freeze (`APPROVAL.yaml`, `08_HANDOFF.md`, gate `design-C18`), then the steps of the package: scenarios written and worked blind, Slice 5 by a fresh developer who sees neither `evidence/` nor a trial, independent code review with the release gate (X73, X74) in it, Slice 6, integrated review, X55 with X68, outer cycle 19, verification.
+| Step | State | Where |
+| --- | --- | --- |
+| 1. Expected results by hand, two writers | done (S-83, S-84, S-85, the supplement: 878 cases) | `scenarios/C18-S5/` |
+| 2. Worked again blind, two checkers; then compared and settled | under way | `scenarios/C18-S5/REVIEW-BLIND-*.md`, then `REVIEW-C18-S5-*.md` |
+| 3. Slice 5, one developer, who sees neither `evidence/` nor a trial | next; brief ready | `build/C18-S5-REPORT.md` |
+| 4. Independent code review of Slice 5, of verification 288's five amendments together, and of the release gate (X73, X74) | | `build/C18-S5-REVIEW-1.md` |
+| 5. The measurements of DC-22 point 5 against the built code, by the coordinator | | `build/C18-S5-MEASURES.md` |
+| 6. Slice 6 and its review | | |
+| 7. Integrated review 2/15; then X55 with X68; then outer cycle 19 and verification | | |
 
-**Needed from the owner with it, each by name:** limits 8, 9 and 10 of his page (`fix-C18/FALSE-PAID-2026-12-26.md`); X64, X65, X69 to X72 and X75 to X77 as defects put off and blocking the release. 18 defects block the release (`context/release-blockers.json`); X73 and X74, the gate's own, are corrected and stay open until an independent code review.
+A session that takes over: finish the step that is under way, from its files; repeat nothing that is marked done.
+
+**With the owner, two proposals that hold nothing up:** `RECLASSIFICATION-2026-12-30.md` (keep 13 of the 18 release blockers, close X73 and X74 with this code review, move X65, X76 and X77 to later tickets) and `X55-X68-PLAN.md` (assignments 288 to 290, cycles and returns 42 to 44). Nothing leaves `context/release-blockers.json` before he approves.
 
 **For the product, before the release** (DC-21, point 6): how often undated reminders make BillTap ask, `items/FEAT-003-undated-reminder-questions.md`.
 
