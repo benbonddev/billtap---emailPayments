@@ -2639,3 +2639,13 @@ It rebuilt both rules from the text: 144,000 runs against its own ledger with no
 - *Accounts on this form,* bills sent again on any day or printed without a date (`accounts-all-in`, `RESEND`, `UND`): 1,734, of which 32 read paid at some time, by limit 9 (30), a skip and X68. Beside today's code, 400: none worse.
 - *Counts retaken in full* after the last change. The big test: 32 read paid, the same as before; 17 runs more ask. Cost: 17,959 of 60,000 ordinary months ask at some time where 40 in 100 bring a reminder with no date at all.
 - *Two emails of one day,* one with only a due date and one with no date, both for the same amount: the first took the second's place, and a paid month did not ask. Now the second is kept.
+
+## 127. C41 folded (2026-12-30)
+
+- *F1 (High).* The owner's rule for an email with no date was one kind of email too narrow. An older month's past-due notice, sent again with no date after the next month's due date, goes to that month (as built) and lowered it as a fact. Rule 9 compared with bills only. Now a past-due amount is read both ways also where any email gave an older month that amount before. Rows (73). C41 tried the repair on its own copy: 12 of its 2,500 accounts read too low before, none after.
+- *Why I missed it.* My searches sent *bills* again on any day, and never a notice. The kind of email was not varied, only its day. `every-small-history-2` now sends notices again (`RN`), past the next month's due date (`UPTO`), and `accounts-all-in` does so in four months (`RESENDN`).
+- *Two slips of my own, found by the wider search.* The form that C41 read took an email's past due as $0.00 when it compared it with an older bill, and let a bill that showed one month past due stand as a $0.00 for the months before that one. In 13 of 18,741 histories October then read paid, each with two emails sent again after November's due date. The text said "had not shown it past due"; it now says "showed nothing past due".
+- *F2 (Medium), the permanent tests.* A predicate alone would have excused C40's own history. Slice 5 now needs a reviewed list of the histories excused, and a proof that the search fails on the forms that C39 and C40 refused.
+- *F3 (Medium).* A dated notice about an older month, or a first one, lowers the newer month as well. Older than this repair: X75, `BUG-009`, on the release list as proposed. Not folded into C12: which month a notice means is X64's question, and the dated notice is the biller's word of its day (03:161).
+- *F4 (Medium).* The owner's page: where today's code still says that money is owed and the rule does not, one more kind is named.
+

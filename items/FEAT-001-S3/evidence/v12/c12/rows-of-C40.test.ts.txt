@@ -5,6 +5,8 @@ const $ = (x: string): string => x.split('..').map((v) => String(Number(v) / 100
 const V = (on: string, cur: number, pd = 0): any => ({ n: `V${on}=${cur}/${pd}`, d: D(on), sent: D(on), claims: [claim('statement', [amt(cur * 100, 'statement_balance'), amt(pd * 100, 'past_due')], D(on), 'sent'), ...(pd > 0 ? [claim('past_due', [amt(pd * 100, 'past_due')], D(on), 'sent')] : [])] });
 const m = P('q', 100, '9/5', SEP), O1 = z('10/1', 100), a = P('a', 100, '10/5'), N1 = z('11/1', 100), Ra = R('a', 100, '11/5'), top = [m, O1, a, N1, Ra];
 const O1b = z('10/1', 80), O1p = z('10/1', 100, 60);
+const NN = (on: string, v: number): any => ({ n: `N${on}=${v}`, d: D(on), sent: D(on), claims: [claim('past_due', [amt(v * 100, 'past_due')], D(on))] }), NU = (on: string, v: number): any => ({ n: `NU${on}=${v}`, d: D(on), sent: D(on), claims: [claim('past_due', [amt(v * 100, 'past_due')], D(on), 'sent')] });
+const n40 = [m, O1, P('a', 60, '10/10'), NN('10/22', 40), z('11/1', 100, 40)];
 const once = [m, O1, a, z('10/8', 0)], Ro = R('a', 100, '10/10'), U0 = (on: string, cur: number): any => ({ n: `U${on}=${cur}`, d: D(on), sent: D(on), claims: [claim('statement', [amt(cur * 100, 'statement_balance'), amt(0, 'past_due')], D('10/15'), 'due')] });
 const T: [string, any[], Record<string, string>, Record<string, string>?][] = [
   // An email with no printed date that gives again what its month's bill gave: read with it and without it. A new amount is the word of its day.
@@ -54,6 +56,15 @@ const T: [string, any[], Record<string, string>, Record<string, string>?][] = [
   ['... with its due date: a mere reminder (limit 8)', [m, O1, a, U0('10/12', 100)], { [OCT]: '0' }],
   ['... not paid: 100', [m, O1, V('10/12', 100)], { [OCT]: '100' }],
   ['... paid after it: 0', [m, O1, V('10/4', 100), a], { [OCT]: '0' }],
+  // C41: an older month's notice once more, with no date, after the next month's due date.
+  ['October\'s notice again after November\'s due date', [...n40, NU('11/16', 40)], { [OCT]: '40', [NOV]: '40..100' }],
+  ['... both paid as shown at least', [...n40, NU('11/16', 40), P('b', 40, '11/18'), P('c', 40, '11/18', NOV)], { [OCT]: '0', [NOV]: '0..60' }],
+  ['... October paid before', [m, O1, P('a', 60, '10/10'), NN('10/22', 40), P('b', 40, '10/25'), z('11/1', 100), NU('11/20', 40)], { [OCT]: '0', [NOV]: '40..100' }],
+  ['... and November\'s part paid', [m, O1, P('a', 60, '10/10'), NN('10/22', 40), P('b', 40, '10/25'), z('11/1', 100), NU('11/20', 40), P('c', 40, '11/22', NOV)], { [OCT]: '0', [NOV]: '0..60' }],
+  ['... told first by November\'s bill', [m, O1, P('a', 60, '10/10'), z('11/1', 100, 40), NU('11/16', 40)], { [OCT]: '40', [NOV]: '40..100' }],
+  ['... another amount is the word of its day', [...n40, NU('11/16', 30)], { [NOV]: '30' }],
+  ['... before November\'s due date it is October\'s', [...n40, NU('11/10', 40)], { [OCT]: '40', [NOV]: '100' }],
+  ['two emails sent again after November\'s due date', [m, O1, P('a', 50, '10/5'), z('11/1', 150, 50), V('11/19', 150, 50), V('11/28', 100)], { [OCT]: '0..50', [NOV]: '0..150' }],
   // A payment marked late.
   ['marked two days late, a new charge, that payment back: 50 owed', [m, O1, z('10/5', 50), P('a', 100, '10/6'), P('b', 50, '10/8'), R('b', 50, '10/10')], { [OCT]: '0..50' }],
   ['... another 50 paid, the 100 back: 50 owed', [m, O1, z('10/5', 50), P('a', 100, '10/6'), P('b', 50, '10/8'), P('c', 50, '10/13'), R('a', 100, '10/15')], { [OCT]: '0..50' }],
