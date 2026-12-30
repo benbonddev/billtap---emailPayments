@@ -631,3 +631,7 @@ All four are pre-existing at baa5d7c and before C10a, and are named in C10d as o
 ## X77. An older bill sent again with no date overrides the next month's own $0.00 (P2, release blocker by DC-21, point 4; found 2026-12-30 by verification 288, O1)
 
 November's own bill of Nov 1 says $0.00, since October was paid twice. October's $100 bill comes again on Nov 10 with no date: November $100, as built. Nothing is owed. Too high, never paid. `items/BUG-011-older-bill-over-a-zero.md`; to be designed with X76.
+
+## X78. On a card tracked by its statement balance, a missed minimum is taken for all that is owed (P1, release blocker by D-022's classes; found 2026-12-30 by the check of Slice 5's expected results)
+
+Balance $1,000, a notice of $25 past due, $25 paid: $0, settled, and $975 is owed. As built. `items/BUG-012-card-past-due-taken-for-the-balance.md`.

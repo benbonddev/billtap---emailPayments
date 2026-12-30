@@ -37,4 +37,8 @@ For the owner, 2026-12-30, as he asked with DC-22 (point 3). **Nothing has chang
 
 Piece 1 is the 80/20 step: one fallback in place of five repairs. It asks more often than a full repair would. Better answers can come later as features.
 
+## Added since: X78
+
+Found by the check of the expected results, and run on today's code. A card owes $1,000. An email says that a $25 minimum is past due. BillTap takes the $25 for all that is owed. You pay it, and the card reads paid with $975 owed. Core, the evidence is there, silent: **a blocker.** It makes 19 on the list, and 14 to keep. It belongs with piece 2: a past-due amount is not always all that is left.
+
 **What this asks of the owner:** a yes to moving X65 (with its condition), X76 and X77 to later tickets, and to treating the rest as these four pieces.

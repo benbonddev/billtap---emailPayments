@@ -26,9 +26,9 @@ gates:
   cleared_commit: b8efe5e
   record: Approved by the owner, DC-22 (OWNER-2026-12-30b.md, D-022), digest sha256:56d6d66cdd51f8229001d4220d007dda4c40f8464155003b25958dead64d7bb5, frozen in fix-C18/08_HANDOFF.md. Closing review C42 and verification 288 (verified with amendments; the five are read together next in the code review).
 - gate: scenarios-C18-S5
-  result: pending
-  cleared_commit: null
-  record: S-83 (C18-12), S-84 (C18-13) and the supplements the change set names, written and worked blind before the build.
+  result: passed
+  cleared_commit: 7d77947
+  record: scenarios/C18-S5. Written at 18e8951, worked blind at 7d77947, compared in REVIEW-C18-S5-A.md and -B.md, ruled in RULING-C18-S5.md, which governs.
 - gate: code-review-C18-S5
   result: pending
   cleared_commit: null
