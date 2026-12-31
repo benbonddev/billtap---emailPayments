@@ -40,11 +40,12 @@ const live = (a: Allocation): boolean => allocationState(a) === 'live';
 
 /**
  * Holds email state: a live allocation, a statement's date or minimum due, an expected or settled amount, a balance
- * assertion, a closure or a hold (every field a move carries; cycle 13).
+ * assertion, a closure or a hold, a figure, a refund or the user's answer (every field a move carries; cycle 13; C12).
  */
 function holdsEmailState(cs: CycleState, allocations: readonly Allocation[]): boolean {
   return allocations.some((a) => a.occurrence === cs.occurrence && live(a)) || cs.statementDate !== undefined ||
     cs.minimumDue !== undefined || cs.expected !== undefined || cs.settledAmount !== undefined || cs.balanceAssertion !== undefined ||
+    cs.shownOwed !== undefined || cs.ownStated !== undefined || cs.credits !== undefined || cs.answered !== undefined ||
     cs.closedBy !== undefined || cs.holdEndsAt !== undefined || cs.backupReminderAt !== undefined;
 }
 

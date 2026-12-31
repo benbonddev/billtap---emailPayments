@@ -138,6 +138,8 @@ export function toView(f: EmailCycleFacts): EmailCycleView {
     overlays: f.overlays.map((o) => ({ ...o, link: null })),
     toCheck: f.toCheck,
     revision: f.revision,
+    amountKind: f.amountKind,
+    figuresShown: f.figuresShown,
   };
   if (f.expected !== undefined) v.expected = { ...f.expected, decisionRef: 'decision-ref', link: null };
   if (f.balanceAsOf !== undefined) v.balanceAsOf = { ...f.balanceAsOf, decisionRef: 'decision-ref', link: null };
@@ -146,6 +148,10 @@ export function toView(f: EmailCycleFacts): EmailCycleView {
   if (f.needsPlacing !== undefined) v.needsPlacing = f.needsPlacing.map((n) => ({ ...n, card: `card-${n.ref}` }));
   if (f.manualPayments !== undefined) v.manualPayments = f.manualPayments;
   if (f.withdrawnPayments !== undefined) v.withdrawnPayments = f.withdrawnPayments;
+  if (f.answered !== undefined) v.answered = f.answered;
+  if (f.refunds !== undefined) v.refunds = f.refunds;
+  if (f.laterWords !== undefined) v.laterWords = f.laterWords;
+  if (f.zeroAgainOf !== undefined) v.zeroAgainOf = f.zeroAgainOf;
   return v;
 }
 

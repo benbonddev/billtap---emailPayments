@@ -4,7 +4,7 @@
 // pair or permutation is built explicitly, one order per input.
 
 import { cycleFacts, combineFacts, findOccurrence } from '../combine';
-import { decide, decideUnit, envOf, malformedEvidence, unitsOf } from '../decide';
+import { balanceQuestion, decide, decideUnit, envOf, malformedEvidence, unitsOf } from '../decide';
 import { displace } from '../displace';
 import type { DisplaceInput, DisplacementPlan } from '../displace';
 import { allocationState, correctionWatchEnd, lastHeldAllocation, occurrenceOfAttempt, watchEndsFor } from '../relate';
@@ -21,7 +21,7 @@ import type { BindingRevisionView, Change, ClaimView, DecideInput, DecisionConte
 import type { HostBill, HostOccurrence } from '../../ports/host';
 import type { Allocation, Claim, CycleState, Decision, PaymentAttempt, PendingManualPayment } from '../../records/records';
 import {
-  alloc, at, attempt, bill, binding, claim, cycle, ev, gen, input, interp, loc, occ, only, openOcc, run, settledOcc, tpl, verified,
+  alloc, at, attempt, bill, binding, claim, creditNote, cycle, ev, expectBalanceCheck, gen, input, interp, loc, occ, only, openOcc, run, settledOcc, tpl, verified,
 } from './fixturesA';
 
 // ---------------------------------------------------------------------------------------------
@@ -945,8 +945,10 @@ describe('[logic] synthetic S-69 semantic amount authority (C18-3b–e, 3l, 3n�
     if (matches) expect(p.cards[0]?.attempts).toEqual([{ id: 'P' }]);
     expect(p.ownerLocator).toBe(id === 'C4' ? 'loc-credit' : undefined);
     expect(p.cards[0]?.amountCents).toBe(id === 'C4' ? 10000 : undefined);
-    expect(p.changes).toEqual([]);
+    // C3 gives no credit amount: the note takes the 10000 of the payment its number names.
+    expect(p.changes).toEqual([creditNote(key, OCT9, matches ? 10000 : undefined, id === 'C3' ? 'CONF100' : undefined)]);
     expect(view(i, key).remainingCents).toBe(0);
+    expect(view(finalState(i, [p]), key).remainingCents).toBe(0);
   });
 
   it.each(['F1', 'F2', 'F2z', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10'])('%s correction cardinality and identifier precedence', (id) => {
@@ -1831,11 +1833,13 @@ describe('[logic] synthetic S-74 credit tiers, fallbacks and projections (C18-6a
   const a = member('a1', 'accepted', oct(20), O72), b = member('a2', 'accepted', oct(22), N72);
   const groupNoKey = [{ ...a, key: undefined, number: 'C-G' }, { ...b, key: undefined, number: 'C-G' },
     member('a3', 'accepted', oct(23), N72, 'DIFFERENT')];
-  function creditResult(i: DecideInput, key: string, ids: string[], keys: string[], payments: string[] = []): DecisionProposal {
+  function creditResult(i: DecideInput, key: string, ids: string[], keys: string[], payments: string[] = [],
+    note: { on?: string; cents?: number | undefined; number?: string | undefined } = {}): DecisionProposal {
     const p = only(decideVariants(i));
     const ask = ids.length + payments.length > 0;
     expect(p).toMatchObject({ ruleId: ask ? 'R4.credit.ask' : 'R4.credit.ignore', outcome: ask ? 'ask' : 'ignore', occurrence: key,
-      owner: ids.length === 1 ? namedOwner(ids[0]!) : bindingOwner(key), changes: [], effects: [] });
+      owner: ids.length === 1 ? namedOwner(ids[0]!) : bindingOwner(key),
+      changes: [creditNote(key, note.on ?? oct(27), 'cents' in note ? note.cents : 10000, note.number)], effects: [] });
     expect(p.inputs.facts).toMatchObject({ role: 'credit', matchesPayment: ask });
     if (ask) groupCard(p, 'refund_matches', ids, keys, payments);
     else expect(p.cards).toEqual([]);
@@ -1845,37 +1849,38 @@ describe('[logic] synthetic S-74 credit tiers, fallbacks and projections (C18-6a
     const number = mode === 'E' ? 'C-G' : undefined;
     const firstKey = mode === 'A' ? O72 : undefined;
     const i = groupInput(74, credit74(number), [{ ...a, key: firstKey, number }, { ...b, number }]);
-    creditResult(i, firstKey ?? N72, ['a1', 'a2'], firstKey ? [O72, N72] : [N72]);
+    creditResult(i, firstKey ?? N72, ['a1', 'a2'], firstKey ? [O72, N72] : [N72], [], { number });
   });
   it.each(['C', 'D1', 'H2'])('%s: single email fit, other amounts and host entries excluded', (mode) => {
     const numbered = mode !== 'D1';
     const members = numbered ? [{ ...a, number: 'C1' }, { ...b, number: 'C2' }] : [a];
     const rows = [row72(O72), mode === 'H2' ? userRow(N72, 'pay-h', oct(22)) : row72(N72)];
-    creditResult(groupInput(74, credit74(numbered ? 'C1' : undefined), members, rows), O72, ['a1'], [O72]);
+    creditResult(groupInput(74, credit74(numbered ? 'C1' : undefined), members, rows), O72, ['a1'], [O72], [], { number: numbered ? 'C1' : undefined });
   });
-  it.each(['D2', 'F', 'K', 'L'])('%s: home-only credit ignore, no writes', (mode) => {
+  it.each(['D2', 'F', 'K', 'L'])('%s: home-only credit ignore, one note and no other write', (mode) => {
     const c = mode === 'K' ? claim('credit', [loc(10000, 'due', 'due-label')], oct(27)) : credit74(mode === 'F' ? 'C-G' : undefined, mode === 'L' ? nov(6) : oct(27));
     const members = mode === 'F' ? groupNoKey : mode === 'K' ? [a, b] : mode === 'L' ? [a] : [];
-    const p = creditResult(groupInput(74, c, members), N72, [], []);
+    const note = { on: mode === 'L' ? nov(6) : oct(27), cents: mode === 'K' ? undefined : 10000, number: mode === 'F' ? 'C-G' : undefined };
+    const p = creditResult(groupInput(74, c, members), N72, [], [], [], note);
     if (mode === 'K') expect(p.ownerLocator).toBeUndefined();
     const onlyO = groupInput(74, c, members, [row72(O72)]);
-    creditResult(onlyO, O72, mode === 'L' ? ['a1'] : [], [O72]);
+    creditResult(onlyO, O72, mode === 'L' ? ['a1'] : [], [O72], [], note);
   });
   it.each(['G1', 'G2'])('%s: retained last-held keys still anchor with the host row absent', (mode) => {
     const same = mode === 'G1';
     const i = groupInput(74, credit74('C-G'), [
       { ...a, key: same ? K72 : O72, reversed: true, number: 'C-G' }, { ...b, key: same ? K72 : N72, reversed: true, number: 'C-G' },
     ], same ? [row72(O72), row72(N72)] : []);
-    creditResult({ ...i, cycles: same ? [cycle(K72), ...i.cycles] : i.cycles }, same ? K72 : O72, ['a1', 'a2'], same ? [K72] : [O72, N72]);
+    creditResult({ ...i, cycles: same ? [cycle(K72), ...i.cycles] : i.cycles }, same ? K72 : O72, ['a1', 'a2'], same ? [K72] : [O72, N72], [], { number: 'C-G' });
   });
   it('H1: all exact members keyless, matching host transfer wins over the unrelated email amount', () => {
-    creditResult(groupInput(74, credit74('C-G'), groupNoKey, [userRow(O72, 'pay-h', oct(20)), row72(N72)]), O72, [], [O72], ['pay-h']);
+    creditResult(groupInput(74, credit74('C-G'), groupNoKey, [userRow(O72, 'pay-h', oct(20)), row72(N72)]), O72, [], [O72], ['pay-h'], { number: 'C-G' });
   });
   it('I: six attempt orders times both allocation orders give the same recorded group and anchor', () => {
     const i = groupInput(74, credit74('C-G'), [
       member('a0', 'accepted', oct(19), undefined, 'C-G'), { ...a, number: 'C-G' }, { ...b, number: 'C-G' },
     ]);
-    const expected = creditResult(i, O72, ['a0', 'a1', 'a2'], [O72, N72]);
+    const expected = creditResult(i, O72, ['a0', 'a1', 'a2'], [O72, N72], [], { number: 'C-G' });
     for (const [x, y, z] of [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]] as const) {
       for (const allocations of [i.allocations, i.allocations.slice().reverse()]) {
         const variant = { ...i, attempts: [i.attempts[x]!, i.attempts[y]!, i.attempts[z]!], allocations };
@@ -1899,7 +1904,10 @@ describe('[logic] synthetic S-74 credit tiers, fallbacks and projections (C18-6a
     }
     const p = only(decideVariants(i));
     expect(p.inputs.facts).toMatchObject({ role: 'credit', owner: 'several', matchesPayment: false });
-    expect(p).toMatchObject({ ruleId: 'R4.credit.ignore', outcome: 'ignore', changes: [], effects: [], cards: [] });
+    expect(p).toMatchObject({ ruleId: 'R4.credit.ignore', outcome: 'ignore', effects: [], cards: [] });
+    // Two readings of one bill keep one refund, and it is that bill's.
+    expect(p.changes).toEqual([creditNote(expect.stringMatching(/^bill-A@/) as string, oct(27), 10000)]);
+    if (mode === 'original') expect(p.changes).toMatchObject([{ occurrence: O72 }]);
   });
 });
 
@@ -1942,7 +1950,7 @@ describe('[logic] synthetic S-74 card cycles and choices (C18-7a–f)', () => {
     if (receipt) groupAsk(i, O72, [], [O72, N72], ['pay-n', 'pay-o']);
     else {
       const p = only(decideVariants(i));
-      expect(p).toMatchObject({ owner: bindingOwner(O72), ruleId: 'R4.credit.ask', changes: [], effects: [] });
+      expect(p).toMatchObject({ owner: bindingOwner(O72), ruleId: 'R4.credit.ask', changes: [creditNote(O72, oct(27), 10000)], effects: [] });
       groupCard(p, 'refund_matches', [], [O72, N72], ['pay-n', 'pay-o']);
     }
   });
@@ -2035,6 +2043,11 @@ function ledger4(i: EngineState, key: string): [number, number, boolean] {
   const c = combineFacts(findOccurrence(i, key)!.occurrence, cycleFacts(key, i));
   return [c.remainingCents, c.totalsCents, c.settled];
 }
+/** The least and the most a cycle owes. */
+function range4(i: EngineState, key: string): [number, number] {
+  const c = combineFacts(findOccurrence(i, key)!.occurrence, cycleFacts(key, i));
+  return [c.atLeastCents ?? c.remainingCents, c.remainingCents];
+}
 function money4(i: EngineState, key: string): [number, number] {
   const [remaining, spending] = ledger4(i, key);
   return [remaining, spending];
@@ -2052,14 +2065,16 @@ const ret4 = (date: string, cents = 10000, conf?: string) => claim('returned', [
 describe('[logic] synthetic S-75 dated figures C18-9a–h', () => {
   const k = 'bill75@' + nov(15);
   const seed = (extra: Partial<CycleState> = {}) => statementInput(75, [openOcc('bill75', nov(15), 10000)], [cycle(k, extra)]);
-  const zero = { closedBy: 'nothing_due' as const, closedAsOf: oct(28), balanceAssertion: assertion4(0, oct(28)) };
+  // November's own statement of Oct 28 said $0.00, and the cycle keeps what it gave.
+  const zero = { closedBy: 'nothing_due' as const, closedAsOf: oct(28), balanceAssertion: assertion4(0, oct(28)), ownStated: [{ amountCents: 0, asOf: oct(28) }] };
   // Each return ends its original transfer once. Nov 6 includes all payments through that date;
-  // only the later Nov 8/10 end adds the second payment back to that figure.
+  // only the later Nov 8/10 end adds the second payment back to that figure. A payment of Nov 4, two days before the
+  // statement, may not be in its figure: `least` then leaves it off. B's of Oct 20 is surely in it.
   const cases = [
-    { label: 'A', first: ['a100', 10000, oct(26), 'A10000'], second: null, figure: 13500, before: [10000, 0], stBefore: [13500, 10000], finish: [13500, 0] },
-    { label: 'B', first: ['b40', 4000, oct(26), 'B40000'], second: ['b60', 6000, oct(20), 'B60000'], figure: 4500, before: [4000, 6000], stBefore: [4500, 10000], finish: [4500, 6000] },
-    { label: 'C', first: ['c100', 10000, oct(26), 'C10000'], second: ['cnew', 10000, nov(4), 'C20000'], figure: 15000, before: [0, 10000], stBefore: [15000, 20000], finish: [15000, 10000] },
-    { label: 'D', first: ['d100', 10000, oct(26), 'D10000'], second: ['d50', 5000, nov(4), 'D50000'], figure: 8500, before: [5000, 5000], stBefore: [8500, 15000], finish: [8500, 5000] },
+    { label: 'A', first: ['a100', 10000, oct(26), 'A10000'], second: null, figure: 13500, before: [10000, 0], stBefore: [13500, 10000], finish: [13500, 0], least: 13500 },
+    { label: 'B', first: ['b40', 4000, oct(26), 'B40000'], second: ['b60', 6000, oct(20), 'B60000'], figure: 4500, before: [4000, 6000], stBefore: [4500, 10000], finish: [4500, 6000], least: 4500 },
+    { label: 'C', first: ['c100', 10000, oct(26), 'C10000'], second: ['cnew', 10000, nov(4), 'C20000'], figure: 15000, before: [0, 10000], stBefore: [15000, 20000], finish: [15000, 10000], least: 5000 },
+    { label: 'D', first: ['d100', 10000, oct(26), 'D10000'], second: ['d50', 5000, nov(4), 'D50000'], figure: 8500, before: [5000, 5000], stBefore: [8500, 15000], finish: [8500, 5000], least: 3500 },
   ] as const;
   it.each(cases)('$label: replacement balances, both arrival orders and original transfers', (row) => {
     let base = paid4(seed(zero), k, row.first[0], row.first[1], row.first[2], row.first[3]);
@@ -2071,6 +2086,8 @@ describe('[logic] synthetic S-75 dated figures C18-9a–h', () => {
       expect(money4(first.state, k)).toEqual(firstIsStatement ? row.stBefore : row.before);
       const last = step4(first.state, events[1]!, '75-' + row.label + '-2', nov(6), 1, 2);
       expect(money4(last.state, k)).toEqual(row.finish);
+      expect(range4(last.state, k)).toEqual([row.least, row.figure]);
+      if (row.least < row.figure) expectBalanceCheck(firstIsStatement ? first.p : last.p, k, row.least, row.figure);
       expect(last.state.cycles[0]).toMatchObject({ expected: expected4(row.figure), statementDate: nov(6), balanceAssertion: assertion4(row.figure, nov(6)) });
       expect(last.state.cycles[0]?.closedBy).toBeUndefined();
       expect(last.state.attempts.find((a) => a.id === row.first[0])?.endedOn).toBe(nov(2));
@@ -2079,6 +2096,12 @@ describe('[logic] synthetic S-75 dated figures C18-9a–h', () => {
         const next = step4(last.state, ret4(nov(day), row.second[1], row.second[3]), '75-later', nov(day));
         const again = step4(next.state, statement, '75-repeat', nov(day + 1));
         expect(money4(next.state, k)).toEqual([row.label === 'B' ? 10500 : 13500, 0]);
+        // B: the 6000 came back four days after the statement, which may already have taken it back: 4500 or 10500.
+        // D: 8500 if the 5000 was not in the figure, 13500 if it was.
+        const [least, most] = row.label === 'B' ? [4500, 10500] : [8500, 13500];
+        expect(range4(next.state, k)).toEqual([least, most]);
+        expectBalanceCheck(next.p, k, least!, most!);
+        expect(again.p.cards).toEqual([]);
         expect(money4(again.state, k)).toEqual(money4(next.state, k));
         expect(again.p.changes.map((c) => c.kind)).toEqual(['apply_statement']);
       }
@@ -2103,7 +2126,9 @@ describe('[logic] synthetic S-75 dated figures C18-9a–h', () => {
     const i = paid4(seed({ balanceAssertion: assertion4(8500, nov(6)), statementDate: nov(6), expected: expected4(8500) }), k, 'g100', 10000, oct(26), 'G10000');
     const ended = step4(i, ret4(nov(8), 10000, 'G10000'), 'G-return', nov(8));
     const s = step4(ended.state, mode === 'older' ? st75(nov(5), 2500) : st75(nov(9)), 'G', nov(9));
-    expect(s.p.changes.map((c) => c.kind)).toEqual(mode === 'older' ? [] : ['apply_statement']);
+    expect(s.p.changes.map((c) => c.kind)).toEqual([mode === 'older' ? 'note_stated' : 'apply_statement']);
+    if (mode === 'older') expect(s.p.changes).toEqual([{ kind: 'note_stated', occurrence: k, amountCents: 2500, statementDate: nov(5) }]);
+    expect([s.p.cards, s.p.effects]).toEqual([[], []]);
     expect(s.state.cycles[0]).toMatchObject({ expected: expected4(8500), balanceAssertion: assertion4(8500, nov(6)), statementDate: mode === 'older' ? nov(6) : nov(9) });
     expect(ledger4(s.state, k)).toEqual([18500, 0, false]);
   });
@@ -2184,17 +2209,31 @@ describe('[logic] synthetic S-76 earlier-cycle zero, C18-10b/o/p/q', () => {
     if (mode !== 'B-equal-conflict') expect(ledger4(z.state, k)).toEqual([0, 10000, true]);
     if (day === 20) expect(changesOn(step4(z.state, zero76(), 'fresh-repeat', oct(24)).p, k)).toEqual([]);
   });
-  it.each([['P-before', 19, 25, 10000], ['P-on', 20, 25, 10000], ['P-after', 21, 25, 0],
-    ['F-before', 10, 19, 0], ['F-on', 10, 20, 0], ['F-after', 10, 21, 10000]] as const)('%s: inclusive payment and strict end cutoffs', (_label, paid, ended, remaining) => {
+  it.each([['P-before', 19, 25, 10000], ['P-on', 20, 25, 10000], ['P-after', 21, 25, 10000],
+    ['F-before', 10, 19, 0], ['F-on', 10, 20, 0], ['F-after', 10, 21, 10000]] as const)('%s: inclusive payment and strict end cutoffs', (label, paid, ended, remaining) => {
     for (const firstIsZero of [false, true]) {
       const base = transfer4(76, 'H', oct(paid)), zero = zero76(), r = ret4(oct(ended));
       const observed = oct(Math.max(20, ended));
       const first = step4(base, firstIsZero ? zero : r, 'cutoff-1', observed, 1, 1);
       const second = step4(first.state, firstIsZero ? r : zero, 'cutoff-2', observed, 1, 2);
-      expect(ledger4(second.state, k)).toEqual([remaining, 0, remaining === 0]);
       const z = firstIsZero ? first : second;
-      expect(changesOn(z.p, k).map((c) => c.kind)).toEqual(firstIsZero || remaining > 0 ? ['set_balance_assertion'] : ['set_closure']);
       expect(z.p.changes.some((c) => c.kind === 'end_hold')).toBe(false);
+      if (label === 'P-after') {
+        // Paid the day after the $0.00 and returned Oct 25: gone if the $0.00 counted it (10000), and never in it if not (0).
+        expect([range4(second.state, k), ledger4(second.state, k)]).toEqual([[0, 10000], [10000, 0, false]]);
+        expect(changesOn(z.p, k)).toEqual([{ kind: 'set_balance_assertion', occurrence: k, amountCents: 0, statementDate: oct(20) }]);
+        expect(cs4(second.state, k).balanceAssertion).toEqual(assertion4(0, oct(20)));
+        expect(cs4(second.state, k).closedBy).toBeUndefined();
+        expect(second.state.overlays).toEqual([expect.objectContaining({ paymentId: 'h100', status: 'failed', failedOn: oct(25) })]);
+        expectBalanceCheck(second.p, k, 0, 10000);
+        const back = firstIsZero ? second : first, told = (p: DecisionProposal) => p.effects.map((e) => [e.event, e.priority]);
+        expect([back.p.ruleId, back.p.outcome, told(back.p)]).toEqual(['R6.failed.reopen', 'reopen', [[firstIsZero ? 'payment_failed' : 'payment_reopened', 'high']]]);
+        if (firstIsZero) expect([first.p.cards, first.p.effects]).toEqual([[], []]);
+        else expect([ledger4(first.state, k)[0], told(second.p)]).toEqual([15000, [['payment_needs_review', 'medium']]]);
+        continue;
+      }
+      expect(ledger4(second.state, k)).toEqual([remaining, 0, remaining === 0]);
+      expect(changesOn(z.p, k).map((c) => c.kind)).toEqual(firstIsZero || remaining > 0 ? ['set_balance_assertion'] : ['set_closure']);
     }
   });
   it.each([15, 20, 21])('strict earlier due: original K due Oct %i', (day) => {
@@ -2205,6 +2244,11 @@ describe('[logic] synthetic S-76 earlier-cycle zero, C18-10b/o/p/q', () => {
     if (day >= 20) {
       expect(cs4(z.state, key).expected).toEqual(expected4(8000));
       expect(money4(z.state, l)).toEqual([15000, 0]);
+      // The statement is October's own: 8000, ten days after the 10000 was paid. In the 8000 or not: 8000 or 0 owed.
+      expect([range4(z.state, key), ledger4(z.state, key)]).toEqual([[0, 8000], [8000, 10000, false]]);
+      expectBalanceCheck(z.p, key, 0, 8000);
+      expect([z.p.ruleId, z.p.effects.map((e) => [e.event, e.priority])]).toEqual(['R7.statement', [['payment_needs_review', 'medium']]]);
+      return;
     }
     expect(ledger4(z.state, key)).toEqual([0, 10000, true]);
   });
@@ -2664,10 +2708,10 @@ function review78(i: DecideInput, anchor: string, keys: string[], id = 'a1'): De
   return p;
 }
 
-function refund78(p: DecisionProposal, keys: string[], id = 'a1'): void {
+function refund78(p: DecisionProposal, keys: string[], id = 'a1', number = 'C1'): void {
   expect(p).toMatchObject({
     owner: namedOwner(id), occurrence: O78, billId: 'bill-A', candidates: [],
-    outcome: 'ask', result: 'asked', ruleId: 'R4.credit.ask', changes: [], effects: []
+    outcome: 'ask', result: 'asked', ruleId: 'R4.credit.ask', changes: [creditNote(O78, oct(27), 10000, number)], effects: []
   });
   groupCard(p, 'refund_matches', [id], keys);
   const card = only(p.cards);
@@ -2794,7 +2838,7 @@ describe('[logic] synthetic S-78 question paths, prefixes and exclusions (C18-7i
       amountCents: 10000, actions: ['undo', 'remove']
     });
     expect(first.effects).toEqual([{ kind: 'monitoring_event', event: 'payment_confirmed', priority: 'silent', billId: 'bill-A', occurrence: N78 }]);
-    expect(second).toMatchObject({ outcome: 'ask', ruleId: 'R4.credit.ask', owner: namedOwner('@0:0'), occurrence: N78, candidates: [], changes: [], effects: [] });
+    expect(second).toMatchObject({ outcome: 'ask', ruleId: 'R4.credit.ask', owner: namedOwner('@0:0'), occurrence: N78, candidates: [], changes: [creditNote(N78, oct(27), 10000, 'C-NEW')], effects: [] });
     expect(only(second.cards)).toMatchObject({
       kind: 'refund_matches', occurrences: [N78], attempts: [{ proposal: 0, local: 0 }],
       actions: ['still_paid', 'not_paid'], amountCents: 10000, billIds: ['bill-A']
@@ -2812,7 +2856,7 @@ describe('[logic] synthetic S-78 question paths, prefixes and exclusions (C18-7i
     const later = only(decide78(nextCredit));
     expect(later.owner).toEqual(namedOwner(only(posted.attempts).id));
     expect(only(later.cards)).toMatchObject({ occurrences: [N78], attempts: [{ id: only(posted.attempts).id }], kind: 'refund_matches' });
-    expect([later.changes, later.effects]).toEqual([[], []]);
+    expect([later.changes, later.effects]).toEqual([[creditNote(N78, oct(27), 10000, 'C-NEW')], []]);
   });
 
   it('J-row and J-no-attempt: independent history rows and a failure question naming no payment', () => {
@@ -2936,7 +2980,7 @@ describe('[logic] synthetic S-78 complete implicit pair maps and host ID expansi
     const c = claim('credit', [loc(4000, 'credit', 'credit-label')], oct(27));
     const i = input78(c, [], [], [row78(O78), row78(N78, partial78), row78(X78, partial78)]);
     const p = only(decide78(i));
-    expect(p).toMatchObject({ outcome: 'ask', ruleId: 'R4.credit.ask', owner: bindingOwner(N78), occurrence: N78, candidates: [], changes: [], effects: [] });
+    expect(p).toMatchObject({ outcome: 'ask', ruleId: 'R4.credit.ask', owner: bindingOwner(N78), occurrence: N78, candidates: [], changes: [creditNote(N78, oct(27), 4000)], effects: [] });
     groupCard(p, 'refund_matches', [], [N78, X78], ['p-first']);
     expect(only(p.cards)).toMatchObject({ amountCents: 4000, billIds: ['bill-A'], actions: ['still_paid', 'not_paid'] });
     expect([money4(i, O78), money4(i, N78), money4(i, X78)]).toEqual([[10000, 0], [6000, 4000], [6000, 4000]]);
@@ -2991,10 +3035,10 @@ describe('[logic] synthetic S-78-T preserved trusted correction rules (C18-7g/k)
   const KX = 'bill-A@2026-12-15';
   const cases = [
     ['link', false, 'p-old', 'alert', 'R6.open.alert', 'payment_failed', 0, 0],
-    ['missing', false, 'p-missing', 'correct', 'R6.failed.correct', 'payment_corrected', 10000, 10000],
+    ['missing', false, 'p-missing', 'reopen', 'R6.failed.reopen', 'payment_failed', 10000, 10000],
     ['competitor', false, 'p-old', 'correct', 'R6.failed.correct', 'payment_corrected', 0, 10000],
     ['no-link', false, 'p-near', 'reopen', 'R6.failed.reopen', 'payment_reopened', 10000, 0],
-    ['missing', true, 'p-missing', 'correct', 'R6.failed.correct', 'payment_corrected', 10000, 10000],
+    ['missing', true, 'p-missing', 'reopen', 'R6.failed.reopen', 'payment_failed', 10000, 10000],
     ['competitor', true, 'p-old', 'correct', 'R6.failed.correct', 'payment_corrected', 0, 10000],
   ] as const;
   it.each(cases)('K-%s, extra competing host key %s: correction affects exactly its selected partner', (mode, extra, partner, outcome, ruleId, event, ko, kn) => {
@@ -3008,7 +3052,9 @@ describe('[logic] synthetic S-78-T preserved trusted correction rules (C18-7g/k)
       expect([money4(i, KO78), money4(i, KN78), money4(i, KX)]).toEqual([[0, 10000], [0, 10000], [0, 10000]]);
     }
     const p = only(decide78(i));
-    expect(p).toMatchObject({ ruleId, outcome, result: 'applied', owner: namedOwner('aK'), occurrence: KN78, billId: 'bill-A', candidates: [], cards: [] });
+    expect(p).toMatchObject({ ruleId, outcome, result: 'applied', owner: namedOwner('aK'), occurrence: KN78, billId: 'bill-A', candidates: [] });
+    if (mode === 'missing') expect(expectBalanceCheck(p, KN78, 0, 10000).attempts).toEqual([{ id: 'aK' }]);
+    expect(p.cards).toHaveLength(mode === 'missing' ? 1 : 0);
     expect(p.changes).toEqual([
       { kind: 'set_attempt_status', attempt: { id: 'aK' }, lifecycle: 'failed', endedOn: nov(3), observationId: 'obs-current', linkedPaymentId: partner },
       { kind: 'reverse_allocation', allocationId: 'al-K', at: at(nov(4)) },
@@ -3020,7 +3066,8 @@ describe('[logic] synthetic S-78-T preserved trusted correction rules (C18-7g/k)
     expect(only(end.allocations)).toEqual({ ...i.allocations[0], reversedAt: at(nov(4)) });
     expect(only(end.overlays)).toMatchObject({ billId: 'bill-A', paymentId: partner, status: 'failed', failedOn: nov(3), evidenceIds: ['obs-current'] });
     expect(money4(end, KO78)).toEqual([10000 - ko, ko]);
-    expect(money4(end, KN78)).toEqual([10000 - kn, kn]);
+    // `missing`: the user's own 10000 of Oct 30 may be the returned payment entered again, so November owes 0 or 10000.
+    expect([money4(end, KN78), range4(end, KN78)[0]]).toEqual(mode === 'missing' ? [[10000, 10000], 0] : [[10000 - kn, kn], 10000 - kn]);
     if (extra) expect(money4(end, KX)).toEqual([0, 10000]);
   });
 });
@@ -4165,6 +4212,9 @@ describe('[logic] synthetic S-81 claims the engine would not act on (C18-10z3)',
     const base = form === 'email' ? email80(world80(), 'e0', 10000, '2026-09-20')
       : world80({ rows: [row80(K80, 10000, [entry80('h0', 10000, '2026-09-20', 'settled')]), row80(L80, 10000)] });
     const old = (form === 'email' ? 'e0 ' : 'h0 '), both: [number, number, boolean] = [0, 20000, true];
+    // November's statement of Oct 20 came when October had 20000 on record, 10000 beyond its bill. The return leaves that
+    // 10000 on October (0 owed) or shows it gone (10000 owed).
+    const either = [[0, 10000], [10000, 10000, false]];
     for (const on of dates) for (const reading of FOUR) for (const record of ['now', 'end'] as const) {
       const got = pair80(base, reading, { claim: R80() }, { claim: X80(on) }, { record });
       const tied = on !== oct(26), late = reading === 'RF' && record === 'end', where = { on, reading, record };
@@ -4175,12 +4225,15 @@ describe('[logic] synthetic S-81 claims the engine would not act on (C18-10z3)',
         expect([ledger4(got.open, K80)[0], ledger4(got.w, K80)]).toEqual([0, both]);
       } else if (reading !== 'RF') {
         expect({ ...where, said: [got.r.ruleId, told79(got.x)] }).toEqual({ ...where, said: [R9.auto, [R6.reopen, K80]] });
-        expect(ledger4(got.w, K80)).toEqual(paid);
+        expect([range4(got.w, K80), ledger4(got.w, K80)]).toEqual(either);
+        expectBalanceCheck(got.r, K80, 0, 10000);
+        expect(got.r.effects.map((e) => [e.event, e.priority])).toContainEqual(['payment_needs_review', 'medium']);
       } else {
         // Read first, the receipt asks beside the old payment. Unanswered, the return ends that payment; recorded, both fit.
         expect({ ...where, said: [got.r.ruleId, got.x.ruleId] }).toEqual({ ...where, said: [R9.ask, late ? R6.reopen : 'R6.several'] });
         if (late) expect(ledger4(got.open, K80)).toEqual(open);
-        expect(ledger4(got.w, K80)).toEqual(late ? paid : both);
+        expect([range4(got.w, K80), ledger4(got.w, K80)]).toEqual(late ? either : [[0, 0], both]);
+        if (late) expect(only(balanceQuestion(got.open, got.w, 'bill77'))).toMatchObject({ occurrence: K80, atLeastCents: 0, remainingCents: 10000 });
       }
       if (got.r.ruleId === R9.ask) expect(only(got.r.cards).kind).toBe(form === 'email' ? 'another_payment_email' : 'receipt_differs');
       expect(ended79(got.w)).toEqual(got.x.ruleId === R6.reopen ? [old + on] : []);
@@ -4569,9 +4622,16 @@ describe('[logic] synthetic S-82 only a lone pair takes the later end (C18-10z4)
     for (const emails of sequences) {
       const { said, w } = sequence16(emails, seconds[0]!.r2, false, true), order = emails.flat();
       if (order.join() === 'R2,R1,X' && emails.length === 3) expect(told82(said.R1!)).toBe(another);
-      expect(told82(said.X!)).toBe(order.indexOf('R1') < order.indexOf('X') ? reopenK : alertL);
-      // 10000 less the $40.
-      expect({ order, k: ledger4(w, K80) }).toEqual({ order, k: [6000, 4000, false] });
+      const returned = order.indexOf('R1') < order.indexOf('X'), last = order[2] === 'R2';
+      expect(told82(said.X!)).toBe(!returned ? alertL : last ? reopenK : reopenK + ' K:balance_check');
+      // 10000 less the $40. Where the $100 was counted, October had 4000 beyond its bill by November's statement of Oct 20,
+      // and the return may show that gone: 10000. After R1, X, R2 the question comes with the user's own Record.
+      expect({ order, k: ledger4(w, K80), range: range4(w, K80) })
+        .toEqual({ order, k: [returned ? 10000 : 6000, 4000, false], range: [6000, returned ? 10000 : 6000] });
+      if (returned && !last) {
+        expectBalanceCheck(said.X!, K80, 6000, 10000);
+        expect(said.X!.effects.map((e) => [e.event, e.priority])).toEqual([['payment_reopened', 'high']]);
+      }
       ended79(w);
     }
   });

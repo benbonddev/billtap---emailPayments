@@ -364,3 +364,43 @@ describe('[logic] record codecs', () => {
     expect(decodeMeta(encodeMeta(R8))).toStrictEqual(R8);
   });
 });
+
+describe('[logic] C18-12: what a cycle keeps of the figures it was given round-trips, each field by itself', () => {
+  const O = 'bill-A@2026-10-07';
+  const bare = csO11 as CycleState;
+  const fields: [name: string, more: Partial<CycleState>][] = [
+    ['expected.asOf', { expected: { amountCents: 7500, basis: 'statement', decisionId: null, asOf: '2026-10-01' } }],
+    ['minimumDue.asOf', { minimumDue: { amountCents: 2500, decisionId: null, asOf: '2026-10-01' } }],
+    ['shownOwed', { shownOwed: [{ amountCents: 2000, asOf: '2026-11-01' }, { amountCents: 2000, asOf: '2026-11-02', sent: true, undated: true }] }],
+    ['ownStated', { ownStated: [{ amountCents: 0, asOf: '2026-10-08' }, { amountCents: 10000, asOf: '2026-10-12', sent: true }, { amountCents: 3000 }] }],
+    ['ownStated, empty', { ownStated: [] }],
+    ['credits', { credits: [{ id: 'c-1', on: '2026-10-05' }, { id: 'c-2', on: '2026-10-06', amountCents: 4000, number: 'R-7', shared: true, answered: 'still_paid' }] }],
+    ['answered', { answered: { amountCents: 0, on: '2026-10-09', counted: ['att-1', 'pay-1'], read: [0, 3000] } }],
+    ['answered, with the least and the most', { answered: { amountCents: 1000, on: '2026-10-09', counted: [], read: [], least: 4000, most: 6000 } }],
+  ];
+  it.each(fields)('[codec] %s', (_name, more) => {
+    const v = { ...bare, occurrence: O, ...more };
+    const back = roundTrip('CycleState', v);
+    expect(back).toEqual(v);
+    // An absent optional stays absent.
+    const absent = ['shownOwed', 'ownStated', 'credits', 'answered'].filter((k) => !(k in v));
+    expect(absent.filter((k) => k in (back as object))).toEqual([]);
+  });
+
+  it.each([
+    ['a past-due amount with no day', { shownOwed: [{ amountCents: 2000 }] }],
+    ['a figure marked `sent: false`', { ownStated: [{ amountCents: 0, asOf: '2026-10-08', sent: false }] }],
+    ['a refund answered otherwise', { credits: [{ id: 'c-1', on: '2026-10-05', answered: 'maybe' }] }],
+    ['an answer that names no payments counted', { answered: { amountCents: 0, on: '2026-10-09', read: [] } }],
+    ['an unknown field in an answer', { answered: { amountCents: 0, on: '2026-10-09', counted: [], read: [], note: 'x' } }],
+  ])('[codec] refuses %s', (_name, more) => {
+    const wire = { ...parsed(encode('CycleState', bare)), ...more };
+    expect(decode('CycleState', parsed(encode('CycleState', bare)))).toMatchObject({ ok: true });
+    expect(decode('CycleState', wire)).toMatchObject({ ok: false });
+  });
+
+  it('[codec] a balance question and its three answers', () => {
+    const card = { ...MINIMAL.Card, kind: 'balance_check', actions: ['still_paid', 'balance_is', 'not_yet'], wording: { reasonCode: 'balance_unconfirmed', params: { at_least: 0, at_most: 10000 } } };
+    expect(decode('Card', parsed(encode('Card', card as RecordOf<'Card'>)))).toStrictEqual({ ok: true, value: card });
+  });
+});

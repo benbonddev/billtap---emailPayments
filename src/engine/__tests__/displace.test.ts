@@ -195,6 +195,7 @@ describe('[logic] S-63 DD-09 displacement with replaces lineage: the move', () =
 
   it('[S-63][DD-09] combineCycle on O3 after the move: $20.00 due on the expected amount', () => {
     const facts: EmailCycleFacts = {
+      amountKind: 'fixed', figuresShown: [],
       emailPayments: [
         { ref: 'att-1', amountCents: 6000, paidOn: '2026-10-18', source: 'reported', status: 'accepted', endedOn: null },
         { ref: 'att-2', amountCents: 2000, paidOn: '2026-10-19', source: 'reported', status: 'accepted', endedOn: null },

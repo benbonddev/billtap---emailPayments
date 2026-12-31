@@ -94,7 +94,11 @@ export interface EngineNow {
 
 export interface DecideInput extends EngineState {
   /** `sentAt`, when given, orders this email against the notices stored payments rest on (03; A22). */
-  readonly observation: Pick<Observation, 'id' | 'location' | 'verdict' | 'setAsideReason'> & { readonly sentAt?: Instant };
+  /** `sentOn` is the day it was sent in the account's home zone (03:145): the day of a statement that prints none (C12). */
+  readonly observation: Pick<Observation, 'id' | 'location' | 'verdict' | 'setAsideReason'> & {
+    readonly sentAt?: Instant;
+    readonly sentOn?: CivilDate;
+  };
   readonly events: readonly EngineEvent[];
   readonly copyOf: { readonly rejected: boolean } | null;
   readonly freshness: Freshness | null;
@@ -178,7 +182,44 @@ export type Change =
       readonly statementDate?: CivilDate;
       readonly expected?: { readonly amountCents: Cents; readonly basis: 'statement' | 'minimum_due' };
       readonly minimumDueCents?: Cents;
+      /** The day its figures are as of, where the statement gives no `statementDate` or opens no window by it (C12). */
+      readonly figuresAsOf?: CivilDate;
+      /** That day is the one the email was sent: the statement prints no date of its own (C12, rule 9). */
+      readonly figuresSent?: true;
+      /** The email prints no date at all (C12, rule 9). */
+      readonly undated?: true;
     }
+  /** What one of the cycle's own statements gave, where it does not give the cycle its amount (C12). */
+  | {
+      readonly kind: 'note_stated';
+      readonly occurrence: OccurrenceKey;
+      readonly amountCents: Cents;
+      readonly statementDate?: CivilDate;
+      readonly sent?: true;
+      readonly undated?: true;
+    }
+  /** A past-due amount above $0.00 that a verified notice or bill showed for the cycle (C12). */
+  | {
+      readonly kind: 'note_owed';
+      readonly occurrence: OccurrenceKey;
+      readonly amountCents: Cents;
+      readonly statementDate: CivilDate;
+      readonly sent?: true;
+      readonly undated?: true;
+    }
+  /** A verified refund or credit read for the bill (C12, rule 12); `shared` where two bills could own it. */
+  | {
+      readonly kind: 'note_credit';
+      readonly occurrence: OccurrenceKey;
+      readonly id: string;
+      readonly on: CivilDate;
+      readonly amountCents?: Cents;
+      readonly number?: string;
+      readonly shared?: true;
+      readonly answered?: 'still_paid' | 'not_paid';
+    }
+  /** The user's answer to the balance question (C12, "The question"): the cycle's balance as of that day. */
+  | ({ readonly kind: 'answer_balance'; readonly occurrence: OccurrenceKey } & NonNullable<CycleState['answered']>)
   | {
       readonly kind: 'set_balance_assertion';
       readonly occurrence: OccurrenceKey;
@@ -268,7 +309,7 @@ export interface DecisionContext {
   readonly interpretations: EngineEvent['interpretations'];
   /** Original cached claim kind, also present on a single-bill multiple-cycle owner unit. */
   readonly claimKind: Claim['kind'] | null;
-  readonly observation: { readonly id: string; readonly location: 'inbox' | 'spam'; readonly setAside: boolean; readonly sentAt?: Instant };
+  readonly observation: { readonly id: string; readonly location: 'inbox' | 'spam'; readonly setAside: boolean; readonly sentAt?: Instant; readonly sentOn?: CivilDate };
   /**
    * The email's other events that a binding of the candidate bills reads, each whole, its readings of other bills
    * included: whether such an event has one owner depends on all of them (03 "Still current"; C10d; C11).
@@ -308,6 +349,8 @@ export interface DecisionProposal {
 export interface CombinedCycle {
   readonly owedCents: Cents;
   readonly remainingCents: Cents;
+  /** Present only where the emails fit two figures: the lower one, `remainingCents` being the higher (C12). */
+  readonly atLeastCents?: Cents;
   readonly settled: boolean;
   readonly countedPayments: readonly {
     readonly side: 'billtap' | 'email';

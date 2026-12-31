@@ -59,7 +59,7 @@ describe('[logic] code review cycle 5: dates, overlays, refunds and replay', () 
     const failed = { paymentId: 'p-1', status: 'failed' as const, failedOn: '2026-10-08' };
     const confirmed = { paymentId: 'p-1', status: 'confirmed' as const };
     for (const overlays of [[failed, confirmed], [confirmed, failed]]) {
-      const r = combineFacts(host, { emailPayments: [], overlays, toCheck: [], revision: 1 });
+      const r = combineFacts(host, { emailPayments: [], overlays, toCheck: [], revision: 1, amountKind: 'fixed', figuresShown: [] });
       expect(r.countedPayments).toEqual([]);
     }
   });

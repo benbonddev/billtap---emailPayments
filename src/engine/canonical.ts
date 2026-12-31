@@ -5,7 +5,7 @@
 // new arrays and keeps every other property of its argument; nothing is sorted in place.
 
 import { stableStringify } from '../core/digest';
-import type { Verdict } from '../records/records';
+import type { CycleState, Verdict } from '../records/records';
 import type { HostBill } from '../ports/host';
 import type { DisplaceInput } from './displace';
 import { KIND_RANK } from './claimOrder';
@@ -20,9 +20,73 @@ function canonicalCalendar(calendar: DecideInput['calendar']): DecideInput['cale
 }
 
 function canonicalCycles(cycles: EngineState['cycles']): EngineState['cycles'] {
-  return sortByKey(cycles.map((c) => c.openRedacted === undefined ? c : {
-    ...c, openRedacted: { ...c.openRedacted, paymentsToCheck: textOrder(c.openRedacted.paymentsToCheck) },
-  }), (c) => [c.occurrence]);
+  return sortByKey(cycles.map((c) => ({
+    ...c,
+    ...(c.openRedacted === undefined ? {} : { openRedacted: { ...c.openRedacted, paymentsToCheck: textOrder(c.openRedacted.paymentsToCheck) } }),
+    ...(c.shownOwed === undefined ? {} : { shownOwed: owedOrder(c.shownOwed) }),
+    ...(c.ownStated === undefined ? {} : { ownStated: owedOrder(c.ownStated) }),
+    ...(c.credits === undefined ? {} : { credits: sortByKey(c.credits, (x) => [x.on, x.id]) }),
+    ...(c.answered === undefined ? {} : {
+      answered: { ...c.answered, counted: textOrder(c.answered.counted), read: sortByKey(c.answered.read, (n) => [n]) },
+    }),
+  })), (c) => [c.occurrence]);
+}
+
+/** One amount given for a cycle as of a day (`CycleState.shownOwed`, `ownStated`; C12). */
+export type DatedFigure = NonNullable<CycleState['ownStated']>[number];
+export type ReadCredit = NonNullable<CycleState['credits']>[number];
+
+/** Figures by day, one with no day first, then by amount. */
+export function owedOrder<F extends DatedFigure>(figures: readonly F[]): F[] {
+  return sortByKey(figures, (f) => [f.asOf ?? '', f.amountCents]);
+}
+
+/**
+ * What the cycle's own statements gave, in order. The set is stored only where the cycle's amount and its day do not say it
+ * all: one statement read, with a date of its own, is `expected` as of `statementDate`.
+ */
+export function ownStated(cs: CycleState | undefined): readonly DatedFigure[] {
+  if (cs?.ownStated !== undefined) return cs.ownStated;
+  const given = cs?.expected;
+  const asOf = given?.asOf ?? cs?.statementDate;
+  return given === undefined || asOf === undefined || (given.basis !== 'statement' && given.basis !== 'minimum_due')
+    ? [] : [{ amountCents: given.amountCents, asOf }];
+}
+
+/** 2 for a figure whose email prints its day, 1 for one that prints no date at all, 0 for one that prints only a due date. */
+const printed = (f: DatedFigure): number => (f.sent === undefined ? 2 : f.undated === true ? 1 : 0);
+
+/**
+ * The set with a figure in it: one entry for an amount and a day. Of the same amount and day, the one printed with that
+ * date stands before the one sent on it, and an email with no date at all before one with a due date, since it asks (C12).
+ */
+export function withStated<F extends DatedFigure>(figures: readonly F[], figure: F): F[] {
+  const same = figures.find((f) => f.amountCents === figure.amountCents && f.asOf === figure.asOf);
+  if (same !== undefined && printed(same) >= printed(figure)) return owedOrder(figures);
+  return owedOrder([...figures.filter((f) => f !== same), figure]);
+}
+
+/** The set with a refund in it: one entry for one email's refund; an answer to its question takes the entry's place. */
+export function withCredits(credits: readonly ReadCredit[], credit: ReadCredit): ReadCredit[] {
+  return sortByKey([...credits.filter((c) => c.id !== credit.id), credit], (c) => [c.on, c.id]);
+}
+
+/** One entry of `EmailCycleFacts.figuresShown`: an amount given for the month, by its own statement or by a notice. */
+export interface ShownFigure {
+  readonly amountCents: number;
+  readonly asOf?: string;
+  readonly own?: true;
+  readonly sent?: true;
+  readonly undated?: true;
+  readonly again?: true;
+}
+
+/** Every figure given for a cycle, worked out from its two sets (C12, "The seam"). */
+export function figuresShown(cs: CycleState | undefined): ShownFigure[] {
+  return [
+    ...ownStated(cs).map((f): ShownFigure => ({ ...f, own: true })),
+    ...owedOrder(cs?.shownOwed ?? []),
+  ];
 }
 
 /** Numbers compare as numbers; ids, keys, dates and kinds compare as text, as the engine's own sorts do. */

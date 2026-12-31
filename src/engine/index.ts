@@ -16,10 +16,10 @@ export { OUTCOME_RULES, firstMatch, matchingRules, resultOf, ruleById } from './
 export { acceptSigner, holdMoney, matchAmount, samePaymentAsAttempt, usualRange, watchEnds, windowOpens } from './relate';
 export type { OwnerInput } from './owner';
 export { assignReceipt, resolveOwner } from './owner';
-export type { MalformedEvidence } from './decide';
-export { decide, malformedEvidence } from './decide';
-export type { EmailCycleFacts } from './combine';
-export { combineCycle, combineFacts, cycleFacts, emailHeldByBilltap, withinDays } from './combine';
+export type { BalanceQuestion, MalformedEvidence } from './decide';
+export { balanceAnswer, balanceQuestion, closuresThatFall, decide, malformedEvidence } from './decide';
+export type { EmailCycleFacts, OtherMonth } from './combine';
+export { combineCycle, combineFacts, cycleFacts, emailHeldByBilltap, otherMonthsOwe, withinDays } from './combine';
 export { applyChanges, provisionalId } from './state';
 export type { CycleMove, DisplaceInput, DisplacementPlan, DisplacementProposal } from './displace';
 export { displace } from './displace';

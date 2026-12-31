@@ -38,7 +38,9 @@ export type CardAction =
   | { readonly kind: 'will_pay' }
   | { readonly kind: 'still_paid' }
   | { readonly kind: 'not_paid' }
-  | { readonly kind: 'accept_offer' | 'decline_offer' };
+  | { readonly kind: 'accept_offer' | 'decline_offer' }
+  // The amount the biller shows, for a balance question (C12).
+  | { readonly kind: 'balance_is'; readonly amountCents: Cents };
 
 /** The public card (C7); the stored `Card` record (C2) carries its stamps. */
 export interface Card {
@@ -93,13 +95,53 @@ export interface EmailCycleView {
     readonly link: EmailLink | null;
   };
   readonly balanceAsOf?: { readonly amountCents: Cents; readonly asOf: CivilDate; readonly decisionRef: string; readonly link: EmailLink | null };
-  readonly closed?: { readonly reason: 'nothing_due' | 'settled_per_statement' | 'skipped' | 'details_removed'; readonly link: EmailLink | null };
+  readonly closed?: {
+    readonly reason: 'nothing_due' | 'settled_per_statement' | 'skipped' | 'details_removed';
+    /** The day of the statement that closed it. */
+    readonly asOf?: CivilDate;
+    readonly link: EmailLink | null;
+  };
   readonly scheduled?: { readonly amountCents: Cents; readonly on: CivilDate };
   readonly pendingUserPayment?: { readonly operationId: string; readonly state: 'saving' | 'refused'; readonly reason?: string };
   readonly revision: number;
   readonly needsPlacing?: readonly { readonly ref: EmailPaymentRef; readonly amountCents: Cents; readonly paidOn: CivilDate; readonly source: string; readonly card: CardToken }[];
   readonly manualPayments?: readonly { readonly paymentId: PaymentId; readonly notLinkableTo: readonly EmailPaymentRef[] }[];
   readonly withdrawnPayments?: readonly { readonly ref: EmailPaymentRef; readonly amountCents: Cents; readonly effectiveDate: CivilDate; readonly withdrawnBy: 'undo' | 'remove' }[];
+  /** The bill's `amount.kind`, from the same host read as the occurrence passed to `combineCycle` (C12). */
+  readonly amountKind: 'fixed' | 'varies' | 'unset';
+  /** Every amount the cycle's own statements (`own`) and the notices about it gave, as `cycleFacts` works them out (C12). */
+  readonly figuresShown: readonly {
+    readonly amountCents: Cents;
+    readonly asOf?: CivilDate;
+    readonly own?: true;
+    readonly sent?: true;
+    readonly undated?: true;
+    readonly again?: true;
+  }[];
+  /** The user's answer to the cycle's balance question. */
+  readonly answered?: {
+    readonly amountCents: Cents;
+    readonly on: CivilDate;
+    readonly counted: readonly string[];
+    readonly read: readonly Cents[];
+    readonly least?: Cents;
+    readonly most?: Cents;
+  };
+  /** Refunds, and money that may have left this month for another (`out`) or come from one (`in`). */
+  readonly refunds?: readonly {
+    readonly on: CivilDate;
+    readonly amountCents?: Cents;
+    readonly number?: string;
+    readonly either?: true;
+    readonly moved?: 'in' | 'out';
+    readonly older?: true;
+    readonly shown?: true;
+    readonly endedOn?: CivilDate;
+  }[];
+  /** The days on which another month may have taken what was paid beyond this one. */
+  readonly laterWords?: readonly { readonly on: CivilDate; readonly exact?: true }[];
+  /** The day of the $0.00 left without an email that may only repeat a bill; `null` for none. */
+  readonly zeroAgainOf?: CivilDate | null;
 }
 
 export interface EmailBillStatus {

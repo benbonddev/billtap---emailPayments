@@ -27,6 +27,8 @@ export const CARD_KINDS = [
   'receipt_differs', 'another_payment_email', 'autopay_unconfirmed', 're_ask', 'earlier_open', 'failure_unverified',
   'reopened_after_delete', 'which_payment_failed', 'past_due_after_payments', 'refund_matches', 'offer_assume_autopay',
   'offer_usual_range', 'catch_up_row', 'displaced_payment', 'passive_receipt', 'payment_row', 'payment_refused',
+  // Two figures fit the emails: what does the biller show? (C12; DC-14)
+  'balance_check',
 ] as const;
 export type CardKind = (typeof CARD_KINDS)[number];
 
@@ -34,7 +36,7 @@ export type CardKind = (typeof CARD_KINDS)[number];
 export const CARD_ACTION_KINDS = [
   'record', 'record_partial', 'whole_bill', 'paid_minimum', 'update_entry', 'same_payment', 'separate_payment', 'pick',
   'reject', 'undo', 'remove', 'i_paid', 'not_yet', 'skip', 'did_pay', 'didnt_go_through', 'will_pay', 'still_paid',
-  'not_paid', 'accept_offer', 'decline_offer',
+  'not_paid', 'accept_offer', 'decline_offer', 'balance_is',
 ] as const;
 export type CardActionKind = (typeof CARD_ACTION_KINDS)[number];
 
@@ -73,6 +75,12 @@ export const OwnerResolutionSchema = union<
   ['none', obj({ kind: lit('none') })],
 ]);
 export type OwnerResolution = Infer<typeof OwnerResolutionSchema>;
+
+/**
+ * One amount a statement or a past-due notice gave for a cycle, as of a day (C12). `sent`: the email printed no
+ * statement date, so the day is the one it was sent; `undated`: it printed no date at all.
+ */
+const datedFigure = { amountCents: cents, sent: opt(lit(true)), undated: opt(lit(true)) };
 
 const SCHEMAS = {
   EmailAccount: obj({
@@ -187,8 +195,10 @@ const SCHEMAS = {
     statementDate: opt(civilDate),
     expected: opt(obj({
       amountCents: cents, basis: lit('statement', 'minimum_due', 'whole_bill', 'assumed_from_range'), decisionId: nullable(str),
+      // The day of the statement that gave it (C12): the newest of the cycle's own gives the amount, whichever is read last.
+      asOf: opt(civilDate),
     })),
-    minimumDue: opt(obj({ amountCents: cents, decisionId: nullable(str) })),
+    minimumDue: opt(obj({ amountCents: cents, decisionId: nullable(str), asOf: opt(civilDate) })),
     settledAmount: opt(obj({
       amountCents: cents, basis: lit('user', 'assumed_from_range'), decisionId: nullable(str), replacedCents: cents,
     })),
@@ -197,6 +207,20 @@ const SCHEMAS = {
     // statement or nothing due; the $0.00 balance the closure stands for is as of this date.
     closedAsOf: opt(civilDate),
     balanceAssertion: opt(obj({ amountCents: cents, statementDate: civilDate, decisionId: nullable(str) })),
+    // What the emails and the user said is owed (C12), each a set: the past-due amounts notices and later bills showed,
+    // what each of the cycle's own statements gave, and the refunds and credits read for it.
+    shownOwed: opt(arr(obj({ ...datedFigure, asOf: civilDate }))),
+    ownStated: opt(arr(obj({ ...datedFigure, asOf: opt(civilDate) }))),
+    credits: opt(arr(obj({
+      id: str, on: civilDate, amountCents: opt(cents), number: opt(str), shared: opt(lit(true)),
+      answered: opt(lit('still_paid', 'not_paid')),
+    }))),
+    // The user's answer to the balance question: the amount, its day, the payments BillTap counted then by every name
+    // each goes by, the amounts dated that day that it had read, and, where the answer is below them, the least and the
+    // most that BillTap had the cycle owing.
+    answered: opt(obj({
+      amountCents: cents, on: civilDate, counted: arr(str), read: arr(cents), least: opt(cents), most: opt(cents),
+    })),
     closedRedacted: bool, openRedacted: opt(obj({ paymentsToCheck: arr(str) })), holdEndsAt: opt(instant),
     backupReminderAt: opt(instant), displacedAt: opt(instant), cycleRevision: int, planRevision: int, planDigest: str,
   }),

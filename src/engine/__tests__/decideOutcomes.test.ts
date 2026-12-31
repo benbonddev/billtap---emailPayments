@@ -3,7 +3,7 @@
 // `items/FEAT-001-S3/scenarios/S-nn.md`; inputs are as each `S-nn.inputs.md` states them.
 
 import {
-  alloc, at, attempt, bill, binding, claim, cycle, effectsOf, ev, expectAcceptedSigner, expectCandidatesOwner, expectCard,
+  alloc, at, attempt, bill, binding, claim, creditNote, cycle, effectsOf, ev, expectAcceptedSigner, expectCandidatesOwner, expectCard,
   expectChangeKinds, expectDecision, expectNoChangeOfKind, expectNotNamed, expectRefToNewAttempt, gen, input, interp, loc,
   occ, only, openOcc, options, ownerOne, run, settledOcc, theChange, tpl, unsigned, verified,
 } from './fixturesA';
@@ -754,7 +754,7 @@ describe('[logic] S-39 MN-13: credits and refunds never change a bill by themsel
     expectDecision(p, { eventKey: '0:credit', outcome: 'ask', result: 'asked', ruleId: 'R4.credit.ask' });
     expect({ billId: p.billId, occurrence: p.occurrence }).toEqual({ billId: 'bill-A', occurrence: OCT });
     expectAcceptedSigner(p);
-    expect(p.changes).toEqual([]);
+    expect(p.changes).toEqual([creditNote(OCT, '2026-10-06', cents, conf)]);
     expect(p.effects).toEqual([]);
     expectCard(only(p.cards), { kind: 'refund_matches', actions: ['still_paid', 'not_paid'], priority: 'medium', verified: true });
   });
@@ -767,7 +767,8 @@ describe('[logic] S-39 MN-13: credits and refunds never change a bill by themsel
     const p = only(run(make(cents, date, trusted)));
     expectDecision(p, { eventKey: '0:credit', outcome: 'ignore', result: 'ignored', ruleId: 'R4.credit.ignore' });
     if (trusted) expectAcceptedSigner(p);
-    expect(p.changes).toEqual([]);
+    // A verified refund is kept even where it matches no payment; an unverified one is not.
+    expect(p.changes).toEqual(trusted ? [creditNote(p.occurrence!, date, cents)] : []);
     expect(p.effects).toEqual([]);
     expect(p.cards).toEqual([]);
   });

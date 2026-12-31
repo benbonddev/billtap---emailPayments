@@ -4,10 +4,13 @@
 import { bankingCalendar } from '../core/bankingCalendar';
 import type { BankingCalendar } from '../core/bankingCalendar';
 import { stableStringify } from '../core/digest';
-import type { Cents, OccurrenceKey } from '../core/types';
+import { addDays } from '../core/civilDate';
+import type { Cents, CivilDate, OccurrenceKey } from '../core/types';
 import type { HostBill } from '../ports/host';
-import type { Claim, OwnerResolution, Verdict } from '../records/records';
-import { combinedOf, cycleFacts, emailHeldByBilltap, findOccurrence } from './combine';
+import type { Claim, CycleState, OwnerResolution, Verdict } from '../records/records';
+import {
+  anyEndedSince, combinedOf, countedNames, cycleFacts, emailHeldByBilltap, findOccurrence, pastDueToldAgain, statementsMayCount,
+} from './combine';
 import { lastHeldOf } from './allocation';
 import type {
   ClaimFacts, CommonFacts, CorrectionFacts, CreditFacts, Mail, OwnerCount, PastDueFacts, ReceivedFacts, ScheduledFacts,
@@ -25,10 +28,10 @@ import {
 import { firstMatch, resultOf } from './rules';
 import type { OutcomeRule } from './rules';
 import { KIND_RANK } from './claimOrder';
-import { canonicalInput, canonicalState, sortByKey } from './canonical';
+import { canonicalInput, canonicalState, ownStated, sortByKey, withStated } from './canonical';
 import { applyChanges, refId, refTo } from './state';
 import type {
-  CardSpec, Change, ClaimView, DecideInput, DecisionContext, DecisionProposal, Effect, EngineEvent, EngineState, Reason, RecordRef,
+  CardSpec, Change, ClaimView, CombinedCycle, DecideInput, DecisionContext, DecisionProposal, Effect, EngineEvent, EngineState, Reason, RecordRef,
 } from './types';
 
 /** One decision to make: a claim of an event's single owner, or an event with no single owner. */
@@ -520,6 +523,7 @@ function correctionFacts(common: CommonFacts, claim: ClaimView, res: CandidateRe
   // A return dated only by when it was sent can't be placed against the balance's date once sent after it (03).
   const asOf = balanceAsOf(state, res.occurrence);
   const dateKnown = !(claim.dateMeaning === 'sent' && asOf !== undefined && claim.effectiveDate > asOf) &&
+    !(claim.dateMeaning === 'sent' && dayMatters(state, res, claim.effectiveDate)) &&
     !(link === 'one' && undatedStatementClosure(state, res.occurrence));
   const linkedAttempt = linkedId === undefined ? undefined : state.attempts.find((a) => a.id === linkedId);
   const ended = (linkedAttempt !== undefined && (linkedAttempt.lifecycle === 'failed' || linkedAttempt.lifecycle === 'cancelled')) ||
@@ -527,6 +531,73 @@ function correctionFacts(common: CommonFacts, claim: ClaimView, res: CandidateRe
   return {
     ...common, role: claim.kind as CorrectionFacts['role'], probation: res.cand.view.probation, link, cycle, coverage, target, dateKnown, ended,
   };
+}
+
+/**
+ * Whether the day a return is dated by decides what is owed: it was sent more than five days after one of the cycle's own
+ * statements that may count the payment and that nothing accounts for (C12; 03 "Balance as of the statement").
+ */
+function dayMatters(state: EngineState, res: CandidateResolution, sentOn: CivilDate): boolean {
+  const name = res.link === 'one' ? res.attemptIds[0] ?? res.paymentId : undefined;
+  return name !== undefined && statementsMayCount(res.occurrence, state, name).some((on) => addDays(on, 5) < sentOn);
+}
+
+/** A verified notice's amount for a cycle, as it is kept (`note_owed`), or none where it gives no amount or no day. */
+function noteOwed(key: OccurrenceKey, claim: ClaimView, res: CandidateResolution, state: EngineState): Change[] {
+  const amount = amountOf(claim, ['past_due'])?.amountCents ?? 0;
+  const statementDate = statementDateOf(claim);
+  if (amount <= 0 || statementDate === undefined) return [];
+  const marks = marksOf(claim, res);
+  const kept = cycleOf(state, key)?.shownOwed ?? [];
+  const same = withStated(kept, { amountCents: amount, asOf: statementDate, ...marks });
+  return stableStringify(same) === stableStringify(kept) ? [] : [{ kind: 'note_owed', occurrence: key, amountCents: amount, statementDate, ...marks }];
+}
+
+/**
+ * How a figure's day is known (C12, rule 9): nothing where the email prints a statement date; `sent` where the day is the
+ * one it was sent; `undated` too where the email prints no date at all.
+ */
+function marksOf(claim: ClaimView, res: CandidateResolution): { sent?: true; undated?: true } {
+  if (claim.dateMeaning === 'statement') return {};
+  const printsDate = [claim, ...res.cand.claims, ...res.cand.emailClaims]
+    .some((c) => (c.kind === 'statement' || c.kind === 'past_due') && c.dateMeaning !== 'sent');
+  return printsDate ? { sent: true } : { sent: true, undated: true };
+}
+
+/** Whether a notice's figure, kept beside the others, raises what the cycle owes. */
+function noteRaises(key: OccurrenceKey, note: readonly Change[], state: EngineState): boolean {
+  if (note.length === 0) return false;
+  const before = combinedOf(key, state)?.remainingCents ?? 0;
+  return (combinedOf(key, applyChanges(state, note, -1))?.remainingCents ?? 0) > before;
+}
+
+/**
+ * Whether a notice's amount becomes the cycle's balance: one with a date, not older than what the balance rests on, and
+ * not answered by the payments made after it (03 "Statements"; MN-01). A newer notice's amount stands, and a larger one of
+ * the same date.
+ */
+function belowShown(key: OccurrenceKey, claim: ClaimView, state: EngineState): boolean {
+  const amount = amountOf(claim, ['past_due'])?.amountCents ?? 0;
+  const statementDate = statementDateOf(claim);
+  if (statementDate === undefined || olderThanBalance(state, key, statementDate)) return false;
+  if ((cycleOf(state, key)?.shownOwed ?? []).some((x) => x.asOf > statementDate || (x.asOf === statementDate && x.amountCents > amount))) return false;
+  return amount > paidAfter(state, key, statementDate);
+}
+
+/** What was paid on a cycle after a day. */
+function paidAfter(state: EngineState, key: OccurrenceKey, day: CivilDate): Cents {
+  return (combinedOf(key, state)?.countedPayments ?? []).filter((p) => p.paidOn > day).reduce((s, p) => s + p.amountCents, 0);
+}
+
+/**
+ * A past-due amount that an email with no statement date only gives once more, about a month the user skipped: it is
+ * kept, moves nothing and lifts no skip (C12, rule 9; D-020).
+ */
+function repeatsForSkipped(key: OccurrenceKey, claim: ClaimView, res: CandidateResolution, state: EngineState): boolean {
+  const amount = amountOf(claim, ['past_due'])?.amountCents;
+  const marks = marksOf(claim, res);
+  return cycleOf(state, key)?.closedBy === 'skipped' && amount !== undefined && marks.sent === true &&
+    pastDueToldAgain(state, key, amount, claim.effectiveDate, marks.undated === true);
 }
 
 function pastDueFacts(common: CommonFacts, claim: ClaimView, res: CandidateResolution, state: EngineState, unit: Unit): PastDueFacts {
@@ -538,21 +609,25 @@ function pastDueFacts(common: CommonFacts, claim: ClaimView, res: CandidateResol
     return { ...common, role: 'past_due', probation: res.cand.view.probation, cycle: 'open', contradicts: false, dateKnown, paymentsHeld: false };
   }
   const counted = combinedOf(key, state)?.countedPayments ?? [];
+  const raises = noteRaises(key, noteOwed(key, claim, res, state), state);
+  // A figure given before for a month the user skipped contradicts no skip.
+  const repeated = repeatsForSkipped(key, claim, res, state);
   // A statement older than what the cycle's balance already rests on contradicts nothing: the newer stands (03 "A
-  // newer statement replaces the assertion"; "a later past-due statement reopens it"; cycles 10 and 13, A27). One whose
-  // date can't be read is asked about below (03 "Statements": "When the dates can't be read, Ask").
-  if (statementDate !== undefined && olderThanBalance(state, key, statementDate)) {
+  // newer statement replaces the assertion"; "a later past-due statement reopens it"; cycles 10 and 13, A27), unless its
+  // figure still leaves more than the cycle has owing (C12). One whose date can't be read is asked about below (03
+  // "Statements": "When the dates can't be read, Ask").
+  if (repeated || (statementDate !== undefined && olderThanBalance(state, key, statementDate))) {
     return {
       ...common, role: 'past_due', probation: res.cand.view.probation, cycle: isClosed(state, key) ? 'closed' : 'open',
-      contradicts: false, dateKnown, paymentsHeld: counted.length > 0,
+      contradicts: !repeated && raises, dateKnown, paymentsHeld: counted.length > 0,
     };
   }
   // Only payments after the statement's date are outside its balance. With that date unreadable, none can be placed
   // after it: the amount is read against every payment, as if the statement came first (03 "Statements"; cycle 6).
-  const after = statementDate === undefined ? 0 : counted.filter((p) => p.paidOn > statementDate).reduce((s, p) => s + p.amountCents, 0);
+  const after = statementDate === undefined ? 0 : paidAfter(state, key, statementDate);
   return {
     ...common, role: 'past_due', probation: res.cand.view.probation, cycle: isClosed(state, key) ? 'closed' : 'open',
-    contradicts: amount > after, dateKnown, paymentsHeld: counted.length > 0,
+    contradicts: statementDate === undefined ? amount > after : belowShown(key, claim, state) || raises, dateKnown, paymentsHeld: counted.length > 0,
   };
 }
 
@@ -597,11 +672,11 @@ export function decideUnit(given: Unit, state: EngineState, env: DecideEnv, _ind
   const unit = refineUnit(given, state, env);
   const facts = factsOf(unit, state, env);
   const rule = firstMatch(facts);
-  const built = buildProposal(unit, facts, rule, state, env);
-  const owner = ownerResolutionOf(unit);
   const single = unit.owner.kind === 'single' ? unit.owner.res : null;
   const occurrence = single === null ? null : occurrenceForUnit(unit, single);
   const reasons: Reason[] = [{ code: rule.reason, params: reasonParams(rule, env) }];
+  const built = withBalanceCheck(withClosureLifted(buildProposal(unit, facts, rule, state, env), state, unit), state, unit, rule, reasons);
+  const owner = ownerResolutionOf(unit);
   const proposal: DecisionProposal = {
     subject: { kind: 'claim', eventKey: unit.eventKey, observationId: env.observation.id },
     billId: single?.cand.view.billId ?? null,
@@ -703,6 +778,10 @@ function buildProposal(unit: Unit, facts: ClaimFacts, rule: OutcomeRule, state: 
   const owner = unit.owner;
   if (owner.kind !== 'single' || unit.claim === null) {
     if (['ask', 'reconcile', 'review', 'notice'].includes(rule.outcome)) several(unit, facts, rule, out);
+    if (owner.kind === 'several' && unit.kind === 'credit') {
+      const claim = shownClaim(owner.list, 'credit')?.claim;
+      if (claim !== undefined && rule.ruleId === 'R4.credit.ignore') out.changes.push(...noteCredit(owner.list, claim, state, `${env.observation.id}:${unit.event.eventIndex}`, verifiedOf(facts)));
+    }
     return out;
   }
   const res = owner.res;
@@ -715,12 +794,16 @@ function buildProposal(unit: Unit, facts: ClaimFacts, rule: OutcomeRule, state: 
       if ((rule.ruleId === 'R8.same_payment' || rule.ruleId === 'R6.already_ended') && verified && res.attemptIds[0] !== undefined) {
         out.changes.push({ kind: 'attach_evidence', attempt: refTo(res.attemptIds[0]), observationId: env.observation.id });
       }
+      // A notice that contradicts nothing is kept all the same: a payment that answered it can still come back (C12).
+      if (rule.ruleId === 'R6.not_contradicted' && claim.kind === 'past_due' && verified && occ !== null) out.changes.push(...noteOwed(occ, claim, res, state));
+      if (claim.kind === 'credit') out.changes.push(...noteCredit([res], claim, state, `${env.observation.id}:${unit.event.eventIndex}`, verified));
       return out;
     case 'auto':
       autoChanges(rule, claim, res, state, env, out);
       return out;
     case 'ask':
       askCard(rule, facts as ReceivedFacts | CreditFacts, claim, res, state, out);
+      if (claim.kind === 'credit') out.changes.push(...noteCredit([res], claim, state, `${env.observation.id}:${unit.event.eventIndex}`, verified));
       return out;
     case 'pending': case 'notice':
       scheduledChanges(rule, facts as ScheduledFacts, claim, res, state, env, out);
@@ -1011,6 +1094,28 @@ function scheduledChanges(rule: OutcomeRule, facts: ScheduledFacts, claim: Claim
   if (single || facts.owner === 'several') out.effects.push(monitoring('payment_scheduled', 'silent', billId, single ? res.occurrence : null));
 }
 
+/**
+ * Each verified refund or credit read for a bill is kept, whatever its rule decides (C12, rule 12): its day and, where the
+ * email gives them, its amount, else that of the one payment it names, and its number. Where two bills could own it, it is
+ * noted on each and moves nothing by itself.
+ */
+function noteCredit(list: readonly CandidateResolution[], claim: ClaimView, state: EngineState, id: string, verified: boolean): Change[] {
+  if (!verified) return [];
+  const byBill = new Map(list.map((r) => [r.cand.view.billId, r]));
+  return [...byBill.values()].flatMap((res): Change[] => {
+    const named = claim.confirmationNumber === undefined || res.attemptIds.length !== 1 ? undefined
+      : state.attempts.find((a) => a.id === res.attemptIds[0] && a.confirmationNumber === claim.confirmationNumber);
+    const amountCents = amountOf(claim, ['credit'])?.amountCents ?? named?.amountCents;
+    if ((cycleOf(state, res.occurrence)?.credits ?? []).some((c) => c.id === id)) return [];
+    return [{
+      kind: 'note_credit', occurrence: res.occurrence, id, on: claim.effectiveDate,
+      ...(amountCents === undefined ? {} : { amountCents }),
+      ...(claim.confirmationNumber === undefined ? {} : { number: claim.confirmationNumber }),
+      ...(byBill.size > 1 ? { shared: true as const } : {}),
+    }];
+  });
+}
+
 /** A dated zero closes only when the combined balance on that date, including later ends,
  * owes nothing. Read without a dominating closure; only an older statement closure can be lifted. */
 function zeroStatementChanges(
@@ -1029,41 +1134,77 @@ function zeroStatementChanges(
   return [...(lift ? [clear] : []), zero];
 }
 
+/**
+ * Whether one of a cycle's own statements gives it its amount (C12): the newest that gives one above $0.00, and of one
+ * date the larger, whichever is read last. One with no day at all gives it only where no dated one does. One read again
+ * gives nothing new, so the user's later word on the whole bill stands.
+ */
+function givesFigure(cs: CycleState | undefined, amountCents: Cents, day: CivilDate | undefined): boolean {
+  if (amountCents <= 0) return false;
+  const amounts = ownStated(cs).filter((f) => f.amountCents > 0);
+  if (cs?.settledAmount !== undefined && amounts.some((f) => f.amountCents === amountCents && f.asOf === day)) return false;
+  const dated = [
+    ...amounts.flatMap((f) => (f.asOf === undefined ? [] : [{ on: f.asOf, cents: f.amountCents }])),
+    ...(cs?.expected !== undefined && cs.expected.amountCents > 0 && amounts.length === 0 && cs.statementDate !== undefined
+      ? [{ on: cs.expected.asOf ?? cs.statementDate, cents: cs.expected.amountCents }] : []),
+  ];
+  if (day === undefined) return dated.length === 0;
+  return !dated.some((f) => f.on > day || (f.on === day && f.cents > amountCents));
+}
+
+/** What a statement gives is kept (`note_stated`), where it does not give the cycle its amount and is not kept already. */
+function noteStated(key: OccurrenceKey, cs: CycleState | undefined, amountCents: Cents, day: CivilDate | undefined, marks: { sent?: true; undated?: true }): Change[] {
+  const kept = ownStated(cs);
+  const with_ = withStated(kept, { amountCents, ...(day === undefined ? {} : { asOf: day, ...marks }) });
+  if (stableStringify(with_) === stableStringify(kept)) return [];
+  return [{ kind: 'note_stated', occurrence: key, amountCents, ...(day === undefined ? {} : { statementDate: day, ...marks }) }];
+}
+
 function statementChanges(facts: StatementFacts, claim: ClaimView, res: CandidateResolution, state: EngineState, env: DecideEnv, out: Built): void {
   const bill = res.cand.bill;
   const billId = res.cand.view.billId;
   const sets = (facts.amount === 'qualifying' || facts.amount === 'qualifying_zero') && facts.agrees && !facts.uncertain &&
     (!facts.templateBinding || facts.stampFresh);
   const chosen = statementAmount(claim, bill);
+  const given = sets ? chosen?.amountCents : undefined;
   const minimum = amountOf(claim, ['minimum_due']);
+  const cs = cycleOf(state, res.occurrence);
+  // Only a statement or sent date opens the window; a due date cannot stand for the statement's (cycles 5, 6).
+  const statementDate = statementDateOf(claim);
+  // Its figures are as of that date or, where it prints only a due date, of the day its email was sent (C12, rule 9).
+  const day = statementDate ?? env.observation.sentOn;
+  const marks = marksOf(claim, res);
+  // A statement older than one of the same cycle opens no window: the newer did (03 "A newer statement replaces the
+  // assertion"; A25 (1)). One whose date can't be read can't be shown newer, so it counts as older (A26 (4)).
+  const olderStatement = cs?.statementDate !== undefined && (statementDate === undefined || statementDate < cs.statementDate);
+  // It changes the cycle's balance only when it is not older than anything the balance already rests on, a newer past due
+  // included, so reading order never settles a cycle a newer statement says still owes (03 "Arrival order never decides
+  // what happened to the money"; cycle 13, A27). The cycle's amount and minimum follow its own statements alone (C12).
+  const staleBalance = olderThanBalance(state, res.occurrence, day);
   const change: { -readonly [K in keyof Extract<Change, { kind: 'apply_statement' }>]: Extract<Change, { kind: 'apply_statement' }>[K] } = {
     kind: 'apply_statement', occurrence: res.occurrence,
   };
-  // Only a statement or sent date opens the window; a due date cannot stand for the statement's (cycles 5, 6).
-  const statementDate = statementDateOf(claim);
-  if (statementDate !== undefined) change.statementDate = statementDate;
-  // A statement older than one of the same cycle opens no window: the newer did (03 "A newer statement replaces the
-  // assertion"; A25 (1)). One whose date can't be read can't be shown newer, so it counts as older (A26 (4)).
-  const stored = cycleOf(state, res.occurrence)?.statementDate;
-  const olderStatement = stored !== undefined && (statementDate === undefined || statementDate < stored);
-  // Its balance (expected amount, minimum due, "nothing due") changes the cycle only when it is not older than
-  // anything the cycle's balance already rests on, a newer past due included, so reading order never settles a cycle
-  // a newer statement says still owes (03 "Arrival order never decides what happened to the money"; cycle 13, A27).
-  const staleBalance = olderThanBalance(state, res.occurrence, statementDate);
-  if (sets && chosen?.amountCents !== undefined && !staleBalance) {
-    const basis = bill.cardTarget === 'minimum_due' && chosen.meaning === 'minimum_due' ? 'minimum_due' : 'statement';
-    change.expected = { amountCents: chosen.amountCents, basis };
-    if (minimum?.amountCents !== undefined && qualifies(minimum, res.cand)) change.minimumDueCents = minimum.amountCents;
+  if (statementDate !== undefined && !olderStatement) change.statementDate = statementDate;
+  if (given !== undefined && (given === 0 ? !staleBalance : givesFigure(cs, given, day))) {
+    change.expected = { amountCents: given, basis: bill.cardTarget === 'minimum_due' && chosen?.meaning === 'minimum_due' ? 'minimum_due' : 'statement' };
   }
-  if (!olderStatement) out.changes.push(change);
-  const cs = cycleOf(state, res.occurrence);
+  const minimumAsOf = cs?.minimumDue === undefined ? undefined : cs.minimumDue.asOf ?? cs.statementDate;
+  if (given !== undefined && minimum?.amountCents !== undefined && qualifies(minimum, res.cand) &&
+    (minimumAsOf === undefined || (day !== undefined && day >= minimumAsOf))) change.minimumDueCents = minimum.amountCents;
+  if (change.expected !== undefined || change.minimumDueCents !== undefined) {
+    if (change.statementDate === undefined && day !== undefined) change.figuresAsOf = day;
+    if (statementDate === undefined && day !== undefined) change.figuresSent = true;
+    if (statementDate !== undefined && marks.undated === true) change.undated = true;
+  }
+  if (!olderStatement || change.expected !== undefined || change.minimumDueCents !== undefined) out.changes.push(change);
+  if (given !== undefined && change.expected === undefined) out.changes.push(...noteStated(res.occurrence, cs, given, day, marks));
   const assertion = cs?.balanceAssertion;
-  const amount = change.expected?.amountCents;
+  const amount = staleBalance ? undefined : given;
   // An equal-date, equal-figure repeat keeps the financial basis after a later return.
   // The independent own statement date, expected amount and minimum still apply above.
-  const sameFigure = statementDate !== undefined && (statementClosure(cs) && cs?.closedAsOf === statementDate
-    ? amount === 0 : assertion?.statementDate === statementDate && assertion.amountCents === amount);
-  const replace = statementDate !== undefined && assertion !== undefined && assertion.statementDate < statementDate;
+  const sameFigure = day !== undefined && (statementClosure(cs) && cs?.closedAsOf === day
+    ? amount === 0 : assertion?.statementDate === day && assertion.amountCents === amount);
+  const replace = day !== undefined && assertion !== undefined && assertion.statementDate < day;
   if (amount !== undefined && amount > 0 && !sameFigure) {
     const lift = cs?.closedBy === 'nothing_due';
     if (lift) out.changes.push({ kind: 'clear_closure', occurrence: res.occurrence });
@@ -1073,7 +1214,7 @@ function statementChanges(facts: StatementFacts, claim: ClaimView, res: Candidat
   }
   if (!res.cand.view.statementSeen) out.changes.push({ kind: 'update_binding', bindingId: res.cand.view.bindingId, set: { statementSeen: true } });
   if (amount === 0 && !sameFigure) {
-    out.changes.push(...zeroStatementChanges(state, res.occurrence, statementDate, 'nothing_due', replace));
+    out.changes.push(...zeroStatementChanges(state, res.occurrence, day, 'nothing_due', replace));
   }
   // 03 "Old open cycles": an explicit $0.00 past due from an Auto-eligible template's past-due locator.
   const zeroPastDue = claim.amounts.find((a) => a.meaning === 'past_due' && a.amountCents === 0 && a.currency === 'usd');
@@ -1118,9 +1259,13 @@ function pastDueChanges(rule: OutcomeRule, claim: ClaimView, res: CandidateResol
   if (occ === null) return;
   const billId = res.cand.view.billId;
   const amount = amountOf(claim, ['past_due'])?.amountCents ?? 0;
-  // A balance is asserted only as of a date the statement gives; a due date never stands for it (cycle 6, P1).
+  // A balance is asserted only as of a date the statement gives; a due date never stands for it (cycle 6, P1). A notice
+  // older than the balance, or that payments answered, is kept and moves none (C12).
   const statementDate = statementDateOf(claim);
-  if (statementDate !== undefined) out.changes.push({ kind: 'set_balance_assertion', occurrence: occ, amountCents: amount, statementDate });
+  out.changes.push(...noteOwed(occ, claim, res, state));
+  if (statementDate !== undefined && belowShown(occ, claim, state)) {
+    out.changes.push({ kind: 'set_balance_assertion', occurrence: occ, amountCents: amount, statementDate });
+  }
   if (rule.outcome === 'reopen' && cycleOf(state, occ)?.closedBy !== undefined) out.changes.push({ kind: 'clear_closure', occurrence: occ });   // the past due's own balance follows
   out.changes.push(...endHold(state, occ));
   if (rule.outcome === 'reopen') {
@@ -1144,6 +1289,153 @@ function correctionOutcome(rule: OutcomeRule, claim: ClaimView, res: CandidateRe
   out.effects.push(monitoring(event, priority, billId, res.occurrence));
 }
 
+// ---------------------------------------------------------------------------------------------
+// The balance question (C12, "Two figures", "The question")
+
+/** The bills a unit's owner names. */
+function billsOf(unit: Unit): string[] {
+  const o = unit.owner;
+  return [...new Set((o.kind === 'single' ? [o.res] : o.kind === 'several' ? o.list : []).map((r) => r.cand.view.billId))];
+}
+
+const monthsOf = (state: EngineState, billId: string): OccurrenceKey[] =>
+  state.host.find((b) => b.billId === billId)?.occurrences.map((o) => o.key) ?? [];
+
+/**
+ * The closures of a bill's cycles that no longer stand (C12): a statement's closure stands only while no payment it may
+ * have reflected has ended since, and while its $0.00, read as the balance of its day, leaves nothing owed. The cycle then
+ * rests on that $0.00. S6 applies it after a change made in BillTap too, before it asks `balanceQuestion`.
+ */
+export function closuresThatFall(state: EngineState, billId: string): Change[] {
+  return monthsOf(state, billId).flatMap((key) => {
+    const lifted = statementClosureAsBalance(state, key);
+    const asOf = cycleOf(state, key)?.closedAsOf;
+    if (lifted.length === 0 || asOf === undefined) return [];
+    const falls = anyEndedSince(key, state, asOf) || combinedOf(key, applyChanges(state, lifted, -1))?.remainingCents !== 0;
+    return falls ? lifted : [];
+  });
+}
+
+function withClosureLifted(built: Built, state: EngineState, unit: Unit): Built {
+  if (built.changes.length === 0) return built;
+  const after = applyChanges(state, built.changes, -1);
+  return { ...built, changes: [...built.changes, ...billsOf(unit).flatMap((b) => closuresThatFall(after, b))] };
+}
+
+/** A cycle that a change leaves with two figures it did not have before, and the card that asks. */
+export interface BalanceQuestion {
+  readonly occurrence: OccurrenceKey;
+  readonly atLeastCents: Cents;
+  readonly remainingCents: Cents;
+  readonly card: CardSpec;
+}
+
+/** The payment of a cycle that came back last, which its question names. */
+function lastCameBack(state: EngineState, key: OccurrenceKey): Pick<CardSpec, 'amountCents' | 'paidOn' | 'attempts' | 'payments'> {
+  const facts = cycleFacts(key, state);
+  const emails = facts.emailPayments.flatMap((e) => (e.endedOn === null || e.status === 'accepted' ? []
+    : [{ on: e.endedOn, card: { amountCents: e.amountCents, paidOn: e.paidOn, attempts: [refTo(e.ref)] } }]));
+  const entries = facts.overlays.flatMap((o) => {
+    const p = findOccurrence(state, key)?.occurrence.payments.find((x) => x.paymentId === o.paymentId);
+    if (o.status !== 'failed' || o.failedOn === undefined || p === undefined || facts.emailPayments.some((e) => e.linkedTo === o.paymentId)) return [];
+    return [{ on: o.failedOn, card: { amountCents: o.amountCents ?? p.amountCents, paidOn: o.paidOn ?? p.paidOn, payments: [o.paymentId] } }];
+  });
+  return [...emails, ...entries].reduce<{ on: CivilDate; card: Pick<CardSpec, 'amountCents' | 'paidOn' | 'attempts' | 'payments'> } | undefined>(
+    (last, x) => (last === undefined || x.on >= last.on ? x : last), undefined)?.card ?? {};
+}
+
+const samePair = (a: CombinedCycle | undefined, b: CombinedCycle): boolean =>
+  a?.atLeastCents === b.atLeastCents && a?.remainingCents === b.remainingCents;
+
+/**
+ * The questions a change raises (C12, "The question"): one for each month of the bill that it leaves with two figures the
+ * month did not have before. It reads the two states alone, so S6 asks through it after a change made in BillTap too.
+ */
+export function balanceQuestion(before: EngineState, after: EngineState, billId: string): BalanceQuestion[] {
+  return monthsOf(after, billId).flatMap((occurrence) => {
+    const now = combinedOf(occurrence, after);
+    if (now?.atLeastCents === undefined || samePair(combinedOf(occurrence, before), now)) return [];
+    const { atLeastCents, remainingCents } = now;
+    return [{
+      occurrence, atLeastCents, remainingCents,
+      card: {
+        kind: 'balance_check', billIds: [billId], occurrences: [occurrence], actions: ['still_paid', 'balance_is', 'not_yet'],
+        ...lastCameBack(after, occurrence), verified: true, priority: 'high',
+        wording: { reasonCode: 'balance_unconfirmed', params: { at_least: atLeastCents, at_most: remainingCents } },
+      },
+    }];
+  });
+}
+
+/**
+ * The user's answer to a cycle's question (C12): what the biller shows, as of the day the user looked; "Nothing due" is
+ * $0.00. It keeps the payments that BillTap counts then, the amounts dated that day that it has read and, where the answer
+ * is below them, the least and the most that BillTap has the cycle owing.
+ */
+export function balanceAnswer(state: EngineState, occurrence: OccurrenceKey, amountCents: Cents, on: CivilDate): Change {
+  const cs = cycleOf(state, occurrence);
+  const now = combinedOf(occurrence, state);
+  const least = now?.atLeastCents ?? now?.remainingCents ?? 0;
+  const most = now?.remainingCents ?? 0;
+  const zeros = [cs?.balanceAssertion?.amountCents === 0 ? cs.balanceAssertion.statementDate : undefined, cs?.closedAsOf].includes(on) ? [0] : [];
+  const read = [...ownStated(cs), ...(cs?.shownOwed ?? [])].filter((f) => f.asOf === on).map((f) => f.amountCents);
+  return {
+    kind: 'answer_balance', occurrence, amountCents, on, counted: countedNames(occurrence, state),
+    read: [...new Set([...read, ...zeros])].sort((a, b) => a - b),
+    ...(least > amountCents ? { least } : {}), ...(most > amountCents ? { most } : {}),
+  };
+}
+
+/** Whether a cycle had a figure of its own before: its first statement is its ordinary opening (C12, "Never in silence"). */
+function hadFigures(cs: CycleState | undefined): boolean {
+  return cs !== undefined && (ownStated(cs).length > 0 || cs.expected !== undefined || cs.balanceAssertion !== undefined || cs.closedBy !== undefined);
+}
+
+/**
+ * The cards and events of a decision that leaves a month with two figures, or a paid one owing (C12, "The question",
+ * "Never in silence"). A return's question with $0.00 as its lower figure says only that the payment failed; any other
+ * claim's asks for a look. Where the lower figure is above $0.00 the bill is owed in every reading, so the events are the
+ * ones that figure raises. A refund that raises the question has this card in place of its own.
+ */
+function withBalanceCheck(built: Built, state: EngineState, unit: Unit, rule: OutcomeRule, reasons: Reason[]): Built {
+  if (built.changes.length === 0) return built;
+  const after = applyChanges(state, built.changes, -1);
+  const own = unit.owner.kind === 'single' ? occurrenceForUnit(unit, unit.owner.res) : null;
+  const cards = built.cards.slice();
+  const effects = built.effects.slice();
+  const isReturn = unit.kind === 'failed' || unit.kind === 'returned' || unit.kind === 'cancelled';
+  const drop = (event: Effect['event'], key: OccurrenceKey): boolean => {
+    const i = effects.findIndex((e) => e.event === event && e.occurrence === key);
+    if (i >= 0) effects.splice(i, 1);
+    return i >= 0;
+  };
+  for (const billId of billsOf(unit)) {
+    const asked = balanceQuestion(state, after, billId);
+    for (const q of asked) {
+      if (unit.kind === 'credit' && q.occurrence === own) {
+        const i = cards.findIndex((c) => c.kind === 'refund_matches');
+        if (i >= 0) cards.splice(i, 1);
+      }
+      cards.push(q.card);
+      reasons.push({ code: 'balance_unconfirmed', params: { at_least: q.atLeastCents, at_most: q.remainingCents } });
+      if (q.atLeastCents > 0) continue;
+      if (isReturn && q.occurrence === own) {
+        if (rule.outcome === 'reopen' && drop('payment_reopened', q.occurrence)) effects.unshift(monitoring('payment_failed', 'high', billId, q.occurrence));
+      } else {
+        drop('payment_reopened', q.occurrence);
+        effects.push(monitoring('payment_needs_review', 'medium', billId, q.occurrence));
+      }
+    }
+    if (unit.kind !== 'statement') continue;
+    for (const key of monthsOf(after, billId)) {
+      const now = combinedOf(key, after);
+      const paid = combinedOf(key, state)?.settled === true && now !== undefined && now.remainingCents > 0 && now.atLeastCents !== 0;
+      if (paid && (key !== own || hadFigures(cycleOf(state, key)))) effects.push(monitoring('payment_reopened', 'high', billId, key));
+    }
+  }
+  return { changes: built.changes, cards, effects };
+}
+
 /** Capture the original unit and both lookup populations; of the email's other events, keep the related ones, each whole. */
 function contextOf(unit: Unit, evaluation: EngineState, selection: EngineState, env: DecideEnv): DecisionContext {
   const state = canonicalState(stateOf(evaluation));
@@ -1162,6 +1454,7 @@ function contextOf(unit: Unit, evaluation: EngineState, selection: EngineState, 
     observation: {
       id: env.observation.id, location: env.observation.location, setAside: env.observation.setAsideReason !== undefined,
       ...(env.observation.sentAt !== undefined ? { sentAt: env.observation.sentAt } : {}),
+      ...(env.observation.sentOn !== undefined ? { sentOn: env.observation.sentOn } : {}),
     },
     otherEvents: env.events
       .filter((e) => e.eventIndex !== unit.event.eventIndex && e.interpretations.some((i) => bindingIds.has(i.binding.bindingId)))

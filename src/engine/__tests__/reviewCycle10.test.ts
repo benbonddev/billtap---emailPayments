@@ -40,7 +40,7 @@ describe('[logic] code review cycle 10: a corrected entry that failed', () => {
   it('[03 "Balance as of the statement": "a return dated after the statement adds its amount back"] the amount added back is the payment as the user corrected it', () => {
     const host = occ('bill-A', '2026-11-15', { owed: 9500, payments: [{ paymentId: 'p-1', amountCents: 10000, paidOn: '2026-11-10' }] });
     const r = combineFacts(host, {
-      emailPayments: [], toCheck: [], revision: 1, balanceAsOf: { amountCents: 0, asOf: '2026-11-12' },
+      emailPayments: [], toCheck: [], revision: 1, amountKind: 'fixed', figuresShown: [], balanceAsOf: { amountCents: 0, asOf: '2026-11-12' },
       overlays: [{ paymentId: 'p-1', status: 'confirmed', amountCents: 9500 }, { paymentId: 'p-1', status: 'failed', failedOn: '2026-11-14' }],
     });
     expect(r.remainingCents).toBe(9500);

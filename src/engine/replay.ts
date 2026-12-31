@@ -40,6 +40,7 @@ export function replayProposal(storedVerdict: Verdict, inputs: DecisionInputs): 
       id: ctx.observation.id, location: ctx.observation.location, verdict,
       ...(ctx.observation.setAside ? { setAsideReason: 'replayed' } : {}),
       ...(ctx.observation.sentAt !== undefined ? { sentAt: ctx.observation.sentAt } : {}),
+      ...(ctx.observation.sentOn !== undefined ? { sentOn: ctx.observation.sentOn } : {}),
     },
     copyOf: ctx.copyOf,
     freshness: ctx.freshness,

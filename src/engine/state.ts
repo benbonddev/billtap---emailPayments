@@ -4,7 +4,9 @@
 
 import type { OccurrenceKey } from '../core/types';
 import type { Allocation, CycleState, Overlay, PaymentAttempt } from '../records/records';
-import { canonicalState } from './canonical';
+import { canonicalState, ownStated, withCredits, withStated } from './canonical';
+import type { DatedFigure } from './canonical';
+import { stableStringify } from '../core/digest';
 import type { Change, EngineState, RecordRef } from './types';
 
 /** The ID a new record takes inside one decide call; S6 renames it `${decisionId}:${local}`. */
@@ -27,8 +29,50 @@ type Mutable<T> = { -readonly [K in keyof T]: T[K] };
 /** The email-side fields of a cycle that a lineage move carries to the replacing occurrence (DD-09). */
 const MOVED_FIELDS = [
   'statementDate', 'expected', 'minimumDue', 'settledAmount', 'closedBy', 'closedAsOf', 'balanceAssertion', 'closedRedacted',
-  'openRedacted', 'holdEndsAt', 'backupReminderAt',
+  'openRedacted', 'holdEndsAt', 'backupReminderAt', 'shownOwed', 'ownStated', 'credits', 'answered',
 ] as const satisfies readonly (keyof CycleState)[];
+
+/** What an answer or a statement leaves of a closure: nothing. */
+function reopen(cs: Mutable<CycleState>): void {
+  delete cs.closedBy;
+  delete cs.closedAsOf;
+}
+
+/** The day and the marks of a figure, as a change gives them (C12, rule 9). */
+function figureOf(amountCents: number, asOf: string | undefined, sent: true | undefined, undated: true | undefined): DatedFigure {
+  return {
+    amountCents, ...(asOf === undefined ? {} : { asOf }), ...(sent === undefined ? {} : { sent }),
+    ...(undated === undefined ? {} : { undated }),
+  };
+}
+
+/** An amount with its day made plain: the cycle's statement date where it has none of its own. */
+function dayFrom<A extends { asOf?: string }>(given: A, statementDate: string | undefined): A {
+  return given.asOf !== undefined || statementDate === undefined ? given : { ...given, asOf: statementDate };
+}
+
+/** An amount with a day of its own only where that is not the cycle's statement date. */
+function dayUnless<A extends { asOf?: string }>(given: A, statementDate: string | undefined): A {
+  if (given.asOf === undefined || given.asOf !== statementDate) return given;
+  const { asOf: _asOf, ...rest } = given;
+  return rest as A;
+}
+
+/** Keeps what a cycle's own statements gave: as a set only where its amount and its day do not say it all (`ownStated`). */
+function keepStated(cs: Mutable<CycleState>, figures: readonly DatedFigure[]): void {
+  delete cs.ownStated;
+  if (stableStringify(ownStated(cs)) !== stableStringify(figures)) cs.ownStated = figures.slice();
+}
+
+/**
+ * The sets of two cycles joined (DD-09: a replaced occurrence's figures move to the one that replaces it, beside what it
+ * already holds). The other fields are the replaced cycle's where it has them.
+ */
+function joinSets(cs: Mutable<CycleState>, from: CycleState): void {
+  if (from.shownOwed !== undefined) cs.shownOwed = from.shownOwed.reduce(withStated, cs.shownOwed ?? []);
+  if (from.ownStated !== undefined) cs.ownStated = from.ownStated.reduce(withStated, cs.ownStated ?? []);
+  if (from.credits !== undefined) cs.credits = from.credits.reduce(withCredits, cs.credits ?? []);
+}
 
 /** The cycle's state, or a fresh one from the host read (the app writes it before anything that belongs to the cycle). */
 export function cycleStateOrNew(state: EngineState, key: OccurrenceKey): CycleState {
@@ -143,14 +187,51 @@ export function applyChanges(supplied: EngineState, changes: readonly Change[], 
         break;
       case 'apply_statement':
         updateCycle(c.occurrence, (cs) => {
+          const stated = ownStated(cs).slice();
+          const asOf = c.figuresAsOf ?? c.statementDate;
+          const dated = asOf === undefined ? {} : { asOf };
+          if (cs.expected !== undefined) cs.expected = dayFrom(cs.expected, cs.statementDate);
+          if (cs.minimumDue !== undefined) cs.minimumDue = dayFrom(cs.minimumDue, cs.statementDate);
           if (c.statementDate !== undefined) cs.statementDate = c.statementDate;
           if (c.expected !== undefined) {
-            cs.expected = { amountCents: c.expected.amountCents, basis: c.expected.basis, decisionId: null };
-            delete cs.settledAmount;
+            // A $0.00 replaces no statement's amount and keeps the user's (C12, "One order over the cycle's own statements").
+            if (c.expected.amountCents > 0 || cs.expected === undefined || cs.expected.amountCents === 0) {
+              cs.expected = { amountCents: c.expected.amountCents, basis: c.expected.basis, decisionId: null, ...dated };
+            }
+            if (c.expected.amountCents > 0) delete cs.settledAmount;
+            const sent = c.figuresSent ?? c.undated;
+            stated.splice(0, stated.length, ...withStated(stated, figureOf(c.expected.amountCents, asOf, sent, c.undated)));
           }
-          if (c.minimumDueCents !== undefined) cs.minimumDue = { amountCents: c.minimumDueCents, decisionId: null };
+          if (c.minimumDueCents !== undefined) cs.minimumDue = { amountCents: c.minimumDueCents, decisionId: null, ...dated };
+          if (cs.expected !== undefined) cs.expected = dayUnless(cs.expected, cs.statementDate);
+          if (cs.minimumDue !== undefined) cs.minimumDue = dayUnless(cs.minimumDue, cs.statementDate);
+          keepStated(cs, stated);
         });
         break;
+      case 'note_stated':
+        updateCycle(c.occurrence, (cs) => {
+          keepStated(cs, withStated(ownStated(cs), figureOf(c.amountCents, c.statementDate, c.sent, c.undated)));
+        });
+        break;
+      case 'note_owed':
+        updateCycle(c.occurrence, (cs) => {
+          cs.shownOwed = withStated(cs.shownOwed ?? [], { ...figureOf(c.amountCents, c.statementDate, c.sent, c.undated), asOf: c.statementDate });
+        });
+        break;
+      case 'note_credit': {
+        const { kind: _kind, occurrence, ...credit } = c;
+        updateCycle(occurrence, (cs) => { cs.credits = withCredits(cs.credits ?? [], credit); });
+        break;
+      }
+      case 'answer_balance': {
+        const { kind: _kind, occurrence, ...answer } = c;
+        updateCycle(occurrence, (cs) => {
+          reopen(cs);
+          cs.balanceAssertion = { amountCents: c.amountCents, statementDate: c.on, decisionId: null };
+          cs.answered = { ...answer, counted: answer.counted.slice(), read: answer.read.slice() };
+        });
+        break;
+      }
       case 'set_balance_assertion':
         updateCycle(c.occurrence, (cs) => {
           cs.balanceAssertion = { amountCents: c.amountCents, statementDate: c.statementDate, decisionId: null };
@@ -164,10 +245,7 @@ export function applyChanges(supplied: EngineState, changes: readonly Change[], 
         });
         break;
       case 'clear_closure':
-        updateCycle(c.occurrence, (cs) => {
-          delete cs.closedBy;
-          delete cs.closedAsOf;
-        });
+        updateCycle(c.occurrence, reopen);
         break;
       case 'set_hold':
         // The hold's instants are S4's (S3 notes, item 2); S3 records nothing on the cycle for it.
@@ -187,10 +265,13 @@ export function applyChanges(supplied: EngineState, changes: readonly Change[], 
         const from = cycles.find((cs) => cs.occurrence === c.from);
         if (from === undefined) break;
         updateCycle(c.to, (cs) => {
+          const held = { shownOwed: cs.shownOwed, ownStated: cs.ownStated, credits: cs.credits };
           for (const field of MOVED_FIELDS) {
             const value = from[field];
             if (value !== undefined) (cs as Record<string, unknown>)[field] = value;
           }
+          for (const [field, value] of Object.entries(held)) if (value !== undefined) (cs as Record<string, unknown>)[field] = value;
+          joinSets(cs, from);
         });
         updateCycle(c.from, (cs) => {
           for (const field of MOVED_FIELDS) delete (cs as Record<string, unknown>)[field];

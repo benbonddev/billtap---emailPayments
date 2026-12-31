@@ -249,7 +249,7 @@ describe('[logic] S-28 SEQ-13: a past-due statement dated Monday, arriving Wedne
     expect({ billId: pd.billId, occurrence: pd.occurrence }).toEqual({ billId: 'bill-A', occurrence: OCT });
     expectAcceptedSigner(pd);
     expect(pd.reasons.map((r) => r.code)).toContain('not_contradicted');
-    expect(pd.changes).toEqual([]);
+    expect(pd.changes).toEqual([{ kind: 'note_owed', occurrence: OCT, amountCents: 10000, statementDate: '2026-10-19' }]);
     expect(pd.effects).toEqual([]);
     expect(pd.cards).toEqual([]);
   });
@@ -265,6 +265,7 @@ describe('[logic] S-28 SEQ-13: a past-due statement dated Monday, arriving Wedne
     expect(changesOf(pd, 'set_balance_assertion')).toContainEqual(expect.objectContaining({
       occurrence: OCT, amountCents: 10000, statementDate: '2026-10-21',
     }));
+    expect(changesOf(pd, 'note_owed')).toEqual([{ kind: 'note_owed', occurrence: OCT, amountCents: 10000, statementDate: '2026-10-21' }]);
     expectNoChangeOfKind(pd, 'set_attempt_status', 'reverse_allocation');
     expect(effectsOf(pd)).toEqual([['payment_reopened', 'high']]);
     expectCard(only(pd.cards), { kind: 'past_due_after_payments', actions: ['didnt_go_through', 'will_pay'], priority: 'high', verified: true });

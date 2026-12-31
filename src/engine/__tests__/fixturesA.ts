@@ -474,3 +474,19 @@ export function expectCard(card: CardSpec | undefined, e: CardExpect): void {
 export function expectAcceptedSigner(p: DecisionProposal, domain = 'acmepower.example'): void {
   expect(p.acceptedSigner).toBe(domain);
 }
+
+/** The record a verified refund leaves on its cycle, whatever the engine names it. */
+export function creditNote(occurrence: string, on: string, amountCents?: number, number?: string): Change {
+  return {
+    kind: 'note_credit', occurrence, id: expect.any(String) as string, on,
+    ...(amountCents === undefined ? {} : { amountCents }), ...(number === undefined ? {} : { number }),
+  };
+}
+
+/** The question a decision asks about a cycle whose balance the emails leave with two figures. */
+export function expectBalanceCheck(p: DecisionProposal, occurrence: string, least: number, most: number): CardSpec {
+  const card = only(p.cards.filter((c) => c.kind === 'balance_check'));
+  expect(card).toMatchObject({ occurrences: [occurrence], verified: true, wording: { reasonCode: 'balance_unconfirmed', params: { at_least: least, at_most: most } } });
+  sameSet(card.actions, ['still_paid', 'balance_is', 'not_yet']);
+  return card;
+}
