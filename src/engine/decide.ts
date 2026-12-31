@@ -598,7 +598,8 @@ function repeatsForSkipped(key: OccurrenceKey, claim: ClaimView, res: CandidateR
   const marks = marksOf(claim, res);
   const cs = cycleOf(state, key);
   if (cs?.closedBy !== 'skipped' || amount === undefined) return false;
-  const kept = (cs.shownOwed ?? []).some((x) => x.amountCents === amount && x.asOf === statementDateOf(claim));
+  // A kept figure whose email printed no statement date was a reminder, so a dated email of its day is another one.
+  const kept = (cs.shownOwed ?? []).some((x) => x.amountCents === amount && x.asOf === statementDateOf(claim) && (x.sent !== true || marks.sent === true));
   return kept || (marks.sent === true && pastDueToldAgain(state, key, amount, claim.effectiveDate, marks.undated === true));
 }
 

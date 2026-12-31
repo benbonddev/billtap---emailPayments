@@ -159,6 +159,10 @@ interface Fall {
 export interface Bill {
   readonly months: readonly Neighbour[];
   readonly memo: Map<string, unknown>;
+  /** Only an answer given before this day shows a fall (`answeredBefore`). */
+  readonly answersBefore: number;
+  /** The bill as an answer of each day is worked out from it, once for the whole bill. */
+  readonly forAnswers: Map<number, Bill>;
 }
 
 /** Work kept for the state it was worked out from: a state is never changed in place. */
@@ -170,7 +174,7 @@ export function billOfState(state: EngineState, billId: string): Bill {
   const found = known.get(billId);
   if (found !== undefined) return found;
   const occurrences = otherMonths(state.host.find((b) => b.billId === billId));
-  const bill: Bill = { months: occurrences.map((_o, i) => neighbourOf(state, occurrences, i)), memo: new Map() };
+  const bill: Bill = { months: occurrences.map((_o, i) => neighbourOf(state, occurrences, i)), memo: new Map(), answersBefore: Infinity, forAnswers: new Map() };
   known.set(billId, bill);
   return bill;
 }
@@ -287,6 +291,20 @@ function recordedAfter(m: Month, on: number, figure: Cents, fall: Cents): Cents 
   return choices(late.filter((p) => p.cents !== figure)).some((some) => some.length > 0 && total(some) === fall) ? fall : 0;
 }
 
+/**
+ * The bill as an answer of a day is worked out from it: what an answer shows rests on the answers of earlier days alone, so
+ * two of one day, or one beside another figure of its day, never wait for each other. It is the same whichever bill it is
+ * asked from: one that counts the answers before a later day asks only for an earlier one, and what is before both days is
+ * what is before the earlier. So each day is worked out once, however many months the user has answered.
+ */
+function answeredBefore(bill: Bill, day: number): Bill {
+  const known = bill.forAnswers.get(day);
+  if (known !== undefined) return known;
+  const before: Bill = { ...bill, memo: new Map(), answersBefore: day };
+  bill.forAnswers.set(day, before);
+  return before;
+}
+
 /** The falls of a month's figures before a day, in date order (rule 14); a skip as $0.00 last. */
 function fallsOf(bill: Bill, i: number, before: number, skips: boolean): readonly Fall[] {
   return remembered(bill, `falls|${i}|${before}|${skips}`, () => {
@@ -306,8 +324,8 @@ function fallsOf(bill: Bill, i: number, before: number, skips: boolean): readonl
       } else if (g.cents === 0 && !m.payments.some((p) => p.on <= g.on && stoodOn(p, g.on))) out.push({ on: g.on, cents: Infinity, source: g.source });
     }
     const a = m.answer;
-    if (a !== undefined && a.on < before && a.most !== undefined) {
-      const cents = a.most - a.cents - leftAlready(bill, i, a.on + AFTER);
+    if (a !== undefined && a.on < before && a.on < bill.answersBefore && a.most !== undefined) {
+      const cents = a.most - a.cents - leftAlready(answeredBefore(bill, a.on), i, a.on + AFTER);
       if (cents > 0) out.push({ on: a.on, cents, source: 'answer', ...(a.least === undefined ? {} : { least: a.least - a.cents }) });
     }
     if (n.skipped && skips) {
@@ -322,11 +340,13 @@ function fallsOf(bill: Bill, i: number, before: number, skips: boolean): readonl
 
 /**
  * What came back of a month and has already left it with a later month's doubt (rule 14, "What was left over came back"):
- * only what came back after the newest figure that said how much the month owes, for that figure counts what came before.
+ * only what came back after the newest figure that said how much the month owes, the user's answer among them, for that figure
+ * counts what came before.
  */
 function leftAlready(bill: Bill, i: number, before: number): Cents {
   const m = (bill.months[i] as Neighbour).month;
-  const shown = newest([...m.notices, ...m.own.filter((g) => g.cents > 0)].map((g) => g.on).filter((d) => d < before));
+  const answered = m.answer !== undefined && m.answer.on < bill.answersBefore ? [m.answer.on] : [];
+  const shown = newest([...[...m.notices, ...m.own.filter((g) => g.cents > 0)].map((g) => g.on), ...answered].filter((d) => d < before));
   return Math.max(0, ...bill.months.map((_m, n) => (n === i ? 0
     : total(carriedInto(bill, n, before, false).filter((c) => c.from === i && c.endedOn !== null && c.endedOn > shown)))));
 }
@@ -477,11 +497,10 @@ function movedFor(bill: Bill, i: number, before: number, skips: boolean): { out:
         const standing = notClearSince(reached, me, before);
         if (word > -Infinity && standing.length > 0) push(shown, Math.min(f.cents, total(standing)), Math.max(...standing.map((p) => p.on)), true);
         // Shown clear before that word, a month stays clear while a later one may be short of it, or once one is shown clear
-        // after the word. Else the last of them may be, by what was paid on it while the skipped month was open.
+        // after the word. Else the last of them may be.
         const later = bill.months.slice(i + 1).some((n, y) => notClearSince(reachedBySkip(bill, x, i + 1 + y, before), n, before).length > 0);
         const ended = bill.months.slice(x + 1).some((n) => clearDays(n, before).some((d) => d > word));
-        const cleared = later || ended ? [] : reached.filter((p) =>
-          (p.endedOn === null || p.endedOn >= before) && !standing.includes(p) && openBefore(bill, x, p.on, false) > 0);
+        const cleared = later || ended ? [] : reached.filter((p) => (p.endedOn === null || p.endedOn >= before) && !standing.includes(p));
         if (word > -Infinity && cleared.length > 0) push(shown, Math.min(f.cents, total(cleared)), word, true);
         continue;
       }

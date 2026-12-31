@@ -5,9 +5,12 @@
 import type { Change, DecisionProposal, EngineState } from '../types';
 import type { CycleState } from '../../records/records';
 import { combinedOf, otherMonthsOwe } from '../combine';
+import { billOfState } from '../months';
+import type { Bill } from '../months';
 import { MAY, OCTOBER, figures, keyOf, lettersOf, monthsNamed, opening, playAsking, sectionsOf } from './balanceRows';
 import type { Months, Played, Setting, Step } from './balanceRows';
-import { cycleStateOrNew } from '../state';
+import { applyChanges, cycleStateOrNew } from '../state';
+import { addDays } from '../../core/civilDate';
 import { only } from './fixturesA';
 
 type Read = Played & { readonly step: Step };
@@ -379,5 +382,33 @@ describe('[logic] C18-12: what is pinned though it is not right', () => {
       expect(c?.atLeastCents ?? c?.remainingCents).toBe(0);
       expect(state.attempts.map((x) => [x.id, x.lifecycle])).toEqual(['a', 'b', 'm'].map((id) => [id, id === p ? 'failed' : 'accepted']));
     }
+  });
+});
+
+describe('[logic] C18-12: the work does not grow with every month the user has answered', () => {
+  /** A weekly bill of $100: each week billed, asked about at $100 and answered "Nothing due" on its due date. */
+  function answered(weeks: number): EngineState {
+    const months: Months = Object.fromEntries(Array.from({ length: weeks }, (_, n) => [`W${n}`, addDays('2026-01-08', 7 * n)]));
+    return applyChanges(opening({ months, kind: 'F' }), Object.values(months).flatMap((due): Change[] => [
+      { kind: 'apply_statement', occurrence: `bill85@${due}`, statementDate: addDays(due as string, -6), expected: { amountCents: 10000, basis: 'statement' } },
+      { kind: 'answer_balance', occurrence: `bill85@${due}`, amountCents: 0, on: due as string, counted: [], read: [], most: 10000 },
+    ]), 0);
+  }
+  /** Every bill that working one out has made, itself among them. */
+  function made(bill: Bill, seen = new Set<Bill>()): Set<Bill> {
+    if (seen.has(bill)) return seen;
+    seen.add(bill);
+    for (const b of bill.forAnswers.values()) made(b, seen);
+    return seen;
+  }
+  it.each([8, 24])('%i answered months: the bill is worked out once for each day of an answer', (weeks) => {
+    const state = answered(weeks), keys = state.host.flatMap((b) => b.occurrences.map((o) => o.key));
+    const started = process.hrtime.bigint();
+    expect(keys.map((key) => combinedOf(key, state)?.remainingCents)).toEqual(keys.map(() => 0));
+    const bill = billOfState(state, 'bill85');
+    expect(bill.months.filter((m) => m.month.answer !== undefined)).toHaveLength(weeks);
+    expect(made(bill).size).toBeLessThanOrEqual(weeks + 1);
+    // Seconds on any machine; hours, were each answer to double the work.
+    expect(Number(process.hrtime.bigint() - started) / 1e9).toBeLessThan(30);
   });
 });

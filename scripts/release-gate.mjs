@@ -51,19 +51,21 @@ function field(text, name) {
 }
 
 /**
- * The one entry of a gate in an ITEM.yaml's own `gates:` list, and its own result (X73). Only a line `- gate: <name>` of that list
- * opens it, the whole name compared, and only a `result:` at the depth of the entry's own keys is its result: one deeper is an
- * earlier round's, or a note's.
+ * The one entry of a gate in an ITEM.yaml's own `gates:` list, and its own result (X73). Every entry of that list starts with
+ * `- gate: <name>`, a plain word or a quoted one; one written another way could be this gate's, so it stops the gate. The whole name is compared, and only a
+ * `result:` at the depth of the entry's own keys is its result: one deeper is an earlier round's, or a note's.
  */
 function gateEntry(text, name) {
   const lines = text.split('\n'), heads = lines.flatMap((l, i) => (keyed(l, '', 'gates') !== null ? [i] : []));
   if (heads.length > 1) stop('one record has two "gates:" lists');
   if (heads.length === 0 || plain(keyed(lines[heads[0]], '', 'gates')[2] ?? '') !== '') return undefined;
   const list = []; for (const l of lines.slice(heads[0] + 1)) { if (/^[^\s#-]/.test(l)) break; list.push(l); }
-  const depth = /^([ \t]*)- /.exec(list.find((l) => /^[ \t]*- /.test(l)) ?? '')?.[1];
-  if (depth === undefined) return undefined;
-  const starts = list.flatMap((l, i) => (l.startsWith(`${depth}- `) ? [i] : []));
-  const keys = `${depth}  `;
+  const says = (l) => !/^\s*(#.*)?$/.test(l), indent = (l) => /^[ \t]*/.exec(l)[0], head = list.find(says);
+  if (head === undefined) return undefined;
+  const depth = indent(head), keys = `${depth}  `;
+  const starts = list.flatMap((l, i) => (says(l) && indent(l).length <= depth.length ? [i] : []));
+  const other = starts.map((i) => list[i]).find((l) => !l.startsWith(`${depth}- gate: `) || /^([>|!&*]|".*\\|$)/.test(plain(l.slice(`${depth}- gate: `.length))));
+  if (other !== undefined) stop(`the "gates:" list has an entry that doesn't start with "- gate: " and a plain name ("${other.trim()}")`);
   const entries = starts.map((at, k) => list.slice(at, starts[k + 1])).filter((e) => {
     const m = keyed(e[0].replace('- ', '  '), keys, 'gate');
     return m !== null && plain(m[2] ?? '').replace(/^(["'])(.*)\1$/, '$2') === name && whole(e, 0, m[2], keys, 'gate') !== '';

@@ -631,6 +631,7 @@ const beside: readonly Short[] = [
 const M_K = 'S(M,Sep1,10000); S(K,Oct1,10000,pd 10000)';
 const PART = `${M_K}; a=P(K,Oct6,5000); PD(M,Oct9,5000)`;
 const AHEAD = 'S1; a=P(K,Oct10,20000); S(N,Nov1,0); R(a,Nov5); S(N,Nov10,10000,pd 10000)';
+const PAID_ANEW = 'S1; k=P(K,Oct6,10000); S(K,Oct12,10000); S(N,Nov1,10000); n=P(N,Nov3,10000); S(N,Nov9,10000)';
 const USED = 'S1; a=P(K,Oct2,10000); b=P(K,Oct8,10000); S(N,Nov2,0)';
 const TWO = 'm=P(M,Sep5,10000); k=P(K,Oct5,10000); S(N,Nov1,10000,pd 0); R(m,Nov3)';
 
@@ -676,13 +677,34 @@ const doubts: readonly Short[] = [
   ['the same with a part', FV, 'S1; a=P(K,Oct2,5000); b=P(K,Oct8,5000); e=P(K,Oct9,4000); S(N,Nov2,6000,pd 0); c=P(K,Nov12,1000); C(Nov16,1000); R(b,Nov22)', 'K 0..5000; N 6000'],
   // Nothing came back: a refund by itself asks nothing.
   ['the same, and nothing returned', FV, `${USED}; c=P(K,Nov12,10000); C(Nov16,10000)`, 'K 0; N 0'],
-  // Rule 14: October was paid while nothing of September was open, so its skip asks nothing about October.
-  ['paid before the word on a skipped month', FV, `* ${TWO} | Skip(M)`, 'M 0; K 0; N 10000'],
-  ['the same, skipped before the return', FV, '* m=P(M,Sep5,10000); k=P(K,Oct5,10000); S(N,Nov1,10000,pd 0) | Skip(M) | R(m,Nov3)', 'M 0; K 0; N 10000'],
+  // Rule 14, "The month that may be short": shown clear before the last word that the skipped month is owed, and no later month
+  // can be the short one, so the last of them is asked about, also where it was paid while nothing of the skipped month was open.
+  ['paid before the word on a skipped month', FV, `* ${TWO} | Skip(M)`, 'M 0; K 0..10000; N 10000'],
+  ['the same, skipped before the return', FV, '* m=P(M,Sep5,10000); k=P(K,Oct5,10000); S(N,Nov1,10000,pd 0) | Skip(M) | R(m,Nov3)', 'M 0; K 0..10000; N 10000'],
   // Paid ahead for November while October's bill was open: at the biller it paid October, and November is short.
   ['paid while the skipped month was open', FV, '* S1; a=P(N,Oct4,10000); b=P(K,Oct8,10000); S(N,Nov1,0,pd 0); R(b,Nov3) | Skip(K)', 'K 0; N 0..10000'],
-  // Shown clear before the last word, but paid while October was open: November may be short, since no later month can be.
   ['shown clear, but paid while the skipped month was open', FV, '* S1; S(N,Nov1,10000,pd 10000); a=P(N,Nov3,10000); b=P(K,Nov8,10000); S(N,Nov13,0,pd 0); R(b,Nov18) | Skip(K)', 'K 0; N 0..10000'],
+  // September paid twice over, and October paid ahead: $200 is billed and $100 stands, set against September. October owes $100.
+  ['the overpayment of a skipped month comes back', FV, '* S(M,Sep1,10000); m=P(M,Sep3,20000); k=P(K,Sep25,10000); S(K,Oct1,0,pd 0); R(m,Oct5) | Skip(M)', 'M 0; K 0..10000', { open: 'M' }],
+  ['the same, half of it over', FV, '* S(M,Sep1,10000); m=P(M,Sep3,15000); k=P(K,Sep25,10000); S(K,Oct1,0,pd 0); R(m,Oct5) | Skip(M)', 'M 0; K 0..10000', { open: 'M' }],
+  ['the same, two payments that both come back', FV, '* S(M,Sep1,10000); m=P(M,Sep3,10000); n=P(M,Sep4,10000); k=P(K,Sep25,10000); S(K,Oct1,0,pd 0); R(m,Oct5); R(n,Oct6) | Skip(M)', 'M 0; K 0..10000', { open: 'M' }],
+  // Rule 9: with its own date a bill or a notice opens the skipped month, also on the day of a mere reminder.
+  ['a reminder and a dated notice of one day', FV, `* ${M_K} | Skip(M) | * Sdue(K,sent Oct12,10000,pd 10000); PD(M,Oct12,10000)`, 'M 10000; K 10000', { open: 'M' }],
+  ['a reminder and a dated bill of one day', FV, `* ${M_K} | Skip(M) | * Sdue(K,sent Oct12,10000,pd 10000); S(K,Oct12,10000,pd 10000)`, 'M 10000; K 10000', { open: 'M' }],
+  ['the same, the reminder without a date', FV, `* ${M_K} | Skip(M) | * Snd(Oct12,10000,pd 10000); PD(M,Oct12,10000)`, 'M 10000; K 10000', { open: 'M' }],
+  ['the reminder read twice', FV, `* ${M_K}; Sdue(K,sent Oct12,10000,pd 8000) | Skip(M) | again=Sdue(K,sent Oct12,10000,pd 8000)`, 'M 0; K 10000', { open: 'M' }],
+  // Rule 14: $100 stands for the $200 billed, and it pays October, the oldest. The user's answer had counted the return already.
+  ['skipped after an answer that counts the return', FV, '* S1; a=P(K,Oct10,20000); S(N,Nov1,0); R(a,Nov5); S(N,Nov10,10000) | Ans(K,Nov12,10000); Skip(K); n=P(N,Nov17,10000)', 'K 0; N 0..10000'],
+  ['the same, paid in two', FV, '* S1; a=P(K,Oct10,10000); b=P(K,Oct14,10000); S(N,Nov1,0); R(a,Nov5); R(b,Nov5); S(N,Nov10,10000) | Ans(K,Nov12,10000); Skip(K); n=P(N,Nov17,10000)', 'K 0; N 0..10000'],
+  // An answer on the day of another month's email. $200 is billed and $100 stands. Of one day, the bill that shows nothing past
+  // due and the answer are both read; a payment of up to five days before a bill may have posted after it.
+  ['an answer, then a bill of its day', FV, '* S1; a=P(K,Oct10,20000); S(N,Nov1,0); n=P(N,Nov5,10000); R(a,Nov5) | Ans(K,Nov10,10000); S(N,Nov10,10000,pd 0)', 'K 0..10000; N 0..10000'],
+  ['a bill, then an answer of its day, and later emails', FV, '* S1; a=P(K,Oct10,10000); b=P(K,Oct14,10000); S(N,Nov1,0); R(b,Nov5); S(N,Nov12,10000) | Ans(K,Nov12,0) | * r=Rec(N,Nov14,10000); C(Nov16,10000); PD(N,Nov20,10000)', 'K 0; N 10000'],
+  ['two answers of one day', FV, `* ${PAID_ANEW} | Ans(K,Nov12,0); Ans(N,Nov12,0)`, 'K 0; N 0'],
+  ['two answers of one day, and later emails', FV, `* ${PAID_ANEW} | Ans(N,Nov12,0); Ans(K,Nov12,0) | * R(n,Nov14); C(Nov16,10000); PD(N,Nov20,10000)`, 'K 0; N 10000'],
+  // An answer for October alone says nothing of November, and November's notice nothing of October.
+  ['an answer and a notice of one day', FV, '* S1; a=P(K,Oct10,20000); S(N,Nov1,0); n=P(N,Nov5,10000); R(a,Nov5) | Ans(K,Nov20,10000); PD(N,Nov20,10000)', 'K 10000; N 10000'],
+  ['a notice and an answer of one day', FV, '* S1; a=P(K,Oct10,20000); S(N,Nov1,0); n=P(N,Nov5,10000); R(a,Nov5); PD(N,Nov20,10000) | Ans(K,Nov20,10000)', 'K 10000; N 10000'],
 ];
 
 const rowOf = ([id, kinds, events, want, more]: Short): LetteredRow => ({
