@@ -4799,3 +4799,132 @@ describe('[logic] synthetic S-82 only a lone pair takes the later end (C18-10z4)
     expect([ledger4(w, K80), payments82(w).sort()]).toEqual([settled, ['10000 09-25 failed 09-25', '10000 10-08 accepted']]);
   });
 });
+
+// -------------------------------------------------------------------------------------------
+// Slice 6: a receipt that fits both a failed payment and a scheduled one (C13, X28; S-84)
+
+describe('[logic] synthetic S-84 a late receipt for a returned payment does not confirm the scheduled retry (C18-13)', () => {
+  const hold = { holdEndsAt: at(oct(13)), backupReminderAt: at(oct(14)) };
+  /** A fixed $100 due Oct 15, on hold for the payment scheduled for Oct 4. */
+  const october = (payments: readonly Entry80[] = []): DecideInput =>
+    world80({ rows: [{ ...row80(K80, 10000), payments }, row80(L80, 10000)], cycles: [cycle(K80, hold)] });
+  /** A: $100 of Oct 2, returned Oct 3. B: $100 scheduled for Oct 4. */
+  const withA = (w: DecideInput, over: Partial<PaymentAttempt> = {}, cents = 10000): DecideInput =>
+    email80(w, 'A', cents, oct(2), { lifecycle: 'failed', endedOn: oct(3), ...over }, K80, at(oct(3), '18:00:00.000'));
+  const withB = (w: DecideInput, over: Partial<PaymentAttempt> = {}): DecideInput => email80(w, 'B', 10000, oct(4), { source: 'scheduled', lifecycle: 'scheduled', ...over });
+  const both = (a: Partial<PaymentAttempt> = {}, b: Partial<PaymentAttempt> = {}): DecideInput => withB(withA(october(), a), b);
+  const failed = (...ids: string[]) => ids.map((paymentId) => ({ id: `o-${paymentId}`, billId: 'bill77', paymentId, status: 'failed' as const, failedOn: oct(3), evidenceIds: ['seed'], decisionId: null }));
+  const stateOfB = (w: EngineState) => w.attempts.find((a) => a.id === 'B');
+  const holdOf = (w: EngineState) => { const c = w.cycles.find((x) => x.occurrence === K80); return { holdEndsAt: c?.holdEndsAt, backupReminderAt: c?.backupReminderAt }; };
+  const named = (p: DecisionProposal) => { const c = only(p.cards); return { attempts: (c.attempts ?? []).map((a) => ('id' in a ? a.id : a)), payments: [...(c.payments ?? [])].sort() }; };
+  const read = (w: DecideInput, r: ClaimView, verdict?: DecideInput['observation']['verdict']) => {
+    const { said, w: end } = letters80(w, oct(10), [{ events: [ev(0, by80(r))], sent: r.effectiveDate, ...(verdict === undefined ? {} : { verdict }) }]);
+    return { p: only(only(said)), end };
+  };
+  const signed = verified(at(OCT1), 'billing77.example');
+  const mismatch = { ...signed, class: 'failed' as const, reasonCodes: ['signature_mismatch'], verifiedSigners: [] };
+  const unsigned = { ...signed, class: 'unsigned' as const, verifiedSigners: [] };
+
+  interface Asks { id: string; w: DecideInput; r: ClaimView; names: string[]; payments?: string[]; owed?: number; verdict?: DecideInput['observation']['verdict'] }
+  const asked: Asks[] = [
+    ...([['a', 2], ['b', 3], ['c', 4], ['d', 5], ['e', 7]] as const).map(([id, day]): Asks => ({ id: `1${id}`, w: both(), r: R80(oct(day)), names: ['B', 'A'] })),
+    { id: '2', w: both({}, { source: 'assumed', lifecycle: 'accepted' }), r: R80(oct(5)), names: ['B', 'A'], owed: 0 },
+    { id: '3a', w: both(), r: R80(oct(5), C82('C1')), names: ['B', 'A'] },
+    { id: '3d', w: both(C82('C1')), r: R80(oct(5), C82('C1')), names: ['A'] },
+    { id: '4a', w: both({ lifecycle: 'cancelled' }), r: R80(oct(5)), names: ['B', 'A'] },
+    { id: '5a', w: withB({ ...october([entry80('h0', 10000, oct(2), 'settled')]), overlays: failed('h0') }), r: R80(oct(5)), names: ['B'], payments: ['h0'] },
+    { id: '5b', w: withB({ ...october([entry80('h0', 10000, oct(2), 'settled'), entry80('h1', 10000, oct(1), 'settled')]), overlays: failed('h0', 'h1') }), r: R80(oct(5)), names: ['B'], payments: ['h0', 'h1'] },
+    { id: '8a', w: both(), r: R80(oct(5)), names: ['B', 'A'], verdict: mismatch },
+    { id: '8b', w: both(), r: R80(oct(5)), names: ['B', 'A'], verdict: unsigned },
+  ];
+  it.each(asked)('[C18-13 84-$id] asks, and nothing moves', ({ w, r, names, payments = [], owed = 10000, verdict }) => {
+    expect(ledger4(w, K80)[0]).toBe(owed);
+    const { p, end } = read(w, r, verdict);
+    expect([told82(p), p.outcome, p.changes]).toEqual([afterReturn, 'ask', []]);
+    expect(p.inputs.facts).toMatchObject({ role: 'received', relation: 'failed_after' });
+    expect(only(p.cards)).toMatchObject({ actions: ['record', 'reject'], occurrences: [K80], verified: verdict === undefined });
+    expect(named(p)).toEqual({ attempts: names, payments });
+    expect([ledger4(end, K80)[0], stateOfB(end), holdOf(end)]).toEqual([owed, stateOfB(w), hold]);
+  });
+
+  const confirmed: { id: string; w: DecideInput; r: ClaimView }[] = [
+    { id: '1f', w: both(), r: R80(oct(8)) }, { id: '1g', w: both(), r: R80(oct(9)) },
+    { id: '3b', w: both(C82('C1')), r: R80(oct(5), C82('C2')) }, { id: '3e', w: both({}, C82('C1')), r: R80(oct(5), C82('C1')) },
+    { id: '4b', w: withB(withA(october(), {}, 5000)), r: R80(oct(5)) }, { id: '4c', w: withB(october()), r: R80(oct(5)) },
+    { id: '4d', w: both({}, { source: 'reported', lifecycle: 'accepted' }), r: R80(oct(5)) },
+  ];
+  it.each(confirmed)('[C18-13 84-$id] the receipt is the later payment\'s', ({ id, w, r }) => {
+    const { p, end } = read(w, r);
+    expect([told82(p), p.cards]).toEqual([attach, []]);
+    expect([ledger4(end, K80), stateOfB(end)?.lifecycle]).toEqual([[0, 10000, true], 'accepted']);
+    if (id !== '4d') expect(holdOf(end)).toEqual({ holdEndsAt: undefined, backupReminderAt: undefined });
+    expect(end.attempts.filter((a) => a.id !== 'B')).toEqual(w.attempts.filter((a) => a.id !== 'B'));
+  });
+
+  it('[C18-13 84-3c] the number names the returned payment: kept as evidence', () => {
+    const w = both(C82('C1')), { p, end } = read(w, R80(oct(2), C82('C1')));
+    expect([told82(p), ledger4(end, K80)[0], end.attempts, holdOf(end)]).toEqual([R9.kept, 10000, w.attempts, hold]);
+  });
+
+  it.each([{ id: '7a', day: 2, says: R9.kept }, { id: '7b', day: 5, says: afterReturn }])('[C18-13 84-$id] a number that only a reported return carries comes before an amount', ({ day, says }) => {
+    const w: DecideInput = { ...email80(october(), 'D', 10000, oct(4)), reportedFailures: [{ billId: 'bill77', claim: X80(oct(3), C82('C1')), observationId: 'obs-earlier' }] };
+    const { p, end } = read(w, R80(oct(day), C82('C1')));
+    expect([told82(p), p.changes]).toEqual([says, []]);
+    if (day === 5) expect(named(p)).toEqual({ attempts: [], payments: [] });
+    expect([ledger4(end, K80), end.attempts]).toEqual([[0, 10000, true], w.attempts]);
+  });
+
+  it('[C18-13] beside an entry of the user\'s that stands, nothing failed: it is no receipt after a return', () => {
+    const { p } = read(withB(october([entry80('h0', 10000, oct(2), 'settled')])), R80(oct(5)));
+    expect(p.inputs.facts).not.toMatchObject({ relation: 'failed_after' });
+    expect(p.cards.map((c) => c.kind)).not.toContain('receipt_after_return');
+  });
+
+  it('[C18-13 84-1d, 84-5b] the order the records are supplied in decides nothing', () => {
+    for (const id of ['1d', '5b']) {
+      const { w, r } = asked.find((x) => x.id === id)!;
+      expect(told82(only(decideVariants({ ...clock73(w, oct(10)), events: [ev(0, by80(r))] })))).toBe(afterReturn);
+    }
+  });
+
+  // -------------------------------------------------------------------------------------------
+  // 84-6: nothing stored; three emails read Oct 3: the return X, the notice N of Oct 4, the receipt R of Oct 2.
+  type Name = 'X' | 'N' | 'R';
+  const three = (order: readonly Name[], number: Partial<ClaimView>) => {
+    const claims = { X: X80(oct(3), number), N: N80(oct(4)), R: R80(oct(2), number) };
+    let w = world80({ cycles: [cycle(K80)] });
+    return order.map((name, n) => {
+      const { q, ps } = decide79(w, { id: `obs-84-${n}`, sent: name === 'N' ? oct(2) : claims[name].effectiveDate, clock: at(oct(3), `${15 + n}:00:00.000`), events: [ev(0, by80(claims[name]))] });
+      const was = w, p = only(ps);
+      expectTransport(q, p);
+      w = { ...settle79(q, ps), observation: w.observation };
+      // The hold of a pending payment is the application layer's to set.
+      if (p.ruleId === 'R8.pending') w = { ...w, cycles: w.cycles.map((c) => (c.occurrence === K80 ? { ...c, ...hold } : c)) };
+      return { name, p, was, w };
+    });
+  };
+  const orders = orders79<Name>(['X', 'N', 'R']);
+  it.each(orders.map((order) => ({ order, title: order.join(', ') })))('[C18-13 84-6a] no number: $title', ({ order, title }) => {
+    const steps = three(order, {}), end = steps[2]!;
+    if (title === 'N, R, X') {
+      // Whether the return ties to the payment the receipt confirmed is not settled.
+      expect(steps.slice(0, 2).map((s) => told82(s.p))).toEqual(['R8.pending', attach]);
+      expect(ledger4(steps[1]!.w, K80)[0]).toBe(0);
+      return;
+    }
+    expect(ledger4(end.w, K80)[0]).toBe(10000);
+    if (title === 'N, X, R') expect([told82(steps[1]!.p), holdOf(steps[1]!.w).holdEndsAt]).toEqual([alertK, undefined]);
+    if (end.name !== 'R') return;
+    const b = only(end.w.attempts);
+    expect([told82(end.p), end.p.changes, named(end.p)]).toEqual([afterReturn, [], { attempts: [b.id], payments: [] }]);
+    expect(b.lifecycle).toBe('scheduled');
+  });
+  it.each(orders.map((order) => ({ order, title: order.join(', ') })))('[C18-13 84-6b] the return and the receipt share a number: $title', ({ order }) => {
+    const steps = three(order, C82('C1'));
+    expect(ledger4(steps[2]!.w, K80)[0]).toBe(10000);
+    const returned = steps.findIndex((s) => s.name === 'X'), late = steps.find((s, n) => s.name === 'R' && n > returned);
+    if (late !== undefined) expect([told82(late.p), late.w.attempts]).toEqual([R9.kept, late.was.attempts]);
+    // No payment is confirmed after the return is read.
+    for (const s of steps.slice(returned)) expect(s.w.attempts.filter((a) => a.lifecycle === 'accepted')).toEqual([]);
+  });
+});
