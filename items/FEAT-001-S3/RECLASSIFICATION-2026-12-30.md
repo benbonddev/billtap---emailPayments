@@ -41,4 +41,11 @@ Piece 1 is the 80/20 step: one fallback in place of five repairs. It asks more o
 
 Found by the check of the expected results, and run on today's code. A card owes $1,000. An email says that a $25 minimum is past due. BillTap takes the $25 for all that is owed. You pay it, and the card reads paid with $975 owed. Core, the evidence is there, silent: **a blocker.** It makes 19 on the list, and 14 to keep. It belongs with piece 2: a past-due amount is not always all that is left.
 
+## Since the build (2026-12-31)
+
+- **X73 and X74 are closed.** The independent code review cleared the release gate. They stay on the list, marked as resolved.
+- **So 17 are open:** 14 to keep, and 3 to move (X65, X76, X77).
+- **X75 has a second form,** the bill itself sent again after its due date. It fits piece 2.
+- **X68 has two more forms** (g and h). They fit piece 4.
+
 **What this asks of the owner:** a yes to moving X65 (with its condition), X76 and X77 to later tickets, and to treating the rest as these four pieces.
