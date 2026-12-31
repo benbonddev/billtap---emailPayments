@@ -501,6 +501,13 @@ export const DOUBTS: readonly Kind[] = [
       ...step.skip(at, d, 'K'),
     ],
   },
+  {
+    name: 'a next bill that prints no date', bills: ['F', 'V'], start: { months: ['K', 'N'], steps: [first, (at) => [step.pay(at, 5, 'K', 10000)]] }, days: [32, 33, 37, 39, 44, 50],
+    moves: (at, d) => [
+      ...(count(at, 'more') < 2 ? step.bill(at, d, 'N', 10000, 'no date') : []), ...(count(at, 'bill of N') === 1 ? step.bill(at, d, 'N', 0, 'no date') : []),
+      ...(paidTimes(at) < 2 ? [step.pay(at, d, 'K', 10000)] : []), ...step.comesBack(at, d),
+    ],
+  },
   ...([['one payment for two months', [20000]], ['three payments and a $0.00', [10000, 10000, 10000]]] as const).map(([name, payments]): Kind => ({
     name, bills: ['F', 'V'], start: paidAhead(payments), depth: 4, days: [36, 41, 45, 48, 55, 66, 70],
     moves: (at, d, wide) => [

@@ -4,7 +4,7 @@
 
 **Compared with:** the code before the repair, the approved design's figures (`fix-C18/FINAL-APPROVAL.md`, taken on the coordinator's trial), and the trial itself, step by step on the same histories. The biller's account in each test was written for the trial, not from the built engine.
 
-**In short.** The built engine does what the approved design promised. In the big test, 38 runs of 318,243 say "paid" with money owed, against 32 on the trial and 8,524 before. The six more are one history, a mix of two limits that the owner accepted (8 and 9). One further difference matters: **the built engine stays silent in the plainest form of X68, where the trial asked.** It is added to X68's repair, which is due before S3 closes. The code before said $0 there too.
+**In short.** The built engine does what the approved design promised, after one repair that these measurements led to (M1, below). In the big test, 38 runs of 318,243 say "paid" with money owed, against 32 on the trial and 8,524 before. The six more are one history, a mix of two limits that the owner accepted (8 and 9). One further difference matters: **the built engine stays silent in the plainest form of X68, where the trial asked.** It is added to X68's repair, which is due before S3 closes. The code before said $0 there too.
 
 ## The figures
 
@@ -42,13 +42,11 @@
 
 | Search | Histories | Too low |
 | --- | ---: | --- |
-| Three months with a skip, three price patterns | 34,560 | none |
-| Two months with a skip | 10,436 | none (the first build had one: review 1, F5) |
-| Two months, every email able to come again | 30,449 | 3, as before the repair and on the trial; and X76 |
-| Two months with undated bills | 13,950 | none |
-| One month: plain, refunds, late entries, reminders | 23,254 | none |
-| One month, several things on one day | 3,820 | 300: a return on the day of a bill, a stated limit. The built engine is never lower than the trial there |
-| Two months, the user answers for one alone | 10,217 | 10: X68, form (a) and its like |
+| One month, eleven forms (late entries, refunds, charges, reminders, unequal amounts, prices that vary or aren't known, emails on nearby days) | 65,546 | none, but where a bill counts a payment recorded after it: 250, a stated limit (trial 244) |
+| One month, several things on one day | 3,820 | 300: a return on the day of a bill, a stated limit. Never lower than the trial |
+| Two months, seven forms (true answers, an answer for one month alone, skips, refunds, reminders) | 64,698 | 52, the same ones as on the trial: limits, and X68 |
+| Two months, emails that come again, bills that print no date | 234,721 | 166 where a bill counts a payment recorded after it, a stated limit (trial 157); 9 others (trial 8), known before, one of them new: X68 with an undated bill, below. **30 more before the repair of M1, none after** |
+| Two and three months with a skipped month | 132,894 | 8, as before the repair; none else. The first build had one (review 1, F5), and the trial one |
 | The permanent search in the repository (`npm test`, and `--deep`) | 957,305 deep | each by a named limit or X68, X75 |
 
 **The product's view and the engine:** the same in every one of 120,416 months compared.
@@ -63,9 +61,12 @@
 
 **2. Built says less than the trial: accepted.** BillTap has the price at $50. $50 paid Sep 25; the first bill of Sep 30 says $50; a reminder with only its due date says $50 on Oct 4. Built: paid. Trial: $0 or $50. $50 is owed, because the real price was $100. Limit 9 takes the payment for the bill's, "until a second statement with a date of its own", and limit 8 takes the second email for a mere reminder. So the built engine follows the text. These are the six runs in the big test, and two more of the same kind. To be looked at with limit 9 before the release.
 
-**3. Built is higher, or asks more.** After a returned payment, an old overpayment and a skip, mostly. The questions of review 1 to 3 (F1 to F12, R1 to R4) are among them. In the big test the built engine asks 571 times less often than the trial.
+**3. Bills that print no date: a defect, repaired (M1).** October paid twice, and November's bill for the same amount prints no date. One payment comes back: the built engine said October $0; the text and the trial ask, $0 or $100. In some histories a new charge was then lost too, where the code before had the right total. Found by the full exhaustive searches, ruled in `C18-S5-RULING-4.md`, repaired and tested (`C18-S5-REPORT-5.md`); the permanent search has a kind for it now. Run again after the repair: none left.
+- One history stays, with X68's cause: $50 of $100 paid, an undated bill of $100 (a new charge), $50 recorded for November, a notice of $50, that payment returned: October $50, and $100 is owed. Added to X68.
 
-**4. Too high.** Seven runs more than the trial's 88. All of them state too much, none too little.
+**4. Built is higher, or asks more.** After a returned payment, an old overpayment and a skip, mostly. The questions of review 1 to 3 (F1 to F12, R1 to R4) are among them. In the big test the built engine asks 571 times less often than the trial.
+
+**5. Too high.** Seven runs more than the trial's 88. All of them state too much, none too little.
 
 ## What still says "paid" with money owed
 
@@ -80,4 +81,4 @@
 
 **Only where the approved design is too, in the same number.** In 32 of the 318,243 runs the old code gave the right amount and the built engine says $0. In the one-month search with several things on one day it is 30 of 3,820. The kind: a payment comes back on the very day of a bill that says $0.00, or the day before it (limit 7 on the owner's page). The trial has the same 32.
 
-**No failure was found that is new against both the old code and the approved design,** but the first difference above: there the built engine gives what the old code gave, and the approved text promised a question.
+**New failures, against both the old code and the approved design:** M1 alone, and it is repaired. X68's form (i) is new against the design's promise only: the old code said $0 there too.

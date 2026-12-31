@@ -633,6 +633,7 @@ const PART = `${M_K}; a=P(K,Oct6,5000); PD(M,Oct9,5000)`;
 const AHEAD = 'S1; a=P(K,Oct10,20000); S(N,Nov1,0); R(a,Nov5); S(N,Nov10,10000,pd 10000)';
 const THREE_SUMS = 'S(K,Oct1,20000); a=P(K,Oct5,12000); b=P(K,Oct8,12000); R(b,Oct20)';
 const TWICE_PAID = 'S1; a=P(K,Oct5,10000); b=P(K,Oct8,10000); R(b,Oct20)';
+const NO_DATE = 'S(K,Sep20,10000); a=P(K,Sep22,10000); Snd(Nov1,10000,pd 0); b=P(K,Nov2,10000)';
 const PAID_ANEW = 'S1; k=P(K,Oct6,10000); S(K,Oct12,10000); S(N,Nov1,10000); n=P(N,Nov3,10000); S(N,Nov9,10000)';
 const USED = 'S1; a=P(K,Oct2,10000); b=P(K,Oct8,10000); S(N,Nov2,0)';
 const TWO = 'm=P(M,Sep5,10000); k=P(K,Oct5,10000); S(N,Nov1,10000,pd 0); R(m,Nov3)';
@@ -722,6 +723,26 @@ const doubts: readonly Short[] = [
   // another line of the email prints a date.
   ['a reminder dated by its sending', FV, 'S1; S(K,Oct5,8000); p=P(K,Oct7,8000); Ssent(K,Oct12,10000)', 'K 0..10000'],
   ['the same, of a paid bill', FV, 'S1; p=P(K,Oct5,10000); Ssent(K,Oct12,10000)', 'K 0'],
+  // Rules 9 and 13: November's bill prints no date and gives what October's gave. It may be October's once more; as November's it
+  // says that November's bill is out, so $100 paid on October after it may have gone there. $200 is owed where November had a new
+  // charge of $100 by its second bill.
+  ['a next bill with no date', FV, `${NO_DATE}; R(a,Nov8)`, 'K 0..10000; N 10000'],
+  ['the same, and a second one', FV, `${NO_DATE}; Snd(Nov6,10000,pd 0); R(a,Nov8)`, 'K 0..10000; N 10000'],
+  ['a next bill with no date, all paid once and more', FV, `${NO_DATE}; Snd(Nov6,10000,pd 0)`, 'K 0; N 10000'],
+  // The later payment comes back. One of up to five days after the bill may have been made by it. One of a week after was not, and
+  // is back before November is due. One of Nov 14 stood when it was: if the email was October's bill, only that day says it is out.
+  ['a next bill with no date, and the later payment comes back', FV, `${NO_DATE}; R(b,Nov8)`, 'K 0..10000; N 10000'],
+  ['a next bill with no date, and a payment of a week later comes back', FV, 'S(K,Sep20,10000); a=P(K,Sep22,10000); Snd(Nov1,10000,pd 0); b=P(K,Nov8,10000); R(b,Nov12)', 'K 0; N 10000'],
+  ['a next bill with no date, and a payment that stood when November came due', FV, 'S(K,Sep20,10000); a=P(K,Sep22,10000); Snd(Nov1,10000,pd 0); b=P(K,Nov14,10000); R(b,Nov20)', 'K 0..10000; N 10000'],
+  // October had a new charge of $50 by a bill with no date. $150 billed for it, $100 stands; $50 of it had gone to November.
+  ['a next bill with no date, after a charge', FV, 'S(K,Sep20,10000); a=P(K,Sep22,10000); Snd(Oct12,5000); b=P(K,Oct24,10000); Snd(Nov2,5000,pd 0); R(a,Nov10)', 'K 5000..10000; N 5000'],
+  // After it the user skips October, and November may be short of what is paid on it; or says what October owes.
+  ['a next bill with no date, October skipped', FV, `* ${NO_DATE}; Snd(Nov6,10000,pd 0); R(a,Nov8) | Skip(K); n=P(N,Nov10,10000)`, 'K 0; N 0..10000'],
+  ['a next bill with no date, October answered', FV, `* ${NO_DATE}; Snd(Nov6,10000,pd 0); R(a,Nov8) | Ans(K,Nov9,10000)`, 'K 10000; N 10000'],
+  ['a next bill with no date, nothing due for October', FV, `* ${NO_DATE}; R(a,Nov8) | Ans(K,Nov9,0)`, 'K 0; N 10000'],
+  // October's own bill again on Oct 22 with no date, which may be November's: a payment back before it settles, one after it asks.
+  ['October again with no date, a payment back after it', FV, 'S1; a=P(K,Oct5,10000); b=P(K,Oct12,10000); Snd(Oct22,10000); R(a,Oct25)', 'K 0..10000'],
+  ['October again with no date, a payment back before it', FV, 'S1; a=P(K,Oct5,10000); b=P(K,Oct12,10000); Snd(Oct22,10000); R(a,Oct18)', 'K 0'],
 ];
 
 const rowOf = ([id, kinds, events, want, more]: Short): LetteredRow => ({

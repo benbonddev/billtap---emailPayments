@@ -141,6 +141,8 @@ export interface Neighbour {
   readonly noDay: boolean;
   /** The days of its statements, also of those that gave no amount. */
   readonly statedOn: readonly number[];
+  /** The days on which an email that may only have given something again says, if it is this month's, that its bill is out. */
+  readonly mayBeOut: readonly number[];
   /** The days of its payments and of those a notice scheduled. */
   readonly paidOn: readonly number[];
 }
@@ -188,7 +190,7 @@ function neighbourOf(state: EngineState, occurrences: readonly HostOccurrence[],
   const all = monthOf(host, { ...facts, figuresShown: facts.figuresShown.map((g) => (isAgain(g) ? { ...g, again: true } : g)) }, rowsOf(host, facts));
   const month = [...all.own, ...all.notices].filter((g) => g.again).reduce(withoutFigure, all);
   const zeros = again.zeroAgainOf === undefined ? month.zeros : again.zeroAgainOf === null ? [] : [dayNumber(again.zeroAgainOf)];
-  const repeated = new Set(facts.figuresShown.filter((g) => g.own === true && isAgain(g)).map((g) => g.asOf));
+  const repeated = new Set(facts.figuresShown.flatMap((g) => (g.own === true && isAgain(g) && g.asOf !== undefined ? [g.asOf] : [])));
   const skipped = cs?.closedBy === 'skipped';
   return {
     key: host.key, due: dayNumber(host.dueDate), month: { ...month, zeros }, host, facts, again, credits: creditsFor(state, host.key), skipped,
@@ -197,6 +199,7 @@ function neighbourOf(state: EngineState, occurrences: readonly HostOccurrence[],
       ...month.own.map((g) => g.on),
       ...(cs?.statementDate === undefined || repeated.has(cs.statementDate) ? [] : [dayNumber(cs.statementDate)]),
     ],
+    mayBeOut: [...repeated].map(dayNumber),
     paidOn: [...month.payments.map((p) => p.on), ...(facts.scheduled === undefined ? [] : [dayNumber(facts.scheduled.on)])],
   };
 }
@@ -557,7 +560,10 @@ function wordsOnOthers(bill: Bill, i: number, before: number, skips: boolean): W
     // A due date says only that the bill is out by then, so it adds nothing to an earlier day that shows it.
     const out_ = [...(n.host.deferred ? [] : [n.due]), ...(unknown ? [passed] : [])].filter((on) => on < before && Number.isFinite(on));
     const first_ = Math.min(...out_);
-    return out_.length === 0 || told.some((w) => w.on <= first_) ? told : [...told, { on: first_, exact: true }];
+    // An email with no date may be this month's bill or an older one's once more: as this month's it says that the bill is out
+    // by its day, and as the other nothing, so it takes the place of no other day (rule 9).
+    const maybe = n.mayBeOut.filter((on) => on < before).map((on) => ({ on, exact: false }));
+    return [...told, ...maybe, ...(out_.length === 0 || told.some((w) => w.on <= first_) ? [] : [{ on: first_, exact: true }])];
   });
   const out = later.length === 0 ? [] : [
     ...later,
