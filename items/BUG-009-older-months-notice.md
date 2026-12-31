@@ -35,6 +35,18 @@ False "paid" from Nov 18 until the next bill or notice. From Nov 16 the total is
 
 **Not this defect:** the same notice sent once more with no date, where an email had given October that amount before. C12's rule 9 reads that both ways and asks (row (73)).
 
+## A second form: the bill itself, sent again after its due date
+
+Found on 2026-12-31 by the deep short-history search of Slice 5 (`items/FEAT-001-S3/build/C18-S5-REPORT-2.md`, D1). The same bill of $100:
+
+| Day | Email or payment | The biller's account | BillTap before the slice, and with it |
+| --- | --- | ---: | --- |
+| Sep 1, Sep 5 | September's bill: $100.00; $60 paid | $40 | September $40 |
+| Oct 1 | October's bill: $100.00, and $40.00 past due | $140 | September $40, October $100 |
+| Oct 20 | October's bill once more. It prints only its due date, Oct 15: $100.00, and $40.00 past due | $140 | September $40, **October $40** |
+
+The email says which month it is for, and that its past due is something else than that month's $100. So here nothing needs asking: the past due belongs to the month before the one whose due date is printed. The developer tried that reading outside the slice; the report gives what it moved.
+
 ## Why it happens
 
 A notice belongs to the latest month that came due before its date (`pastDueCycle`; NOTES A28 (4)). It then becomes that month's balance, lower or higher (03:161). A biller that counts a month as late only some days after its due date still means the older one.
@@ -52,6 +64,7 @@ A notice belongs to the latest month that came due before its date (`pastDueCycl
 ## Acceptance
 
 - The table above, and the same on a bill that varies, in every reading order: never less than $140 on Nov 16, nor less than $60 on Nov 18; asking is allowed.
+- The second form, in every reading order: October $100.
 - With November in part paid, with nothing left on October, and with an amount that fits both months.
 - The program `every-kind-of-email` draws a second open month beside the paid one.
 

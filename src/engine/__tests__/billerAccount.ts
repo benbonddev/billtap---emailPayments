@@ -2,8 +2,9 @@
 // pays the oldest month first, and what is left over kept as credit for the next bill. It is written from the handoff
 // alone and knows nothing of the engine or of what BillTap was told.
 
-export type Month = 'M' | 'K' | 'N';
-const ORDER: readonly Month[] = ['M', 'K', 'N'];
+export type Month = 'M' | 'K' | 'N' | 'Z';
+/** The months of a bill, the oldest first. */
+export const ORDER: readonly Month[] = ['M', 'K', 'N', 'Z'];
 
 interface Part { readonly month: Month; readonly cents: number }
 export interface Posted {

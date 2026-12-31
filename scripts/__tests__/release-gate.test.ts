@@ -100,6 +100,39 @@ describe('[logic] release-gate.mjs', () => {
     const r = gate(workspace({ 'context/release-blockers.json': list(entry({})), 'items/BUG-1.md': bug('complete', 'resolves: X1\nstate: queued\n') }));
     expect(r.status).toBe(2); expect(r.text).toContain('is there 2 times');
   });
+  // The whole of a value counts, also where it goes on to the next line, as YAML reads it.
+  test.each([
+    ['a state that goes on', 'state: complete\n  pending code review\nresolves: X1\n', 2],
+    ['after a blank line and a comment', 'state: complete\n\n  # so far\n  pending code review\nresolves: X1\n', 2],
+    ['a state that goes on at the margin', 'state: complete\npending code review\nresolves: X1\n', 2],
+    ['what it resolves is put off', 'state: complete\nresolves: X1\n  is put off\n', 2],
+    ['a second state that is nested', 'state: complete\nresolves: X1\nstate:\n  now: queued\n', 2],
+    ['a second state that is empty', 'state: complete\nresolves: X1\nstate:\n', 2],
+    ['a second state whose key is in quotes', 'state: complete\nresolves: X1\n"state": queued\n', 2],
+    ['a state that is a block', 'state: |\n  complete\nresolves: X1\n', 2],
+    ['only a nested state', 'state:\n  now: complete\nresolves: X1\n', 1],
+    ['a comment and a blank line after it', 'state: complete # done\n\n  # a note of its own\nresolves: X1\nnotes:\n  - pending\n', 0],
+    ['written with a tab and a carriage return', 'state:\tcomplete\r\nresolves: X1\r\n', 0],
+  ])('the whole value of an item\'s field counts: %s', (_name, fields, status) => {
+    const list_ = { 'context/release-blockers.json': list(entry({ record: 'items/BUG-1/BUG.md' })), 'items/BUG-1/BUG.md': 'x' };
+    expect(gate(workspace({ ...list_, 'items/BUG-1/ITEM.yaml': `id: BUG-1\n${fields}` })).status).toBe(status);
+    expect(gate(workspace({ 'context/release-blockers.json': list(entry({})), 'items/BUG-1.md': `---\nid: BUG-1\n${fields}---\n\ntext\n` })).status).toBe(status);
+  });
+  test.each([
+    ['a result that goes on', '- gate: g\n  record: X1\n  result: passed\n    with X1 deferred\n', 2],
+    ['a result that goes on, last but one', '- gate: g\n  result: passed\n    with X1 deferred\n  record: X1\n', 2],
+    ['a gate whose name only starts so', '- gate: g draft, not the gate\n  record: X1\n  result: passed\n', 1],
+    ['a gate whose name goes on', '- gate: g\n    draft\n  record: X1\n  result: passed\n', 2],
+    ['a second result whose key is in quotes', '- gate: g\n  record: X1\n  result: passed\n  "result": pending\n', 2],
+    ['a second entry whose name is in quotes', '- gate: g\n  record: X1\n  result: passed\n- gate: "g"\n  result: pending\n', 2],
+    ['a second list whose key is in quotes', '- gate: g\n  record: X1\n  result: passed\n"gates":\n- gate: g\n  result: pending\n', 2],
+    ['a name with a comment behind it', '- gate: g # the second\n  record: X1\n  result: passed\n', 0],
+    ['a word with a # in it', '- gate: g\n  record: X1\n  result: passed#later\n', 1],
+    ['its result, then a list of rounds', '- gate: g\n  record: X1\n  result: passed\n  rounds:\n  - round: 1\n    result: failed\n', 0],
+  ])('the whole of a gate\'s name and result counts: %s', (_name, gates, status) => {
+    const files = { 'context/release-blockers.json': list(entry({ item: undefined, blocks: 'S3', record: 'items/S3/ITEM.yaml', gate: { item: 'S3', name: 'g' } })), 'items/S3/ITEM.yaml': `id: S3\nstate: active\ngates:\n${gates}` };
+    expect(gate(workspace(files), 'S3').status).toBe(status); expect(gate(workspace(files)).status).toBe(status);
+  });
   // X74 (owner, DC-20): each defect needs its own proof.
   test('one gate for two defects, or a gate that does not name its defect, is an error', () => {
     const item = (record: string): Record<string, string> => ({ 'items/S3/ITEM.yaml': `id: S3\nstate: active\ngates:\n- gate: g\n  result: passed\n  record: ${record}\n` });

@@ -1,0 +1,571 @@
+// The months of one bill (C12): what an email gave again (rule 9), and what one month's money may have paid of another
+// (rules 13 and 14). `combine.ts` hands the outcome to a month's facts.
+
+import { dayNumber } from '../core/civilDate';
+import type { Cents, CivilDate, OccurrenceKey } from '../core/types';
+import type { HostBill, HostOccurrence } from '../ports/host';
+import type { CycleState } from '../records/records';
+import { lastHeldAllocation } from './allocation';
+import { charged, choices, leftBy, near, stoodOn } from './balance';
+import type { Paid, Refund, Word } from './balance';
+import { ownStated } from './canonical';
+import type { DatedFigure, ReadCredit, ShownFigure } from './canonical';
+import type { EngineState } from './types';
+import {
+  monthOf, newest, newestOwn, recordedFacts, rowsOf, runLeaves, runsOf, statedOf, total, widest, withoutFigure,
+} from './month';
+import type { EmailCycleFacts, Month, Moves, RefundFact, Run } from './month';
+
+/** One statement of a month and the past-due amounts it showed for the month before; more than one where a day leaves two. */
+interface ReadBill {
+  readonly figure: DatedFigure;
+  readonly on: CivilDate;
+  readonly pastDue: readonly Cents[];
+}
+
+const cycleStateOf = (state: EngineState, key: OccurrenceKey): CycleState | undefined => state.cycles.find((c) => c.occurrence === key);
+
+/** A bill's months in due order. An occurrence that another replaces (DD-09) is no month of its own. */
+function otherMonths(bill: HostBill | undefined): HostOccurrence[] {
+  const all = bill?.occurrences ?? [];
+  const replaced = new Set(all.flatMap((o) => o.replaces ?? []));
+  return all.filter((o) => !(o.state === 'canceled' && replaced.has(o.key)))
+    .sort((a, b) => (a.dueDate < b.dueDate ? -1 : a.dueDate > b.dueDate ? 1 : a.key < b.key ? -1 : 1));
+}
+
+/**
+ * The statements read of a month, with what each showed past due for the month before. The record keeps the past due of a
+ * bill and of a notice in one set, so one whose email prints a date is told from one that prints none, and where that
+ * still leaves two amounts, or none and one, either counts.
+ */
+function billsRead(state: EngineState, months: readonly HostOccurrence[], i: number): ReadBill[] {
+  const key = months[i]?.key;
+  const before = i > 0 ? cycleStateOf(state, (months[i - 1] as HostOccurrence).key)?.shownOwed ?? [] : [];
+  return (key === undefined ? [] : ownStated(cycleStateOf(state, key))).flatMap((figure) => {
+    const on = figure.asOf;
+    if (on === undefined) return [];
+    const thatDay = before.filter((o) => o.asOf === on);
+    const its = thatDay.filter((o) => o.undated === figure.undated);
+    const pastDue = its.length > 0 ? its.map((o) => o.amountCents) : [0, ...thatDay.map((o) => o.amountCents)];
+    return [{ figure, on, pastDue }];
+  });
+}
+
+const sameBill = (a: ReadBill, b: ReadBill): boolean =>
+  a.figure.amountCents === b.figure.amountCents && a.pastDue.some((p) => b.pastDue.includes(p));
+
+/** What emails with no statement date gave again for a month (rule 9). */
+interface GivenAgain {
+  readonly figures: ReadonlySet<string>;
+  /** An older month's bill that BillTap could place only by the day it was sent. */
+  readonly olderBills: ReadonlySet<string>;
+  readonly zeroAgainOf?: CivilDate | null;
+}
+
+export const markOf = (g: { readonly amountCents: Cents; readonly asOf?: string; readonly own?: true }): string => `${g.own === true}|${g.asOf}|${g.amountCents}`;
+
+function givenAgain(state: EngineState, months: readonly HostOccurrence[], i: number): GivenAgain {
+  const key = (months[i] as HostOccurrence).key;
+  const cs = cycleStateOf(state, key);
+  const figures = new Set<string>();
+  const olderBills = new Set<string>();
+  const mine = billsRead(state, months, i);
+  const older = months.slice(0, i).flatMap((_m, n) => billsRead(state, months, n));
+  const before = (a: string | undefined, b: string): boolean => a !== undefined && a < b;
+  for (const b of mine) {
+    const { figure } = b;
+    if (figure.sent !== true) continue;
+    const own = { ...figure, own: true as const };
+    const given = mine.some((x) => x.on < b.on && x.figure.amountCents === figure.amountCents) ||
+      (figure.amountCents > 0 && cs?.answered?.amountCents === figure.amountCents && cs.answered.on <= b.on);
+    if (given && (figure.amountCents === 0 || figure.undated === true)) figures.add(markOf(own));
+    if (figure.undated !== true || !older.some((x) => x.on < b.on && sameBill(x, b))) continue;
+    // It may be an older month's bill once more: everything it gives is read with it and without it, an amount above
+    // $0.00 only where the month has another one.
+    if (figure.amountCents === 0 || mine.some((x) => x.figure.amountCents > 0 && x.figure.amountCents !== figure.amountCents)) figures.add(markOf(own));
+    if (!given) olderBills.add(markOf(own));
+  }
+  const showed = months.slice(0, i + 1).map((m) => cycleStateOf(state, m.key)?.shownOwed ?? []);
+  const later = i + 1 < months.length ? billsRead(state, months, i + 1) : [];
+  const olderThanLater = [...older, ...mine];
+  for (const o of cs?.shownOwed ?? []) {
+    if (o.sent !== true) continue;
+    // One that prints its bill's due date is no older month's: only this month's own amounts tell whether it was given before.
+    const toldBefore = (o.undated === true ? showed : showed.slice(-1)).some((set) => set.some((x) => x.amountCents === o.amountCents && before(x.asOf, o.asOf)));
+    const withBill = o.undated === true && later.some((b) => b.on === o.asOf && b.figure.undated === true && olderThanLater.some((x) => x.on < b.on && sameBill(x, b)));
+    if (toldBefore || withBill) figures.add(markOf(o));
+  }
+  const zeroAgainOf = zeroAgain(state, months, i, cs);
+  return { figures, olderBills, ...(zeroAgainOf === undefined ? {} : { zeroAgainOf }) };
+}
+
+/**
+ * For a month whose $0.00 came with an email of a later month that prints no date and may only repeat a bill: the day of
+ * the newest bill of that later month before it that showed nothing past due, and has a statement date or gave something
+ * new; `null` where there is none. Undefined where the month's $0.00 is no such one.
+ */
+function zeroAgain(state: EngineState, months: readonly HostOccurrence[], i: number, cs: CycleState | undefined): CivilDate | null | undefined {
+  const on = cs?.closedBy === 'settled_per_statement' ? cs.closedAsOf : cs?.balanceAssertion?.amountCents === 0 ? cs.balanceAssertion.statementDate : undefined;
+  if (on === undefined || ownStated(cs).some((g) => g.amountCents === 0 && g.asOf === on) || (cs?.answered?.on === on && cs.answered.amountCents === 0)) return undefined;
+  for (let n = i + 1; n < months.length; n++) {
+    const bills = billsRead(state, months, n).filter((b) => b.pastDue.includes(0));
+    const older = months.slice(0, n).flatMap((_m, x) => billsRead(state, months, x)).filter((b) => b.pastDue.includes(0));
+    const repeats = (b: ReadBill): boolean => b.figure.undated === true &&
+      [...bills, ...older].some((x) => x.on < b.on && x.figure.amountCents === b.figure.amountCents);
+    if (!bills.some((b) => b.on === on && repeats(b))) continue;
+    const left = bills.filter((b) => b.on < on && (b.figure.sent !== true || (b.figure.undated === true && !repeats(b)))).map((b) => b.on).sort().pop();
+    return left ?? null;
+  }
+  return undefined;
+}
+
+/** Whether an email gave a past-due amount for this month before, or, where it prints no due date either, for an older one. */
+export function pastDueToldAgain(state: EngineState, key: OccurrenceKey, amountCents: Cents, on: CivilDate, undated: boolean): boolean {
+  const months = otherMonths(state.host.find((b) => b.occurrences.some((o) => o.key === key)));
+  const i = months.findIndex((o) => o.key === key);
+  return months.slice(undated ? 0 : Math.max(0, i), i + 1)
+    .some((m) => (cycleStateOf(state, m.key)?.shownOwed ?? []).some((x) => x.amountCents === amountCents && x.asOf < on));
+}
+
+/** A month of the bill, as the other months' questions read it: without the figures an email only gave again. */
+export interface Neighbour {
+  readonly key: OccurrenceKey;
+  readonly due: number;
+  readonly month: Month;
+  readonly host: HostOccurrence;
+  readonly facts: EmailCycleFacts;
+  readonly again: GivenAgain;
+  readonly credits: readonly RefundFact[];
+  readonly skipped: boolean;
+  /** Closed with no day kept: a skip, here or in BillTap, or details the user removed. */
+  readonly noDay: boolean;
+  /** The days of its statements, also of those that gave no amount. */
+  readonly statedOn: readonly number[];
+  /** The days of its payments and of those a notice scheduled. */
+  readonly paidOn: readonly number[];
+}
+
+/** What an older figure of a month fell by, more than its own payments explain (rule 14). */
+interface Fall {
+  /** The day the figure shows it; a skip keeps none. */
+  readonly on: number | null;
+  /** `Infinity` where nothing says the month's amount. */
+  readonly cents: Cents;
+  readonly source: 'own' | 'notice' | 'later' | 'answer' | 'skip';
+  /** Of the user's answer: below the least that BillTap had the month owing. */
+  readonly least?: Cents;
+}
+
+export interface Bill {
+  readonly months: readonly Neighbour[];
+  readonly memo: Map<string, unknown>;
+}
+
+/** Work kept for the state it was worked out from: a state is never changed in place. */
+const BILLS = new WeakMap<EngineState, Map<string, Bill>>();
+
+export function billOfState(state: EngineState, billId: string): Bill {
+  const known = BILLS.get(state) ?? new Map<string, Bill>();
+  BILLS.set(state, known);
+  const found = known.get(billId);
+  if (found !== undefined) return found;
+  const occurrences = otherMonths(state.host.find((b) => b.billId === billId));
+  const bill: Bill = { months: occurrences.map((_o, i) => neighbourOf(state, occurrences, i)), memo: new Map() };
+  known.set(billId, bill);
+  return bill;
+}
+
+function neighbourOf(state: EngineState, occurrences: readonly HostOccurrence[], i: number): Neighbour {
+  const host = occurrences[i] as HostOccurrence;
+  const cs = cycleStateOf(state, host.key);
+  const facts = recordedFacts(host.key, state);
+  const again = givenAgain(state, occurrences, i);
+  const isAgain = (g: ShownFigure): boolean => again.figures.has(markOf(g)) || again.olderBills.has(markOf(g));
+  const all = monthOf(host, { ...facts, figuresShown: facts.figuresShown.map((g) => (isAgain(g) ? { ...g, again: true } : g)) }, rowsOf(host, facts));
+  const month = [...all.own, ...all.notices].filter((g) => g.again).reduce(withoutFigure, all);
+  const zeros = again.zeroAgainOf === undefined ? month.zeros : again.zeroAgainOf === null ? [] : [dayNumber(again.zeroAgainOf)];
+  const repeated = new Set(facts.figuresShown.filter((g) => g.own === true && isAgain(g)).map((g) => g.asOf));
+  const skipped = cs?.closedBy === 'skipped';
+  return {
+    key: host.key, due: dayNumber(host.dueDate), month: { ...month, zeros }, host, facts, again, credits: creditsFor(state, host.key), skipped,
+    noDay: skipped || host.state === 'canceled' || cs?.closedRedacted === true || (statementClosed(cs) && cs?.closedAsOf === undefined),
+    statedOn: [
+      ...month.own.map((g) => g.on),
+      ...(cs?.statementDate === undefined || repeated.has(cs.statementDate) ? [] : [dayNumber(cs.statementDate)]),
+    ],
+    paidOn: [...month.payments.map((p) => p.on), ...(facts.scheduled === undefined ? [] : [dayNumber(facts.scheduled.on)])],
+  };
+}
+
+const statementClosed = (cs: CycleState | undefined): boolean => cs?.closedBy === 'nothing_due' || cs?.closedBy === 'settled_per_statement';
+
+/**
+ * The refunds and credits read for the bill that a month reads (rule 12). One that names a payment by its number counts on
+ * that payment's month alone. One that two bills could own, or whose question the user answered "still paid", is read with
+ * it and without it; after "not paid" the payment's own end says it.
+ */
+function creditsFor(state: EngineState, key: OccurrenceKey): RefundFact[] {
+  const bill = state.host.find((b) => b.occurrences.some((o) => o.key === key));
+  const keys = new Set(bill?.occurrences.map((o) => o.key));
+  const credits: ReadCredit[] = state.cycles.filter((c) => keys.has(c.occurrence)).flatMap((c) => c.credits ?? []);
+  return credits
+    .filter((c) => {
+      if (c.answered === 'not_paid') return false;
+      const named = c.number === undefined ? undefined : state.attempts.find((a) => a.billId === bill?.billId && a.confirmationNumber === c.number);
+      return named === undefined || lastHeldAllocation(state, named.id)?.occurrence === key;
+    })
+    .sort((a, b) => (a.on < b.on ? -1 : a.on > b.on ? 1 : a.id < b.id ? -1 : 1))
+    .map((c) => ({
+      on: c.on, ...(c.amountCents === undefined ? {} : { amountCents: c.amountCents }), ...(c.number === undefined ? {} : { number: c.number }),
+      ...(c.shared === true || c.answered === 'still_paid' ? { either: true as const } : {}),
+    }));
+}
+
+/** Just after a day: what is dated on it counts as before. */
+const AFTER = 0.25;
+
+/** A month as it stood before a day: the figures given by then, and the payments made and returned up to that day. */
+function asItStood(n: Neighbour, before: number): Month {
+  const m = n.month;
+  if (before === Infinity) return m;
+  const by = Math.floor(before);
+  return {
+    ...m,
+    payments: m.payments.filter((p) => p.on <= by).map((p) => (p.endedOn !== null && p.endedOn > by ? { ...p, endedOn: null } : p)),
+    own: m.own.filter((g) => g.on < before), notices: m.notices.filter((g) => g.on < before), zeros: m.zeros.filter((z) => z < before),
+    // A newer balance stands in the way of no older notice: it had been the balance by then.
+    balance: m.balance !== undefined && m.balance.on >= before ? { cents: 0, on: before } : m.balance,
+    answer: m.answer !== undefined && m.answer.on < before ? m.answer : undefined,
+  };
+}
+
+export function remembered<T>(bill: Bill, key: string, work: () => T): T {
+  if (!bill.memo.has(key)) bill.memo.set(key, work());
+  return bill.memo.get(key) as T;
+}
+
+/** A month's readings before a day, by rules 1 to 14, whatever closure it has. */
+function workedAt(bill: Bill, i: number, before: number, skips: boolean): { runs: readonly Run[]; high: Cents; low: Cents } {
+  return remembered(bill, `worked|${i}|${before}|${skips}`, () => {
+    const n = bill.months[i] as Neighbour;
+    const month = asItStood(n, before);
+    const moves = movesFor(bill, i, before, skips);
+    const runs = runsOf(month, moves);
+    return { runs, ...widest(runs.map((r) => runLeaves(r, moves))) };
+  });
+}
+
+/** Whether something says what a month's bill is by a day. */
+export function amountKnown(n: Neighbour, before: number): boolean {
+  const m = n.month;
+  return m.says !== 'nothing' || [...m.own, ...m.notices].some((g) => g.on < before && g.cents > 0) || (m.answer !== undefined && m.answer.on < before);
+}
+
+/**
+ * What a month's own words had left open before a day, the higher where they left two (rule 14). Money paid on it by the
+ * day an older month's figure fell may have gone there, so it explains nothing here.
+ */
+function openBefore(bill: Bill, i: number, day: number, skips: boolean): Cents {
+  const { runs, high } = workedAt(bill, i, day, skips);
+  const older = bill.months.slice(0, i).flatMap((_m, x) => fallsOf(bill, x, day + AFTER, skips).map((f) => ({ f, x })));
+  if (older.length === 0) return high;
+  return runs.reduce((most, r) => r.readings.reduce((m, reading) => {
+    const since = r.money.payments.filter((p) => p.carried !== true && !reading.counts.has(p));
+    const gone = older.reduce((t, { f }) => t + Math.min(f.cents, total(since.filter((p) => f.on === null || p.on <= f.on + 5))), 0);
+    return Math.max(m, leftBy(reading, r.money.payments) + Math.min(gone, total(since)));
+  }, most), high);
+}
+
+/**
+ * What a month's own payments, recorded in the five days after its figure, explain of a fall (rule 14): of a $0.00 what
+ * they come to; of a higher figure the whole of the fall or nothing, for a part comes off that figure, and money can't clear
+ * two months.
+ */
+function recordedAfter(m: Month, on: number, figure: Cents, fall: Cents): Cents {
+  const late = m.payments.filter((p) => p.on > on && near(p.on, on));
+  if (figure === 0) return total(late);
+  return choices(late.filter((p) => p.cents !== figure)).some((some) => some.length > 0 && total(some) === fall) ? fall : 0;
+}
+
+/** The falls of a month's figures before a day, in date order (rule 14); a skip as $0.00 last. */
+function fallsOf(bill: Bill, i: number, before: number, skips: boolean): readonly Fall[] {
+  return remembered(bill, `falls|${i}|${before}|${skips}`, () => {
+    const n = bill.months[i] as Neighbour;
+    const m = n.month;
+    const out: Fall[] = [];
+    const reminders = new Set(statedOf(m).filter((s) => s.kind === 'reminder').map((s) => `${s.on}|${s.cents}`));
+    const given = [
+      ...m.own.filter((g) => !reminders.has(`${g.on}|${g.cents}`)).map((g) => ({ on: g.on, cents: g.cents, source: 'own' as const })),
+      ...m.notices.map((g) => ({ on: g.on, cents: g.cents, source: 'notice' as const })),
+      ...m.zeros.map((on) => ({ on, cents: 0, source: 'later' as const })),
+    ].filter((g) => g.on < before).sort((a, b) => a.on - b.on);
+    for (const g of given) {
+      if (amountKnown(n, g.on)) {
+        const cents = openBefore(bill, i, g.on, skips) - g.cents;
+        if (cents > 0) out.push({ on: g.on, cents, source: g.source });
+      } else if (g.cents === 0 && !m.payments.some((p) => p.on <= g.on && stoodOn(p, g.on))) out.push({ on: g.on, cents: Infinity, source: g.source });
+    }
+    const a = m.answer;
+    if (a !== undefined && a.on < before && a.most !== undefined) {
+      const cents = a.most - a.cents - leftAlready(bill, i, a.on + AFTER);
+      if (cents > 0) out.push({ on: a.on, cents, source: 'answer', ...(a.least === undefined ? {} : { least: a.least - a.cents }) });
+    }
+    if (n.skipped && skips) {
+      const known = amountKnown(n, before) || m.payments.some((p) => p.endedOn !== null);
+      if (!known && m.payments.length === 0) out.push({ on: null, cents: Infinity, source: 'skip' });
+      const cents = known ? openBefore(bill, i, before, false) - leftAlready(bill, i, before) : 0;
+      if (cents > 0) out.push({ on: null, cents, source: 'skip' });
+    }
+    return out;
+  });
+}
+
+/**
+ * What came back of a month and has already left it with a later month's doubt (rule 14, "What was left over came back"):
+ * only what came back after the newest figure that said how much the month owes, for that figure counts what came before.
+ */
+function leftAlready(bill: Bill, i: number, before: number): Cents {
+  const m = (bill.months[i] as Neighbour).month;
+  const shown = newest([...m.notices, ...m.own.filter((g) => g.cents > 0)].map((g) => g.on).filter((d) => d < before));
+  return Math.max(0, ...bill.months.map((_m, n) => (n === i ? 0
+    : total(carriedInto(bill, n, before, false).filter((c) => c.from === i && c.endedOn !== null && c.endedOn > shown)))));
+}
+
+/** How much more was paid on a month by a day than its bill, or since a $0.00 that is its own last word (rule 14). */
+function leftOver(bill: Bill, i: number, on: number): Cents {
+  const n = bill.months[i] as Neighbour;
+  const paid = n.month.payments.filter((p) => (p.on <= on || near(p.on, on)) && stoodOn(p, on));
+  const own = n.month.own.filter((g) => g.on <= on).sort((a, b) => a.on - b.on).pop();
+  const since = own?.cents === 0 ? total(paid.filter((p) => p.on > own.on)) : 0;
+  if (!amountKnown(n, on + AFTER)) return Math.max(since, total(paid) - paid.reduce((m, p) => Math.max(m, p.cents), 0));
+  const { runs } = workedAt(bill, i, on, false);
+  const beyond = runs.flatMap((r) => r.readings.map((reading) => {
+    const held = new Set([...reading.holds]);
+    const back = total(r.money.refunds.filter((x) => x.moved !== true && x.on <= on && !held.has(x)));
+    const carried = total(r.money.payments.filter((p) => p.carried === true && stoodOn(p, on)));
+    return total(paid) + carried - back - charged(reading);
+  }));
+  return Math.max(since, ...beyond);
+}
+
+interface Carried extends Paid {
+  readonly on: number;
+  readonly from: number;
+}
+
+/**
+ * What another month may have had left over for this one (rule 14, "Into this month"): where a figure of the biller's
+ * fell by more than the month's payments explain and more had been paid on another month than its bill, as much as both
+ * allow, on the figure's day. It ends on the day the biller shows an older month owing again, or on the day it came back
+ * where the user has said since what the month it was recorded on owes, or has skipped that month.
+ */
+function carriedInto(bill: Bill, i: number, before: number, skips: boolean): readonly Carried[] {
+  return remembered(bill, `carried|${i}|${before}|${skips}`, () => {
+    const out: Carried[] = [];
+    const falls = fallsByBiller(bill, i, before);
+    const used = new Map<number, Cents>();
+    const parts: { on: number; from: number; cents: Cents }[] = [];
+    for (const f of falls) {
+      let open = f.cents;
+      const sources = bill.months.map((_m, n) => n).filter((n) => n !== i)
+        .map((n) => ({ n, cents: leftOver(bill, n, f.on) - (used.get(n) ?? 0), back: total(cameBack(bill.months[n] as Neighbour, f.on, before)) }))
+        .filter((s) => s.cents > 0)
+        .sort((a, b) => (b.back > 0 ? 1 : 0) - (a.back > 0 ? 1 : 0) || a.n - b.n);
+      for (const s of sources) {
+        const cents = Math.min(open, s.cents);
+        if (cents <= 0) continue;
+        open -= cents;
+        used.set(s.n, (used.get(s.n) ?? 0) + cents);
+        parts.push({ on: f.on, from: s.n, cents });
+      }
+    }
+    // What came back is taken from one fall of this month, the newest first, the newest return first.
+    const taken = new Map<number, Cents>();
+    for (const part of parts.slice().reverse()) {
+      const shownAgain = bill.months.slice(0, i).flatMap((o) => [...o.month.notices, ...o.month.own]
+        .filter((g) => g.cents > 0 && g.on > part.on && g.on < before).map((g) => g.on)).sort((a, b) => a - b)[0];
+      const pool = cameBack(bill.months[part.from] as Neighbour, part.on, before).slice().reverse();
+      let rest = part.cents;
+      let skip = taken.get(part.from) ?? 0;
+      for (const p of pool) {
+        const free = Math.max(0, p.cents - skip);
+        skip = Math.max(0, skip - p.cents);
+        const cents = Math.min(rest, free);
+        if (cents <= 0) continue;
+        rest -= cents;
+        taken.set(part.from, (taken.get(part.from) ?? 0) + cents);
+        out.push({ names: [], carried: true, on: part.on, from: part.from, cents, endedOn: Math.min(p.endedOn, shownAgain ?? Infinity) });
+      }
+      if (rest > 0) out.push({ names: [], carried: true, on: part.on, from: part.from, cents: rest, endedOn: shownAgain ?? null });
+    }
+    return out.sort((a, b) => a.on - b.on);
+  });
+}
+
+/** The falls that the month's own statements and the notices about it show. */
+const fallsByBiller = (bill: Bill, i: number, before: number): { on: number; cents: Cents }[] =>
+  fallsOf(bill, i, before, false).flatMap((f) => (f.on !== null && (f.source === 'own' || f.source === 'notice') ? [{ on: f.on, cents: f.cents }] : []));
+
+/**
+ * What of a month's payments made by a day (five days after it allowed) came back since, once the user has said since what
+ * the month owes, less that, or has skipped the month (rule 14, "What was left over came back").
+ */
+function cameBack(n: Neighbour, on: number, before: number): { cents: Cents; endedOn: number }[] {
+  const a = n.month.answer;
+  const back = n.month.payments.flatMap((p) => ((p.on <= on || near(p.on, on)) && p.endedOn !== null && p.endedOn > on && p.endedOn < before
+    ? [{ cents: p.cents, endedOn: p.endedOn }] : [])).sort((x, y) => x.endedOn - y.endedOn);
+  if (n.skipped) return back;
+  if (a === undefined || a.on >= before) return [];
+  let owes = a.cents;
+  return back.filter((p) => p.endedOn <= a.on).map((p) => {
+    const kept = Math.min(owes, p.cents);
+    owes -= kept;
+    return { ...p, cents: p.cents - kept };
+  }).filter((p) => p.cents > 0);
+}
+
+/** The days a month was shown clear by the biller's $0.00 or the user's answer. */
+function clearDays(n: Neighbour, before: number): number[] {
+  const m = n.month;
+  return [...m.zeros, ...m.own.filter((g) => g.cents === 0).map((g) => g.on), ...(m.answer?.cents === 0 ? [m.answer.on] : [])].filter((d) => d < before);
+}
+
+/**
+ * The newest word that a skipped month is owed: a past-due figure, but one that an email with no date only gave again, or
+ * the day a payment of it came back.
+ */
+function owedWord(n: Neighbour, before: number): number {
+  return newest([
+    ...n.month.notices.map((g) => g.on), ...n.month.payments.flatMap((p) => (p.endedOn === null ? [] : [p.endedOn])),
+  ].filter((d) => d < before));
+}
+
+/** The payments of a month that a skipped older month may have taken: those made until a month after the skipped one is
+ * shown clear by a word newer than that it is owed. */
+function reachedBySkip(bill: Bill, skipped: number, i: number, before: number): Paid[] {
+  const word = owedWord(bill.months[skipped] as Neighbour, before);
+  const ends = Math.min(Infinity, ...bill.months.slice(skipped + 1).flatMap((n) => clearDays(n, before)).filter((d) => d > word));
+  return (bill.months[i] as Neighbour).month.payments.filter((p) => p.on < before && p.on <= ends);
+}
+
+/** Payments that stand and were made after the last day their month was shown clear. */
+function notClearSince(payments: readonly Paid[], n: Neighbour, before: number): Paid[] {
+  const clear = clearDays(n, before);
+  return payments.filter((p) => (p.endedOn === null || p.endedOn >= before) && !clear.some((d) => d >= p.on));
+}
+
+/** The money that may have left a month for another, by each fall of another's figure (rule 14, "Out of this month"). */
+function movedFor(bill: Bill, i: number, before: number, skips: boolean): { out: Refund[]; shown: Refund[] } {
+  const me = bill.months[i] as Neighbour;
+  const out: Refund[] = [];
+  const shown: Refund[] = [];
+  const push = (to: Refund[], cents: Cents, on: number, older: boolean): void => {
+    if (cents > 0) to.push({ cents, on, moved: true, ...(older ? { older: true as const } : {}) });
+  };
+  const lastWord = Math.max(newestOwn(asItStood(me, before)), newest(me.month.notices.map((g) => g.on).filter((d) => d < before)));
+  bill.months.forEach((other, x) => {
+    if (x === i) return;
+    const older = x < i;
+    for (const f of fallsOf(bill, x, before, skips)) {
+      if (f.on === null) {
+        if (!older) continue;
+        const reached = reachedBySkip(bill, x, i, before);
+        if (reached.length === 0) continue;
+        push(out, Math.min(f.cents, total(reached)), Math.min(...reached.map((p) => p.on)), true);
+        // The skip of a month that the biller had said is owed counts outside this month's statements too.
+        const word = owedWord(other, before);
+        const standing = notClearSince(reached, me, before);
+        if (word > -Infinity && standing.length > 0) push(shown, Math.min(f.cents, total(standing)), Math.max(...standing.map((p) => p.on)), true);
+        // Shown clear before that word, a month stays clear while a later one may be short of it, or once one is shown clear
+        // after the word. Else the last of them may be, by what was paid on it while the skipped month was open.
+        const later = bill.months.slice(i + 1).some((n, y) => notClearSince(reachedBySkip(bill, x, i + 1 + y, before), n, before).length > 0);
+        const ended = bill.months.slice(x + 1).some((n) => clearDays(n, before).some((d) => d > word));
+        const cleared = later || ended ? [] : reached.filter((p) =>
+          (p.endedOn === null || p.endedOn >= before) && !standing.includes(p) && openBefore(bill, x, p.on, false) > 0);
+        if (word > -Infinity && cleared.length > 0) push(shown, Math.min(f.cents, total(cleared)), word, true);
+        continue;
+      }
+      const day = f.on;
+      const figure = f.source === 'later' || f.source === 'answer' ? 0 : [...other.month.own, ...other.month.notices].find((g) => g.on === day)?.cents ?? 0;
+      const fell = f.cents - recordedAfter(other.month, day, f.source === 'answer' ? other.month.answer?.cents ?? 0 : figure, f.cents);
+      const by = me.month.payments.filter((p) => (p.on <= day || near(p.on, day)) && p.on < before);
+      push(out, Math.min(fell, total(by.filter((p) => stoodOn(p, day)))), day, older);
+      const speaks = f.source === 'answer' ? f.least ?? 0 : f.source !== 'later' && day > other.due ? fell : 0;
+      if (older && speaks > 0 && day > lastWord) push(shown, Math.min(speaks, fell, total(by.filter((p) => p.endedOn === null || p.endedOn >= before))), day, true);
+    }
+  });
+  return { out, shown };
+}
+
+/**
+ * What an older month may owe again: a payment of a later month that may have paid it, by its own figure or the user's
+ * word, and came back since (rule 14). Where that later month's own dated statement was read since, its readings say so.
+ */
+function owedAgain(bill: Bill, i: number, before: number): Paid[] {
+  const me = bill.months[i] as Neighbour;
+  return fallsOf(bill, i, before, false).flatMap((f) => {
+    const on = f.on;
+    const cents = f.source === 'answer' ? f.least ?? 0 : f.source !== 'later' && on !== null && on > me.due ? f.cents : 0;
+    if (on === null || cents <= 0) return [];
+    let open = cents - recordedAfter(me.month, on, f.source === 'answer' ? me.month.answer?.cents ?? 0 : [...me.month.own, ...me.month.notices].find((g) => g.on === on)?.cents ?? 0, cents);
+    return bill.months.slice(i + 1).flatMap((later) => {
+      const m = later.month;
+      const since = m.own.some((g) => !g.sent && g.on >= on && g.on < before);
+      const words = statedOf(m).filter((g) => g.kind !== 'reminder');   // a mere reminder says nothing new
+      const lastWord = newest([...words, ...m.notices].map((g) => g.on).filter((d) => d < before));
+      if (since || lastWord >= on) return [];
+      return m.payments.flatMap((p): Paid[] => {
+        if (!(p.on <= on || near(p.on, on)) || p.endedOn === null || p.endedOn <= on || p.endedOn >= before) return [];
+        const part = Math.min(open, p.cents);
+        open -= part;
+        return part > 0 ? [{ names: [], carried: true, on, cents: part, endedOn: p.endedOn }] : [];
+      });
+    });
+  });
+}
+
+/** The days on which another month may have taken what was paid beyond this one (rule 13). */
+function wordsOnOthers(bill: Bill, i: number, before: number, skips: boolean): Word[] {
+  const me = bill.months[i] as Neighbour;
+  const mine = me.month.payments.filter((p) => p.on < before);
+  // The bill of a later month may have been out once this one's own due date had passed; from the first, where the user moved it.
+  const passed = me.host.deferred ? Math.min(...mine.map((p) => p.on)) : me.due + 1;
+  const later: Word[] = bill.months.slice(i + 1).flatMap((n): Word[] => {
+    const days = [...n.statedOn, ...n.month.notices.map((g) => g.on), ...n.month.zeros, ...(n.month.answer === undefined ? [] : [n.month.answer.on])];
+    const known = [...days, ...(n.host.deferred ? [] : [n.due])];
+    const unknown = n.noDay || n.host.deferred || n.paidOn.some((p) => !known.some((d) => d <= p));
+    const told = days.filter((on) => on < before).map((on) => ({ on, exact: false }));
+    // A due date says only that the bill is out by then, so it adds nothing to an earlier day that shows it.
+    const out_ = [...(n.host.deferred ? [] : [n.due]), ...(unknown ? [passed] : [])].filter((on) => on < before && Number.isFinite(on));
+    const first_ = Math.min(...out_);
+    return out_.length === 0 || told.some((w) => w.on <= first_) ? told : [...told, { on: first_, exact: true }];
+  });
+  const out = later.length === 0 ? [] : [
+    ...later,
+    // A later month's bill stays out: the day of each payment made since, that stands, is looked at too.
+    ...mine.filter((p) => (p.endedOn === null || p.endedOn >= before) && p.on >= Math.min(...later.map((w) => w.on)))
+      .map((p) => ({ on: p.on, exact: mine.some((q) => q.endedOn !== null && q.endedOn <= p.on) })),
+  ];
+  bill.months.slice(0, i).forEach((n, x) => {
+    const until = fallsOf(bill, x, before, skips).flatMap((f) => (f.on === null ? [] : [f.on]));
+    const m = n.month;
+    // Where BillTap doesn't know what its bill was, its payments explain nothing.
+    if (m.says === 'nothing') until.push(...clearDays(n, before).filter((d) => !amountKnown(n, d)));
+    const skip = fallsOf(bill, x, before, skips).some((f) => f.on === null) ? reachedBySkip(bill, x, i, before) : [];
+    // An older month's bill was out all along: it may have taken a payment of this one on that payment's own day.
+    const took = [...skip, ...mine.filter((p) => until.some((d) => p.on <= d || near(p.on, d)))];
+    out.push(...took.map((p) => ({ on: p.on, exact: true })));
+  });
+  const seen = new Set<string>();
+  return out.filter((w) => !seen.has(`${w.on}|${w.exact}`) && seen.add(`${w.on}|${w.exact}`) !== undefined);
+}
+
+/** What refunds and the other months may have done to a month's money before a day (rules 12 to 14). */
+export function movesFor(bill: Bill, i: number, before: number, skips: boolean): Moves {
+  return remembered(bill, `moves|${i}|${before}|${skips}`, () => ({
+    credits: (bill.months[i] as Neighbour).credits.filter((c) => dayNumber(c.on) < before || dayNumber(c.on) === Math.floor(before)),
+    ...movedFor(bill, i, before, skips),
+    carried: [...carriedInto(bill, i, before, skips), ...owedAgain(bill, i, before)],
+    words: wordsOnOthers(bill, i, before, skips),
+  }));
+}

@@ -71,6 +71,8 @@ export interface Reading {
   readonly leavesOutOld?: true;
   /** It rests on a statement that nothing accounts for (rules 1 and 3). */
   readonly alone?: true;
+  /** Only a reminder gives it, which settles nothing: no later statement is read against it (rule 2). */
+  readonly reminder?: true;
 }
 
 /** What the statements are read with. */
@@ -106,7 +108,7 @@ export function stoodOn(p: Paid, day: number): boolean {
 }
 
 /** Every choice among payments, one with the earlier payments before one without them. */
-function choices<T>(xs: readonly T[]): T[][] {
+export function choices<T>(xs: readonly T[]): T[][] {
   if (xs.length > MOST_CHOSEN) return [xs.slice(), []];
   let out: T[][] = [[]];
   for (let i = xs.length - 1; i >= 0; i--) out = [...out.map((c) => [xs[i] as T, ...c]), ...out];
@@ -150,7 +152,7 @@ export function distinct(readings: readonly Reading[], money: Money): Reading[] 
   const place = <T>(all: readonly T[], some: ReadonlySet<T>): string => all.map((x) => (some.has(x) ? '1' : '0')).join('');
   const seen = new Map<string, Reading>();
   for (const r of readings) {
-    const key = [r.base, r.on, r.amount, r.real, r.leavesOutOld, place(money.payments, r.counts), place(money.refunds, r.holds),
+    const key = [r.base, r.on, r.amount, r.real, r.leavesOutOld, r.reminder, place(money.payments, r.counts), place(money.refunds, r.holds),
       place(money.payments, r.backIn)].join('|');
     if (!seen.has(key)) seen.set(key, r);
   }
@@ -172,10 +174,9 @@ function withReturnsIn(r: Reading, surely: Iterable<Paid>): Reading[] {
   return choices(back).map((in_) => (in_.length === 0 ? r : { ...r, backIn: new Set(in_) }));
 }
 
-/** How much of the refunds a reading can hold beside the payments it counts. */
+/** How much of the refunds a reading can hold beside the payments it counts: no more left the month than was paid on it. */
 function refunded(refunds: readonly Refund[], counts: Iterable<Paid>): Cents {
-  const paid = sum(counts);
-  return refunds.reduce((total, r) => total + (r.moved === true ? Math.min(r.cents, paid) : r.cents), 0);
+  return sum(refunds.filter((r) => r.moved !== true)) + Math.min(sum(refunds.filter((r) => r.moved === true)), sum(counts));
 }
 
 /**
@@ -277,7 +278,8 @@ function recordedLate(r: Reading, s: { readonly cents: Cents; readonly on: numbe
   const { posted, near: close, later } = around(s.on, r.counts, payments);
   const due = dueBy(r, s.on) - sum(posted) - s.cents;
   for (const late of choices(later)) {
-    if (late.length === 0) continue;
+    // One that the reading counts already may be the late one: the figure before was read so.
+    if (late.length === 0 && ![...r.counts].some((p) => p.on > s.on + NEAR_DAYS)) continue;
     const chosen = choices(close).find((c) => sum(late) + sum(c) === due);
     if (chosen !== undefined) return [rests(s, joined(r.counts, posted, chosen, late), r.holds)];
   }
@@ -322,8 +324,9 @@ export function first(s: Stated, billed: Cents | undefined, money: Money): Readi
   } else if (bill !== undefined) {
     out.push(...recordedLate(bill, s, payments));
   }
-  // The only payment by then, within five days before it and exactly its amount, is taken for the payment of it.
-  const itsPayment = by.length === 1 && (by[0] as Paid).on < s.on && near((by[0] as Paid).on, s.on) && (by[0] as Paid).cents === s.cents;
+  // The only payment by then, within five days before it and exactly its amount, is taken for the payment of it, unless an
+  // email told of a refund by then.
+  const itsPayment = holds.length === 0 && by.length === 1 && (by[0] as Paid).on < s.on && near((by[0] as Paid).on, s.on) && (by[0] as Paid).cents === s.cents;
   for (const in_ of choices([...old, ...close])) {
     const real = in_.every((p) => p.on < s.on) && !(itsPayment && in_.length > 0);
     const leavesOut = old.some((p) => !in_.includes(p));
@@ -346,7 +349,8 @@ function differBefore(a: Reading, b: Reading): boolean {
 }
 
 /** A later statement, read against the readings before it (rules 2 and 3). */
-export function next(before: readonly Reading[], s: Stated, money: Money): Reading[] {
+export function next(all: readonly Reading[], s: Stated, money: Money): Reading[] {
+  const before = all.filter((r) => r.reminder !== true);
   const real = before.filter((r) => r.real);
   const possible = before.filter((r) => !r.real);
   const out: Reading[] = [];
@@ -402,7 +406,7 @@ export function reminded(before: readonly Reading[], s: Stated, money: Money): R
     if (a !== undefined) out.push(rests(s, a.counts, r.holds, { backIn: r.backIn }));
   }
   const alone = byItself(before, s, money);
-  return [...out, ...(known ? alone.map((r) => ({ ...r, real: false })) : alone)];
+  return [...out, ...(known ? alone.map((r) => ({ ...r, real: false, reminder: true as const })) : alone)];
 }
 
 /** A $0.00 of a day: it counts what was dated by it, and may stand for a credit (rule 4). */
@@ -514,11 +518,25 @@ export function mayBeGone(r: Reading, w: Word, money: Money): { gone: Cents; ref
 
 /** How much of the money that another month's own figure shows gone may have left a reading (rule 14). */
 export function mayHaveMoved(r: Reading, shown: readonly Refund[], payments: readonly Paid[]): Cents {
-  const held = refunded([...r.holds].filter((x) => x.moved === true), r.counts);
+  // What came back left no money of its own behind: only the payments that stand explain some of it.
+  const held = refunded([...r.holds].filter((x) => x.moved === true), [...r.counts].filter((p) => p.endedOn === null));
   const standing = sum(payments.filter((p) => p.endedOn === null && p.carried !== true));
   // A newer figure of this month's says what is owed whatever left it before.
   const since = sum(shown.filter((x) => x.on > r.on));
   return Math.max(0, Math.min(since, standing - held));
+}
+
+/**
+ * What refunds told after another month took `gone` of what was paid beyond the bill add to it (rule 12): each by what had
+ * been paid beyond the bill by its own day, whether or not it has come back since, and neither was gone nor sent back before.
+ */
+function refundedLater(r: Reading, w: Word, gone: Cents, money: Money): Cents {
+  const open = money.refunds.filter((x) => x.moved !== true && !r.holds.has(x));
+  const used = gone + sum(open.filter((x) => x.on <= w.on));
+  return open.filter((x) => x.on > w.on && x.on > r.on).sort((a, b) => a.on - b.on).reduce((added, x) => {
+    const paid = sum(money.payments.filter((p) => (p.on <= x.on || near(p.on, x.on)) && stoodOn(p, Math.min(w.on, p.on))));
+    return added + Math.max(0, Math.min(x.cents, paid - charged(r) - used - added));
+  }, 0);
 }
 
 /** What else may raise a month's higher figure, beside its readings. */
@@ -544,7 +562,7 @@ export function leaves(readings: readonly Reading[], money: Money, d: Doubts): L
     let away = Math.max(back, mayHaveMoved(r, d.shown, money.payments));
     for (const w of d.words) {
       const g = mayBeGone(r, w, money);
-      if (g.gone > 0) away = Math.max(away, g.gone + (d.unrefunded ? Math.min(back, g.refunded) : 0));
+      if (g.gone > 0) away = Math.max(away, g.gone + (d.unrefunded ? Math.min(back, g.refunded + refundedLater(r, w, g.gone, money)) : 0));
     }
     low = Math.min(low, Math.max(0, left));
     high = Math.max(high, left + away);

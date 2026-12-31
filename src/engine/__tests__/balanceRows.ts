@@ -286,6 +286,14 @@ function replaced(s: EngineState, key: string, due: string): EngineState {
 const renamed = (s: EngineState, tag: string): EngineState =>
   JSON.parse(JSON.stringify(s).replace(/"@(\d+):(\d+)"/g, `"${tag}-$1:$2"`)) as EngineState;
 
+/** Whether two values say the same; a field that is undefined is as one that is not there. */
+function same(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null || Array.isArray(a) !== Array.isArray(b)) return false;
+  const [x, y] = [a as Record<string, unknown>, b as Record<string, unknown>];
+  return Object.keys(x).every((k) => same(x[k], y[k])) && Object.keys(y).every((k) => y[k] === undefined || x[k] !== undefined);
+}
+
 /** Every decision is stored, read back and decided again (04 "Three replay promises"). */
 function expectStored(i: DecideInput, p: DecisionProposal): void {
   const stored = decodeStored('Decision', encode('Decision', {
@@ -296,8 +304,8 @@ function expectStored(i: DecideInput, p: DecisionProposal): void {
   const inputs = decodeDecisionInputs(stored.inputs);
   if (inputs === null) throw new Error('the stored inputs do not decode');
   const again = replayProposal(i.observation.verdict, inputs);
-  const said = (x: DecisionProposal) => stableStringify({ outcome: x.outcome, ruleId: x.ruleId, changes: x.changes, cards: x.cards, effects: x.effects, reasons: x.reasons, facts: x.inputs.facts });
-  if (said(again) !== said(p)) throw new Error(`the replay of ${p.ruleId} differs`);
+  const said = (x: DecisionProposal) => ({ outcome: x.outcome, ruleId: x.ruleId, changes: x.changes, cards: x.cards, effects: x.effects, reasons: x.reasons, facts: x.inputs.facts });
+  if (!same(said(again), said(p))) throw new Error(`the replay of ${p.ruleId} differs`);
 }
 
 /** The email of a step, as `decide` is given it. */
@@ -330,8 +338,21 @@ export function emailOf(s: EngineState, step: Step, months: Months, id = step.te
   return { ...base, pending: s.pending, observation: { ...base.observation, id, sentAt: at(date, '13:00:00.000'), ...sent } };
 }
 
-/** Plays one step on a state. */
+/** The last steps played, by all they were played on. */
+let lately = new Map<string, Played>();
+
+/** Plays one step on a state; the same step on the same records is played once. */
 export function play(s: EngineState, step: Step, months: Months, check = true): Played {
+  const key = `${check}|${step.text}|${Object.keys(months).join('')}|${JSON.stringify(s)}`;
+  const known = lately.get(key);
+  if (known !== undefined) return known;
+  const played = playOnce(s, step, months, check);
+  if (lately.size >= 5000) lately = new Map();
+  lately.set(key, played);
+  return played;
+}
+
+function playOnce(s: EngineState, step: Step, months: Months, check: boolean): Played {
   const changed = byUser(s, step, months);
   if (changed !== undefined) return settled(s, changed);
   const i = emailOf(s, step, months);

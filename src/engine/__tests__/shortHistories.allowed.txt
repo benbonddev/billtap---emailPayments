@@ -7,8 +7,14 @@
 # return is missing from what BillTap says, until the next statement.
 a return dated on a bill's day | same day | F | p1 10000 on K Oct4; p2 10000 on K Oct4; p1 returned Oct10; bill of N, 10000 more, dated Nov1: 10000, 0 past due; p2 returned Nov1
 a return dated on a bill's day | same day | F | p1 10000 on K Oct4; p2 10000 on K Oct4; p2 returned Oct10; bill of N, 10000 more, dated Nov1: 10000, 0 past due; p1 returned Nov1
+a return dated on a bill's day | same day | F | p1 10000 on K Oct4; p2 10000 on K Oct4; bill of N, 10000 more, dated Nov1: 0, 0 past due; p1 returned Nov1
+a return dated on a bill's day | same day | F | p1 10000 on K Oct4; p2 10000 on K Oct4; bill of N, 10000 more, dated Nov1: 0, 0 past due; p1 returned Nov1; p2 returned Nov7
+a return dated on a bill's day | same day | F | p1 10000 on K Oct4; p2 10000 on K Oct4; bill of N, 10000 more, dated Nov1: 0, 0 past due; p2 returned Nov1
+a return dated on a bill's day | same day | F | p1 10000 on K Oct4; p2 10000 on K Oct4; bill of N, 10000 more, dated Nov1: 0, 0 past due; p2 returned Nov1; p1 returned Nov7
 a return dated on a bill's day | same day | F | p1 10000 on K Oct4; p2 10000 on K Oct4; bill of K, 5000 more, dated Oct10: 0, 0 past due; bill of N, 10000 more, dated Nov1: 5000, 0 past due; p1 returned Nov1
 a return dated on a bill's day | same day | F | p1 10000 on K Oct4; p2 10000 on K Oct4; bill of K, 5000 more, dated Oct10: 0, 0 past due; bill of N, 10000 more, dated Nov1: 5000, 0 past due; p2 returned Nov1
+a return dated on a bill's day | same day | F | p1 10000 on K Oct4; p2 10000 on K Oct4; bill of K, dated Oct10: 0, 0 past due; bill of N, 10000 more, dated Nov1: 0, 0 past due; p1 returned Nov1
+a return dated on a bill's day | same day | F | p1 10000 on K Oct4; p2 10000 on K Oct4; bill of K, dated Oct10: 0, 0 past due; bill of N, 10000 more, dated Nov1: 0, 0 past due; p2 returned Nov1
 a return dated on a bill's day | same day | F | p1 10000 on K Oct4; p1 returned Oct4; p2 10000 on K Oct10; bill of N, 10000 more, dated Nov1: 10000, 0 past due; p2 returned Nov1
 a return dated on a bill's day | same day | F | p1 10000 on K Oct4; bill of N, 10000 more, dated Nov1: 10000, 0 past due; p2 10000 on N Nov1; bill of N, dated Nov7: 0, 0 past due; p1 returned Nov7
 a return dated on a bill's day | same day | F | p1 10000 on K Oct4; bill of N, 10000 more, dated Nov1: 10000, 0 past due; p2 10000 on N Nov1; bill of N, dated Nov7: 0, 0 past due; p2 returned Nov7
@@ -20,6 +26,8 @@ a return dated on a bill's day | same day | F | p1 10000 on K Oct4; bill of K, 5
 a return dated on a bill's day | same day | F | p1 10000 on K Oct4; bill of K, 5000 more, dated Oct4: 5000, 0 past due; bill of N, 10000 more, dated Nov1: 10000, 5000 past due; p1 returned Nov1
 a return dated on a bill's day | same day | F | p1 10000 on K Oct4; bill of K, 5000 more, dated Oct4: 5000, 0 past due; bill of N, 10000 more, dated Nov1: 10000, 5000 past due; p1 returned Nov1; p2 10000 on N Nov7
 a return dated on a bill's day | same day | F | p1 10000 on K Oct4; bill of K, 5000 more, dated Oct4: 5000, 0 past due; bill of K, dated Oct10: 5000, 0 past due; bill of N, 10000 more, dated Nov1: 10000, 5000 past due; p1 returned Nov1
+a return dated on a bill's day | same day | F | p1 10000 on K Oct4; bill of K, dated Oct4: 0, 0 past due; p2 10000 on K Oct10; bill of N, 10000 more, dated Nov1: 0, 0 past due; p1 returned Nov1
+a return dated on a bill's day | same day | F | p1 10000 on K Oct4; bill of K, dated Oct4: 0, 0 past due; p2 10000 on K Oct10; bill of N, 10000 more, dated Nov1: 0, 0 past due; p2 returned Nov1
 a return dated on a bill's day | same day | F | p1 10000 on K Oct4; bill of K, dated Oct4: 0, 0 past due; bill of K, 5000 more, dated Oct10: 5000, 0 past due; p1 returned Oct10
 a return dated on a bill's day | same day | F | p1 10000 on K Oct4; bill of K, dated Oct4: 0, 0 past due; bill of K, 5000 more, dated Oct10: 5000, 0 past due; p1 returned Oct10; p2 10000 on K Oct18
 a return dated on a bill's day | same day | F | p1 10000 on K Oct4; bill of K, dated Oct4: 0, 0 past due; bill of K, 5000 more, dated Oct10: 5000, 0 past due; bill of N, 10000 more, dated Nov1: 10000, 5000 past due; p1 returned Nov1
@@ -34,6 +42,8 @@ a return dated on a bill's day | same day | F | bill of K, 5000 more, dated Oct4
 a return dated on a bill's day | same day | F | bill of K, 5000 more, dated Oct4: 15000, 0 past due; p1 10000 on K Oct4; bill of K, dated Oct10: 5000, 0 past due; bill of N, 10000 more, dated Nov1: 10000, 5000 past due; p1 returned Nov1
 a return dated on a bill's day | same day | F | bill of K, 5000 more, dated Oct4: 15000, 0 past due; bill of N, 10000 more, dated Nov1: 10000, 15000 past due; p1 10000 on N Nov1; notice of K Nov7: 5000; p1 returned Nov7
 a return dated on a bill's day | same day | F | bill of K, 5000 more, dated Oct4: 15000, 0 past due; bill of K, dated Oct4: 15000, 0 past due; p1 10000 on K Oct10; bill of N, 10000 more, dated Nov1: 10000, 5000 past due; p1 returned Nov1
+a return dated on a bill's day | same day | F | bill of K, dated Oct4: 10000, 0 past due; p1 10000 on K Oct4; p2 10000 on K Oct10; bill of N, 10000 more, dated Nov1: 0, 0 past due; p1 returned Nov1
+a return dated on a bill's day | same day | F | bill of K, dated Oct4: 10000, 0 past due; p1 10000 on K Oct4; p2 10000 on K Oct10; bill of N, 10000 more, dated Nov1: 0, 0 past due; p2 returned Nov1
 a return dated on a bill's day | same day | F | bill of K, dated Oct4: 10000, 0 past due; p1 10000 on K Oct4; bill of N, 10000 more, dated Nov1: 10000, 0 past due; p1 returned Nov1
 a return dated on a bill's day | same day | F | bill of K, dated Oct4: 10000, 0 past due; p1 10000 on K Oct4; bill of N, 10000 more, dated Nov1: 10000, 0 past due; p1 returned Nov1; p2 10000 on N Nov7
 a return dated on a bill's day | same day | F | bill of K, dated Oct4: 10000, 0 past due; p1 10000 on K Oct4; bill of K, 5000 more, dated Oct10: 5000, 0 past due; p1 returned Oct10
@@ -44,6 +54,10 @@ a return dated on a bill's day | same day | F | bill of K, dated Oct4: 10000, 0 
 a return dated on a bill's day | same day | F | bill of K, dated Oct4: 10000, 0 past due; bill of K, dated Oct4: 10000, 0 past due; p1 10000 on K Oct10; bill of N, 10000 more, dated Nov1: 10000, 0 past due; p1 returned Nov1
 a return dated on a bill's day | same day | V | p1 10000 on K Oct4; p2 10000 on K Oct4; p1 returned Oct10; bill of N, 10000 more, dated Nov1: 10000, 0 past due; p2 returned Nov1
 a return dated on a bill's day | same day | V | p1 10000 on K Oct4; p2 10000 on K Oct4; p2 returned Oct10; bill of N, 10000 more, dated Nov1: 10000, 0 past due; p1 returned Nov1
+a return dated on a bill's day | same day | V | p1 10000 on K Oct4; p2 10000 on K Oct4; bill of N, 10000 more, dated Nov1: 0, 0 past due; p1 returned Nov1
+a return dated on a bill's day | same day | V | p1 10000 on K Oct4; p2 10000 on K Oct4; bill of N, 10000 more, dated Nov1: 0, 0 past due; p1 returned Nov1; p2 returned Nov7
+a return dated on a bill's day | same day | V | p1 10000 on K Oct4; p2 10000 on K Oct4; bill of N, 10000 more, dated Nov1: 0, 0 past due; p2 returned Nov1
+a return dated on a bill's day | same day | V | p1 10000 on K Oct4; p2 10000 on K Oct4; bill of N, 10000 more, dated Nov1: 0, 0 past due; p2 returned Nov1; p1 returned Nov7
 a return dated on a bill's day | same day | V | p1 10000 on K Oct4; p1 returned Oct4; p2 10000 on K Oct10; bill of N, 10000 more, dated Nov1: 10000, 0 past due; p2 returned Nov1
 a return dated on a bill's day | same day | V | p1 10000 on K Oct4; bill of N, 10000 more, dated Nov1: 10000, 0 past due; p2 10000 on N Nov1; bill of N, dated Nov7: 0, 0 past due; p1 returned Nov7
 a return dated on a bill's day | same day | V | p1 10000 on K Oct4; bill of N, 10000 more, dated Nov1: 10000, 0 past due; p2 10000 on N Nov1; bill of N, dated Nov7: 0, 0 past due; p2 returned Nov7
@@ -55,6 +69,8 @@ a return dated on a bill's day | same day | V | p1 10000 on K Oct4; bill of K, 5
 a return dated on a bill's day | same day | V | p1 10000 on K Oct4; bill of K, 5000 more, dated Oct4: 5000, 0 past due; bill of N, 10000 more, dated Nov1: 10000, 5000 past due; p1 returned Nov1
 a return dated on a bill's day | same day | V | p1 10000 on K Oct4; bill of K, 5000 more, dated Oct4: 5000, 0 past due; bill of N, 10000 more, dated Nov1: 10000, 5000 past due; p1 returned Nov1; p2 10000 on N Nov7
 a return dated on a bill's day | same day | V | p1 10000 on K Oct4; bill of K, 5000 more, dated Oct4: 5000, 0 past due; bill of K, dated Oct10: 5000, 0 past due; bill of N, 10000 more, dated Nov1: 10000, 5000 past due; p1 returned Nov1
+a return dated on a bill's day | same day | V | p1 10000 on K Oct4; bill of K, dated Oct4: 0, 0 past due; p2 10000 on K Oct10; bill of N, 10000 more, dated Nov1: 0, 0 past due; p1 returned Nov1
+a return dated on a bill's day | same day | V | p1 10000 on K Oct4; bill of K, dated Oct4: 0, 0 past due; p2 10000 on K Oct10; bill of N, 10000 more, dated Nov1: 0, 0 past due; p2 returned Nov1
 a return dated on a bill's day | same day | V | p1 10000 on K Oct4; bill of K, dated Oct4: 0, 0 past due; bill of K, 5000 more, dated Oct10: 5000, 0 past due; p1 returned Oct10
 a return dated on a bill's day | same day | V | p1 10000 on K Oct4; bill of K, dated Oct4: 0, 0 past due; bill of K, 5000 more, dated Oct10: 5000, 0 past due; p1 returned Oct10; p2 10000 on K Oct18
 a return dated on a bill's day | same day | V | p1 10000 on K Oct4; bill of K, dated Oct4: 0, 0 past due; bill of K, 5000 more, dated Oct10: 5000, 0 past due; bill of N, 10000 more, dated Nov1: 10000, 5000 past due; p1 returned Nov1
@@ -69,6 +85,8 @@ a return dated on a bill's day | same day | V | bill of K, 5000 more, dated Oct4
 a return dated on a bill's day | same day | V | bill of K, 5000 more, dated Oct4: 15000, 0 past due; p1 10000 on K Oct4; bill of K, dated Oct10: 5000, 0 past due; bill of N, 10000 more, dated Nov1: 10000, 5000 past due; p1 returned Nov1
 a return dated on a bill's day | same day | V | bill of K, 5000 more, dated Oct4: 15000, 0 past due; bill of N, 10000 more, dated Nov1: 10000, 15000 past due; p1 10000 on N Nov1; notice of K Nov7: 5000; p1 returned Nov7
 a return dated on a bill's day | same day | V | bill of K, 5000 more, dated Oct4: 15000, 0 past due; bill of K, dated Oct4: 15000, 0 past due; p1 10000 on K Oct10; bill of N, 10000 more, dated Nov1: 10000, 5000 past due; p1 returned Nov1
+a return dated on a bill's day | same day | V | bill of K, dated Oct4: 10000, 0 past due; p1 10000 on K Oct4; p2 10000 on K Oct10; bill of N, 10000 more, dated Nov1: 0, 0 past due; p1 returned Nov1
+a return dated on a bill's day | same day | V | bill of K, dated Oct4: 10000, 0 past due; p1 10000 on K Oct4; p2 10000 on K Oct10; bill of N, 10000 more, dated Nov1: 0, 0 past due; p2 returned Nov1
 a return dated on a bill's day | same day | V | bill of K, dated Oct4: 10000, 0 past due; p1 10000 on K Oct4; bill of N, 10000 more, dated Nov1: 10000, 0 past due; p1 returned Nov1
 a return dated on a bill's day | same day | V | bill of K, dated Oct4: 10000, 0 past due; p1 10000 on K Oct4; bill of N, 10000 more, dated Nov1: 10000, 0 past due; p1 returned Nov1; p2 10000 on N Nov7
 a return dated on a bill's day | same day | V | bill of K, dated Oct4: 10000, 0 past due; p1 10000 on K Oct4; bill of K, 5000 more, dated Oct10: 5000, 0 past due; p1 returned Oct10
@@ -77,6 +95,8 @@ a return dated on a bill's day | same day | V | bill of K, dated Oct4: 10000, 0 
 a return dated on a bill's day | same day | V | bill of K, dated Oct4: 10000, 0 past due; p1 10000 on K Oct4; bill of K, dated Oct10: 0, 0 past due; p1 returned Oct10
 a return dated on a bill's day | same day | V | bill of K, dated Oct4: 10000, 0 past due; bill of K, 5000 more, dated Oct4: 15000, 0 past due; p1 10000 on K Oct10; bill of N, 10000 more, dated Nov1: 10000, 5000 past due; p1 returned Nov1
 a return dated on a bill's day | same day | V | bill of K, dated Oct4: 10000, 0 past due; bill of K, dated Oct4: 10000, 0 past due; p1 10000 on K Oct10; bill of N, 10000 more, dated Nov1: 10000, 0 past due; p1 returned Nov1
+a return dated on a bill's day | same day, days close together | F | p1 10000 on K Oct3; p2 10000 on K Oct3; bill of N, 10000 more, dated Nov1: 0, 0 past due; p1 returned Nov1
+a return dated on a bill's day | same day, days close together | F | p1 10000 on K Oct3; p2 10000 on K Oct3; bill of N, 10000 more, dated Nov1: 0, 0 past due; p2 returned Nov1
 a return dated on a bill's day | same day, days close together | F | p1 10000 on K Oct3; p2 5000 on K Oct3; bill of N, 10000 more, dated Nov1: 5000, 0 past due; p1 returned Nov1
 a return dated on a bill's day | same day, days close together | F | p1 10000 on K Oct3; p2 5000 on K Oct3; bill of N, 10000 more, dated Nov1: 5000, 0 past due; p2 returned Nov1
 a return dated on a bill's day | same day, days close together | F | p1 10000 on K Oct3; p2 5000 on K Oct3; bill of K, 5000 more, dated Oct9: 0, 0 past due; p1 returned Oct9
@@ -116,6 +136,8 @@ a return dated on a bill's day | same day, days close together | F | bill of K, 
 a return dated on a bill's day | same day, days close together | F | bill of K, dated Oct3: 10000, 0 past due; p1 10000 on K Oct3; bill of K, dated Oct9: 0, 0 past due; p1 returned Oct9
 a return dated on a bill's day | same day, days close together | F | bill of K, dated Oct3: 10000, 0 past due; p1 5000 on K Oct3; bill of N, 10000 more, dated Nov1: 10000, 5000 past due; p1 returned Nov1
 a return dated on a bill's day | same day, days close together | F | bill of K, dated Oct3: 10000, 0 past due; p1 5000 on K Oct3; bill of K, dated Oct9: 5000, 0 past due; p1 returned Oct9
+a return dated on a bill's day | same day, days close together | V | p1 10000 on K Oct3; p2 10000 on K Oct3; bill of N, 10000 more, dated Nov1: 0, 0 past due; p1 returned Nov1
+a return dated on a bill's day | same day, days close together | V | p1 10000 on K Oct3; p2 10000 on K Oct3; bill of N, 10000 more, dated Nov1: 0, 0 past due; p2 returned Nov1
 a return dated on a bill's day | same day, days close together | V | p1 10000 on K Oct3; p2 5000 on K Oct3; bill of N, 10000 more, dated Nov1: 5000, 0 past due; p1 returned Nov1
 a return dated on a bill's day | same day, days close together | V | p1 10000 on K Oct3; p2 5000 on K Oct3; bill of N, 10000 more, dated Nov1: 5000, 0 past due; p2 returned Nov1
 a return dated on a bill's day | same day, days close together | V | p1 10000 on K Oct3; p2 5000 on K Oct3; bill of K, 5000 more, dated Oct9: 0, 0 past due; p1 returned Oct9
@@ -158,7 +180,9 @@ a return dated on a bill's day | same day, days close together | V | bill of K, 
 
 # "A payment on record for a later day than a statement or a notice that already counts it is taken as made after it, unless
 # the sums show otherwise", and "Recorded late, too low". The payment comes off once more.
+a payment on record for a later day than a bill that counts it | late entries | F | p1 10000 on K Oct4; p2 10000 on K Oct8, not recorded; bill of N, 10000 more, dated Nov1: 0, 0 past due; p1 returned Nov3; record p2 as Nov8
 a payment on record for a later day than a bill that counts it | late entries | F | p1 10000 on K Oct4; p2 5000 on K Oct8, not recorded; bill of N, 10000 more, dated Nov1: 5000, 0 past due; p1 returned Nov3; record p2 as Nov8
+a payment on record for a later day than a bill that counts it | late entries | F | p1 10000 on K Oct4, not recorded; p2 10000 on K Oct8; bill of N, 10000 more, dated Nov1: 0, 0 past due; p2 returned Nov3; record p1 as Nov8
 a payment on record for a later day than a bill that counts it | late entries | F | p1 10000 on K Oct4, not recorded; bill of N, 10000 more, dated Nov1: 10000, 0 past due; p2 10000 on N Nov3; record p1 as Nov8; p1 returned Nov13
 a payment on record for a later day than a bill that counts it | late entries | F | p1 10000 on K Oct4, not recorded; bill of K, 5000 more, dated Oct8: 5000, 0 past due; bill of N, 10000 more, dated Nov1: 10000, 5000 past due; p2 10000 on N Nov3; record p1 as Nov8
 a payment on record for a later day than a bill that counts it | late entries | F | p1 10000 on K Oct4, not recorded; bill of K, 5000 more, dated Oct8: 5000, 0 past due; bill of N, 10000 more, dated Nov1: 10000, 5000 past due; record p1 as Nov3
@@ -207,7 +231,9 @@ a payment on record for a later day than a bill that counts it | late entries | 
 a payment on record for a later day than a bill that counts it | late entries | F | bill of K, dated Oct4: 10000, 0 past due; p1 5000 on K Oct8, not recorded; bill of K, 5000 more, dated Oct12: 10000, 0 past due; record p1 as Oct18
 a payment on record for a later day than a bill that counts it | late entries | F | bill of K, dated Oct4: 10000, 0 past due; p1 5000 on K Oct8, not recorded; bill of K, 5000 more, dated Oct12: 10000, 0 past due; record p1 as Oct18; p1 returned Oct24
 a payment on record for a later day than a bill that counts it | late entries | F | bill of K, dated Oct4: 10000, 0 past due; p1 5000 on K Oct8, not recorded; bill of K, 5000 more, dated Oct12: 10000, 0 past due; bill of N, 10000 more, dated Nov1: 10000, 10000 past due; record p1 as Nov3
+a payment on record for a later day than a bill that counts it | late entries | V | p1 10000 on K Oct4; p2 10000 on K Oct8, not recorded; bill of N, 10000 more, dated Nov1: 0, 0 past due; p1 returned Nov3; record p2 as Nov8
 a payment on record for a later day than a bill that counts it | late entries | V | p1 10000 on K Oct4; p2 5000 on K Oct8, not recorded; bill of N, 10000 more, dated Nov1: 5000, 0 past due; p1 returned Nov3; record p2 as Nov8
+a payment on record for a later day than a bill that counts it | late entries | V | p1 10000 on K Oct4, not recorded; p2 10000 on K Oct8; bill of N, 10000 more, dated Nov1: 0, 0 past due; p2 returned Nov3; record p1 as Nov8
 a payment on record for a later day than a bill that counts it | late entries | V | p1 10000 on K Oct4, not recorded; bill of N, 10000 more, dated Nov1: 10000, 0 past due; p2 10000 on N Nov3; record p1 as Nov8; p1 returned Nov13
 a payment on record for a later day than a bill that counts it | late entries | V | p1 10000 on K Oct4, not recorded; bill of K, 5000 more, dated Oct8: 5000, 0 past due; bill of N, 10000 more, dated Nov1: 10000, 5000 past due; p2 10000 on N Nov3; record p1 as Nov8
 a payment on record for a later day than a bill that counts it | late entries | V | p1 10000 on K Oct4, not recorded; bill of K, 5000 more, dated Oct8: 5000, 0 past due; bill of N, 10000 more, dated Nov1: 10000, 5000 past due; record p1 as Nov3
@@ -220,6 +246,7 @@ a payment on record for a later day than a bill that counts it | late entries | 
 a payment on record for a later day than a bill that counts it | late entries | V | p1 10000 on K Oct4, not recorded; bill of K, dated Oct8: 0, 0 past due; bill of K, 5000 more, dated Oct12: 5000, 0 past due; record p1 as Oct18; p1 returned Oct24
 a payment on record for a later day than a bill that counts it | late entries | V | p1 10000 on K Oct4, not recorded; bill of K, dated Oct8: 0, 0 past due; bill of K, 5000 more, dated Oct12: 5000, 0 past due; bill of N, 10000 more, dated Nov1: 10000, 5000 past due; record p1 as Nov3
 a payment on record for a later day than a bill that counts it | late entries | V | p1 10000 on K Oct4, not recorded; bill of K, dated Oct8: 0, 0 past due; bill of K, dated Oct12: 0, 0 past due; record p1 as Oct18; p1 returned Oct24
+a payment on record for a later day than a bill that counts it | late entries | V | p1 5000 on K Oct4, not recorded; p2 10000 on K Oct8; bill of N, 10000 more, dated Nov1: 5000, 0 past due; p2 returned Nov3; record p1 as Nov8
 a payment on record for a later day than a bill that counts it | late entries | V | p1 5000 on K Oct4, not recorded; bill of N, 10000 more, dated Nov1: 10000, 5000 past due; p2 10000 on N Nov3; record p1 as Nov8
 a payment on record for a later day than a bill that counts it | late entries | V | p1 5000 on K Oct4, not recorded; bill of N, 10000 more, dated Nov1: 10000, 5000 past due; p2 10000 on N Nov3; record p1 as Nov8; p2 returned Nov13
 a payment on record for a later day than a bill that counts it | late entries | V | p1 5000 on K Oct4, not recorded; bill of N, 10000 more, dated Nov1: 10000, 5000 past due; p2 10000 on N Nov3; record p1 as Nov8; p1 returned Nov13
@@ -294,45 +321,26 @@ a charge under a $0.00 | repeated amounts | V | p1 10000 on K Oct4; p2 5000 on K
 a charge under a $0.00 | repeated amounts | V | p1 10000 on K Oct4; p2 5000 on K Oct8; bill of K, 5000 more, dated Oct12: 0, 0 past due; p1 returned Oct18; p2 returned Oct24
 a charge under a $0.00 | repeated amounts | V | p1 10000 on K Oct4; p2 5000 on K Oct8; bill of K, 5000 more, dated Oct12: 0, 0 past due; p2 returned Oct18
 a charge under a $0.00 | repeated amounts | V | p1 10000 on K Oct4; p2 5000 on K Oct8; bill of K, 5000 more, dated Oct12: 0, 0 past due; p2 returned Oct18; p1 returned Oct24
-a charge under a $0.00 | same day | F | p1 10000 on K Oct4; p2 10000 on K Oct4; bill of N, 10000 more, dated Nov1: 0, 0 past due; p1 returned Nov1
-a charge under a $0.00 | same day | F | p1 10000 on K Oct4; p2 10000 on K Oct4; bill of N, 10000 more, dated Nov1: 0, 0 past due; p1 returned Nov1; p2 returned Nov7
-a charge under a $0.00 | same day | F | p1 10000 on K Oct4; p2 10000 on K Oct4; bill of N, 10000 more, dated Nov1: 0, 0 past due; p2 returned Nov1
-a charge under a $0.00 | same day | F | p1 10000 on K Oct4; p2 10000 on K Oct4; bill of N, 10000 more, dated Nov1: 0, 0 past due; p2 returned Nov1; p1 returned Nov7
 a charge under a $0.00 | same day | F | p1 10000 on K Oct4; p2 10000 on K Oct4; bill of K, 5000 more, dated Oct10: 0, 0 past due; p1 returned Oct10
 a charge under a $0.00 | same day | F | p1 10000 on K Oct4; p2 10000 on K Oct4; bill of K, 5000 more, dated Oct10: 0, 0 past due; p1 returned Oct10; p2 returned Oct18
 a charge under a $0.00 | same day | F | p1 10000 on K Oct4; p2 10000 on K Oct4; bill of K, 5000 more, dated Oct10: 0, 0 past due; p2 returned Oct10
 a charge under a $0.00 | same day | F | p1 10000 on K Oct4; p2 10000 on K Oct4; bill of K, 5000 more, dated Oct10: 0, 0 past due; p2 returned Oct10; p1 returned Oct18
 a charge under a $0.00 | same day | F | p1 10000 on K Oct4; p2 10000 on K Oct4; bill of K, 5000 more, dated Oct10: 0, 0 past due; bill of K, dated Oct10: 0, 0 past due; p1 returned Oct18
 a charge under a $0.00 | same day | F | p1 10000 on K Oct4; p2 10000 on K Oct4; bill of K, 5000 more, dated Oct10: 0, 0 past due; bill of K, dated Oct10: 0, 0 past due; p2 returned Oct18
-a charge under a $0.00 | same day | F | p1 10000 on K Oct4; p2 10000 on K Oct4; bill of K, dated Oct10: 0, 0 past due; bill of N, 10000 more, dated Nov1: 0, 0 past due; p1 returned Nov1
-a charge under a $0.00 | same day | F | p1 10000 on K Oct4; p2 10000 on K Oct4; bill of K, dated Oct10: 0, 0 past due; bill of N, 10000 more, dated Nov1: 0, 0 past due; p2 returned Nov1
 a charge under a $0.00 | same day | F | p1 10000 on K Oct4; p2 10000 on K Oct4; bill of K, dated Oct10: 0, 0 past due; bill of K, 5000 more, dated Oct10: 0, 0 past due; p1 returned Oct18
 a charge under a $0.00 | same day | F | p1 10000 on K Oct4; p2 10000 on K Oct4; bill of K, dated Oct10: 0, 0 past due; bill of K, 5000 more, dated Oct10: 0, 0 past due; p2 returned Oct18
-a charge under a $0.00 | same day | F | p1 10000 on K Oct4; bill of K, dated Oct4: 0, 0 past due; p2 10000 on K Oct10; bill of N, 10000 more, dated Nov1: 0, 0 past due; p1 returned Nov1
-a charge under a $0.00 | same day | F | p1 10000 on K Oct4; bill of K, dated Oct4: 0, 0 past due; p2 10000 on K Oct10; bill of N, 10000 more, dated Nov1: 0, 0 past due; p2 returned Nov1
 a charge under a $0.00 | same day | F | p1 10000 on K Oct4; bill of K, dated Oct4: 0, 0 past due; p2 10000 on K Oct10; bill of K, 5000 more, dated Oct10: 0, 0 past due; p1 returned Oct18
 a charge under a $0.00 | same day | F | p1 10000 on K Oct4; bill of K, dated Oct4: 0, 0 past due; p2 10000 on K Oct10; bill of K, 5000 more, dated Oct10: 0, 0 past due; p2 returned Oct18
-a charge under a $0.00 | same day | F | bill of K, dated Oct4: 10000, 0 past due; p1 10000 on K Oct4; p2 10000 on K Oct10; bill of N, 10000 more, dated Nov1: 0, 0 past due; p1 returned Nov1
-a charge under a $0.00 | same day | F | bill of K, dated Oct4: 10000, 0 past due; p1 10000 on K Oct4; p2 10000 on K Oct10; bill of N, 10000 more, dated Nov1: 0, 0 past due; p2 returned Nov1
-a charge under a $0.00 | same day | V | p1 10000 on K Oct4; p2 10000 on K Oct4; bill of N, 10000 more, dated Nov1: 0, 0 past due; p1 returned Nov1
-a charge under a $0.00 | same day | V | p1 10000 on K Oct4; p2 10000 on K Oct4; bill of N, 10000 more, dated Nov1: 0, 0 past due; p1 returned Nov1; p2 returned Nov7
-a charge under a $0.00 | same day | V | p1 10000 on K Oct4; p2 10000 on K Oct4; bill of N, 10000 more, dated Nov1: 0, 0 past due; p2 returned Nov1
-a charge under a $0.00 | same day | V | p1 10000 on K Oct4; p2 10000 on K Oct4; bill of N, 10000 more, dated Nov1: 0, 0 past due; p2 returned Nov1; p1 returned Nov7
 a charge under a $0.00 | same day | V | p1 10000 on K Oct4; p2 10000 on K Oct4; bill of K, 5000 more, dated Oct10: 0, 0 past due; p1 returned Oct10
 a charge under a $0.00 | same day | V | p1 10000 on K Oct4; p2 10000 on K Oct4; bill of K, 5000 more, dated Oct10: 0, 0 past due; p1 returned Oct10; p2 returned Oct18
 a charge under a $0.00 | same day | V | p1 10000 on K Oct4; p2 10000 on K Oct4; bill of K, 5000 more, dated Oct10: 0, 0 past due; p2 returned Oct10
 a charge under a $0.00 | same day | V | p1 10000 on K Oct4; p2 10000 on K Oct4; bill of K, 5000 more, dated Oct10: 0, 0 past due; p2 returned Oct10; p1 returned Oct18
-a charge under a $0.00 | same day | V | p1 10000 on K Oct4; bill of K, dated Oct4: 0, 0 past due; p2 10000 on K Oct10; bill of N, 10000 more, dated Nov1: 0, 0 past due; p1 returned Nov1
-a charge under a $0.00 | same day | V | p1 10000 on K Oct4; bill of K, dated Oct4: 0, 0 past due; p2 10000 on K Oct10; bill of N, 10000 more, dated Nov1: 0, 0 past due; p2 returned Nov1
 a charge under a $0.00 | same day | V | p1 10000 on K Oct4; bill of K, dated Oct4: 0, 0 past due; p2 10000 on K Oct10; bill of K, 5000 more, dated Oct10: 0, 0 past due; p1 returned Oct18
 a charge under a $0.00 | same day | V | p1 10000 on K Oct4; bill of K, dated Oct4: 0, 0 past due; p2 10000 on K Oct10; bill of K, 5000 more, dated Oct10: 0, 0 past due; p2 returned Oct18
-a charge under a $0.00 | same day | V | bill of K, dated Oct4: 10000, 0 past due; p1 10000 on K Oct4; p2 10000 on K Oct10; bill of N, 10000 more, dated Nov1: 0, 0 past due; p1 returned Nov1
-a charge under a $0.00 | same day | V | bill of K, dated Oct4: 10000, 0 past due; p1 10000 on K Oct4; p2 10000 on K Oct10; bill of N, 10000 more, dated Nov1: 0, 0 past due; p2 returned Nov1
 a charge under a $0.00 | late entries | F | p1 10000 on K Oct4; p2 10000 on K Oct8; bill of K, 5000 more, dated Oct12: 0, 0 past due; p1 returned Oct18
 a charge under a $0.00 | late entries | F | p1 10000 on K Oct4; p2 10000 on K Oct8; bill of K, 5000 more, dated Oct12: 0, 0 past due; p1 returned Oct18; p2 returned Oct24
 a charge under a $0.00 | late entries | F | p1 10000 on K Oct4; p2 10000 on K Oct8; bill of K, 5000 more, dated Oct12: 0, 0 past due; p2 returned Oct18
 a charge under a $0.00 | late entries | F | p1 10000 on K Oct4; p2 10000 on K Oct8; bill of K, 5000 more, dated Oct12: 0, 0 past due; p2 returned Oct18; p1 returned Oct24
-a charge under a $0.00 | late entries | F | p1 10000 on K Oct4; p2 10000 on K Oct8, not recorded; bill of N, 10000 more, dated Nov1: 0, 0 past due; p1 returned Nov3; record p2 as Nov8
 a charge under a $0.00 | late entries | F | p1 10000 on K Oct4; p2 10000 on K Oct8, not recorded; bill of K, 5000 more, dated Oct12: 0, 0 past due; record p2 as Oct8; p1 returned Oct24
 a charge under a $0.00 | late entries | F | p1 10000 on K Oct4; p2 10000 on K Oct8, not recorded; bill of K, 5000 more, dated Oct12: 0, 0 past due; record p2 as Oct8; p2 returned Oct24
 a charge under a $0.00 | late entries | F | p1 10000 on K Oct4; p2 10000 on K Oct8, not recorded; bill of K, 5000 more, dated Oct12: 0, 0 past due; record p2 as Oct18; p1 returned Oct24
@@ -345,7 +353,6 @@ a charge under a $0.00 | late entries | F | p1 10000 on K Oct4; p2 5000 on K Oct
 a charge under a $0.00 | late entries | F | p1 10000 on K Oct4; p2 5000 on K Oct8, not recorded; bill of K, 5000 more, dated Oct12: 0, 0 past due; record p2 as Oct18; p2 returned Oct24
 a charge under a $0.00 | late entries | F | p1 10000 on K Oct4; p2 5000 on K Oct8, not recorded; bill of K, 5000 more, dated Oct12: 0, 0 past due; p1 returned Oct18; record p2 as Oct8
 a charge under a $0.00 | late entries | F | p1 10000 on K Oct4; p2 5000 on K Oct8, not recorded; bill of K, 5000 more, dated Oct12: 0, 0 past due; p1 returned Oct18; record p2 as Oct24
-a charge under a $0.00 | late entries | F | p1 10000 on K Oct4, not recorded; p2 10000 on K Oct8; bill of N, 10000 more, dated Nov1: 0, 0 past due; p2 returned Nov3; record p1 as Nov8
 a charge under a $0.00 | late entries | F | p1 10000 on K Oct4, not recorded; p2 10000 on K Oct8; bill of K, 5000 more, dated Oct12: 0, 0 past due; record p1 as Oct4; p2 returned Oct24
 a charge under a $0.00 | late entries | F | p1 10000 on K Oct4, not recorded; p2 10000 on K Oct8; bill of K, 5000 more, dated Oct12: 0, 0 past due; record p1 as Oct4; p1 returned Oct24
 a charge under a $0.00 | late entries | F | p1 10000 on K Oct4, not recorded; p2 10000 on K Oct8; bill of K, 5000 more, dated Oct12: 0, 0 past due; record p1 as Oct18; p2 returned Oct24
@@ -358,7 +365,6 @@ a charge under a $0.00 | late entries | F | p1 5000 on K Oct4, not recorded; p2 
 a charge under a $0.00 | late entries | F | p1 5000 on K Oct4, not recorded; p2 10000 on K Oct8; bill of K, 5000 more, dated Oct12: 0, 0 past due; record p1 as Oct18; p1 returned Oct24
 a charge under a $0.00 | late entries | F | p1 5000 on K Oct4, not recorded; p2 10000 on K Oct8; bill of K, 5000 more, dated Oct12: 0, 0 past due; p2 returned Oct18; record p1 as Oct4
 a charge under a $0.00 | late entries | F | p1 5000 on K Oct4, not recorded; p2 10000 on K Oct8; bill of K, 5000 more, dated Oct12: 0, 0 past due; p2 returned Oct18; record p1 as Oct24
-a charge under a $0.00 | late entries | V | p1 10000 on K Oct4; p2 10000 on K Oct8, not recorded; bill of N, 10000 more, dated Nov1: 0, 0 past due; p1 returned Nov3; record p2 as Nov8
 a charge under a $0.00 | late entries | V | p1 10000 on K Oct4; p2 10000 on K Oct8, not recorded; bill of K, 5000 more, dated Oct12: 0, 0 past due; record p2 as Oct18; p1 returned Oct24
 a charge under a $0.00 | late entries | V | p1 10000 on K Oct4; p2 10000 on K Oct8, not recorded; bill of K, 5000 more, dated Oct12: 0, 0 past due; record p2 as Oct18; p2 returned Oct24
 a charge under a $0.00 | late entries | V | p1 10000 on K Oct4; p2 10000 on K Oct8, not recorded; bill of K, 5000 more, dated Oct12: 0, 0 past due; p1 returned Oct18; record p2 as Oct24
@@ -368,7 +374,6 @@ a charge under a $0.00 | late entries | V | p1 10000 on K Oct4; p2 5000 on K Oct
 a charge under a $0.00 | late entries | V | p1 10000 on K Oct4; p2 5000 on K Oct8, not recorded; bill of K, 5000 more, dated Oct12: 0, 0 past due; record p2 as Oct18; p2 returned Oct24
 a charge under a $0.00 | late entries | V | p1 10000 on K Oct4; p2 5000 on K Oct8, not recorded; bill of K, 5000 more, dated Oct12: 0, 0 past due; p1 returned Oct18; record p2 as Oct8
 a charge under a $0.00 | late entries | V | p1 10000 on K Oct4; p2 5000 on K Oct8, not recorded; bill of K, 5000 more, dated Oct12: 0, 0 past due; p1 returned Oct18; record p2 as Oct24
-a charge under a $0.00 | late entries | V | p1 10000 on K Oct4, not recorded; p2 10000 on K Oct8; bill of N, 10000 more, dated Nov1: 0, 0 past due; p2 returned Nov3; record p1 as Nov8
 a charge under a $0.00 | late entries | V | p1 10000 on K Oct4, not recorded; p2 10000 on K Oct8; bill of K, 5000 more, dated Oct12: 0, 0 past due; record p1 as Oct18; p2 returned Oct24
 a charge under a $0.00 | late entries | V | p1 10000 on K Oct4, not recorded; p2 10000 on K Oct8; bill of K, 5000 more, dated Oct12: 0, 0 past due; record p1 as Oct18; p1 returned Oct24
 a charge under a $0.00 | late entries | V | p1 10000 on K Oct4, not recorded; p2 10000 on K Oct8; bill of K, 5000 more, dated Oct12: 0, 0 past due; p2 returned Oct18; record p1 as Oct24
@@ -458,14 +463,10 @@ a charge under a $0.00 | repeated amounts, days close together | V | p1 5000 on 
 a charge under a $0.00 | repeated amounts, days close together | V | p1 5000 on K Oct3; bill of K, dated Oct6: 5000, 0 past due; p2 10000 on K Oct9; bill of K, 5000 more, dated Oct14: 0, 0 past due; p2 returned Oct28
 a charge under a $0.00 | repeated amounts, days close together | V | bill of K, dated Oct3: 10000, 0 past due; p1 10000 on K Oct6; p2 5000 on K Oct9; bill of K, 5000 more, dated Oct14: 0, 0 past due; p1 returned Oct28
 a charge under a $0.00 | repeated amounts, days close together | V | bill of K, dated Oct3: 10000, 0 past due; p1 10000 on K Oct6; p2 5000 on K Oct9; bill of K, 5000 more, dated Oct14: 0, 0 past due; p2 returned Oct28
-a charge under a $0.00 | same day, days close together | F | p1 10000 on K Oct3; p2 10000 on K Oct3; bill of N, 10000 more, dated Nov1: 0, 0 past due; p1 returned Nov1
-a charge under a $0.00 | same day, days close together | F | p1 10000 on K Oct3; p2 10000 on K Oct3; bill of N, 10000 more, dated Nov1: 0, 0 past due; p2 returned Nov1
 a charge under a $0.00 | same day, days close together | F | p1 10000 on K Oct3; p2 10000 on K Oct3; bill of K, 5000 more, dated Oct9: 0, 0 past due; p1 returned Oct9
 a charge under a $0.00 | same day, days close together | F | p1 10000 on K Oct3; p2 10000 on K Oct3; bill of K, 5000 more, dated Oct9: 0, 0 past due; p2 returned Oct9
 a charge under a $0.00 | same day, days close together | F | p1 10000 on K Oct3; p2 5000 on K Oct3; bill of K, 5000 more, dated Oct9: 0, 0 past due; p2 returned Oct9
 a charge under a $0.00 | same day, days close together | F | p1 5000 on K Oct3; p2 10000 on K Oct3; bill of K, 5000 more, dated Oct9: 0, 0 past due; p1 returned Oct9
-a charge under a $0.00 | same day, days close together | V | p1 10000 on K Oct3; p2 10000 on K Oct3; bill of N, 10000 more, dated Nov1: 0, 0 past due; p1 returned Nov1
-a charge under a $0.00 | same day, days close together | V | p1 10000 on K Oct3; p2 10000 on K Oct3; bill of N, 10000 more, dated Nov1: 0, 0 past due; p2 returned Nov1
 a charge under a $0.00 | same day, days close together | V | p1 10000 on K Oct3; p2 10000 on K Oct3; bill of K, 5000 more, dated Oct9: 0, 0 past due; p1 returned Oct9
 a charge under a $0.00 | same day, days close together | V | p1 10000 on K Oct3; p2 10000 on K Oct3; bill of K, 5000 more, dated Oct9: 0, 0 past due; p2 returned Oct9
 a charge under a $0.00 | same day, days close together | V | p1 10000 on K Oct3; p2 5000 on K Oct3; bill of K, 5000 more, dated Oct9: 0, 0 past due; p2 returned Oct9
@@ -478,10 +479,6 @@ a charge under a $0.00 | refunds, days close together | F | p1 10000 on K Oct3; 
 a charge under a $0.00 | refunds, days close together | F | p1 10000 on K Oct3; p2 5000 on K Oct6; bill of K, 5000 more, dated Oct9: 0, 0 past due; p2 returned Oct14
 a charge under a $0.00 | refunds, days close together | F | p1 5000 on K Oct3; p2 10000 on K Oct6; bill of K, 5000 more, dated Oct9: 0, 0 past due; p1 returned Oct14
 a charge under a $0.00 | refunds, days close together | F | p1 5000 on K Oct3; p2 10000 on K Oct6; bill of K, 5000 more, dated Oct9: 0, 0 past due; p2 returned Oct14
-
-# "What went into a later month and out again, on a bill whose price BillTap does not know": November's bill was lower by money
-# that has gone back since, and nothing says so until its next statement.
-a month's price that BillTap doesn't know | late entries | V | p1 5000 on K Oct4, not recorded; p2 10000 on K Oct8; bill of N, 10000 more, dated Nov1: 5000, 0 past due; p2 returned Nov3; record p1 as Nov8
 
 # The payment had paid an older month at the biller, and money recorded on the two months then went back. X68, part of X55's
 # repair: these lines go with it.

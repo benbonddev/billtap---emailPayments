@@ -7,7 +7,7 @@ import { combinedOf, otherMonthsOwe } from '../combine';
 import type { CombinedCycle, EngineState } from '../types';
 import { AUTUMN, keyOf, opening, parseSteps, playAsking } from './balanceRows';
 import type { Months } from './balanceRows';
-import { NEW_ACCOUNT, charge, comeBack, credit, oldestFirst, owed, paidOn, pay, said, sendBack } from './billerAccount';
+import { NEW_ACCOUNT, ORDER, charge, comeBack, credit, oldestFirst, owed, paidOn, pay, said, sendBack } from './billerAccount';
 import type { Account, Month } from './billerAccount';
 
 /** An email that gave amounts: a bill of a month, or a notice about it, with what it showed past due. */
@@ -38,11 +38,30 @@ export interface Reached {
   readonly words: Words;
   /** The stated limits the history runs into, each with the most that it can leave out. */
   readonly limits: Limits;
-  /** What payments of a month that came back had paid of an older one. */
-  readonly paidOlder: Readonly<Partial<Record<Month, number>>>;
+  /**
+   * What payments that came back had paid of another month than they were recorded on, `<recorded on> <paid>`, until a dated
+   * bill or notice says what is left of that other month. What a bill shows past due is one sum: it says so of no month where
+   * two older ones are open.
+   */
+  readonly paidOther: PaidOther;
+  /** A payment that was on no record when a $0.00 counted it, and has not been put on its own day since. */
+  readonly unseen: number;
+  /**
+   * X75: months whose bill came once more with only its due date, sent after that date and showing an older month past due,
+   * with what the month owed more than that past due, which BillTap puts on the month itself instead of the older one. Until
+   * a newer word on the month.
+   */
+  readonly sentLate: Readonly<Partial<Record<Month, number>>>;
   /** Payments on a bill's day or up to five days after it, where the bill held a new charge, was $0.00, or money came back that day; and those on a notice's own day. */
   readonly nearOddBill: number;
 }
+
+type PaidOther = Readonly<Partial<Record<`${Month} ${Month}`, number>>>;
+const toldOf = (paid: PaidOther, months: readonly Month[]): PaidOther =>
+  Object.fromEntries(Object.entries(paid).filter(([k]) => !months.some((m) => k.endsWith(m))));
+
+const lateBut = (late: Reached['sentLate'], month: Month): Reached['sentLate'] =>
+  Object.fromEntries(Object.entries(late).filter(([m]) => m !== month));
 
 type Words = Readonly<Partial<Record<`${Month} ${'own' | 'told'}`, number>>>;
 const wordsMoved = (words: Words, month: Month, cents: number): Words =>
@@ -51,7 +70,8 @@ const wordsMoved = (words: Words, month: Month, cents: number): Words =>
 /** The stated limits by which a history may read too low (C12, "Limits, stated"), as the history itself shows them. */
 export type Limit = 'a return dated on a bill\'s day' | 'a payment on record for a later day than a bill that counts it' | 'a charge under a $0.00'
   | 'a payment recorded on a month whose bill is not out yet (X68)' | 'an older month that a payment of the skipped one had paid'
-  | 'an answer for one month alone' | 'a month\'s price that BillTap doesn\'t know';
+  | 'an answer for one month alone' | 'a month\'s price that BillTap doesn\'t know' | 'a payment that BillTap never saw'
+  | 'a payment recorded on an older month had paid a later one (X68, form g)' | 'the past due of a bill sent after its own due date (X75)';
 export type Limits = Readonly<Partial<Record<Limit, number>>>;
 const plus = (limits: Limits, limit: Limit, cents: number): Limits => (cents <= 0 ? limits : { ...limits, [limit]: (limits[limit] ?? 0) + cents });
 
@@ -67,16 +87,24 @@ interface Move {
 }
 
 // Days as day numbers of October: Nov 1 is 32.
-const text = (day: number): string => (day < 1 ? `Sep${day + 30}` : day <= 31 ? `Oct${day}` : `Nov${day - 31}`);
+const text = (day: number): string => (day < 1 ? `Sep${day + 30}` : day <= 31 ? `Oct${day}` : day <= 61 ? `Nov${day - 31}` : `Dec${day - 61}`);
 const iso = (day: number): string => new Date(Date.UTC(2026, 9, day)).toISOString().slice(0, 10);
-const DUE: Readonly<Record<Month, number>> = { M: -15, K: 15, N: 46 };
-const NOVEMBER = 32;
+const DUE: Readonly<Record<Month, number>> = { M: -15, K: 15, N: 46, Z: 76 };
+const NOVEMBER = 32, DECEMBER = 63;
+
+interface Start {
+  readonly months: readonly Month[];
+  readonly steps: readonly ((at: Reached) => readonly Move[])[];
+}
 
 export interface Kind {
   readonly name: string;
   /** BillTap's side: `F` a fixed amount, `V` a bill that varies. */
   readonly bills: readonly string[];
-  readonly start?: 'three months';
+  /** Fewer steps than the five of `npm test`. */
+  readonly depth?: number;
+  /** What has happened before the first step, on its days; October's bill of Oct 1 alone where none is given. */
+  readonly start?: Start;
   /** The days steps fall on, before November's bill and after it; a day given twice holds two steps. */
   readonly days: readonly number[];
   /** `wide`: with the steps that only the deeper run takes. */
@@ -91,9 +119,9 @@ const nextDay = (at: Reached, days: readonly number[]): number => {
 
 const with_ = <T>(set: ReadonlySet<T>, one: T): ReadonlySet<T> => new Set([...set, one]);
 const billed = (at: Reached, m: Month): boolean => at.account.open[m] !== undefined;
-const newest = (at: Reached): Month => (billed(at, 'N') ? 'N' : 'K');
-const later = (m: Month): Month[] => (m === 'M' ? ['K', 'N'] : m === 'K' ? ['N'] : []);
-const older = (m: Month): Month[] => (m === 'N' ? ['M', 'K'] : m === 'K' ? ['M'] : []);
+const newest = (at: Reached): Month => ORDER.filter((m) => billed(at, m)).pop() ?? 'K';
+const later = (m: Month): Month[] => ORDER.slice(ORDER.indexOf(m) + 1);
+const older = (m: Month): Month[] => ORDER.slice(0, ORDER.indexOf(m));
 
 // ---------------------------------------------------------------------------------------------
 // Steps
@@ -120,7 +148,10 @@ const shownOwing = (at: Reached, e: Sent, way: Way): ReadonlySet<Month> => {
   return new Set([...at.skipped].filter((m) => m !== of || cents === 0 || (way !== 'dated' && before)));
 };
 
-const monthOf = (key: string): Month => (['M', 'K', 'N'] as const).find((m) => keyOf(AUTUMN, m) === key) as Month;
+/** What a month owes by its charges and the payments on record for it alone. */
+const recorded = (at: Reached, m: Month): number => (at.account.charged[m] ?? 0) - at.standing.filter((p) => p.month === m).reduce((x, p) => x + p.cents, 0);
+
+const monthOf = (key: string): Month => ORDER.find((m) => keyOf(AUTUMN, m) === key) as Month;
 
 export const step = {
   pay: (at: Reached, day: number, month: Month, cents: number): Move => {
@@ -146,7 +177,7 @@ export const step = {
     const { unrecorded: _done, ...rest } = at;
     return [p.on, day].map((on) => ({
       name: `record ${p.name} as ${text(on)}`, day, tells: `${p.name}=P(${p.month},${text(on)},${p.cents})`,
-      next: { ...rest, unrecorded: undefined as never, words: wordsMoved(at.words, p.month, -p.cents), standing: [...at.standing, { ...p, on }], ...(on === p.on || !at.sent.some((e) => e.on >= p.on) ? {} : { limits: plus(at.limits, 'a payment on record for a later day than a bill that counts it', p.cents) }) },
+      next: { ...rest, unrecorded: undefined as never, ...(on === p.on ? { unseen: 0 } : {}), words: wordsMoved(at.words, p.month, -p.cents), standing: [...at.standing, { ...p, on }], ...(on === p.on || !at.sent.some((e) => e.on >= p.on) ? {} : { limits: plus(at.limits, 'a payment on record for a later day than a bill that counts it', p.cents) }) },
     }));
   },
   comesBack: (at: Reached, day: number): Move[] => at.standing.map((p) => ({
@@ -154,12 +185,9 @@ export const step = {
     next: {
       words: wordsMoved(at.words, p.month, p.cents),
       standing: at.standing.filter((x) => x !== p),
-      paidOlder: { ...at.paidOlder, [p.month]: (at.paidOlder[p.month] ?? 0) + paidOn(at.account, p.name, older(p.month)) },
+      paidOther: ORDER.filter((m) => m !== p.month).reduce<PaidOther>((o, m) => ({ ...o, [`${p.month} ${m}`]: (o[`${p.month} ${m}`] ?? 0) + paidOn(at.account, p.name, [m]) }), at.paidOther),
       sent: at.sent.map((e) => (e.on === day ? { ...e, odd: true as const } : e)),
-      limits: plus(
-        plus(at.limits, 'a return dated on a bill\'s day', at.sent.some((e) => e.on === day) ? p.cents : 0),
-        // The later month's own bill was lower by it.
-        'a month\'s price that BillTap doesn\'t know', at.varies ? paidOn(at.account, p.name, later(p.month)) : 0),
+      limits: plus(at.limits, 'a return dated on a bill\'s day', at.sent.some((e) => e.on === day) ? p.cents : 0),
     },
   })),
   /** A month's bill, first or later, for what is left of it, with a new charge on it or without. */
@@ -169,14 +197,17 @@ export const step = {
     const e: Sent = { of: month, on: day, cents: account.open[month] as number, pastDue: owed(account, older(month)), ...((cents > 0 && at.account.charged[month] !== undefined) || account.open[month] === 0 ? { odd: true as const } : {}) };
     return [{
       name: `bill of ${month}${cents === 0 ? '' : `, ${cents} more`}, ${way} ${text(day)}: ${e.cents}, ${e.pastDue} past due`, day, tells: emailText(e, day, way), moves: more,
-      next: { ...(way === 'dated' ? { share: null } : {}), words: { ...pastDueOf(at, e, day, way).words, [`${month} own`]: e.cents }, sent: [...at.sent, e], skipped: shownOwing(at, e, way), limits: plus(at.limits, 'a charge under a $0.00', e.cents === 0 ? cents : 0) },
+      next: {
+        ...(way === 'dated' ? { share: null, paidOther: toldOf(at.paidOther, [month, ...(older(month).filter((m) => (account.open[m] ?? 0) > 0).length > 1 ? [] : older(month))]) } : {}), words: { ...pastDueOf(at, e, day, way).words, [`${month} own`]: e.cents }, sent: [...at.sent, e], skipped: shownOwing(at, e, way), limits: plus(at.limits, 'a charge under a $0.00', e.cents === 0 && at.account.charged[month] !== undefined ? cents : 0),
+        ...(way === 'dated' ? { sentLate: lateBut(at.sentLate, month) } : {}), unseen: e.cents === 0 ? at.unrecorded?.cents ?? at.unseen : at.unseen,
+      },
     }];
   },
   notice: (at: Reached, day: number, month: Month): Move[] => {
     const cents = at.account.open[month] ?? 0;
     if (cents === 0 || day <= DUE[month] || day > DUE[month] + 31) return [];
     const e: Sent = { of: month, on: day, notice: true, cents, pastDue: 0 };
-    return [{ name: `notice of ${month} ${text(day)}: ${cents}`, day, tells: emailText(e, day, 'dated'), next: { sent: [...at.sent, e], words: { ...at.words, [`${month} told`]: cents }, skipped: shownOwing(at, e, 'dated') } }];
+    return [{ name: `notice of ${month} ${text(day)}: ${cents}`, day, tells: emailText(e, day, 'dated'), next: { sent: [...at.sent, e], sentLate: lateBut(at.sentLate, month), paidOther: toldOf(at.paidOther, [month]), words: { ...at.words, [`${month} told`]: cents }, skipped: shownOwing(at, e, 'dated') } }];
   },
   /** An earlier email once more, with no date at all or with only its due date. */
   again: (at: Reached, day: number, ways: readonly Way[]): Move[] => {
@@ -185,7 +216,11 @@ export const step = {
       const tells = emailText(e, day, way);
       if (seen.has(tells)) return [];
       seen.add(tells);
-      return [{ name: `${e.notice === true ? 'notice' : 'bill'} of ${e.of} (${e.cents}, ${e.pastDue}) again, ${way} ${text(day)}`, day, tells, again: true as const, next: e.notice === true || e.pastDue === 0 ? {} : pastDueOf(at, e, day, way) }];
+      const late = way === 'due date' && e.pastDue > 0 && day > DUE[e.of];
+      return [{ name: `${e.notice === true ? 'notice' : 'bill'} of ${e.of} (${e.cents}, ${e.pastDue}) again, ${way} ${text(day)}`, day, tells, again: true as const, next: {
+        ...(e.notice === true || e.pastDue === 0 ? {} : pastDueOf(at, e, day, way)),
+        ...(late ? { sentLate: { ...at.sentLate, [e.of]: Math.max(0, Math.max(at.account.open[e.of] ?? 0, recorded(at, e.of)) - e.pastDue) } } : {}),
+      } }];
     }));
   },
   refund: (at: Reached, day: number): Move[] => {
@@ -199,9 +234,9 @@ export const step = {
    * The true answer to what the card of a month asks (C12, "It asks for everything the biller shows"): everything the biller
    * shows, less what the card says that the other months it names owe; where it names one without an amount, this month's part.
    */
-  answer: (at: Reached, day: number): Move[] => (['M', 'K', 'N'] as const).flatMap((month) => {
+  answer: (at: Reached, day: number): Move[] => ORDER.flatMap((month) => {
     if (figure(at.told, month)?.atLeastCents === undefined || !billed(at, month)) return [];
-    const named = otherMonthsOwe(keyOf(AUTUMN, month), at.told, iso(day)).filter((o) => (['M', 'K', 'N'] as const).some((m) => billed(at, m) && keyOf(AUTUMN, m) === o.occurrence));
+    const named = otherMonthsOwe(keyOf(AUTUMN, month), at.told, iso(day)).filter((o) => ORDER.some((m) => billed(at, m) && keyOf(AUTUMN, m) === o.occurrence));
     const theirs = named.reduce((t, o) => t + (o.atLeastCents ?? o.remainingCents ?? NaN), 0);
     // What the card names is left out of the answer, which says nothing of it.
     const cents = Number.isNaN(theirs) ? at.account.open[month] as number : Math.max(0, owed(at.account) - theirs);
@@ -215,29 +250,21 @@ export const step = {
 
 const figure = (s: EngineState, m: Month): CombinedCycle | undefined => combinedOf(keyOf(AUTUMN, m), s);
 
-function monthsOf(kind: Kind): Months {
-  return kind.start === undefined ? { K: AUTUMN['K'] as string, N: AUTUMN['N'] as string } : { M: AUTUMN['M'] as string, K: AUTUMN['K'] as string, N: AUTUMN['N'] as string };
-}
+const monthsOf = (kind: Kind): Months =>
+  Object.fromEntries((kind.start?.months ?? (['K', 'N'] as const)).map((m) => [m, AUTUMN[m] as string]));
 
 function tell(state: EngineState, tells: string, months: Months): EngineState {
   return parseSteps(tells).reduce((s, x) => playAsking(s, x, months, false).state, state);
 }
 
+const first = (at: Reached): Move[] => step.bill(at, 1, 'K', 10000);
+
 export function begin(kind: Kind, bill: string): Reached {
   const months = monthsOf(kind);
   let at: Reached = {
-    steps: [], day: 1, account: NEW_ACCOUNT, share: null, told: opening({ months, kind: bill }), plain: null, sent: [], standing: [], words: {}, skipped: new Set(), varies: bill.startsWith('V'), answered: false, limits: {}, paidOlder: {}, nearOddBill: 0,
+    steps: [], day: 1, account: NEW_ACCOUNT, share: null, told: opening({ months, kind: bill }), plain: null, sent: [], standing: [], words: {}, skipped: new Set(), varies: bill.startsWith('V'), answered: false, limits: {}, paidOther: {}, unseen: 0, sentLate: {}, nearOddBill: 0,
   };
-  const go = (moves: readonly Move[]): void => { at = after(kind, at, moves[0] as Move); };
-  if (kind.start === 'three months') {
-    go(step.bill(at, -29, 'M', 10000));
-    go([step.pay(at, -25, 'M', 10000)]);
-  }
-  go(step.bill(at, 1, 'K', 10000));
-  if (kind.start === 'three months') {
-    go([step.pay(at, 5, 'K', 10000)]);
-    go(step.bill(at, NOVEMBER, 'N', 10000));
-  }
+  for (const move of kind.start?.steps ?? [first]) at = after(kind, at, move(at)[0] as Move);
   return { ...at, steps: [] };
 }
 
@@ -259,7 +286,7 @@ export interface Judged {
 
 /** The account against BillTap's figures, over the months the biller has billed. A month the user skipped is left out of both. */
 export function judge(at: Reached): Judged {
-  const months = (['M', 'K', 'N'] as const).filter((m) => billed(at, m) && !at.skipped.has(m));
+  const months = ORDER.filter((m) => billed(at, m) && !at.skipped.has(m));
   const figures = months.map((m) => figure(at.told, m));
   return {
     truth: owed(at.share ?? at.account, months), says: figures.reduce((t, c) => t + (c?.remainingCents ?? 0), 0), asks: figures.some((c) => c?.atLeastCents !== undefined),
@@ -273,15 +300,26 @@ export function judge(at: Reached): Judged {
  * can be a coincidence"), one just after a $0.00 may be in it (rule 4), and one on a notice's own
  * day is ("A notice counts every payment dated by it"): so a payment near such an email may be missing.
  */
-export const monthByMonth = (at: Reached): number => (['M', 'K', 'N'] as const).filter((m) => billed(at, m) && !at.skipped.has(m)).reduce((t, m) => {
-  const recorded = (at.account.charged[m] ?? 0) - at.standing.filter((p) => p.month === m).reduce((x, p) => x + p.cents, 0);
-  return t + Math.max(0, recorded, at.words[`${m} own`] ?? 0, at.words[`${m} told`] ?? 0);
+export const monthByMonth = (at: Reached): number => ORDER.filter((m) => billed(at, m) && !at.skipped.has(m)).reduce((t, m) => {
+  return t + Math.max(0, recorded(at, m), at.words[`${m} own`] ?? 0, at.words[`${m} told`] ?? 0);
 }, at.nearOddBill);
 
 /** The stated limits that explain why BillTap says too little, the fewest that do; none where they do not. */
 export function limitOf(at: Reached, j: Judged): string | undefined {
-  const paidOlder = [...at.skipped].reduce((t, m) => t + (at.paidOlder[m] ?? 0), 0);
-  const short = j.truth - j.says, all = Object.entries(plus(at.limits, 'an older month that a payment of the skipped one had paid', paidOlder)) as [Limit, number][];
+  const of = (skipped: boolean, side: (m: Month) => Month[]): number => ORDER.filter((m) => at.skipped.has(m) === skipped)
+    .reduce((t, m) => t + side(m).reduce((x, other) => x + (at.paidOther[`${m} ${other}`] ?? 0), 0), 0);
+  // The later month's own bill was lower by money that went back. Where the user skipped the month that money was recorded on,
+  // BillTap asks about the next one (rule 14), but in X68's form.
+  // The past due that lands on the bill's own month is also a word since on what a payment of it had paid of the older one.
+  const late = ORDER.filter((m) => at.sentLate[m] !== undefined);
+  const more: readonly [Limit, number][] = [
+    ['a month\'s price that BillTap doesn\'t know', at.varies ? of(false, later) : 0],
+    ['an older month that a payment of the skipped one had paid', of(true, older)],
+    ['a payment recorded on an older month had paid a later one (X68, form g)', of(true, later)],
+    ['a payment that BillTap never saw', at.unseen],
+    ['the past due of a bill sent after its own due date (X75)', late.reduce((t, m) => t + (at.sentLate[m] ?? 0) + older(m).reduce((x, o) => x + (at.paidOther[`${m} ${o}`] ?? 0), 0), 0)],
+  ];
+  const short = j.truth - j.says, all = Object.entries(more.reduce((l, [limit, cents]) => plus(l, limit, cents), at.limits)) as [Limit, number][];
   const one = all.find(([, cents]) => cents >= short);
   if (one !== undefined) return one[0];
   return all.reduce((t, [, cents]) => t + cents, 0) >= short ? all.map(([l]) => l).join(' + ') : undefined;
@@ -298,9 +336,10 @@ export function loweredByRepeats(at: Reached): Month[] {
   const { plain } = at;
   if (plain === null || at.answered) return [];
   const open = at.skipped.size > 0 ? at.account.open : oldestFirst(at.account);
-  return (['M', 'K', 'N'] as const).filter((m) => {
+  const misplaced = ORDER.filter((m) => at.sentLate[m] !== undefined).flatMap((m) => [m, ...older(m)]);   // X75
+  return ORDER.filter((m) => {
     const without = figure(plain, m)?.remainingCents ?? 0, with__ = figure(at.told, m)?.remainingCents ?? 0;
-    return billed(at, m) && without > with__ && with__ < (open[m] ?? 0);
+    return !misplaced.includes(m) && billed(at, m) && without > with__ && with__ < (open[m] ?? 0);
   });
 }
 
@@ -322,6 +361,19 @@ const OCTOBER = [4, 8, 12, 18, 24, 29], AFTER = [34, 39, 44, 49, 55, 61];
 const DAYS = [...OCTOBER, ...AFTER];
 const paidTimes = (at: Reached): number => at.account.posted.length;
 const count = (at: Reached, word: string): number => at.steps.filter((s) => s.includes(word)).length;
+const THREE: Start = { months: ['M', 'K', 'N'], steps: [
+  (at) => step.bill(at, -29, 'M', 10000), (at) => [step.pay(at, -25, 'M', 10000)], first, (at) => [step.pay(at, 5, 'K', 10000)],
+  (at) => step.bill(at, NOVEMBER, 'N', 10000),
+] };
+/** September is not paid, and October's bill says so; or $60 of it is. */
+const BEHIND: Start = { months: ['M', 'K'], steps: [(at) => step.bill(at, -29, 'M', 10000), first] };
+const PART_PAID: Start = { months: ['M', 'K'], steps: [(at) => step.bill(at, -29, 'M', 10000), (at) => [step.pay(at, -17, 'M', 6000)], first] };
+const BOTH_PAID: Start = { months: ['M', 'K'], steps: [(at) => step.bill(at, -29, 'M', 10000), (at) => [step.pay(at, -25, 'M', 10000)], first, (at) => [step.pay(at, 5, 'K', 10000)]] };
+/** October is paid beyond its $100, and November's own bill of $0.00 shows that it had a part of it. */
+const paidAhead = (payments: readonly number[]): Start => ({ months: ['K', 'N', 'Z'], steps: [
+  first, ...payments.map((cents, n) => (at: Reached): Move[] => [step.pay(at, [10, 14, 20][n] as number, 'K', cents)]), (at) => step.bill(at, NOVEMBER, 'N', 10000),
+] });
+
 const november = (at: Reached, ways: readonly Way[] = ['dated']): Move[] => (billed(at, 'N') ? [] : ways.flatMap((w) => step.bill(at, NOVEMBER, 'N', 10000, w)));
 
 export const KINDS: readonly Kind[] = [
@@ -384,13 +436,64 @@ export const KINDS: readonly Kind[] = [
     ],
   },
   {
-    name: 'three months', bills: ['F', 'V'], start: 'three months', days: DAYS,
+    name: 'three months', bills: ['F', 'V'], start: THREE, days: DAYS,
     moves: (at, d, wide) => [
       ...(paidTimes(at) < 4 ? [step.pay(at, d, 'N', 10000)] : []), ...step.comesBack(at, d), ...(count(at, 'bill of N') < 1 ? step.bill(at, d, 'N', 0) : []),
       ...step.answer(at, d), ...step.skip(at, d, 'M'), ...step.skip(at, d, 'K'), ...(count(at, 'again') < 1 ? step.again(at, d, ['no date']) : []),
       ...(wide ? [...(paidTimes(at) < 4 ? [step.pay(at, d, 'K', 10000)] : []), ...(count(at, 'notice of') === 0 ? step.notice(at, d, 'K') : [])] : []),
     ],
   },
+];
+
+/**
+ * Debts that a payment splits into unequal parts, and what a skip or a second return then says of the next month: each kind
+ * small, from a start of its own, so that five steps reach far.
+ */
+export const DOUBTS: readonly Kind[] = [
+  {
+    name: 'part payments', bills: ['F'], start: BEHIND, days: [6, 9, 11, 20, 21, 24, 27],
+    moves: (at, d) => [
+      ...(count(at, ' on K') < 2 ? [5000, 6000].filter((c) => !at.steps.some((s) => s.includes(` ${c} on K`))).map((c) => step.pay(at, d, 'K', c)) : []),
+      ...[4000, 1000].filter((c) => !at.steps.some((s) => s.includes(` ${c} on M`))).map((c) => step.pay(at, d, 'M', c)),
+      ...(count(at, 'notice') < 1 ? step.notice(at, d, 'M') : []), ...(count(at, 'more') < 1 ? step.bill(at, d, 'K', 10000) : []),
+      ...step.skip(at, d, 'M'),
+    ],
+  },
+  {
+    name: 'a skip of a month that asks', bills: ['F', 'V'], start: BEHIND, days: [4, 7, 14, 20, 23, 30, 33],
+    moves: (at, d) => [
+      ...(paidTimes(at) < 3 ? [step.pay(at, d, 'K', 5000), step.pay(at, d, 'K', 10000)] : []), ...(count(at, 'notice') < 1 ? step.notice(at, d, 'M') : []),
+      ...step.comesBack(at, d), ...step.skip(at, d, 'M'), ...step.bill(at, d, 'K', 0),
+    ],
+  },
+  {
+    name: 'a part of an older month', bills: ['F', 'V'], start: PART_PAID, depth: 4, days: [4, 6, 9, 14, 20, 24, 30],
+    moves: (at, d) => [
+      ...(count(at, ' on ') < 2 ? [step.pay(at, d, 'M', 4000), step.pay(at, d, 'K', 10000)] : []), ...step.comesBack(at, d),
+      ...(count(at, 'again') < 2 ? step.again(at, d, ['due date', 'no date']) : []), ...step.skip(at, d, 'M'), ...step.notice(at, d, 'M').slice(0, count(at, 'notice of M') < 1 ? 1 : 0),
+    ],
+  },
+  {
+    name: 'a bill after a return', bills: ['F', 'V'], start: BOTH_PAID, days: [6, 7, 10, 13, 20, 24, 30],
+    moves: (at, d, wide) => [
+      ...(paidTimes(at) < 3 ? [step.pay(at, d, 'K', 10000)] : []), ...step.comesBack(at, d), ...(count(at, 'bill of') < 2 ? [...(wide || credit(at.account) === 0 ? step.bill(at, d, 'K', 5000) : []), ...step.bill(at, d, 'K', 0)] : []),
+      ...step.skip(at, d, 'M'),
+    ],
+  },
+  {
+    name: 'a refund after the next bill', bills: ['F', 'V'], start: paidAhead([10000, 10000]), days: [43, 47, 53, 56, 60],
+    moves: (at, d) => [
+      ...[10000, 4000].filter((c) => count(at, ' on K') < 2 && !at.steps.some((s) => s.includes(` ${c} on K`))).map((c) => step.pay(at, d, 'K', c)),
+      ...step.refund(at, d), ...step.comesBack(at, d),
+    ],
+  },
+  ...([['one payment for two months', [20000]], ['three payments and a $0.00', [10000, 10000, 10000]]] as const).map(([name, payments]): Kind => ({
+    name, bills: ['F', 'V'], start: paidAhead(payments), depth: 4, days: [36, 41, 45, 48, 55, 66, 70],
+    moves: (at, d, wide) => [
+      ...step.comesBack(at, d), ...(count(at, 'bill of N') < 1 ? step.bill(at, d, 'N', wide ? 10000 : 0) : []), ...(paidTimes(at) <= payments.length ? [step.pay(at, d, 'N', 10000)] : []),
+      ...(billed(at, 'Z') ? [] : step.bill(at, Math.max(d, DECEMBER), 'Z', 10000)), ...step.skip(at, d, 'K'), ...step.skip(at, d, 'N'),
+    ],
+  })),
 ];
 
 /** The same kind with its steps on days close together: within five days of each other, of a bill and of a due date. */
@@ -407,7 +510,7 @@ export interface Run { readonly kind: Kind; readonly depth: number; readonly wid
  * amounts to five there too, where a month's own $0.00 follows two payments of one bill.
  */
 export const RUNS: readonly Run[] = [
-  ...KINDS.map((kind) => ({ kind, depth: 5, wide: false })), ...KINDS.map((kind) => ({ kind: close(kind), depth: kind.name === 'repeated amounts' ? 5 : 4, wide: true })),
+  ...KINDS.map((kind) => ({ kind, depth: 5, wide: false })), ...DOUBTS.map((kind) => ({ kind, depth: kind.depth ?? 5, wide: false })), ...KINDS.map((kind) => ({ kind: close(kind), depth: kind.name === 'repeated amounts' ? 5 : 4, wide: true })),
 ];
-/** Those of `--deep`: every step, on both sets of days, to six; from the start of three months to five. */
-export const DEEP_RUNS: readonly Run[] = [...KINDS, ...KINDS.map(close)].map((kind) => ({ kind, depth: kind.start === undefined ? 6 : 5, wide: true }));
+/** Those of `--deep`: every step, on both sets of days, to six; from three months billed and paid to five. */
+export const DEEP_RUNS: readonly Run[] = [...KINDS, ...KINDS.map(close), ...DOUBTS].map((kind) => ({ kind, depth: kind.start === THREE ? 5 : 6, wide: true }));

@@ -96,6 +96,8 @@ describe('[logic] C18-12: the rule, the events and the question of a decision', 
     ['62-15', 'p=P(K,Sep20,10000); S(K,Oct1,10000,pd 0)', [word('R7.statement', '0..10000')], { open: 'M' }],
     ['63-08', `${S1}; R(p2,Oct16)`, [CORRECT]],
     ['67-01 and 67-03', 'S1; p=P(K,Oct2,10000); S(K,Oct8,10000); S(K,Oct14,10000)', [word('R7.statement', '0..10000'), 'R7.statement']],
+    // October asks already, so it is open, by its higher figure.
+    ['67-09', 'S1; p=P(K,Oct2,10000); S(K,Oct8,10000); R(p,Oct20)', ['R6.open.alert; payment_failed high; asks 10000..20000']],
     ['67-16', 'S1; s=P(K,Oct2,6000); S(K,Oct5,4000); q=P(K,Oct6,4000); Sdue(K,sent Oct12,10000)', [word('R7.statement', '0..10000')]],
     ['67-21', 'S1; p=P(K,Oct2,10000); S(K,Oct8,10000); Ans(K,Oct9,0); S(K,Oct14,10000)', ['R7.statement; payment_reopened high']],
     ['69-10', 'S1; p=P(K,Oct2,10000); C(Oct5,10000); Sdue(K,sent Oct8,10000)', [word('R7.statement', '0..10000')]],

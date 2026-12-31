@@ -590,14 +590,16 @@ function paidAfter(state: EngineState, key: OccurrenceKey, day: CivilDate): Cent
 }
 
 /**
- * A past-due amount that an email with no statement date only gives once more, about a month the user skipped: it is
- * kept, moves nothing and lifts no skip (C12, rule 9; D-020).
+ * A past-due amount given only once more, about a month the user skipped: by an email with no statement date (C12, rule 9;
+ * D-020), or by the same email or one of the same day, read again (rule 2). It is kept, moves nothing and lifts no skip.
  */
 function repeatsForSkipped(key: OccurrenceKey, claim: ClaimView, res: CandidateResolution, state: EngineState): boolean {
   const amount = amountOf(claim, ['past_due'])?.amountCents;
   const marks = marksOf(claim, res);
-  return cycleOf(state, key)?.closedBy === 'skipped' && amount !== undefined && marks.sent === true &&
-    pastDueToldAgain(state, key, amount, claim.effectiveDate, marks.undated === true);
+  const cs = cycleOf(state, key);
+  if (cs?.closedBy !== 'skipped' || amount === undefined) return false;
+  const kept = (cs.shownOwed ?? []).some((x) => x.amountCents === amount && x.asOf === statementDateOf(claim));
+  return kept || (marks.sent === true && pastDueToldAgain(state, key, amount, claim.effectiveDate, marks.undated === true));
 }
 
 function pastDueFacts(common: CommonFacts, claim: ClaimView, res: CandidateResolution, state: EngineState, unit: Unit): PastDueFacts {

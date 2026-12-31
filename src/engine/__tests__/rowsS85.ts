@@ -628,11 +628,68 @@ const beside: readonly Short[] = [
   ['rule 14, one payment for two months', 'F', 'p=P(K,Sep28,10000); S(K,Oct1,pd 0); n=P(N,Oct30,10000); S(N,Nov1,10000,pd 0)', 'M 0; K 0; N 0..10000', { open: 'M' }],
 ];
 
+const M_K = 'S(M,Sep1,10000); S(K,Oct1,10000,pd 10000)';
+const PART = `${M_K}; a=P(K,Oct6,5000); PD(M,Oct9,5000)`;
+const AHEAD = 'S1; a=P(K,Oct10,20000); S(N,Nov1,0); R(a,Nov5); S(N,Nov10,10000,pd 10000)';
+const USED = 'S1; a=P(K,Oct2,10000); b=P(K,Oct8,10000); S(N,Nov2,0)';
+const TWO = 'm=P(M,Sep5,10000); k=P(K,Oct5,10000); S(N,Nov1,10000,pd 0); R(m,Nov3)';
+
+/** What a part payment, a skip, a repeat or a return says of another month, each worked from the rule it names. */
+const doubts: readonly Short[] = [
+  // Rule 14, "One recorded late": $40 of September's is no whole of the $50 it fell by, so October's $50 may have gone there.
+  ['late part, after it', FV, `${PART}; b=P(M,Oct11,4000)`, 'M 1000; K 5000..10000', { open: 'M' }],
+  ['late part, paid later', FV, `${PART}; b=P(M,Oct15,4000)`, 'M 1000; K 5000..10000', { open: 'M' }],
+  ['late part, at the end', FV, `* ${PART} | b=P(M,Oct11,4000); c=P(M,Oct20,1000); d=P(K,Oct20,6000)`, 'M 0; K 0..4000', { open: 'M' }],
+  // The whole of the fall, recorded late, is what the notice had: September owes its $50 still, and nothing left October.
+  ['late whole', FV, `${M_K}; a=P(K,Oct6,6000); PD(M,Oct9,4000); b=P(M,Oct11,6000)`, 'M 4000; K 4000', { open: 'M' }],
+  ['late whole in two parts', FV, `${M_K}; a=P(K,Oct6,6000); PD(M,Oct9,4000); b=P(M,Oct11,2500); c=P(M,Oct12,3500)`, 'M 4000; K 4000', { open: 'M' }],
+  // Rule 14, a skip: November's bill of Nov 10 counts the return of Nov 5 already, so October's $100 was open when it was skipped.
+  ['skip after a bill that counts the return', FV, `* ${AHEAD} | Skip(K); n=P(N,Nov17,10000)`, 'K 0; N 0..10000'],
+  ['the same, paid in two', FV, `* S1; a=P(K,Oct10,10000); b=P(K,Oct14,10000); S(N,Nov1,0); R(a,Nov5); R(b,Nov6); S(N,Nov10,10000,pd 10000) | Skip(K); n=P(N,Nov17,10000)`, 'K 0; N 0..10000'],
+  // Rule 14: a month that had two figures when it was skipped still owed the higher.
+  ['skip of a month that asks', FV, `* ${M_K}; a=P(K,Oct4,5000); PD(M,Oct7,5000); R(a,Oct14) | Skip(M); b=P(K,Oct23,10000)`, 'M 0; K 0..10000', { open: 'M' }],
+  ['the same, and more paid', FV, `* ${M_K}; a=P(K,Oct4,5000); PD(M,Oct7,5000); R(a,Oct14) | Skip(M); b=P(K,Oct23,10000); c=P(K,Oct30,5000)`, 'M 0; K 0..5000', { open: 'M' }],
+  // Rule 9: a past-due amount given before, in an email with only its due date, is read both ways.
+  ['past due again, due date only', FV, 'S(M,Sep1,10000); a=P(M,Sep13,6000); S(K,Oct3,10000,pd 4000); R(a,Oct4); Sdue(K,sent Oct6,10000,pd 4000)', 'M 4000..10000; K 10000', { open: 'M' }],
+  // The same bill once more settles nothing of what October's returned payment had paid of September: without it $60 to $100.
+  ['past due again, after a newer notice', FV, 'S(M,Sep1,10000); p=P(M,Sep14,6000); S(K,Oct1,10000,pd 4000); a=P(K,Oct4,10000); R(p,Oct6); PD(M,Oct9,6000); Sdue(K,sent Oct14,10000,pd 4000); R(a,Oct20)', 'M 4000..10000; K 10000', { open: 'M' }],
+  // It is August's amount that was the same, so for September it is a new word: $60 came in that BillTap never saw.
+  ['the same amount past due for an older month', FV, 'k=P(L,Aug10,6000); S(M,Sep1,10000,pd 4000); l=P(L,Sep5,4000); a=P(M,Sep10,6000); R(a,Sep16); Sdue(K,sent Oct6,10000,pd 4000)', 'L 0; M 4000; K 10000', { open: 'LM' }],
+  // Rule 14, "What was left over came back": the newest return is taken for November's $0.00, for December's bill came after the first.
+  ['two returns after a $0.00', FV, '* S1; a=P(K,Oct10,10000); b=P(K,Oct14,10000); c=P(K,Oct20,10000); S(N,Nov8,0); R(a,Nov10) | Skip(K) | * S(Z,Dec2,10000,pd 0); R(b,Dec5)', 'K 0; N 0..10000; Z 10000', { open: 'Z' }],
+  // Rule 14: no more left November than the $100 paid on it, whatever two figures of October show.
+  ['no more than was paid', FV, '* S1; S(N,Nov1,10000,pd 10000); a=P(N,Nov6,6000); PD(K,Nov9,4000); S(N,Nov13,20000,pd 4000) | Skip(K); b=P(N,Nov19,4000)', 'K 0; N 16000..20000'],
+  // Rule 14: October's returned payment explains nothing of what September took. The biller has $150 open for October.
+  ['a returned payment explains nothing', FV, '* m=P(M,Sep9,10000); S(K,Oct4,10000,pd 0); k=P(K,Oct5,10000); R(m,Oct6); S(K,Oct7,5000,pd 10000); R(k,Oct10) | Skip(M); n=P(K,Nov3,10000)', 'M 0; K 0..15000', { open: 'M' }],
+  // Rule 2, "the printed date of the statement before": the same bill read once more lifts no skip.
+  ['the same bill once more after a skip', FV, '* S1; S(N,Nov1,10000,pd 10000) | Skip(K); again=S(N,Nov1,10000,pd 10000)', 'K 0; N 10000'],
+  // What an answer is: $60 recorded eight days later completes the $100 that was stated before the $40.
+  ['recorded late after an answer', FV, 'S1; S(K,Oct5,4000); Ans(K,Oct6,4000); p=P(K,Oct14,6000)', 'K 0..4000'],
+  // Rule 1: the refund's email speaks against taking the only payment for the payment of the first bill.
+  ['a refund before the first bill', FV, 'p=P(K,Oct4,7000); C(Oct5,7000); S(K,Oct8,7000)', 'K 0..7000'],
+  // Rule 2: a mere reminder settles nothing, so the dated bill reads as it does without it.
+  ['a reminder before a dated bill', FV, 'S1; p=P(K,Oct2,10000); Sdue(K,sent Oct6,10000); S(K,Oct8,10000)', 'K 0..10000'],
+  // Rule 12: $200 is billed, $300 paid and $100 of it sent back. November had used $100, so the return leaves $100 owed.
+  ['refund told after the next bill used the extra', FV, `${USED}; c=P(K,Nov12,10000); C(Nov16,10000); R(c,Nov22)`, 'K 0..10000; N 0'],
+  ['the same, told after the return', FV, `${USED}; c=P(K,Nov12,10000); R(c,Nov14); C(Nov25,10000)`, 'K 0..10000; N 0'],
+  // $50 comes back; November had $40 and $10 was sent back, so $50 of October's $100 may be open.
+  ['the same with a part', FV, 'S1; a=P(K,Oct2,5000); b=P(K,Oct8,5000); e=P(K,Oct9,4000); S(N,Nov2,6000,pd 0); c=P(K,Nov12,1000); C(Nov16,1000); R(b,Nov22)', 'K 0..5000; N 6000'],
+  // Nothing came back: a refund by itself asks nothing.
+  ['the same, and nothing returned', FV, `${USED}; c=P(K,Nov12,10000); C(Nov16,10000)`, 'K 0; N 0'],
+  // Rule 14: October was paid while nothing of September was open, so its skip asks nothing about October.
+  ['paid before the word on a skipped month', FV, `* ${TWO} | Skip(M)`, 'M 0; K 0; N 10000'],
+  ['the same, skipped before the return', FV, '* m=P(M,Sep5,10000); k=P(K,Oct5,10000); S(N,Nov1,10000,pd 0) | Skip(M) | R(m,Nov3)', 'M 0; K 0; N 10000'],
+  // Paid ahead for November while October's bill was open: at the biller it paid October, and November is short.
+  ['paid while the skipped month was open', FV, '* S1; a=P(N,Oct4,10000); b=P(K,Oct8,10000); S(N,Nov1,0,pd 0); R(b,Nov3) | Skip(K)', 'K 0; N 0..10000'],
+  // Shown clear before the last word, but paid while October was open: November may be short, since no later month can be.
+  ['shown clear, but paid while the skipped month was open', FV, '* S1; S(N,Nov1,10000,pd 10000); a=P(N,Nov3,10000); b=P(K,Nov8,10000); S(N,Nov13,0,pd 0); R(b,Nov18) | Skip(K)', 'K 0; N 0..10000'],
+];
+
 const rowOf = ([id, kinds, events, want, more]: Short): LetteredRow => ({
-  id, kinds, events: more?.listed === true ? events : events.includes('| *') ? events : `* ${events}`, want,
+  id, kinds, events: more?.listed === true ? events : events.startsWith('* ') || events.includes('| *') ? events : `* ${events}`, want,
   ...(more?.open === undefined ? {} : { open: more.open }), ...(more?.second === undefined ? {} : { second: true as const }),
   ...(more?.x55 === undefined ? {} : { x55: more.x55 }),
 });
 
 /** S-85a, rows (58) to (62); S-85b, (63) to (67); S-85c, (68) to (71) and (34); S-85d, (72) and (73). */
-export const S85: readonly LetteredRow[] = [...refunds, ...others, ...words, ...again, ...older, ...answers, ...leftOver, ...last, ...checked, ...beside].map(rowOf);
+export const S85: readonly LetteredRow[] = [...refunds, ...others, ...words, ...again, ...older, ...answers, ...leftOver, ...last, ...checked, ...beside, ...doubts].map(rowOf);

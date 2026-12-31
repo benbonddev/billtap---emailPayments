@@ -31,31 +31,48 @@ function recordOf(id) {
   if (existsSync(path.join(root, 'items', `${id}.md`))) return /^---\n([\s\S]*?)\n---/.exec(read(`items/${id}.md`))?.[1];
   return undefined;
 }
-/** A top-level field of a record. Given twice it says two things, so neither counts. */
+/** A value as its line gives it, up to a comment. */
+const plain = (value) => value.replace(/(^|[ \t])#.*$/, '').trim();
+/** A key at a depth, quoted or not, and what follows it on its line. */
+const keyed = (line, depth, name) => new RegExp(`^${depth}(["']?)${name}\\1[ \\t]*:(?:[ \\t]+(.*))?\\r?$`).exec(line);
+/** Whether a line after a value at a depth opens something new: a key or a list entry no deeper than it, or a document's end. */
+const opens = (line, depth) => /^[ \t]*/.exec(line)[0].length <= depth.length && /^[ \t]*(-([ \t]|$)|(["']?)[^\s"'#][^"'#]*\3[ \t]*:([ \t]|\r?$)|---|\.\.\.)/.test(line);
+/** The whole value that `lines[at]` starts. One that goes on to the next line says more than its first line, so it stops the gate. */
+function whole(lines, at, value, depth, name) {
+  const said = plain(value ?? ''), next = lines.slice(at + 1).find((l) => !/^\s*(#.*)?$/.test(l));
+  if (said !== '' && next !== undefined && !opens(next, depth)) stop(`"${name}" goes on after its line ("${said}")`);
+  return said;
+}
+/** A top-level field of a record. Given twice it says two things, so neither counts, whatever the second one holds. */
 function field(text, name) {
-  const all = [...text.matchAll(new RegExp(`^${name}:[ \\t]+(\\S.*)$`, 'gm'))].map((m) => m[1].replace(/(^|[ \t])#.*$/, '').trim()).filter((v) => v !== '');
+  const lines = text.split('\n'), all = lines.flatMap((l, i) => { const m = keyed(l, '', name); return m === null ? [] : [whole(lines, i, m[2], '', name)]; });
   if (all.length > 1) stop(`"${name}" is there ${all.length} times in one record`);
-  return all[0];
+  return all[0] === '' ? undefined : all[0];
 }
 
 /**
  * The one entry of a gate in an ITEM.yaml's own `gates:` list, and its own result (X73). Only a line `- gate: <name>` of that list
- * opens it, and only a `result:` at the depth of the entry's own keys is its result: one deeper is an earlier round's, or a note's.
+ * opens it, the whole name compared, and only a `result:` at the depth of the entry's own keys is its result: one deeper is an
+ * earlier round's, or a note's.
  */
 function gateEntry(text, name) {
-  const lines = text.split('\n'), heads = lines.flatMap((l, i) => (/^gates:[ \t]*(#.*)?$/.test(l) ? [i] : []));
+  const lines = text.split('\n'), heads = lines.flatMap((l, i) => (keyed(l, '', 'gates') !== null ? [i] : []));
   if (heads.length > 1) stop('one record has two "gates:" lists');
-  if (heads.length === 0) return undefined;
+  if (heads.length === 0 || plain(keyed(lines[heads[0]], '', 'gates')[2] ?? '') !== '') return undefined;
   const list = []; for (const l of lines.slice(heads[0] + 1)) { if (/^[^\s#-]/.test(l)) break; list.push(l); }
   const depth = /^([ \t]*)- /.exec(list.find((l) => /^[ \t]*- /.test(l)) ?? '')?.[1];
   if (depth === undefined) return undefined;
   const starts = list.flatMap((l, i) => (l.startsWith(`${depth}- `) ? [i] : []));
-  const entries = starts.map((at, k) => list.slice(at, starts[k + 1])).filter((e) => /^[ \t]*- gate:[ \t]*(\S+)/.exec(e[0])?.[1] === name);
+  const keys = `${depth}  `;
+  const entries = starts.map((at, k) => list.slice(at, starts[k + 1])).filter((e) => {
+    const m = keyed(e[0].replace('- ', '  '), keys, 'gate');
+    return m !== null && plain(m[2] ?? '').replace(/^(["'])(.*)\1$/, '$2') === name && whole(e, 0, m[2], keys, 'gate') !== '';
+  });
   if (entries.length > 1) stop(`gate ${name} is there ${entries.length} times`);
   if (entries.length === 0) return undefined;
-  const own = entries[0].flatMap((l) => { const m = new RegExp(`^${depth}  result:[ \\t]*(.*?)[ \\t]*(#.*)?$`).exec(l); return m === null ? [] : [m[1]]; });
+  const own = entries[0].flatMap((l, i) => { const m = keyed(l, keys, 'result'); return m === null ? [] : [whole(entries[0], i, m[2], keys, 'result')]; });
   if (own.length > 1) stop(`gate ${name} has ${own.length} results of its own`);
-  return { result: own[0], text: entries[0].join('\n') };
+  return { result: own[0] === '' ? undefined : own[0], text: entries[0].join('\n') };
 }
 /** Whether a text names a defect's ID as a word of its own. */
 const namesId = (text, id) => new RegExp(`(^|[^A-Za-z0-9])${id}([^A-Za-z0-9]|$)`).test(text ?? '');
