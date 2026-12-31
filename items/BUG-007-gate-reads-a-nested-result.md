@@ -2,7 +2,7 @@
 id: BUG-007-gate-reads-a-nested-result
 type: bug
 title: "The release gate takes a nested or earlier 'result: passed' for the gate's own result"
-state: queued
+state: complete
 severity: P1
 confidence: high
 groups: []
@@ -33,4 +33,8 @@ Known as **X73**. Found by closing review C40 (`items/FEAT-001-S3/fix-C18/07_CYC
 
 ## Where it stands
 
-Corrected in `scripts/release-gate.mjs` on 2026-12-29, and point 5 on 2026-12-30, with tests in `scripts/__tests__/release-gate.test.ts` that fail on the script before it. **It stays open** until a code review by someone other than its author has cleared the correction. Until then it is on `context/release-blockers.json` itself, so the gate can't pass on its own word.
+Corrected in `scripts/release-gate.mjs` on 2026-12-29, and point 5 on 2026-12-30, with tests in `scripts/__tests__/release-gate.test.ts` that fail on the script before it.
+
+## Closed, 2026-12-31
+
+Three independent code reviews read it with Slice 5 of FEAT-001-S3. The first two found a value that goes on to the next line, and entries written another way; both are repaired (scripts/release-gate.mjs at 120338d, 40 more cases). The third cleared it. Record: `items/FEAT-001-S3/build/C18-S5-S6-REVIEW-3.md`. Its line stays on the release list, as resolved; no line leaves the list without the owner.

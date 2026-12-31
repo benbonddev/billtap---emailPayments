@@ -2,7 +2,7 @@
 id: BUG-008-one-gate-for-two-defects
 type: bug
 title: One gate, or one item that only names a defect, can resolve a defect that was put off
-state: queued
+state: complete
 severity: P1
 confidence: high
 groups: []
@@ -32,4 +32,8 @@ Two entries of `context/release-blockers.json` could name the same gate, so one 
 
 ## Where it stands
 
-Corrected in `scripts/release-gate.mjs` on 2026-12-29, with tests in `scripts/__tests__/release-gate.test.ts` that fail on the script before it. **It stays open** until a code review by someone other than its author has cleared the correction. Until then it is on `context/release-blockers.json` itself, so the gate can't pass on its own word.
+Corrected in `scripts/release-gate.mjs` on 2026-12-29, with tests in `scripts/__tests__/release-gate.test.ts` that fail on the script before it.
+
+## Closed, 2026-12-31
+
+Three independent code reviews read it with Slice 5 of FEAT-001-S3, and each held it repaired in every form given here (120338d). Record: `items/FEAT-001-S3/build/C18-S5-S6-REVIEW-3.md`. Its line stays on the release list, as resolved; no line leaves the list without the owner.

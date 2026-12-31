@@ -30,13 +30,13 @@ gates:
   cleared_commit: 7d77947
   record: scenarios/C18-S5. Written at 18e8951, worked blind at 7d77947, compared in REVIEW-C18-S5-A.md and -B.md, ruled in RULING-C18-S5.md, which governs.
 - gate: code-review-C18-S5
-  result: pending
-  cleared_commit: null
-  record: null
+  result: passed
+  cleared_commit: 120338d
+  record: 'build/C18-S5-S6-REVIEW-3.md, "After the repairs". Review 1 and 2 (build/C18-S5-REVIEW-1.md, -2.md) not cleared, repaired by build/C18-S5-RULING-2.md and -3.md; review 3 cleared after its one finding was repaired. It read the five amendments of verification 288 together, and the release gate (X73, X74).'
 - gate: code-review-C18-S6
-  result: pending
-  cleared_commit: null
-  record: null
+  result: passed
+  cleared_commit: 120338d
+  record: 'build/C18-S5-S6-REVIEW-3.md, part two. Cleared at the first review, no departure from C13.'
 - gate: scenarios-C18
   result: passed
   cleared_commit: 591650f

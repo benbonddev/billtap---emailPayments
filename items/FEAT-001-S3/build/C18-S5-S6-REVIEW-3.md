@@ -2,6 +2,8 @@
 
 ## Verdicts
 
+*This part judges the code as first given. T1 and T2 have since been repaired, and Slice 5 is **cleared**: see "After the repairs" at the end.*
+
 - **Part one, Slice 5's repairs: not cleared.** One thing must be fixed: **T1**, a change of a line or two in `months.ts`. The repair of R1 no longer crashes, but its work doubles with each month of a bill that the user has answered for. After about ten such months one email takes many seconds, and soon it never ends in practice. All else in part one is right.
 - **Part two, Slice 6: cleared.** Nothing to fix.
 - **The gate: BUG-007 may close, and so may BUG-008.** One very unusual way to write an entry is left (**T2**). It may be a ticket.
@@ -128,3 +130,79 @@ In my random histories nine read too low with no limit that the search could nam
 - A3's proof runs, with a rule taken out each time.
 - REPORT-3, which was not in the packet. The card's own wording, F10 and R7.
 - X39, X42 and the other known defects, but for whether this work makes them worse. I saw no sign of it.
+
+# After the repairs
+
+I read `t1.diff` and `REPORT-3.md`, and ran the code in `new2/` on my own copy.
+
+## Verdict
+
+- **Slice 5: cleared.** T1 and T2 are repaired. Nothing in the difference has to be changed first.
+- **Slice 6: cleared,** as before. Its code did not change.
+- **BUG-007 may close, and BUG-008 may close.**
+- Three tickets, none of which holds the slice: **T4** (time on a bill that asks in nearly every cycle), **T5** (one test predicate) and **T6** (the last history of REPORT-3).
+
+## The six answers
+
+**1. T1: repaired.**
+- *Once for each day? Yes.* Every bill made for an answer shares one list with the whole bill, and a day that is there is not made again.
+- *Is the comment true? Yes.* A bill for a day holds the same months, and counts only the answers before that day. `fallsOf` asks for an answer's day only where that day is before the asking bill's own. So "before both days" is always "before the earlier one", and the asking bill leaves no other trace.
+- *Figures:* the same as before the change. No difference in 48,630 steps held against the biller's account, 43,670 steps with every kind of event, and 6,841 steps of seven cycles with 2,060 answers.
+- *Time:*
+
+| | Before T1's repair | Now | Code of review 2 |
+| --- | ---: | ---: | ---: |
+| Monthly, four events of the month, 14 months answered | 32 s | under 1 s | 0.2 s |
+| The same, 22 months | not reached | 1.1 s | not run |
+| Weekly, one email, 11 weeks answered | 21.8 s | under 1 s | under 0.6 s |
+| The same, 16 weeks | not reached | 2.7 s | 0.8 s |
+| The same, 24 weeks | not reached | 10 s | 3.6 s |
+
+- The doubling is gone. What is left grows much more slowly, but it does grow: see T4. I should have said so in the review above, where I stopped at 16 weeks.
+
+**2. R1's form: I agree with it, and it is better than the one review 2 tried.** I took his R1 and T1 alone, with R2 to R4 undone, and held them against review 2's code. Wherever that code did not throw, all figures were the same, in 37,589 and 48,525 steps. That code threw in 108 of those histories; his never does.
+
+**3. The predicates: narrow enough, but one that he did not change could excuse R2.**
+- *X68, form (g):* right. It covers only what the later month is short of beyond the payments that stand on it. For R2's own history that is $0.
+- *"A payment that BillTap never saw":* leaving it as it was is right. His history shows two separate effects of one payment, and the predicate stays bound to that payment's amount.
+- *X75, measured from all that was charged:* right where an older month is skipped. It applies only after a bill sent again late with only its due date.
+- ***"A payment recorded on a month whose bill is not out yet (X68)"* does excuse R2.** It counts every payment made ahead, whether or not it came back. I put C4 back and played 384 histories around R2's. In 60 of them that engine reads too low and the present one does not, and this predicate alone excused all 60. It does no harm today: no search draws such a history, the ordinary run needs a listed line as well, and R2's rows fail with C4 back. See T5.
+- I ran six kinds of the deep search whole, and two more in part. Every history that reads too low has a stated limit.
+
+**4. T2: the gate's line is right.** On 200,000 drawn records it gave no wrong pass on valid YAML with no key given twice. It still accepts `- gate: name`, the same with a comment, in double or single quotes, indented, with two spaces, with Windows line ends, and beside entries with other names. Its tests pass, but for the one that needs `items/`. For the same reason I could not run it on this repository's own records.
+
+**5. Anything new that I would not clear? No.** The production change is the one map and the one line of the gate. The new test bites on the number of bills made, and does not hang on the machine's speed. It has no payments and no second bill, so it does not show T4.
+
+**6. The last history: a defect of its own form, with X68's cause.** P2, and older than this work: review 2's code gives the same.
+- *The answer is not the cause.* Without it, the notice does the same. The shortest form that I found:
+
+| Day | What happens | Biller, October / November | BillTap |
+| --- | --- | --- | --- |
+| Oct 1, Nov 1 | $100 billed, not paid; then $100, and $100 past due | $100 / $100 | $100 / $100 |
+| Nov 3 | $100 paid, recorded on November | $0 / $100 | |
+| Nov 8 | November's bill: $100, $0.00 past due | $0 / $100 | $0 / $100 |
+| Nov 10 | The $100 comes back | $100 / $100 | $0 / $100 or $200 |
+| Nov 17 | A past-due notice of November: $100 | $100 / $100 | $0 / **$100**, no question |
+
+- *Not a stated limit.* The limit on answers is about one that leaves another month out. This answer had all of it in.
+- *Not X64 or X75.* The notice is about November and is given to November.
+- *X68's cause:* a payment recorded on one month had paid an older one, and comes back. It is close to the known form "where the next bill's $0.00 past due had cleared it". But X68's words ask for a month whose bill is not out yet, and here it is out. So the ticket has to name this form, or its repair will miss it.
+- *How bad.* October's $100 is late and reads paid, and the total is $100 too low. In every form that I ran the bill as a whole still owes or asks: with $100 paid after the notice, BillTap has $100 left after an answer, and asks $0 or $100 without one. The next bill's past-due line puts the total right. If the notice gives all that is past due, $200, BillTap has $200 at once.
+- *What to do:* add it to X68, which is due before S3 closes. It need not hold Slice 5.
+
+## The tickets
+
+**T4 (P2). A bill that asks in nearly every cycle is slow after half a year of weeks.** *Limit of scale. `src/engine/months.ts`.*
+- A weekly bill with two bills, a payment, a question and an answer each week: one email takes 2.7 s at 16 weeks and 10 s at 24, with up to 1 GB of memory in my test run, some of it the test's own.
+- The code of review 2 grows in the same way, and takes about a third of the time.
+- A bill without questions is not touched: 52 weeks, each billed once and paid once, take under 0.2 s for an email, and 36 months 0.1 s. A monthly bill with a question every month takes about 1 s for a month's four events at 22 months.
+- *Right:* a time that a phone can bear. *Smallest step:* when S6 is built, measure it on a phone and decide how many past cycles a bill hands to the engine. To be settled before the release, not before Slice 5 closes.
+
+**T5 (P3). The predicate for payments made ahead is too wide.** *Test only. `shortHistories.ts`, `step.pay`.* It should count such a payment only once it has come back. I have not tried that change: some excused histories may need another name. R2's rows guard the engine until then.
+
+**T6 (P2). Question 6's history,** as a further form of X68.
+
+## What I ran, and what I did not
+- Type check of source and tests: clean. `check.mjs`: ok. `reviewCycle18c12c` (95 tests) passes with the new timing test, and `release-gate` passes but for the one test named above.
+- The deep search, whole: late entries, across months, a skip of a month that asks, a bill after a return, answers and emails of one day, one payment for two months. In part: undated emails, and a part of an older month.
+- I did not run the whole `npx jest` or the whole of `--deep` again, nor anything on a phone. REPORT-3's own counts for those are the developer's.
