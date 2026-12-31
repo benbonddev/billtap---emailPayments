@@ -20,7 +20,8 @@ DC-10 and DC-11 are answered (OWNER-2026-12-24.md). Repairs 1 to 4 are built and
 | 4. Independent code review of Slice 5, of verification 288's five amendments together, and of the release gate (X73, X74) | **cleared** at 120338d by the third review (code reviews 4, 5 and 6 of 14). BUG-007 and BUG-008 closed | `build/C18-S5-REVIEW-1.md`, `-2.md`, `C18-S5-S6-REVIEW-3.md`; rulings `C18-S5-RULING-1.md` to `-3.md` |
 | 5. The measurements of DC-22 point 5 against the built code, by the coordinator | under way on 120338d (`/tmp/meas.sh A`, then `B`; results in `/tmp/meas`) | `build/C18-S5-MEASURES.md` |
 | 6. Slice 6 and its review | **cleared** by the same review, no finding to fix | `build/C18-S6-REPORT.md`, `C18-S5-S6-REVIEW-3.md` |
-| 7. Integrated review 2/15; then X55 with X68; then outer cycle 19 and verification | | |
+| 7. Integrated review 2/15 | under way on 120338d (export `/home/claude/rvi2`, base f91b06b) | `build/C18-INTEGRATED-REVIEW-2.md` |
+| 8. X55 with X68 (needs the owner's yes to `X55-X68-PLAN.md`); then outer cycle 19 and verification | | |
 
 A session that takes over: finish the step that is under way, from its files; repeat nothing that is marked done.
 
