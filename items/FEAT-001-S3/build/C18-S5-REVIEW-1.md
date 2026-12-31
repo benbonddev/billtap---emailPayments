@@ -2,24 +2,24 @@
 
 ## Verdict: **not cleared**
 
-Fix before it is cleared: **F1, F3 and F4** (each ends with a month shown as paid, in silence, while verified emails that BillTap read say otherwise) and **G1** (the gate passes on a value that says more on its next line). F2, F5, F6 and F7 sit in the same few functions and should go with them.
+Fix before it is cleared: **F1, F3, F4 and F12** (each ends with a month shown as paid, in silence, while verified emails that BillTap read say otherwise) and **G1** (the gate passes on a value that says more on its next line). F2, F5, F6 and F7 sit in the same few functions and should go with them.
 
-- Every repair is one to three lines. I tried F1 to F6 together on my own copy: the type check is clean and all 32 test files of `src/engine` and `src/records` but `viewAndEngine` pass (2,815 tests), the short histories among them, with `shortHistories.allowed.txt` unchanged. F7 was tried apart (below).
-- None of F1 to F7 is a regression. The code before the slice gives the same figure, or a lower one, in each history.
-- The design does not need to be reopened. **Three findings are defects of the approved design's words, not of the coding: F1 (rule 14), F2 (rule 9's list), F3 (the bracket of amendment A1).** They need a ruling as well as a line of code. F4 is a departure from the design.
-- Otherwise the slice is strong: 1,505 rows agree, the three weak spots are all in rule 14 and in rule 9's list, and outside skips and part payments my searches found nothing below what is owed that is not a stated limit.
+- The repairs are one to five lines each. I tried those of F1 to F7 and F12 together on my own copy: the type check is clean, and all 33 test files of `src/engine` and `src/records` pass (3,329 tests), the short histories and `viewAndEngine` among them, with `shortHistories.allowed.txt` unchanged.
+- None of F1 to F7, nor F12, is a regression. The code before the slice gives the same figure, or a lower one, in each history.
+- The design does not need to be reopened. **Three findings are defects of the approved design's words, not of the coding: F1 (rule 14), F2 (rule 9's list), F3 (the bracket of amendment A1).** They need a ruling as well as a line of code. F4 and F12 depart from the design.
+- Otherwise the slice is strong: 1,505 rows agree, and the weak spots lie close together: rule 14, rule 9's list, and one place where rules 12 and 13 meet.
 
 Notation: M, K, N, Z are the bills due Sep 15, Oct 15, Nov 15, Dec 15. $100 a month. Everything is on record on its own day and every email is dated and verified, unless said.
 
 ## The eight answers
 
-1. **Is it what the design says?** Yes, but for one departure that matters (F4) and the small ones listed under "Departures". The two figures, `atLeastCents`, the question and its three answers, `answer_balance`, `closuresThatFall`, the four change kinds, the kept sets, `sentOn` in the stored context, the app-layer types and the compile-time check are as written.
+1. **Is it what the design says?** Yes, but for two departures that matter (F4, F12) and the small ones listed under "Departures". The two figures, `atLeastCents`, the question and its three answers, `answer_balance`, `closuresThatFall`, the four change kinds, the kept sets, `sentOn` in the stored context, the app-layer types and the compile-time check are as written.
 2. **The five amendments together.** A1's sentence holds in all its forms, in both orders of skip and bounce. **Its bracket does not (F3):** it takes a returned payment off a second time even when a newer bill has already counted the return. A2 holds in both orders. A3's proof runs fail for their own reason. A4 is there: the hand-over is a parameter, and the three marks are among those left out in turn. A5 holds for a skip; the same repeated line still lowers an *open* month (F2).
-3. **Correct within what is supported?** Not in F1, F3, F4 and F7 (silent "paid"), nor in F2, F5 and F6 (a figure too low). Refunds, late entries, repeated undated emails and answers: no failure in about 24,000 random histories of theirs.
-4. **Do the app layer and the engine agree?** Yes. `viewAndEngine.test.ts` passes (514). `settled` is false wherever two figures stand, and every built reader takes the higher one, so no *known* doubt switches a reminder off. F1, F3, F4 and F7 are doubts that the engine drops or cuts short, so there the reminder does go off.
+3. **Correct within what is supported?** Not in F1, F3, F4, F7 and F12 (silent "paid"), nor in F2, F5 and F6 (a figure too low). Among 18,000 random histories of refunds, undated repeats and answers on the code as given, what failed was F2, F12 or a stated limit. Late entries: only the slice's own searches, which I ran.
+4. **Do the app layer and the engine agree?** Yes. `viewAndEngine.test.ts` passes (514). `settled` is false wherever two figures stand, and every built reader takes the higher one, so no *known* doubt switches a reminder off. F1, F3, F4, F7 and F12 are doubts that the engine drops or cuts short, so there the reminder does go off.
 5. **Deterministic and replayable?** Yes. Of 1,600 random histories read in every order, 26 ended with different figures and none of the ends was below what is owed. 5,000 histories were read with every email twice and then all again, every decision stored and replayed: the only changes were one X55 and F9.
-6. **Can the tests excuse a failure?** Only slightly: one predicate is wider than its limit (F8). The list itself is sound. The searches could not draw F1 to F7 (amounts, or length). Expected figures are not taken from the code: every row that has an entry in the scenario files agrees with it.
-7. **Simple enough to keep?** `balance.ts` yes. `combine.ts` is heavy: rule 14 alone is some 500 lines, and F1, F3, F4 and F7 are all in it. It is fast: 24 months with 6 payments each, a third of them returned, 0.14 s; ten bills and ten payments in one month, 0.25 s. Small points under F11.
+6. **Can the tests excuse a failure?** Only slightly: one predicate is wider than its limit (F8). The list itself is sound. The searches could not draw F1 to F7 or F12 (amounts, or length). Expected figures are not taken from the code: every row that has an entry in the scenario files agrees with it.
+7. **Simple enough to keep?** `balance.ts` yes. `combine.ts` is heavy: rule 14 alone is some 500 lines, and F1, F3, F4 and F7 are all in it. The engine is fast: 24 months with 6 payments each, a third of them returned, 0.14 s; eleven bills and ten payments in one month, 0.25 s. Small points under F11.
 8. **The release gate.** X74 is repaired in every form its ticket gives. X73 is repaired but for its criterion 5: a value that goes on to the next line is read as its first line (G1). **BUG-007 should stay open until G1 is fixed. BUG-008 can close.** Otherwise it fails closed: missing or broken list, CRLF, tabs, wrong case, `null` gate.
 
 ## Findings
@@ -63,6 +63,19 @@ Notation: M, K, N, Z are the bills due Sep 15, Oct 15, Nov 15, Dec 15. $100 a mo
 - *Right:* K $0 or $100, then $0 or $50. The biller has $50 open for K: M took the $100.
 - *Repair.* Delete that line. A skipped month owes $0 by its closure anyway. All rows agree.
 
+### F12 (P2). A refund told after another month took the extra is not added to it
+*Correctness defect within supported functionality; the code departs from rule 12: "a refund that no figure holds adds its amount to the higher figure, whether it is dated before the return or after it".* `balance.ts`, `leaves`: `g.gone + Math.min(back, g.refunded)` counts only refunds dated by the other month's day.
+
+| Day | What happens | Biller | BillTap, fixed bill |
+| --- | --- | --- | --- |
+| Oct 1, 2, 8 | $100 for K, paid twice | $100 credit | K 0 |
+| Nov 2 | N's bill: $0.00 (it used the credit) | N 0 | N 0 |
+| Nov 12, 16 | $100 more recorded on K; an email says $100 was refunded | 0 | K 0, N 0 |
+| Nov 22 | The payment of Nov 12 comes back | **100 owed** | **K 0, N 0, no question** |
+
+- *Right:* K $0 or $100, as the code gives on a bill that varies. With a part return the same cause leaves the higher figure too low by the refund ($0 or $40 where $50 is owed).
+- *Repair.* Add the later refund too, up to what had been paid beyond the bill by the refund's own day and was not gone by then (five lines in my trial). It is the least simple of the repairs, so its author should work the bounds again.
+
 ### F2 (P2). A past-due amount sent again with only the bill's due date lowers what is owed
 *Defect of the approved design (rule 9's list names only an email "with no date printed at all"), and a correctness defect: the higher figure rests on a return that BillTap holds.* `combine.ts:872`.
 
@@ -76,7 +89,7 @@ Notation: M, K, N, Z are the bills due Sep 15, Oct 15, Nov 15, Dec 15. $100 a mo
 
 - *History,* fixed bill: K paid $100 on Oct 10, 14 and 20. N's bill of Nov 8: $0.00. One payment returned Nov 10. K skipped (N asks). Z's bill of Dec 2: $100, and $0.00 past due. A second payment returned Dec 5.
 - *BillTap:* N $0, no question. *Right:* N owes $100. The code uses the first return for N's $0.00, though Z's bill showed N clear after it. A bill that varies asks.
-- *Repair.* Take the newest return first (`cameBack(...).reverse()`). Tried apart from the others' test run: 1,505 rows and the short histories of repeated amounts and across months agree.
+- *Repair.* Take the newest return first (`cameBack(...).reverse()`). All rows and short histories agree.
 
 ### F5 (P3). More money is taken to have left a month than was paid on it
 *Correctness defect; a figure too low, never "paid" in what I ran.* `balance.ts:176`: `refunded` caps each amount by the payments, not their sum.
@@ -115,11 +128,10 @@ Notation: M, K, N, Z are the bills due Sep 15, Oct 15, Nov 15, Dec 15. $100 a mo
 - The rules about other months (about line 800 to the end of `wordsOnOthers`) deserve a file of their own.
 - The two `WeakMap`s hold results for as long as a state is never changed in place. Only a comment says so. S6 must be told (B3).
 
-## Departures from the design, beside F4
+## Departures from the design, beside F4 and F12
 - A past-due amount given for the *first* time by an undated email counts as word on a skipped month. Asks more.
 - A month shown clear before that word asks where no later one can be short. Asks more. (Ruling B-D says otherwise.)
 - Histories that read too high are held under a bound, not listed.
-- The compile-time check is in `combine.ts`, as the handoff has it.
 
 ## The coordinator's rulings
 - Deviations 2 to 5, A, C, D, F, G: I agree.
@@ -129,14 +141,16 @@ Notation: M, K, N, Z are the bills due Sep 15, Oct 15, Nov 15, Dec 15. $100 a mo
 ## What I ran
 On my own copy, `/tmp/rv6-work`.
 - `npm run typecheck`'s test half; `viewAndEngine.test.ts` (514 pass); `shortHistories.test.ts` (28 pass, 131 s); the tests of `scripts` (101 of 102: the last needs `items/`, which is not in my packet).
+- Every other test file on the slice as given: 38 suites, 3,043 tests, all pass.
 - The rows of S-83 and S-85 in the order listed, 1,505 cases: all agree. The amendments' own histories by hand.
-- My own random histories, about 150,000, of two to four months, against an account I wrote myself (oldest month first): payments of odd amounts, returns, bills, new charges, notices, refunds, undated repeats, skips, answers. What else read too low is a stated limit, X64 or X75, or an uncommon mix of payments on an old month and a skip that I did not follow further.
+- My own random histories, about 170,000 (the first 45,000 or so and the last 18,000 on the code as given, the rest with repairs in, to look for more), of two to four months, against an account I wrote myself (oldest month first): payments of odd amounts, returns, bills, new charges, notices, refunds, undated repeats, skips, answers. What else read too low is a stated limit, X64 or X75, or an uncommon mix of payments on an old month and a skip that I did not follow further.
 - Proof runs of my own: the word of a returned payment taken out, 1,024 failures; "only a later $0.00", 350; the $0.00 of a repeated bill, 64; a repeat that lifts a skip, 24.
 - The gate on 22 small workspaces.
 
 ## What I did not check
-- The full `npx jest` in one run on the slice as given. The other test files of `src/engine` and `src/records` ran only with my repairs in place.
+- The full `npx jest` in one run. In three runs every test file ran on the slice as given.
 - `--deep` (reported red, awaiting the two names), and the owner's list of large simulations.
-- F7's repair against the whole test run, and any repair with `viewAndEngine.test.ts`.
+- The repairs with `--deep` or in every setting of my searches.
 - S6's side (B3), which is not built, and Slice 6.
 - The `closed.asOf`, `answered.least` and `answered.most` marks beyond reading that `cycleFacts` uses them first.
+
