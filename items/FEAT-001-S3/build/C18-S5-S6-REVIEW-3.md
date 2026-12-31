@@ -206,3 +206,64 @@ I read `t1.diff` and `REPORT-3.md`, and ran the code in `new2/` on my own copy.
 - Type check of source and tests: clean. `check.mjs`: ok. `reviewCycle18c12c` (95 tests) passes with the new timing test, and `release-gate` passes but for the one test named above.
 - The deep search, whole: late entries, across months, a skip of a month that asks, a bill after a return, answers and emails of one day, one payment for two months. In part: undated emails, and a part of an older month.
 - I did not run the whole `npx jest` or the whole of `--deep` again, nor anything on a phone. REPORT-3's own counts for those are the developer's.
+
+# The integrated review's repairs
+
+I read `ir.diff`, `C18-INTEGRATED-REVIEW-2.md` and `REPORT-4.md`, and ran `new3/` on my own copy. "Old" is the engine of `new2/`.
+
+## Verdict: **cleared**
+
+IR-1, IR-2, IR-3, IR-5 and the two smaller points are repaired. Nothing in the difference has to be changed first. Slice 5, Slice 6, BUG-007 and BUG-008 stay as I judged them above. Two small tickets, **T7** and **T8**. Both concern rare or unusual input, and neither holds the work.
+
+## The six answers
+
+**1. IR-1 and the minor point: right.**
+- *Copy, spam, trash, set aside:* none notes a refund. Across random histories every figure was the same as in the same history without those emails.
+- *Every other refund* is noted as before. The two other places that note one are reached only by mail that rules 1 and 2 let through.
+- *Once on a bill:* an email read again gave the same figures as when it was read once, in every step.
+- *Can a real second refund be lost? No.* An email is known by its own ID and the place of the refund in it. Two emails of one day with one amount are two refunds, and so are two refunds in one email.
+- *One of another bill? No.* The search for an existing note looks at one bill only. An email that two bills could own is noted on each.
+- *Spam, then moved to the inbox:* noted then, for nothing was kept before.
+- *A refund in spam whose copy is in the inbox* is noted nowhere. Spec 03:27 says so ("Reuses the earlier result"), and a receipt fares the same.
+- T7 is one rare case in which a refund is no longer read.
+
+**2. IR-2: yes, the month holds what the same emails leave when read directly.**
+- About 12,400 random pairs of months, split at random between the old month and the new one. They had up to four figures each: with a statement date, with only a due date, with no date, dated by sending, $0.00, equal days, and cards with minimums.
+- In every one the date, the amount, the minimum, the figures and the marks were those of a direct reading. In about 50, two of one day (such as two minimums) made even the direct reading depend on its order, and the move gave one of its answers. The old code agreed in fewer than half.
+- *Is anything lost? No.* Every own figure that either month held is there after the move.
+- *A figure lower than before?* In 151 of the 8,852 pairs with payments, skips and answers. In none was it below the figure of a direct reading. In these the old month's older, higher amount used to win over a newer, lower one.
+- *T-X2: not made worse.* I put payments, returns, skips, answers and whole-bill amounts on the old month, and then on the new one. No figure fell below both the old code's and the direct reading's. The figures that still differ from a direct reading, by the old rule for closure, balance and answer, are fewer: 325 against 844 in 5,918 pairs, and 31 against 275 in 2,934.
+
+**3. IR-3: yes.**
+- The mark goes with the figure when it is the month's amount, when it is only kept, when it is a past-due amount, and through a move. A minimum and a balance have no mark, and none is read of them.
+- *Does an ordinary email carry it wrongly? I found none.* A bill that prints its statement date gets none. One that prints only a due date has the mark that it had. Only a bill dated by its sending, in an email that prints another date, is new.
+- Such a bill now gives the same figures as one that prints only a due date, in all of 3,577 steps. That is rule 9 as approved.
+- Some figures are lower for it, and some questions are gone: a reminder of an amount given before no longer reopens a paid month. That is what IR-3 asks for.
+
+**4. IR-5 and the line ends: right, and closed on failure for the value.**
+- `true` on an item that is not listed stops the gate, also in quotes, with a comment, or with the key in quotes. `True`, `yes`, `null`, nothing, a tag, a value on the next line, and the key given twice stop it too. Only `false` passes. It is the same in a header and in an ITEM.yaml.
+- Windows line ends: a list, a header, an ITEM.yaml and a gate's result are read, and a pending gate stays open.
+- Not closed where the header itself can't be read: T8, which is older.
+
+**5. The random histories: every difference is explained.**
+- 14,549 steps with everything mixed. Old and new differed after 338 of them.
+- I then took out of each history the copies, spam and set-aside emails and the refunds read a second time, and turned each bill dated by its sending into one with only a due date. The old code on that history gave the new code's figures **in every step**.
+- In 11,609 further steps without such emails, old and new were the same. Nothing threw.
+
+**6. Anything else that I would not clear? No.** The changes are those three functions, the mark, the gate, a comment and the tests. The view and the engine agree in the test that compares them.
+
+## The tickets
+
+**T7 (P3). A refund kept on a month that BillTap has taken away is no longer found when its email is read again.** *`decide.ts:1114`; correctness, rare.*
+- *History:* $40 refunded, noted on October. BillTap removes October, and nothing replaces it. The same email is read again.
+- *Old:* it is noted on November too. *Now:* it is taken as noted already, but `creditsFor` reads only the months that BillTap still has, so nothing reads it.
+- It needs a month removed with nothing in its place, and a processed email read once more, which 02 rules out unless the email moved out of spam. Without the second reading the old code didn't read the refund either.
+- *Smallest repair, not tried:* look for the note only on months that the bill still has. It fits with T-X2.
+
+**T8 (P3). The gate passes over an item whose header it can't read.** *`release-gate.mjs`, `recordOf`; not new.* If an item's `.md` file starts with a byte-order mark, an empty line, or `---` with a space after it, or its header is never closed or is closed with `...`, then `release_blocking: true` in it is not seen, and the gate exits 0 for that item. *Smallest repair, not tried:* stop where such a file has a line `release_blocking:` and no header that can be read. An item that is on the list is safe: there an unreadable header stops the gate.
+
+## What I ran, and what I did not
+- Type check of source and tests: clean. `check.mjs`: ok. `reviewCycle18c12c`, `reviewCycle18c12b`, `viewAndEngine` and the tests of `scripts`: all pass, but for the one that needs `items/`.
+- The random runs named above, and a table of values and headers for the gate.
+- Not run: the whole `npx jest`, `shortHistories`, `--deep`. The counts in REPORT-4 are the developer's. I did not try two old months replaced by one new one (T-X11).
+- IR-4 is left for S6, and I did not look at it.

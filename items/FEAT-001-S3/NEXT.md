@@ -18,9 +18,9 @@ DC-10 and DC-11 are answered (OWNER-2026-12-24.md). Repairs 1 to 4 are built and
 | 2. Worked again blind, two checkers; then compared and settled | done; `RULING-C18-S5.md` governs | `scenarios/C18-S5/` |
 | 3. Slice 5, one developer, who sees neither `evidence/` nor a trial | built, 3,619 tests pass; the coordinator's rulings in `build/C18-S5-RULING-1.md` | `build/C18-S5-REPORT.md` |
 | 4. Independent code review of Slice 5, of verification 288's five amendments together, and of the release gate (X73, X74) | **cleared** at 120338d by the third review (code reviews 4, 5 and 6 of 14). BUG-007 and BUG-008 closed | `build/C18-S5-REVIEW-1.md`, `-2.md`, `C18-S5-S6-REVIEW-3.md`; rulings `C18-S5-RULING-1.md` to `-3.md` |
-| 5. The measurements of DC-22 point 5 against the built code, by the coordinator | under way on 120338d (`/tmp/meas.sh A`, then `B`; results in `/tmp/meas`) | `build/C18-S5-MEASURES.md` |
+| 5. The measurements of DC-22 point 5 against the built code, by the coordinator | under way on 120338d (`/tmp/meas.sh A` and `B`; results in `/tmp/meas`); then a shorter run on 1eb6dc3, whose changes touch refund copies, moved months and one dating mark only | `build/C18-S5-MEASURES.md` |
 | 6. Slice 6 and its review | **cleared** by the same review, no finding to fix | `build/C18-S6-REPORT.md`, `C18-S5-S6-REVIEW-3.md` |
-| 7. Integrated review 2/15 | done: no P0 or P1; three P2 and two P3. The developer repairs four of them (its Disposition); then one check of the repairs (code review 7/14) | `build/C18-INTEGRATED-REVIEW-2.md` |
+| 7. Integrated review 2/15 | **done.** No P0 or P1; four of its five findings repaired at 1eb6dc3 and cleared (code review 7 of 14); the fifth is S6's | `build/C18-INTEGRATED-REVIEW-2.md`, `C18-S5-REPORT-4.md`, last part of `C18-S5-S6-REVIEW-3.md` |
 | 8. X55 with X68 (needs the owner's yes to `X55-X68-PLAN.md`); then outer cycle 19 and verification | | |
 
 A session that takes over: finish the step that is under way, from its files; repeat nothing that is marked done.
