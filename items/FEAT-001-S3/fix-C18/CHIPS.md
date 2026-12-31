@@ -636,3 +636,9 @@ November's own bill of Nov 1 says $0.00, since October was paid twice. October's
 ## X78. On a card tracked by its statement balance, a missed minimum is taken for all that is owed (P1, release blocker by D-022's classes; found 2026-12-30 by the check of Slice 5's expected results)
 
 Balance $1,000, a notice of $25 past due, $25 paid: $0, settled, and $975 is owed. As built. `items/BUG-012-card-past-due-taken-for-the-balance.md`.
+
+## Notes from the build of Slice 5 (2026-12-31)
+
+- **X55, one more history to look at** (not traced; too high, never too low): a bill of September 1 shows $40 past due for August, and $40 is paid for August on September 5. August owes $0. Where the payment is on record before the bill is read, BillTap says $60. To be traced with X55's repair.
+- **X75, a second form:** the bill itself, sent again after its own due date (`items/BUG-009-older-months-notice.md`). A trial of three lines cures it and moves no row (`build/C18-S5-REPORT-2.md`).
+- **For S6 (B3):** one card for one month and one email, where its two decisions both ask (review 1, F10); a state is never changed in place, for the engine keeps what it worked out for it.
