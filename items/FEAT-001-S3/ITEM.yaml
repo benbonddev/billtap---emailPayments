@@ -76,7 +76,7 @@ gates:
   record: null
 unfinished:
 - path: fix-C18/
-  lacks: "C12: impact round, re-gate, closing review, freeze, scenario and build."
+  lacks: "The repairs of X55 and X68: design change, check, scenarios, build and review (waits for the owner's budget, X55-X68-PLAN.md)."
 - path: build/
-  lacks: "Integrated review, outer cycle 19 and final verification."
+  lacks: "The measurements of DC-22 point 5 (C18-S5-MEASURES.md), outer cycle 19 and final verification. Integrated review 2/15 is done."
 exceptions: []
