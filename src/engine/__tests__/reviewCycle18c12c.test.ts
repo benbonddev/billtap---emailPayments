@@ -248,6 +248,52 @@ describe('[logic] C18-12: what a cycle keeps of the figures it was given', () =>
     expect([owed(joined), figures(joined.state, OCTOBER, ['K'])]).toEqual([[one, N], 'K 2000']);
   });
 
+  describe('[DD-09] an occurrence that is replaced, where the one that replaces it has read emails of its own', () => {
+    const next = 'bill85@2026-10-16', moved: Months = { K: '2026-10-16', N: '2026-11-15' };
+    const theirs = (state: EngineState): CycleState => cycleStateOrNew(state, next);
+    /** What the emails leave, read in the order given on the occurrence that replaces the other. */
+    const direct = (events: string, o: Setup): CycleState => theirs(last(read(events, { ...o, months: moved })).state);
+    /** The same with some read on the replaced occurrence and some on the other, and then the move. */
+    const joined = (old: string, held: string, o: Setup): CycleState => {
+      const before = last(read(old, o)).state, there = last(read(held, { ...o, months: moved })).state;
+      return theirs(last(read('Repl(K,10-16)', o, { ...before, cycles: [...before.cycles.filter((c) => c.occurrence !== next), theirs(there)] })).state);
+    };
+    const kept = ({ statementDate, expected, minimumDue, ownStated: set, shownOwed }: CycleState): unknown => ({ statementDate, expected, minimumDue, ownStated: set, shownOwed });
+    const cards: Setup = { card: 'statement_balance' };
+    const rows: readonly [id: string, one: string, other: string, amount: number, o?: Setup][] = [
+      ['one statement each', 'S(K,Oct1,10000)', 'S(K,Oct5,15000)', 15000],
+      ['two and one', 'S(K,Sep28,9000); S(K,Oct1,10000)', 'S(K,Oct5,15000)', 15000],
+      ['one and two', 'S(K,Oct1,10000)', 'S(K,Oct5,15000); S(K,Oct7,20000)', 20000],
+      ['a lower one last', 'S(K,Oct1,15000)', 'S(K,Oct5,9000)', 9000],
+      ['two of one day', 'S(K,Oct5,10000)', 'S(K,Oct5,15000)', 15000],
+      ['the same statement on both', 'S(K,Oct1,10000)', 'S(K,Oct1,10000)', 10000],
+      ['one with only a due date', 'S(K,Oct1,10000)', 'Sdue(K,sent Oct5,15000)', 15000],
+      ['one with no date at all', 'S(K,Oct1,10000)', 'Snd(Oct5,15000)', 15000],
+      ['a reminder dated by its sending', 'S(K,Oct1,10000); S(K,Oct3,8000)', 'Ssent(K,Oct5,10000)', 10000],
+      ['an amount and a later $0.00', 'S(K,Oct1,10000)', 'S(K,Oct5,0)', 10000],
+      ['only marked ones', 'Snd(Oct3,10000)', 'Sdue(K,sent Oct5,15000)', 15000],
+      ['a minimum on the older', 'Scard(K,Oct1,12000,2500)', 'Scard(K,Oct5,15000)', 15000, cards],
+      ['a minimum on each', 'Scard(K,Oct1,12000,2500)', 'Scard(K,Oct5,15000,3500)', 15000, cards],
+    ];
+    it.each(rows.flatMap(([id, one, other, amount, o = {}]) => ['F', 'V'].map((kind) => ({ id, one, other, amount, o: { ...o, kind }, kind }))))(
+      '$id, $kind: the move leaves what the same emails leave read on it, whichever holds which', ({ one, other, amount, o }) => {
+        const want = kept(direct(`${one}; ${other}`, o));
+        expect(want).toMatchObject({ expected: { amountCents: amount } });
+        expect(kept(direct(`${other}; ${one}`, o))).toEqual(want);
+        expect(kept(joined(one, other, o))).toEqual(want);
+        expect(kept(joined(other, one, o))).toEqual(want);
+      });
+    it('owes the newest amount after the move, also where the replaced one held an older one', () => {
+      for (const [old, held] of [['S(K,Oct1,10000)', 'S(K,Oct5,15000)'], ['S(K,Oct5,15000)', 'S(K,Oct1,10000)']] as const) {
+        for (const kind of ['F', 'V']) {
+          const before = last(read(old, { kind })).state, there = last(read(held, { kind, months: moved })).state;
+          const end = last(read('Repl(K,10-16)', { kind }, { ...before, cycles: [...before.cycles, theirs(there)] }));
+          expect(figures(end.state, OCTOBER, ['K'])).toBe('K 15000');
+        }
+      }
+    });
+  });
+
   it('[C18-12 18-11, 41-01, 41-02, 41-05, 28-01, 28-02, 29-03, 30-01, 30-02] a notice that lowers nothing only leaves its figure', () => {
     const notices: [events: string, on: string, cents: number, o?: Setup][] = [
       ['S(K,10-01,10000); B=P(K,10-23,8500); PD(K,10-22,2000)', '2026-10-22', 2000], ['A=P(K,10-24,6000); PD(K,10-22,5000)', '2026-10-22', 5000],

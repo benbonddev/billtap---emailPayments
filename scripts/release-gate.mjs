@@ -10,7 +10,7 @@
 //
 // A blocker is resolved only by a record: `state: complete` of the item that says `resolves: <its ID>` (`items/<ID>/ITEM.yaml`,
 // or the header of `items/<ID>.md`), or the `result: passed` of its own gate, in the `gates:` list of that item's ITEM.yaml. No item and no gate: open. An item marked
-// `release_blocking: true` that the list leaves out is an error, and so is an ID under "required" that is not listed or a
+// `release_blocking: true` that the list leaves out is an error, so is any value of it but `true` or `false`, and so is an ID under "required" that is not listed or a
 // "blocks" that names nothing. This repository's own IDs are pinned by its test, so taking one off changes that too.
 
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
@@ -23,7 +23,8 @@ const root = at >= 0 ? path.resolve(args[at + 1] ?? '') : path.resolve(path.dirn
 const scope = args.find((a, i) => !a.startsWith('--') && (at < 0 || i !== at + 1)) ?? 'release';
 
 const stop = (message) => { console.error(`release-gate: ${message}`); process.exit(2); };
-const read = (p) => readFileSync(path.join(root, p), 'utf8');
+/** A file's text, whichever line ends it has. */
+const read = (p) => readFileSync(path.join(root, p), 'utf8').replace(/\r\n/g, '\n');
 
 /** An item's own words: its ITEM.yaml, or the header of its queued file. */
 function recordOf(id) {
@@ -112,8 +113,10 @@ for (const b of list) {
 for (const id of required) if (!seen.has(id)) stop(`${id} is required and is not on the list: only the owner's word takes it off`);
 
 for (const id of ids) {
-  const text = recordOf(id);
-  if (text !== undefined && field(text, 'release_blocking') === 'true' && !list.some((b) => b.item === id)) stop(`${id} is marked release_blocking and is not in context/release-blockers.json`);
+  const text = recordOf(id), blocking = text === undefined ? undefined : field(text, 'release_blocking');
+  const said = text !== undefined && text.split('\n').some((l) => keyed(l, '', 'release_blocking') !== null);
+  if (said && blocking !== 'true' && blocking !== 'false') stop(`${id} says release_blocking: ${blocking ?? 'nothing'}; it is true or false`);
+  if (blocking === 'true' && !list.some((b) => b.item === id)) stop(`${id} is marked release_blocking and is not in context/release-blockers.json`);
 }
 
 function why(b) {

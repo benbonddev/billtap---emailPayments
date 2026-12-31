@@ -631,6 +631,8 @@ const beside: readonly Short[] = [
 const M_K = 'S(M,Sep1,10000); S(K,Oct1,10000,pd 10000)';
 const PART = `${M_K}; a=P(K,Oct6,5000); PD(M,Oct9,5000)`;
 const AHEAD = 'S1; a=P(K,Oct10,20000); S(N,Nov1,0); R(a,Nov5); S(N,Nov10,10000,pd 10000)';
+const THREE_SUMS = 'S(K,Oct1,20000); a=P(K,Oct5,12000); b=P(K,Oct8,12000); R(b,Oct20)';
+const TWICE_PAID = 'S1; a=P(K,Oct5,10000); b=P(K,Oct8,10000); R(b,Oct20)';
 const PAID_ANEW = 'S1; k=P(K,Oct6,10000); S(K,Oct12,10000); S(N,Nov1,10000); n=P(N,Nov3,10000); S(N,Nov9,10000)';
 const USED = 'S1; a=P(K,Oct2,10000); b=P(K,Oct8,10000); S(N,Nov2,0)';
 const TWO = 'm=P(M,Sep5,10000); k=P(K,Oct5,10000); S(N,Nov1,10000,pd 0); R(m,Nov3)';
@@ -705,6 +707,21 @@ const doubts: readonly Short[] = [
   // An answer for October alone says nothing of November, and November's notice nothing of October.
   ['an answer and a notice of one day', FV, '* S1; a=P(K,Oct10,20000); S(N,Nov1,0); n=P(N,Nov5,10000); R(a,Nov5) | Ans(K,Nov20,10000); PD(N,Nov20,10000)', 'K 10000; N 10000'],
   ['a notice and an answer of one day', FV, '* S1; a=P(K,Oct10,20000); S(N,Nov1,0); n=P(N,Nov5,10000); R(a,Nov5); PD(N,Nov20,10000) | Ans(K,Nov20,10000)', 'K 10000; N 10000'],
+  // 03 rules 1 and 2: a refund's email that is a copy, in spam or set aside is no refund of its own. $200 billed, $240 paid and
+  // $40 sent back; the $120 that comes back leaves $80 to $120 owed.
+  ['a refund and its copy', 'F20000 V20000', `${THREE_SUMS}; C(Oct12,4000); Ccopy(Oct12,4000)`, 'K 8000..12000'],
+  ['a refund, in spam once more', 'F20000 V20000', `${THREE_SUMS}; C(Oct12,4000); Cspam(Oct12,4000)`, 'K 8000..12000'],
+  ['a refund, set aside once more', 'F20000 V20000', `${THREE_SUMS}; C(Oct12,4000); Caside(Oct12,4000)`, 'K 8000..12000'],
+  ['no refund but a copy of one', FV, `${TWICE_PAID}; Ccopy(Oct12,10000)`, 'K 0'],
+  ['no refund but one in spam', FV, `${TWICE_PAID}; Cspam(Oct12,10000)`, 'K 0'],
+  ['no refund but one set aside', FV, `${TWICE_PAID}; Caside(Oct12,10000)`, 'K 0'],
+  // The same email read twice is one refund, though a payment recorded between tells which month it is about: $280 paid, $40 sent
+  // back, and the $120 that comes back leaves $40 to $80 owed.
+  ['a refund read twice', 'F20000 V20000', 'S(K,Oct1,20000); a=P(K,Oct12,12000); b=P(K,Oct13,12000); c=P(K,Oct14,4000); C(Oct25,4000); C(Oct25,4000); R(b,Oct27)', 'K 4000..8000'],
+  // Rule 9: a bill dated only by the day its email was sent is a mere reminder where its amount was given before, also where
+  // another line of the email prints a date.
+  ['a reminder dated by its sending', FV, 'S1; S(K,Oct5,8000); p=P(K,Oct7,8000); Ssent(K,Oct12,10000)', 'K 0..10000'],
+  ['the same, of a paid bill', FV, 'S1; p=P(K,Oct5,10000); Ssent(K,Oct12,10000)', 'K 0'],
 ];
 
 const rowOf = ([id, kinds, events, want, more]: Short): LetteredRow => ({

@@ -184,7 +184,7 @@ export type Change =
       readonly minimumDueCents?: Cents;
       /** The day its figures are as of, where the statement gives no `statementDate` or opens no window by it (C12). */
       readonly figuresAsOf?: CivilDate;
-      /** That day is the one the email was sent: the statement prints no date of its own (C12, rule 9). */
+      /** That day is the one the email was sent, which prints another date, but not its statement's (C12, rule 9). */
       readonly figuresSent?: true;
       /** The email prints no date at all (C12, rule 9). */
       readonly undated?: true;

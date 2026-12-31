@@ -152,6 +152,24 @@ describe('[logic] release-gate.mjs', () => {
     expect(gate(workspace(files), 'S3').status).toBe(status); expect(gate(workspace(files)).status).toBe(status);
   });
   // X74 (owner, DC-20): each defect needs its own proof.
+  test.each([
+    ['"true"', 2], ['True', 2], ['yes', 2], ["'true'", 2], ['on', 2], ['', 2], ['# later', 2], ['no', 2], ['true and more', 2], ['true', 2], ['true # its own ticket', 2],
+    ['false', 0], ['false # not yet', 0],
+  ])('an item that says release_blocking: %s and is not on the list', (value, status) => {
+    const files = { 'context/release-blockers.json': list(entry({})), 'items/BUG-1.md': bug('complete') };
+    expect(gate(workspace({ ...files, 'items/BUG-2.md': `---\nid: BUG-2\nrelease_blocking: ${value}\nstate: queued\n---\n\ntext\n` })).status).toBe(status);
+    expect(gate(workspace({ ...files, 'items/BUG-2/ITEM.yaml': `id: BUG-2\nrelease_blocking: ${value}\nstate: queued\n` })).status).toBe(status);
+  });
+  test('a record is read with either line end', () => {
+    const windows = (text: string): string => text.replace(/\n/g, '\r\n');
+    const files = { 'context/release-blockers.json': list(entry({})), 'items/BUG-1.md': bug('complete') };
+    expect(gate(workspace({ ...files, 'items/BUG-1.md': windows(bug('complete')) })).status).toBe(0);
+    expect(gate(workspace({ ...files, 'items/BUG-1.md': windows(bug('queued')) })).status).toBe(1);
+    const hidden = gate(workspace({ ...files, 'items/BUG-2.md': windows('---\nid: BUG-2\n# a note\nrelease_blocking: true\nstate: queued\n---\n\ntext\n') }));
+    expect(hidden.status).toBe(2); expect(hidden.text).toContain('BUG-2 is marked release_blocking');
+    const item = (result: string): Record<string, string> => ({ 'context/release-blockers.json': list(entry({ item: undefined, blocks: 'S3', record: 'items/S3/ITEM.yaml', gate: { item: 'S3', name: 'g' } })), 'items/S3/ITEM.yaml': windows(`id: S3\nstate: active\ngates:\n# the gates\n- gate: g\n  record: X1\n  result: ${result}\n`) });
+    expect(gate(workspace(item('passed')), 'S3').status).toBe(0); expect(gate(workspace(item('pending')), 'S3').status).toBe(1);
+  });
   test('one gate for two defects, or a gate that does not name its defect, is an error', () => {
     const item = (record: string): Record<string, string> => ({ 'items/S3/ITEM.yaml': `id: S3\nstate: active\ngates:\n- gate: g\n  result: passed\n  record: ${record}\n` });
     const by = (id: string, name = 'g'): object => entry({ id, item: undefined, blocks: 'S3', record: 'items/S3/ITEM.yaml', gate: { item: 'S3', name } });

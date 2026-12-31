@@ -64,14 +64,43 @@ function keepStated(cs: Mutable<CycleState>, figures: readonly DatedFigure[]): v
   if (stableStringify(ownStated(cs)) !== stableStringify(figures)) cs.ownStated = figures.slice();
 }
 
+/** Of two amounts the one that a cycle's own statements leave: one above $0.00, then the newest, then the larger. */
+function leftOf<A extends { readonly amountCents: number; readonly asOf?: string }>(a: A | undefined, b: A | undefined): A | undefined {
+  if (a === undefined || b === undefined) return a ?? b;
+  if ((a.amountCents > 0) !== (b.amountCents > 0)) return a.amountCents > 0 ? a : b;
+  const [on, other] = [a.asOf ?? '', b.asOf ?? ''];
+  return on === other ? (a.amountCents >= b.amountCents ? a : b) : on > other ? a : b;
+}
+
+/** The newer of two minimums; $0.00 is one too. */
+const newerOf = <A extends { readonly asOf?: string }>(a: A | undefined, b: A | undefined): A | undefined =>
+  (a === undefined || b === undefined ? a ?? b : (a.asOf ?? '') >= (b.asOf ?? '') ? a : b);
+
 /**
- * The sets of two cycles joined (DD-09: a replaced occurrence's figures move to the one that replaces it, beside what it
- * already holds). The other fields are the replaced cycle's where it has them.
+ * What two cycles' own statements gave, joined as if the emails of both had been read for one: every figure with its marks,
+ * the newest statement's date, and the amount and the minimum that those leave.
  */
-function joinSets(cs: Mutable<CycleState>, from: CycleState): void {
-  if (from.shownOwed !== undefined) cs.shownOwed = from.shownOwed.reduce(withStated, cs.shownOwed ?? []);
-  if (from.ownStated !== undefined) cs.ownStated = from.ownStated.reduce(withStated, cs.ownStated ?? []);
-  if (from.credits !== undefined) cs.credits = from.credits.reduce(withCredits, cs.credits ?? []);
+function joinStated(cs: Mutable<CycleState>, held: CycleState, from: CycleState): void {
+  const figures = ownStated(from).reduce(withStated, ownStated(held).slice());
+  const statementDate = [held.statementDate, from.statementDate].filter((d) => d !== undefined).sort().pop();
+  const dayed = <A extends { asOf?: string }>(c: CycleState, a: A | undefined): A | undefined => (a === undefined ? undefined : dayFrom(a, c.statementDate));
+  const expected = leftOf(dayed(from, from.expected), dayed(held, held.expected));
+  const minimumDue = newerOf(dayed(from, from.minimumDue), dayed(held, held.minimumDue));
+  if (statementDate !== undefined) cs.statementDate = statementDate;
+  if (expected !== undefined) cs.expected = dayUnless(expected, statementDate);
+  if (minimumDue !== undefined) cs.minimumDue = dayUnless(minimumDue, statementDate);
+  keepStated(cs, figures);
+}
+
+/**
+ * Two cycles joined (DD-09: what a replaced occurrence holds moves to the one that replaces it, beside what that already
+ * holds): the sets of both, and what their own statements gave. The other fields are the replaced cycle's where it has them.
+ */
+function joinCycles(cs: Mutable<CycleState>, held: CycleState, from: CycleState): void {
+  for (const field of MOVED_FIELDS) if (from[field] !== undefined) (cs as Record<string, unknown>)[field] = from[field];
+  if (held.shownOwed !== undefined) cs.shownOwed = (from.shownOwed ?? []).reduce(withStated, held.shownOwed.slice());
+  if (held.credits !== undefined) cs.credits = (from.credits ?? []).reduce(withCredits, held.credits.slice());
+  joinStated(cs, held, from);
 }
 
 /** The cycle's state, or a fresh one from the host read (the app writes it before anything that belongs to the cycle). */
@@ -264,15 +293,7 @@ export function applyChanges(supplied: EngineState, changes: readonly Change[], 
       case 'move_cycle_state': {
         const from = cycles.find((cs) => cs.occurrence === c.from);
         if (from === undefined) break;
-        updateCycle(c.to, (cs) => {
-          const held = { shownOwed: cs.shownOwed, ownStated: cs.ownStated, credits: cs.credits };
-          for (const field of MOVED_FIELDS) {
-            const value = from[field];
-            if (value !== undefined) (cs as Record<string, unknown>)[field] = value;
-          }
-          for (const [field, value] of Object.entries(held)) if (value !== undefined) (cs as Record<string, unknown>)[field] = value;
-          joinSets(cs, from);
-        });
+        updateCycle(c.to, (cs) => { joinCycles(cs, { ...cs }, from); });
         updateCycle(c.from, (cs) => {
           for (const field of MOVED_FIELDS) delete (cs as Record<string, unknown>)[field];
           cs.closedRedacted = false;

@@ -114,7 +114,10 @@ export interface Played {
 
 type Claims = ClaimView[] | { readonly byBill: ReadonlyMap<string, ClaimView[]> };
 
-function claimsOf(s: Step, months: Months): { claims: Claims; sentOn?: string; verified?: false; probation?: true; staleStamp?: true } | undefined {
+/** How an email came, where it is not an ordinary one of the inbox (03 rules 1 and 2). */
+type Mail = 'copy' | 'spam' | 'aside';
+
+function claimsOf(s: Step, months: Months): { claims: Claims; sentOn?: string; verified?: false; probation?: true; staleStamp?: true; mail?: Mail } | undefined {
   const a = s.args;
   const pastDue = a.find((x) => /^pd ?\d+$/.test(x));
   const owed = pastDue === undefined ? undefined : Number(pastDue.replace(/\D/g, ''));
@@ -145,6 +148,10 @@ function claimsOf(s: Step, months: Months): { claims: Claims; sentOn?: string; v
     case 'PDu': return { claims: [claim('past_due', [tpl(Number(a[2]), 'past_due', 'digest85', 'loc-pastdue')], on(1))], verified: false };
     case 'PDp': return { claims: [claim('past_due', [tpl(Number(a[2]), 'past_due', 'digest85', 'loc-pastdue')], on(1))], probation: true };
     case 'Cu': return { claims: [claim('credit', [loc(Number(a[1]), 'credit', 'loc-credit')], on(0))], verified: false };
+    // A refund's email as a copy, in spam or set aside.
+    case 'Ccopy': case 'Cspam': case 'Caside': return { claims: [claim('credit', [loc(Number(a[1]), 'credit', 'loc-credit')], on(0))], mail: s.fn.slice(1) as Mail };
+    // A bill dated only by the day its email was sent, where another line of the email prints a date.
+    case 'Ssent': return { claims: [claim('statement', due(a[2]), on(1), { dateMeaning: 'sent' }), claim('past_due', [], months[a[0] as string] as string, { dateMeaning: 'due' })] };
     case 'C2': {
       const c = claim('credit', [loc(Number(a[1]), 'credit', 'loc-credit')], on(0));
       return { claims: { byBill: new Map([[BILL, [c]], [SECOND, [c]]]) } };
@@ -335,7 +342,15 @@ export function emailOf(s: EngineState, step: Step, months: Months, id = step.te
     now: at(date), events: [ev(0, ...interpretations)], freshness: { sequence: 7, fresh: read.staleStamp !== true },
   });
   const sent = step.fn === 'Sdue!' || step.fn === 'PD!' ? {} : { sentOn: date };
-  return { ...base, pending: s.pending, observation: { ...base.observation, id, sentAt: at(date, '13:00:00.000'), ...sent } };
+  const { mail } = read;
+  return {
+    ...base, pending: s.pending, copyOf: mail === 'copy' ? { rejected: false } : null,
+    observation: {
+      ...base.observation, id, sentAt: at(date, '13:00:00.000'), ...sent, location: mail === 'spam' ? 'spam' : 'inbox',
+      // A decision keeps that the email was set aside, not why: the reason is the one a replay gives.
+      ...(mail === 'aside' ? { setAsideReason: 'replayed' } : {}),
+    },
+  };
 }
 
 /** The last steps played, by all they were played on. */

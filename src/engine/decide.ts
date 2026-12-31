@@ -799,7 +799,8 @@ function buildProposal(unit: Unit, facts: ClaimFacts, rule: OutcomeRule, state: 
       }
       // A notice that contradicts nothing is kept all the same: a payment that answered it can still come back (C12).
       if (rule.ruleId === 'R6.not_contradicted' && claim.kind === 'past_due' && verified && occ !== null) out.changes.push(...noteOwed(occ, claim, res, state));
-      if (claim.kind === 'credit') out.changes.push(...noteCredit([res], claim, state, `${env.observation.id}:${unit.event.eventIndex}`, verified));
+      // An email in the trash or in spam, a copy or one set aside changes nothing on a bill (03 rules 1 and 2), its refund neither.
+      if (claim.kind === 'credit' && facts.mail === 'inbox') out.changes.push(...noteCredit([res], claim, state, `${env.observation.id}:${unit.event.eventIndex}`, verified));
       return out;
     case 'auto':
       autoChanges(rule, claim, res, state, env, out);
@@ -1098,9 +1099,10 @@ function scheduledChanges(rule: OutcomeRule, facts: ScheduledFacts, claim: Claim
 }
 
 /**
- * Each verified refund or credit read for a bill is kept, whatever its rule decides (C12, rule 12): its day and, where the
+ * Each verified refund or credit that rules 1 and 2 let through is kept, whatever its rule decides (C12, rule 12): its day and, where the
  * email gives them, its amount, else that of the one payment it names, and its number. Where two bills could own it, it is
- * noted on each and moves nothing by itself.
+ * noted on each and moves nothing by itself. One email is noted once on a bill, though its month may be told anew by a payment
+ * recorded since.
  */
 function noteCredit(list: readonly CandidateResolution[], claim: ClaimView, state: EngineState, id: string, verified: boolean): Change[] {
   if (!verified) return [];
@@ -1109,7 +1111,7 @@ function noteCredit(list: readonly CandidateResolution[], claim: ClaimView, stat
     const named = claim.confirmationNumber === undefined || res.attemptIds.length !== 1 ? undefined
       : state.attempts.find((a) => a.id === res.attemptIds[0] && a.confirmationNumber === claim.confirmationNumber);
     const amountCents = amountOf(claim, ['credit'])?.amountCents ?? named?.amountCents;
-    if ((cycleOf(state, res.occurrence)?.credits ?? []).some((c) => c.id === id)) return [];
+    if (state.cycles.some((cs) => cs.billId === res.cand.bill.billId && (cs.credits ?? []).some((c) => c.id === id))) return [];
     return [{
       kind: 'note_credit', occurrence: res.occurrence, id, on: claim.effectiveDate,
       ...(amountCents === undefined ? {} : { amountCents }),
@@ -1196,7 +1198,7 @@ function statementChanges(facts: StatementFacts, claim: ClaimView, res: Candidat
     (minimumAsOf === undefined || (day !== undefined && day >= minimumAsOf))) change.minimumDueCents = minimum.amountCents;
   if (change.expected !== undefined || change.minimumDueCents !== undefined) {
     if (change.statementDate === undefined && day !== undefined) change.figuresAsOf = day;
-    if (statementDate === undefined && day !== undefined) change.figuresSent = true;
+    if (day !== undefined && marks.sent === true && marks.undated !== true) change.figuresSent = true;
     if (statementDate !== undefined && marks.undated === true) change.undated = true;
   }
   if (!olderStatement || change.expected !== undefined || change.minimumDueCents !== undefined) out.changes.push(change);
