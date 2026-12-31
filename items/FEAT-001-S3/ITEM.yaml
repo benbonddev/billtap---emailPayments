@@ -32,7 +32,7 @@ gates:
 - gate: code-review-C18-S5
   result: passed
   cleared_commit: 120338d
-  record: 'build/C18-S5-S6-REVIEW-3.md, "After the repairs". Review 1 and 2 (build/C18-S5-REVIEW-1.md, -2.md) not cleared, repaired by build/C18-S5-RULING-2.md and -3.md; review 3 cleared after its one finding was repaired. It read the five amendments of verification 288 together, and the release gate (X73, X74).'
+  record: 'build/C18-S5-S6-REVIEW-3.md, "After the repairs". Review 1 and 2 (build/C18-S5-REVIEW-1.md, -2.md) not cleared, repaired by build/C18-S5-RULING-2.md and -3.md; review 3 cleared after its one finding was repaired. It read the five amendments of verification 288 together, and the release gate (X73, X74). Later repairs cleared by the same file: the integrated review''s at 1eb6dc3, M1 of the measurements at 6c930c3.'
 - gate: code-review-C18-S6
   result: passed
   cleared_commit: 120338d
@@ -78,5 +78,5 @@ unfinished:
 - path: fix-C18/
   lacks: "The repairs of X55 and X68: design change, check, scenarios, build and review (waits for the owner's budget, X55-X68-PLAN.md)."
 - path: build/
-  lacks: "The measurements of DC-22 point 5 (C18-S5-MEASURES.md), outer cycle 19 and final verification. Integrated review 2/15 is done."
+  lacks: "Outer cycle 19 and final verification, after X55 and X68. Integrated review 2/15 and the measurements of DC-22 point 5 are done."
 exceptions: []

@@ -1,6 +1,6 @@
 # The measurements against the built engine (DC-22, point 5)
 
-2026-12-31, by the coordinator. **Code measured:** 120338d (Slices 5 and 6, cleared). **The final code** differs from it by the integrated review's four small repairs (1eb6dc3): 24 of the tests were run again on both, the longer ones shortened, and every month after every step is the same (over 2.8 million looks, no difference).
+2026-12-31, by the coordinator. **Code measured:** 120338d (Slices 5 and 6, cleared) for the long random tests; every exhaustive search was run on the final code, 6c930c3. The final code differs by the integrated review's four small repairs and M1. Eight of the random tests were run again on both, shortened: over 3.1 million looks at a month, no difference.
 
 **Compared with:** the code before the repair, the approved design's figures (`fix-C18/FINAL-APPROVAL.md`, taken on the coordinator's trial), and the trial itself, step by step on the same histories. The biller's account in each test was written for the trial, not from the built engine.
 

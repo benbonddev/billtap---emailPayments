@@ -267,3 +267,65 @@ IR-1, IR-2, IR-3, IR-5 and the two smaller points are repaired. Nothing in the d
 - The random runs named above, and a table of values and headers for the gate.
 - Not run: the whole `npx jest`, `shortHistories`, `--deep`. The counts in REPORT-4 are the developer's. I did not try two old months replaced by one new one (T-X11).
 - IR-4 is left for S6, and I did not look at it.
+
+# The repair of M1
+
+I read `m1.diff`, `C18-S5-RULING-4.md` and `REPORT-5.md`, and ran `new4/` on my own copy. "Before" is `new3/`. K is due Oct 15, N Nov 15.
+
+## Verdict: **cleared**
+
+M1 is repaired as rules 9 and 13 say. Nothing has to be changed first. All my reviews missed this defect: my random histories drew bills with no date, but I never held them against the same bill with a date. I have done that now. One small ticket, **T9**.
+
+## The five answers
+
+**1. Right by rules 9 and 13? Yes.**
+- Rule 9 says that such an email is read both ways. As N's bill it says that N's bill is out by that day; as K's bill once more it says nothing. The code adds the day as one more word on N and takes no other word away. That is what "both ways" asks for.
+- Both of the ruling's histories ask, on both kinds of bill, in every order of the emails.
+- *Varied:* the bill sent on Oct 20, Oct 28, Nov 1 and Nov 3; the later payment six days before it to nine days after; $60, $100, $150 and $200; two undated bills; three months, with one or two undated bills, and the money on either older month; a skip; an answer.
+- *Against the same history with a date on the bill, and with the bill left out:* 7,159 random histories with one such bill. K's lower figure was never above the lower of the two, and its higher figure never above the higher of the two. It was below the higher one in 8 histories (1,258 before the repair). I looked at seven of the eight. Each reads the same before and after this repair, and in six of them a payment came back on the very day of a bill, which is a stated limit.
+
+**2. Does it loosen anything? No.**
+- 17,295 random histories with undated bills. In 5 a higher figure was lower than before and a question was gone. All 5 are the same case, and it is right: N's second undated bill gives a **new** amount and $0.00 past due, so by rule 9 it clears October. K is then $0, as with dates on the bills, and $0 is owed. BillTap asked there before without need.
+- *Order:* I read 117 short histories in every order. 34 end differently by their order, the same number as before, and none that agreed before differs now.
+- Held against the biller's account in 17,241 further steps: no question lost, no figure lower. What reads too low is as it was.
+- The view and the engine agree wherever I compared them.
+
+**3. Needless questions in ordinary months? None in ordinary ones.** I drew about 12,000 histories of four months, four bills in five with no date, with undated reminders.
+
+| | Histories | A figure differs | Asks at some time, before / now |
+| --- | ---: | ---: | --- |
+| Each month paid once | 2,057 | 0 | 0 / 0 |
+| One month paid late, after a notice | 1,986 | 0 | 0 / 0 |
+| One payment bounces after two to four days, and is paid again | 1,974 | 0 | 0 / 0 |
+| One month paid twice | 2,073 | 0 | 0 / 0 |
+| Paid twice, and one comes back | 2,060 | 268 | 1,258 / 1,415 |
+| A payment bounces three to four weeks later, and is paid again at once | 2,124 | 340 | 299 / 632 |
+
+- The last two rows are the cost, and the text asks for it. The last is rule 13's "Paid again": a payment dated up to five days after N's bill may have been made before the return. A biller that prints dates gets the same question.
+- So REPORT-5 is not quite exact where it says that the one new question outside M1's histories needs an overpaid month. A late bounce that is paid again at once asks too, though nothing was paid beyond the bill.
+- *One thing to know.* With dates, December's bill settles such a question. With no dates and the same amount each month it doesn't, since that bill is read both ways too. The question then stays until the user answers it. That is rule 9 as approved, and older than this repair.
+
+**4. Does the new kind bite? Yes, on a fixed bill.** With `months.ts` as it was, 6 of its 183 histories fail, and none of them has a stated limit. On a bill that varies it doesn't fail; there the rows do, as the report says. The list of limits is the same file as before, and the predicates did not change.
+
+**5. Anything that I would not clear? No.** The change is one list and three lines in `wordsOnOthers`. The question still names such a bill as one that BillTap has not read.
+
+## The ticket
+
+**T9 (P3). The same gap for a past-due notice with no date.** *`months.ts:202`, `mayBeOut`; older than this repair; usability, no money seen at risk.* The new list holds only the bills' amounts, not the notices'.
+
+| Day | What happens | BillTap |
+| --- | --- | --- |
+| Oct 1, Oct 20 | K's bill of $100; a notice of K, $100 | K $100 |
+| Oct 22 | $100 paid | K $0 |
+| Nov 16 | A notice of $100 with no date, which goes to N | K $0 |
+| Nov 18, Nov 24 | $100 more for K, which comes back | **K $0.** With a date on that notice: $0 or $100 |
+
+- By rules 9 and 13 it asks: a past-due notice of N is a word on N.
+- The gap is narrow. Such an email goes to N only once N's due date has passed, and that date is a word already. Only the five days after the notice are missing, for a payment that came back since.
+- In this history K owes nothing, for the first $100 stands. I found none where money is owed.
+- *Smallest repair, not tried:* take the notices given again into `mayBeOut` as well.
+
+## What I ran, and what I did not
+- The type check: clean. `check.mjs`: ok. `reviewCycle18c12`, `c12b`, `c12c`, `viewAndEngine`, and the new kind of short history: all pass.
+- The random runs named above.
+- Not run: the whole `npx jest`, the other short histories, and `--deep`. The counts in REPORT-5 are the developer's. I did not repeat his wrong repairs, but for the code as it was. M2 (X68, form i) is not in this change, and I did not look at it.
