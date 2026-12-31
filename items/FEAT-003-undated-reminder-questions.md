@@ -41,7 +41,8 @@ How many real billers send reminders with no date at all is not known. No real m
 2. Read more of the email: an invoice number, a period, "this is a copy of", or the mail's own reply and message headers. That is evidence of a duplicate, as D-020 asks.
 3. Learn from an answer: after the user says once that this biller's undated email was a mere reminder, how much may that carry over? It can't stand for evidence about money by itself.
 4. Ask once for several questions on one bill.
-5. Count real mail, with the users' consent and on the device, before choosing.
+5. Don't ask about October after September is skipped, where October was paid while nothing of September was owed. Built once in FEAT-001-S3 and taken out again: it also silenced a question that was needed, where September had been paid twice over (`items/FEAT-001-S3/build/C18-S5-RULING-3.md`, R2).
+6. Count real mail, with the users' consent and on the device, before choosing.
 
 ## Acceptance
 

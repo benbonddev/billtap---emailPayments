@@ -17,7 +17,7 @@ DC-10 and DC-11 are answered (OWNER-2026-12-24.md). Repairs 1 to 4 are built and
 | 1. Expected results by hand, two writers | done (S-83, S-84, S-85, the supplement: 878 cases) | `scenarios/C18-S5/` |
 | 2. Worked again blind, two checkers; then compared and settled | done; `RULING-C18-S5.md` governs | `scenarios/C18-S5/` |
 | 3. Slice 5, one developer, who sees neither `evidence/` nor a trial | built, 3,619 tests pass; the coordinator's rulings in `build/C18-S5-RULING-1.md` | `build/C18-S5-REPORT.md` |
-| 4. Independent code review of Slice 5, of verification 288's five amendments together, and of the release gate (X73, X74) | review 1: not cleared, seven findings of the engine and one of the gate, none a regression; repaired by `build/C18-S5-RULING-2.md` (`build/C18-S5-REPORT-2.md`), 3,708 tests pass and the deep search is green; review 2 is under way (packet `/home/claude/rv7`) | `build/C18-S5-REVIEW-1.md` |
+| 4. Independent code review of Slice 5, of verification 288's five amendments together, and of the release gate (X73, X74) | review 1: not cleared, seven findings of the engine and one of the gate, none a regression; repaired by `build/C18-S5-RULING-2.md` (`build/C18-S5-REPORT-2.md`), 3,708 tests pass and the deep search is green; review 2: not cleared (`build/C18-S5-REVIEW-2.md`), four findings of the engine and one of the gate; the developer repairs them by `build/C18-S5-RULING-3.md`. Review 3 (code review 6 of 14) reads them with Slice 6 | `build/C18-S5-REVIEW-1.md` |
 | 5. The measurements of DC-22 point 5 against the built code, by the coordinator | under way | `build/C18-S5-MEASURES.md` |
 | 6. Slice 6 and its review | | |
 | 7. Integrated review 2/15; then X55 with X68; then outer cycle 19 and verification | | |
