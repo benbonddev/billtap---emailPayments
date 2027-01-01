@@ -9,6 +9,8 @@ export interface HostOccurrence {
   readonly fingerprint: string;
   /** BillTap's effective due date (deferral applied). */
   readonly dueDate: CivilDate;
+  /** The biller's due date, before the user deferred the month; given whenever `deferred` is set (proposed, new). */
+  readonly originalDueDate?: CivilDate;
   /** BillTap's target: the user's planned amount, else the bill amount. */
   readonly owedCents: Cents;
   /** BillTap's own resolved remaining, authoritative for its side. */

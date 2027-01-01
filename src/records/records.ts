@@ -123,10 +123,14 @@ const SCHEMAS = {
     lifecycle: lit('scheduled', 'accepted', 'failed', 'cancelled', 'withdrawn'), withdrawnBy: opt(lit('undo', 'remove')),
     linkedPaymentId: opt(str), endedOn: opt(civilDate), confirmationNumber: opt(str), scheduleId: opt(str),
     firstShownAt: opt(instant), evidenceIds: arr(str), noticeSentAt: opt(instant),
+    // Addition to C2 (S3 notes, A33): the day the email that ended it was sent, where that is later than `endedOn`.
+    endedSentOn: opt(civilDate),
   }),
   Overlay: obj({
     id: str, billId: str, paymentId: str, evidenceIds: arr(str), amountCents: opt(cents), effectiveDate: opt(civilDate),
     status: opt(lit('confirmed', 'failed')), failedOn: opt(civilDate), decisionId: nullable(str),
+    // Addition to C2 (S3 notes, A32): the first number and schedule ID that an email gave for the entry.
+    confirmationNumber: opt(str), scheduleId: opt(str),
   }),
   Allocation: obj({
     id: str, billId: str, attemptId: str, occurrence: str, amountCents: cents, reversedAt: opt(instant),

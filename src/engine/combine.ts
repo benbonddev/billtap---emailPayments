@@ -12,10 +12,10 @@ import { near } from './balance';
 import type { CombinedCycle, EngineState } from './types';
 import { figuresOf, findOccurrence, monthOf, movesOf, paidOf, recordedFacts, rowCounts, rowsOf, runsOf } from './month';
 import type { EmailCycleFacts, RefundFact } from './month';
-import { amountKnown, billOfState, markOf, movesFor, remembered } from './months';
+import { amountKnown, billOfState, markOf, movesFor, onTwoMonths, remembered } from './months';
 import type { Bill, Neighbour } from './months';
 
-export { correctionFor, emailHeldByBilltap, findOccurrence, overlayFor, withinDays } from './month';
+export { autopaySpan, billerDue, correctionFor, emailHeldByBilltap, findOccurrence, overlayFor, withinDays } from './month';
 export type { EmailCycleFacts, RefundFact, UserAnswer } from './month';
 export { clearedBy, pastDueToldAgain } from './months';
 
@@ -89,8 +89,10 @@ function factsAmong(bill: Bill, i: number): EmailCycleFacts {
     ...moves.shown.map((r): RefundFact => ({ on: civil(r.on), amountCents: r.cents, moved: 'out', ...(r.older === true ? { older: true } : {}), shown: true })),
     ...moves.carried.map((c): RefundFact => ({ on: civil(c.on), amountCents: c.cents, moved: 'in', ...(c.endedOn === null ? {} : { endedOn: civil(c.endedOn) }) })),
   ];
+  const maybeOne = [...(facts.maybeOne ?? []), ...(onTwoMonths(bill).get(i) ?? [])];
   return {
     ...facts,
+    ...(maybeOne.length === 0 ? {} : { maybeOne }),
     figuresShown: facts.figuresShown.map((g) => (again.figures.has(markOf(g)) ? { ...g, again: true as const } : g)),
     ...(refunds.length === 0 ? {} : { refunds }),
     ...(moves.words.length === 0 ? {} : { laterWords: moves.words.map((w) => ({ on: civil(w.on), ...(w.exact ? { exact: true as const } : {}) })) }),

@@ -78,6 +78,8 @@ export interface EmailCycleView {
     readonly undoUntil: Instant | null;
     readonly link: EmailLink | null;
     readonly linkedTo?: PaymentId;
+    /** The day of the notice of an autopay, from which the user's mark may be it. */
+    readonly markedFrom?: CivilDate;
   }[];
   readonly overlays: readonly {
     readonly paymentId: PaymentId;
@@ -140,6 +142,18 @@ export interface EmailCycleView {
   }[];
   /** The days on which another month may have taken what was paid beyond this one. */
   readonly laterWords?: readonly { readonly on: CivilDate; readonly exact?: true }[];
+  /** Payments of this month that may be one transfer with another that BillTap holds; `came`: that one, which came back. */
+  readonly maybeOne?: readonly {
+    readonly leave: string;
+    readonly came?: {
+      readonly ref: EmailPaymentRef;
+      readonly amountCents: Cents;
+      readonly paidOn: CivilDate;
+      readonly source: 'reported' | 'recorded' | 'assumed' | 'manual';
+      readonly status: 'accepted' | 'failed' | 'cancelled';
+      readonly endedOn: CivilDate | null;
+    };
+  }[];
 }
 
 export interface EmailBillStatus {

@@ -98,7 +98,7 @@ export function parseSteps(line: string): Step[] {
 }
 
 /** What the user does keeps its place in the order; so does what BillTap's own records change. */
-const USER = new Set(['U', 'Us', 'Un', 'Ans', 'Skip', 'Whole', 'StillPaid', 'NotPaid', 'Move', 'Cancel', 'Undo', 'Del', 'Repl', 'Link', 'Flag', 'Old']);
+const USER = new Set(['U', 'Us', 'Un', 'Ans', 'Skip', 'Whole', 'StillPaid', 'NotPaid', 'Move', 'Cancel', 'Undo', 'Del', 'Repl', 'Link', 'Flag', 'Old', 'Df', 'Same', 'Conf']);
 const isUser = (s: Step): boolean => USER.has(s.fn);
 
 /** The payment a return, an undo or an answer is about. */
@@ -160,6 +160,17 @@ function claimsOf(s: Step, months: Months): { claims: Claims; sentOn?: string; v
     case 'Sched': return { claims: [claim('scheduled', [loc(Number((a[2] as string).split(' on ')[0]), 'scheduled', 'loc-sched')], day((a[2] as string).split(' on ')[1] as string), { conf: 'SCHED' })], sentOn: on(1) };
     // The biller's receipt, read and recorded by the engine itself.
     case 'Rec': return { claims: [claim('received', [loc(Number(a[2]), 'paid', 'loc-paid')], on(1), { conf: s.name })] };
+    // Emails that name no month: the engine's own matching finds the payment and the month they are about.
+    case 'Rc': case 'Sch': case 'Fl': case 'Cx': case 'Rt': {
+      const cents = a.slice(1).find((x) => /^\d+$/.test(x)), number = a.find((x) => x.startsWith('#')), sent = a.find((x) => x.startsWith('sent '));
+      const kind = ({ Rc: 'received', Sch: 'scheduled', Fl: 'failed', Cx: 'cancelled', Rt: 'returned' } as const)[s.fn as 'Rc'];
+      const meaning = s.fn === 'Sch' ? 'scheduled' as const : 'paid' as const;
+      const named = number === undefined ? {} : number.startsWith('#S') ? { scheduleId: number.slice(1) } : { conf: number.slice(1) };
+      return {
+        claims: [claim(kind, cents === undefined ? [] : [loc(Number(cents), meaning, s.fn === 'Sch' ? 'loc-sched' : 'loc-paid')], on(0), named)],
+        ...(sent === undefined ? {} : { sentOn: day(sent.slice(5)) }),
+      };
+    }
     default: break;
   }
   if (/^C(#\w+)?$/.test(s.fn)) {
@@ -209,10 +220,10 @@ function byUser(s: EngineState, step: Step, months: Months): EngineState | undef
   const key = lettersOf(s, months).get(a) ?? keyOf(months, a);
   const cents = Number(c);
   switch (step.fn) {
-    case 'P': case 'Pc': {   // `Pc`: a payment that is to be linked to an entry, or is held as one
+    case 'P': case 'Pc': case 'Pu': {   // `Pc`: a payment that is to be linked to an entry, or is held as one; `Pu`: one whose email gave no number
       const billId = key.slice(0, key.indexOf('@'));
       return {
-        ...s, attempts: [...s.attempts, attempt({ billId, id: step.name, amountCents: cents, effectiveDate: day(b), source: 'recorded', confirmationNumber: step.name })],
+        ...s, attempts: [...s.attempts, attempt({ billId, id: step.name, amountCents: cents, effectiveDate: day(b), source: 'recorded', ...(step.fn === 'Pu' ? {} : { confirmationNumber: step.name }) })],
         allocations: [...s.allocations, alloc(`al-${step.name}`, step.name, key, cents)],
       };
     }
@@ -246,6 +257,18 @@ function byUser(s: EngineState, step: Step, months: Months): EngineState | undef
     case 'Range': return applyChanges(s, [{ kind: 'set_settled_amount', occurrence: key, amountCents: Number(b), basis: 'assumed_from_range', replacedCents: 10000 }], 0);
     case 'Ans': return applyChanges(s, [balanceAnswer(s, key, cents, day(b))], 0);
     case 'Move': return withOccurrence(s, key, (o) => { o.dueDate = day(b); o.deferred = true; });
+    // The user defers a month: the biller's due date stays what it was.
+    case 'Df': return withOccurrence(s, key, (o) => { o.originalDueDate = o.originalDueDate ?? o.dueDate; o.dueDate = day(b); o.deferred = true; });
+    // "Same payment": the receipt is the one of the user's entry `b`, and the entry keeps its number.
+    case 'Same': return renamed(applyChanges(s, [{
+      kind: 'put_overlay', local: 0, billId: key.slice(0, key.indexOf('@')), paymentId: b, status: 'confirmed', evidenceIds: [],
+      ...(c === '' ? {} : { confirmationNumber: c.slice(1) }),
+    }], 0), `same-${b}-${c.slice(1)}`);
+    // The same for the autopay of schedule ID `b`: the receipt confirms it.
+    case 'Conf': return {
+      ...s, attempts: s.attempts.map((x) => (x.scheduleId !== b.slice(1) || x.lifecycle !== 'scheduled' ? x
+        : { ...x, source: 'reported' as const, lifecycle: 'accepted' as const, ...(c === '' ? {} : { confirmationNumber: c.slice(1) }) })),
+    };
     case 'Cancel': return withOccurrence(s, key, (o) => { o.state = 'canceled'; });
     case 'StillPaid': case 'NotPaid': {
       const kept = s.cycles.find((x) => x.occurrence === key)?.credits?.[0];

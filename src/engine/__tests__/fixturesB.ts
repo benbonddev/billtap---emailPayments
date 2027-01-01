@@ -151,6 +151,7 @@ export function toView(f: EmailCycleFacts): EmailCycleView {
   if (f.answered !== undefined) v.answered = f.answered;
   if (f.refunds !== undefined) v.refunds = f.refunds;
   if (f.laterWords !== undefined) v.laterWords = f.laterWords;
+  if (f.maybeOne !== undefined) v.maybeOne = f.maybeOne;
   return v;
 }
 

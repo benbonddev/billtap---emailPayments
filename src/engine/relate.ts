@@ -8,7 +8,7 @@ import type { Cents, CivilDate, OccurrenceKey } from '../core/types';
 import type { HostBill, HostOccurrence } from '../ports/host';
 import type { Claim, CycleState, PaymentAttempt, Verdict } from '../records/records';
 import { lastHeldAllocation } from './allocation';
-import { combinedOf, findOccurrence, withinDays } from './combine';
+import { billerDue, combinedOf, findOccurrence, withinDays } from './combine';
 import type { ReceivedMatch } from './facts';
 import type { BindingRevisionView, ClaimView, EngineState } from './types';
 
@@ -45,10 +45,10 @@ export function ruledOut(binding: Pick<BindingRevisionView, 'accountSuffix'>, su
   return suffix !== null && binding.accountSuffix !== undefined && binding.accountSuffix.trim() !== suffix;
 }
 
-/** A bill's occurrences in due-date order (then key, so the order never depends on the read). */
+/** A bill's occurrences in the order of the biller's due dates (A34), then of their keys, so the order never depends on the read. */
 export function occurrencesInOrder(bill: HostBill): HostOccurrence[] {
   return bill.occurrences.slice().sort((a, b) =>
-    a.dueDate < b.dueDate ? -1 : a.dueDate > b.dueDate ? 1 : a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
+    billerDue(a) < billerDue(b) ? -1 : billerDue(a) > billerDue(b) ? 1 : a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
 }
 
 /**
@@ -64,6 +64,7 @@ export function cycleOf(state: EngineState, key: OccurrenceKey): CycleState | un
   return state.cycles.find((c) => c.occurrence === key);
 }
 
+/** By the date in force: the check window and the watch follow the user's deferral (A34), as the reminders do. */
 function provisionalOpening(bill: HostBill, dueDate: CivilDate): CivilDate {
   const lead = bill.recurrence.frequency === 'monthly' ? 21 : Math.round(0.7 * bill.recurrence.cycleDays);
   return addDays(dueDate, -lead);

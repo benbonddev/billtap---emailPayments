@@ -10,7 +10,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.test.json",
     "test": "jest",
-    "test:short-histories": "f() { DEEP=$1 jest src/engine/__tests__/shortHistories.test.ts src/engine/__tests__/reviewCycle18x55.test.ts; }; f",
+    "test:short-histories": "f() { DEEP=$1 jest src/engine/__tests__/shortHistories.test.ts src/engine/__tests__/reviewCycle18x55.test.ts src/engine/__tests__/mailHistories.test.ts; }; f",
     "check": "node scripts/check.mjs",
     "release-gate": "node scripts/release-gate.mjs"
   },

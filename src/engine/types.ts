@@ -154,6 +154,8 @@ export type Change =
       readonly lifecycle: 'failed' | 'cancelled';
       readonly endedOn: CivilDate;
       readonly observationId: string;
+      /** The day the email was sent, where that is later: a mark made before it may be this payment (A33). */
+      readonly endedSentOn?: CivilDate;
       /** DD-30: the user's entry this payment is one transfer with, recorded when the failure resolves the pair. */
       readonly linkedPaymentId?: PaymentId;
     }
@@ -246,8 +248,12 @@ export type Change =
       readonly local: number;
       readonly billId: BillId;
       readonly paymentId: PaymentId;
-      readonly status: 'confirmed' | 'failed';
+      /** Absent where an email only names the entry's payment, as a notice does: it confirms nothing. */
+      readonly status?: 'confirmed' | 'failed';
       readonly failedOn?: CivilDate;
+      /** What the email calls the payment; the entry keeps the first of each (A32). */
+      readonly confirmationNumber?: string;
+      readonly scheduleId?: string;
       readonly evidenceIds: readonly string[];
     }
   | { readonly kind: 'update_binding'; readonly bindingId: string; readonly set: { readonly statementSeen: true } };

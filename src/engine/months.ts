@@ -2,7 +2,7 @@
 // (rules 13 and 14). `combine.ts` hands the outcome to a month's facts.
 
 import { dayNumber } from '../core/civilDate';
-import type { Cents, CivilDate, OccurrenceKey } from '../core/types';
+import type { Cents, CivilDate, OccurrenceKey, PaymentId } from '../core/types';
 import type { HostBill, HostOccurrence } from '../ports/host';
 import type { CycleState } from '../records/records';
 import { lastHeldAllocation } from './allocation';
@@ -12,9 +12,10 @@ import { ownStated, withStated } from './canonical';
 import type { DatedFigure, ReadCredit, ShownFigure } from './canonical';
 import type { EngineState } from './types';
 import {
-  monthOf, newest, newestOwn, recordedFacts, rowsOf, runLeaves, runsOf, statedOf, total, widest, withoutFigure, withoutZero,
+  billerDue, monthOf, newest, newestOwn, recordedFacts, rowCounts, rowsOf, runLeaves, runsOf, statedOf, total, widest, withinDays, withoutFigure,
+  withoutZero,
 } from './month';
-import type { EmailCycleFacts, Month, Moves, RefundFact, Run } from './month';
+import type { EmailCycleFacts, MaybeOne, Month, Moves, RefundFact, Run } from './month';
 
 /** One statement of a month and the past-due amounts it showed for the month before; more than one where a day leaves two. */
 interface ReadBill {
@@ -25,12 +26,12 @@ interface ReadBill {
 
 const cycleStateOf = (state: EngineState, key: OccurrenceKey): CycleState | undefined => state.cycles.find((c) => c.occurrence === key);
 
-/** A bill's months in due order. An occurrence that another replaces (DD-09) is no month of its own. */
+/** A bill's months in the order of the biller's due dates (A34). An occurrence that another replaces (DD-09) is no month of its own. */
 function otherMonths(bill: HostBill | undefined): HostOccurrence[] {
   const all = bill?.occurrences ?? [];
   const replaced = new Set(all.flatMap((o) => o.replaces ?? []));
   return all.filter((o) => !(o.state === 'canceled' && replaced.has(o.key)))
-    .sort((a, b) => (a.dueDate < b.dueDate ? -1 : a.dueDate > b.dueDate ? 1 : a.key < b.key ? -1 : 1));
+    .sort((a, b) => (billerDue(a) < billerDue(b) ? -1 : billerDue(a) > billerDue(b) ? 1 : a.key < b.key ? -1 : 1));
 }
 
 /**
@@ -125,12 +126,16 @@ function keptZeros(state: EngineState, months: readonly HostOccurrence[]): KeptZ
   });
 }
 
-/** Those of them that a month reads, one of a day; of one day the bill that prints its date speaks. */
-function zerosFor(kept: readonly KeptZero[], i: number): (ShownFigure & { readonly asOf: CivilDate })[] {
+/**
+ * Those of them that a month reads, one of a day; of one day the bill that prints its date speaks. One dated before the day
+ * the user deferred the month to may only say that the biller agreed to wait, so it is read both ways too (A34).
+ */
+function zerosFor(kept: readonly KeptZero[], i: number, host: HostOccurrence): (ShownFigure & { readonly asOf: CivilDate })[] {
   const mine = kept.filter((k) => k.month >= i);
+  const waits = (on: CivilDate): boolean => host.originalDueDate !== undefined && host.deferred && on < host.dueDate;
   return mine.map((k) => k.figure).reduce<DatedFigure[]>(withStated, []).map((f) => {
     const asOf = f.asOf as CivilDate;
-    return { ...f, asOf, ...(mine.every((k) => k.figure.asOf !== asOf || k.again) ? { again: true as const } : {}) };
+    return { ...f, asOf, ...(waits(asOf) || mine.every((k) => k.figure.asOf !== asOf || k.again) ? { again: true as const } : {}) };
   });
 }
 
@@ -138,7 +143,7 @@ function zerosFor(kept: readonly KeptZero[], i: number): (ShownFigure & { readon
 export function clearedBy(state: EngineState, key: OccurrenceKey): readonly (ShownFigure & { readonly asOf: CivilDate })[] {
   const months = otherMonths(state.host.find((b) => b.occurrences.some((o) => o.key === key)));
   const i = months.findIndex((m) => m.key === key);
-  return i < 0 ? [] : zerosFor(keptZeros(state, months), i);
+  return i < 0 ? [] : zerosFor(keptZeros(state, months), i, months[i] as HostOccurrence);
 }
 
 /** Whether an email gave a past-due amount for this month before, or, where it prints no due date either, for an older one. */
@@ -161,6 +166,8 @@ export interface Neighbour {
   readonly again: GivenAgain;
   readonly credits: readonly RefundFact[];
   readonly skipped: boolean;
+  /** The entries that a receipt confirmed. */
+  readonly confirmed: readonly PaymentId[];
   /** Closed with no day kept: a skip, here or in BillTap, or details the user removed. */
   readonly noDay: boolean;
   /** The days of its statements, also of those that gave no amount. */
@@ -203,7 +210,7 @@ export function billOfState(state: EngineState, billId: string): Bill {
   if (found !== undefined) return found;
   const occurrences = otherMonths(state.host.find((b) => b.billId === billId));
   const zeros = keptZeros(state, occurrences);
-  const months = withoutIdleZeros(occurrences.map((_o, i) => neighbourOf(state, occurrences, i, zerosFor(zeros, i))));
+  const months = withoutIdleZeros(occurrences.map((o, i) => neighbourOf(state, occurrences, i, zerosFor(zeros, i, o))));
   const plain: Bill = { months, memo: new Map(), answersBefore: Infinity, forAnswers: new Map() };
   const bill: Bill = months.every((n) => n.withAgain === n.month) ? plain
     : { ...plain, given: { ...plain, months: months.map((n) => ({ ...n, month: n.withAgain })), memo: new Map(), forAnswers: new Map() } };
@@ -225,7 +232,8 @@ function neighbourOf(state: EngineState, occurrences: readonly HostOccurrence[],
   const repeated = new Set(facts.figuresShown.flatMap((g) => (g.own === true && isAgain(g) && g.asOf !== undefined ? [g.asOf] : [])));
   const skipped = cs?.closedBy === 'skipped';
   return {
-    key: host.key, due: dayNumber(host.dueDate), month, withAgain: all, host, facts, again, credits: creditsFor(state, host.key), skipped,
+    key: host.key, due: dayNumber(billerDue(host)), month, withAgain: all, host, facts, again, credits: creditsFor(state, host.key), skipped,
+    confirmed: state.overlays.flatMap((o) => (o.status === 'confirmed' ? [o.paymentId] : [])),
     noDay: skipped || host.state === 'canceled' || cs?.closedRedacted === true || (statementClosed(cs) && cs?.closedAsOf === undefined),
     statedOn: [
       ...month.own.map((g) => g.on),
@@ -706,15 +714,17 @@ function cameBackAhead(bill: Bill, before: number): ReadonlyMap<number, readonly
 function wordsOnOthers(bill: Bill, i: number, before: number, skips: boolean): Word[] {
   const me = bill.months[i] as Neighbour;
   const mine = me.month.payments.filter((p) => p.on < before);
-  // The bill of a later month may have been out once this one's own due date had passed; from the first, where the user moved it.
-  const passed = me.host.deferred ? Math.min(...mine.map((p) => p.on)) : me.due + 1;
+  // The bill of a later month may have been out once this one's own due date had passed; from the first, where the user moved
+  // it and the host doesn't say what the biller's was.
+  const moved = (h: HostOccurrence): boolean => h.deferred && h.originalDueDate === undefined;
+  const passed = moved(me.host) ? Math.min(...mine.map((p) => p.on)) : me.due + 1;
   const later: Word[] = bill.months.slice(i + 1).flatMap((n): Word[] => {
     const days = [...n.statedOn, ...n.month.notices.map((g) => g.on), ...n.month.zeros, ...(n.month.answer === undefined ? [] : [n.month.answer.on])];
-    const known = [...days, ...(n.host.deferred ? [] : [n.due])];
-    const unknown = n.noDay || n.host.deferred || n.paidOn.some((p) => !known.some((d) => d <= p));
+    const known = [...days, ...(moved(n.host) ? [] : [n.due])];
+    const unknown = n.noDay || moved(n.host) || n.paidOn.some((p) => !known.some((d) => d <= p));
     const told = days.filter((on) => on < before).map((on) => ({ on, exact: false }));
     // A due date says only that the bill is out by then, so it adds nothing to an earlier day that shows it.
-    const out_ = [...(n.host.deferred ? [] : [n.due]), ...(unknown ? [passed] : [])].filter((on) => on < before && Number.isFinite(on));
+    const out_ = [...(moved(n.host) ? [] : [n.due]), ...(unknown ? [passed] : [])].filter((on) => on < before && Number.isFinite(on));
     const first_ = Math.min(...out_);
     // An email with no date may be this month's bill or an older one's once more: as this month's it says that the bill is out
     // by its day, and as the other nothing, so it takes the place of no other day (rule 9).
@@ -739,6 +749,45 @@ function wordsOnOthers(bill: Bill, i: number, before: number, skips: boolean): W
   });
   const seen = new Set<string>();
   return out.filter((w) => !seen.has(`${w.on}|${w.exact}`) && seen.add(`${w.on}|${w.exact}`) !== undefined);
+}
+
+/**
+ * Payments on two months of the bill that may be one transfer (A35): an email payment on one, and on another a standing entry of
+ * its amount within five days, that no email of its own month pairs with or confirmed, and that the user has not recorded as
+ * another payment. One to one, by date, an entry of the payment's own month first. The later month is read without its one; where the email payment came back, the
+ * entry's month is read with that payment in the entry's place.
+ */
+export function onTwoMonths(bill: Bill): ReadonlyMap<number, readonly MaybeOne[]> {
+  return remembered(bill, 'two months', () => {
+    const out = new Map<number, MaybeOne[]>();
+    const add = (month: number, one: MaybeOne): void => { out.set(month, [...(out.get(month) ?? []), one]); };
+    const byDay = <T extends { readonly on: CivilDate; readonly id: string }>(a: T, b: T): number => (`${a.on}|${a.id}` < `${b.on}|${b.id}` ? -1 : 1);
+    const months = bill.months.map((n) => ({ facts: n.facts, rows: rowsOf(n.host, n.facts), confirmed: n.confirmed }));
+    const emails = months.flatMap(({ facts, rows }, month) => facts.emailPayments
+      .filter((e) => e.source !== 'manual' && e.linkedTo === undefined && !rows.heldBy.has(e.ref) && (e.status === 'accepted' || e.endedOn !== null))
+      .map((e) => ({ month, e, on: e.paidOn, id: e.ref }))).sort(byDay);
+    if (emails.length === 0) return out;
+    const entries = months.flatMap(({ facts, rows, confirmed }, month) => {
+      const held = new Set([...rows.heldBy.values(), ...confirmed]);
+      return rows.billtap.filter((r) => rowCounts(r) && !held.has(r.paymentId)).map((r) => ({
+        month, on: r.paidOn, id: r.paymentId, cents: r.amountCents,
+        others: (facts.manualPayments ?? []).flatMap((m) => (m.paymentId === r.paymentId ? m.notLinkableTo : [])),
+      }));
+    }).sort(byDay);
+    for (const { month, e } of emails) {
+      // A payment that is split over two months is as large as its parts together.
+      const cents = emails.reduce((t, x) => t + (x.e.ref === e.ref ? x.e.amountCents : 0), 0);
+      const fits = entries.filter((p) => p.cents === cents && withinDays(p.on, e.paidOn, 5) && (e.endedOn === null || p.on < e.endedOn) && !p.others.includes(e.ref));
+      const p = fits.find((x) => x.month === month) ?? fits[0];
+      if (p === undefined) continue;
+      entries.splice(entries.indexOf(p), 1);
+      if (p.month === month) continue;
+      const { linkedTo: _linked, markedFrom: _from, ...came } = e;
+      if (e.status === 'accepted') add(Math.max(month, p.month), { leave: month > p.month ? e.ref : p.id });
+      else add(p.month, { leave: p.id, came });
+    }
+    return out;
+  });
 }
 
 /** What refunds and the other months may have done to a month's money before a day (rules 12 to 14). */

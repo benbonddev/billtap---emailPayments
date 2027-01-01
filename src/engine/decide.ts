@@ -7,9 +7,9 @@ import { stableStringify } from '../core/digest';
 import { addDays } from '../core/civilDate';
 import type { Cents, CivilDate, OccurrenceKey } from '../core/types';
 import type { HostBill } from '../ports/host';
-import type { Claim, CycleState, OwnerResolution, Verdict } from '../records/records';
+import type { Claim, CycleState, OwnerResolution, PaymentAttempt, Verdict } from '../records/records';
 import {
-  anyEndedSince, clearedBy, combinedOf, countedNames, cycleFacts, emailHeldByBilltap, findOccurrence, pastDueToldAgain, statementsMayCount,
+  anyEndedSince, billerDue, clearedBy, combinedOf, countedNames, cycleFacts, emailHeldByBilltap, findOccurrence, pastDueToldAgain, statementsMayCount,
 } from './combine';
 import { lastHeldOf } from './allocation';
 import type {
@@ -395,21 +395,38 @@ function heldPaymentsOn(state: EngineState, occurrence: OccurrenceKey): Map<stri
   return found === undefined ? undefined : emailHeldByBilltap(found.occurrence, cycleFacts(occurrence, state));
 }
 
-/** The pair a payment is one transfer with (DD-30): its linked user payment, or one the same-payment test pairs it with. */
+/** A scheduled or assumed payment, before any receipt confirms it. */
+const unconfirmed = (a: PaymentAttempt): boolean => a.source === 'scheduled' || a.source === 'assumed';
+
+/**
+ * The pair a payment is one transfer with (DD-30): its linked user payment, or one the same-payment test pairs it with. Of a
+ * payment that no receipt confirmed the mark may be it or one made instead, so it does not end with it (A33).
+ */
 function pairOf(state: EngineState, attemptId: string, occurrence: OccurrenceKey): string | undefined {
   const att = state.attempts.find((a) => a.id === attemptId);
   if (att?.linkedPaymentId !== undefined) return att.linkedPaymentId;
+  if (att !== undefined && unconfirmed(att)) return undefined;
   return heldPaymentsOn(state, occurrence)?.get(attemptId);
 }
+
+/** What an email calls a payment, for the record of the user's entry (A32). */
+const idsOf = (claim: ClaimView): { confirmationNumber?: string; scheduleId?: string } => ({
+  ...(claim.confirmationNumber === undefined ? {} : { confirmationNumber: claim.confirmationNumber }),
+  ...(claim.scheduleId === undefined ? {} : { scheduleId: claim.scheduleId }),
+});
 
 function correctionChanges(
   claim: ClaimView, res: CandidateResolution, state: EngineState, env: DecideEnv, attemptId: string, startLocal: number,
 ): Change[] {
   const changes: Change[] = [];
   const paymentId = pairOf(state, attemptId, res.occurrence);
+  const att = state.attempts.find((a) => a.id === attemptId);
   const base = {
     kind: 'set_attempt_status' as const, attempt: refTo(attemptId), lifecycle: claim.kind === 'cancelled' ? 'cancelled' as const : 'failed' as const,
     endedOn: claim.effectiveDate, observationId: env.observation.id,
+    // A mark made before the email of an autopay's failure came may be that payment (A33).
+    ...(att !== undefined && claim.kind !== 'cancelled' && unconfirmed(att) && env.observation.sentOn !== undefined && env.observation.sentOn > claim.effectiveDate
+      ? { endedSentOn: env.observation.sentOn } : {}),
   };
   changes.push(paymentId !== undefined ? { ...base, linkedPaymentId: paymentId } : base);
   for (const a of state.allocations) {
@@ -663,8 +680,8 @@ function refineUnit(unit: Unit, state: EngineState, env: DecideEnv): Unit {
   const res = unit.owner.res;
   // A statement belongs only to an occurrence due on or after its date: on an event its past due owns (A29), it has none.
   if (unit.claim.kind === 'statement') {
-    const due = res.cand.bill.occurrences.find((o) => o.key === res.occurrence)?.dueDate;
-    return due !== undefined && due < unit.claim.effectiveDate ? { ...unit, owner: { kind: 'none', cands: [res.cand], bound: true } } : unit;
+    const of = res.cand.bill.occurrences.find((o) => o.key === res.occurrence);
+    return of !== undefined && billerDue(of) < unit.claim.effectiveDate ? { ...unit, owner: { kind: 'none', cands: [res.cand], bound: true } } : unit;
   }
   if (unit.claim.kind === 'past_due' || unit.claim === primaryClaim(res.cand.claims)) return unit;
   const cand = { ...res.cand, acted: actedOn(ownerInputOf(unit.event, state, env), res.cand.view.billId) };
@@ -800,6 +817,10 @@ function buildProposal(unit: Unit, facts: ClaimFacts, rule: OutcomeRule, state: 
     case 'ignore':
       if ((rule.ruleId === 'R8.same_payment' || rule.ruleId === 'R6.already_ended') && verified && res.attemptIds[0] !== undefined) {
         out.changes.push({ kind: 'attach_evidence', attempt: refTo(res.attemptIds[0]), observationId: env.observation.id });
+      }
+      // A notice of a payment that the user marked names it: a later failure by that ID is this entry's (A32).
+      if (rule.ruleId === 'R8.same_payment' && verified && res.paymentId !== undefined && Object.keys(idsOf(claim)).length > 0) {
+        out.changes.push({ kind: 'put_overlay', local: 0, billId, paymentId: res.paymentId, ...idsOf(claim), evidenceIds: [env.observation.id] });
       }
       // A notice that contradicts nothing is kept all the same: a payment that answered it can still come back (C12).
       if (rule.ruleId === 'R6.not_contradicted' && claim.kind === 'past_due' && verified && occ !== null) out.changes.push(...noteOwed(occ, claim, res, state));
@@ -970,7 +991,7 @@ function autoChanges(rule: OutcomeRule, claim: ClaimView, res: CandidateResoluti
   if (rule.ruleId === 'R9.user_payment') {
     if (res.paymentId === undefined) return;
     out.changes.push({
-      kind: 'put_overlay', local: 0, billId, paymentId: res.paymentId, status: 'confirmed', evidenceIds: [env.observation.id],
+      kind: 'put_overlay', local: 0, billId, paymentId: res.paymentId, status: 'confirmed', evidenceIds: [env.observation.id], ...idsOf(claim),
     });
     out.effects.push(monitoring('payment_confirmed', 'silent', billId, res.occurrence));
     return;
@@ -1233,9 +1254,10 @@ function statementChanges(facts: StatementFacts, claim: ClaimView, res: Candidat
   if (eligible) {
     // "Dated after an earlier open cycle's due date" needs the statement's date. Without one, the cycles before the
     // statement's own are asked about, never settled (03 "Statements": "When the dates can't be read, Ask"; cycle 6).
-    const ownDue = bill.occurrences.find((o) => o.key === res.occurrence)?.dueDate ?? claim.effectiveDate;
+    const own = bill.occurrences.find((o) => o.key === res.occurrence);
+    const ownDue = own === undefined ? claim.effectiveDate : billerDue(own);
     for (const o of occurrencesInOrder(bill)) {
-      if (o.key === res.occurrence || o.dueDate >= (statementDate ?? ownDue) || o.state === 'canceled') continue;
+      if (o.key === res.occurrence || billerDue(o) >= (statementDate ?? ownDue) || o.state === 'canceled') continue;
       const earlier = cycleOf(state, o.key);
       const combined = combinedOf(o.key, state);
       if (combined === undefined) continue;
@@ -1270,7 +1292,7 @@ function statementChanges(facts: StatementFacts, claim: ClaimView, res: Candidat
  * bill's own, due before that day, neither canceled nor with its details removed (C10b). Every older month reads it there.
  */
 function noteClear(bill: HostBill, ownDue: CivilDate, statementDate: CivilDate, marks: { sent?: true; undated?: true }, state: EngineState): Change[] {
-  const clears = occurrencesInOrder(bill).filter((o) => o.dueDate < ownDue && o.dueDate < statementDate && o.state !== 'canceled' &&
+  const clears = occurrencesInOrder(bill).filter((o) => billerDue(o) < ownDue && billerDue(o) < statementDate && o.state !== 'canceled' &&
     cycleOf(state, o.key)?.closedRedacted !== true && cycleOf(state, o.key)?.openRedacted === undefined).pop();
   if (clears === undefined) return [];
   const kept = cycleOf(state, clears.key)?.shownOwed ?? [];

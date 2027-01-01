@@ -1,8 +1,8 @@
 // One month of a bill (07 "The combined view"; C12): its payments, the figures given for it, and the two figures that every
 // reading of them leaves. `balance.ts` has the arithmetic, `months.ts` what the bill's other months may have done to it.
 
-import { dayNumber } from '../core/civilDate';
-import type { Cents, CivilDate, OccurrenceKey, PaymentId } from '../core/types';
+import { addDays, dayNumber } from '../core/civilDate';
+import type { Cents, CivilDate, Instant, OccurrenceKey, PaymentId } from '../core/types';
 import type { HostBill, HostOccurrence } from '../ports/host';
 import type { Allocation } from '../records/records';
 import { allocationState, lastHeldOf } from './allocation';
@@ -24,6 +24,8 @@ export interface EmailCycleFacts {
     readonly status: 'accepted' | 'failed' | 'cancelled';
     readonly endedOn: CivilDate | null;
     readonly linkedTo?: PaymentId;
+    /** Of an autopay announced more than five days ahead: the day of its notice, from which a mark may be it (A33). */
+    readonly markedFrom?: CivilDate;
   }[];
   readonly overlays: readonly {
     readonly paymentId: PaymentId;
@@ -50,6 +52,7 @@ export interface EmailCycleFacts {
   readonly answered?: UserAnswer;
   readonly refunds?: readonly RefundFact[];
   readonly laterWords?: readonly { readonly on: CivilDate; readonly exact?: true }[];
+  readonly maybeOne?: readonly MaybeOne[];
 }
 
 /** The user's answer to the month's balance question, as it is kept. */
@@ -60,6 +63,15 @@ export interface UserAnswer {
   readonly read: readonly Cents[];
   readonly least?: Cents;
   readonly most?: Cents;
+}
+
+/**
+ * A payment of the month that may be one transfer with another that BillTap holds (A33, A35), read with it and without it
+ * (rule 10): an entry, by its ID, or an email payment, by its `ref`. `came`: the other one, which came back, in its place.
+ */
+export interface MaybeOne {
+  readonly leave: string;
+  readonly came?: Omit<EmailCycleFacts['emailPayments'][number], 'linkedTo' | 'markedFrom'>;
 }
 
 /**
@@ -107,6 +119,17 @@ export function overlayFor<O extends { readonly paymentId: PaymentId; readonly s
     last = o;
   }
   return last;
+}
+
+/**
+ * The days on which the user's mark may be a scheduled or assumed payment (A33): from the day its notice was sent, or five
+ * days before the scheduled day if that is earlier, to five days after that day. An instant before noon in UTC may be the
+ * evening before where the user is.
+ */
+export function autopaySpan(scheduledOn: CivilDate, noticeSentAt: Instant | undefined): { from: CivilDate; through: CivilDate } {
+  const notice = noticeSentAt === undefined ? scheduledOn : addDays(noticeSentAt.slice(0, 10), noticeSentAt.slice(11, 13) < '12' ? -1 : 0);
+  const near_ = addDays(scheduledOn, -5);
+  return { from: notice < near_ ? notice : near_, through: addDays(scheduledOn, 5) };
 }
 
 /** Two payments are one transfer when their amounts are equal and their dates within 5 days (03 "How emails relate"). */
@@ -516,13 +539,15 @@ export function movesOf(f: EmailCycleFacts): Moves {
 
 /**
  * The user's entries that may be a payment that came back, entered again (rule 10): its amount, dated within five days of
- * it and before its return, not marked as another payment. A payment linked to its own entry is not another one.
+ * it and before its return, not marked as another payment. A payment linked to its own entry is not another one. With them
+ * what `maybeOne` names.
  */
-function enteredAgain(f: EmailCycleFacts, rows: Rows): Set<PaymentId> {
+function enteredAgain(f: EmailCycleFacts, rows: Rows): Set<string> {
   const other = new Map((f.manualPayments ?? []).map((m) => [m.paymentId, m.notLinkableTo] as const));
-  return new Set(rows.billtap.filter((r) => rowCounts(r) && f.emailPayments.some((e) =>
+  const again = rows.billtap.filter((r) => rowCounts(r) && f.emailPayments.some((e) =>
     e.status !== 'accepted' && e.linkedTo === undefined && e.endedOn !== null && e.amountCents === r.amountCents &&
-    withinDays(e.paidOn, r.paidOn, 5) && r.paidOn < e.endedOn && !(other.get(r.paymentId) ?? []).includes(e.ref))).map((r) => r.paymentId));
+    withinDays(e.paidOn, r.paidOn, 5) && r.paidOn < e.endedOn && !(other.get(r.paymentId) ?? []).includes(e.ref)));
+  return new Set([...again.map((r) => r.paymentId), ...(f.maybeOne ?? []).map((x) => x.leave)]);
 }
 
 /** The two figures a month's facts leave: the lowest and the highest of its readings (C12). */
@@ -531,9 +556,11 @@ export function figuresOf(host: HostOccurrence, f: EmailCycleFacts, rows: Rows):
   const all = widest(variantsOf(monthOf(host, f, rows)).map((v) => monthLeaves(v, moves)));
   const again = enteredAgain(f, rows);
   if (again.size === 0) return all;
-  // The higher figure leaves out an entry that may be the returned payment entered again.
+  // The higher figure leaves out what may be another payment entered again.
   const without = { ...host, payments: host.payments.filter((p) => !again.has(p.paymentId)) };
-  return { low: all.low, high: Math.max(all.high, figuresOf(without, f, rowsOf(without, f)).high) };
+  const { maybeOne = [], ...rest } = f;
+  const left = { ...rest, emailPayments: [...f.emailPayments.filter((e) => !again.has(e.ref)), ...maybeOne.flatMap((x) => x.came ?? [])] };
+  return { low: all.low, high: Math.max(all.high, figuresOf(without, left, rowsOf(without, left)).high) };
 }
 
 /**
@@ -574,11 +601,14 @@ function heldByBilltap(
     .filter((e) => e.status === 'accepted' && e.linkedTo === undefined && e.source !== 'manual')
     .slice()
     .sort(byDateThenId((e) => e.paidOn, (e) => e.ref));
-  const candidates = billtap.filter((r) => !r.hasOverlay && counts(r)).slice()
-    .sort(byDateThenId((r) => r.paidOn, (r) => r.paymentId));
+  // An entry that may be another payment already, as the mark of an autopay that failed (A33), comes after the others.
+  const maybe = new Set((f.maybeOne ?? []).map((x) => x.leave));
+  const inOrder = billtap.filter((r) => !r.hasOverlay && counts(r)).slice().sort(byDateThenId((r) => r.paidOn, (r) => r.paymentId));
+  const candidates = [...inOrder.filter((r) => !maybe.has(r.paymentId)), ...inOrder.filter((r) => maybe.has(r.paymentId))];
   for (const e of pairable) {
     const partner = candidates.find((r) =>
-      !taken.has(r.paymentId) && r.amountCents === e.amountCents && withinDays(r.paidOn, e.paidOn, 5) &&
+      !taken.has(r.paymentId) && r.amountCents === e.amountCents &&
+      (withinDays(r.paidOn, e.paidOn, 5) || (e.markedFrom !== undefined && r.paidOn >= e.markedFrom && r.paidOn <= e.paidOn)) &&
       !(notLinkable.get(r.paymentId) ?? []).includes(e.ref));
     if (partner !== undefined) {
       heldBy.set(e.ref, partner.paymentId);
@@ -624,6 +654,13 @@ function settlingEntries(f: EmailCycleFacts, billtap: readonly BilltapRow[], cou
   });
 }
 
+/**
+ * The biller's due date of a month (A34): what it was before the user deferred the month in BillTap, of which the biller knows
+ * nothing. It says which month an email is about, which month is older, and when a bill is out. Where the host gives none,
+ * the date in force counts.
+ */
+export const billerDue = (o: HostOccurrence): CivilDate => o.originalDueDate ?? o.dueDate;
+
 /** The occurrence a key names in the state's host read, with its bill. */
 export function findOccurrence(state: EngineState, key: OccurrenceKey): { billId: string; occurrence: HostOccurrence } | undefined {
   for (const bill of state.host) {
@@ -645,6 +682,8 @@ export function recordedFacts(key: OccurrenceKey, state: EngineState): EmailCycl
   const withdrawn: NonNullable<EmailCycleFacts['withdrawnPayments']>[number][] = [];
   let scheduledCents = 0;
   let scheduledOn: CivilDate | null = null;
+  // Each autopay that failed before any receipt, with the days on which a mark may be it (A33).
+  const autopays: { ref: string; amountCents: Cents; from: CivilDate; through: CivilDate }[] = [];
   // An ended or withdrawn payment is one row, on the cycle whose allocation last held it, however many allocations it
   // had on this cycle or others (a notice that moved its date reverses one and allocates another): the allocation that
   // last held it, live if any, else the one reversed last, across all its allocations (cycle 15, A29; cycle 16, A30),
@@ -662,7 +701,12 @@ export function recordedFacts(key: OccurrenceKey, state: EngineState): EmailCycl
     const att = attemptsById.get(a.attemptId);
     if (att === undefined) continue;
     const live = status === 'live';
+    const span = autopaySpan(att.effectiveDate, att.noticeSentAt);
     const oneRow = lastHeld.get(a.attemptId) === a;   // on this cycle and not suspended, by the loop's own filter
+    if (oneRow && att.lifecycle === 'failed' && att.linkedPaymentId === undefined && (att.source === 'scheduled' || att.source === 'assumed')) {
+      const ended = [att.endedOn, att.endedSentOn].filter((d) => d !== undefined).sort().pop();
+      autopays.push({ ref: att.id, amountCents: a.amountCents, from: span.from, through: ended !== undefined && ended < span.through ? ended : span.through });
+    }
     if (att.lifecycle === 'withdrawn') {
       if (!oneRow) continue;
       withdrawn.push({ ref: att.id, amountCents: a.amountCents, effectiveDate: att.effectiveDate, withdrawnBy: att.withdrawnBy ?? 'undo' });
@@ -677,7 +721,8 @@ export function recordedFacts(key: OccurrenceKey, state: EngineState): EmailCycl
         // A merged allocation counts only as the user's entry it merged into (DD-27; cycle 3, P2).
         const linkedTo = linkOf(att.linkedPaymentId);
         if (status === 'reversed' || (status === 'merged' && att.linkedPaymentId === undefined)) continue;
-        const row = { ref: att.id, amountCents: a.amountCents, paidOn: att.effectiveDate, source, status: 'accepted' as const, endedOn: null };
+        const row = { ref: att.id, amountCents: a.amountCents, paidOn: att.effectiveDate, source, status: 'accepted' as const, endedOn: null,
+          ...(span.from < addDays(att.effectiveDate, -5) ? { markedFrom: span.from } : {}) };
         emailPayments.push(linkedTo !== undefined ? { ...row, linkedTo } : row);
       } else {
         if (!oneRow) continue;
@@ -743,5 +788,9 @@ export function recordedFacts(key: OccurrenceKey, state: EngineState): EmailCycl
     .filter((p) => p.occurrence === key && p.state === 'recorded' && p.result?.paymentId !== undefined)
     .map((p) => ({ paymentId: p.result?.paymentId as PaymentId, notLinkableTo: p.countedEmailPayments }));
   if (manual.length > 0) facts.manualPayments = manual;
+  const marks = found === undefined ? [] : rowsOf(found.occurrence, facts).billtap.filter((r) => rowCounts(r) && autopays.some((x) =>
+    r.amountCents === x.amountCents && r.paidOn >= x.from && r.paidOn <= x.through &&
+    !manual.some((m) => m.paymentId === r.paymentId && m.notLinkableTo.includes(x.ref))));
+  if (marks.length > 0) facts.maybeOne = marks.map((r) => ({ leave: r.paymentId }));
   return facts;
 }

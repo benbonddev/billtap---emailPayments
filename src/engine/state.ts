@@ -192,6 +192,7 @@ export function applyChanges(supplied: EngineState, changes: readonly Change[], 
           a.endedOn = c.endedOn;
           if (!a.evidenceIds.includes(c.observationId)) a.evidenceIds.push(c.observationId);
           if (c.linkedPaymentId !== undefined) a.linkedPaymentId = c.linkedPaymentId;
+          if (c.endedSentOn !== undefined) a.endedSentOn = c.endedSentOn;
         });
         break;
       case 'allocate':
@@ -304,18 +305,24 @@ export function applyChanges(supplied: EngineState, changes: readonly Change[], 
       case 'put_overlay': {
         const o: Mutable<Overlay> = {
           id: provisionalId(proposal, c.local), billId: c.billId, paymentId: c.paymentId, evidenceIds: c.evidenceIds.slice(),
-          status: c.status, decisionId: null,
+          ...(c.status === undefined ? {} : { status: c.status }), decisionId: null,
         };
         if (c.failedOn !== undefined) o.failedOn = c.failedOn;
         // The overlay it replaces may hold the user's own correction of the entry (its amount or date); a confirmation
         // or failure keeps it (cycle 9, P2: the entry as it stands is what later claims are matched against).
         // Whatever its status: a failure keeps what the user said the payment was too (cycle 10).
+        // So does the first number and schedule ID that an email gave for it, and a confirmation under a mere notice (A32).
         const failed = c.status === 'failed';
         for (const x of overlays) {
           if (x.paymentId !== c.paymentId) continue;
           if (x.amountCents !== undefined) o.amountCents = x.amountCents;
           if (x.effectiveDate !== undefined) o.effectiveDate = x.effectiveDate;
+          if (x.confirmationNumber !== undefined) o.confirmationNumber = x.confirmationNumber;
+          if (x.scheduleId !== undefined) o.scheduleId = x.scheduleId;
+          if (c.status === undefined && x.status === 'confirmed') o.status = x.status;
         }
+        if (c.confirmationNumber !== undefined && o.confirmationNumber === undefined) o.confirmationNumber = c.confirmationNumber;
+        if (c.scheduleId !== undefined && o.scheduleId === undefined) o.scheduleId = c.scheduleId;
         overlays = overlays.filter((x) => x.paymentId !== c.paymentId || (x.status === 'failed') !== failed);
         overlays.push(o);
         break;

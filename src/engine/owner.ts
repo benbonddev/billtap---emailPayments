@@ -8,7 +8,7 @@ import { stableStringify } from '../core/digest';
 import type { BillId, CivilDate, Instant, OccurrenceKey, PaymentId } from '../core/types';
 import type { HostBill } from '../ports/host';
 import type { Claim, OwnerResolution, PaymentAttempt } from '../records/records';
-import { correctionFor, cycleFacts, emailHeldByBilltap, overlayFor } from './combine';
+import { autopaySpan, billerDue, correctionFor, cycleFacts, emailHeldByBilltap, overlayFor } from './combine';
 import type { ReceivedRelation } from './facts';
 import { canonicalEvents, canonicalState } from './canonical';
 import { KIND_RANK } from './claimOrder';
@@ -243,15 +243,16 @@ export function resolveCandidateFor(cand: Candidate, claim: ClaimView, state: En
 }
 
 /**
- * A statement belongs to the first occurrence due on or after its date (03 "Who owns a claim": the period it names).
+ * A statement belongs to the first occurrence due on or after its date, by the biller's dates (03 "Who owns a claim": the
+ * period it names; A34).
  * A past due with no occurrence due on or after its date (a one-time bill, a final cycle, a read that stops at the
  * current cycle) is about the latest occurrence due before it, the cycle it says is past due (cycle 14, A28).
  */
 function resolveStatement(cand: Candidate, claim: ClaimView, state: EngineState): CandidateResolution | null {
   void state;
   const ordered = occurrencesInOrder(cand.bill);
-  const occ = ordered.find((o) => o.dueDate >= claim.effectiveDate) ??
-    (claim.kind === 'past_due' ? ordered.filter((o) => o.dueDate < claim.effectiveDate).pop() : undefined);
+  const occ = ordered.find((o) => billerDue(o) >= claim.effectiveDate) ??
+    (claim.kind === 'past_due' ? ordered.filter((o) => billerDue(o) < claim.effectiveDate).pop() : undefined);
   if (occ === undefined) return null;
   return { cand, owner: ownerOf(cand, occ.key, false), occurrence: occ.key, early: false, attemptIds: [] };
 }
@@ -270,7 +271,7 @@ export function previousOccurrence(bill: HostBill, key: OccurrenceKey): Occurren
  */
 export function pastDueCycle(bill: HostBill, key: OccurrenceKey, date: CivilDate): OccurrenceKey | null {
   const own = bill.occurrences.find((o) => o.key === key);
-  if (own !== undefined && own.dueDate < date) return key;
+  if (own !== undefined && billerDue(own) < date) return key;
   return previousOccurrence(bill, key);
 }
 
@@ -278,7 +279,7 @@ export function pastDueCycle(bill: HostBill, key: OccurrenceKey, date: CivilDate
  * The cycle a receipt is about for the user's entries and other accepted payments (S3 notes, section 4, step 4,
  * with A13): the latest occurrence holding a payment, the user's or an accepted email one, whose window opened by its
  * date and has not closed (D+5) by it. A cycle closed without a payment (skipped, settled per statement, nothing due)
- * holds none, so it never takes a receipt this way (cycle 6, P2).
+ * holds none, so it never takes a receipt this way (cycle 6, P2). A window closes by the date in force (A34).
  */
 export function receiptCycle(state: EngineState, bill: HostBill, date: CivilDate): OccurrenceKey | null {
   let home: OccurrenceKey | null = null;
@@ -314,7 +315,7 @@ function laterCycle(state: EngineState, bill: HostBill, date: CivilDate, payment
   if (placed === null || placed.early || placed.cycles !== undefined || placed.occurrence === paymentCycle) return null;
   const later = bill.occurrences.find((o) => o.key === placed.occurrence);
   const paid = bill.occurrences.find((o) => o.key === paymentCycle);
-  return later !== undefined && paid !== undefined && later.dueDate > paid.dueDate && isOpen(state, later) ? later.key : null;
+  return later !== undefined && paid !== undefined && billerDue(later) > billerDue(paid) && isOpen(state, later) ? later.key : null;
 }
 
 /** The latest occurrence whose window opened by a date, else the earliest one (S3 notes, section 4, step 4). */
@@ -409,6 +410,44 @@ export function entryEnded(facts: ReturnType<typeof cycleFacts>, paymentId: Paym
   return pair === undefined ? null : pair.endedOn ?? undefined;
 }
 
+type EntryOn = { readonly occurrence: OccurrenceKey; readonly paymentId: PaymentId; readonly ended: CivilDate | null | undefined };
+
+/**
+ * The user's entries whose payment an email named before by this claim's number or schedule ID (A32): the claim is about
+ * that entry, before any test by amount or date. One that still stands goes before one that ended, as for an email payment.
+ */
+function namedEntries(cand: Candidate, claim: ClaimView, state: EngineState): EntryOn[] {
+  const named = new Set(state.overlays.filter((o) =>
+    (claim.confirmationNumber !== undefined && o.confirmationNumber === claim.confirmationNumber) ||
+    (claim.scheduleId !== undefined && o.scheduleId === claim.scheduleId)).map((o) => o.paymentId));
+  if (named.size === 0) return [];
+  const all = occurrencesInOrder(cand.bill).flatMap((o) => entriesInOrder(o).filter((p) => named.has(p.paymentId))
+    .map((p) => ({ occurrence: o.key, paymentId: p.paymentId, ended: entryEnded(cycleFacts(o.key, state), p.paymentId) })));
+  const standing = all.filter((e) => e.ended === null);
+  return standing.length > 0 ? standing : all;
+}
+
+/** Whether a receipt bears another number than the one an email gave an entry: then it is another payment (03; A32). */
+const otherNumber = (state: EngineState, claim: ClaimView, paymentId: PaymentId): boolean => claim.confirmationNumber !== undefined &&
+  state.overlays.some((o) => o.paymentId === paymentId && o.confirmationNumber !== undefined && o.confirmationNumber !== claim.confirmationNumber);
+
+/**
+ * The user's mark that may be one transfer with a scheduled or assumed payment (A33): a standing entry of its month and
+ * amount, dated in its span, that no other payment holds and that is not recorded as another one. The nearest to its day.
+ */
+export function markOf(state: EngineState, bill: HostBill, a: PaymentAttempt): PaymentId | undefined {
+  const counted = state.allocations.find((x) => x.attemptId === a.id && allocationState(x) === 'live');
+  const o = bill.occurrences.find((x) => x.key === counted?.occurrence);
+  if (o === undefined || (a.source !== 'scheduled' && a.source !== 'assumed')) return undefined;
+  const facts = cycleFacts(o.key, state), { from, through } = autopaySpan(a.effectiveDate, a.noticeSentAt);
+  const held = new Set([...emailHeldByBilltap(o, facts)].flatMap(([ref, p]) => (ref === a.id ? [] : [p])));
+  const other = new Set((facts.manualPayments ?? []).flatMap((m) => (m.notLinkableTo.includes(a.id) ? [m.paymentId] : [])));
+  const away = (p: { paidOn: CivilDate }): number => Math.abs(dayNumber(p.paidOn) - dayNumber(a.effectiveDate));
+  return liveEntries(state, o).map((p) => ({ paymentId: p.paymentId, ...entryNow(state, o.key, p) }))
+    .filter((p) => p.amountCents === a.amountCents && p.paidOn >= from && p.paidOn <= through && !held.has(p.paymentId) && !other.has(p.paymentId))
+    .sort((x, y) => away(x) - away(y))[0]?.paymentId;
+}
+
 /**
  * 03 "How emails relate": a receipt counted on a cycle that already holds an accepted payment it does not attach to by
  * the same-payment test goes to Ask: the user's entry (`user_payment_differs`) or an accepted email payment
@@ -423,16 +462,27 @@ function heldPayment(
   // payment, not another one (03: "attaches to that payment as evidence instead of creating a second one").
   const entry = liveEntries(state, o).find((p) => {
     const now = entryNow(state, o.key, p);
-    return !(amount !== undefined && now.amountCents === amount && Math.abs(dayNumber(now.paidOn) - dayNumber(claim.effectiveDate)) <= 5);
+    return !(amount !== undefined && now.amountCents === amount && Math.abs(dayNumber(now.paidOn) - dayNumber(claim.effectiveDate)) <= 5 &&
+      !otherNumber(state, claim, p.paymentId));
   });
   if (entry !== undefined) return { relation: 'user_payment_differs', paymentId: entry.paymentId };
   const accepted = cycleFacts(o.key, state).emailPayments.filter((e) => e.status === 'accepted' && e.ref !== except);
   return accepted.length > 0 ? { relation: 'other_accepted', attemptIds: accepted.map((e) => e.ref) } : null;
 }
 
-/** The engine state without one payment's allocations: the cycle as it stands apart from the payment confirmed. */
+/**
+ * The engine state without one payment's allocations: the cycle as it stands apart from the payment confirmed, and from the
+ * user's mark of it, which is that payment and no other one (A33).
+ */
 export function withoutPayment(state: EngineState, attemptId: string): EngineState {
-  return { ...state, allocations: state.allocations.filter((x) => x.attemptId !== attemptId) };
+  const a = state.attempts.find((x) => x.id === attemptId), bill = state.host.find((b) => b.billId === a?.billId);
+  const mark = a === undefined || bill === undefined ? undefined : markOf(state, bill, a);
+  return {
+    ...state, allocations: state.allocations.filter((x) => x.attemptId !== attemptId),
+    ...(mark === undefined || a === undefined ? {} : {
+      overlays: [...state.overlays, { id: `apart:${mark}`, billId: a.billId, paymentId: mark, evidenceIds: [], status: 'failed' as const, decisionId: null }],
+    }),
+  };
 }
 
 /**
@@ -444,9 +494,10 @@ function confirmChecks(
   state: EngineState, o: HostBill['occurrences'][number] | undefined, claim: ClaimView, amount: number | undefined, a: PaymentAttempt,
 ): { relation: ReceivedRelation; paymentId?: PaymentId; attemptIds?: string[] } | null {
   if (o === undefined) return null;
-  const held = heldPayment(state, o, claim, amount, a.id);
+  const apart = withoutPayment(state, a.id);
+  const held = heldPayment(apart, o, claim, amount, a.id);
   if (held !== null) return { ...held, attemptIds: [a.id, ...(held.attemptIds ?? [])] };
-  return isOpen(withoutPayment(state, a.id), o) ? null : { relation: 'other_accepted', attemptIds: [a.id] };
+  return isOpen(apart, o) ? null : { relation: 'other_accepted', attemptIds: [a.id] };
 }
 
 function billAttempts(state: EngineState, billId: BillId): PaymentAttempt[] {
@@ -517,12 +568,12 @@ function resolveReceived(cand: Candidate, claim: ClaimView, state: EngineState, 
       (watchedAt(state, cand.bill, claim.effectiveDate, f, acted) ||
         (claim.effectiveDate > f.effectiveDate && claim.effectiveDate <= addDays(f.effectiveDate, 5)))));
   /** The user's entries of the receipt's amount within five days of it, each with the day it failed (`entryEnded`). */
-  const entriesThatFit = (): { occurrence: OccurrenceKey; paymentId: PaymentId; ended: CivilDate | null | undefined }[] =>
+  const entriesThatFit = (): EntryOn[] =>
     occurrencesInOrder(cand.bill).flatMap((o) => {
       const facts = cycleFacts(o.key, state);
       return entriesInOrder(o).flatMap((p) => {
         const now = entryNow(state, o.key, p);
-        if (now.amountCents !== amount || Math.abs(dayNumber(now.paidOn) - dayNumber(claim.effectiveDate)) > 5) return [];
+        if (now.amountCents !== amount || Math.abs(dayNumber(now.paidOn) - dayNumber(claim.effectiveDate)) > 5 || otherNumber(state, claim, p.paymentId)) return [];
         return [{ occurrence: o.key, paymentId: p.paymentId, ended: entryEnded(facts, p.paymentId) }];
       });
     });
@@ -540,6 +591,16 @@ function resolveReceived(cand: Candidate, claim: ClaimView, state: EngineState, 
       const relation = numbered.some((a) => a.lifecycle === 'withdrawn') ? 'other_accepted' : failedRelation(numbered.map((a) => a.endedOn));
       return group(numbered, relation);
     }
+  }
+  const named = namedEntries(cand, claim, state), known = named[0];
+  if (known !== undefined) {
+    const entry = cand.bill.occurrences.flatMap((o) => o.payments).find((p) => p.paymentId === known.paymentId);
+    const same = entry !== undefined && entryNow(state, known.occurrence, entry).amountCents === amount;
+    const relation = named.length > 1 ? 'other_accepted' : known.ended !== null ? failedRelation([known.ended]) : same ? 'user_payment_same' : 'other_accepted';
+    return {
+      cand, owner: ownerOf(cand, known.occurrence, false), occurrence: known.occurrence, early: false, relation, attemptIds: [],
+      ...(named.length > 1 ? { paymentIds: named.map((e) => e.paymentId).sort() } : { paymentId: known.paymentId }),
+    };
   }
   // Preserve the distinct live/scheduled same-payment and withdrawn/ended five-day tests.
   const near = (a: PaymentAttempt): boolean => amount !== undefined && amount === a.amountCents && !conflictingNumber(claim, a) &&
@@ -681,8 +742,12 @@ function resolveScheduled(cand: Candidate, claim: ClaimView, state: EngineState)
     }
   }
   if (amount !== undefined && changed === undefined) {
+    // So is a mark of the month that the payment is due in, from the day of the notice on (A33).
+    const { from } = autopaySpan(claim.effectiveDate, cand.sentAt);
+    const marked = (o: HostBill['occurrences'][number], on: CivilDate): boolean =>
+      near(on) || (on >= from && on <= claim.effectiveDate && claim.effectiveDate <= addDays(o.dueDate, 5));
     for (const o of occurrencesInOrder(cand.bill)) {
-      const entry = entriesInOrder(o).find((p) => { const now = entryNow(state, o.key, p); return now.amountCents === amount && near(now.paidOn); });
+      const entry = entriesInOrder(o).find((p) => { const now = entryNow(state, o.key, p); return now.amountCents === amount && marked(o, now.paidOn); });
       if (entry !== undefined) {
         return {
           cand, owner: ownerOf(cand, o.key, false), occurrence: o.key, early: false, scheduledRelation: 'same_payment',
@@ -718,8 +783,8 @@ function resolveCorrection(cand: Candidate, claim: ClaimView, state: EngineState
   // An identifier naming a live payment and an ended one names the live one (cycle 9, P1).
   const live = linked.filter((a) => a.lifecycle !== 'failed' && a.lifecycle !== 'cancelled');
   if (live.length > 0) linked = live;
-  let entries: { occurrence: OccurrenceKey; paymentId: PaymentId }[] = [];
-  if (linked.length === 0) {
+  let entries: EntryOn[] = linked.length > 0 || cand.earlier ? [] : namedEntries(cand, claim, state);
+  if (linked.length === 0 && entries.length === 0) {
     const amount = claimAmount(claim, cand.bill)?.amountCents;
     const lookback = addDays(claim.effectiveDate, -35);
     // An accepted payment, the email's or the user's, is one the failure follows within that payment's watch period
@@ -733,8 +798,11 @@ function resolveCorrection(cand: Candidate, claim: ClaimView, state: EngineState
     // as a payment by its watch period, one that never went out (scheduled) within 35 days either side.
     const wentOut = (a: PaymentAttempt): boolean => a.lifecycle === 'accepted' || ((a.lifecycle === 'failed' || a.lifecycle === 'cancelled') && a.source !== 'scheduled');
     const neverOut = (a: PaymentAttempt): boolean => a.lifecycle === 'scheduled' || ((a.lifecycle === 'failed' || a.lifecycle === 'cancelled') && a.source === 'scheduled');
+    // A number that no record carries rules the user's entry out no more than the email payment it is one transfer with: a
+    // bounce may bear a reference of its own (A32).
+    const marked = new Set(cand.bill.occurrences.flatMap((o) => [...emailHeldByBilltap(o, cycleFacts(o.key, state)).keys()]));
     linked = pool.filter((a) => {
-      if (amount === undefined || a.amountCents !== amount || conflictingNumber(claim, a)) return false;
+      if (amount === undefined || a.amountCents !== amount || (conflictingNumber(claim, a) && !marked.has(a.id))) return false;
       if (wentOut(a)) return watched(a.effectiveDate, occurrenceOfAttempt(state, a.id));
       // Money that never went out cannot come back: a return ties only to a payment whose date has come (cycle 9, P1).
       const latest = claim.kind === 'returned' ? claim.effectiveDate : addDays(claim.effectiveDate, 35);
@@ -744,18 +812,31 @@ function resolveCorrection(cand: Candidate, claim: ClaimView, state: EngineState
     // Reopen row names "a cancellation of a scheduled or assumed payment"; one of an accepted payment is its failure, E5).
     const scheduledFits = claim.kind === 'cancelled' ? linked.filter((a) => a.lifecycle === 'scheduled') : [];
     if (scheduledFits.length > 0) linked = scheduledFits;
-    // The user's own entries, which carry no numbers, so a number that named no email payment rules none out (03 "no
-    // conflicting confirmation number"; A22). An earlier sender's claims correct only its own payments.
+    // The user's own entries: a number that no record carries rules none out, for a bounce may bear one of its own (03 "no
+    // conflicting confirmation number"; A22, A32). An earlier sender's claims correct only its own payments.
     if (amount !== undefined && !cand.earlier && scheduledFits.length === 0) {
-      const pairedTo = new Set(billAttempts(state, cand.view.billId).flatMap((a) => a.linkedPaymentId ?? []));
+      // A mark that may be a scheduled payment the claim fits is no second payment it could be about (A33).
+      const pairedTo = new Set([
+        ...billAttempts(state, cand.view.billId).flatMap((a) => a.linkedPaymentId ?? []),
+        ...linked.filter((a) => a.lifecycle === 'scheduled').flatMap((a) => markOf(state, cand.bill, a) ?? []),
+      ]);
       for (const o of occurrencesInOrder(cand.bill)) {
-        for (const id of emailHeldByBilltap(o, cycleFacts(o.key, state)).values()) pairedTo.add(id);
+        const facts = cycleFacts(o.key, state);
+        for (const id of emailHeldByBilltap(o, facts).values()) pairedTo.add(id);
         for (const p of entriesInOrder(o)) {
           const now = entryNow(state, o.key, p);
           if (now.amountCents !== amount || !watched(now.paidOn, o.key) || pairedTo.has(p.paymentId)) continue;
-          entries.push({ occurrence: o.key, paymentId: p.paymentId });
+          entries.push({ occurrence: o.key, paymentId: p.paymentId, ended: entryEnded(facts, p.paymentId) });
         }
       }
+    }
+    // Where one standing payment fits, one that had gone out and ended more than five days before is not what the claim is
+    // about (A36). One ended since may be: the claim may be a second notice of that end.
+    const standing = (a: PaymentAttempt): boolean => a.lifecycle === 'accepted' || a.lifecycle === 'scheduled';
+    if (linked.filter(standing).length + entries.filter((e) => e.ended === null).length === 1) {
+      const longAgo = (on: CivilDate | null | undefined): boolean => on !== null && on !== undefined && addDays(on, 5) < claim.effectiveDate;
+      linked = linked.filter((a) => standing(a) || neverOut(a) || !longAgo(a.endedOn));
+      entries = entries.filter((e) => !longAgo(e.ended));
     }
   }
   if (linked.length + entries.length === 1) {
