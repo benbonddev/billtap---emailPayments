@@ -15,7 +15,7 @@ import type { EmailCycleFacts, RefundFact } from './month';
 import { amountKnown, billOfState, markOf, movesFor, onTwoMonths, remembered } from './months';
 import type { Bill, Neighbour } from './months';
 
-export { autopaySpan, billerDue, correctionFor, emailHeldByBilltap, findOccurrence, overlayFor, withinDays } from './month';
+export { autopaySpan, billerDue, correctionFor, emailHeldByBilltap, entryNumbers, findOccurrence, numbersConflict, overlayFor, withinDays } from './month';
 export type { EmailCycleFacts, RefundFact, UserAnswer } from './month';
 export { clearedBy, pastDueToldAgain } from './months';
 

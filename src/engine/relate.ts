@@ -207,10 +207,10 @@ export function anyAmount(claim: ClaimView): Claim['amounts'][number] | undefine
 
 /** The statement amount that would set the expected amount, per the card target (S3 notes, "Expected amount"). */
 export function statementAmount(claim: ClaimView, bill: HostBill): Claim['amounts'][number] | undefined {
-  // A card tracked by its minimum: where the email gives none, a $0.00 of another meaning says that nothing is owed (A39).
+  // A card tracked by its minimum: a $0.00 of any of the three says that nothing is owed, also beside the minimum (A39).
   if (bill.cardTarget === 'minimum_due') {
-    return amountOf(claim, ['minimum_due']) ?? claim.amounts.find((a) => (a.meaning === 'statement_balance' || a.meaning === 'due') && usable(a) && a.amountCents === 0) ??
-      amountOf(claim, ['statement_balance', 'due']);
+    const meanings = ['minimum_due', 'statement_balance', 'due'] as const;
+    return claim.amounts.find((a) => meanings.some((m) => m === a.meaning) && usable(a) && a.amountCents === 0) ?? amountOf(claim, meanings);
   }
   // A card tracked by its statement balance expects that balance (03 "Enough money": "the amount the user tracks"):
   // a minimum alone never stands for it, so paying the minimum is never read as paying the bill (cycle 14, A28).

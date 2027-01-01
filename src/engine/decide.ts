@@ -354,7 +354,7 @@ function receivedFacts(common: CommonFacts, claim: ClaimView, res: CandidateReso
     ...common, uncertain: common.uncertain || asks, role: 'received', relation, source: sourceOf(paid, res.cand, env), paid: paid !== undefined,
     // A receipt confirming a scheduled or assumed payment is matched against what the cycle owes apart from that
     // payment, as the receipt of a new one is (03 Auto row, "Partial payments", "Overpayment"; cycle 14, A28).
-    match: matchAmount(confirmed === undefined ? state : withoutPayment(state, confirmed), res.cand.bill, res.occurrence, res.cand.view, paid?.amountCents),
+    match: matchAmount(confirmed === undefined ? state : withoutPayment(state, confirmed, claim.confirmationNumber), res.cand.bill, res.occurrence, res.cand.view, paid?.amountCents),
     history: res.cand.view.autoLevel === 'auto', demoted: res.cand.view.demotedCyclesLeft > 0,
   };
 }

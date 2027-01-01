@@ -42,6 +42,8 @@ export interface Transfer {
 export interface History {
   readonly seed: number;
   readonly kind: 'F' | 'V';
+  /** Due every week, not every month. */
+  readonly weekly: boolean;
   readonly events: readonly Told[];
   readonly transfers: readonly Transfer[];
   readonly deferred: readonly Month[];
@@ -49,7 +51,10 @@ export interface History {
 
 const DUE = AUTUMN as Readonly<Record<Month, string>>;
 const MONTHS: readonly Month[] = ORDER;
-const billOf = (m: Month): string => `${DUE[m].slice(0, 8)}01`;
+const WEEKS: Readonly<Record<Month, string>> = { M: '2026-09-15', K: '2026-09-22', N: '2026-09-29', Z: '2026-10-06' };
+const dueOf = (m: Month, weekly: boolean): string => (weekly ? WEEKS : DUE)[m];
+/** The day a bill is dated: the first of its month, or six days before a week's due date. */
+const billOf = (m: Month, weekly: boolean): string => (weekly ? addDays(WEEKS[m], -6) : `${DUE[m].slice(0, 8)}01`);
 
 /** Numbers from a seed (mulberry32): a history is the same in every run. */
 export function drawn(seed: number): () => number {
@@ -64,24 +69,27 @@ export function drawn(seed: number): () => number {
 
 interface Plan { readonly day: string; readonly rank: number; readonly tells: () => string; readonly moves?: (a: Account) => Account; readonly answer?: Told['answer'] }
 
-/** One history: four months, in each of which the user pays by hand or by autopay, marks it or not, pays again or not. */
-export function history(seed: number): History {
+/**
+ * One history: four months, in each of which the user pays by hand or by autopay, marks it or not, pays again or not. Or four
+ * weeks, paid by hand, where a payment comes back more often and the next one follows within days.
+ */
+export function history(seed: number, weekly = false): History {
   const rnd = drawn(seed);
   const chance = (p: number): boolean => rnd() < p;
   const between = (a: number, b: number): number => a + Math.floor(rnd() * (b - a + 1));
   const kind = chance(0.5) ? 'F' as const : 'V' as const;
   const plans: Plan[] = [], transfers: Transfer[] = [], deferred: Month[] = [];
-  const numbers = chance(0.6), marker = chance(0.7), autopay = chance(0.4);
+  const numbers = chance(0.6), marker = chance(0.7), autopay = !weekly && chance(0.4);
   let count = 0;
-  const offBill = (day: string): string => (day.endsWith('-01') ? addDays(day, 1) : day);
-  const transfer = (month: Month, day: string, cents: number, auto: boolean, tries: number): void => {
+  const offBill = (day: string): string => (MONTHS.some((m) => billOf(m, weekly) === day) ? addDays(day, 1) : day);
+  const transfer = (month: Month, day: string, cents: number, auto: boolean, tries: number, returns = weekly ? 0.4 : auto ? 0.15 : 0.3): void => {
     const n = ++count, name = `t${n}`, q = numbers && chance(0.9) ? `Q${n}` : undefined, s = `S${n}`;
     const fate = rnd();
-    const fails = auto && fate < 0.3, cancelled = auto && !fails && fate < 0.4, back = !fails && !cancelled && fate > (auto ? 0.85 : 0.7);
+    const fails = auto && fate < 0.3, cancelled = auto && !fails && fate < 0.4, back = !fails && !cancelled && fate > 1 - returns;
     const receipt = !fails && !cancelled && chance(0.75) ? { day, toldOn: addDays(day, between(0, 2)), ...(q === undefined ? {} : { number: q }) } : undefined;
     // A few mark the month before or after the one they meant.
     const beside = MONTHS[MONTHS.indexOf(month) + (chance(0.5) ? 1 : -1)];
-    const on = beside !== undefined && billOf(beside) <= day && chance(0.1) ? beside : month;
+    const on = beside !== undefined && billOf(beside, weekly) <= day && chance(0.1) ? beside : month;
     // An autopay that came to nothing is marked before the user hears of it, or without hearing of it.
     const unaware = auto && (fails || cancelled), heard = fails ? addDays(day, between(0, 2)) : undefined;
     const noticed = auto ? addDays(day, -between(6, 10)) : undefined;
@@ -91,7 +99,7 @@ export function history(seed: number): History {
     const early = noticed !== undefined ? (chance(0.25) ? noticed : undefined) : chance(0.1) ? addDays(day, -between(6, 10)) : undefined;
     const marked = !marker || !chance(0.75) ? undefined : early !== undefined ? { day: early, month: on, toldOn: early }
       : { day: addDays(day, unaware ? -between(0, 1) : between(-1, 1)), month: on, toldOn: addDays(day, between(0, 4)) };
-    const end = fails ? day : cancelled ? addDays(day, -between(1, 4)) : back ? offBill(addDays(day, between(2, 8))) : undefined;
+    const end = fails ? day : cancelled ? addDays(day, -between(1, 4)) : back ? offBill(addDays(day, weekly ? between(1, 5) : between(2, 8))) : undefined;
     // The user marks a payment that has not been told as ended by then, or an autopay without knowing that it failed.
     const marks = marked !== undefined && (end === undefined || marked.toldOn < end || unaware);
     const own = back && chance(0.15);
@@ -117,13 +125,13 @@ export function history(seed: number): History {
       name, cents, day, month, autopay: auto, ...(noticed === undefined ? {} : { noticed }), ...(movedFrom === undefined ? {} : { movedFrom }), ...(receipt === undefined ? {} : { receipt }), ...(marks ? { mark: marked } : {}),
       ...(end === undefined ? {} : { ended: { day: end, toldOn: heard ?? end, how: fails ? 'failed' : cancelled ? 'cancelled' : 'returned', named, own, amount } }),
     });
-    if (end !== undefined && tries < 3 && chance(0.7)) transfer(month, offBill(addDays(end, between(1, 7))), cents, false, tries + 1);
+    if (end !== undefined && tries < 3 && chance(0.7)) transfer(month, offBill(addDays(end, weekly ? between(0, 3) : between(1, 7))), cents, false, tries + 1);
   };
   for (const m of MONTHS) {
-    const bill = billOf(m);
+    const bill = billOf(m, weekly);
     plans.push({ day: bill, rank: 0, tells: () => '', moves: (a) => charge(a, m, 10000) });
     if (m === 'Z') break;
-    if (chance(0.15)) {
+    if (!weekly && chance(0.15)) {
       const to = addDays(DUE[m], between(8, 20));
       deferred.push(m);
       plans.push({ day: addDays(DUE[m], -between(1, 5)), rank: 6, tells: () => `Df(${m},${to})` });
@@ -131,7 +139,14 @@ export function history(seed: number): History {
     if (chance(0.12)) continue;   // not paid: the next bill says so
     const auto = autopay && chance(0.8);
     const parts = !auto && chance(0.15) ? (chance(0.5) ? [4000, 6000] : [5000, 5000]) : [10000];
-    for (const cents of parts) transfer(m, addDays(bill, auto ? between(11, 14) : chance(0.2) ? between(24, 36) : between(2, 22)), cents, auto, 1);
+    const day = (): string => offBill(addDays(bill, weekly ? between(0, 7) : auto ? between(11, 14) : chance(0.2) ? between(24, 36) : between(2, 22)));
+    for (const cents of parts) transfer(m, day(), cents, auto, 1);
+    // A few pay twice within five days, and both may come back, as from an empty account.
+    if (!auto && chance(0.1)) {
+      const first = day();
+      transfer(m, first, 10000, false, 3, 0.6);
+      transfer(m, offBill(addDays(first, between(0, 5))), 10000, false, 3, 0.6);
+    }
   }
   const months = new Set(plans.filter((p) => p.rank === 0).map((p) => p.day));
   // Each day in turn: the bill first, as the account stands then, and then what the day brings.
@@ -139,7 +154,7 @@ export function history(seed: number): History {
     .filter((p) => p.day <= '2026-12-10').map((p): Told => ({
       day: p.day, tells: months.has(p.day) && p.rank === 0 ? 'bill' : p.tells(), ...(p.moves === undefined ? {} : { moves: p.moves }), ...(p.answer === undefined ? {} : { answer: p.answer }),
     }));
-  return { seed, kind, events, transfers, deferred };
+  return { seed, kind, weekly, events, transfers, deferred };
 }
 
 /** Where a history has come to: the biller's account, and what BillTap has. */
@@ -159,35 +174,35 @@ export interface Reached {
 
 /** Plays a history through `decide`, one email or act at a time. */
 export function playHistory(h: History, visit: (at: Reached) => void, check = false): void {
-  let told = opening({ months: AUTUMN_FOUR, kind: h.kind }), account: Account = NEW_ACCOUNT;
+  const four = Object.fromEntries(MONTHS.map((m) => [m, dueOf(m, h.weekly)]));
+  let told = opening({ months: four, kind: h.kind, weekly: h.weekly }), account: Account = NEW_ACCOUNT;
   let rules: string[] = [];
   const steps: string[] = [], open = new Map<string, number>();
   for (const e of h.events) {
     if (!open.has(e.day)) open.set(e.day, ORDER.filter((m) => (account.open[m] ?? 0) > 0 || (h.deferred.includes(m) && account.open[m] !== undefined)).length);
     account = e.moves === undefined ? account : e.moves(account);
-    const bill = MONTHS.find((m) => billOf(m) === e.day);
+    const bill = MONTHS.find((m) => billOf(m, h.weekly) === e.day);
     const tells = e.tells !== 'bill' || bill === undefined ? e.tells
       : `S(${bill},${e.day},${account.open[bill]},pd ${owed(account, ORDER.slice(0, ORDER.indexOf(bill)))})`;
     if (tells !== '') {
       rules = [];
       steps.push(tells);
       for (const x of parseSteps(tells)) {
-        const played = play(told, x, AUTUMN_FOUR, check);
+        const played = play(told, x, four, check);
         told = played.state;
         rules.push(...played.proposals.flatMap((p) => [p.ruleId, ...p.cards.map((c) => c.kind)]));
       }
       if (e.answer !== undefined && rules.includes('R9.ask')) {
         const answer = e.answer(told);
-        told = parseSteps(answer).reduce((s, x) => play(s, x, AUTUMN_FOUR, check).state, told);
+        told = parseSteps(answer).reduce((s, x) => play(s, x, four, check).state, told);
         steps.push(answer);
       }
     }
     const says = Object.fromEntries(ORDER.filter((m) => account.open[m] !== undefined)
-      .map((m) => [m, combinedOf(lettersOf(told, AUTUMN_FOUR).get(m) ?? '', told)?.remainingCents ?? 0]));
+      .map((m) => [m, combinedOf(lettersOf(told, four).get(m) ?? '', told)?.remainingCents ?? 0]));
     visit({ history: h, steps: steps.slice(), day: e.day, account, told, rules, says, openOn: (day) => open.get(day) ?? 0 });
   }
 }
-const AUTUMN_FOUR = { M: DUE.M, K: DUE.K, N: DUE.N, Z: DUE.Z };
 
 const daysApart = (a: string, b: string): number => Math.abs(dayNumber(a) - dayNumber(b));
 /** What BillTap is short of: what the biller is owed over the months it has billed, less the higher figures together. */
@@ -202,8 +217,9 @@ export type Limit = 'a bounce of a payment that BillTap has no record of (X69)' 
   | 'an autopay moved after a notice that fitted several open months, marked as paid (X42)'
   | 'an autopay that failed, marked on another month than its own (A33)'
   | 'the failure of an autopay announced after its month was marked as paid (X42)'
-  | 'a bounce of one of two equal payments that a mark may be (X79)'
   | 'a receipt that fits the mark of a payment that came back (X71)'
+  | 'a bounce that gives only a number, read before its receipt (X69)'
+  | 'a mark that the receipt of another equal payment was taken for (X79)'
   | 'the failure of an autopay whose notice fitted several open months (X42, X69)'
   | 'a receipt taken for an autopay whose failure had not been told yet (X42)';
 
@@ -215,9 +231,9 @@ const toldBy = (t: Transfer, day: string): boolean =>
  * The months that the payments told before a day leave open, each on the month it was marked or meant for. One made within five
  * days of a later month's bill may be in that bill's past due or not, so its month may read open.
  */
-const openByRecord = (h: History, day: string): number => MONTHS.filter((m) => billOf(m) <= day && 10000 > h.transfers
+const openByRecord = (h: History, day: string): number => MONTHS.filter((m) => billOf(m, h.weekly) <= day && 10000 > h.transfers
   .filter((t) => toldBy(t, addDays(day, -1)) && (t.ended === undefined || t.ended.toldOn > day) && (t.mark?.month ?? t.month) === m &&
-    !MONTHS.some((n) => billOf(n) > billOf(m) && billOf(n) <= day && daysApart(t.day, billOf(n)) <= 5)).reduce((x, t) => x + t.cents, 0)).length;
+    !MONTHS.some((n) => billOf(n, h.weekly) > billOf(m, h.weekly) && billOf(n, h.weekly) <= day && daysApart(t.day, billOf(n, h.weekly)) <= 5)).reduce((x, t) => x + t.cents, 0)).length;
 
 /** The first day that BillTap has a payment dated: a mark may be of the day it was ordered. */
 const known = (t: Transfer): string => (t.mark !== undefined && t.mark.day < t.day ? t.mark.day : t.day);
@@ -225,6 +241,11 @@ const known = (t: Transfer): string => (t.mark !== undefined && t.mark.day < t.d
 /** An autopay whose first notice fitted several open months and is kept nowhere: the next one puts it on the month its mark left open. */
 const misplaced = (h: History, t: Transfer, openOn: Reached['openOn']): boolean => t.movedFrom !== undefined && t.mark !== undefined &&
   t.ended?.how !== 'failed' && t.ended?.how !== 'cancelled' && (openOn(t.noticed ?? '') > 1 || openByRecord(h, t.noticed ?? '') > 1);
+
+/** Whether a payment is one of two equal ones within days of each other, where the other's receipt came first and was taken for the mark. */
+const markTaken = (h: History, t: Transfer): boolean => h.transfers.some((u) => u.mark !== undefined && h.transfers.some((o) => o !== u && (t === u || t === o) &&
+  o.cents === u.cents && o.receipt !== undefined && u.mark !== undefined && o.receipt.toldOn >= u.mark.toldOn && daysApart(o.day, u.mark.day) <= 5 &&
+  (u.receipt === undefined || o.receipt.toldOn <= u.receipt.toldOn) && !(o.mark !== undefined && o.mark.toldOn <= o.receipt.toldOn && daysApart(o.mark.day, o.day) < daysApart(u.mark.day, o.day))));
 
 /** Why BillTap may not know which payment came back; none where the email and the record name it. */
 function unknownBounce(h: History, t: Transfer, openOn: Reached['openOn'], at?: string): Limit | undefined {
@@ -255,8 +276,13 @@ function unknownBounce(h: History, t: Transfer, openOn: Reached['openOn'], at?: 
   const sameDays = (a: string | undefined, b: string): boolean => a !== undefined && daysApart(a, b) <= 5;
   const near = h.transfers.filter((o) => o !== t && o.cents === t.cents && o.day !== t.day && toldBy(o, at ?? end.day));
   if (twice && near.some((o) => o.receipt !== undefined && o.receipt.toldOn > end.day && sameDays(t.mark?.day, o.day))) return 'a receipt that fits the mark of a payment that came back (X71)';
-  const shared = receipt && near.some((o) => sameDays(t.mark?.day, o.day) || sameDays(o.mark?.day, t.day)) ? 'a bounce of one of two equal payments that a mark may be (X79)' as const : undefined;
-  if (end.named) return shared;
+  // The bounce of an unknown payment, with no number, was taken for this one, so this one's own says nothing new.
+  const spent = h.transfers.some((o) => o !== t && o.cents === t.cents && o.ended?.how === 'returned' && !o.ended.named && o.ended.day >= t.day && o.ended.day <= end.day &&
+    (!toldBy(o, o.ended.day) || (o.receipt === undefined && o.mark !== undefined && daysApart(o.mark.day, t.day) <= 5)));
+  if (spent) return 'a bounce of a payment that BillTap has no record of (X69)';
+  // A number names the payment only where its receipt came first.
+  if (end.named && (receipt || end.how === 'failed')) return receipt && markTaken(h, t) ? 'a mark that the receipt of another equal payment was taken for (X79)' : undefined;
+  if (end.named && !end.amount) return 'a bounce that gives only a number, read before its receipt (X69)';
   // Another payment of that amount within 35 days: one that stands, for all BillTap knows, one that ended within five days, or
   // an autopay that never went out (A36).
   const other = twice || misplaced(h, t, openOn) || h.transfers.some((o) => o !== t && o.cents === t.cents && known(o) <= end.day && Math.min(daysApart(known(o), end.day), daysApart(o.day, end.day)) <= 35 && (
@@ -266,7 +292,7 @@ function unknownBounce(h: History, t: Transfer, openOn: Reached['openOn'], at?: 
       (o.mark !== undefined && o.mark.month !== o.month) ||
       (o.ended.day < end.day && unknownBounce(h, o, openOn) !== undefined)))));
   if (other) return 'a bounce that fits several payments (X71)';
-  if (shared !== undefined) return shared;
+  if (markTaken(h, t)) return 'a mark that the receipt of another equal payment was taken for (X79)';
   // The watch of a mark counts from its own day, and ends 14 days after it at the earliest.
   return t.mark !== undefined && known(t) < t.day && daysApart(known(t), end.day) > 14 ? 'a bounce after the watch of a payment marked when it was ordered (X69)' : undefined;
 }
@@ -277,7 +303,7 @@ function unknownBounce(h: History, t: Transfer, openOn: Reached['openOn'], at?: 
  * paid (X71).
  */
 export function limitOf(at: Reached): string | undefined {
-  const bills = MONTHS.map(billOf).filter((d) => d <= at.day);
+  const bills = MONTHS.map((m) => billOf(m, at.history.weekly)).filter((d) => d <= at.day);
   const why = at.history.transfers.flatMap((t) => {
     const end = t.ended?.day;
     const since = (from: string, to: string): boolean => at.history.transfers.some((o) => o.day > from && o.day <= to && toldBy(o, at.day));
@@ -292,9 +318,8 @@ export function limitOf(at: Reached): string | undefined {
   });
   const sum = (list: typeof why): number => list.reduce((x, w) => x + w.cents, 0);
   if (sum(why) < shortOf(at)) return undefined;
-  // Only the limits it takes: one that the others explain without is none, two equal payments before any other.
-  const needed = why.slice().sort((a, b) => Number(b.limit.includes('X79')) - Number(a.limit.includes('X79')))
-    .reduce((left, w) => (sum(left) - w.cents >= shortOf(at) ? left.filter((x) => x !== w) : left), why);
+  // Only the limits it takes: one that the others explain without is none.
+  const needed = why.reduce((left, w) => (sum(left) - w.cents >= shortOf(at) ? left.filter((x) => x !== w) : left), why);
   return [...new Set(needed.map((w) => w.limit))].sort().join(' + ');
 }
 

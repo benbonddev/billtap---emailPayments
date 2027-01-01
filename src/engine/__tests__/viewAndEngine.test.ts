@@ -1,5 +1,5 @@
 // The view and the engine agree (Slice 5; B3): after every email and every change of the histories of C18-12 (68) to (73) and
-// (80) to (84), of S-87 and of S-88, `combineCycle` over the view that is handed over gives the same `CombinedCycle` as the engine has, and each
+// (80) to (84) and of S-87 to S-89, `combineCycle` over the view that is handed over gives the same `CombinedCycle` as the engine has, and each
 // new pair of figures brought one question (`playAsking` refuses any other number). The short histories run the same check
 // (`shortHistories.test.ts`). Each mark of the hand-over is then left out in turn.
 
@@ -11,6 +11,7 @@ import { S85 } from './rowsS85';
 import { S86 } from './rowsS86';
 import { S87 } from './rowsS87';
 import { S88 } from './rowsS88';
+import { S89 } from './rowsS89';
 import { asB3Says, disagreements } from './viewAgrees';
 import type { HandOver } from './viewAgrees';
 
@@ -25,7 +26,7 @@ function statesOf({ kind, row }: (typeof cases)[number]): EngineState[] {
   return [state, ...sectionsOf(row.events, kind).flatMap((s) => s.steps).map((step) => { state = playAsking(state, step, months).state; return state; })];
 }
 
-/** Every state that the emails and the user's steps of a row of S-87 or S-88 go through. */
+/** Every state that the emails and the user's steps of a row of S-87, S-88 or S-89 go through. */
 function mailStatesOf(events: string, kind: 'F' | 'V', more: Partial<Pick<(typeof S88)[number], 'card' | 'weekly'>> = {}): EngineState[] {
   const months = more.weekly ?? monthsNamed(events, 'M');
   let state = opening({ months, kind, ...(more.card === undefined ? {} : { card: more.card }), weekly: more.weekly !== undefined });
@@ -37,7 +38,7 @@ describe('[logic] the view and the engine agree (C18-12, B3)', () => {
     expect(statesOf(c).flatMap((s) => disagreements(s, handOver))).toEqual([]);
   });
 
-  it.each([...S87.map((row) => ({ ...row, card: undefined, weekly: undefined })), ...S88].flatMap((row) => row.kinds.map((kind) => ({ id: row.id, kind, row }))))('[$id] $kind: after every email', ({ kind, row }) => {
+  it.each([...S87.map((row) => ({ ...row, card: undefined, weekly: undefined })), ...S88, ...S89].flatMap((row) => row.kinds.map((kind) => ({ id: row.id, kind, row }))))('[$id] $kind: after every email', ({ kind, row }) => {
     const more = { ...(row.card === undefined ? {} : { card: row.card }), ...(row.weekly === undefined ? {} : { weekly: row.weekly }) };
     expect(mailStatesOf(row.events, kind, more).flatMap((s) => disagreements(s, handOver))).toEqual([]);
   });

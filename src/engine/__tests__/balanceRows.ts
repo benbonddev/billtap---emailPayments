@@ -7,7 +7,7 @@ import type { Change, ClaimView, CombinedCycle, DecideInput, DecisionProposal, E
 import type { HostBill, HostOccurrence } from '../../ports/host';
 import type { CycleState, PaymentAttempt } from '../../records/records';
 import { encode, decodeStored } from '../../records/codec';
-import { combinedOf } from '../combine';
+import { combinedOf, cycleFacts, emailHeldByBilltap } from '../combine';
 import { balanceAnswer, balanceQuestion, closuresThatFall, decide } from '../decide';
 import type { BalanceQuestion } from '../decide';
 import { displace } from '../displace';
@@ -268,8 +268,9 @@ function byUser(s: EngineState, step: Step, months: Months): EngineState | undef
     case 'Move': return withOccurrence(s, key, (o) => { o.dueDate = day(b); o.deferred = true; });
     // The user defers a month: the biller's due date stays what it was.
     case 'Df': return withOccurrence(s, key, (o) => { o.originalDueDate = o.originalDueDate ?? o.dueDate; o.dueDate = day(b); o.deferred = true; });
-    // "Same payment": the receipt is the one of the user's entry `b`, and the entry keeps its number.
-    case 'Same': return renamed(applyChanges(s, [{
+    // "Same payment": the receipt is the one of the user's entry `b`, and the entry keeps its number. An email payment that the
+    // entry is paired with is that payment too, whatever its number, so it is linked to it (A41).
+    case 'Same': return renamed(applyChanges(linkedPair(s, key, b), [{
       kind: 'put_overlay', local: 0, billId: key.slice(0, key.indexOf('@')), paymentId: b, status: 'confirmed', evidenceIds: [],
       ...(c === '' ? {} : { confirmationNumber: c.slice(1) }),
     }], 0), `same-${b}-${c.slice(1)}`);
@@ -301,6 +302,13 @@ function byUser(s: EngineState, step: Step, months: Months): EngineState | undef
     };
     default: return undefined;
   }
+}
+
+/** The email payment that an entry is paired with, linked to it. */
+function linkedPair(s: EngineState, key: string, paymentId: string): EngineState {
+  const o = s.host.flatMap((x) => x.occurrences).find((x) => x.key === key);
+  const pair = o === undefined ? undefined : [...emailHeldByBilltap(o, cycleFacts(key, s))].find(([, p]) => p === paymentId)?.[0];
+  return pair === undefined ? s : { ...s, attempts: s.attempts.map((x) => (x.id === pair ? { ...x, linkedPaymentId: paymentId } : x)) };
 }
 
 function keptStatement(s: EngineState, key: string, on: string, cents: number): Change[] {

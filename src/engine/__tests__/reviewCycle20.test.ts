@@ -3,39 +3,11 @@
 // and every decision is stored, read back and decided again (`balanceRows.ts`).
 
 import { decodeStored, encode } from '../../records/codec';
-import { combinedOf } from '../combine';
-import type { EngineState } from '../types';
-import { figures, lettersIn, lettersOf, monthsNamed, opening, parseSteps, playAsking } from './balanceRows';
-import type { Months, Played } from './balanceRows';
+import { figures, lettersIn, monthsNamed } from './balanceRows';
+import type { Played } from './balanceRows';
+import { counts, did, last, monthsOf, owes, questions, read } from './mailRows';
 import { S88 } from './rowsS88';
 import type { MoreRow } from './rowsS88';
-
-type Kind = MoreRow['kinds'][number];
-const monthsOf = (row: MoreRow): Months => row.weekly ?? monthsNamed(row.events, 'M');
-
-function read(row: MoreRow, kind: Kind): Played[] {
-  const months = monthsOf(row);
-  let state = opening({ months, kind, ...(row.card === undefined ? {} : { card: row.card }), ...(row.weekly === undefined ? {} : { weekly: true }) });
-  return parseSteps(row.events).map((step) => {
-    const played = playAsking(state, step, months);
-    state = played.state;
-    return played;
-  });
-}
-const last = <T>(list: readonly T[]): T => list[list.length - 1] as T;
-const owes = (row: MoreRow, s: EngineState, want: string): string => figures(s, monthsOf(row), lettersIn(want));
-const counts = (row: MoreRow, s: EngineState): number => combinedOf(lettersOf(s, monthsOf(row)).get('K') as string, s)?.countedPayments.length ?? -1;
-/** The questions an email asks about a payment. */
-const questions = (p: Played): string[] => p.proposals.flatMap((x) => x.cards).map((c) => c.kind).filter((k) => k !== 'payment_row' && k !== 'balance_check');
-
-/** What an email did: it asks about a payment and records none; it reopened a month; it tells something; or it is silent. */
-function did(p: Played): string {
-  const events = p.proposals.flatMap((x) => x.effects);
-  const records = p.proposals.flatMap((x) => x.changes).some((c) => c.kind === 'create_attempt' || c.kind === 'put_overlay');
-  if (questions(p).length > 0) return records ? 'asks and records' : 'asks';
-  if (p.proposals.some((x) => x.outcome === 'reopen') && events.some((e) => e.priority === 'high')) return 'reopened';
-  return events.some((e) => e.priority !== 'silent') ? 'tells' : 'silent';
-}
 
 const cases = S88.flatMap((row) => row.kinds.map((kind) => ({ id: row.id, kind, row })));
 

@@ -132,6 +132,22 @@ export function autopaySpan(scheduledOn: CivilDate, noticeSentAt: Instant | unde
   return { from: notice < near_ ? notice : near_, through: addDays(scheduledOn, 5) };
 }
 
+/**
+ * Whether the user's entry and a payment that an email reports bear different confirmation numbers: then they are never one
+ * transfer (03 "Same payment"; A41). `numbers` are all that the entry goes by; where one of them is the email's, or either
+ * side has none, they do not conflict. Every place that ties an entry to a receipt or an email payment asks this.
+ */
+export const numbersConflict = (numbers: readonly string[], number: string | undefined): boolean =>
+  number !== undefined && numbers.length > 0 && !numbers.includes(number);
+
+/** The confirmation numbers an entry goes by: that kept from its emails (A32), and that of the payment it is linked to. */
+export function entryNumbers(state: EngineState, billId: string, paymentId: PaymentId): string[] {
+  return [
+    ...state.overlays.filter((o) => o.billId === billId && o.paymentId === paymentId).map((o) => o.confirmationNumber),
+    ...state.attempts.filter((a) => a.billId === billId && a.linkedPaymentId === paymentId).map((a) => a.confirmationNumber),
+  ].filter((n) => n !== undefined);
+}
+
 /** Two payments are one transfer when their amounts are equal and their dates within 5 days (03 "How emails relate"). */
 export function withinDays(a: CivilDate, b: CivilDate, days: number): boolean {
   return Math.abs(dayNumber(a) - dayNumber(b)) <= days;
@@ -793,9 +809,20 @@ export function recordedFacts(key: OccurrenceKey, state: EngineState): EmailCycl
       });
     if (needsPlacing.length > 0) facts.needsPlacing = needsPlacing;
   }
-  const manual = state.pending
+  const recorded = state.pending
     .filter((p) => p.occurrence === key && p.state === 'recorded' && p.result?.paymentId !== undefined)
     .map((p) => ({ paymentId: p.result?.paymentId as PaymentId, notLinkableTo: p.countedEmailPayments }));
+  // An entry is not linkable to a payment of another number either, whatever its amount and day (A41).
+  const apart = (found?.occurrence.payments ?? []).flatMap((p) => {
+    const numbers = entryNumbers(state, found?.billId ?? '', p.paymentId);
+    const refs = numbers.length === 0 ? [] : state.attempts
+      .filter((a) => a.billId === found?.billId && a.linkedPaymentId !== p.paymentId && numbersConflict(numbers, a.confirmationNumber)).map((a) => a.id);
+    return refs.length === 0 ? [] : [{ paymentId: p.paymentId, notLinkableTo: refs }];
+  });
+  const manual = [
+    ...recorded.map((m) => ({ ...m, notLinkableTo: [...new Set([...m.notLinkableTo, ...apart.flatMap((x) => (x.paymentId === m.paymentId ? x.notLinkableTo : []))])] })),
+    ...apart.filter((x) => !recorded.some((m) => m.paymentId === x.paymentId)),
+  ];
   if (manual.length > 0) facts.manualPayments = manual;
   const marks = found === undefined ? [] : rowsOf(found.occurrence, facts).billtap.filter((r) => rowCounts(r) && autopays.some((x) =>
     r.amountCents === x.amountCents && r.paidOn >= x.from && r.paidOn <= x.through &&
