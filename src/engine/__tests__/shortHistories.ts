@@ -18,14 +18,14 @@ export interface Reached {
   readonly steps: readonly string[];
   readonly day: number;
   readonly account: Account;
-  /** The same by month as the user's answer divides it, until a dated bill says what is left of each. */
+  /** The same by month as the user's answer divides it, until a dated bill or notice says what is left. */
   readonly share: Account | null;
   /** What BillTap holds, and what it would hold without the emails that only gave something again. */
   readonly told: EngineState;
   readonly plain: EngineState | null;
   readonly sent: readonly Sent[];
   /** Payments on record that stand, and one the biller has that BillTap was not told of yet. */
-  readonly standing: readonly { readonly name: string; readonly month: Month; readonly cents: number; readonly on: number }[];
+  readonly standing: readonly { readonly name: string; readonly month: Month; readonly cents: number; readonly on: number; readonly ahead?: true }[];
   readonly unrecorded?: { readonly name: string; readonly month: Month; readonly cents: number; readonly on: number };
   readonly skipped: ReadonlySet<Month>;
   /** On a bill that varies BillTap doesn't know what a month costs. */
@@ -44,6 +44,13 @@ export interface Reached {
    * two older ones are open.
    */
   readonly paidOther: PaidOther;
+  /** The same of payments recorded on a month whose bill was not out yet. */
+  readonly paidAhead: PaidOther;
+  /**
+   * New charges of a month that the emails show in no amount of their own: what its bill rose by was hidden by money recorded
+   * on a later month, as far as that had paid it.
+   */
+  readonly hidden: Readonly<Partial<Record<Month, number>>>;
   /** A payment that was on no record when a $0.00 counted it, and has not been put on its own day since: on a later one it tells nothing of that $0.00. */
   readonly unseen: number;
   /**
@@ -60,6 +67,14 @@ type PaidOther = Readonly<Partial<Record<`${Month} ${Month}`, number>>>;
 const toldOf = (paid: PaidOther, months: readonly Month[]): PaidOther =>
   Object.fromEntries(Object.entries(paid).filter(([k]) => !months.some((m) => k.endsWith(m))));
 
+/** What a dated bill or notice leaves of the two: nothing for the months it speaks of. */
+const saidOf = (at: Reached, months: readonly Month[]): Pick<Reached, 'paidOther' | 'paidAhead'> =>
+  ({ paidOther: toldOf(at.paidOther, months), paidAhead: toldOf(at.paidAhead, months) });
+
+/** With what a payment had paid of other months than its own. */
+const withWhatItPaid = (at: Reached, p: Reached['standing'][number], so_far: PaidOther): PaidOther => ORDER.filter((m) => m !== p.month)
+  .reduce<PaidOther>((o, m) => ({ ...o, [`${p.month} ${m}`]: (o[`${p.month} ${m}`] ?? 0) + paidOn(at.account, p.name, [m]) }), so_far);
+
 const lateBut = (late: Reached['sentLate'], month: Month): Reached['sentLate'] =>
   Object.fromEntries(Object.entries(late).filter(([m]) => m !== month));
 
@@ -69,9 +84,9 @@ const wordsMoved = (words: Words, month: Month, cents: number): Words =>
 
 /** The stated limits by which a history may read too low (C12, "Limits, stated"), as the history itself shows them. */
 export type Limit = 'a return dated on a bill\'s day' | 'a payment on record for a later day than a bill that counts it' | 'a charge under a $0.00'
-  | 'a payment recorded on a month whose bill is not out yet (X68)' | 'an older month that a payment of the skipped one had paid'
+  | 'a charge that no email named hides a part' | 'two payments ahead' | 'a skipped month\'s payment had paid the next month, and the next one\'s the skipped' | 'an older month that a payment of the skipped one had paid'
   | 'an answer for one month alone' | 'a month\'s price that BillTap doesn\'t know' | 'a payment that BillTap never saw'
-  | 'a payment recorded on an older month had paid a later one (X68, form g)' | 'the past due of a bill sent after its own due date (X75)';
+  | 'the past due of a bill sent after its own due date (X75)';
 export type Limits = Readonly<Partial<Record<Limit, number>>>;
 const plus = (limits: Limits, limit: Limit, cents: number): Limits => (cents <= 0 ? limits : { ...limits, [limit]: (limits[limit] ?? 0) + cents });
 
@@ -139,8 +154,8 @@ const pastDueOf = (at: Reached, e: Sent, day = e.on, way: Way = 'dated'): Pick<R
   return { words: before === undefined ? at.words : { ...at.words, [`${before} told`]: e.pastDue } };
 };
 /**
- * A word that a skipped month is owed brings it back; its own bill does not (C12, "A month the user skipped"), nor does an
- * amount past due given before in an email with no date (rule 9).
+ * A word that a skipped month is owed brings it back; its own bill does not (C12, "A month the user skipped"), but for one
+ * of $0.00, which closes it in the skip's place, nor does an amount past due given before in an email with no date (rule 9).
  */
 const shownOwing = (at: Reached, e: Sent, way: Way): ReadonlySet<Month> => {
   const of = e.notice === true ? e.of : older(e.of).pop(), cents = e.notice === true ? e.cents : e.pastDue;
@@ -154,6 +169,9 @@ const recorded = (at: Reached, m: Month): number => (at.account.charged[m] ?? 0)
 const mayOwe = (at: Reached, m: Month): number => (older(m).some((o) => at.skipped.has(o)) ? at.account.charged[m] ?? 0 : recorded(at, m));
 const standingOn = (at: Reached, m: Month): number => at.standing.filter((p) => p.month === m).reduce((x, p) => x + p.cents, 0);
 
+/** What payments recorded on later months have paid of a month. */
+const paidByLater = (at: Reached, m: Month): number => at.standing.filter((p) => later(m).includes(p.month)).reduce((t, p) => t + paidOn(at.account, p.name, [m]), 0);
+
 const monthOf = (key: string): Month => ORDER.find((m) => keyOf(AUTUMN, m) === key) as Month;
 
 export const step = {
@@ -162,9 +180,8 @@ export const step = {
     return {
       name: `${name} ${cents} on ${month} ${text(day)}`, day, tells: `${name}=P(${month},${text(day)},${cents})`, moves: (a) => pay(a, name, cents),
       next: {
-        standing: [...at.standing, { name, month, cents, on: day }],
+        standing: [...at.standing, { name, month, cents, on: day, ...(billed(at, month) ? {} : { ahead: true as const }) }],
         words: wordsMoved(at.words, month, -cents), nearOddBill: at.nearOddBill + (at.sent.some((e) => (e.odd === true && e.on <= day && day - e.on <= 5) || (e.notice === true && e.on === day)) ? cents : 0),
-        ...(billed(at, month) ? {} : { limits: plus(at.limits, 'a payment recorded on a month whose bill is not out yet (X68)', cents) }),
       },
     };
   },
@@ -188,7 +205,7 @@ export const step = {
     next: {
       words: wordsMoved(at.words, p.month, p.cents),
       standing: at.standing.filter((x) => x !== p),
-      paidOther: ORDER.filter((m) => m !== p.month).reduce<PaidOther>((o, m) => ({ ...o, [`${p.month} ${m}`]: (o[`${p.month} ${m}`] ?? 0) + paidOn(at.account, p.name, [m]) }), at.paidOther),
+      paidOther: withWhatItPaid(at, p, at.paidOther), ...(p.ahead === true ? { paidAhead: withWhatItPaid(at, p, at.paidAhead) } : {}),
       sent: at.sent.map((e) => (e.on === day ? { ...e, odd: true as const } : e)),
       limits: plus(at.limits, 'a return dated on a bill\'s day', at.sent.some((e) => e.on === day) ? p.cents : 0),
     },
@@ -201,7 +218,8 @@ export const step = {
     return [{
       name: `bill of ${month}${cents === 0 ? '' : `, ${cents} more`}, ${way} ${text(day)}: ${e.cents}, ${e.pastDue} past due`, day, tells: emailText(e, day, way), moves: more,
       next: {
-        ...(way === 'dated' ? { share: null, paidOther: toldOf(at.paidOther, [month, ...(older(month).filter((m) => (account.open[m] ?? 0) > 0).length > 1 ? [] : older(month))]) } : {}), words: { ...pastDueOf(at, e, day, way).words, [`${month} own`]: e.cents }, sent: [...at.sent, e], skipped: shownOwing(at, e, way), limits: plus(at.limits, 'a charge under a $0.00', e.cents === 0 && at.account.charged[month] !== undefined ? cents : 0),
+        ...(way === 'dated' ? { share: null, ...saidOf(at, [month, ...(older(month).filter((m) => (account.open[m] ?? 0) > 0).length > 1 ? [] : older(month))]) } : {}), words: { ...pastDueOf(at, e, day, way).words, [`${month} own`]: e.cents }, sent: [...at.sent, e], skipped: new Set([...shownOwing(at, e, way)].filter((m) => m !== month || e.cents > 0)), limits: plus(at.limits, 'a charge under a $0.00', e.cents === 0 && at.account.charged[month] !== undefined ? cents : 0),
+        ...(cents === 0 || at.account.charged[month] === undefined ? {} : { hidden: { ...at.hidden, [month]: (at.hidden[month] ?? 0) + Math.min(cents, paidByLater(at, month)) } }),
         ...(way === 'dated' ? { sentLate: lateBut(at.sentLate, month) } : {}), unseen: e.cents === 0 ? at.unrecorded?.cents ?? at.unseen : at.unseen,
       },
     }];
@@ -210,7 +228,7 @@ export const step = {
     const cents = at.account.open[month] ?? 0;
     if (cents === 0 || day <= DUE[month] || day > DUE[month] + 31) return [];
     const e: Sent = { of: month, on: day, notice: true, cents, pastDue: 0 };
-    return [{ name: `notice of ${month} ${text(day)}: ${cents}`, day, tells: emailText(e, day, 'dated'), next: { sent: [...at.sent, e], sentLate: lateBut(at.sentLate, month), paidOther: toldOf(at.paidOther, [month]), words: { ...at.words, [`${month} told`]: cents }, skipped: shownOwing(at, e, 'dated') } }];
+    return [{ name: `notice of ${month} ${text(day)}: ${cents}`, day, tells: emailText(e, day, 'dated'), next: { share: null, sent: [...at.sent, e], sentLate: lateBut(at.sentLate, month), ...saidOf(at, [month]), words: { ...at.words, [`${month} told`]: cents }, skipped: shownOwing(at, e, 'dated') } }];
   },
   /** An earlier email once more, with no date at all or with only its due date. */
   again: (at: Reached, day: number, ways: readonly Way[]): Move[] => {
@@ -265,7 +283,7 @@ const first = (at: Reached): Move[] => step.bill(at, 1, 'K', 10000);
 export function begin(kind: Kind, bill: string): Reached {
   const months = monthsOf(kind);
   let at: Reached = {
-    steps: [], day: 1, account: NEW_ACCOUNT, share: null, told: opening({ months, kind: bill }), plain: null, sent: [], standing: [], words: {}, skipped: new Set(), varies: bill.startsWith('V'), answered: false, limits: {}, paidOther: {}, unseen: 0, sentLate: {}, nearOddBill: 0,
+    steps: [], day: 1, account: NEW_ACCOUNT, share: null, told: opening({ months, kind: bill }), plain: null, sent: [], standing: [], words: {}, skipped: new Set(), varies: bill.startsWith('V'), answered: false, limits: {}, paidOther: {}, paidAhead: {}, hidden: {}, unseen: 0, sentLate: {}, nearOddBill: 0,
   };
   for (const move of kind.start?.steps ?? [first]) at = after(kind, at, move(at)[0] as Move);
   return { ...at, steps: [] };
@@ -311,16 +329,24 @@ export const monthByMonth = (at: Reached): number => ORDER.filter((m) => billed(
 export function limitOf(at: Reached, j: Judged): string | undefined {
   const of = (skipped: boolean, side: (m: Month) => Month[]): number => ORDER.filter((m) => at.skipped.has(m) === skipped)
     .reduce((t, m) => t + side(m).reduce((x, other) => x + (at.paidOther[`${m} ${other}`] ?? 0), 0), 0);
-  // The later month's own bill was lower by money that went back. Where the user skipped the month that money was recorded on,
-  // BillTap asks about the next one (rule 14) as far as payments stand on it. X68's form is what it is short of beyond them.
-  const ofLater = ORDER.filter((m) => at.skipped.has(m)).flatMap((m) => later(m).map((o) =>
-    Math.min(at.paidOther[`${m} ${o}`] ?? 0, Math.max(0, (at.account.open[o] ?? 0) - standingOn(at, o))))).reduce((t, cents) => t + cents, 0);
+  const sum = (each: (m: Month) => number): number => ORDER.reduce((t, m) => t + each(m), 0);
+  const cameBackOf = (m: Month, paid: PaidOther): number => later(m).reduce((t, n) => t + (paid[`${n} ${m}`] ?? 0), 0);
+  // What a payment recorded on a later month had paid of a month and came back, as far as a new charge hid it.
+  const underCharge = sum((m) => Math.min(cameBackOf(m, at.paidOther), at.hidden[m] ?? 0));
+  // One payment ahead came back that had paid a month; another, recorded on that month, had paid an older one, and BillTap
+  // counts it there.
+  const twice = sum((m) => Math.min(cameBackOf(m, at.paidAhead), at.standing.filter((p) => p.month === m && p.ahead === true).reduce((t, p) => t + paidOn(at.account, p.name, older(m)), 0)));
+  // As far as each of two payments had paid the other's month, BillTap has each on its own: what came back of the one recorded
+  // on the skipped month is that month's, and "a month the user skips owes nothing, whatever comes back of it".
+  const crossed = sum((m) => (at.skipped.has(m) ? Math.min(later(m).reduce((t, o) => t + (at.paidOther[`${m} ${o}`] ?? 0), 0), paidByLater(at, m)) : 0));
   // The past due that lands on the bill's own month is also a word since on what a payment of it had paid of the older one.
   const late = ORDER.filter((m) => at.sentLate[m] !== undefined);
   const more: readonly [Limit, number][] = [
     ['a month\'s price that BillTap doesn\'t know', at.varies ? of(false, later) : 0],
     ['an older month that a payment of the skipped one had paid', of(true, older)],
-    ['a payment recorded on an older month had paid a later one (X68, form g)', ofLater],
+    ['a charge that no email named hides a part', underCharge],
+    ['two payments ahead', twice],
+    ['a skipped month\'s payment had paid the next month, and the next one\'s the skipped', crossed],
     ['a payment that BillTap never saw', at.unseen],
     ['the past due of a bill sent after its own due date (X75)', late.reduce((t, m) => t + (at.sentLate[m] ?? 0) + older(m).reduce((x, o) => x + (at.paidOther[`${m} ${o}`] ?? 0), 0), 0)],
   ];
@@ -450,6 +476,42 @@ export const KINDS: readonly Kind[] = [
   },
 ];
 
+/** Money on record for a month whose bill is not out yet, each $0.00 of a later bill once more, and answers beside reminders. */
+export const AHEAD: readonly Kind[] = [
+  {
+    name: 'a payment recorded ahead', bills: ['F', 'V'], start: { months: ['K', 'N', 'Z'], steps: [first] }, days: [3, 6, 9, 14, 24, 33, 37, 42, 50],
+    moves: (at, d, wide) => {
+      const m = newest(at), ahead = later(m)[0] as Month;
+      return [
+        ...(paidTimes(at) < 3 ? [step.pay(at, d, ahead, 10000), step.pay(at, d, m, 10000)] : []), ...(paidTimes(at) < 2 ? [step.pay(at, d, ahead, 6000)] : []),
+        ...step.comesBack(at, d), ...(count(at, `bill of ${m}`) < 1 || wide ? step.bill(at, d, m, 0) : []), ...(d > NOVEMBER ? [] : november(at)),
+        ...(count(at, 'notice of K') === 0 ? step.notice(at, d, 'K') : []), ...step.answer(at, d),
+        ...(wide ? [...(count(at, 'more') < 1 ? step.bill(at, d, m, 4000) : []), ...step.skip(at, d, 'K')] : []),
+      ];
+    },
+  },
+  {
+    name: 'each $0.00 again on a later bill', bills: ['F', 'V'], days: [34, 36, 42, 45, 63, 66, 72],
+    start: { months: ['K', 'N', 'Z'], steps: [first, (at) => [step.pay(at, 5, 'K', 10000)], (at) => step.bill(at, NOVEMBER, 'N', 10000)] },
+    moves: (at, d, wide) => [
+      ...(paidTimes(at) < 3 ? [step.pay(at, d, newest(at), 10000)] : []), ...(wide && paidTimes(at) < 3 ? [step.pay(at, d, 'K', 10000)] : []), ...step.comesBack(at, d), ...step.unrecorded(at, d, 'K', 10000),
+      ...(count(at, 'bill of N') < 2 ? step.bill(at, d, 'N', 0) : []), ...(billed(at, 'Z') ? [] : step.bill(at, Math.max(d, DECEMBER), 'Z', 10000)),
+      ...(count(at, 'again') < 1 && d <= DUE.Z ? step.again(at, d, ['no date']) : []),
+    ],
+  },
+  {
+    name: 'an answer on the day of a reminder', bills: ['F', 'V'], days: [25, 25, 27, 34, 34, 39, 44],
+    start: { months: ['K', 'N'], steps: [first, (at) => [step.pay(at, 3, 'N', 10000)], (at) => step.bill(at, 10, 'K', 0)] },
+    moves: (at, d) => [
+      // Money of another month that comes back on the very day of the answer is not read both ways: the answer keeps the
+      // payments of its own month alone.
+      ...(at.steps.some((x) => x.startsWith('answer') && x.includes(`${text(d)}:`)) ? [] : step.comesBack(at, d)),
+      ...(count(at, 'again') < 2 ? step.again(at, d, ['due date']) : []), ...step.answer(at, d), ...(d > NOVEMBER ? [] : november(at)),
+      ...(paidTimes(at) < 2 ? [step.pay(at, d, 'K', 10000)] : []), ...(count(at, 'notice of K') === 0 ? step.notice(at, d, 'K') : []),
+    ],
+  },
+];
+
 /**
  * Debts that a payment splits into unequal parts, and what a skip or a second return then says of the next month: each kind
  * small, from a start of its own, so that five steps reach far.
@@ -531,7 +593,7 @@ export interface Run { readonly kind: Kind; readonly depth: number; readonly wid
  * amounts to five there too, where a month's own $0.00 follows two payments of one bill.
  */
 export const RUNS: readonly Run[] = [
-  ...KINDS.map((kind) => ({ kind, depth: 5, wide: false })), ...DOUBTS.map((kind) => ({ kind, depth: kind.depth ?? 5, wide: false })), ...KINDS.map((kind) => ({ kind: close(kind), depth: kind.name === 'repeated amounts' ? 5 : 4, wide: true })),
+  ...KINDS.map((kind) => ({ kind, depth: 5, wide: false })), ...[...DOUBTS, ...AHEAD].map((kind) => ({ kind, depth: kind.depth ?? 5, wide: false })), ...KINDS.map((kind) => ({ kind: close(kind), depth: kind.name === 'repeated amounts' ? 5 : 4, wide: true })),
 ];
 /** Those of `--deep`: every step, on both sets of days, to six; from three months billed and paid to five. */
-export const DEEP_RUNS: readonly Run[] = [...KINDS, ...KINDS.map(close), ...DOUBTS].map((kind) => ({ kind, depth: kind.start === THREE ? 5 : 6, wide: true }));
+export const DEEP_RUNS: readonly Run[] = [...KINDS, ...KINDS.map(close), ...DOUBTS, ...AHEAD].map((kind) => ({ kind, depth: kind.start === THREE ? 5 : 6, wide: true }));

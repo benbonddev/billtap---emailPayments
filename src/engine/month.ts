@@ -42,13 +42,14 @@ export interface EmailCycleFacts {
   readonly manualPayments?: readonly { readonly paymentId: PaymentId; readonly notLinkableTo: readonly string[] }[];
   readonly withdrawnPayments?: readonly { readonly ref: string; readonly amountCents: Cents; readonly effectiveDate: CivilDate; readonly withdrawnBy: 'undo' | 'remove' }[];
   readonly amountKind: HostBill['amount']['kind'];
-  /** What the month's own statements and the notices about it gave (C12); `again`: an email with no date gave it once more. */
+  /**
+   * What the month's own statements, the notices about it and the $0.00 past due of later bills gave (C12); `again`: an email
+   * with no date gave it once more.
+   */
   readonly figuresShown: readonly ShownFigure[];
   readonly answered?: UserAnswer;
   readonly refunds?: readonly RefundFact[];
   readonly laterWords?: readonly { readonly on: CivilDate; readonly exact?: true }[];
-  /** For a month whose $0.00 came with an email of a later month that may only repeat a bill: the day of the $0.00 left without it. */
-  readonly zeroAgainOf?: CivilDate | null;
 }
 
 /** The user's answer to the month's balance question, as it is kept. */
@@ -151,8 +152,9 @@ export interface Month {
   readonly trusted: Cents | undefined;
   readonly own: readonly Given[];
   readonly notices: readonly Given[];
-  /** The days of the $0.00s that a later month's statement gave it. */
+  /** The days of the $0.00s that a later month's statement gave it, and those of them that an email only gave again. */
   readonly zeros: readonly number[];
+  readonly zerosAgain: readonly number[];
   /** The balance it keeps. */
   readonly balance: { readonly cents: Cents; readonly on: number } | undefined;
   readonly answer: (Answer & { readonly least?: Cents; readonly most?: Cents }) | undefined;
@@ -256,11 +258,12 @@ const givenOf = (g: ShownFigure): Given[] => (g.asOf === undefined ? [] : [{
 export function monthOf(host: HostOccurrence, f: EmailCycleFacts, rows: Rows): Month {
   const payments = paidOf(f, rows);
   const own = f.figuresShown.filter((g) => g.own === true).flatMap(givenOf);
-  const notices = f.figuresShown.filter((g) => g.own !== true).flatMap(givenOf);
+  const told = f.figuresShown.filter((g) => g.own !== true).flatMap(givenOf);
+  const notices = told.filter((g) => g.cents > 0), clear = told.filter((g) => g.cents === 0);
   const balance = f.balanceAsOf === undefined ? undefined : { cents: f.balanceAsOf.amountCents, on: dayNumber(f.balanceAsOf.asOf) };
   const closedOn = f.closed?.asOf === undefined ? [] : [dayNumber(f.closed.asOf)];
   const a = f.answered;
-  const zeros = [...(balance?.cents === 0 && !(a?.amountCents === 0 && dayNumber(a.on) === balance.on) ? [balance.on] : []), ...closedOn];
+  const zeros = [...(balance?.cents === 0 && !(a?.amountCents === 0 && dayNumber(a.on) === balance.on) ? [balance.on] : []), ...closedOn, ...clear.map((g) => g.on)];
   return {
     payments,
     ...billSaid(host, f, rows, payments, own.some((g) => g.cents > 0)),
@@ -268,6 +271,7 @@ export function monthOf(host: HostOccurrence, f: EmailCycleFacts, rows: Rows): M
     own: own.filter((g) => g.cents === 0 || f.expected?.basis !== 'whole_bill'),
     notices,
     zeros: [...new Set(zeros)].filter((z) => !own.some((g) => g.cents === 0 && g.on === z)),
+    zerosAgain: clear.filter((g) => g.again).map((g) => g.on),
     balance,
     answer: a === undefined ? undefined : {
       cents: a.amountCents, on: dayNumber(a.on),
@@ -350,6 +354,8 @@ function noticesOf(m: Month): { balance: Given | undefined; unread: readonly Giv
   const live = m.notices.filter((n) => {
     if (a !== undefined && (n.on < a.on ? a.cents > 0 : n.on === a.on && (n.cents === a.cents || a.read(n.cents)))) return false;
     if (amounts.length > 1 && (amounts[amounts.length - 1] as Stated).on > n.on) return false;
+    // Nor once a later bill has shown nothing past due and a newer notice has come since.
+    if (m.zeros.some((z) => z > n.on && m.notices.some((x) => x.on > z))) return false;
     // A statement of the month's own after a $0.00 is what is owed since.
     return !zeros.some((z) => z > n.on && amounts.some((s) => s.on > z));
   });
@@ -446,11 +452,14 @@ export function withoutFigure(m: Month, g: Given): Month {
   };
 }
 
+/** A month without the $0.00 that a later bill of a day gave it. */
+export const withoutZero = (m: Month, on: number): Month => ({ ...m, zeros: m.zeros.filter((z) => z !== on) });
+
 /** Every way the figures given again may stand or fall: of up to three each combination, of more all, none and each alone. */
-function variantsOf(m: Month, zeroAgainOf: CivilDate | null | undefined): Month[] {
+function variantsOf(m: Month): Month[] {
   const given: ((x: Month) => Month)[] = [
     ...[...m.own, ...m.notices].filter((g) => g.again).map((g) => (x: Month): Month => withoutFigure(x, g)),
-    ...(zeroAgainOf === undefined ? [] : [(x: Month): Month => ({ ...x, zeros: zeroAgainOf === null ? [] : [dayNumber(zeroAgainOf)] })]),
+    ...m.zerosAgain.map((on) => (x: Month): Month => withoutZero(x, on)),
   ];
   const masks = given.length <= 3
     ? Array.from({ length: 2 ** given.length }, (_, i) => given.filter((_g, n) => (i >> n) % 2 === 1))
@@ -458,10 +467,13 @@ function variantsOf(m: Month, zeroAgainOf: CivilDate | null | undefined): Month[
   return masks.map((without) => without.reduce((x, f) => f(x), m));
 }
 
-/** Every way to read a month: with and without money another month left over, a refund that may be none of this bill's, and
- * a payment that came back on the day of the user's answer. */
+/**
+ * Every way to read a month: with the money of other months, with what of it came back or still stands alone, and with none;
+ * with a refund that may be none of this bill's and without it; and a payment that came back on the day of the user's answer.
+ */
 export function runsOf(m: Month, moves: Moves): Run[] {
-  const carried = moves.carried.length === 0 ? [[]] : [moves.carried, []];
+  const back = moves.carried.filter((p) => p.endedOn !== null), stands = moves.carried.filter((p) => p.endedOn === null);
+  const carried = [...(back.length > 0 && stands.length > 0 ? [moves.carried, back, stands] : moves.carried.length > 0 ? [moves.carried] : []), []];
   const credits = moves.credits.some((c) => c.either === true) ? [moves.credits, moves.credits.filter((c) => c.either !== true)] : [moves.credits];
   return carried.flatMap((more) => {
     const all = [...m.payments, ...more].sort((a, b) => a.on - b.on);
@@ -516,7 +528,7 @@ function enteredAgain(f: EmailCycleFacts, rows: Rows): Set<PaymentId> {
 /** The two figures a month's facts leave: the lowest and the highest of its readings (C12). */
 export function figuresOf(host: HostOccurrence, f: EmailCycleFacts, rows: Rows): Leaves {
   const moves = movesOf(f);
-  const all = widest(variantsOf(monthOf(host, f, rows), f.zeroAgainOf).map((v) => monthLeaves(v, moves)));
+  const all = widest(variantsOf(monthOf(host, f, rows)).map((v) => monthLeaves(v, moves)));
   const again = enteredAgain(f, rows);
   if (again.size === 0) return all;
   // The higher figure leaves out an entry that may be the returned payment entered again.

@@ -17,7 +17,7 @@ import type { Bill, Neighbour } from './months';
 
 export { correctionFor, emailHeldByBilltap, findOccurrence, overlayFor, withinDays } from './month';
 export type { EmailCycleFacts, RefundFact, UserAnswer } from './month';
-export { pastDueToldAgain } from './months';
+export { newestClear, pastDueToldAgain } from './months';
 
 /** Every field of the engine's facts is in the view, those of its entries included (C12, "The seam"). */
 type EveryField<T> = T extends readonly (infer E)[] ? readonly EveryField<E>[]
@@ -38,7 +38,8 @@ export function combineFacts(host: HostOccurrence, f: EmailCycleFacts): Combined
   const totalsCents = countedPayments.reduce((s, p) => s + p.amountCents, 0);
 
   // Step 3. A closed state owes nothing, unless the $0.00 it stands for came with an email that may only repeat a bill.
-  if (f.closed !== undefined && (f.zeroAgainOf === undefined || !closedByStatement(f.closed.reason))) {
+  const again = closedByStatement(f.closed?.reason) && f.figuresShown.some((g) => g.own !== true && g.amountCents === 0 && g.again === true && g.asOf === f.closed?.asOf);
+  if (f.closed !== undefined && !again) {
     return {
       owedCents: 0, remainingCents: 0, settled: true, countedPayments, flaggedPayments, notYetScheduledCents: 0,
       totalsCents: f.closed.reason === 'details_removed' ? 0 : totalsCents, basis: 'closed',
@@ -93,7 +94,6 @@ function factsAmong(bill: Bill, i: number): EmailCycleFacts {
     figuresShown: facts.figuresShown.map((g) => (again.figures.has(markOf(g)) ? { ...g, again: true as const } : g)),
     ...(refunds.length === 0 ? {} : { refunds }),
     ...(moves.words.length === 0 ? {} : { laterWords: moves.words.map((w) => ({ on: civil(w.on), ...(w.exact ? { exact: true as const } : {}) })) }),
-    ...(again.zeroAgainOf === undefined ? {} : { zeroAgainOf: again.zeroAgainOf }),
   };
 }
 

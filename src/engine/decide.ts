@@ -9,7 +9,7 @@ import type { Cents, CivilDate, OccurrenceKey } from '../core/types';
 import type { HostBill } from '../ports/host';
 import type { Claim, CycleState, OwnerResolution, Verdict } from '../records/records';
 import {
-  anyEndedSince, combinedOf, countedNames, cycleFacts, emailHeldByBilltap, findOccurrence, pastDueToldAgain, statementsMayCount,
+  anyEndedSince, combinedOf, countedNames, cycleFacts, emailHeldByBilltap, findOccurrence, newestClear, pastDueToldAgain, statementsMayCount,
 } from './combine';
 import { lastHeldOf } from './allocation';
 import type {
@@ -450,16 +450,14 @@ function statementClosure(cs: ReturnType<typeof cycleOf>): boolean {
 }
 
 /**
- * The date a cycle's balance is as of (03 "Balance as of the statement"): its balance assertion's statement date, or
- * the newer statement that closed it, whichever is later; coverage and the date test read the same one (A16, A21, A30).
+ * The date a cycle's balance is as of (03 "Balance as of the statement"): its balance assertion's statement date, the
+ * statement's that closed it, or the newest later bill's that showed nothing past due, whichever is latest; coverage and the
+ * date test read the same one (A16, A21, A30; C10b).
  */
 function balanceAsOf(state: EngineState, key: OccurrenceKey): string | undefined {
   const cs = cycleOf(state, key);
-  const asserted = cs?.balanceAssertion?.statementDate;
   const settled = statementClosure(cs) ? cs?.closedAsOf : undefined;
-  if (asserted === undefined) return settled;
-  if (settled === undefined) return asserted;
-  return asserted > settled ? asserted : settled;
+  return [cs?.balanceAssertion?.statementDate, settled, newestClear(state, key)].filter((d) => d !== undefined).sort().pop();
 }
 
 /**
@@ -1257,7 +1255,21 @@ function statementChanges(facts: StatementFacts, claim: ClaimView, res: Candidat
         out.changes.push(...zeroStatementChanges(state, o.key, statementDate, 'settled_per_statement'));
       }
     }
+    if (statementDate !== undefined && bill.cardTarget !== 'statement_balance') out.changes.push(...noteClear(bill, ownDue, statementDate, marks, state));
   }
+}
+
+/**
+ * A bill's $0.00 past due is kept with its day on the newest month that it clears, whatever that month's state: one before the
+ * bill's own, due before that day, neither canceled nor with its details removed (C10b). Every older month reads it there.
+ */
+function noteClear(bill: HostBill, ownDue: CivilDate, statementDate: CivilDate, marks: { sent?: true; undated?: true }, state: EngineState): Change[] {
+  const clears = occurrencesInOrder(bill).filter((o) => o.dueDate < ownDue && o.dueDate < statementDate && o.state !== 'canceled' &&
+    cycleOf(state, o.key)?.closedRedacted !== true && cycleOf(state, o.key)?.openRedacted === undefined).pop();
+  if (clears === undefined) return [];
+  const kept = cycleOf(state, clears.key)?.shownOwed ?? [];
+  const same = withStated(kept, { amountCents: 0, asOf: statementDate, ...marks });
+  return stableStringify(same) === stableStringify(kept) ? [] : [{ kind: 'note_owed', occurrence: clears.key, amountCents: 0, statementDate, ...marks }];
 }
 
 function pastDueChanges(rule: OutcomeRule, claim: ClaimView, res: CandidateResolution, occ: OccurrenceKey | null, state: EngineState, out: Built): void {

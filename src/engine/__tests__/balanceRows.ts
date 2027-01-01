@@ -23,11 +23,11 @@ type Mutable<T> = { -readonly [K in keyof T]: T[K] };
 /** BillTap's side: `F` a fixed amount, `U` unset, `V` marked as varying, with BillTap's amount after it (10000 unless given). */
 export type Kind = string;
 
-/** Due dates by letter: M is the month before K, L before M, N the next, Z the one after N. */
+/** Due dates by letter: M is the month before K, L before M, N the next, Z the one after N, Y the one after Z. */
 export type Months = Readonly<Partial<Record<string, string>>>;
 export const OCTOBER: Months = { K: '2026-10-15', N: '2026-11-15' };
 export const MAY: Months = { K: '2026-05-01', N: '2026-06-01' };
-export const AUTUMN: Months = { L: '2026-08-15', M: '2026-09-15', K: '2026-10-15', N: '2026-11-15', Z: '2026-12-15' };
+export const AUTUMN: Months = { L: '2026-08-15', M: '2026-09-15', K: '2026-10-15', N: '2026-11-15', Z: '2026-12-15', Y: '2027-01-15' };
 
 export interface Setting {
   readonly months: Months;
@@ -44,10 +44,11 @@ const SECOND = 'bill85b';
 const DOMAIN = 'billing85.example';
 const NUMBERS: Readonly<Record<string, string>> = { Jan: '01', Apr: '04', May: '05', Jun: '06', Aug: '08', Sep: '09', Oct: '10', Nov: '11', Dec: '12' };
 
-/** `Oct5` or `10-05` as a civil date of 2026. */
+/** `Oct5` or `10-05` as a civil date of 2026, January of 2027; one with its year as it is. */
 export function day(text: string): string {
+  if (/^\d{4}-/.test(text)) return text;
   const named = /^([A-Z][a-z]{2})(\d{1,2})$/.exec(text);
-  return named === null ? `2026-${text}` : `2026-${NUMBERS[named[1] as string]}-${(named[2] as string).padStart(2, '0')}`;
+  return named === null ? `2026-${text}` : `${named[1] === 'Jan' ? 2027 : 2026}-${NUMBERS[named[1] as string]}-${(named[2] as string).padStart(2, '0')}`;
 }
 
 export const keyOf = (months: Months, letter: string): string =>
@@ -475,7 +476,7 @@ export function sectionsOf(events: string, kind: Kind): { steps: Step[]; free: b
 
 /** The months a lettered row lists: K and N, and every other that an event names or that it says is open. */
 export function monthsNamed(events: string, open = ''): Months {
-  const named = new Set(['K', 'N', ...open.split(''), ...[...events.matchAll(/\((?:B:)?([LMZ]),/g)].map((m) => m[1] as string)]);
+  const named = new Set(['K', 'N', ...open.split(''), ...[...events.matchAll(/\((?:B:)?([LMZY]),/g)].map((m) => m[1] as string)]);
   return Object.fromEntries(Object.entries(AUTUMN).filter(([letter]) => named.has(letter)));
 }
 

@@ -8,17 +8,12 @@
 import type { Row } from './rowsS83';
 
 export interface LetteredRow extends Omit<Row, 'set'> {
-  /**
-   * X55, still to be repaired: a month that a statement closed keeps the first $0.00's day. An order that reads both
-   * $0.00s before the month's payment came back, or before its own bill, then gives this in place of `want`.
-   */
-  readonly x55?: string;
   /** Months listed though no event names them. */
   readonly open?: string;
   readonly second?: true;
 }
 
-type Short = readonly [id: string, kinds: string, events: string, want: Row['want'], more?: { open?: string; listed?: true; second?: true; x55?: string }];
+type Short = readonly [id: string, kinds: string, events: string, want: Row['want'], more?: { open?: string; listed?: true; second?: true }];
 
 const FV = 'F V';
 const P12 = 'p1=P(K,Oct8,10000); p2=P(K,Oct12,10000)';
@@ -518,14 +513,14 @@ const last: readonly Short[] = [
   ['72-23', FV, `${M3}; S(K,Oct1,0); R(r,Oct10); Ans(M,Oct11,0)`, 'M 0; K 0..10000'],
   ['72-24', FV, `${M3}; S(K,Oct1,0); k=P(K,Oct5,10000); R(r,Oct10); Ans(M,Oct11,0)`, { F: 'M 0; K 0', V: 'M 0; K 0..10000' }],
   ['72-25', FV, `${K1}; ${NB}; b=P(K,Nov2,10000); S(N,Nov4,0); S(N,Nov7,10000); c=P(K,Nov9,10000); S(N,Nov12,0); R(c,Nov18); Ans(K,Nov19,0)`, 'K 0; N 0..10000'],
-  ['73-01', FV, `${K1}; ${NB}; R(k,Nov5); ${NB8}`, 'K 0..10000; N 10000', { x55: 'K 10000; N 10000' }],
-  ['73-02', FV, `${K1}; ${NB}; R(k,Nov5); ${NB8}; n=P(N,Nov20,10000)`, 'K 0..10000; N 0', { x55: 'K 10000; N 0' }],
+  ['73-01', FV, `${K1}; ${NB}; R(k,Nov5); ${NB8}`, 'K 0..10000; N 10000'],
+  ['73-02', FV, `${K1}; ${NB}; R(k,Nov5); ${NB8}; n=P(N,Nov20,10000)`, 'K 0..10000; N 0'],
   ['73-03', FV, `${K1}; ${NB}; R(k,Nov5); Snd(Nov3,10000,pd 0)`, 'K 10000; N 10000'],
-  ['73-04', FV, `${K1}; ${NB}; R(k,Nov5); ${NB8}; Snd(Nov10,10000,pd 0)`, 'K 0..10000; N 10000', { x55: 'K 10000; N 10000' }],
-  ['73-05', FV, `${K1}; Snd(Nov1,10000,pd 0); R(k,Nov5); ${NB8}`, 'K 0..10000; N 10000', { x55: 'K 10000; N 10000' }],
+  ['73-04', FV, `${K1}; ${NB}; R(k,Nov5); ${NB8}; Snd(Nov10,10000,pd 0)`, 'K 0..10000; N 10000'],
+  ['73-05', FV, `${K1}; Snd(Nov1,10000,pd 0); R(k,Nov5); ${NB8}`, 'K 0..10000; N 10000'],
   ['73-06', FV, `${K1}; ${NB}; R(k,Nov5); ${NB8}; S(N,Nov12,10000,pd 10000)`, 'K 10000'],
   ['73-07', FV, `${MP}; S(K,Oct1,8000); ${NP}; ${NB8}`, 'K 0'],
-  ['73-08', FV, `${MP}; S(K,Oct1,8000); k=P(K,Oct5,10000); ${NP}; Snd(Nov3,10000,pd 0); R(k,Nov5); ${NB8}`, 'K 0..10000', { x55: 'K 10000' }],
+  ['73-08', FV, `${MP}; S(K,Oct1,8000); k=P(K,Oct5,10000); ${NP}; Snd(Nov3,10000,pd 0); R(k,Nov5); ${NB8}`, 'K 0..10000'],
   ['73-09', FV, `${HH}; ${NP}; ${NB8}`, 'K 0..10000'],
   ['73-10', FV, `${HH}; ${NP}; Snd(Nov8,15000,pd 0)`, 'K 0'],
   ['73-11a', FV, `${MP}; Snd(Nov1,10000,pd 0)`, 'K 0'],
@@ -535,7 +530,7 @@ const last: readonly Short[] = [
   ['73-14', FV, `${MP}; ${K0P}; k=P(K,Oct5,10000); R(k,Oct18); ${R20}`, 'K 0..10000'],
   ['73-15', FV, `${MP}; ${K0P}; k=P(K,Oct5,10000); ${R20}`, 'K 0'],
   ['73-16a', FV, `${MP}; ${K0P}; ${R20}; ${NP}`, 'K 10000; N 10000'],
-  ['73-16b', FV, `${MP}; ${K0P}; ${R20}; ${NB}`, 'K 0; N 10000', { x55: 'K 0..10000; N 10000' }],
+  ['73-16b', FV, `${MP}; ${K0P}; ${R20}; ${NB}`, 'K 0; N 10000'],
   ['73-12x', FV, `${HH}; Snd(Oct20,10000)`, 'K 10000'],
   ['73-17', FV, `${MP}; S(K,Oct1,10000,pd 6000); Snd(Oct20,10000,pd 6000)`, 'K 6000..10000'],
   ['73-18', FV, `${K1}; S(K,Oct8,0); S(N,Nov1,10000); Snd(Nov5,0)`, 'K 0; N 0..10000'],
@@ -748,7 +743,6 @@ const doubts: readonly Short[] = [
 const rowOf = ([id, kinds, events, want, more]: Short): LetteredRow => ({
   id, kinds, events: more?.listed === true ? events : events.startsWith('* ') || events.includes('| *') ? events : `* ${events}`, want,
   ...(more?.open === undefined ? {} : { open: more.open }), ...(more?.second === undefined ? {} : { second: true as const }),
-  ...(more?.x55 === undefined ? {} : { x55: more.x55 }),
 });
 
 /** S-85a, rows (58) to (62); S-85b, (63) to (67); S-85c, (68) to (71) and (34); S-85d, (72) and (73). */

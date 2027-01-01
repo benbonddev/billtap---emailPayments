@@ -235,9 +235,10 @@ describe('[logic] C18-12: what a cycle keeps of the figures it was given', () =>
 
   it('[C18-12 24-07, 24-08, 24-09, 24-10] each past-due amount is kept once, with its day, and moves with the occurrence', () => {
     const owed = (r: Read): unknown => cycleOf(r).shownOwed;
-    const N = { amountCents: 2000, asOf: '2026-11-01' };
-    expect(owed(last(read(`${ABC}; PD(K,11-01,2000); PD(K,11-01,2000); ${NOVEMBER}; R(C,11-08)`)))).toEqual([N]);
-    expect(owed(last(read(`${ABC}; Snd(11-01,pd 2000); ${NOVEMBER}; R(C,11-08)`)))).toEqual([{ ...N, sent: true, undated: true }]);
+    // November's bill of Nov 5 shows nothing past due: its $0.00 is kept with its day too.
+    const N = { amountCents: 2000, asOf: '2026-11-01' }, clear = { amountCents: 0, asOf: '2026-11-05' };
+    expect(owed(last(read(`${ABC}; PD(K,11-01,2000); PD(K,11-01,2000); ${NOVEMBER}; R(C,11-08)`)))).toEqual([N, clear]);
+    expect(owed(last(read(`${ABC}; Snd(11-01,pd 2000); ${NOVEMBER}; R(C,11-08)`)))).toEqual([{ ...N, sent: true, undated: true }, clear]);
     const moved = last(read('PD(K,11-01,2000); Repl(K,10-16)'));
     expect([owed(moved), figures(moved.state, OCTOBER, ['K'])]).toEqual([[N], 'K 2000']);
     // The occurrence that replaces it already holds one of its own.
@@ -245,7 +246,7 @@ describe('[logic] C18-12: what a cycle keeps of the figures it was given', () =>
     const own: CycleState = { ...cycleStateOrNew(held, K), occurrence: next, dueDate: '2026-10-16', shownOwed: [one] };
     const { balanceAssertion: _none, ...bare } = own;
     const joined = last(read(`Repl(K,10-16); ${NOVEMBER}; R(C,11-08)`, { months: OCTOBER }, { ...held, cycles: [...held.cycles, bare] }));
-    expect([owed(joined), figures(joined.state, OCTOBER, ['K'])]).toEqual([[one, N], 'K 2000']);
+    expect([owed(joined), figures(joined.state, OCTOBER, ['K'])]).toEqual([[one, N, clear], 'K 2000']);
   });
 
   describe('[DD-09] an occurrence that is replaced, where the one that replaces it has read emails of its own', () => {

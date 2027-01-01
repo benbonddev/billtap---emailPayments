@@ -98,10 +98,12 @@ describe('[logic] S-14 CYC-29: an explicit $0.00 past due settles an earlier ope
     expect(p.inputs.facts).toMatchObject({ role: 'statement', trust: 'verified_accepted' });
     expect(p.templateDigest).toBe('D1');
     expectAcceptedSigner(p);
-    expectChangeKinds(p, ['set_balance_assertion', 'set_closure', 'apply_statement', 'update_binding']);
+    expectChangeKinds(p, ['set_balance_assertion', 'set_closure', 'note_owed', 'apply_statement', 'update_binding']);
     expect(theChange(p, 'set_balance_assertion')).toStrictEqual({
       kind: 'set_balance_assertion', occurrence: AUG, amountCents: 0, statementDate,
     });
+    // The $0.00 is kept with its day on September, the newest month it clears; August reads it there.
+    expect(theChange(p, 'note_owed')).toStrictEqual({ kind: 'note_owed', occurrence: SEP, amountCents: 0, statementDate });
     expect(theChange(p, 'set_closure')).toStrictEqual({
       kind: 'set_closure', occurrence: SEP, closedBy: 'settled_per_statement', asOf: statementDate,
     });
@@ -121,7 +123,7 @@ describe('[logic] S-14 CYC-29: an explicit $0.00 past due settles an earlier ope
     const base = { billId: 'bill-A', closedRedacted: false };
     expect(records).toStrictEqual([
       { ...base, occurrence: AUG, dueDate: '2026-08-07', balanceAssertion: { amountCents: 0, statementDate, decisionId: null } },
-      { ...base, occurrence: SEP, dueDate: '2026-09-07', closedBy: 'settled_per_statement', closedAsOf: statementDate },
+      { ...base, occurrence: SEP, dueDate: '2026-09-07', closedBy: 'settled_per_statement', closedAsOf: statementDate, shownOwed: [{ amountCents: 0, asOf: statementDate }] },
       { ...base, occurrence: OCT15, dueDate: '2026-10-15', statementDate, expected: { amountCents: 10000, basis: 'statement', decisionId: null } },
     ]);
     expect(applied.bindings).toEqual([{ ...templateBinding, statementSeen: true }]);

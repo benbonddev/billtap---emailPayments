@@ -1,28 +1,30 @@
-// The view and the engine agree (Slice 5; B3): after every email and every change of the histories of
-// C18-12 (68) to (73), `combineCycle` over the view that is handed over gives the same `CombinedCycle` as the engine has,
-// and each new pair of figures brought one question (`playAsking` refuses any other number). The short histories run the
-// same check (`shortHistories.test.ts`). Each mark of the hand-over is then left out in turn.
+// The view and the engine agree (Slice 5; B3): after every email and every change of the histories of C18-12 (68) to (73) and
+// (80) to (83), `combineCycle` over the view that is handed over gives the same `CombinedCycle` as the engine has, and each
+// new pair of figures brought one question (`playAsking` refuses any other number). The short histories run the same check
+// (`shortHistories.test.ts`). Each mark of the hand-over is then left out in turn.
 
 import type { EmailCycleView } from '../../app/types';
 import type { HoldsEveryFact } from '../combine';
 import type { EngineState } from '../types';
 import { everyOrder, monthsNamed, opening, playAsking, sectionsOf } from './balanceRows';
 import { S85 } from './rowsS85';
+import { S86 } from './rowsS86';
 import { asB3Says, disagreements } from './viewAgrees';
 import type { HandOver } from './viewAgrees';
 
 const handOver: HandOver = asB3Says;
-const cases = S85.filter((row) => /^(68|69|7[0-3])-/.test(row.id)).flatMap((row) => row.kinds.split(' ').map((kind) => ({ id: row.id, kind, row })));
+const byKind = (rows: typeof S85) => rows.flatMap((row) => row.kinds.split(' ').map((kind) => ({ id: row.id, kind, row })));
+const cases = byKind(S85.filter((row) => /^(68|69|7[0-3])-/.test(row.id)));
 
 /** Every state the row's listed order goes through. */
 function statesOf({ kind, row }: (typeof cases)[number]): EngineState[] {
   const months = monthsNamed(row.events, row.open);
-  let state = opening({ months, kind, ...(row.second === undefined ? {} : { second: row.second }) });
+  let state = opening({ months, kind, ...(row.second === undefined ? {} : { second: row.second }), ...(row.card === undefined ? {} : { card: row.card }) });
   return [state, ...sectionsOf(row.events, kind).flatMap((s) => s.steps).map((step) => { state = playAsking(state, step, months).state; return state; })];
 }
 
 describe('[logic] the view and the engine agree (C18-12, B3)', () => {
-  it.each(cases)('[C18-12 $id] $kind: after every email, in the listed order', (c) => {
+  it.each([...cases, ...byKind(S86)])('[C18-12 $id] $kind: after every email, in the listed order', (c) => {
     expect(statesOf(c).flatMap((s) => disagreements(s, handOver))).toEqual([]);
   });
 
@@ -64,9 +66,6 @@ const MARKS: Marks = {
   'refunds.either': each('refunds', 'either'),
   laterWords: (v) => without(v, 'laterWords'),
   'laterWords.exact': each('laterWords', 'exact'),
-  zeroAgainOf: (v) => without(v, 'zeroAgainOf'),
-  // `null` says that no $0.00 is left: it is a mark of its own.
-  'zeroAgainOf, null': (v) => (v.zeroAgainOf === null ? without(v, 'zeroAgainOf') : v),
   'closed.asOf': (v) => (v.closed === undefined ? v : { ...v, closed: without(v.closed, 'asOf') }),
   needsPlacing: (v) => without(v, 'needsPlacing'),
   manualPayments: (v) => without(v, 'manualPayments'),
@@ -122,7 +121,7 @@ type LacksIn<K extends Listed, E extends keyof EntryOf<K>> =
 type LacksWithin<K extends 'answered' | 'closed', E extends keyof NonNullable<EmailCycleView[K]>> =
   HoldsEveryFact<Omit<EmailCycleView, K> & { readonly [P in K]: Omit<NonNullable<EmailCycleView[K]>, E> }>;
 export type EVERY_MARK_IS_REFUSED = Refused<[
-  Lacks<'amountKind'>, Lacks<'figuresShown'>, Lacks<'answered'>, Lacks<'refunds'>, Lacks<'laterWords'>, Lacks<'zeroAgainOf'>,
+  Lacks<'amountKind'>, Lacks<'figuresShown'>, Lacks<'answered'>, Lacks<'refunds'>, Lacks<'laterWords'>,
   Lacks<'closed'>, Lacks<'needsPlacing'>, Lacks<'manualPayments'>, Lacks<'withdrawnPayments'>,
   LacksIn<'figuresShown', 'asOf'>, LacksIn<'figuresShown', 'own'>, LacksIn<'figuresShown', 'sent'>, LacksIn<'figuresShown', 'undated'>,
   LacksIn<'figuresShown', 'again'>, LacksIn<'refunds', 'amountCents'>, LacksIn<'refunds', 'number'>, LacksIn<'refunds', 'either'>,

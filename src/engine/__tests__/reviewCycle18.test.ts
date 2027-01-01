@@ -2172,6 +2172,9 @@ const zero76 = (date = oct(20)) => claim('statement', [tpl(8000, 'due', 'digest7
 const ownZero76 = (date: string) => claim('statement', [tpl(0, 'due', 'digest76', 'loc-own-due')], date);
 const changesOn = (p: DecisionProposal, key: string) => p.changes.filter((c) => 'occurrence' in c && c.occurrence === key);
 const cs4 = (s: EngineState, key: string) => s.cycles.find((c) => c.occurrence === key)!;
+/** S-76 supplement (RULING-S-86): the $0.00 past due is kept with its day on the earlier month, whatever that month's state. */
+const kept76 = (occurrence: string) => ({ kind: 'note_owed', occurrence, amountCents: 0, statementDate: oct(20) });
+const besideKept = ({ shownOwed: _kept, ...rest }: CycleState) => rest;
 
 describe('[logic] synthetic S-76 earlier-cycle zero, C18-10b/o/p/q', () => {
   const k = 'bill76@' + oct(15), l = 'bill76@' + nov(15);
@@ -2183,7 +2186,7 @@ describe('[logic] synthetic S-76 earlier-cycle zero, C18-10b/o/p/q', () => {
       expect(money4(first.state, k)).toEqual(statementFirst ? [0, 10000] : [form === 'E' ? 10000 : 15000, 0]);
       const second = step4(first.state, statementFirst ? r : s, '76-second', oct(day), 1, 2);
       const z = statementFirst ? first : second, end = statementFirst ? second : first;
-      expect(changesOn(z.p, k)).toEqual([{ kind: 'set_balance_assertion', occurrence: k, amountCents: 0, statementDate: oct(20) }]);
+      expect(changesOn(z.p, k)).toEqual([{ kind: 'set_balance_assertion', occurrence: k, amountCents: 0, statementDate: oct(20) }, kept76(k)]);
       expect(z.p.cards).toEqual([]); expect(z.p.effects).toEqual([]);
       expect(end.p.outcome).toBe('reopen');
       expect(end.p.changes.filter((c) => c.kind === 'set_attempt_status')).toHaveLength(form === 'H' ? 0 : 1);
@@ -2205,7 +2208,7 @@ describe('[logic] synthetic S-76 earlier-cycle zero, C18-10b/o/p/q', () => {
     const i = { ...base, cycles: [cycle(k, { balanceAssertion: assertion4(positive ? 3000 : 0, oct(day)) }), cycle(l)] };
     expect(ledger4(i, k)).toEqual([0, 10000, true]);
     const z = step4(i, zero76(), mode, oct(23));
-    expect(changesOn(z.p, k)).toEqual(day === 19 ? [{ kind: 'set_balance_assertion', occurrence: k, amountCents: 0, statementDate: oct(20) }] : []);
+    expect(changesOn(z.p, k)).toEqual([...(day === 19 ? [{ kind: 'set_balance_assertion', occurrence: k, amountCents: 0, statementDate: oct(20) }] : []), kept76(k)]);
     if (mode !== 'B-equal-conflict') expect(ledger4(z.state, k)).toEqual([0, 10000, true]);
     if (day === 20) expect(changesOn(step4(z.state, zero76(), 'fresh-repeat', oct(24)).p, k)).toEqual([]);
   });
@@ -2221,7 +2224,7 @@ describe('[logic] synthetic S-76 earlier-cycle zero, C18-10b/o/p/q', () => {
       if (label === 'P-after') {
         // Paid the day after the $0.00 and returned Oct 25: gone if the $0.00 counted it (10000), and never in it if not (0).
         expect([range4(second.state, k), ledger4(second.state, k)]).toEqual([[0, 10000], [10000, 0, false]]);
-        expect(changesOn(z.p, k)).toEqual([{ kind: 'set_balance_assertion', occurrence: k, amountCents: 0, statementDate: oct(20) }]);
+        expect(changesOn(z.p, k)).toEqual([{ kind: 'set_balance_assertion', occurrence: k, amountCents: 0, statementDate: oct(20) }, kept76(k)]);
         expect(cs4(second.state, k).balanceAssertion).toEqual(assertion4(0, oct(20)));
         expect(cs4(second.state, k).closedBy).toBeUndefined();
         expect(second.state.overlays).toEqual([expect.objectContaining({ paymentId: 'h100', status: 'failed', failedOn: oct(25) })]);
@@ -2233,7 +2236,7 @@ describe('[logic] synthetic S-76 earlier-cycle zero, C18-10b/o/p/q', () => {
         continue;
       }
       expect(ledger4(second.state, k)).toEqual([remaining, 0, remaining === 0]);
-      expect(changesOn(z.p, k).map((c) => c.kind)).toEqual(firstIsZero || remaining > 0 ? ['set_balance_assertion'] : ['set_closure']);
+      expect(changesOn(z.p, k).map((c) => c.kind)).toEqual([firstIsZero || remaining > 0 ? 'set_balance_assertion' : 'set_closure', 'note_owed']);
     }
   });
   it.each([15, 20, 21])('strict earlier due: original K due Oct %i', (day) => {
@@ -2262,9 +2265,10 @@ describe('[logic] synthetic S-76 earlier-cycle zero, C18-10b/o/p/q', () => {
     const i = { ...base, cycles: [cycle(k, flags), cycle(l)], host: [{ ...b, occurrences: [row, b.occurrences[1]!] }],
       bindings: base.bindings.map((v) => ({ ...v, probation: mode === 'probation-only' })) };
     const z = step4(i, zero76(), mode, oct(20));
-    expect(changesOn(z.p, k).map((c) => c.kind)).toEqual(mode === 'probation-only' ? ['set_balance_assertion'] : mode === 'nonsettled-counted' ? ['set_closure'] : []);
+    expect(changesOn(z.p, k).map((c) => c.kind)).toEqual([...(mode === 'probation-only' ? ['set_balance_assertion'] : mode === 'nonsettled-counted' ? ['set_closure'] : []),
+      ...(['canceled', 'closed-redacted'].includes(mode) ? [] : ['note_owed'])]);
     if (mode === 'nonsettled-counted') expect([ledger4(i, k), ledger4(z.state, k)]).toEqual([[5000, 10000, false], [0, 10000, true]]);
-    else if (mode !== 'probation-only') expect(cs4(z.state, k)).toEqual(cs4(i, k));
+    else if (mode !== 'probation-only') expect(besideKept(cs4(z.state, k))).toEqual(cs4(i, k));
   });
   it.each(['stale', 'stamp-file', 'template-unqualified', 'binding-digest', 'claim-digest', 'locator-missing', 'agreement', 'certainty', 'unverified',
     'prior-revision', 'minimum-only', 'due-date'])('%s: no earlier zero authority', (mode) => {
@@ -2406,7 +2410,7 @@ describe('[logic] synthetic S-76 supplementary earlier-cycle state and date cont
       const { i, p, state } = evaluate(mode, form);
       expect(p.occurrence).toBe(l);
       const kinds = changesOn(p, k).map((c) => c.kind);
-      expect(kinds).toEqual(form === 'due' ? [] : [mode === 'paid' ? 'set_balance_assertion' : 'set_closure']);
+      expect(kinds).toEqual(form === 'due' ? [] : [mode === 'paid' ? 'set_balance_assertion' : 'set_closure', ...(mode === 'flagged' ? [] : ['note_owed'])]);
       expect(p.cards.map((c) => c.wording.reasonCode)).toEqual(form === 'due' && mode !== 'paid' ? ['earlier_open_date_unknown'] : []);
       expect(cs4(state, k).openRedacted).toEqual(cs4(i, k).openRedacted);
       expect(ledger4(state, k)).toEqual(form === 'due' ? ledger4(i, k) : [0, mode === 'flagged' ? 0 : 10000, true]);
@@ -2414,7 +2418,8 @@ describe('[logic] synthetic S-76 supplementary earlier-cycle state and date cont
   });
   it.each(['canceled', 'skipped', 'closed-redacted', 'statement-closed', 'nothing-due', 'no-counted', 'card-open', 'card-flagged', 'card-paid'])('%s: excluded and card-only controls', (mode) => {
     const { i, state, p } = evaluate(mode, 'statement');
-    expect(changesOn(p, k)).toEqual([]); expect(cs4(state, k)).toEqual(cs4(i, k));
+    const none = ['canceled', 'closed-redacted', 'card-open', 'card-flagged', 'card-paid'].includes(mode);
+    expect(changesOn(p, k)).toEqual(none ? [] : [kept76(k)]); expect(besideKept(cs4(state, k))).toEqual(cs4(i, k));
     expect(p.cards.map((c) => c.wording.reasonCode)).toEqual(['card-open', 'card-flagged'].includes(mode) ? ['earlier_open_minimum_only'] : []);
   });
   it.each(['sent', 'due'] as const)('card-open %s', (form) => {

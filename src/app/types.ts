@@ -140,8 +140,6 @@ export interface EmailCycleView {
   }[];
   /** The days on which another month may have taken what was paid beyond this one. */
   readonly laterWords?: readonly { readonly on: CivilDate; readonly exact?: true }[];
-  /** The day of the $0.00 left without an email that may only repeat a bill; `null` for none. */
-  readonly zeroAgainOf?: CivilDate | null;
 }
 
 export interface EmailBillStatus {

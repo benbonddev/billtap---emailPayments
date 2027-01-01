@@ -12,8 +12,6 @@ describe('[logic] C18-12 rows (58) to (73) and (34), S-85: what the months owe i
     const want = typeof row.want === 'string' ? row.want : row.want[kind] as string;
     const wrong = ends({ ...row, months }, kind).map((e) => ({ order: e.order, owes: figures(e.state, months, lettersIn(want)) }))
       .filter((e) => e.owes !== want);
-    // X55 apart: those orders are named by the row, and give what it says until the repair.
-    expect(wrong.filter((e) => e.owes !== row.x55)).toEqual([]);
-    expect(wrong.length > 0).toBe(row.x55 !== undefined);
+    expect(wrong).toEqual([]);
   });
 });
