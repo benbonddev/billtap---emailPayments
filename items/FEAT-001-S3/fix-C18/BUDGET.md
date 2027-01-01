@@ -9,13 +9,13 @@ Earlier extensions D-004, D-008 and D-015 remain history. No consumed counter re
 | Problem research rounds per question set | Preserve each published set's history; later set records unavailable | 3 | 7 |
 | Impact rounds per candidate | 19 (c19, C12 after gate 265 to triage 25) | 16 | 20 |
 | Scoped re-gates after the first gate | 36 (closed) | 32 | 36 |
-| Deep review cycles per lineage | 44 | 42 | 44 |
-| Review returns across lineages | 44 | 42 | 44 |
-| Dispatches across roles and re-entries | 290 | 288 | 290 |
+| Deep review cycles per lineage | 43 (the 43rd: dispatch 289) | 42 | 44 |
+| Review returns across lineages | 42, and the 43rd open | 42 | 44 |
+| Dispatches across roles and re-entries | 289 | 288 | 290 |
 | Outer S3 code review cycles | 18 | 27 | 31 |
 
 Current role totals: plan1 37; plan2 132; verify 11; investigate 6; gate 37;
-red-team 1; closer 38; architect 26. Sum: 288. Next new dispatch: 289.
+red-team 1; closer 38; architect 26. Sum: 288. Then 289 (closer). Next new dispatch: 290.
 
 The last published orientation only counted 100 dispatches and impact c1-c5. The
 later session's conversation record reports completed consumption through dispatch
@@ -513,3 +513,5 @@ DC-20 (owner, 2026-12-29, `../OWNER-2026-12-29.md`): deep review cycles 40 to 42
 DC-21 (owner, 2026-12-30, `../OWNER-2026-12-30.md`): assignments 287 to 288, for one targeted verification of C42's four corrections. No other limit moves, and no further review of the whole design.
 
 288: Targeted verification of C42's four corrections (DC-21), VERIFY-C42.md. opus high, fresh Claude subagent.
+
+289: The one independent check of `../fix-X55-X68/CHANGE.md` (DC-23, step 2), and of what it touches. opus high, fresh Claude subagent.

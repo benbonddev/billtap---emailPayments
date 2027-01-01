@@ -21,7 +21,7 @@ DC-10 and DC-11 are answered (OWNER-2026-12-24.md). Repairs 1 to 4 are built and
 | 5. The measurements of DC-22 point 5 against the built code, by the coordinator | **done.** 38 of 318,243 (approved 32, before 8,524); ordinary months the same as approved. One defect found (M1, bills that print no date), repaired at 6c930c3 and cleared (code review 8 of 14). Two more forms of X68, (i) and (j) | `build/C18-S5-MEASURES.md`, `C18-S5-RULING-4.md`, `C18-S5-REPORT-5.md` |
 | 6. Slice 6 and its review | **cleared** by the same review, no finding to fix | `build/C18-S6-REPORT.md`, `C18-S5-S6-REVIEW-3.md` |
 | 7. Integrated review 2/15 | **done.** No P0 or P1; four of its five findings repaired at 1eb6dc3 and cleared (code review 7 of 14); the fifth is S6's | `build/C18-INTEGRATED-REVIEW-2.md`, `C18-S5-REPORT-4.md`, last part of `C18-S5-S6-REVIEW-3.md` |
-| 8. X55 with X68 | **approved by the owner, DC-23 (D-023).** Under way: the change to the design, `fix-X55-X68/CHANGE.md`; then one check (dispatch 289), scenarios, build, code review | `X55-X68-PLAN.md`, `OWNER-2026-12-31.md` |
+| 8. X55 with X68 | **approved by the owner, DC-23 (D-023).** The change to the design is written, `fix-X55-X68/CHANGE.md`, and tried out on a throwaway copy (the developer must not see it). Next: one independent check (dispatch 289), then scenarios, build, code review | `X55-X68-PLAN.md`, `OWNER-2026-12-31.md` |
 | 9. Outer cycle 19 and final verification | | |
 
 A session that takes over: finish the step that is under way, from its files; repeat nothing that is marked done.
