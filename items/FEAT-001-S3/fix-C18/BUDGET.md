@@ -12,7 +12,7 @@ Earlier extensions D-004, D-008 and D-015 remain history. No consumed counter re
 | Deep review cycles per lineage | 44 (289 and 290) | 42 | 44 |
 | Review returns across lineages | 44 | 42 | 44 |
 | Dispatches across roles and re-entries | 290 | 288 | 290 |
-| Outer S3 code review cycles | 18 | 27 | 31 |
+| Outer S3 code review cycles | 19 | 27 | 31 |
 
 Current role totals: plan1 37; plan2 132; verify 11; investigate 6; gate 37;
 red-team 1; closer 38; architect 26. Sum: 288. Then 289 and 290 (closer). None is left.
