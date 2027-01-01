@@ -15,6 +15,8 @@ No question to the owner: no approved financial behavior changes, and nothing he
 
 ## The rules (amendments A37 to A40 of `build/S3-DESIGN-NOTES.md`)
 
+**First form.** `RULING-S-88.md` holds what changed after the expected results were worked, and governs.
+
 **A37. A scheduled payment that the biller changes stays what it is.**
 - *It stays on its month* while its new day is no later than five days after that month's due date. The user's mark of it (A33) settles the month but doesn't push the payment on to the next one. A later day is placed as today.
 - *A33's span counts from the first notice.* The payment keeps the earliest day on which any notice of it was sent, in one optional field, in whatever order the notices are read. Which notice is the newest (A22) goes by the field there is.
