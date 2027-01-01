@@ -527,3 +527,5 @@ Code review 9 of 14 (X55 and X68): not cleared, one regression (F1), `../build/C
 Outer cycle 19's repair (A32 to A36) is built, `../cycle19/REPORT.md`. Outer cycle 20 of 31, a fresh blind reviewer of the whole engine (opus high), dispatched 2027-01-01.
 
 Outer cycle 20: not cleared, no P0 or P1 (`../cycle20/REVIEW-20.md`). Four small repairs, A37 to A40; then cycle 21.
+
+Cycle 20's repair built (`../cycle20/REPORT.md`). Outer cycle 21 of 31, a fresh blind reviewer of the whole engine (opus high), dispatched 2027-01-02.

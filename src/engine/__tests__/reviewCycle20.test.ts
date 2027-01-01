@@ -75,9 +75,9 @@ describe('[logic] A37, beside the rows', () => {
     expect(says(`${BEFORE} Sch(Oct12,10000,#S1,sent Oct5); u=U(K,Oct6,10000); Df(K,Nov3); Sch(Nov5,10000,#S1,sent Oct8); Fl(Nov5,#S1)`, 'K 0; N 0')).toBe('K 0..10000; N 10000');
   });
   it('a mark that the notice named stays that payment when the biller moves it', () => {
-    const moved = after(`${BEFORE} u=U(K,Oct12,10000); Sch(Oct12,10000,#S1,sent Oct5); Sch(Oct19,10000,#S1,sent Oct8); Fl(Oct19,#S1)`);
-    expect(moved.map(did).slice(-2)).toEqual(['silent', 'reopened']);
-    expect(says(`${BEFORE} u=U(K,Oct12,10000); Sch(Oct12,10000,#S1,sent Oct5); Sch(Oct19,10000,#S1,sent Oct8); Fl(Oct19,#S1)`, 'K 0; N 0')).toBe('K 10000; N 10000');
+    const events = `${BEFORE} u=U(K,Oct6,10000); Sch(Oct10,10000,#S1,sent Oct5); Sch(Oct17,10000,#S1,sent Oct8); Fl(Oct17,#S1)`;
+    expect(after(events).map(did).slice(-2)).toEqual(['silent', 'reopened']);
+    expect(says(events, 'K 0; N 0')).toBe('K 10000; N 10000');
   });
   it('a payment keeps when its first notice was sent, whatever order they are read in', () => {
     const notices = ['Sch(Oct12,10000,#S1,sent Oct5)', 'Sch(Oct13,10000,#S1,sent Oct7)', 'Sch(Oct14,10000,#S1,sent Oct8)'] as const;
@@ -118,6 +118,10 @@ describe('[logic] A39, beside the rows', () => {
     expect(track(`m=P(M,Sep5,10000); Rem(Oct8,due 4000)`, 'statement_balance', 'minimum_due')).toBe('K 4000');
     // The minimum alone never stands for the balance: BillTap's own amount is left.
     expect(track(C, 'minimum_due', 'statement_balance')).toBe('K 10000');
+  });
+  it('a figure that stood in leaves nothing behind once the tracked one is read', () => {
+    const events = 'm=P(M,Sep5,10000); Rem(Oct5,balance 0); Rem(Oct8,balance 100000); Rem(Oct6,minimum 4000)';
+    expect(after(events, { card: 'minimum_due' }).map((p) => figures(p.state, monthsNamed('', 'M'), ['K'])).slice(1)).toEqual(['K 0', 'K 100000', 'K 4000']);
   });
   it('a figure that is left out takes the place of no word of the user\'s on the whole bill', () => {
     expect(says(`${C} Whole(K,Oct6,12000); Rem(Oct8,balance 100000)`, 'K 0', { card: 'minimum_due' })).toBe('K 12000');

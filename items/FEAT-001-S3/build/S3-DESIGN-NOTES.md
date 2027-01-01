@@ -765,3 +765,11 @@ Full text: `../cycle19/DISPOSITIONS.md`, with `../cycle19/RULING-S-87.md` and `.
 - **A34** the biller's months go by the biller's due dates; `HostOccurrence.originalDueDate` is a read for Phase 2.
 - **A35** one payment counted on two months: the later month asks.
 - **A36** an ended payment gives way to the one standing payment.
+
+## Amendments A37 to A40 (outer cycle 20, 2027-01-01)
+
+Full text: `../cycle20/RULING-S-88.md` (second form, governs), `../cycle20/DISPOSITIONS.md`, `../cycle20/RULING-REPORT.md`.
+- **A37** an autopay that the biller moves by a few days stays on its month, and A33 counts from its first notice.
+- **A38** a receipt beside an unconfirmed mark of its amount on another month, up to 10 days before it, asks: the same payment, or a second one?
+- **A39** a card's amount is the figure the user tracks; another figure stands in only until that one is known.
+- **A40** what a reading leaves out is added back to BillTap's own remaining amount.

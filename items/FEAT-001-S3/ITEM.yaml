@@ -60,7 +60,7 @@ gates:
 - gate: code-review-S3
   result: pending
   cleared_commit: null
-  record: 'items/FEAT-001-S3/build/S3-REVIEW.md: 20 cycles used, none passing; ceiling now 31 under OWNER-2026-12-20.md. Cycle 20 (cycle20/) not cleared, no P0 or P1; A37 to A40 under way.
+  record: 'items/FEAT-001-S3/build/S3-REVIEW.md: 20 cycles used, none passing; ceiling now 31 under OWNER-2026-12-20.md. Cycle 20 (cycle20/) not cleared, no P0 or P1; A37 to A40 built; cycle 21 under way.
     C11 withdrawn after C12. Integrated review, cycle 21 and verification remain due.'
 - gate: repair-X55
   result: passed
