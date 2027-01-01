@@ -1,6 +1,6 @@
 # X55 and X68: the plan and the budget
 
-For the owner, 2026-12-30 (DC-22, point 7). Both must be repaired before S3 closes. Nothing starts before he approves the budget. **Slices 5 and 6 are built and cleared (2026-12-31), so the work can begin once he does.**
+**Approved by the owner, 2026-12-31 (DC-23).** For the owner, 2026-12-30 (DC-22, point 7). Both must be repaired before S3 closes. Nothing starts before he approves the budget. **Slices 5 and 6 are built and cleared (2026-12-31), so the work can begin once he does.**
 
 ## What is wrong
 

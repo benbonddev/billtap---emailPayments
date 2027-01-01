@@ -9,9 +9,9 @@ Earlier extensions D-004, D-008 and D-015 remain history. No consumed counter re
 | Problem research rounds per question set | Preserve each published set's history; later set records unavailable | 3 | 7 |
 | Impact rounds per candidate | 19 (c19, C12 after gate 265 to triage 25) | 16 | 20 |
 | Scoped re-gates after the first gate | 36 (closed) | 32 | 36 |
-| Deep review cycles per lineage | 42 | 36 | 42 |
-| Review returns across lineages | 42 | 36 | 42 |
-| Dispatches across roles and re-entries | 288 | 287 | 288 |
+| Deep review cycles per lineage | 44 | 42 | 44 |
+| Review returns across lineages | 44 | 42 | 44 |
+| Dispatches across roles and re-entries | 290 | 288 | 290 |
 | Outer S3 code review cycles | 18 | 27 | 31 |
 
 Current role totals: plan1 37; plan2 132; verify 11; investigate 6; gate 37;

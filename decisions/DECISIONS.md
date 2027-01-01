@@ -436,3 +436,14 @@ A discovery is classified by its impact: a correctness defect within supported f
 with a safe fallback, more automation or a usability gain becomes a ticket; what no information shows is a documented limit; an architectural defect that compromises the design goes to the owner.
 A scenario that silently gives a wrong amount although the evidence is there is a correctness defect. This replaces D-021's rule that every unrelated discovery blocks the release.
 No existing release blocker leaves the list, or changes its closure, before the owner approves the reclassification. No further full design review, unless the build finds a fundamental problem.
+
+## D-023: X55 and X68 are repaired now, by two plain rules
+- Decider: owner
+- Authority: DC-23 (`items/FEAT-001-S3/OWNER-2026-12-31.md`); D-018; D-022
+- Advice: the coordinator's plan, `items/FEAT-001-S3/X55-X68-PLAN.md`
+- Disposition: adopt
+- Reach: FEAT-001-S3
+- Item: FEAT-001-S3
+
+Every $0.00 is kept with its date. Where a payment recorded on one month had paid an older month and comes back, BillTap asks about the older month.
+Design assignments go to 290, design review cycles and returns to 44; the second of each only where the first check finds something serious.
