@@ -10,7 +10,7 @@ Earlier extensions D-004, D-008 and D-015 remain history. No consumed counter re
 | Impact rounds per candidate | 19 (c19, C12 after gate 265 to triage 25) | 16 | 20 |
 | Scoped re-gates after the first gate | 36 (closed) | 32 | 36 |
 | Deep review cycles per lineage | 44 (289 and 290) | 42 | 44 |
-| Review returns across lineages | 43, and the 44th open | 42 | 44 |
+| Review returns across lineages | 44 | 42 | 44 |
 | Dispatches across roles and re-entries | 290 | 288 | 290 |
 | Outer S3 code review cycles | 18 | 27 | 31 |
 
@@ -519,3 +519,5 @@ DC-21 (owner, 2026-12-30, `../OWNER-2026-12-30.md`): assignments 287 to 288, for
 289 returned serious findings (S1 to S3), all in rule B, each a local repair: `../fix-X55-X68/REVIEW-289.md`. So the second check is used (DC-23, step 3).
 
 290: The second check, by the same reviewer: only the corrections to S1 to S3 and A1 to A6, and what they touch.
+
+290 returned good with amendments, no serious finding: `../fix-X55-X68/REVIEW-290.md`. All folded. Cycles, returns and assignments are used up; nothing more of this kind is planned.
