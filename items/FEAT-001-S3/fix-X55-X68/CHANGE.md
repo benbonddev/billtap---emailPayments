@@ -11,7 +11,7 @@
 ## 2. Rule A in full
 
 1. *What is kept.* A statement's $0.00 past due, with a day (its statement date, or the day it was sent where it prints none), on a bill that is not a card tracked by its statement balance. It is kept once, as `note_owed` of $0.00 with the marks every figure carries (`sent`, `undated`), on the **newest month that it clears**: due before that day, not the statement's own month, not canceled, its details not removed. It is kept there also where that month is already settled, closed or skipped.
-2. *Who reads it.* That month, and every older month due before that day. So nothing is copied from month to month.
+2. *Who reads it.* That month, and every older month due before that day. So nothing is copied from month to month. One that follows another kept $0.00 says nothing more, and may be left out of the work, where nothing between them could have left the month owing again: no return or refund on the bill, and no payment, figure or answer of the month's own (a payment of the next five days counted).
 3. *What it replaces.* Rule 9's "the older month rests on the newest bill of the later month before it that showed nothing past due" and the field that carried it (`zeroAgainOf`) go. A $0.00 that only bills with no date gave, each of which may repeat an earlier bill of that amount that had shown nothing past due, is read with it and without it. The others stand.
 4. *What stays as built.* When a month closes, its closing day, what reopens it, and the conditions of C10b. "The newest $0.00" in those conditions now means the newest kept one. A skipped month's fall at such a $0.00 leaves out what had already left it with the skip (rule 14, as for the skip itself).
 
@@ -69,7 +69,7 @@ Every other expected result of Slices 1 to 6 stays as written.
 - Every expected result of Slices 1 to 6, but for section 5.
 - The permanent short-history search **without its exclusion for X68**, with three kinds added: a payment recorded ahead beside an own bill of the older month; every $0.00 again on a later bill; the user's answer on the day of a reminder. Form (f) stays as a named limit, worked from the history alone.
 - No new question for people who record each payment on its own month.
-- Storage: one figure for a bill, whatever the number of older months. Time: 52 weekly bills, one answer after another, no slower than today by more than a tenth.
+- Storage: one figure for a bill, whatever the number of older months. Time: on a weekly bill of 26 cycles, with a return every nine weeks, no email takes more than about three times what it takes today, and a monthly bill of two years shows no difference a user could notice. (The note on bills that ask nearly every cycle stands; it is settled with S6.)
 
 ## 7. What the change does not touch
 
