@@ -22,7 +22,9 @@ DC-10 and DC-11 are answered (OWNER-2026-12-24.md). Repairs 1 to 4 are built and
 | 6. Slice 6 and its review | **cleared** by the same review, no finding to fix | `build/C18-S6-REPORT.md`, `C18-S5-S6-REVIEW-3.md` |
 | 7. Integrated review 2/15 | **done.** No P0 or P1; four of its five findings repaired at 1eb6dc3 and cleared (code review 7 of 14); the fifth is S6's | `build/C18-INTEGRATED-REVIEW-2.md`, `C18-S5-REPORT-4.md`, last part of `C18-S5-S6-REVIEW-3.md` |
 | 8. X55 with X68 | **approved by the owner, DC-23 (D-023).** The change to the design is written, `fix-X55-X68/CHANGE.md`, and tried out on a throwaway copy (the developer must not see it). Checked twice (`REVIEW-289.md`, three serious findings, all corrected; `REVIEW-290.md`, nothing serious, all amendments in): **`CHANGE.md` is final.** Expected results worked by hand by two people apart, compared and ruled (`scenarios/C18-S5/S-86.md`, `RULING-S-86.md`). **Built and cleared at 0ab153d** by code review 10 of 14 (`build/C18-X55-REPORT.md`, `-REVIEW-9.md`, `-REVIEW-10.md`, `-RULING-5.md`); both gates are recorded and `npm run release-gate -- FEAT-001-S3` finds nothing open. Under way: the measurements of DC-22 point 5 once more, on this code | `X55-X68-PLAN.md`, `OWNER-2026-12-31.md` |
-| 9. Outer cycle 19 and final verification | | |
+| 9. Outer cycle 19 (closing code review of the whole engine) | **under way,** a fresh blind reviewer in `/home/claude/rv19` (brief `BRIEF.md`, result `out/REVIEW.md`). What was left before it is ranked | `build/S3-RANKING-BEFORE-CYCLE-19.md` |
+| 10. Measurements of DC-22 point 5 on the cleared code | **under way,** `/tmp/meas6.sh` in two lanes, results in `/tmp/meas6`; then `build/C18-X55-MEASURES.md` | |
+| 11. Final verification, then the page for the owner with the reclassification | | `RECLASSIFICATION-2026-12-30.md` |
 
 A session that takes over: finish the step that is under way, from its files; repeat nothing that is marked done.
 
