@@ -177,7 +177,7 @@ export function playHistory(h: History, visit: (at: Reached) => void, check = fa
 }
 const AUTUMN_FOUR = { M: DUE.M, K: DUE.K, N: DUE.N, Z: DUE.Z };
 
-export const daysApart = (a: string, b: string): number => Math.abs(dayNumber(a) - dayNumber(b));
+const daysApart = (a: string, b: string): number => Math.abs(dayNumber(a) - dayNumber(b));
 /** What BillTap is short of: what the biller is owed over the months it has billed, less the higher figures together. */
 export const shortOf = (at: Reached): number => owed(at.account) - Object.values(at.says).reduce((t, x) => t + (x ?? 0), 0);
 
@@ -188,7 +188,7 @@ export type Limit = 'a bounce of a payment that BillTap has no record of (X69)' 
   | 'the failure of an autopay whose notice fitted several open months (X42, X69)'
   | 'a receipt taken for an autopay whose failure had not been told yet (X42)';
 
-/** The payments BillTap had been told of by a day: by a receipt, a mark, or the notice of an autopay. */
+/** The payments BillTap had been told of by a day: by a receipt or a mark. */
 const toldBy = (t: Transfer, day: string): boolean =>
   (t.receipt !== undefined && t.receipt.toldOn <= day) || (t.mark !== undefined && t.mark.toldOn <= day);
 
@@ -219,7 +219,7 @@ function unknownBounce(h: History, t: Transfer, openOn: Reached['openOn']): Limi
   if (end.named) return undefined;
   // Another payment of that amount within 35 days: one that stands, for all BillTap knows, one that ended within five days, or
   // an autopay that never went out (A36).
-  const other = twice || h.transfers.some((o) => o !== t && o.cents === t.cents && o.day <= addDays(end.day, 0) && daysApart(o.day, end.day) <= 35 && (
+  const other = twice || h.transfers.some((o) => o !== t && o.cents === t.cents && o.day <= end.day && daysApart(o.day, end.day) <= 35 && (
     (o.autopay && (o.receipt === undefined || o.receipt.toldOn > end.day)) ||
     (toldBy(o, end.day) && (o.ended === undefined || o.ended.day > end.day || daysApart(o.ended.day, end.day) <= 5 ||
       (o.mark !== undefined && o.mark.month !== o.month) ||

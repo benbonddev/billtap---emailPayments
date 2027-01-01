@@ -39,7 +39,7 @@ export interface Setting {
   readonly second?: boolean;
 }
 
-const BILL = 'bill85';
+export const BILL = 'bill85';
 const SECOND = 'bill85b';
 const DOMAIN = 'billing85.example';
 const NUMBERS: Readonly<Record<string, string>> = { Jan: '01', Apr: '04', May: '05', Jun: '06', Aug: '08', Sep: '09', Oct: '10', Nov: '11', Dec: '12' };

@@ -5,8 +5,10 @@
 import { decodeStored, encode } from '../../records/codec';
 import { combinedOf } from '../combine';
 import type { EngineState } from '../types';
-import { figures, lettersIn, lettersOf, monthsNamed, opening, parseSteps, playAsking } from './balanceRows';
-import type { Played, Step } from './balanceRows';
+import { BILL, figures, lettersIn, lettersOf, monthsNamed, opening, parseSteps, playAsking, sectionsOf } from './balanceRows';
+import type { Months, Played, Step } from './balanceRows';
+import { S85 } from './rowsS85';
+import { S86 } from './rowsS86';
 import { S87 } from './rowsS87';
 import type { MailRow } from './rowsS87';
 
@@ -108,5 +110,74 @@ describe('[logic] A33: the mark that may be the autopay', () => {
   it('marked on the notice\'s day, before its receipt or after it: one payment', () => {
     expect(end('Sch(Oct12,10000,#S1,sent Oct5); u=U(K,Oct5,10000); Rc(Oct12,10000,#Q1); Rt(Oct16,#Q1)')).toBe('K 10000');
     expect(end('Sch(Oct12,10000,#S1,sent Oct5); Rc(Oct12,10000,#Q1); u=U(K,Oct5,10000); Rt(Oct16,#Q1)')).toBe('K 10000');
+  });
+});
+
+/** A history of a fixed bill, each event with what it did. */
+function after(events: string, months: Months = monthsNamed(events, 'M'), card?: 'statement_balance'): Played[] {
+  let state = opening({ months, kind: 'F', ...(card === undefined ? {} : { card }) });
+  return parseSteps(events).map((step) => { const p = playAsking(state, step, months); state = p.state; return p; });
+}
+const BEFORE = 'm=P(M,Sep5,10000); S(K,Oct1,10000,pd 0);';
+
+describe('[logic] A32 to A36, beside the rows', () => {
+  const says = (events: string, letters: string[]): string => figures(last(after(events)).state, monthsNamed(events, 'M'), letters);
+
+  it('A32: a return with a number of its own fails the numbered payment and the mark that pairs with it', () => {
+    expect(says(`${BEFORE} Rc(Oct5,10000,#Q1); u=U(K,Oct5,10000); Rt(Oct8,10000,#R7)`, ['K'])).toBe('K 10000');
+  });
+  it('A33: a mark made before the autopay was canceled is the payment made instead', () => {
+    expect(says(`${BEFORE} Sch(Oct12,10000,#S1,sent Oct5); u=U(K,Oct8,10000); Cx(Oct10,#S1)`, ['K'])).toBe('K 0');
+  });
+  it('A35: one entry is the twin of one payment, and one payment has one twin', () => {
+    expect(says('a=P(K,Oct1,10000); b=P(N,Oct2,10000); u=U(M,Oct2,10000)', ['M', 'K', 'N'])).toBe('M 0; K 0..10000; N 0');
+    expect(says('a=P(M,Oct1,10000); u=U(K,Oct1,10000); v=U(N,Oct2,10000)', ['M', 'K', 'N'])).toBe('M 0; K 0..10000; N 0');
+  });
+  it('A36: a return within five days of the first one may be a second notice of it, so it asks', () => {
+    const played = after(`${BEFORE} a=P(K,Oct2,10000); Rt(Oct8,10000); v=U(K,Oct9,10000); Rt(Oct12,10000)`);
+    expect(played.map(did).slice(3)).toEqual(['reopened', 'silent', 'asks']);
+  });
+  it('87-43: the receipt that follows the return asks whether it is a new payment', () => {
+    expect(did(read(S87.find((r) => r.id === '87-43') as MailRow, 'F')[4] as Played)).toBe('asks');
+  });
+});
+
+describe('[logic] A34: what the biller says goes by its own dates, however far the user moved the month', () => {
+  const deferred = S87.filter((r) => r.events.includes('Df(K,Nov3)')).flatMap((row) => row.kinds.map((kind) => ({ id: row.id, kind, row })));
+  it.each(deferred)('[$id] $kind: to after the next month\'s due date, the same', ({ kind, row }) => {
+    const far = { ...row, events: row.events.replace('Df(K,Nov3)', 'Df(K,Nov20)') };
+    expect(owes(far, last(read(far, kind)).state)).toBe(row.want);
+  });
+  it('a deferral changes no month\'s figures, but for a $0.00 past due before the new day', () => {
+    // Each history is read, and then October is deferred to after November's due date. September's and October's own bills may
+    // show $0.00 past due: it speaks of an older month.
+    const noZero = (events: string): boolean => parseSteps(events.replace(/[|*]/g, ';'))
+      .every((x) => !x.args.includes('pd 0') || x.args[0] === 'K' || x.args[0] === 'M');
+    const rows = [...S85, ...S86].filter((r) => r.second !== true && r.events.includes('S(K') && noZero(r.events));
+    const beside = ['n=P(N,Oct22,5000); R(a,Nov4)', 'R(a,Oct20)'].map((x): (typeof rows)[number] =>
+      ({ id: x, kinds: 'F', want: '', events: `m=P(M,Sep5,10000); S(K,Oct1,10000,pd 0); a=P(K,Oct5,15000); b=P(K,Oct25,5000); ${x}` }));
+    const changed = [...rows, ...beside].flatMap((r) => {
+      const kind = r.kinds.split(' ')[0] as Kind, months = monthsNamed(r.events, r.open), letters = Object.keys(months);
+      const start = opening({ months, kind, ...(r.card === undefined ? {} : { card: r.card }) });
+      const state = sectionsOf(r.events, kind).flatMap((x) => x.steps).reduce((s, x) => playAsking(s, x, months).state, start);
+      const moved = parseSteps('Df(K,Nov20)').reduce((s, x) => playAsking(s, x, months).state, state);
+      const was = figures(state, months, letters), now = figures(moved, months, letters);
+      return was === now ? [] : [`${r.id}: ${was} -> ${now}`];
+    });
+    expect(rows.length).toBeGreaterThan(150);
+    expect(changed).toEqual([]);
+  });
+  it('a past-due notice where no month follows is about the deferred one', () => {
+    const { M, K } = monthsNamed('', 'M');
+    const told = last(after(`${BEFORE} Df(K,Nov3); PD(K,Nov1,10000)`, { M, K }));
+    expect(told.proposals.flatMap((p) => p.effects).map((e) => e.occurrence)).toEqual([`${BILL}@${K}`]);
+  });
+  it('a $0.00 past due on a card bill asks about the deferred month, due before it', () => {
+    const events = `${BEFORE} Df(K,Nov3); S(N,Nov1,10000,pd 0)`, months = monthsNamed(events, 'M');
+    const cards = last(after(events, months, 'statement_balance')).proposals.flatMap((p) => p.cards);
+    expect(cards.filter((c) => c.kind === 'earlier_open').flatMap((c) => c.occurrences)).toEqual([`${BILL}@${months.K}`]);
+  });
+  it('a receipt that could be the next month\'s payment asks', () => {
+    expect(did(last(after(`${BEFORE} Df(K,Nov20); a=P(K,Nov3,10000); Rc(Nov5,10000)`)))).toBe('asks');
   });
 });

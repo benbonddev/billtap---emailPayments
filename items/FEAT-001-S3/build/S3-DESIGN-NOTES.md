@@ -756,3 +756,12 @@ this version.
   payments (`billAttempts`) already did: receipts, the held-payment test, notices, corrections and credits alike; and
   a credit that could refund several entries names them all (03 rule 4, "Possible match"), as a correction already
   did (`link: several`).
+
+## Amendments A32 to A36 (outer cycle 19, 2026-12-31)
+
+Full text: `../cycle19/DISPOSITIONS.md`, with `../cycle19/RULING-S-87.md` and `../cycle19/RULING-REPORT.md`.
+- **A32** a mark keeps the confirmation number and the schedule ID of the emails that confirmed it.
+- **A33** a scheduled or assumed payment and the user's mark may be one transfer.
+- **A34** the biller's months go by the biller's due dates; `HostOccurrence.originalDueDate` is a read for Phase 2.
+- **A35** one payment counted on two months: the later month asks.
+- **A36** an ended payment gives way to the one standing payment.

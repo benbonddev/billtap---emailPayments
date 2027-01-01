@@ -754,8 +754,8 @@ function wordsOnOthers(bill: Bill, i: number, before: number, skips: boolean): W
 /**
  * Payments on two months of the bill that may be one transfer (A35): an email payment on one, and on another a standing entry of
  * its amount within five days, that no email of its own month pairs with or confirmed, and that the user has not recorded as
- * another payment. One to one, by date, an entry of the payment's own month first. The later month is read without its one; where the email payment came back, the
- * entry's month is read with that payment in the entry's place.
+ * another payment. One to one, by date, an entry of the payment's own month first. The later month is read with its one and
+ * without it; where the email payment came back, the entry's month is read also with that payment in the entry's place.
  */
 export function onTwoMonths(bill: Bill): ReadonlyMap<number, readonly MaybeOne[]> {
   return remembered(bill, 'two months', () => {
@@ -784,7 +784,11 @@ export function onTwoMonths(bill: Bill): ReadonlyMap<number, readonly MaybeOne[]
       if (p.month === month) continue;
       const { linkedTo: _linked, markedFrom: _from, ...came } = e;
       if (e.status === 'accepted') add(Math.max(month, p.month), { leave: month > p.month ? e.ref : p.id });
-      else add(p.month, { leave: p.id, came });
+      else {
+        // A payment recorded on another month is in no figure from before its day (rule 14): then the month only leaves the entry out.
+        const figure = newestOwn((bill.months[p.month] as Neighbour).month);
+        add(p.month, { leave: p.id, ...(Number.isFinite(figure) && figure < dayNumber(e.paidOn) ? {} : { came }) });
+      }
     }
     return out;
   });
