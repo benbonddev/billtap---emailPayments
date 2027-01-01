@@ -20,7 +20,7 @@
 | – refunds, and nobody answers | 0 | 0 |
 | **Six months, 8,000 accounts** | 5 | 5 |
 | **Accounts where four to five payments in ten are recorded a month ahead** (3,000 to 4,000, drawn three times): "paid" because such a payment came back | not measured; 7 of 1,177 in the test that draws everything at once | **0,** but where the user had skipped the very month whose payment came back (limit) |
-| **Every short history** (about 500,000, 20 searches): a figure lower than before that is too low | – | **none** |
+| **Every short history,** 20 searches: about 230,000, a part of them only on the trial of the same rules; and the developer's own 99,358: a figure lower than before that is too low | – | **none,** but the 14 named below |
 
 The accounts of four and six months depend on the questions asked, so they are alike, not the same.
 
