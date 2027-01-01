@@ -200,6 +200,7 @@ export type Limit = 'a bounce of a payment that BillTap has no record of (X69)' 
   | 'a payment marked before the biller has it'
   | 'a bounce after the watch of a payment marked when it was ordered (X69)'
   | 'an autopay moved after a notice that fitted several open months, marked as paid (X42)'
+  | 'an autopay that failed, marked on another month than its own (A33)'
   | 'the failure of an autopay announced after its month was marked as paid (X42)'
   | 'a bounce of one of two equal payments that a mark may be (X79)'
   | 'a receipt that fits the mark of a payment that came back (X71)'
@@ -210,9 +211,13 @@ export type Limit = 'a bounce of a payment that BillTap has no record of (X69)' 
 const toldBy = (t: Transfer, day: string): boolean =>
   (t.receipt !== undefined && t.receipt.toldOn <= day) || (t.mark !== undefined && t.mark.toldOn <= day);
 
-/** The months that the payments told before a day leave open, each on the month it was marked or meant for. */
+/**
+ * The months that the payments told before a day leave open, each on the month it was marked or meant for. One made within five
+ * days of a later month's bill may be in that bill's past due or not, so its month may read open.
+ */
 const openByRecord = (h: History, day: string): number => MONTHS.filter((m) => billOf(m) <= day && 10000 > h.transfers
-  .filter((t) => toldBy(t, addDays(day, -1)) && (t.ended === undefined || t.ended.toldOn > day) && (t.mark?.month ?? t.month) === m).reduce((x, t) => x + t.cents, 0)).length;
+  .filter((t) => toldBy(t, addDays(day, -1)) && (t.ended === undefined || t.ended.toldOn > day) && (t.mark?.month ?? t.month) === m &&
+    !MONTHS.some((n) => billOf(n) > billOf(m) && billOf(n) <= day && daysApart(t.day, billOf(n)) <= 5)).reduce((x, t) => x + t.cents, 0)).length;
 
 /** The first day that BillTap has a payment dated: a mark may be of the day it was ordered. */
 const known = (t: Transfer): string => (t.mark !== undefined && t.mark.day < t.day ? t.mark.day : t.day);
@@ -226,6 +231,7 @@ function unknownBounce(h: History, t: Transfer, openOn: Reached['openOn'], at?: 
   const end = t.ended;
   if (end?.how === 'failed') {
     if (t.mark === undefined) return undefined;
+    if (t.mark.month !== t.month) return 'an autopay that failed, marked on another month than its own (A33)';
     const noticed = t.noticed ?? '';
     if (openOn(noticed) > 1 || openByRecord(h, noticed) > 1) return 'the failure of an autopay whose notice fitted several open months (X42, X69)';
     if (h.transfers.some((o) => o !== t && o.mark !== undefined && o.mark.month === t.month && o.mark.toldOn <= noticed && (o.ended === undefined || o.ended.toldOn > noticed))) {

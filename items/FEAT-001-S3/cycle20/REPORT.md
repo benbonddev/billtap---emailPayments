@@ -31,7 +31,7 @@ Ordinary accounts where nothing is wrong: $100 a month or a week for eight month
 
 ## What you should know
 
-All four rules are built, and every row of S-88 gives the ruling's figures on both kinds of bill. @@RESULT@@
+All four rules are built, and every row of S-88 gives the ruling's figures on both kinds of bill. The whole suite passes: 45 suites, 4,604 tests. No settled test was changed.
 
 1. **A38 is not applied to an early receipt, because a settled test stands against it.** S-23, CYC-44: September was paid and entered on Sep 28, and a receipt of Oct 6 comes for the bill of Oct 30, whose window is not open. The settled card is "Record this early payment?". By the letter of A38 it would be "the same payment, or a second one?": a mark on an older month, eight days before. I kept the settled card. It asks and records nothing, but its one tap would let one payment pay two months, which is what the ruling wants to avoid. It needs your ruling.
 2. **One autopay can still pay two months, by a door that A38 leaves open.** It needs a user who is a month behind:
@@ -73,18 +73,28 @@ All four rules are built, and every row of S-88 gives the ruling's figures on bo
 | The view and the engine agree after every step of each S-88 row | `viewAndEngine.test.ts` |
 | The drawn histories, with the gaps closed, and the card's histories | `mailHistories.ts`, `mailHistories.test.ts` |
 
-**The random search** now also draws moved autopays, marks made on the day of the notice, payments marked 6 to 10 days before the biller has them, and equal halves. A user a month behind was drawn already, and now meets these marks. `npm test` draws 3,000 of them and 1,500 cards, in @@MAILTIME@@; `--deep` draws 40,000 and 20,000.
+**The random search** now also draws moved autopays, marks made on the day of the notice, payments marked 6 to 10 days before the biller has them, and equal halves. A user a month behind was drawn already, and now meets these marks. `npm test` draws 3,000 of them and 1,500 cards, in 87 s within the whole run (163 s in a later run, while other programs held the machine); `--deep` draws 40,000 and 20,000.
 
-- **Nothing reads too low without a named limit.** @@DEEP@@
+- **Nothing reads too low without a named limit.** The deep run of 40,000 found two histories that no limit named. Both were gaps in the test's own explanations, not in the engine: a failed autopay marked on another month than its own, and a payment made on the day of a later bill. I named them and ran those two lots again; they pass. The other eight lots passed before that change, which only adds explanations. The 20,000 cards pass.
 - **Against the engine as it was before this repair:** 24 of the 3,000 and 123 of the 1,500 cards read too low with no explanation. Now none.
 - New names for limits, each worked from the history:
 
 | Limit | Histories of 3,000 |
 | --- | --- |
-@@LIMITS@@
+| A payment marked before the biller has it | 606 |
+| A bounce that fits several payments (X71) | 225 |
+| A bounce whose number no record carries, of a numbered receipt (X69, X71) | 92 |
+| An autopay marked as paid whose failure has not been told yet | 85 |
+| An autopay that the biller canceled, marked as paid (A33) | 78 |
+| A bounce of a payment BillTap has no record of (X69) | 31 |
+| The failure of an autopay whose notice fitted several open months (X42, X69) | 22 |
+| **An autopay moved after such a notice, marked as paid (X42; point 2 above)** | 11 |
+| A bounce more than 14 days after a mark that was made when the payment was ordered (X69) | 7 |
+| A failed autopay marked on another month than its own (A33 looks at its own month) | 4 |
+| Only in the deep run: a receipt taken for an autopay that had failed (X42); a receipt that fits the mark of a payment that came back (X71); one mark for two equal payments (X79); an autopay announced after its month was marked as paid (X42) | 22, 4, 6 and 1 of 40,000 |
 
 - "Marked before the biller has it" is no defect: the user marks a payment when they order it, and until its day the biller has nothing. I count it so that it hides nothing else.
-- **X79 can also read too low**, rarely: 2 of 20,000 drawn histories. Two equal payments stand within days of each other, one mark fits both, and the second one's bounce is taken for the first's. Its ticket says that it errs to owing.
+- **X79 can also read too low**, rarely: 6 of 40,000 drawn histories. Two equal payments stand within days of each other, one mark fits both, and the second one's bounce is taken for the first's. Its ticket says that it errs to owing.
 - The search compares the total over the months, not each month. Changed amounts (A37's limit) are not drawn.
 
 ## Wrong repairs
@@ -116,7 +126,12 @@ One at a time in a scratch copy, against `reviewCycle20.test.ts`. All are caught
 
 ## Commands
 
-@@COMMANDS@@
+| Command | Result |
+| --- | --- |
+| `npm run typecheck` | clean |
+| `npm run check` | ok, 382 source files |
+| `npx jest` | 45 suites, 4,604 tests pass, 16 min 33 s on the shared machine. After it I changed only the explanations in `mailHistories.ts`, and ran that file again: it passes |
+| The new search with `DEEP=--deep` | as above, 15 min 43 s |
 
 ## Not performed
 
