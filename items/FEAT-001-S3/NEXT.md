@@ -24,8 +24,10 @@ DC-10 and DC-11 are answered (OWNER-2026-12-24.md). Repairs 1 to 4 are built and
 | 8. X55 with X68 | **approved by the owner, DC-23 (D-023).** The change to the design is written, `fix-X55-X68/CHANGE.md`, and tried out on a throwaway copy (the developer must not see it). Checked twice (`REVIEW-289.md`, three serious findings, all corrected; `REVIEW-290.md`, nothing serious, all amendments in): **`CHANGE.md` is final.** Expected results worked by hand by two people apart, compared and ruled (`scenarios/C18-S5/S-86.md`, `RULING-S-86.md`). **Built and cleared at 0ab153d** by code review 10 of 14 (`build/C18-X55-REPORT.md`, `-REVIEW-9.md`, `-REVIEW-10.md`, `-RULING-5.md`); both gates are recorded and `npm run release-gate -- FEAT-001-S3` finds nothing open. Under way: the measurements of DC-22 point 5 once more, on this code | `X55-X68-PLAN.md`, `OWNER-2026-12-31.md` |
 | 9. Outer cycle 19 (closing code review of the whole engine) | **not clear:** three P1, three P2, all about which payment or month an email is about; the balance rules held. Five repaired now (A32 to A36), the sixth with X71 | `cycle19/REVIEW-19.md`, `DISPOSITIONS.md`, `S-87*.md`, `RULING-S-87.md` |
 | 9a. That repair | **built:** 44 suites, 4,484 tests pass; the developer's points ruled | `cycle19/REPORT.md`, `RULING-REPORT.md` |
-| 9b. Outer cycle 20, a fresh blind reviewer of the whole engine | **under way** (folder `/home/claude/rv20`). 20 of 31 used | – |
-| 10. Measurements of DC-22 point 5 | done on the code of `0ab153d`; a short rerun after cycle 20, since A33 and A35 touch the month's figures | `build/C18-X55-MEASURES.md` |
+| 9b. Outer cycle 20, a fresh blind reviewer of the whole engine | **not cleared, but no P0 or P1:** four P2, two P3. Four small repairs (A37 to A40), one ticket (X79) | `cycle20/REVIEW-20.md`, `DISPOSITIONS.md` |
+| 9c. Its repair | expected results worked twice (`cycle20/S-88*.md`; the blind worker in `/home/claude/scn8`), then the developer (`/home/claude/build10/DISPATCH.md`) | `cycle20/` |
+| 9d. Outer cycle 21, a fresh blind reviewer | after 9c. 20 of 31 used | – |
+| 10. Measurements of DC-22 point 5 | done on the code of `0ab153d`; a short rerun is running on A32 to A36 (`/tmp/meas7.sh`): 60,000 ordinary months so far the same | `build/C18-X55-MEASURES.md` |
 | 11. Final verification, then the page for the owner with the reclassification | | `RECLASSIFICATION-2026-12-30.md` |
 
 A session that takes over: finish the step that is under way, from its files; repeat nothing that is marked done.
