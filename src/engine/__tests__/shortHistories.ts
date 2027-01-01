@@ -47,10 +47,10 @@ export interface Reached {
   /** The same of payments recorded on a month whose bill was not out yet. */
   readonly paidAhead: PaidOther;
   /**
-   * New charges of a month that the emails show in no amount of their own: what its bill rose by was hidden by money recorded
-   * on a later month, as far as that had paid it.
+   * New charges of a month that no email names: its bill shows one sum, in which money recorded on another month hides the
+   * charge as far as it had paid the month, `<recorded on> <charged>`.
    */
-  readonly hidden: Readonly<Partial<Record<Month, number>>>;
+  readonly hidden: PaidOther;
   /** A payment that was on no record when a $0.00 counted it, and has not been put on its own day since: on a later one it tells nothing of that $0.00. */
   readonly unseen: number;
   /**
@@ -169,8 +169,12 @@ const recorded = (at: Reached, m: Month): number => (at.account.charged[m] ?? 0)
 const mayOwe = (at: Reached, m: Month): number => (older(m).some((o) => at.skipped.has(o)) ? at.account.charged[m] ?? 0 : recorded(at, m));
 const standingOn = (at: Reached, m: Month): number => at.standing.filter((p) => p.month === m).reduce((x, p) => x + p.cents, 0);
 
-/** What payments recorded on later months have paid of a month. */
-const paidByLater = (at: Reached, m: Month): number => at.standing.filter((p) => later(m).includes(p.month)).reduce((t, p) => t + paidOn(at.account, p.name, [m]), 0);
+/** What payments recorded on one month have paid of another. */
+const paidAcross = (at: Reached, on: Month, paid: Month): number =>
+  at.standing.filter((p) => p.month === on).reduce((t, p) => t + paidOn(at.account, p.name, [paid]), 0);
+
+const hiddenBy = (at: Reached, month: Month, cents: number): PaidOther => ORDER.filter((m) => m !== month)
+  .reduce<PaidOther>((o, m) => ({ ...o, [`${m} ${month}`]: (o[`${m} ${month}`] ?? 0) + Math.min(cents, paidAcross(at, m, month)) }), at.hidden);
 
 const monthOf = (key: string): Month => ORDER.find((m) => keyOf(AUTUMN, m) === key) as Month;
 
@@ -219,7 +223,7 @@ export const step = {
       name: `bill of ${month}${cents === 0 ? '' : `, ${cents} more`}, ${way} ${text(day)}: ${e.cents}, ${e.pastDue} past due`, day, tells: emailText(e, day, way), moves: more,
       next: {
         ...(way === 'dated' ? { share: null, ...saidOf(at, [month, ...(older(month).filter((m) => (account.open[m] ?? 0) > 0).length > 1 ? [] : older(month))]) } : {}), words: { ...pastDueOf(at, e, day, way).words, [`${month} own`]: e.cents }, sent: [...at.sent, e], skipped: new Set([...shownOwing(at, e, way)].filter((m) => m !== month || e.cents > 0)), limits: plus(at.limits, 'a charge under a $0.00', e.cents === 0 && at.account.charged[month] !== undefined ? cents : 0),
-        ...(cents === 0 || at.account.charged[month] === undefined ? {} : { hidden: { ...at.hidden, [month]: (at.hidden[month] ?? 0) + Math.min(cents, paidByLater(at, month)) } }),
+        ...(cents === 0 || at.account.charged[month] === undefined ? {} : { hidden: hiddenBy(at, month, cents) }),
         ...(way === 'dated' ? { sentLate: lateBut(at.sentLate, month) } : {}), unseen: e.cents === 0 ? at.unrecorded?.cents ?? at.unseen : at.unseen,
       },
     }];
@@ -330,19 +334,21 @@ export function limitOf(at: Reached, j: Judged): string | undefined {
   const of = (skipped: boolean, side: (m: Month) => Month[]): number => ORDER.filter((m) => at.skipped.has(m) === skipped)
     .reduce((t, m) => t + side(m).reduce((x, other) => x + (at.paidOther[`${m} ${other}`] ?? 0), 0), 0);
   const sum = (each: (m: Month) => number): number => ORDER.reduce((t, m) => t + each(m), 0);
-  const cameBackOf = (m: Month, paid: PaidOther): number => later(m).reduce((t, n) => t + (paid[`${n} ${m}`] ?? 0), 0);
-  // What a payment recorded on a later month had paid of a month and came back, as far as a new charge hid it.
-  const underCharge = sum((m) => Math.min(cameBackOf(m, at.paidOther), at.hidden[m] ?? 0));
+  // What a payment recorded on one month had paid of another and came back, as far as a new charge of that other hid it: of an
+  // older month, or of a later one where the user skipped the month it was recorded on.
+  const underCharge = sum((m) => ORDER.reduce((t, n) => t + (later(m).includes(n) || at.skipped.has(n)
+    ? Math.min(at.paidOther[`${n} ${m}`] ?? 0, at.hidden[`${n} ${m}`] ?? 0) : 0), 0));
   // One payment ahead came back that had paid a month; another, recorded on that month, had paid an older one, and BillTap
   // counts it there.
-  const twice = sum((m) => Math.min(cameBackOf(m, at.paidAhead), at.standing.filter((p) => p.month === m && p.ahead === true).reduce((t, p) => t + paidOn(at.account, p.name, older(m)), 0)));
+  const twice = sum((m) => Math.min(later(m).reduce((t, n) => t + (at.paidAhead[`${n} ${m}`] ?? 0), 0), at.standing.filter((p) => p.month === m && p.ahead === true).reduce((t, p) => t + paidOn(at.account, p.name, older(m)), 0)));
   // As far as each of two payments had paid the other's month, BillTap has each on its own: what came back of the one recorded
   // on the skipped month is that month's, and "a month the user skips owes nothing, whatever comes back of it".
-  const crossed = sum((m) => (at.skipped.has(m) ? Math.min(later(m).reduce((t, o) => t + (at.paidOther[`${m} ${o}`] ?? 0), 0), paidByLater(at, m)) : 0));
+  const crossed = sum((m) => (at.skipped.has(m) ? Math.min(later(m).reduce((t, o) => t + (at.paidOther[`${m} ${o}`] ?? 0), 0), later(m).reduce((t, o) => t + paidAcross(at, o, m), 0)) : 0));
   // The past due that lands on the bill's own month is also a word since on what a payment of it had paid of the older one.
   const late = ORDER.filter((m) => at.sentLate[m] !== undefined);
+  // "What went into a later month and out again": its own bill was lower by money that has gone back since.
   const more: readonly [Limit, number][] = [
-    ['a month\'s price that BillTap doesn\'t know', at.varies ? of(false, later) : 0],
+    ['a month\'s price that BillTap doesn\'t know', at.varies ? of(false, later) + of(true, later) : 0],
     ['an older month that a payment of the skipped one had paid', of(true, older)],
     ['a charge that no email named hides a part', underCharge],
     ['two payments ahead', twice],

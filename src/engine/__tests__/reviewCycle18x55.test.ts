@@ -1,21 +1,23 @@
 // C18-12, rows (80) to (83): every $0.00 past due is kept with its day (C10b), and money recorded on a later month that comes
 // back may be owed for an older one (C12, rule 14). Scenario S-86, which RULING-S-86 governs; the rows and their figures are in
-// `rowsS86.ts`, each read in every order it names, and every decision is stored, read back and decided again
-// (`balanceRows.ts`). No figure expected here comes from the engine.
+// `rowsS86.ts`. Each is read in every order it names, or in 120 spread over them, and every decision is stored, read back and
+// decided again (`balanceRows.ts`). No figure expected here comes from the engine.
 
 import { addDays } from '../../core/civilDate';
 import { systemClock } from '../../core/systemClock';
 import type { EngineState } from '../types';
 import { cycleStateOrNew } from '../state';
-import { ends, figures, inOrder, lettersIn, monthsNamed, opening, parseSteps, play } from './balanceRows';
+import { ends as endsOfAll, endsOfSome, figures, inOrder, lettersIn, monthsNamed, opening, ordersOf, parseSteps, play } from './balanceRows';
 import type { Months } from './balanceRows';
 import { S86 } from './rowsS86';
 
 const H = 'm=P(M,Sep5,10000); S(K,Oct1,10000,pd 0)';
+/** Every order of a row; of a long one 120 spread evenly over them, and all with `npm run test:short-histories -- --deep`. */
+const ends = process.env['DEEP'] === '--deep' ? endsOfAll : endsOfSome;
 const wrongIn = (row: Omit<Parameters<typeof ends>[0], 'months'>, months: Months, kind: string, want: string): unknown[] =>
   ends({ ...row, months }, kind).map((e) => ({ order: e.order, owes: figures(e.state, months, lettersIn(want)) })).filter((e) => e.owes !== want);
 
-describe('[logic] C18-12 rows (80) to (83), S-86: what the months owe in every reading order the row names', () => {
+describe('[logic] C18-12 rows (80) to (83), S-86: what the months owe in the reading orders the row names', () => {
   const cases = S86.flatMap((row) => row.kinds.split(' ').map((kind) => ({ id: row.id, kind, row })));
   it.each(cases)('[C18-12 $id] $kind', ({ kind, row }) => {
     const want = typeof row.want === 'string' ? row.want : row.want[kind] as string;
@@ -35,6 +37,23 @@ describe('[logic] C18-12 rows (80) to (83), S-86: what the months owe in every r
   });
 });
 
+describe('[logic] the orders a long row is read in', () => {
+  const row = (events: string) => ({ events, months: monthsNamed(events) });
+  const textOf = (events: string): string[] => ordersOf(row(events), 'F').orders.map((o) => o.map((s) => s.text).join('; '));
+  it('a short row in each of its orders, a return after its payment and a user\'s step in its place', () => {
+    expect(textOf('* a=P(K,Oct5,6000); R(a,Oct9) | Skip(K) | * PD(K,Nov5,4000); S(Z,Dec1,10000)')).toEqual([
+      'a=P(K,Oct5,6000); R(a,Oct9); Skip(K); PD(K,Nov5,4000); S(Z,Dec1,10000)',
+      'a=P(K,Oct5,6000); R(a,Oct9); Skip(K); S(Z,Dec1,10000); PD(K,Nov5,4000)',
+    ]);
+  });
+  it('a long one in 120, no two the same, the first and the last among them', () => {
+    const steps = ['S(M,Sep1,10000)', 'S(K,Oct1,10000)', 'S(N,Nov1,10000)', 'S(Z,Dec1,10000)', 'PD(K,Nov5,4000)', 'PD(M,Oct5,4000)'];
+    const some = textOf(`* ${steps.join('; ')}`);
+    expect([ordersOf(row(`* ${steps.join('; ')}`), 'F').of, some.length, new Set(some).size]).toEqual([720, 120, 120]);
+    expect([some[0], some[119]]).toEqual([steps.join('; '), steps.slice().reverse().join('; ')]);
+  });
+});
+
 describe('[logic] C18-12 (80): which $0.00 is kept, and where (C10b)', () => {
   type Kept = Readonly<Record<string, readonly string[]>>;
   /** Each month's past-due amounts, as `<day> <cents> <marks>`. */
@@ -50,7 +69,7 @@ describe('[logic] C18-12 (80): which $0.00 is kept, and where (C10b)', () => {
     ['80-19', { [M]: OCT1, [K]: ['2026-11-01 0 sent undated', '2026-11-08 0 sent undated'] }],
     ['80-22', { [M]: OCT1 }],
   ];
-  it.each(rows)('[C18-12 %s] in every order', (id, kept) => {
+  it.each(rows)('[C18-12 %s] in each order', (id, kept) => {
     const row = S86.find((r) => r.id === id) as (typeof S86)[number];
     for (const kind of ['F', 'V']) {
       expect(ends({ ...row, months: monthsNamed(row.events, row.open) }, kind).map((e) => keptIn(e.state)).filter((k) => JSON.stringify(k) !== JSON.stringify(kept))).toEqual([]);

@@ -415,13 +415,16 @@ export function lettersOf(s: EngineState, months: Months): Map<string, string> {
   return now;
 }
 
+/** For each step those that are read before it: a payment before its own return, and what the user does in its place. */
+const followsIn = (steps: readonly Step[]): number[][] => steps.map((s, i) => steps.flatMap((x, j) => (j !== i && (
+  (isUser(s) && j < i) || (isUser(x) && j < i) || about(s) === x.name) ? [j] : [])));
+
 /**
  * Every order of the steps in which a payment is read before its own return and what the user does keeps its place, by
  * walking the sets already read: two orders that leave the same state go on as one, so each order is covered.
  */
 export function everyOrder(start: EngineState, steps: readonly Step[], months: Months, check = true): { state: EngineState; order: string }[] {
-  const mustFollow = steps.map((s, i) => steps.flatMap((x, j) => (j !== i && (
-    (isUser(s) && j < i) || (isUser(x) && j < i) || about(s) === x.name) ? [j] : [])));
+  const mustFollow = followsIn(steps);
   let level = new Map<string, { state: EngineState; done: number; order: string }>([['', { state: start, done: 0, order: '' }]]);
   for (let n = 0; n < steps.length; n++) {
     const next = new Map<string, { state: EngineState; done: number; order: string }>();
@@ -490,6 +493,57 @@ export function ends(row: RowSetting, kind: Kind): { state: EngineState; order: 
     if (free) return everyOrder(state, steps, row.months).map((x) => ({ state: x.state, order: `${order} | ${x.order}` }));
     return [{ state: steps.reduce((s, step) => play(s, step, row.months).state, state), order: `${order} | ${steps.map((s) => s.text).join(', ')}` }];
   }), [{ state: start, order: '' }]);
+}
+
+/** How many orders a row is read in where not all of them are. */
+const MOST_ORDERS = 120;
+
+/**
+ * A row's orders one by one, where there are more than `MOST_ORDERS` that many of them: in the order of the alphabet of its
+ * steps the first, the last, and the rest evenly spread between. `of` is how many there are.
+ */
+export function ordersOf(row: RowSetting, kind: Kind): { orders: readonly (readonly Step[])[]; of: number } {
+  const steps: Step[] = [], after: number[][] = [];
+  for (const { steps: part, free } of sectionsOf(row.events, kind)) {
+    const from = steps.length, within = free ? followsIn(part) : part.map((_s, i) => [...part.keys()].slice(0, i));
+    within.forEach((before) => after.push([...Array.from({ length: from }, (_x, j) => j), ...before.map((j) => from + j)]));
+    steps.push(...part);
+  }
+  // How many ways there are to go on, by the set of the steps already read.
+  const counted = new Map<number, number>();
+  const next = (done: number): number[] => [...steps.keys()].filter((i) => (done >> i) % 2 === 0 && (after[i] as number[]).every((j) => (done >> j) % 2 === 1));
+  const ways = (done: number): number => {
+    if (done === 2 ** steps.length - 1) return 1;
+    const known = counted.get(done);
+    if (known !== undefined) return known;
+    const all = next(done).reduce((t, i) => t + ways(done | (1 << i)), 0);
+    counted.set(done, all);
+    return all;
+  };
+  const numbered = (n: number): Step[] => {
+    const out: Step[] = [];
+    for (let done = 0, rest = n; out.length < steps.length;) {
+      for (const i of next(done)) {
+        const here = ways(done | (1 << i));
+        if (rest < here) { out.push(steps[i] as Step); done |= 1 << i; break; }
+        rest -= here;
+      }
+    }
+    return out;
+  };
+  const of = ways(0), some = Math.min(of, MOST_ORDERS);
+  return { orders: Array.from({ length: some }, (_x, n) => numbered(some === 1 ? 0 : Math.floor((n * (of - 1)) / (some - 1)))), of };
+}
+
+/** Where a row ends in those orders. */
+export function endsOfSome(row: RowSetting, kind: Kind): { state: EngineState; order: string }[] {
+  const start = opening({
+    months: row.months, kind, ...(row.card === undefined ? {} : { card: row.card }), ...(row.range === undefined ? {} : { range: row.range }),
+    ...(row.second === undefined ? {} : { second: row.second }),
+  });
+  return ordersOf(row, kind).orders.map((steps) => ({
+    state: steps.reduce((s, step) => play(s, step, row.months).state, start), order: steps.map((s) => s.text).join(', '),
+  }));
 }
 
 /** A row's steps in the order it lists them, with what each did. */
