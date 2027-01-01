@@ -24,4 +24,4 @@ Notation and base as there; F and V; every order, a user step keeps its place.
 | 84-03 | H, S(N,Nov1,10000,pd 10000), Skip(K,Nov3), S(N,Nov10,10000,pd 10000), Snd(Nov13,10000,pd 10000) | **K 10000**, N 10000 | The dated bill of Nov 10 opens K. What came again on Nov 13 says nothing new, in either order |
 | 84-04 | S(M,Sep1,10000), S(K,Oct1,10000,pd 10000), x=P(Z,Oct25,10000), NB, R(x,Nov5) | **M 0, K 0..10000**, N 10000, Z 10000 | Nov 1 shows both clear. One payment came back once: on the newer (3.3) |
 | 84-05 | S(K,Oct1,10000,pd 0), a=P(K,Oct3,10000), R(a,Oct6), P(K,Oct9,10000), K's own $0.00 of Oct12, NB, S(N,Nov3,10000,pd 0), P(N,Nov6,10000); M not paid | **0 for each** | a was back before any figure, so it paid no other month (3.8) |
-| 84-06 | x=P(Z,Oct25,10000), NB, R(x,Nov5); nothing else of K, M not listed | **K 0**, N 10000, Z 10000 | K has no word of its own (3.6, limit 10) |
+| 84-06 | x=P(Z,Oct25,10000), NB, R(x,Nov5); nothing else of K, M not listed | **K 0**, Z 10000; N 10000 on F, **10000..20000 on V** | K has no word of its own (3.6, limit 10). On V nothing says what N costs, and its first bill may have been lowered by x (3.1 (c)) |
