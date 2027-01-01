@@ -666,3 +666,7 @@ October is $100. A receipt of $50 (number Q1) is recorded on Oct 5. The user mar
 ## Note to X42 from outer cycle 20 (2027-01-02)
 
 One more history that X42's repair must be held against. September and October are open. A notice says that $100 goes out on Oct 10 (ID S1); with two months open it is not kept. The user marks October paid. The biller moves S1 to Oct 12; only September is open now, so S1 is put there. Its receipt confirms it in silence: both months read paid, and $100 is owed (`../cycle20/REPORT.md`, point 2).
+
+## X80. A mere reminder undoes "That was the whole bill", with a high alert (P3, ticket, usability; found by outer cycle 21, 2027-01-02)
+
+$100 stated, $90 paid, and the user says "That was the whole bill". A reminder then prints "$100.00 due Oct 15": October shows $10, and "payment reopened", high. 03 lets "a later verified statement" change a settled amount, and the biller does still ask for $100, so it is safe. Whether a reminder of the same amount should be silent goes with FEAT-003. `../cycle21/REVIEW-21.md`, F5.

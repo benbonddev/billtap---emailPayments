@@ -773,3 +773,9 @@ Full text: `../cycle20/RULING-S-88.md` (second form, governs), `../cycle20/DISPO
 - **A38** a receipt beside an unconfirmed mark of its amount on another month, up to 10 days before it, asks: the same payment, or a second one?
 - **A39** a card's amount is the figure the user tracks; another figure stands in only until that one is known.
 - **A40** what a reading leaves out is added back to BillTap's own remaining amount.
+
+## Amendments A41 and A42 (outer cycle 21, 2027-01-02)
+
+Full text: `../cycle21/DISPOSITIONS.md`.
+- **A41** two different confirmation numbers are never one transfer, for the user's mark as for an email payment, unless the user has said so.
+- **A42** a later month that could own a receipt counts also where there are several.

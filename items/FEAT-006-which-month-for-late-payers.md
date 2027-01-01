@@ -26,3 +26,5 @@ These are made-up accounts, and each marks every payment by hand as well. How ma
 ## To evaluate
 
 The biller itself usually puts a payment on the oldest month. Whether BillTap may do the same in silence, where the payment equals one month's amount, would change an approved behavior: the owner's decision, not a repair. It touches X64 and X75.
+
+**Also** (outer cycle 21, F4): on a weekly bill, the user marks this week, and last week's receipt is at most five days older. This week then shows $0 or $100 until its own receipt comes, about once in 30 weeks for a user who marks some weeks by hand. A35 uses five days whatever the cycle's length.
