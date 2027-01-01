@@ -134,11 +134,11 @@ function zerosFor(kept: readonly KeptZero[], i: number): (ShownFigure & { readon
   });
 }
 
-/** The day of the newest $0.00 past due that a later bill showed for a month. */
-export function newestClear(state: EngineState, key: OccurrenceKey): CivilDate | undefined {
+/** Every $0.00 past due that a month reads from later bills, also those kept on a newer month. */
+export function clearedBy(state: EngineState, key: OccurrenceKey): readonly (ShownFigure & { readonly asOf: CivilDate })[] {
   const months = otherMonths(state.host.find((b) => b.occurrences.some((o) => o.key === key)));
   const i = months.findIndex((m) => m.key === key);
-  return i < 0 ? undefined : months.slice(i).flatMap((m) => zerosOn(state, m.key).map((z) => z.asOf)).sort().pop();
+  return i < 0 ? [] : zerosFor(keptZeros(state, months), i);
 }
 
 /** Whether an email gave a past-due amount for this month before, or, where it prints no due date either, for an older one. */
@@ -335,15 +335,16 @@ export function amountKnown(n: Neighbour, before: number): boolean {
 
 /**
  * What a month's own words had left open before a day, the higher where they left two (rule 14). Money paid on it by the
- * day an older month's figure fell, and not back by then, may have gone there, so it explains nothing here.
+ * day an older month's figure fell may have gone there, so it explains nothing here; what had come back by this day has gone
+ * nowhere.
  */
 function openBefore(bill: Bill, i: number, day: number, skips: boolean): Cents {
   const { runs, high } = workedAt(bill, i, day, skips);
   const older = bill.months.slice(0, i).flatMap((_m, x) => fallsOf(bill, x, day + AFTER, skips).map((f) => ({ f, x })));
   if (older.length === 0) return high;
   return runs.reduce((most, r) => r.readings.reduce((m, reading) => {
-    const since = r.money.payments.filter((p) => p.carried !== true && !reading.counts.has(p));
-    const gone = older.reduce((t, { f }) => t + Math.min(f.cents, total(since.filter((p) => f.on === null || (p.on <= f.on + 5 && (p.endedOn === null || p.endedOn > f.on))))), 0);
+    const since = r.money.payments.filter((p) => p.carried !== true && !reading.counts.has(p) && (p.endedOn === null || p.endedOn > day));
+    const gone = older.reduce((t, { f }) => t + Math.min(f.cents, total(since.filter((p) => f.on === null || p.on <= f.on + 5))), 0);
     return Math.max(m, leftBy(reading, r.money.payments) + Math.min(gone, total(since)));
   }, most), high);
 }
@@ -386,7 +387,8 @@ function fallsOf(bill: Bill, i: number, before: number, skips: boolean): readonl
       ...m.zeros.map((on) => ({ on, cents: 0, source: 'later' as const })),
     ].filter((g) => g.on < before).sort((a, b) => a.on - b.on);
     for (const g of given) {
-      if (amountKnown(n, g.on)) {
+      // Once shown clear, a month owes what came since, whatever its bill was.
+      if (amountKnown(n, g.on) || given.some((z) => z.cents === 0 && z.on < g.on)) {
         // A later bill's $0.00 for a month that the user skipped, as the skip itself: not what has left the month already.
         const left = g.source === 'later' && n.skipped && skips ? leftAlready(bill, i, g.on + AFTER) : 0;
         const cents = openBefore(bill, i, g.on, skips) - g.cents - left;

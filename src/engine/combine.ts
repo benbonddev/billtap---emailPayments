@@ -17,7 +17,7 @@ import type { Bill, Neighbour } from './months';
 
 export { correctionFor, emailHeldByBilltap, findOccurrence, overlayFor, withinDays } from './month';
 export type { EmailCycleFacts, RefundFact, UserAnswer } from './month';
-export { newestClear, pastDueToldAgain } from './months';
+export { clearedBy, pastDueToldAgain } from './months';
 
 /** Every field of the engine's facts is in the view, those of its entries included (C12, "The seam"). */
 type EveryField<T> = T extends readonly (infer E)[] ? readonly EveryField<E>[]

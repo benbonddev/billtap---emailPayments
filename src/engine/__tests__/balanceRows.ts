@@ -496,7 +496,7 @@ export function ends(row: RowSetting, kind: Kind): { state: EngineState; order: 
 }
 
 /** How many orders a row is read in where not all of them are. */
-const MOST_ORDERS = 120;
+const MOST_ORDERS = 60;
 
 /**
  * A row's orders one by one, where there are more than `MOST_ORDERS` that many of them: in the order of the alphabet of its

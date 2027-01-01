@@ -1,6 +1,7 @@
-// Rows (80) to (83) of S-86 (items/FEAT-001-S3/scenarios/C18-S5/S-86.inputs.md, S-86.md; RULING-S-86.md governs): every $0.00
-// past due is kept with its day (C10b), and money recorded on a later month that comes back may be owed for an older one (C12,
-// rule 14). Each is read in every order, a user's step in its place. The figures are worked by hand, none by the engine.
+// Rows (80) to (84) of S-86 (items/FEAT-001-S3/scenarios/C18-S5/S-86.inputs.md, S-86.md; RULING-S-86.md governs; (84) in
+// build/C18-X55-RULING-5.md): every $0.00 past due is kept with its day (C10b), and money recorded on a later month that comes
+// back may be owed for an older one (C12, rule 14). Each is read in every order, a user's step in its place. The figures are
+// worked by hand, none by the engine.
 
 import type { LetteredRow } from './rowsS85';
 
@@ -99,6 +100,12 @@ const rows: readonly Short[] = [
   ['83-08', `* ${H}; a=P(K,Oct3,10000); R(a,Oct6); q=P(K,Oct9,10000); S(K,Oct12,0); ${NB}; S(N,Nov3,10000,pd 0); n=P(N,Nov6,10000)`, 'M 0; K 0; N 0'],
   ['83-09', `* ${H}; a=P(K,Oct6,10000); ${NB}; n=P(N,Nov3,10000); R(a,Nov6); S(N,Nov10,0,pd 10000); q=P(K,Nov13,10000); ${ZB}; R(n,Dec4)`, 'M 0; K 0; N 10000; Z 10000'],
   ['83-10', `* ${H}; a=P(K,Oct9,10000); ${NB}; R(a,Nov3); q=P(K,Nov6,10000); S(N,Nov8,10000,pd 0); c=P(N,Nov13,10000); R(c,Nov23); S(Z,Dec1,10000,pd 10000)`, 'M 0; K 0; N 10000; Z 10000'],
+  ['84-01', `* ${H} | Skip(K) | * PD(K,Nov6,10000); Snd(Nov8,10000,pd 0)`, 'M 0; K 0..10000; N 10000'],
+  ['84-02', `* ${H}; a=P(K,Oct5,10000); ${NB}; n=P(N,Nov10,10000); Snd(Dec1,10000,pd 0); R(a,Nov5) | Ans(K,Dec1,10000)`, 'M 0; K 10000; N 0', { open: 'Z' }],
+  ['84-03', `* ${H}; S(N,Nov1,10000,pd 10000) | Skip(K) | * S(N,Nov10,10000,pd 10000); Snd(Nov13,10000,pd 10000)`, 'M 0; K 10000; N 10000'],
+  ['84-04', `* S(M,Sep1,10000); S(K,Oct1,10000,pd 10000); x=P(Z,Oct25,10000); ${NB}; R(x,Nov5)`, 'M 0; K 0..10000; N 10000; Z 10000'],
+  ['84-05', `* ${H0}; a=P(K,Oct3,10000); R(a,Oct6); q=P(K,Oct9,10000); S(K,Oct12,0); ${NB}; S(N,Nov3,10000,pd 0); n=P(N,Nov6,10000)`, 'M 0; K 0; N 0', { open: 'M' }],
+  ['84-06', `* x=P(Z,Oct25,10000); ${NB}; R(x,Nov5)`, { F: 'K 0; N 10000; Z 10000', V: 'K 0; N 10000..20000; Z 10000' }],
 ];
 
 export const S86: readonly LetteredRow[] = rows.map(([id, events, want, more]) => ({

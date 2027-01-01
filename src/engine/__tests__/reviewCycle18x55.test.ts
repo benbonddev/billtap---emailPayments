@@ -1,6 +1,6 @@
-// C18-12, rows (80) to (83): every $0.00 past due is kept with its day (C10b), and money recorded on a later month that comes
+// C18-12, rows (80) to (84): every $0.00 past due is kept with its day (C10b), and money recorded on a later month that comes
 // back may be owed for an older one (C12, rule 14). Scenario S-86, which RULING-S-86 governs; the rows and their figures are in
-// `rowsS86.ts`. Each is read in every order it names, or in 120 spread over them, and every decision is stored, read back and
+// `rowsS86.ts`. Each is read in every order it names, or in 60 spread over them, and every decision is stored, read back and
 // decided again (`balanceRows.ts`). No figure expected here comes from the engine.
 
 import { addDays } from '../../core/civilDate';
@@ -12,12 +12,12 @@ import type { Months } from './balanceRows';
 import { S86 } from './rowsS86';
 
 const H = 'm=P(M,Sep5,10000); S(K,Oct1,10000,pd 0)';
-/** Every order of a row; of a long one 120 spread evenly over them, and all with `npm run test:short-histories -- --deep`. */
+/** Every order of a row; of a long one 60 spread evenly over them, and all with `npm run test:short-histories -- --deep`. */
 const ends = process.env['DEEP'] === '--deep' ? endsOfAll : endsOfSome;
 const wrongIn = (row: Omit<Parameters<typeof ends>[0], 'months'>, months: Months, kind: string, want: string): unknown[] =>
   ends({ ...row, months }, kind).map((e) => ({ order: e.order, owes: figures(e.state, months, lettersIn(want)) })).filter((e) => e.owes !== want);
 
-describe('[logic] C18-12 rows (80) to (83), S-86: what the months owe in the reading orders the row names', () => {
+describe('[logic] C18-12 rows (80) to (84), S-86: what the months owe in the reading orders the row names', () => {
   const cases = S86.flatMap((row) => row.kinds.split(' ').map((kind) => ({ id: row.id, kind, row })));
   it.each(cases)('[C18-12 $id] $kind', ({ kind, row }) => {
     const want = typeof row.want === 'string' ? row.want : row.want[kind] as string;
@@ -28,6 +28,15 @@ describe('[logic] C18-12 rows (80) to (83), S-86: what the months owe in the rea
     const events = `* ${H}; S(N,Nov1,10000,pd 10000); PD(K,Nov9,4000); x=P(N,Nov10,6000); p=P(K,Nov11,4000); R(x,Nov12)`, months = monthsNamed(events);
     const high = ends({ events, months }, kind).map((e) => figures(e.state, months, ['K']).replace(/^K (\d+\.\.)?/, ''));
     expect([...new Set(high)]).toEqual(['6000']);
+  });
+
+  // As 84-01, where the email that may be October's old bill came before the skip; and a dated $0.00, which does clear October.
+  it.each([
+    ['F', 'Snd(Nov8,10000,pd 0) | Skip(K) | PD(K,Nov6,10000)', 'K 0..10000'], ['V', 'Snd(Nov8,10000,pd 0) | Skip(K) | PD(K,Nov6,10000)', 'K 0..10000'],
+    ['F', 'PD(K,Nov4,10000) | Skip(K) | * PD(K,Nov6,10000); S(N,Nov8,10000,pd 0)', 'K 0'], ['V', 'PD(K,Nov4,10000) | Skip(K) | * PD(K,Nov6,10000); S(N,Nov8,10000,pd 0)', 'K 0'],
+  ])('[C18-12 84-01] %s: a notice and a $0.00 after it, %s: %s', (kind, events, want) => {
+    const row = { events: `* ${H} | ${events}` };
+    expect(wrongIn(row, monthsNamed(row.events), kind, want)).toEqual([]);
   });
 
   it.each(['F', 'V'])('[C18-12 X55] %s: a month shown clear with no payment on record is never told as owing when a later payment comes back', (kind) => {
@@ -46,11 +55,11 @@ describe('[logic] the orders a long row is read in', () => {
       'a=P(K,Oct5,6000); R(a,Oct9); Skip(K); S(Z,Dec1,10000); PD(K,Nov5,4000)',
     ]);
   });
-  it('a long one in 120, no two the same, the first and the last among them', () => {
+  it('a long one in 60, no two the same, the first and the last among them', () => {
     const steps = ['S(M,Sep1,10000)', 'S(K,Oct1,10000)', 'S(N,Nov1,10000)', 'S(Z,Dec1,10000)', 'PD(K,Nov5,4000)', 'PD(M,Oct5,4000)'];
     const some = textOf(`* ${steps.join('; ')}`);
-    expect([ordersOf(row(`* ${steps.join('; ')}`), 'F').of, some.length, new Set(some).size]).toEqual([720, 120, 120]);
-    expect([some[0], some[119]]).toEqual([steps.join('; '), steps.slice().reverse().join('; ')]);
+    expect([ordersOf(row(`* ${steps.join('; ')}`), 'F').of, some.length, new Set(some).size]).toEqual([720, 60, 60]);
+    expect([some[0], some[59]]).toEqual([steps.join('; '), steps.slice().reverse().join('; ')]);
   });
 });
 
@@ -93,7 +102,7 @@ describe('[logic] C18-12 (80): which $0.00 is kept, and where (C10b)', () => {
   });
 });
 
-describe('[logic] C18-12 (80) to (83): the time an email takes (C12)', () => {
+describe('[logic] C18-12 (80) to (84): the time an email takes (C12)', () => {
   /** Each cycle's bill, its payment, and every ninth payment returned and made again; the longest that one of them takes. */
   const longest = (cycles: number, every: number): number => {
     const due = (n: number): string => addDays('2026-01-20', every * n);

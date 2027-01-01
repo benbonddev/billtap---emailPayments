@@ -9,7 +9,7 @@ import type { Cents, CivilDate, OccurrenceKey } from '../core/types';
 import type { HostBill } from '../ports/host';
 import type { Claim, CycleState, OwnerResolution, Verdict } from '../records/records';
 import {
-  anyEndedSince, combinedOf, countedNames, cycleFacts, emailHeldByBilltap, findOccurrence, newestClear, pastDueToldAgain, statementsMayCount,
+  anyEndedSince, clearedBy, combinedOf, countedNames, cycleFacts, emailHeldByBilltap, findOccurrence, pastDueToldAgain, statementsMayCount,
 } from './combine';
 import { lastHeldOf } from './allocation';
 import type {
@@ -451,13 +451,18 @@ function statementClosure(cs: ReturnType<typeof cycleOf>): boolean {
 
 /**
  * The date a cycle's balance is as of (03 "Balance as of the statement"): its balance assertion's statement date, the
- * statement's that closed it, or the newest later bill's that showed nothing past due, whichever is latest; coverage and the
- * date test read the same one (A16, A21, A30; C10b).
+ * statement's that closed it, or the newest later bill's that showed nothing past due, whichever is latest, but for a bill
+ * that an email only gave again (rule 9); coverage and the date test read the same one (A16, A21, A30; C10b).
  */
 function balanceAsOf(state: EngineState, key: OccurrenceKey): string | undefined {
   const cs = cycleOf(state, key);
   const settled = statementClosure(cs) ? cs?.closedAsOf : undefined;
-  return [cs?.balanceAssertion?.statementDate, settled, newestClear(state, key)].filter((d) => d !== undefined).sort().pop();
+  const balance = cs?.balanceAssertion;
+  const clear = clearedBy(state, key);
+  const onlyAgain = (on: string | undefined): boolean => clear.some((z) => z.again === true && z.asOf === on) &&
+    !ownStated(cs).some((g) => g.amountCents === 0 && g.asOf === on);
+  const clearOn = [balance?.amountCents === 0 ? balance.statementDate : undefined, settled, ...clear.map((z) => z.asOf)].filter((on) => !onlyAgain(on));
+  return [balance === undefined || balance.amountCents === 0 ? undefined : balance.statementDate, ...clearOn].filter((d) => d !== undefined).sort().pop();
 }
 
 /**
@@ -572,13 +577,14 @@ function noteRaises(key: OccurrenceKey, note: readonly Change[], state: EngineSt
 /**
  * Whether a notice's amount becomes the cycle's balance: one with a date, not older than what the balance rests on, and
  * not answered by the payments made after it (03 "Statements"; MN-01). A newer notice's amount stands, and a larger one of
- * the same date.
+ * the same date, but for an amount that an email only gave again (rule 9).
  */
 function belowShown(key: OccurrenceKey, claim: ClaimView, state: EngineState): boolean {
   const amount = amountOf(claim, ['past_due'])?.amountCents ?? 0;
   const statementDate = statementDateOf(claim);
   if (statementDate === undefined || olderThanBalance(state, key, statementDate)) return false;
-  if ((cycleOf(state, key)?.shownOwed ?? []).some((x) => x.asOf > statementDate || (x.asOf === statementDate && x.amountCents > amount))) return false;
+  const notices = cycleFacts(key, state).figuresShown.filter((x) => x.own !== true && x.amountCents > 0 && x.again !== true);
+  if (notices.some((x) => x.asOf !== undefined && (x.asOf > statementDate || (x.asOf === statementDate && x.amountCents > amount)))) return false;
   return amount > paidAfter(state, key, statementDate);
 }
 
@@ -1386,8 +1392,9 @@ export function balanceQuestion(before: EngineState, after: EngineState, billId:
 
 /**
  * The user's answer to a cycle's question (C12): what the biller shows, as of the day the user looked; "Nothing due" is
- * $0.00. It keeps the payments that BillTap counts then, the amounts dated that day that it has read and, where the answer
- * is below them, the least and the most that BillTap has the cycle owing.
+ * $0.00. It keeps the payments that BillTap counts then, the amounts dated that day that it has read, a later bill's $0.00
+ * kept on a newer month among them, and, where the answer is below them, the least and the most that BillTap has the cycle
+ * owing.
  */
 export function balanceAnswer(state: EngineState, occurrence: OccurrenceKey, amountCents: Cents, on: CivilDate): Change {
   const cs = cycleOf(state, occurrence);
@@ -1395,7 +1402,7 @@ export function balanceAnswer(state: EngineState, occurrence: OccurrenceKey, amo
   const least = now?.atLeastCents ?? now?.remainingCents ?? 0;
   const most = now?.remainingCents ?? 0;
   const zeros = [cs?.balanceAssertion?.amountCents === 0 ? cs.balanceAssertion.statementDate : undefined, cs?.closedAsOf].includes(on) ? [0] : [];
-  const read = [...ownStated(cs), ...(cs?.shownOwed ?? [])].filter((f) => f.asOf === on).map((f) => f.amountCents);
+  const read = [...ownStated(cs), ...(cs?.shownOwed ?? []), ...clearedBy(state, occurrence)].filter((f) => f.asOf === on).map((f) => f.amountCents);
   return {
     kind: 'answer_balance', occurrence, amountCents, on, counted: countedNames(occurrence, state),
     read: [...new Set([...read, ...zeros])].sort((a, b) => a - b),

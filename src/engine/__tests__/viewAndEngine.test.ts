@@ -1,5 +1,5 @@
 // The view and the engine agree (Slice 5; B3): after every email and every change of the histories of C18-12 (68) to (73) and
-// (80) to (83), `combineCycle` over the view that is handed over gives the same `CombinedCycle` as the engine has, and each
+// (80) to (84), `combineCycle` over the view that is handed over gives the same `CombinedCycle` as the engine has, and each
 // new pair of figures brought one question (`playAsking` refuses any other number). The short histories run the same check
 // (`shortHistories.test.ts`). Each mark of the hand-over is then left out in turn.
 
