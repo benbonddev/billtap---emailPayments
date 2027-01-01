@@ -25,15 +25,15 @@
 
 It replaces rule 14's "If such a payment then comes back", and the last sentence on X68 in "Into this month".
 
-1. *What shows it.* (a) A fall of the older month, as rule 14 defines it: its own statement, a past-due notice, a $0.00, also before its due date. (b) The user's answer, below the most that BillTap had the month owing. (c) The month's first bill, where nothing says what the month costs: it may have been lowered already.
-2. *Which payments.* Recorded on any later month, standing on that day, returned since, and dated by that day or up to five days after it (recorded late, as everywhere in rule 14).
+1. *What shows it,* the month's figures read with and without an amount that an email only gave again (rule 9). (a) A fall of the older month, as rule 14 defines it: its own statement, a past-due notice, a $0.00, also before its due date. (b) The user's answer, below the most that BillTap had the month owing. (c) The month's first bill, where nothing says what the month costs: it may have been lowered already, by a payment dated by its day.
+2. *Which payments.* Recorded on any later month, standing on that day, returned since, and dated by that day. One dated in the five days after it may have been recorded late (rule 14): it counts too, but not for (c), and only as far as BillTap had the month owing for certain just before that day.
 3. *How much.* The payment, and no more than the fall. Each payment came back once, so each dollar of it is put on one month, on **the first figure that shows it**: in date order the figures from the payment's own day on; then, in date order too, those of the five days before it; then (c). Of two months that one day shows, the newer. What a figure leaves of the payment goes to the next. What is put on a month that the user skipped is not used up: the skip settles that month only.
 4. *Where the later month speaks for itself, it is believed:*
    - Its own dated statement, from that day to the day of the return (both included), says it already, whatever its amount. Once a figure of that month dated after the return settles it (the first one, a statement or a notice), only what that figure leaves out may be the older month's.
    - The user has said since the return what the later month owes.
    - It was shown clear on that same day: only what was paid on it beyond its bill. What of that still stands pays the older month first.
    - An answer about the older month, while the later month's bill was out: only as far as BillTap had the older one owing for certain.
-   - None of these holds for a later month that the user skipped.
+   - The first two don't hold for a later month that the user skipped.
 5. *How it is read.* As a payment of the figure's day that ended on the day of the return. Money carried in from several months is read four ways: all of it, only what came back, only what still stands, none. (Today: all or none.)
 6. *Never* for a month that has no statement, notice, payment or answer of its own (limit 10; a later bill's "nothing past due" doesn't name it), and never as certain: the lower figure stays.
 7. *The other way round (form (g)).* A past-due figure may show that money recorded on a month had gone to another. So what was left over on a month on a day ("Into this month") is the larger of two sums, and never more than was paid on it: what was paid on it by then and stands, a payment of the next five days among it, less its bill; and, where a notice or a later bill shows it past due on that very day, what was paid on it by that day and stands, **plus the past-due figure**, less its bill. A payment made after that figure may have answered it, so it is not in the second sum.
@@ -80,6 +80,8 @@ Every other expected result of Slices 1 to 6 stays as written.
 ## 7. What the change does not touch
 
 The other release blockers; the cards and their words (the question is C12's); what a payment or a return does to its own month; host integration. It adds no kind of change, no field and no migration: `note_owed` takes $0.00, and a record written before has none of them, which reads as today.
+
+**Set right while the expected results were worked by hand** (`../scenarios/C18-S5/RULING-S-86.md`): the amount given again and the late payment in 3.1 and 3.2, and which exceptions a skip lifts in 3.4. Two people had worked the rows apart from the text alone, and the text or the trial was wrong in those places.
 
 ## 8. How the findings of the first check are answered
 
