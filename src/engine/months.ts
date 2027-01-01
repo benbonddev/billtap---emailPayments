@@ -53,7 +53,7 @@ function billsRead(state: EngineState, months: readonly HostOccurrence[], i: num
 }
 
 const sameBill = (a: ReadBill, b: ReadBill): boolean =>
-  a.figure.amountCents === b.figure.amountCents && a.pastDue.some((p) => b.pastDue.includes(p));
+  a.figure.amountCents === b.figure.amountCents && a.figure.meaning === b.figure.meaning && a.pastDue.some((p) => b.pastDue.includes(p));
 
 /** What emails with no statement date gave again for a month (rule 9). */
 interface GivenAgain {

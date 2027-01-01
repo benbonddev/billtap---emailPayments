@@ -36,9 +36,9 @@ function canonicalCycles(cycles: EngineState['cycles']): EngineState['cycles'] {
 export type DatedFigure = NonNullable<CycleState['ownStated']>[number];
 export type ReadCredit = NonNullable<CycleState['credits']>[number];
 
-/** Figures by day, one with no day first, then by amount. */
+/** Figures by day, one with no day first, then by amount and what it means. */
 export function owedOrder<F extends DatedFigure>(figures: readonly F[]): F[] {
-  return sortByKey(figures, (f) => [f.asOf ?? '', f.amountCents]);
+  return sortByKey(figures, (f) => [f.asOf ?? '', f.amountCents, f.meaning ?? '']);
 }
 
 /**
@@ -50,18 +50,43 @@ export function ownStated(cs: CycleState | undefined): readonly DatedFigure[] {
   const given = cs?.expected;
   const asOf = given?.asOf ?? cs?.statementDate;
   return given === undefined || asOf === undefined || (given.basis !== 'statement' && given.basis !== 'minimum_due')
-    ? [] : [{ amountCents: given.amountCents, asOf }];
+    ? [] : [{ amountCents: given.amountCents, asOf, ...(given.basis === 'minimum_due' ? { meaning: 'minimum_due' as const } : {}) }];
+}
+
+/**
+ * Those of a month's own figures that count for what the user tracks (A39). On a card a figure of another meaning stands in
+ * only while the month has none of the tracked one, whatever their days. An amount due of $0.00 may only say that the minimum
+ * is paid, and the minimum never stands for the balance; of a card tracked by its minimum any $0.00 says that nothing is owed.
+ */
+export function trackedFigures<F extends DatedFigure>(figures: readonly F[], target: 'statement_balance' | 'minimum_due' | undefined): readonly F[] {
+  if (target === undefined) return figures;
+  const means = (f: F): string => f.meaning ?? 'statement_balance';
+  const known = figures.some((f) => means(f) === target);
+  return figures.filter((f) => means(f) === target ||
+    (target === 'minimum_due' ? !known || f.amountCents === 0 : !known && f.meaning === 'due' && f.amountCents > 0));
+}
+
+/**
+ * The month's amount by its own statements: the one kept, which the newest of them gave, or, where that figure is left out
+ * (A39), the newest that counts.
+ */
+export function expectedOf(cs: CycleState | undefined, target: 'statement_balance' | 'minimum_due' | undefined): Pick<NonNullable<CycleState['expected']>, 'amountCents' | 'basis'> | undefined {
+  const given = cs?.expected, figures = ownStated(cs), counted = trackedFigures(figures, target);
+  const gave = figures.filter((f) => f.amountCents === given?.amountCents && f.asOf === (given.asOf ?? cs?.statementDate));
+  if (gave.length === 0 || gave.some((f) => counted.includes(f))) return given;
+  const left = counted.filter((f) => f.amountCents > 0).pop() ?? counted[counted.length - 1];
+  return left === undefined ? undefined : { amountCents: left.amountCents, basis: left.meaning === 'minimum_due' ? 'minimum_due' : 'statement' };
 }
 
 /** 2 for a figure whose email prints its day, 1 for one that prints no date at all, 0 for one that prints only a due date. */
 const printed = (f: DatedFigure): number => (f.sent === undefined ? 2 : f.undated === true ? 1 : 0);
 
 /**
- * The set with a figure in it: one entry for an amount and a day. Of the same amount and day, the one printed with that
+ * The set with a figure in it: one entry for an amount, a day and, on a card, a meaning. Of the same amount and day, the one printed with that
  * date stands before the one sent on it, and an email with no date at all before one with a due date, since it asks (C12).
  */
 export function withStated<F extends DatedFigure>(figures: readonly F[], figure: F): F[] {
-  const same = figures.find((f) => f.amountCents === figure.amountCents && f.asOf === figure.asOf);
+  const same = figures.find((f) => f.amountCents === figure.amountCents && f.asOf === figure.asOf && f.meaning === figure.meaning);
   if (same !== undefined && printed(same) >= printed(figure)) return owedOrder(figures);
   return owedOrder([...figures.filter((f) => f !== same), figure]);
 }
@@ -81,10 +106,10 @@ export interface ShownFigure {
   readonly again?: true;
 }
 
-/** Every figure given for a cycle, worked out from its two sets (C12, "The seam"). */
-export function figuresShown(cs: CycleState | undefined): ShownFigure[] {
+/** Every figure that counts for a cycle, worked out from its two sets (C12, "The seam"; A39). */
+export function figuresShown(cs: CycleState | undefined, target: 'statement_balance' | 'minimum_due' | undefined): ShownFigure[] {
   return [
-    ...ownStated(cs).map((f): ShownFigure => ({ ...f, own: true })),
+    ...trackedFigures(ownStated(cs), target).map(({ meaning: _meaning, ...f }): ShownFigure => ({ ...f, own: true })),
     ...owedOrder(cs?.shownOwed ?? []),
   ];
 }

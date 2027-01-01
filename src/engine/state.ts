@@ -39,11 +39,18 @@ function reopen(cs: Mutable<CycleState>): void {
 }
 
 /** The day and the marks of a figure, as a change gives them (C12, rule 9). */
-function figureOf(amountCents: number, asOf: string | undefined, sent: true | undefined, undated: true | undefined): DatedFigure {
+function figureOf(amountCents: number, asOf: string | undefined, sent: true | undefined, undated: true | undefined, meaning?: DatedFigure['meaning']): DatedFigure {
   return {
     amountCents, ...(asOf === undefined ? {} : { asOf }), ...(sent === undefined ? {} : { sent }),
-    ...(undated === undefined ? {} : { undated }),
+    ...(undated === undefined ? {} : { undated }), ...(meaning === undefined ? {} : { meaning }),
   };
+}
+
+/** One more notice of a payment, whose schedule rests on the one sent at `rests`: the first is kept beside it (A37). */
+function noticed(a: Mutable<PaymentAttempt>, sentAt: string, rests: string | undefined): void {
+  const first = [a.firstNoticeAt, a.noticeSentAt, sentAt].filter((at) => at !== undefined).sort()[0];
+  if (rests !== undefined) a.noticeSentAt = rests;
+  if (first !== undefined && first !== rests) a.firstNoticeAt = first;
 }
 
 /** An amount with its day made plain: the cycle's statement date where it has none of its own. */
@@ -172,7 +179,7 @@ export function applyChanges(supplied: EngineState, changes: readonly Change[], 
         updateAttempt(refId(c.attempt, proposal), (a) => {
           a.amountCents = c.amountCents;
           a.effectiveDate = c.effectiveDate;
-          if (c.noticeSentAt !== undefined) a.noticeSentAt = c.noticeSentAt;
+          if (c.noticeSentAt !== undefined) noticed(a, c.noticeSentAt, c.noticeSentAt);
           if (!a.evidenceIds.includes(c.observationId)) a.evidenceIds.push(c.observationId);
         });
         break;
@@ -184,6 +191,7 @@ export function applyChanges(supplied: EngineState, changes: readonly Change[], 
             a.lifecycle = c.upgrade.lifecycle;
           }
           if (c.confirmationNumber !== undefined && a.confirmationNumber === undefined) a.confirmationNumber = c.confirmationNumber;
+          if (c.noticeSentAt !== undefined) noticed(a, c.noticeSentAt, a.noticeSentAt);
         });
         break;
       case 'set_attempt_status':
@@ -230,7 +238,7 @@ export function applyChanges(supplied: EngineState, changes: readonly Change[], 
             }
             if (c.expected.amountCents > 0) delete cs.settledAmount;
             const sent = c.figuresSent ?? c.undated;
-            stated.splice(0, stated.length, ...withStated(stated, figureOf(c.expected.amountCents, asOf, sent, c.undated)));
+            stated.splice(0, stated.length, ...withStated(stated, figureOf(c.expected.amountCents, asOf, sent, c.undated, c.meaning)));
           }
           if (c.minimumDueCents !== undefined) cs.minimumDue = { amountCents: c.minimumDueCents, decisionId: null, ...dated };
           if (cs.expected !== undefined) cs.expected = dayUnless(cs.expected, cs.statementDate);
@@ -240,7 +248,7 @@ export function applyChanges(supplied: EngineState, changes: readonly Change[], 
         break;
       case 'note_stated':
         updateCycle(c.occurrence, (cs) => {
-          keepStated(cs, withStated(ownStated(cs), figureOf(c.amountCents, c.statementDate, c.sent, c.undated)));
+          keepStated(cs, withStated(ownStated(cs), figureOf(c.amountCents, c.statementDate, c.sent, c.undated, c.meaning)));
         });
         break;
       case 'note_owed':

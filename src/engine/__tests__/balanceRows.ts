@@ -35,6 +35,8 @@ export interface Setting {
   readonly card?: 'minimum_due' | 'statement_balance';
   /** The usual-range setting. */
   readonly range?: boolean;
+  /** Due every week, not every month. */
+  readonly weekly?: boolean;
   /** A second bill of the same sender, its months lettered `B:K`, `B:N`. */
   readonly second?: boolean;
 }
@@ -69,10 +71,11 @@ function bindingFor(billId: string, s: Setting) {
 
 export function opening(s: Setting): EngineState {
   const { kind, cents } = amountOfKind(s.kind);
-  const billOfId = (billId: string): HostBill => bill({
+  const often = s.weekly === true ? { recurrence: { frequency: 'weekly' as const, cycleDays: 7 } } : {};
+  const billOfId = (billId: string): HostBill => ({ ...bill({
     billId, kind, lastPaid: { amountCents: cents === 0 ? 10000 : cents, paidOn: '2026-01-05' }, ...(s.card === undefined ? {} : { cardTarget: s.card }),
     occurrences: Object.values(s.months).map((due) => occ(billId, due as string, { owed: cents, ...(cents === 0 ? { state: 'settled' as const } : {}) })),
-  });
+  }), ...often });
   const ids = s.second === true ? [BILL, SECOND] : [BILL];
   return { bindings: ids.map((id) => bindingFor(id, s)), host: ids.map(billOfId), cycles: [], attempts: [], allocations: [], overlays: [], pending: [] };
 }
@@ -98,7 +101,7 @@ export function parseSteps(line: string): Step[] {
 }
 
 /** What the user does keeps its place in the order; so does what BillTap's own records change. */
-const USER = new Set(['U', 'Us', 'Un', 'Ans', 'Skip', 'Whole', 'StillPaid', 'NotPaid', 'Move', 'Cancel', 'Undo', 'Del', 'Repl', 'Link', 'Flag', 'Old', 'Df', 'Same', 'Conf']);
+const USER = new Set(['U', 'Us', 'Un', 'Ans', 'Skip', 'Whole', 'StillPaid', 'NotPaid', 'Move', 'Cancel', 'Undo', 'Del', 'Repl', 'Link', 'Flag', 'Old', 'Df', 'Same', 'Conf', 'Recon']);
 const isUser = (s: Step): boolean => USER.has(s.fn);
 
 /** The payment a return, an undo or an answer is about. */
@@ -134,7 +137,13 @@ function claimsOf(s: Step, months: Months): { claims: Claims; sentOn?: string; v
     case 'St': return { claims: [claim('statement', due(a[2]), on(1))], staleStamp: true };
     case 'Smin': return { claims: [claim('statement', [tpl(Number(a[2]), 'minimum_due', 'digest85', 'loc-min')], on(1))] };
     case 'Scard': return { claims: [claim('statement', [tpl(Number(a[2]), 'statement_balance', 'digest85', 'loc-balance'),
-      ...(a[3] === undefined ? [] : [tpl(Number(a[3]), 'minimum_due', 'digest85', 'loc-min')])], on(1))] };
+      ...(a[3] === undefined ? [] : [tpl(Number(a[3]), 'minimum_due', 'digest85', 'loc-min')]), ...zero], on(1))] };
+    // A card's reminder, dated only by the day it was sent, with the figures it names: `Rem(Oct8,balance 100000)`.
+    case 'Rem': return { claims: [claim('statement', a.slice(1).map((x) => {
+      const [name, cents] = x.split(' ') as ['balance' | 'minimum' | 'due', string];
+      const meaning = ({ balance: 'statement_balance', minimum: 'minimum_due', due: 'due' } as const)[name];
+      return tpl(Number(cents), meaning, 'digest85', `loc-${name}`);
+    }), on(0), { dateMeaning: 'sent' })] };
     case 'Sdue': return {
       claims: withPastDue([claim('statement', [...due(a[2]), ...zero], months[a[0] as string] as string, { dateMeaning: 'due' })], on(1), 'sent'), sentOn: on(1),
     };
@@ -269,6 +278,8 @@ function byUser(s: EngineState, step: Step, months: Months): EngineState | undef
       ...s, attempts: s.attempts.map((x) => (x.scheduleId !== b.slice(1) || x.lifecycle !== 'scheduled' ? x
         : { ...x, source: 'reported' as const, lifecycle: 'accepted' as const, ...(c === '' ? {} : { confirmationNumber: c.slice(1) }) })),
     };
+    // BillTap has the month reconciled: its own remaining amount is the one that counts for its side.
+    case 'Recon': return withOccurrence(s, key, (o) => { o.reconciled = true; });
     case 'Cancel': return withOccurrence(s, key, (o) => { o.state = 'canceled'; });
     case 'StillPaid': case 'NotPaid': {
       const kept = s.cycles.find((x) => x.occurrence === key)?.credits?.[0];

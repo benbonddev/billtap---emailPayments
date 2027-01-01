@@ -125,6 +125,8 @@ const SCHEMAS = {
     firstShownAt: opt(instant), evidenceIds: arr(str), noticeSentAt: opt(instant),
     // Addition to C2 (S3 notes, A33): the day the email that ended it was sent, where that is later than `endedOn`.
     endedSentOn: opt(civilDate),
+    // Addition to C2 (S3 notes, A37): when the first of its notices was sent, where that is earlier than `noticeSentAt`.
+    firstNoticeAt: opt(instant),
   }),
   Overlay: obj({
     id: str, billId: str, paymentId: str, evidenceIds: arr(str), amountCents: opt(cents), effectiveDate: opt(civilDate),
@@ -214,7 +216,8 @@ const SCHEMAS = {
     // What the emails and the user said is owed (C12), each a set: the past-due amounts notices and later bills showed,
     // what each of the cycle's own statements gave, and the refunds and credits read for it.
     shownOwed: opt(arr(obj({ ...datedFigure, asOf: civilDate }))),
-    ownStated: opt(arr(obj({ ...datedFigure, asOf: opt(civilDate) }))),
+    // On a card each of these keeps what it means (A39): none is the statement balance.
+    ownStated: opt(arr(obj({ ...datedFigure, asOf: opt(civilDate), meaning: opt(lit('minimum_due', 'due')) }))),
     credits: opt(arr(obj({
       id: str, on: civilDate, amountCents: opt(cents), number: opt(str), shared: opt(lit(true)),
       answered: opt(lit('still_paid', 'not_paid')),

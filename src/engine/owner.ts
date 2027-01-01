@@ -439,7 +439,7 @@ export function markOf(state: EngineState, bill: HostBill, a: PaymentAttempt): P
   const counted = state.allocations.find((x) => x.attemptId === a.id && allocationState(x) === 'live');
   const o = bill.occurrences.find((x) => x.key === counted?.occurrence);
   if (o === undefined || (a.source !== 'scheduled' && a.source !== 'assumed')) return undefined;
-  const facts = cycleFacts(o.key, state), { from, through } = autopaySpan(a.effectiveDate, a.noticeSentAt);
+  const facts = cycleFacts(o.key, state), { from, through } = autopaySpan(a.effectiveDate, a.firstNoticeAt ?? a.noticeSentAt);
   const held = new Set([...emailHeldByBilltap(o, facts)].flatMap(([ref, p]) => (ref === a.id ? [] : [p])));
   const other = new Set((facts.manualPayments ?? []).flatMap((m) => (m.notLinkableTo.includes(a.id) ? [m.paymentId] : [])));
   const away = (p: { paidOn: CivilDate }): number => Math.abs(dayNumber(p.paidOn) - dayNumber(a.effectiveDate));
@@ -676,9 +676,36 @@ function resolveReceived(cand: Candidate, claim: ClaimView, state: EngineState, 
     relation: 'new', attemptIds: [], unrecorded: true,
   };
   if (placed.cycles !== undefined) return { ...base, cycles: placed.cycles };
+  // An early payment asks by its own question, and is never recorded by itself (03; MN-68).
+  const marks = placed.early ? [] : marksElsewhere(state, cand.bill, placed.occurrence, amount, claim.effectiveDate);
+  if (marks.length > 0) {
+    return {
+      ...base, relation: 'other_accepted',
+      ...(marks.length === 1 && marks[0] !== undefined ? { paymentId: marks[0] } : { paymentIds: marks }),
+    };
+  }
   const host = cand.bill.occurrences.find((o) => o.key === placed.occurrence);
   const held = host === undefined ? null : heldPayment(state, host, claim, amount);
   return held === null ? base : { ...base, ...held, attemptIds: held.attemptIds ?? [] };
+}
+
+/**
+ * The user's marks on other months that a receipt about to be placed on one may be (A38; 03 "Possible match": "Ask when it
+ * could belong to more than one payment"): standing, of its amount, up to ten days before it, that no email has confirmed or
+ * pairs with. The biller sends receipts, so a payment the user made would have brought one by then. On an older month only
+ * where months are 28 days or longer: on a weekly bill last week's mark is always near.
+ */
+function marksElsewhere(state: EngineState, bill: HostBill, placed: OccurrenceKey, amount: number | undefined, date: CivilDate): PaymentId[] {
+  const ordered = occurrencesInOrder(bill), at = ordered.findIndex((o) => o.key === placed);
+  const confirmed = new Set(state.overlays.filter((o) => o.status === 'confirmed').map((o) => o.paymentId));
+  return ordered.flatMap((o, i) => {
+    if (i === at || o.state === 'canceled' || (i < at && bill.recurrence.cycleDays < 28)) return [];
+    const paired = new Set(emailHeldByBilltap(o, cycleFacts(o.key, state)).values());
+    return liveEntries(state, o).filter((p) => {
+      const now = entryNow(state, o.key, p);
+      return now.amountCents === amount && now.paidOn <= date && date <= addDays(now.paidOn, 10) && !confirmed.has(p.paymentId) && !paired.has(p.paymentId);
+    }).map((p) => p.paymentId);
+  }).sort();
 }
 
 /**
@@ -701,6 +728,16 @@ export function assignReceipt(
   if (open[0] !== undefined) return { occurrence: open[0].key, early: true };
   const latest = ordered.filter((o) => o.state !== 'canceled' && windowOpens(state, bill, o) <= date).pop();
   return latest === undefined ? null : { occurrence: latest.key, early: false };
+}
+
+/**
+ * The month that a scheduled payment keeps when the biller changes it (A37): the one it is counted on, while its new day is no
+ * later than five days after that month's due date, the one in force. A mark of it may have settled that month already.
+ */
+function staysOn(state: EngineState, bill: HostBill, changed: PaymentAttempt | undefined, date: CivilDate): { occurrence: OccurrenceKey; early: boolean; cycles?: undefined } | null {
+  const on = state.allocations.find((a) => a.attemptId === changed?.id && allocationState(a) === 'live')?.occurrence;
+  const o = bill.occurrences.find((x) => x.key === on && x.state !== 'canceled');
+  return o === undefined || date > addDays(o.dueDate, 5) ? null : { occurrence: o.key, early: windowOpens(state, bill, o) > date };
 }
 
 function resolveScheduled(cand: Candidate, claim: ClaimView, state: EngineState): CandidateResolution | null {
@@ -746,8 +783,15 @@ function resolveScheduled(cand: Candidate, claim: ClaimView, state: EngineState)
     const { from } = autopaySpan(claim.effectiveDate, cand.sentAt);
     const marked = (o: HostBill['occurrences'][number], on: CivilDate): boolean =>
       near(on) || (on >= from && on <= claim.effectiveDate && claim.effectiveDate <= addDays(o.dueDate, 5));
-    for (const o of occurrencesInOrder(cand.bill)) {
-      const entry = entriesInOrder(o).find((p) => { const now = entryNow(state, o.key, p); return now.amountCents === amount && marked(o, now.paidOn); });
+    // A mark that a notice named by this ID before stays that payment when the biller moves it within the month (A32, A37).
+    const named_ = namedEntries(cand, claim, state).filter((e) => e.ended === null).map((e) => e.paymentId);
+    const inOrder = occurrencesInOrder(cand.bill);
+    const moved = inOrder.filter((o) => claim.effectiveDate <= addDays(o.dueDate, 5) && o.payments.some((p) => named_.includes(p.paymentId)));
+    for (const o of [...moved, ...inOrder]) {
+      const entry = entriesInOrder(o).find((p) => {
+        const now = entryNow(state, o.key, p);
+        return now.amountCents === amount && (moved.includes(o) ? named_.includes(p.paymentId) : marked(o, now.paidOn));
+      });
       if (entry !== undefined) {
         return {
           cand, owner: ownerOf(cand, o.key, false), occurrence: o.key, early: false, scheduledRelation: 'same_payment',
@@ -756,7 +800,7 @@ function resolveScheduled(cand: Candidate, claim: ClaimView, state: EngineState)
       }
     }
   }
-  const placed = newPaymentCycle(state, cand.bill, claim.effectiveDate);
+  const placed = staysOn(state, cand.bill, changed, claim.effectiveDate) ?? newPaymentCycle(state, cand.bill, claim.effectiveDate);
   if (placed === null) return null;
   const r: CandidateResolution = {
     cand, owner: ownerOf(cand, placed.occurrence, placed.early), occurrence: placed.occurrence, early: placed.early,

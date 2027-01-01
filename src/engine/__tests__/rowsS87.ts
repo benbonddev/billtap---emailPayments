@@ -14,7 +14,7 @@ export interface MailRow {
   /** Which months' balance stands in question at the end. */
   readonly asks?: string;
   /** What the row's last email does, by what its cards and events say. */
-  readonly last?: 'asks' | 'silent' | 'reopened';
+  readonly last?: 'asks' | 'silent' | 'tells' | 'reopened';
   /** In a row without a user's step: the steps that are read before others, `[later, earlier]`. */
   readonly after?: readonly (readonly [number, number])[];
 }

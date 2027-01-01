@@ -28,7 +28,8 @@ import {
 import { firstMatch, resultOf } from './rules';
 import type { OutcomeRule } from './rules';
 import { KIND_RANK } from './claimOrder';
-import { canonicalInput, canonicalState, ownStated, sortByKey, withStated } from './canonical';
+import { canonicalInput, canonicalState, figuresShown, ownStated, sortByKey, trackedFigures, withStated } from './canonical';
+import type { DatedFigure } from './canonical';
 import { applyChanges, refId, refTo } from './state';
 import type {
   CardSpec, Change, ClaimView, CombinedCycle, DecideInput, DecisionContext, DecisionProposal, Effect, EngineEvent, EngineState, Reason, RecordRef,
@@ -477,7 +478,7 @@ function balanceAsOf(state: EngineState, key: OccurrenceKey): string | undefined
   const balance = cs?.balanceAssertion;
   const clear = clearedBy(state, key);
   const onlyAgain = (on: string | undefined): boolean => clear.some((z) => z.again === true && z.asOf === on) &&
-    !ownStated(cs).some((g) => g.amountCents === 0 && g.asOf === on);
+    !figuresShown(cs, state.host.find((b) => b.billId === cs?.billId)?.cardTarget).some((g) => g.own === true && g.amountCents === 0 && g.asOf === on);
   const clearOn = [balance?.amountCents === 0 ? balance.statementDate : undefined, settled, ...clear.map((z) => z.asOf)].filter((on) => !onlyAgain(on));
   return [balance === undefined || balance.amountCents === 0 ? undefined : balance.statementDate, ...clearOn].filter((d) => d !== undefined).sort().pop();
 }
@@ -816,7 +817,10 @@ function buildProposal(unit: Unit, facts: ClaimFacts, rule: OutcomeRule, state: 
   switch (rule.outcome) {
     case 'ignore':
       if ((rule.ruleId === 'R8.same_payment' || rule.ruleId === 'R6.already_ended') && verified && res.attemptIds[0] !== undefined) {
-        out.changes.push({ kind: 'attach_evidence', attempt: refTo(res.attemptIds[0]), observationId: env.observation.id });
+        out.changes.push({
+          kind: 'attach_evidence', attempt: refTo(res.attemptIds[0]), observationId: env.observation.id,
+          ...(claim.kind === 'scheduled' && env.observation.sentAt !== undefined ? { noticeSentAt: env.observation.sentAt } : {}),
+        });
       }
       // A notice of a payment that the user marked names it: a later failure by that ID is this entry's (A32).
       if (rule.ruleId === 'R8.same_payment' && verified && res.paymentId !== undefined && Object.keys(idsOf(claim)).length > 0) {
@@ -1183,11 +1187,11 @@ function givesFigure(cs: CycleState | undefined, amountCents: Cents, day: CivilD
 }
 
 /** What a statement gives is kept (`note_stated`), where it does not give the cycle its amount and is not kept already. */
-function noteStated(key: OccurrenceKey, cs: CycleState | undefined, amountCents: Cents, day: CivilDate | undefined, marks: { sent?: true; undated?: true }): Change[] {
+function noteStated(key: OccurrenceKey, cs: CycleState | undefined, amountCents: Cents, day: CivilDate | undefined, marks: { sent?: true; undated?: true }, meant: Pick<DatedFigure, 'meaning'>): Change[] {
   const kept = ownStated(cs);
-  const with_ = withStated(kept, { amountCents, ...(day === undefined ? {} : { asOf: day, ...marks }) });
+  const with_ = withStated(kept, { amountCents, ...(day === undefined ? {} : { asOf: day, ...marks }), ...meant });
   if (stableStringify(with_) === stableStringify(kept)) return [];
-  return [{ kind: 'note_stated', occurrence: key, amountCents, ...(day === undefined ? {} : { statementDate: day, ...marks }) }];
+  return [{ kind: 'note_stated', occurrence: key, amountCents, ...(day === undefined ? {} : { statementDate: day, ...marks }), ...meant }];
 }
 
 function statementChanges(facts: StatementFacts, claim: ClaimView, res: CandidateResolution, state: EngineState, env: DecideEnv, out: Built): void {
@@ -1204,19 +1208,32 @@ function statementChanges(facts: StatementFacts, claim: ClaimView, res: Candidat
   // Its figures are as of that date or, where it prints only a due date, of the day its email was sent (C12, rule 9).
   const day = statementDate ?? env.observation.sentOn;
   const marks = marksOf(claim, res);
-  // A statement older than one of the same cycle opens no window: the newer did (03 "A newer statement replaces the
-  // assertion"; A25 (1)). One whose date can't be read can't be shown newer, so it counts as older (A26 (4)).
-  const olderStatement = cs?.statementDate !== undefined && (statementDate === undefined || statementDate < cs.statementDate);
   // It changes the cycle's balance only when it is not older than anything the balance already rests on, a newer past due
   // included, so reading order never settles a cycle a newer statement says still owes (03 "Arrival order never decides
   // what happened to the money"; cycle 13, A27). The cycle's amount and minimum follow its own statements alone (C12).
   const staleBalance = olderThanBalance(state, res.occurrence, day);
+  // On a card the figure keeps what it means, and one of another meaning than the tracked says nothing where the month has one
+  // of that (A39): `told` is what it says. It is kept all the same.
+  const meant: Pick<DatedFigure, 'meaning'> = bill.cardTarget !== undefined && (chosen?.meaning === 'minimum_due' || chosen?.meaning === 'due') ? { meaning: chosen.meaning } : {};
+  const figure: DatedFigure = { amountCents: given ?? 0, ...(day === undefined ? {} : { asOf: day }), ...meant };
+  const kept = ownStated(cs), counted = trackedFigures([...kept, figure], bill.cardTarget);
+  const told = counted.includes(figure) ? given : undefined;
+  // A statement older than one of the same cycle opens no window: the newer did (03 "A newer statement replaces the
+  // assertion"; A25 (1)). One whose date can't be read can't be shown newer, so it counts as older (A26 (4)). On a card an email
+  // whose figure is left out opens none either once another did, whichever is read first (A39).
+  const opened = kept.filter((f) => f.asOf === cs?.statementDate);
+  const openedByOther = told !== undefined && opened.length > 0 && !opened.some((f) => counted.includes(f));
+  const olderStatement = cs?.statementDate !== undefined &&
+    (statementDate === undefined || (statementDate < cs.statementDate && !openedByOther) || (given !== undefined && told === undefined));
   const change: { -readonly [K in keyof Extract<Change, { kind: 'apply_statement' }>]: Extract<Change, { kind: 'apply_statement' }>[K] } = {
     kind: 'apply_statement', occurrence: res.occurrence,
   };
   if (statementDate !== undefined && !olderStatement) change.statementDate = statementDate;
-  if (given !== undefined && (given === 0 ? !staleBalance : givesFigure(cs, given, day))) {
+  // The cycle's amount follows the newest statement, and its readers leave out what does not count (`expectedOf`). One left out
+  // takes the place of no word of the user's on the whole bill.
+  if (given !== undefined && (given === 0 ? told === 0 && !staleBalance : (told !== undefined || cs?.settledAmount === undefined) && givesFigure(cs, given, day))) {
     change.expected = { amountCents: given, basis: bill.cardTarget === 'minimum_due' && chosen?.meaning === 'minimum_due' ? 'minimum_due' : 'statement' };
+    if (meant.meaning !== undefined) change.meaning = meant.meaning;
   }
   const minimumAsOf = cs?.minimumDue === undefined ? undefined : cs.minimumDue.asOf ?? cs.statementDate;
   if (given !== undefined && minimum?.amountCents !== undefined && qualifies(minimum, res.cand) &&
@@ -1227,9 +1244,9 @@ function statementChanges(facts: StatementFacts, claim: ClaimView, res: Candidat
     if (statementDate !== undefined && marks.undated === true) change.undated = true;
   }
   if (!olderStatement || change.expected !== undefined || change.minimumDueCents !== undefined) out.changes.push(change);
-  if (given !== undefined && change.expected === undefined) out.changes.push(...noteStated(res.occurrence, cs, given, day, marks));
+  if (given !== undefined && change.expected === undefined) out.changes.push(...noteStated(res.occurrence, cs, given, day, marks, meant));
   const assertion = cs?.balanceAssertion;
-  const amount = staleBalance ? undefined : given;
+  const amount = staleBalance ? undefined : told;
   // An equal-date, equal-figure repeat keeps the financial basis after a later return.
   // The independent own statement date, expected amount and minimum still apply above.
   const sameFigure = day !== undefined && (statementClosure(cs) && cs?.closedAsOf === day
@@ -1238,7 +1255,8 @@ function statementChanges(facts: StatementFacts, claim: ClaimView, res: Candidat
   if (amount !== undefined && amount > 0 && !sameFigure) {
     const lift = cs?.closedBy === 'nothing_due';
     if (lift) out.changes.push({ kind: 'clear_closure', occurrence: res.occurrence });
-    if (statementDate !== undefined && (lift || replace)) {
+    // A figure that only stands in is no balance: the tracked one takes its place, whatever its day.
+    if (statementDate !== undefined && (lift || replace) && (bill.cardTarget === undefined || chosen?.meaning === bill.cardTarget)) {
       out.changes.push({ kind: 'set_balance_assertion', occurrence: res.occurrence, amountCents: amount, statementDate });
     }
   }

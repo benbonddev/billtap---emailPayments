@@ -147,6 +147,8 @@ export type Change =
       /** A receipt confirming a scheduled or assumed payment (03; CYC-39). */
       readonly upgrade?: { readonly source: 'reported'; readonly lifecycle: 'accepted' };
       readonly confirmationNumber?: string;
+      /** When a notice of it was sent: the payment keeps the earliest (A37). */
+      readonly noticeSentAt?: Instant;
     }
   | {
       readonly kind: 'set_attempt_status';
@@ -183,6 +185,8 @@ export type Change =
       /** Absent when the statement is dated only by its due date (it then opens no window; cycle 5). */
       readonly statementDate?: CivilDate;
       readonly expected?: { readonly amountCents: Cents; readonly basis: 'statement' | 'minimum_due' };
+      /** What the amount means on a card, where it is not the statement balance (A39). */
+      readonly meaning?: 'minimum_due' | 'due';
       readonly minimumDueCents?: Cents;
       /** The day its figures are as of, where the statement gives no `statementDate` or opens no window by it (C12). */
       readonly figuresAsOf?: CivilDate;
@@ -199,6 +203,7 @@ export type Change =
       readonly statementDate?: CivilDate;
       readonly sent?: true;
       readonly undated?: true;
+      readonly meaning?: 'minimum_due' | 'due';
     }
   /** A past-due amount above $0.00 that a verified notice or bill showed for the cycle (C12). */
   | {

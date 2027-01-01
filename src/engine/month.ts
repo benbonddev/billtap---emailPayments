@@ -10,7 +10,7 @@ import {
   afterTheLook, billOf, distinct, first, fromAnswer, leaves, near, next, noticed, reminded, stoodOn, unknownBill, zero,
 } from './balance';
 import type { Answer, Leaves, Money, Paid, Reading, Refund, Stated, Word } from './balance';
-import { figuresShown } from './canonical';
+import { expectedOf, figuresShown } from './canonical';
 import type { ShownFigure } from './canonical';
 import type { EngineState } from './types';
 
@@ -122,8 +122,8 @@ export function overlayFor<O extends { readonly paymentId: PaymentId; readonly s
 }
 
 /**
- * The days on which the user's mark may be a scheduled or assumed payment (A33): from the day its notice was sent, or five
- * days before the scheduled day if that is earlier, to five days after that day. An instant before noon in UTC may be the
+ * The days on which the user's mark may be a scheduled or assumed payment (A33): from the day its first notice was sent, or
+ * five days before the scheduled day if that is earlier, to five days after that day. An instant before noon in UTC may be the
  * evening before where the user is.
  */
 export function autopaySpan(scheduledOn: CivilDate, noticeSentAt: Instant | undefined): { from: CivilDate; through: CivilDate } {
@@ -557,7 +557,14 @@ export function figuresOf(host: HostOccurrence, f: EmailCycleFacts, rows: Rows):
   const again = enteredAgain(f, rows);
   if (again.size === 0) return all;
   // The higher figure leaves out what may be another payment entered again.
-  const without = { ...host, payments: host.payments.filter((p) => !again.has(p.paymentId)) };
+  const gone = rows.billtap.filter((r) => again.has(r.paymentId)), others = rows.billtap.filter((r) => rowCounts(r) && !again.has(r.paymentId));
+  // BillTap's own remaining amount, which a reconciled month goes by, has them in it: they are added back, up to what the
+  // others leave open (A40).
+  const open = Math.max(host.remainingCents, host.owedCents - others.reduce((t, r) => t + r.amountCents, 0));
+  const without = {
+    ...host, payments: host.payments.filter((p) => !again.has(p.paymentId)),
+    ...(host.reconciled ? { remainingCents: Math.min(open, host.remainingCents + gone.reduce((t, r) => t + r.originalCents, 0)) } : {}),
+  };
   const { maybeOne = [], ...rest } = f;
   const left = { ...rest, emailPayments: [...f.emailPayments.filter((e) => !again.has(e.ref)), ...maybeOne.flatMap((x) => x.came ?? [])] };
   return { low: all.low, high: Math.max(all.high, figuresOf(without, left, rowsOf(without, left)).high) };
@@ -701,7 +708,7 @@ export function recordedFacts(key: OccurrenceKey, state: EngineState): EmailCycl
     const att = attemptsById.get(a.attemptId);
     if (att === undefined) continue;
     const live = status === 'live';
-    const span = autopaySpan(att.effectiveDate, att.noticeSentAt);
+    const span = autopaySpan(att.effectiveDate, att.firstNoticeAt ?? att.noticeSentAt);
     const oneRow = lastHeld.get(a.attemptId) === a;   // on this cycle and not suspended, by the loop's own filter
     if (oneRow && att.lifecycle === 'failed' && att.linkedPaymentId === undefined && (att.source === 'scheduled' || att.source === 'assumed')) {
       const ended = [att.endedOn, att.endedSentOn].filter((d) => d !== undefined).sort().pop();
@@ -745,6 +752,8 @@ export function recordedFacts(key: OccurrenceKey, state: EngineState): EmailCycl
       if (o.failedOn !== undefined) base.failedOn = o.failedOn;
       return base;
     });
+  const bill = state.host.find((b) => b.billId === found?.billId), target = bill?.cardTarget;
+  const expected = expectedOf(cs, target);
   const facts: {
     -readonly [K in keyof EmailCycleFacts]: EmailCycleFacts[K];
   } = {
@@ -752,16 +761,16 @@ export function recordedFacts(key: OccurrenceKey, state: EngineState): EmailCycl
     overlays,
     toCheck: cs?.openRedacted?.paymentsToCheck ?? [],
     revision: cs?.cycleRevision ?? 0,
-    amountKind: state.host.find((b) => b.billId === found?.billId)?.amount.kind ?? 'unset',
-    figuresShown: figuresShown(cs),
+    amountKind: bill?.amount.kind ?? 'unset',
+    figuresShown: figuresShown(cs, target),
   };
   if (cs?.settledAmount !== undefined) {
     facts.expected = {
       amountCents: cs.settledAmount.amountCents,
       basis: cs.settledAmount.basis === 'user' ? 'whole_bill' : 'assumed_from_range',
     };
-  } else if (cs?.expected !== undefined) {
-    facts.expected = { amountCents: cs.expected.amountCents, basis: cs.expected.basis };
+  } else if (expected !== undefined) {
+    facts.expected = { amountCents: expected.amountCents, basis: expected.basis };
   }
   if (cs?.balanceAssertion !== undefined) {
     facts.balanceAsOf = { amountCents: cs.balanceAssertion.amountCents, asOf: cs.balanceAssertion.statementDate };

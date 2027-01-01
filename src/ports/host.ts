@@ -40,6 +40,7 @@ export interface HostBill {
   /** False only when BillTap cannot read this bill's history (DD-42). */
   readonly captureComplete: boolean;
   readonly amount: { readonly kind: 'fixed' | 'varies' | 'unset'; readonly rangeCents?: { readonly min: Cents; readonly max: Cents } };
+  /** What the user tracks on a card; given for every card (A39). */
   readonly cardTarget?: 'statement_balance' | 'minimum_due';
   readonly lastPaid: { readonly amountCents: Cents; readonly paidOn: CivilDate } | null;
   readonly recurrence: {
