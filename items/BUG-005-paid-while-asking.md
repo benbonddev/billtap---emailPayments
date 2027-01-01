@@ -35,6 +35,8 @@ $100 a month, due on the 15th, September paid. October's bill of Oct 1: $100.00,
 | (h) Later than BillTap assumed | An autopay that BillTap assumed paid on Oct 15. Then a notice with the same schedule number: it is now set for Oct 25 | $100 until then | `R8.same_payment`: **nothing at all. October $0, settled** |
 | (i) Still to come | The user marks October paid on Oct 10. A verified email of that day: "Your payment of $100.00 is scheduled for Oct 25" | $100 until then | `R8.notice`: **nothing at all. October $0, settled** |
 | (j) Less, and later than the mark | The user marks October paid with $100 on Oct 10. Oct 22: "We received your payment of $50.00", no number | $50, if that is the payment the user meant | `R9.ask`: a card. **October $0, settled** |
+| (k) Two bills, and the email names the payment | One sender for two bills, both paid. A bounce with the confirmation number of one of the payments (outer cycle 19, finding 6) | That bill owes | It asks which bill, though the number says it. **Both $0, settled.** The repair also hears the number: a settled expected result (S-71 I) changes with it |
+| (l) One payment, two months | The email's payment is on one month, and the user's mark of it on another (A35). A bounce with no number fits both | The month that was paid owes | It asks which payment. **That month $0, settled** |
 
 It lasts until the user answers, or the next bill or a notice that BillTap can use. With the payment's own number in (a), October is $50. (f) to (h) were found by closing review C38, (i) by C39, (j) by the program it corrected; all were run again. In (i) and (j) the email may be about another payment, such as the next month's: that is a reason to ask, not to say "paid".
 
