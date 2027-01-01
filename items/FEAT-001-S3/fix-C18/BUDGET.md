@@ -521,3 +521,5 @@ DC-21 (owner, 2026-12-30, `../OWNER-2026-12-30.md`): assignments 287 to 288, for
 290: The second check, by the same reviewer: only the corrections to S1 to S3 and A1 to A6, and what they touch.
 
 290 returned good with amendments, no serious finding: `../fix-X55-X68/REVIEW-290.md`. All folded. Cycles, returns and assignments are used up; nothing more of this kind is planned.
+
+Code review 9 of 14 (X55 and X68): not cleared, one regression (F1), `../build/C18-X55-REVIEW-9.md`; ruling 5. Code review 10 looks at its repair alone.

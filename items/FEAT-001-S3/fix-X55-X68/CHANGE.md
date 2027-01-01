@@ -57,6 +57,9 @@ It replaces rule 14's "If such a payment then comes back", and the last sentence
 - **An account where BillTap knows no price,** and the month had its own payment by its first $0.00: what was paid too much on an *older* month and came back is not seen, as built (rule 14, "Where nothing says the month's amount"). Rule B covers the same from a *later* month.
 - **Two payments ahead, or more, one of which had paid an older month.** October's $100, $100 paid Oct 6 for November, October's own $0.00 of Oct 12, $100 paid Oct 25 for December, November's $0.00 of Nov 1, $60 paid Nov 3 for November, the payment of Oct 25 returned: November $0, and $40 is owed, where BillTap knows the price. The payment that went to October still counts for November ("Money recorded on this month is taken for this month's bill first"). As today. Until the next bill.
 - **A payment ahead that bounces within days of a bill.** October not on record, November's bill of Nov 1 with nothing past due, $100 paid Nov 4 for December and returned: October $0 or $100, where $0 may be true. BillTap asks, for the payment may be late on record. With October on record it doesn't ask.
+- **The payment comes back on the very day of the user's answer about the older month.** $100 paid Oct 3 for November, October's own $0.00 of Oct 10, a reminder of Oct 25, "Nothing due" for October on Nov 3, the payment returned that day: October $0, and $100 is owed. To ask would reopen what the user has just settled. As before, until the next bill.
+- **Money recorded on an older month that had paid the newer one,** where no figure of the older shows it. September's $100 paid and returned; $40 paid for October, $100 paid for September, the $40 returned, a notice of $60 for October: September $0, where the biller has $40. As before. Rule B covers the other direction.
+- **After a skip:** two payments each had paid the other's month and the one on the skipped month comes back, or a new charge on the next month hides what the skipped month's payment had paid of it: no question. A month the user skips owes nothing.
 - Limits 8, 9 and 10 stand unchanged.
 
 ## 5. Expected results that move
@@ -66,6 +69,7 @@ It replaces rule 14's "If such a payment then comes back", and the last sentence
 3. C18-12 24-07 to 24-10: the month also keeps the $0.00 of Nov 5.
 4. The list of fields a month hands over: `zeroAgainOf` is gone.
 5. In the designers' own rows, "a month with no charge": October skipped, a notice, a $0.00, then a payment: November $0 in place of $0 or $50 (the kind of the third history of section 2).
+6. In the permanent search, 14 histories: October's own $0.00, November's bill with nothing past due, and the payment returned on that bill's very day: October $0, where it was $100. The newest $0.00 is now November's, and a return dated on a bill's day is in that bill (03:161; the handoff's limit "A return dated on or before a statement is in it"). It was so already where October had no $0.00 of its own.
 
 Every other expected result of Slices 1 to 6 stays as written.
 
@@ -74,7 +78,7 @@ Every other expected result of Slices 1 to 6 stays as written.
 - Every history of `REVIEW-289.md` and `REVIEW-290.md`, and those of `../fix-C18/CHIPS.md`, X55 and X68 (a) to (e) and (g) to (j), and both tables above, on both kinds of bill where the figures allow, in every reading order, each with its control. Form (f) gives what section 4 says.
 - Every expected result of Slices 1 to 6, but for section 5.
 - The permanent short-history search **without its exclusion for X68**, with three kinds added: a payment recorded ahead beside an own bill of the older month; every $0.00 again on a later bill; the user's answer on the day of a reminder. Form (f) and "two payments ahead" stay as named limits, worked from the history alone.
-- For people who record each payment on its own month: in an account whose payments all stand, no figure changes except that a question may go away, and the higher figure never falls below what is owed. Where a payment came back, a changed figure is listed and looked at.
+- For people who record each payment on its own month: in an account whose payments all stand, no figure changes except that a question may go away, and the higher figure never falls below what is owed; where bills print no statement date, a bill that may be an old one once more can leave a question (rule 9). Where a payment came back, a changed figure is listed and looked at.
 - Storage: one figure for a bill, whatever the number of older months. Time: on a weekly bill of 26 cycles, with a return every nine weeks, no email takes more than about three times what it takes today, and a monthly bill of two years shows no difference a user could notice. (The note on bills that ask nearly every cycle stands; it is settled with S6.)
 
 ## 7. What the change does not touch
