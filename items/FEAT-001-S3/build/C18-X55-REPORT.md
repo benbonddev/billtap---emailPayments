@@ -132,3 +132,44 @@ The deep run of the short histories came before the last edit of `shortHistories
 
 - No Git, and no review. X64 to X67 and the other open findings are untouched.
 - No time measured on a quiet machine: the code review ran throughout.
+
+## After code review 9
+
+F1, F2 and F4 are repaired. **Two of the new rows needed engine changes you did not list** (84-05, below). Row 84-02 lists December beside the months it names, since its undated email of Dec 1 is December's.
+
+**F1 with F4** (`decide.ts`, `months.ts`)
+- `belowShown` looks only at past-due amounts above $0.00 that an email did not merely give again.
+- `clearedBy` takes the place of `newestClear`: every $0.00 that a month reads, with its mark. `balanceAsOf` leaves out those only given again.
+- It leaves out a balance or a closure of such a day too. Without that, the email of Nov 8 read *before* the skip still hid the notice of Nov 6, before this work as well. Now $0 or $100; a test holds it, and one holds that a dated $0.00 still clears the month.
+
+**F2:** `balanceAnswer` counts every $0.00 that the month reads on that day.
+
+**84-05 failed before the repair** with a needless question, November $0 or $100. The review did not say so. Two causes, both in `months.ts`:
+- `openBefore` tested 3.8 on the older month's figure's day, not on the month's own.
+- On a bill that varies, `fallsOf` took each later $0.00 on a month of unknown price as a new fall of any size. Once shown clear, a month now owes only what came since.
+
+**Readers of the kept figures, all checked**
+
+| Reader | A $0.00 there |
+| --- | --- |
+| `belowShown`, `balanceAsOf`, `balanceAnswer` | repaired |
+| `noteOwed`, `repeatsForSkipped`, `pastDueToldAgain` | compared with the same amount only |
+| `noteClear` | writes it |
+| `billsRead` | meant: "nothing past due" |
+| `givenAgain` | passed over; the $0.00s have their own mark |
+| `monthOf` | kept apart from the notices |
+| `combineFacts`, `factsAmong`, `neighbourOf`, `withoutIdleZeros` | meant |
+| `canonical.ts`, `state.ts`, `displace.ts` | order, join and move the set; no amount is read |
+
+**Tests.** 84-01 to 84-06 pass on both kinds of bill, in every order. Before the repair 84-01, 84-02, 84-03 and 84-05 failed; 84-04 and 84-06 passed. `npm test` now reads at most 60 orders of a row.
+
+**Before and after this repair,** on 126,368 histories and steps: 107 differ. In 101 a question goes away, in 6 its higher figure comes down. None reads lower than what is owed.
+
+| Command | Result |
+| --- | --- |
+| `npm run typecheck`, `npm run check` | clean; ok, 376 files |
+| `npx jest`, quiet machine | 42 suites, 4,273 tests, all pass, in **13 min 10 s**: `reviewCycle18c12b` 3 min 51 s, short histories 3 min 29 s, S-86 2 min 56 s |
+| S-86 rows in every order | 203 of 203, in 26 min 20 s with other runs beside it |
+| `--deep`, every kind but "repeated amounts", "same day", "late entries" and "refunds" | 33 of 33, in 46 min 53 s with other runs beside it |
+
+The allowed list is unchanged.

@@ -651,3 +651,10 @@ Balance $1,000, a notice of $25 past due, $25 paid: $0, settled, and $975 is owe
 - **A card beside a failed entry** doesn't name a standing entry that the receipt also fits (review 3, T3; usability). With FEAT-003.
 - **From the check of the integrated review's repairs** (both P3): a refund noted on a month that was removed with nothing in its place stays there, unread, when its email is read again (T7; with T-X2). The release gate passes over an item whose `.md` header can't be read at all, such as one never closed (T8; an item on the list is safe).
 - **An undated past-due notice that goes to the next month** is not taken as a word that its bill is out (check of M1, T9; P3, older). It matters only where a payment made within five days after it comes back; no history with money owed was found. To be looked at with X68.
+
+## Notes from the repair of X55 and X68 (2027-01-01)
+
+- **X55 and X68 are repaired** (`../fix-X55-X68/CHANGE.md`; code reviews 9 and 10, `../build/C18-X55-REVIEW-9.md` and `-10.md`). Form (f) of X68 is a stated limit.
+- **A repeated past-due amount read before the user's skip** (review 10, R1; P3, older). November's bill shows October $100 past due; the same again on Nov 13 with no date; the user skips October; then a notice of Nov 10 is read: October $0. By ruling 5 the notice opens it: $100. One line, `balanceAsOf`. With X75 and X64.
+- **Parts of rule B that no row holds** (review 9, F6; tests only): the user's word on the later month since the return; the later month's bill out at an answer. With the search's next change.
+- **The X55 history with $40 past due for August** (notes of 2026-12-31): looked at on the way, not traced to the end. See the measurements.
