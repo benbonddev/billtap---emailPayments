@@ -1,6 +1,6 @@
 # X55 and X68: the change to the design
 
-**For one independent check (dispatch 289).** Approved as a plan by the owner (DC-23, D-023; `../X55-X68-PLAN.md`). Base: the approved handoff `../fix-C18/08_HANDOFF.md` (digest `sha256:56d6d66c…`, left as it is) with `../build/C18-S5-RULING-1.md` to `-4.md`, and the engine at 6c930c3. This page changes contracts C10b and C12 where it says so and nowhere else. Every example is $100 a month, worked by hand.
+**Second form, after the independent check (`REVIEW-289.md`, dispatch 289): every finding answered; section 8 says how.** Approved as a plan by the owner (DC-23, D-023; `../X55-X68-PLAN.md`). Base: the approved handoff `../fix-C18/08_HANDOFF.md` (digest `sha256:56d6d66c…`, left as it is) with `../build/C18-S5-RULING-1.md` to `-4.md`, and the engine at 6c930c3. This page changes contracts C10b and C12 where it says so and nowhere else. Every example is $100 a month, worked by hand.
 
 ## 1. The two rules
 
@@ -10,9 +10,9 @@
 
 ## 2. Rule A in full
 
-1. *What is kept.* A statement's $0.00 past due, with a day (its statement date, or the day it was sent where it prints none), on a bill that is not a card tracked by its statement balance. It is kept once, as `note_owed` of $0.00 with the marks every figure carries (`sent`, `undated`), on the **newest month that it clears**: due before that day, not the statement's own month, not canceled, its details not removed. It is kept there also where that month is already settled, closed or skipped.
+1. *What is kept.* A statement's $0.00 past due, with a day (its statement date, or the day it was sent where it prints no date at all; a bill that prints only its due date clears no older month, rule 9), on a bill that is not a card tracked by its statement balance. It is kept once, as `note_owed` of $0.00 with the marks every figure carries (`sent`, `undated`), on the **newest month that it clears**: older than the statement's own month, due before that day, not canceled, its details not removed. It is kept there also where that month is already settled, closed or skipped.
 2. *Who reads it.* That month, and every older month due before that day. So nothing is copied from month to month. One that follows another kept $0.00 says nothing more, and may be left out of the work, where nothing between them could have left the month owing again: no return or refund on the bill, and no payment, figure or answer of the month's own (a payment of the next five days counted).
-3. *What it replaces.* Rule 9's "the older month rests on the newest bill of the later month before it that showed nothing past due" and the field that carried it (`zeroAgainOf`) go. A $0.00 that only bills with no date gave, each of which may repeat an earlier bill of that amount that had shown nothing past due, is read with it and without it. The others stand.
+3. *What it replaces.* Rule 9's "the older month rests on the newest bill of the later month before it that showed nothing past due" and the field that carried it (`zeroAgainOf`) go. A $0.00 that only bills with no date gave, each of which may repeat an earlier bill of that amount that had shown nothing past due (a bill with no past-due line had), is read with it and without it. The others stand.
 4. *What stays as built.* When a month closes, its closing day, what reopens it, and the conditions of C10b. "The newest $0.00" in those conditions now means the newest kept one. A skipped month's fall at such a $0.00 leaves out what had already left it with the skip (rule 14, as for the skip itself).
 
 | History | Today | With A |
@@ -25,17 +25,19 @@
 
 It replaces rule 14's "If such a payment then comes back", and the last sentence on X68 in "Into this month".
 
-1. *What shows it.* (a) A fall of the older month, as rule 14 defines it: its own statement, a past-due notice, a $0.00, each dated at any time, also before its due date. (b) The user's answer, below the most that BillTap had the month owing. (c) The month's first bill, where nothing says what the month costs: it may have been lowered already.
-2. *Which payments.* Recorded on any later month, dated by that day, standing then, returned since.
-3. *How much.* The payment, and no more than the fall. Each payment came back once, so it is counted once: on the newest month that shows it, and there on the first figure that does. (c) counts only what (a) and (b) leave.
+1. *What shows it.* (a) A fall of the older month, as rule 14 defines it: its own statement, a past-due notice, a $0.00, also before its due date. (b) The user's answer, below the most that BillTap had the month owing. (c) The month's first bill, where nothing says what the month costs: it may have been lowered already.
+2. *Which payments.* Recorded on any later month, standing on that day, returned since, and dated by that day or up to five days after it (recorded late, as everywhere in rule 14).
+3. *How much.* The payment, and no more than the fall. Each payment came back once, so each dollar of it is put on one month, on **the first figure that shows it**: in date order the figures from the payment's own day on; then those of the five days before it; then (c). Of two months that one day shows, the newer. What a figure leaves of the payment goes to the next. What is put on a month that the user skipped is not used up: the skip settles that month only.
 4. *Where the later month speaks for itself, it is believed:*
-   - Its own dated statement, read between that day and the return, leaves it open: its own figures say it already. Once a newer figure of it settles them, only what that figure leaves out may be the older month's.
+   - Its own dated statement, from that day to the day of the return (both included), says it already, whatever its amount. Once a newer figure of that month settles it, only what that figure leaves out may be the older month's.
    - The user has said since the return what the later month owes.
-   - It was shown clear on that same day: only what was paid on it beyond its bill, less what of that still stands.
+   - It was shown clear on that same day: only what was paid on it beyond its bill. What of that still stands pays the older month first.
    - An answer about the older month, while the later month's bill was out: only as far as BillTap had the older one owing for certain.
-   - None of these holds for a later month that the user skipped. A skip says nothing about the older month.
+   - None of these holds for a later month that the user skipped.
 5. *How it is read.* As a payment of the figure's day that ended on the day of the return. Money carried in from several months is read three ways: all of it, only what came back, none. (Today: all or none.)
-6. *Never* for a month that no email, payment or answer has named (limit 10), and never as certain: the lower figure stays.
+6. *Never* for a month that has no statement, notice, payment or answer of its own (limit 10; a later bill's "nothing past due" doesn't name it), and never as certain: the lower figure stays.
+7. *The other way round (form (g)).* A notice may show that money recorded on a month had gone to another. So what was left over on a month on a day ("Into this month") counts, besides what was paid beyond its bill, what a past-due notice of that very day shows it still owing, no more than was paid on it by that day. A payment made after the notice is not in that sum: it may have answered it.
+8. *What may have gone to an older month* ("Which payments explain it"): a payment that came back before the figure has gone nowhere, and is not in it.
 
 | History | Today | With B |
 | --- | --- | --- |
@@ -43,14 +45,17 @@ It replaces rule 14's "If such a payment then comes back", and the last sentence
 | October not paid. Nov 1: $100, and $100 past due. $100 paid Nov 3 for November. Nov 8: $100, nothing past due. $100 paid Nov 9 for December. "Nothing due" for November on Nov 10. The payment of Nov 9 returned Nov 20 | $0 | November $0 or $100 |
 | October not paid. $100 paid Nov 3 for November. Nov 8: $100, nothing past due. Returned Nov 10. A notice of Nov 17 for November: $100 | October $0, November $100 | October $0 or $100, November $100 |
 | September not paid. Oct 1: $100, and $100 past due. October paid three times. Nov 1: $0.00, nothing past due. One payment returned Nov 10. The user skips October | November $0 or $100 | The same. September is not asked about: the other extra payment covers it |
+| October $60 paid. Nov 1: $100, and $40 past due. $40 paid Nov 4 for December. Nov 6: $100, nothing past due. $100 paid Nov 8 for November, its own $0.00 of Nov 10. The $40 returned Nov 12 | October $0 or $40 | The same. The $40 is October's: Nov 6 showed it first |
+| October not paid. Nov 1: $100, and $100 past due. A notice of Nov 9 for October: $40. $60 recorded for November on Nov 10, returned Nov 12 | October $40 or $100 | The same |
+| Form (g): October paid Oct 5. Nov 1: $100, nothing past due. $100 recorded for October on Nov 3. October's own payment returned Nov 8. Nov 13: $0.00, and $100 past due. The second returned Nov 18. The user skips October | November $0 | November $0 or $100 |
 | *Control:* the first, the payment recorded for October | $100 | $100 |
-| *Control:* every payment on its own month, one returned | as built | the same |
 
 ## 4. Limits, stated
 
 - **A charge that no email named hides a part (X68, form (f)).** October's $100, $50 paid for November, a notice of $100 past due for October after a $50 charge nobody told BillTap of, the $50 returned: October $100, and $150 is owed. The figure did not fall, so nothing shows that the payment was October's. It is never "paid" by that alone, but the rest can be paid: October's $100, $100 paid for November, October's own bill of $40 after a $40 fee, the payment returned, $100 paid for October: $0 against $40. It lasts until the next bill. BillTap can't know.
 - **A month the user skips owes nothing,** whatever comes back of it, as built (C12).
 - **An account where BillTap knows no price,** and the month had its own payment by its first $0.00: what was paid too much on an *older* month and came back is not seen, as built (rule 14, "Where nothing says the month's amount"). Rule B covers the same from a *later* month.
+- **Two payments ahead, or more, one of which had paid an older month.** October's $100, $100 paid Oct 6 for November, October's own $0.00 of Oct 12, $100 paid Oct 25 for December, November's $0.00 of Nov 1, $60 paid Nov 3 for November, the payment of Oct 25 returned: November $0, and $40 is owed, where BillTap knows the price. The payment that went to October still counts for November ("Money recorded on this month is taken for this month's bill first"). As today. Until the next bill.
 - Limits 8, 9 and 10 stand unchanged.
 
 ## 5. Expected results that move
@@ -65,12 +70,27 @@ Every other expected result of Slices 1 to 6 stays as written.
 
 ## 6. Acceptance
 
-- The histories of `../fix-C18/CHIPS.md`, X55 and X68 (a) to (e) and (g) to (j), and both tables above, on both kinds of bill where the figures allow, in every reading order, each with its control. Form (f) gives what section 4 says.
+- Every history of `REVIEW-289.md`, and those of `../fix-C18/CHIPS.md`, X55 and X68 (a) to (e) and (g) to (j), and both tables above, on both kinds of bill where the figures allow, in every reading order, each with its control. Form (f) gives what section 4 says.
 - Every expected result of Slices 1 to 6, but for section 5.
-- The permanent short-history search **without its exclusion for X68**, with three kinds added: a payment recorded ahead beside an own bill of the older month; every $0.00 again on a later bill; the user's answer on the day of a reminder. Form (f) stays as a named limit, worked from the history alone.
-- No new question for people who record each payment on its own month.
+- The permanent short-history search **without its exclusion for X68**, with three kinds added: a payment recorded ahead beside an own bill of the older month; every $0.00 again on a later bill; the user's answer on the day of a reminder. Form (f) and "two payments ahead" stay as named limits, worked from the history alone.
+- For people who record each payment on its own month: no figure changes in an account whose payments all stand. Where one came back, a changed figure is listed and looked at.
 - Storage: one figure for a bill, whatever the number of older months. Time: on a weekly bill of 26 cycles, with a return every nine weeks, no email takes more than about three times what it takes today, and a monthly bill of two years shows no difference a user could notice. (The note on bills that ask nearly every cycle stands; it is settled with S6.)
 
 ## 7. What the change does not touch
 
 The other release blockers; the cards and their words (the question is C12's); what a payment or a return does to its own month; host integration. It adds no kind of change, no field and no migration: `note_owed` takes $0.00, and a record written before has none of them, which reads as today.
+
+## 8. How the check's findings are answered
+
+| Finding | Answer |
+| --- | --- |
+| S1, the newest month hides it | 3.3: the first figure that shows it, in date order. Both histories ask about October |
+| S2, the five days | 3.2 and 3.3: kept, also for a later bill's $0.00 |
+| S3, form (g) has no rule | 3.7, and a payment made after the notice is left out: the needless question is gone |
+| A1, a skipped month | 3.3 |
+| A2, A3, which bill, which month | 2.1 |
+| A4, people who record each payment on its own month | 3.8 takes away the question it found; section 6 says what is claimed |
+| A5, "named" | 3.6 |
+| A6, missing limits | The first two are repaired; the third is a limit in section 4 |
+| N1, N2, N4 | 3.4, 3.3, 2.3 |
+| N3, $20 too low once | No longer lower than today after 3.3; three payments ahead, and a limit |
