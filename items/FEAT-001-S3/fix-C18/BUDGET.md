@@ -531,3 +531,5 @@ Outer cycle 20: not cleared, no P0 or P1 (`../cycle20/REVIEW-20.md`). Four small
 Cycle 20's repair built (`../cycle20/REPORT.md`). Outer cycle 21 of 31, a fresh blind reviewer of the whole engine (opus high), dispatched 2027-01-02.
 
 Outer cycle 21: not clear, two P2 (`../cycle21/REVIEW-21.md`). A41, A42 and a line of A39; then cycle 22, the same reviewer on the repair.
+
+Outer cycle 22 of 31: the reviewer of cycle 21 on the repair and what it touches (`/home/claude/rv22`), dispatched 2027-01-02.

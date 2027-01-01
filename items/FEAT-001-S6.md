@@ -27,3 +27,11 @@ layer without the manual payment path, proving `[EX-20]` and `[EX-22]`; then S6.
 payments, `resume` and the DD-39, DD-43 and DD-46 paths, proving `[EX-21]`. Each part has its own
 ship criterion and its own blind code-review round; S6.2 starts only after S6.1's round clears. The
 gate `code-review-S6` passes when both rounds have.
+
+## Notes from S3 (2027-01-02)
+
+What the decision engine expects of this slice, or leaves to it. Sources in `items/FEAT-001-S3/`.
+
+- **"The same payment"** also links the email payment that the user's mark is paired with (`linkedPaymentId`), besides what it writes on the mark. Otherwise two different numbers part the pair, and the payment counts twice (`cycle21/REPORT.md`, point 1; row 89-08).
+- **The card "Record this early payment?"** names a near mark of the user's on another month, where there is one: one tap could otherwise let one payment pay two months (`cycle20/RULING-REPORT.md`, point 1).
+- **Time for one email on long accounts** is measured on a device, and it is settled how many past cycles a bill hands to the engine (`fix-C18/CHIPS.md`, "Time on a bill that asks in nearly every cycle"; `cycle19/REVIEW-19.md`, 7).
