@@ -1,11 +1,11 @@
 # The repair of outer cycle 21 (A41, A42, a line of A39)
 
-Both rules and the line are built. Every row of S-89 gives the expected figures and question on both kinds of bill, each decision stored, read back and replayed. @@RESULT@@
+Both rules and the line are built. Every row of S-89 gives the expected figures and question on both kinds of bill, each decision stored, read back and replayed. The whole suite passes: 46 suites, 4,668 tests. No settled test was changed.
 
 ## What you should know
 
 1. **"The same payment" must link the two payments, and that is the app's work (S6).** In 89-08 the mark is paired with the payment of #Q1, and the user says that the receipt of #Q2 is the same payment. If BillTap then only writes #Q2 on the mark, the numbers part the pair and October counts $100. So the answer must also set `linkedPaymentId` on the email payment that the mark is paired with. The field is there already. The test harness does it; no engine code does. Please put it with the cards in S6.
-2. **X79 has one form left, and it can read too low.** The mark comes first and has no number. The receipt of *another* equal payment within five days confirms it in silence, as 03 says. When the mark's own receipt comes, the user says "the same payment", but the mark keeps its first number (A32). If that second payment bounces, its number is on no record. The search names this limit: @@X79@@. Its first form, the one in the review, is gone.
+2. **X79 has one form left, and it can read too low.** The mark comes first and has no number. The receipt of *another* equal payment within five days confirms it in silence, as 03 says. When the mark's own receipt comes, the user says "the same payment", but the mark keeps its first number (A32). If that second payment bounces, its number is on no record. The search names this limit: 17 of 8,000 drawn histories. Its first form, the one in the review, is gone.
 3. **A new question in one place.** An autopay's receipt with #Q1, beside a mark that #Q0 has confirmed, now asks "the same payment, or a second one?". Before, it confirmed the autopay in silence and the mark counted as that payment. It follows from A41's second point.
 
 ## What changed
@@ -49,9 +49,9 @@ Between two email payments the older `conflictingNumber` still answers. It says 
 
 `mailRows.ts` holds what `reviewCycle20.test.ts` and `reviewCycle21.test.ts` share; the expectations of cycle 20 did not change.
 
-**The random search.** `npm test` draws 2,000 histories of months, 1,500 of weeks and 1,500 cards: @@MAILTIME@@.
+**The random search.** `npm test` draws 2,000 histories of months, 1,500 of weeks and 1,500 cards: 97 s by itself and 195 s within the whole run, both with other programs on the machine. I have no time from a free machine.
 
-- Nothing reads too low without a named limit. @@DEEPMAIL@@
+- Nothing reads too low without a named limit. A wider search of 4,000 monthly and 4,000 weekly histories found none either. The `--deep` run moves to the next task, A43.
 - On the engine as it was before, 3 of 3,000 weekly histories have no explanation: each is a second payment's bounce that was dropped (F1). None of 3,000 monthly ones, so the weekly bills are what finds it.
 - I added one more named limit: a bounce that gives only a number, without an amount, read before its receipt (X69).
 
@@ -72,10 +72,15 @@ Between two email payments the older `conflictingNumber` still answers. It says 
 
 ## Commands
 
-@@COMMANDS@@
+| Command | Result |
+| --- | --- |
+| `npm run typecheck` | clean |
+| `npm run check` | ok, 385 source files |
+| `npx jest` | 46 suites, 4,668 tests pass, 27 min 10 s on a machine with a load of five on two processors |
+| The older short histories and the drawn histories with `--deep` | **Not run.** I started the first piece and stopped it, as the next dispatch asks. They move to A43 |
 
 ## Not performed
 
-- `--deep` of S-86's orders.
+- `--deep` of the older short histories, of the drawn histories and of S-86's orders. The first two move to A43 (`/home/claude/build12/REPORT.md`).
 - F4 and F5 of the review (`FEAT-006`, X80) are untouched.
 - No Git.

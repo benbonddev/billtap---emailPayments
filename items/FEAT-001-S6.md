@@ -32,7 +32,7 @@ gate `code-review-S6` passes when both rounds have.
 
 What the decision engine expects of this slice, or leaves to it. Sources in `items/FEAT-001-S3/`.
 
-- **"The same payment"** also links the email payment that the user's mark is paired with (`linkedPaymentId`), besides what it writes on the mark. Otherwise two different numbers part the pair, and the payment counts twice (`cycle21/REPORT.md`, point 1; row 89-08).
+- **"The same payment"** also links the email payment that the user's mark is paired with (`linkedPaymentId`), besides what it writes on the mark. Otherwise two different numbers part the pair, and the payment counts twice (`cycle21/REPORT.md`, point 1; row 89-08). It writes the receipt's day too (`confirmedOn`), beside the number: without it the biller's second email can pay the next month in silence (`cycle22/REPORT.md`, point 1).
 - **The card "Record this early payment?"** names a near mark of the user's on another month, where there is one: one tap could otherwise let one payment pay two months (`cycle20/RULING-REPORT.md`, point 1).
 - **Time for one email on long accounts** is measured on a device, and it is settled how many past cycles a bill hands to the engine (`fix-C18/CHIPS.md`, "Time on a bill that asks in nearly every cycle"; `cycle19/REVIEW-19.md`, 7).
 - **The question "the same payment, or a second one?"** names the mark nearest to the receipt, where several fit on two months (`cycle22/REVIEW-22.md`, G2).
