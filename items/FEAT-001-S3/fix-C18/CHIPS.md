@@ -682,3 +682,5 @@ $100 stated, $90 paid, and the user says "That was the whole bill". A reminder t
 ## Note to X42 and X69 from the last deep search (2027-01-03)
 
 Weekly, $100. A receipt of Sep 18 with no number, returned Sep 22 (#R3). Paid again the same day: receipt #Q4. The next bill shows $0.00 past due. #Q4 is returned Sep 24: the week reads $0, and $100 is owed. The second receipt was kept as evidence of the first payment (`R9.kept_as_evidence`) and stored nothing, so its bounce found a payment already ended. X42's repair, and form (c) of X69, have to hold against it. Four more histories of the kind, and the other groups: `../cycle24/DIAGNOSIS.md`.
+
+**Four more histories of the same kinds** (`../cycle24/REVIEW-24.md`, section 3): X71 with a receipt that then confirms an autopay; X71 (m) after the user left the "early payment" card; a bounce with its own number on a covered month (X69, X71); two payments that fit, with no numbers (X71).

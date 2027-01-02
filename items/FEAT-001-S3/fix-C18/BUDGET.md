@@ -539,3 +539,5 @@ Outer cycle 22: the repair is right; not clear, one older P1 (`../cycle22/REVIEW
 A43 built. Outer cycle 23 of 31: the same reviewer on A43 and what it touches (`/home/claude/rv23`), dispatched 2027-01-03.
 
 Outer cycle 23: **clear** (`../cycle23/REVIEW-23.md`). `code-review-S3` passes at d732126. 23 of 31 outer cycles used.
+
+Outer cycle 24: **clear** (`../cycle24/REVIEW-24.md`). `code-review-S3` passes at 8cc8727. 24 of 31 outer cycles used.
