@@ -35,3 +35,7 @@ The accounts of four and six months depend on the questions asked, so they are a
 ## Run again after the repairs of outer cycle 19 (2027-01-02)
 
 **Code measured:** A32 to A36, commit `2a07471`, beside `0ab153d`, step by step on the same histories. Ordinary months (60,000, in three kinds of reminder), the four adversarial tests (the 318,243 runs), four months (two draws), six months, refunds and skips, the ends of months, and the five-day payments: **about 19.6 million looks at a month, and not one differs.** The repairs of cycle 19 are about which payment an email is, and these tests name the month themselves. So "38 of 318,243" and all figures above stand.
+
+## The last short run (2027-01-03)
+
+**Code measured:** A32 to A43, commit `d732126`, beside `0ab153d`. Two of the four adversarial tests, 18,000 ordinary months with undated reminders, four months, refunds and skips, the ends of months, and the five-day payments: **4.9 million looks at a month, and not one differs.** Not measured: the other two adversarial tests and the six months (they did not differ on A32 to A36), and the three edits of cycle 24, which touch only the numbers of a payment; these tests use none.
