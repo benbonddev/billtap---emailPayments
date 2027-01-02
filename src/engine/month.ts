@@ -140,10 +140,14 @@ export function autopaySpan(scheduledOn: CivilDate, noticeSentAt: Instant | unde
 export const numbersConflict = (numbers: readonly string[], number: string | undefined): boolean =>
   number !== undefined && numbers.length > 0 && !numbers.includes(number);
 
-/** The confirmation numbers an entry goes by: that kept from its emails (A32), and that of the payment it is linked to. */
+/**
+ * The confirmation numbers an entry goes by: that of the emails that confirmed it (A32), and that of the payment it is linked
+ * to. One that only its bounce gave is none of them: a bounce may bear a reference of its own, so it finds the same number and
+ * conflicts with no other.
+ */
 export function entryNumbers(state: EngineState, billId: string, paymentId: PaymentId): string[] {
   return [
-    ...state.overlays.filter((o) => o.billId === billId && o.paymentId === paymentId).map((o) => o.confirmationNumber),
+    ...state.overlays.filter((o) => o.billId === billId && o.paymentId === paymentId && o.status !== 'failed').map((o) => o.confirmationNumber),
     ...state.attempts.filter((a) => a.billId === billId && a.linkedPaymentId === paymentId).map((a) => a.confirmationNumber),
   ].filter((n) => n !== undefined);
 }

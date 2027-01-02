@@ -442,11 +442,14 @@ function correctionChanges(
   return changes;
 }
 
-/** A correction tied to the user's own entry: the entry is marked failed, with the date it took effect (03; A21). */
+/**
+ * A correction tied to the user's own entry: the entry is marked failed, with the date it took effect (03; A21), and keeps the
+ * number that the correction gives it, so that the payment's late receipt is known by it (A32).
+ */
 function entryCorrectionChanges(claim: ClaimView, res: CandidateResolution, env: DecideEnv, paymentId: string, local: number): Change[] {
   return [{
     kind: 'put_overlay', local, billId: res.cand.view.billId, paymentId, status: 'failed', failedOn: claim.effectiveDate,
-    evidenceIds: [env.observation.id],
+    evidenceIds: [env.observation.id], ...idsOf(claim),
   }];
 }
 

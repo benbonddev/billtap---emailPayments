@@ -320,13 +320,13 @@ export function applyChanges(supplied: EngineState, changes: readonly Change[], 
         // or failure keeps it (cycle 9, P2: the entry as it stands is what later claims are matched against).
         // Whatever its status: a failure keeps what the user said the payment was too (cycle 10).
         // So does the first number and schedule ID that an email gave for it, the day of the first that confirmed it, and a
-        // confirmation under a mere notice (A32, A43).
+        // confirmation under a mere notice (A32, A43). The number of a bounce is not taken over by a confirmation after it.
         const failed = c.status === 'failed';
         for (const x of overlays) {
           if (x.paymentId !== c.paymentId) continue;
           if (x.amountCents !== undefined) o.amountCents = x.amountCents;
           if (x.effectiveDate !== undefined) o.effectiveDate = x.effectiveDate;
-          if (x.confirmationNumber !== undefined) o.confirmationNumber = x.confirmationNumber;
+          if (x.confirmationNumber !== undefined && (failed || x.status !== 'failed')) o.confirmationNumber = x.confirmationNumber;
           if (x.scheduleId !== undefined) o.scheduleId = x.scheduleId;
           if (x.confirmedOn !== undefined) o.confirmedOn = x.confirmedOn;
           if (c.status === undefined && x.status === 'confirmed') o.status = x.status;

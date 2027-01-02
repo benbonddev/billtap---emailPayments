@@ -101,9 +101,7 @@ No settled test was changed but 89-12, as you ruled.
 
 ## The deep runs
 
-**Not finished when I handed back.** They run on the final code, started by `.work/c22/scratch/run.sh`, one piece after another:
+They ran on the final code after I handed back.
 
-- the older short histories in six pieces: `.work/c22/deep-1.txt` to `deep-6.txt`;
-- the drawn histories: `.work/c22/deepmail.txt`.
-
-`.work/c22/deep.done` appears when all are through. No result is claimed here until they are read.
+- **The older short histories:** all six pieces pass, 49 of 51 tests, 37 min 18 s together. The two tests "three payments and a $0.00" ran in no piece: my patterns missed them.
+- **The drawn histories:** 11 of 21 lots fail, 26 min 26 s. 15 of 60,000 histories read too low with no named limit. They are explained in `/home/claude/build13/REPORT.md`.

@@ -1,19 +1,21 @@
 // A41, A42 and A39 made whole (S-89): a payment's number is read where the user's mark holds that payment; a second receipt
 // asks also where several later months are open; a $0.00 beside a card's minimum settles. A43 (S-90): before a receipt pays
-// another month by itself, BillTap asks whether it is a payment it has. The rows are in `rowsS89.ts` and `rowsS90.ts`. Each
+// another month by itself, BillTap asks whether it is a payment it has. The number of a bounce stays on the
+// mark it ended (S-91; A32). The rows are in `rowsS89.ts` to `rowsS91.ts`. Each
 // email is decided by `decide` from the records the ones before it left, and every decision is stored, read back and decided
 // again (`balanceRows.ts`).
 
 import { decodeStored, encode } from '../../records/codec';
-import { figures } from './balanceRows';
+import { figures, monthsNamed } from './balanceRows';
 import type { Played } from './balanceRows';
 import { counts, did, last, monthsOf, owes, questions, read } from './mailRows';
 import { S89 } from './rowsS89';
 import { S90 } from './rowsS90';
+import { S91 } from './rowsS91';
 
-const cases = [...S89, ...S90].flatMap((row) => row.kinds.map((kind) => ({ id: row.id, kind, row })));
+const cases = [...S89, ...S90, ...S91].flatMap((row) => row.kinds.map((kind) => ({ id: row.id, kind, row })));
 
-describe('[logic] S-89 and S-90 (A41 to A43, A39): what the months owe, in the listed order', () => {
+describe('[logic] S-89 to S-91 (A41 to A43, A39, A32): what the months owe, in the listed order', () => {
   it.each(cases)('[$id] $kind', ({ kind, row }) => {
     const played = read(row, kind), end = last(played).state;
     expect(owes(row, end, row.want)).toBe(row.want);
@@ -84,5 +86,18 @@ describe('[logic] A43, beside the rows', () => {
     const weekly = { M: '2026-10-05', K: '2026-10-12', N: '2026-10-19' };
     const played = read({ id: '', kinds: ['F'], weekly, events: 'Rc(Oct5,10000,#Q1); Rt(Oct7,#Q1); Rc(Oct8,10000,#R1)', want: '' }, 'F');
     expect(questions(last(played))).toEqual(['two_cycles']);
+  });
+});
+
+describe('[logic] A32, beside the rows: the number that a bounce gives a mark', () => {
+  const end = (events: string): Played => last(read({ id: '', kinds: ['F'], events: `m=P(M,Sep5,10000); S(K,Oct1,10000,pd 0); ${events}`, want: '' }, 'F'));
+  const owed = (p: Played): string => figures(p.state, monthsNamed('', 'M'), ['K']);
+  it('is no conflict: the late receipt of that payment bears another one, and is evidence all the same', () => {
+    const late = end('u=U(K,Oct5,10000); Rt(Oct8,10000,#R7); Rc(Oct5,10000,#Q1)');
+    expect([did(late), owed(late), late.state.attempts.length]).toEqual(['silent', 'K 10000', 1]);
+  });
+  it('is not taken over by a confirmation after it', () => {
+    const said = end('u=U(K,Oct5,10000); Rt(Oct8,10000,#R7); Same(K,u,#Q2,Oct9)');
+    expect(said.state.overlays.map((o) => [o.status, o.confirmationNumber])).toEqual([['failed', 'R7'], ['confirmed', 'Q2']]);
   });
 });
