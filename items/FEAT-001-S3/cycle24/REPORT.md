@@ -74,3 +74,17 @@ sh /home/claude/s3/.work/c24/scratch/deep.sh
 - `sh /home/claude/s3/.work/c24/scratch/deep.sh names` checks the pieces: each of the 51 tests is in exactly one, "three payments and a $0.00" on F and V among them.
 - Logs: `/home/claude/s3/.work/c24/deep-1.txt` to `deep-7.txt` and `deepmail.txt`. `deep.done` appears when all are through.
 - They started by themselves after the full run.
+
+## 7. After the review: the name of group 3 made true
+
+- **The change, in the test only.** "A receipt taken for an equal payment that had come back" now also needs `R9.kept_as_evidence` at that very receipt. The harness notes it as it plays (`kept`), as it does for the cards the user leaves.
+- **The four diagnosed histories keep the name:** 10044, 16408, 16482 and 33924. In 4,000 weekly histories it now stands for 9, not 50. The other 41 have other names, which were there already: mostly X71 and X69.
+- **All 60,000 histories of the deep draw, played once on this rule: four had no name.** None is due to the change. They come from the corrected answers, where the user leaves a card that doesn't name their mark:
+
+| History | What happens |
+| --- | --- |
+| Week 12827; month 14309, 20333, 25547 | The biller tells a payment twice. The user leaves the card about the first email. The second, with a new number, is recorded by Auto for the next month |
+
+- This is **form (m) of X71** (`BUG-005`): the engine isn't given the open question. They now have that name. It needs both facts: the user left the first card, and `R9.auto` recorded the second email.
+- `mailHistories.test.ts` passes (21 tests, 97 s). `npm run typecheck` and `npm run check` are clean. I did not run the whole suite again, since only `mailHistories.ts` changed.
+- **The deep pieces go on.** I paused them for about 20 minutes while I played the 60,000. The drawn histories had not started when I changed the test, so they run on it.
