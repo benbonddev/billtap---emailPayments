@@ -162,3 +162,44 @@ Import from `src/core/index.ts` (relative path). Every name below is built and t
     reopen cases C9 asks for; one store instance per database file (the kernel caches `StoreMeta`).
   - **FEAT-002:** data controls that remove cycles remove everything that names them first; an
     `EmailAccount` is never re-created with a lower `generation`.
+
+## C4, C5 the decision engine (`src/engine/`, FEAT-001-S3; written at d732126)
+
+Pure: no store, host, clock, network or device zone. Everything it reads is in its arguments. The rules behind it:
+`items/FEAT-001-S3/fix-C18/08_HANDOFF.md` (C4 to C7, C10 to C13), amended by `fix-X55-X68/CHANGE.md` and by A1 to A43 of
+`items/FEAT-001-S3/build/S3-DESIGN-NOTES.md`; the later one governs.
+
+- **`decide(DecideInput)`** gives one `DecisionProposal` for each decision of an email, in 03's order, each against the
+  state that the earlier ones leave: outcome, rule ID, reasons, `changes` (every record write), `effects` (monitoring
+  events), `cards`, and `inputs`. It throws on malformed evidence; `malformedEvidence(events)` lists the problems first.
+  Its result doesn't depend on the order of the collections handed in.
+- **`applyChanges(state, changes, proposal)`** is the one meaning of a `Change`. S6 writes the same.
+- **`replay(verdict, inputs)`** decides again from the stored verdict and `DecisionInputs` (version 2;
+  `decodeDecisionInputs` reads them) and gives the same outcome, rule and facts.
+- **The combined view:** `combineCycle(host, view)` for BillTap's reader, `cycleFacts(key, state)` for the view from stored
+  records, `combineFacts` beneath both. One function, so the reader and the engine can't differ. `remainingCents` is what is
+  owed. Where `atLeastCents` is there, the emails fit two figures: the month is **not** confirmed, `remainingCents` is the
+  higher one, and the reminder stays on.
+- **The balance question:** `balanceQuestion(before, after, billId)` gives the months to ask about, `balanceAnswer(state,
+  occurrence, amount, on)` the change that the answer makes, `closuresThatFall(state, billId)` the closures that no longer
+  stand, `otherMonthsOwe` what the card says of other months.
+- **`displace(DisplaceInput)`** gives the pickers and moves for an occurrence that a watch read no longer shows.
+- **New optional record fields** (the schema stays version 1, since no store has shipped): `PaymentAttempt.noticeSentAt`,
+  `endedSentOn`, `firstNoticeAt`; `Overlay.confirmationNumber`, `scheduleId`, `confirmedOn`; `CycleState.statementDate`,
+  `closedAsOf`, `shownOwed`, `ownStated`, `credits`, `answered`, and `asOf` on its amounts. A new card kind,
+  `balance_check`, and a new card action, `balance_is`.
+
+**What S6 owes the engine**
+- `reportedFailures`: exactly the set described at `EngineState.reportedFailures`. The engine can't check the sender.
+- `observation.sentAt` and `sentOn` (the day in the account's home zone), for every email.
+- After a change made in BillTap too: `closuresThatFall`, then `balanceQuestion`.
+- The notes in `items/FEAT-001-S6.md`, "Notes from S3".
+
+**What Phase 2 owes it** (host reads, beside H-01 to H-05; not built in BillTap)
+- `HostOccurrence.originalDueDate`, the biller's due date, whenever `deferred` is set. Without it a deferred month goes by
+  the date in force, and can take the next month's bill.
+- `HostBill.cardTarget` for every card: the statement balance, unless the user picks the minimum. Without it a card's
+  minimum stands for the bill.
+
+**Known and not repaired:** the open entries of `context/release-blockers.json` and the limits named in the sources above.
+The engine isn't to be called correct for release while a blocker is open.
