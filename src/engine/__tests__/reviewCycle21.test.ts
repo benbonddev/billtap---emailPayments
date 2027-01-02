@@ -1,5 +1,6 @@
 // A41, A42 and A39 made whole (S-89): a payment's number is read where the user's mark holds that payment; a second receipt
-// asks also where several later months are open; a $0.00 beside a card's minimum settles. The rows are in `rowsS89.ts`. Each
+// asks also where several later months are open; a $0.00 beside a card's minimum settles. A43 (S-90): before a receipt pays
+// another month by itself, BillTap asks whether it is a payment it has. The rows are in `rowsS89.ts` and `rowsS90.ts`. Each
 // email is decided by `decide` from the records the ones before it left, and every decision is stored, read back and decided
 // again (`balanceRows.ts`).
 
@@ -8,10 +9,11 @@ import { figures } from './balanceRows';
 import type { Played } from './balanceRows';
 import { counts, did, last, monthsOf, owes, questions, read } from './mailRows';
 import { S89 } from './rowsS89';
+import { S90 } from './rowsS90';
 
-const cases = S89.flatMap((row) => row.kinds.map((kind) => ({ id: row.id, kind, row })));
+const cases = [...S89, ...S90].flatMap((row) => row.kinds.map((kind) => ({ id: row.id, kind, row })));
 
-describe('[logic] S-89 (A41, A42, A39): what the months owe, in the listed order', () => {
+describe('[logic] S-89 and S-90 (A41 to A43, A39): what the months owe, in the listed order', () => {
   it.each(cases)('[$id] $kind', ({ kind, row }) => {
     const played = read(row, kind), end = last(played).state;
     expect(owes(row, end, row.want)).toBe(row.want);
@@ -50,5 +52,37 @@ describe('[logic] A41, beside the rows: every other place that ties a mark to an
   it('a notice with another number than the mark\'s receipt is of another payment', () => {
     const end = last(play(`${B} u=U(K,Oct12,10000); Rc(Oct12,10000,#Q0); Sch(Oct14,10000,#Q1,sent Oct13)`)).state;
     expect(end.attempts.filter((a) => a.lifecycle === 'scheduled').map((a) => a.confirmationNumber)).toEqual(['Q1']);
+  });
+});
+
+describe('[logic] A43, beside the rows', () => {
+  const week = (id: string, more: string): Played[] => {
+    const row = S90.find((r) => r.id === id) as (typeof S90)[number];
+    return read({ ...row, events: `${row.events}; ${more}` }, 'F');
+  };
+  it('one that the user called a second payment is not asked about again', () => {
+    const again = last(week('90-04', 'Rc(Oct9,10000,#R1)'));
+    expect([did(again), again.state.attempts.length]).toEqual(['silent', 2]);
+  });
+  it('the emails read the other way round: the first one is dated before the payment, and asks too', () => {
+    const events = 'S(K,Oct1,10000,pd 10000); Rc(Oct8,10000,#R1); R1=P(K,Oct8,10000); Rc(Oct6,10000,#Q1)';
+    expect(questions(last(read({ id: '', kinds: ['F'], events, want: '' }, 'F')))).toEqual(['another_payment_email']);
+  });
+  it('a mark goes by its own day all the same, where the email that confirmed it gives an earlier one', () => {
+    const weekly = { M: '2026-10-05', K: '2026-10-12', N: '2026-10-19' };
+    const asked = last(read({ id: '', kinds: ['F'], weekly, events: 'u=U(M,Oct9,10000); Rc(Oct5,10000,#Q1); Rc(Oct12,10000,#R1)', want: '' }, 'F'));
+    expect(questions(asked)).toEqual(['another_payment_email']);
+  });
+  it('a mark that the user called the same payment goes by the day of its receipt too, and keeps the first one', () => {
+    const events = 'm=P(M,Sep5,10000); S(K,Oct1,10000,pd 0); u=U(K,Oct24,10000); Rc(Oct28,10000,#Q1); Same(K,u,#Q1,Oct28); S(N,Nov1,10000,pd 0); Rc(Nov2,10000,#R1)';
+    const asked = last(read({ id: '', kinds: ['F'], events, want: '' }, 'F'));
+    expect([questions(asked), asked.proposals.flatMap((p) => p.cards).flatMap((c) => c.payments ?? [])]).toEqual([['another_payment_email'], ['u']]);
+    const again = last(read({ id: '', kinds: ['F'], events: `${events}; Same(K,u,#R1,Nov2)`, want: '' }, 'F'));
+    expect(again.state.overlays.map((o) => [o.confirmationNumber, o.confirmedOn])).toEqual([['Q1', '2026-10-28']]);
+  });
+  it('a payment that came back stands no more: the next one asks only which week it pays', () => {
+    const weekly = { M: '2026-10-05', K: '2026-10-12', N: '2026-10-19' };
+    const played = read({ id: '', kinds: ['F'], weekly, events: 'Rc(Oct5,10000,#Q1); Rt(Oct7,#Q1); Rc(Oct8,10000,#R1)', want: '' }, 'F');
+    expect(questions(last(played))).toEqual(['two_cycles']);
   });
 });

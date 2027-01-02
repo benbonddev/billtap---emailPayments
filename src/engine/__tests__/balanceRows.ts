@@ -269,10 +269,11 @@ function byUser(s: EngineState, step: Step, months: Months): EngineState | undef
     // The user defers a month: the biller's due date stays what it was.
     case 'Df': return withOccurrence(s, key, (o) => { o.originalDueDate = o.originalDueDate ?? o.dueDate; o.dueDate = day(b); o.deferred = true; });
     // "Same payment": the receipt is the one of the user's entry `b`, and the entry keeps its number. An email payment that the
-    // entry is paired with is that payment too, whatever its number, so it is linked to it (A41).
+    // entry is paired with is that payment too, whatever its number, so it is linked to it (A41). The fourth argument is the day
+    // that the receipt gives the payment (A43).
     case 'Same': return renamed(applyChanges(linkedPair(s, key, b), [{
       kind: 'put_overlay', local: 0, billId: key.slice(0, key.indexOf('@')), paymentId: b, status: 'confirmed', evidenceIds: [],
-      ...(c === '' ? {} : { confirmationNumber: c.slice(1) }),
+      ...(c === '' ? {} : { confirmationNumber: c.slice(1) }), ...(step.args[3] === undefined ? {} : { confirmedOn: day(step.args[3]) }),
     }], 0), `same-${b}-${c.slice(1)}`);
     // The same for the autopay of schedule ID `b`: the receipt confirms it.
     case 'Conf': return {

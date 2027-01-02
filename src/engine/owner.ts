@@ -304,19 +304,38 @@ function liveEntries(state: EngineState, o: HostBill['occurrences'][number]): Ho
 }
 
 /**
- * 03 "Same payment" ties a receipt to a payment "for the same cycle": a receipt within 5 days of a payment counted on
- * one cycle whose own date already falls in a later open cycle's window could be either payment; it asks (03 "Possible
- * match": "Ask when it could belong to more than one payment"), never attaching silently nor recording a second one
- * (cycle 15, A29). A "posted" email inside the paid cycle's window (D+5) stays that payment's evidence.
+ * The other month that a receipt would pay, beside a payment of its amount within five days on `paymentCycle`: the receipt
+ * could be that payment or a second one, so it asks (03 "Possible match": "Ask when it could belong to more than one
+ * payment"; A29 (4), A42, A43). Where several open months could own it, the first of them. One that `attaches` to the payment
+ * by itself could be another only on a later open month: a "posted" email inside the paid cycle's window (D+5) stays that
+ * payment's evidence. An early payment asks by its own question, and is never recorded by itself (MN-68).
  */
-function laterCycle(state: EngineState, bill: HostBill, date: CivilDate, paymentCycle: OccurrenceKey | undefined): OccurrenceKey | null {
-  if (paymentCycle === undefined) return null;
+function otherCycle(state: EngineState, bill: HostBill, date: CivilDate, paymentCycle: OccurrenceKey | undefined, attaches: boolean): OccurrenceKey | null {
   const placed = assignReceipt(state, bill, date);
   const paid = bill.occurrences.find((o) => o.key === paymentCycle);
   if (placed === null || placed.early || paid === undefined) return null;
-  // One that could own it counts also where several could (A42).
   const could = placed.cycles ?? [placed.occurrence];
-  return occurrencesInOrder(bill).find((o) => could.includes(o.key) && billerDue(o) > billerDue(paid) && isOpen(state, o))?.key ?? null;
+  return occurrencesInOrder(bill).find((o) => could.includes(o.key) && o !== paid &&
+    (!attaches || (billerDue(o) > billerDue(paid) && isOpen(state, o))))?.key ?? null;
+}
+
+/**
+ * The payments that stand on a bill with a receipt's amount, dated within five days of it, before or after, whatever their
+ * numbers: some billers give a payment a new number when it posts (03 "Same payment"; A43). An entry that an email payment is
+ * paired with goes by that one; any other by its own day or that of the email that confirmed it, for a mark may be days older.
+ */
+function standingNear(state: EngineState, bill: HostBill, amount: number | undefined, date: CivilDate): { occurrence: OccurrenceKey; attemptId?: string; paymentId?: PaymentId }[] {
+  const near = (on: CivilDate): boolean => Math.abs(dayNumber(on) - dayNumber(date)) <= 5;
+  return occurrencesInOrder(bill).filter((o) => o.state !== 'canceled').flatMap((o) => {
+    const facts = cycleFacts(o.key, state), paired = new Set(emailHeldByBilltap(o, facts).values());
+    const emails = facts.emailPayments.filter((e) => e.status === 'accepted' && near(e.paidOn) && state.attempts.find((a) => a.id === e.ref)?.amountCents === amount);
+    const entries = liveEntries(state, o).filter((p) => {
+      const now = entryNow(state, o.key, p);
+      const told = state.overlays.flatMap((x) => (x.paymentId === p.paymentId && x.confirmedOn !== undefined ? [x.confirmedOn] : []));
+      return now.amountCents === amount && [now.paidOn, ...told].some(near) && !paired.has(p.paymentId);
+    });
+    return [...emails.map((e) => ({ occurrence: o.key, attemptId: e.ref })), ...entries.map((p) => ({ occurrence: o.key, paymentId: p.paymentId }))];
+  });
 }
 
 /** The latest occurrence whose window opened by a date, else the earliest one (S3 notes, section 4, step 4). */
@@ -640,7 +659,7 @@ function resolveReceived(cand: Candidate, claim: ClaimView, state: EngineState, 
             return both === null || entries.length === 0 ? both : { ...both, paymentIds: [...new Set(entries)].sort() };
           }
         }
-        const later = relation === 'same_payment' ? laterCycle(state, cand.bill, claim.effectiveDate, occurrenceOfAttempt(state, first.id)) : null;
+        const later = relation === 'same_payment' ? otherCycle(state, cand.bill, claim.effectiveDate, occurrenceOfAttempt(state, first.id), true) : null;
         if (later !== null) return { cand, owner: ownerOf(cand, later, false), occurrence: later, early: false, relation: 'other_accepted', attemptIds: [first.id] };
         return at(first, relation);
       }
@@ -678,7 +697,7 @@ function resolveReceived(cand: Candidate, claim: ClaimView, state: EngineState, 
           relation: failedRelation([first.ended ?? undefined]), attemptIds: [], paymentId: first.paymentId,
         };
       }
-      const later = laterCycle(state, cand.bill, claim.effectiveDate, first.occurrence);
+      const later = otherCycle(state, cand.bill, claim.effectiveDate, first.occurrence, true);
       if (later !== null) return { cand, owner: ownerOf(cand, later, false), occurrence: later, early: false, relation: 'other_accepted', attemptIds: [], paymentId: first.paymentId };
       return { cand, owner: ownerOf(cand, first.occurrence, false), occurrence: first.occurrence, early: false, relation: 'user_payment_same', attemptIds: [], paymentId: first.paymentId };
     }
@@ -692,6 +711,17 @@ function resolveReceived(cand: Candidate, claim: ClaimView, state: EngineState, 
     cand, owner: ownerOf(cand, placed.occurrence, placed.early), occurrence: placed.occurrence, early: placed.early,
     relation: 'new', attemptIds: [], unrecorded: true,
   };
+  // Before it pays another month by itself: is it a payment BillTap already has (A43)?
+  const beside = standingNear(state, cand.bill, amount, claim.effectiveDate);
+  const other = beside.flatMap((p) => otherCycle(state, cand.bill, claim.effectiveDate, p.occurrence, false) ?? [])[0];
+  if (other !== undefined) {
+    const entries = [...new Set(beside.flatMap((p) => p.paymentId ?? []))].sort();
+    return {
+      cand, owner: ownerOf(cand, other, false), occurrence: other, early: false, relation: 'other_accepted', unrecorded: true,
+      attemptIds: [...new Set(beside.flatMap((p) => p.attemptId ?? []))].sort(),
+      ...(entries.length === 0 ? {} : entries.length === 1 && entries[0] !== undefined ? { paymentId: entries[0] } : { paymentIds: entries }),
+    };
+  }
   if (placed.cycles !== undefined) return { ...base, cycles: placed.cycles };
   // An early payment asks by its own question, and is never recorded by itself (03; MN-68).
   const marks = placed.early ? [] : marksElsewhere(state, cand.bill, placed.occurrence, amount, claim.effectiveDate, claim.confirmationNumber);

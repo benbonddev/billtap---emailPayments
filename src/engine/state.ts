@@ -319,7 +319,8 @@ export function applyChanges(supplied: EngineState, changes: readonly Change[], 
         // The overlay it replaces may hold the user's own correction of the entry (its amount or date); a confirmation
         // or failure keeps it (cycle 9, P2: the entry as it stands is what later claims are matched against).
         // Whatever its status: a failure keeps what the user said the payment was too (cycle 10).
-        // So does the first number and schedule ID that an email gave for it, and a confirmation under a mere notice (A32).
+        // So does the first number and schedule ID that an email gave for it, the day of the first that confirmed it, and a
+        // confirmation under a mere notice (A32, A43).
         const failed = c.status === 'failed';
         for (const x of overlays) {
           if (x.paymentId !== c.paymentId) continue;
@@ -327,10 +328,12 @@ export function applyChanges(supplied: EngineState, changes: readonly Change[], 
           if (x.effectiveDate !== undefined) o.effectiveDate = x.effectiveDate;
           if (x.confirmationNumber !== undefined) o.confirmationNumber = x.confirmationNumber;
           if (x.scheduleId !== undefined) o.scheduleId = x.scheduleId;
+          if (x.confirmedOn !== undefined) o.confirmedOn = x.confirmedOn;
           if (c.status === undefined && x.status === 'confirmed') o.status = x.status;
         }
         if (c.confirmationNumber !== undefined && o.confirmationNumber === undefined) o.confirmationNumber = c.confirmationNumber;
         if (c.scheduleId !== undefined && o.scheduleId === undefined) o.scheduleId = c.scheduleId;
+        if (c.confirmedOn !== undefined && o.confirmedOn === undefined) o.confirmedOn = c.confirmedOn;
         overlays = overlays.filter((x) => x.paymentId !== c.paymentId || (x.status === 'failed') !== failed);
         overlays.push(o);
         break;

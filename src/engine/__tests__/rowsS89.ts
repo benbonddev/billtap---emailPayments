@@ -1,4 +1,4 @@
-// The rows of S-89 (items/FEAT-001-S3/cycle21/DISPOSITIONS.md) as data: a payment's number beside the user's mark, a second
+// The rows of S-89 (items/FEAT-001-S3/cycle21/DISPOSITIONS.md; 89-12 as cycle 22 changed it) as data: a payment's number beside the user's mark, a second
 // receipt with several months open, a $0.00 beside the minimum. Every email goes through the engine's own matching. The figures
 // and the questions are worked there by hand, none by the engine.
 
@@ -38,7 +38,7 @@ export const S89: readonly NumberRow[] = [
   row('89-09', `${HALF}; Rc(Oct7,5000,#Q2); Q2=P(K,Oct7,5000); u=U(K,Oct7,5000)`, 'M 0; K 0; N 10000', { counts: 2 }),
   row('89-10', `${BEHIND}; Rc(Oct22,10000); a=Pu(M,Oct22,10000); Rc(Oct27,10000)`, 'M 0; K 10000; N 10000', { counts: 0, does: { 2: 'asks' }, last: 'asks', question: SAME }),
   row('89-11', `${BEHIND}; u=U(M,Oct22,10000); Rc(Oct27,10000)`, 'M 0; K 10000; N 10000', { counts: 0, last: 'asks', question: SAME }),
-  row('89-12', `${BEHIND}; Rc(Oct22,10000,#Q1); Q1=P(M,Oct22,10000); Rc(Oct27,10000,#Q2)`, 'M 0; K 10000; N 10000', { counts: 0, last: 'asks', question: 'two_cycles' }),
+  row('89-12', `${BEHIND}; Rc(Oct22,10000,#Q1); Q1=P(M,Oct22,10000); Rc(Oct27,10000,#Q2)`, 'M 0; K 10000; N 10000', { counts: 0, last: 'asks', question: SAME }),
   row('89-13', 'm=P(M,Sep5,10000); Scard(K,Oct1,100000,4000,pd 0); Rc(Oct5,4000); Rem(Oct12,minimum 4000,due 0)', 'M 0; K 0',
     { kinds: ['V'], card: 'minimum_due', counts: 1, last: 'silent' }),
 ];

@@ -996,6 +996,7 @@ function autoChanges(rule: OutcomeRule, claim: ClaimView, res: CandidateResoluti
     if (res.paymentId === undefined) return;
     out.changes.push({
       kind: 'put_overlay', local: 0, billId, paymentId: res.paymentId, status: 'confirmed', evidenceIds: [env.observation.id], ...idsOf(claim),
+      confirmedOn: claim.effectiveDate,
     });
     out.effects.push(monitoring('payment_confirmed', 'silent', billId, res.occurrence));
     return;

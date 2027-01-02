@@ -259,6 +259,8 @@ export type Change =
       /** What the email calls the payment; the entry keeps the first of each (A32). */
       readonly confirmationNumber?: string;
       readonly scheduleId?: string;
+      /** The day that a confirming email gives the payment; the entry keeps the first (A43). */
+      readonly confirmedOn?: CivilDate;
       readonly evidenceIds: readonly string[];
     }
   | { readonly kind: 'update_binding'; readonly bindingId: string; readonly set: { readonly statementSeen: true } };

@@ -29,8 +29,9 @@ DC-10 and DC-11 are answered (OWNER-2026-12-24.md). Repairs 1 to 4 are built and
 | 9d. Outer cycle 21, a fresh blind reviewer of the whole engine | **not clear:** two P2, three P3. Two small repairs (A41, A42) and a line of A39 | `cycle21/REVIEW-21.md`, `DISPOSITIONS.md` |
 | 9e. That repair | **built:** 46 suites, 4,668 tests pass | `cycle21/REPORT.md` |
 | 9f. Outer cycle 22: the reviewer of cycle 21 on the repair and what it touches | the repair is right; **not clear,** one P1 beside it, older (a biller that renumbers a payment when it posts). One small rule, A43 | `cycle22/REVIEW-22.md`, `DISPOSITIONS.md` |
-| 9g. A43 | with the developer (`/home/claude/build12/DISPATCH.md`); then cycle 23, the same reviewer on this one change. 22 of 31 used | `cycle22/` |
-| 10. Measurements of DC-22 point 5 | done on the code of `0ab153d`; a short rerun is running on A32 to A36 (`/tmp/meas7.sh`): 60,000 ordinary months so far the same | `build/C18-X55-MEASURES.md` |
+| 9g. A43 | built, its full run under way (developer, `/home/claude/build12`) | `cycle22/REPORT.md`, `RULING-REPORT.md` |
+| 9h. Outer cycle 23: the same reviewer on A43 alone | **under way** (folder `/home/claude/rv23`). 23 of 31 used | – |
+| 10. Measurements of DC-22 point 5 | done on `0ab153d`, and again on A32 to A36: no difference. A last short run on the final code | `build/C18-X55-MEASURES.md` |
 | 11. Final verification, then the page for the owner with the reclassification | | `RECLASSIFICATION-2026-12-30.md` |
 
 A session that takes over: finish the step that is under way, from its files; repeat nothing that is marked done.

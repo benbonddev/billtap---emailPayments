@@ -27,7 +27,7 @@ Worked by the coordinator by hand, and held against the review's "Right" column,
 | 90-03 W | 90-02, Rc(Oct15,10000,#R2) | A 0, B 0, C 10000 | the same payment, or a second one? |
 | 90-04 W | 90-01, "a second one" | A 0, B 0 | none |
 | 90-05 W | Rc(Oct5,10000,#Q1), U(A,Oct5,10000), Rc(Oct8,10000,#R1) | A 0, B 10000 | as 90-01 |
-| 90-06 W | U(A,Oct5,10000), Rc(Oct8,10000,#R1) | A 0, B 10000 | none: it is the mark's own |
+| 90-06 W | U(A,Oct5,10000), Rc(Oct8,10000,#R1) | A 0, B 10000 | the same payment, or a second one? (corrected, `RULING-REPORT.md`) |
 | 90-07 W | the two receipts of 90-01 read the other way round, the first one's question, if any, answered "the week of Oct 5" | A 0, B 10000 | as 90-01, at the second |
 | 90-08 | S1, U(K,Oct28,10000), Rc(Oct28,10000,#Q1), S(N,Nov1,10000,pd 0), Rc(Nov2,10000,#R1) | K 0, N 10000 | the same payment, or a second one? |
 | 90-09 | 90-08 without the mark | K 0, N 10000 | the same |

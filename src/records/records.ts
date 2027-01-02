@@ -131,8 +131,9 @@ const SCHEMAS = {
   Overlay: obj({
     id: str, billId: str, paymentId: str, evidenceIds: arr(str), amountCents: opt(cents), effectiveDate: opt(civilDate),
     status: opt(lit('confirmed', 'failed')), failedOn: opt(civilDate), decisionId: nullable(str),
-    // Addition to C2 (S3 notes, A32): the first number and schedule ID that an email gave for the entry.
-    confirmationNumber: opt(str), scheduleId: opt(str),
+    // Addition to C2 (S3 notes, A32, A43): the first number and schedule ID that an email gave for the entry, and the day that
+    // the first email which confirmed it gives the payment.
+    confirmationNumber: opt(str), scheduleId: opt(str), confirmedOn: opt(civilDate),
   }),
   Allocation: obj({
     id: str, billId: str, attemptId: str, occurrence: str, amountCents: cents, reversedAt: opt(instant),

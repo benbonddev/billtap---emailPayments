@@ -31,3 +31,7 @@ The accounts of four and six months depend on the questions asked, so they are a
 **What changed for the worse, by rule:** October's own $0.00, then November's bill with nothing past due, and the payment comes back dated that very day: October $0, where it was $100. A return dated on a bill's day is in that bill (03:161), and the newest $0.00 is now November's.
 
 **Not measured again:** the accounts through `decide` with receipts, autopay notices and marks. Outer cycle 19 found that none of these tests makes them; cycle 19's repair adds a permanent test that does.
+
+## Run again after the repairs of outer cycle 19 (2027-01-02)
+
+**Code measured:** A32 to A36, commit `2a07471`, beside `0ab153d`, step by step on the same histories. Ordinary months (60,000, in three kinds of reminder), the four adversarial tests (the 318,243 runs), four months (two draws), six months, refunds and skips, the ends of months, and the five-day payments: **about 19.6 million looks at a month, and not one differs.** The repairs of cycle 19 are about which payment an email is, and these tests name the month themselves. So "38 of 318,243" and all figures above stand.
