@@ -74,10 +74,10 @@ gates:
   cleared_commit: 0ab153d
   record: Repaired with X55, the same reviews. Its ten histories ask; form (f) is a stated limit (CHANGE.md, section 4). X68, closing review C36's third finding, in X55's entry in fix-C18/CHIPS.md. Repaired with X55, and proved by its own acceptance rows. The owner, DC-18, requires it before S3 closes. `npm run release-gate -- FEAT-001-S3` reads this result too.
 - gate: verification
-  result: pending
-  cleared_commit: null
-  record: null
+  result: passed
+  cleared_commit: cfaa2e0
+  record: 'build/VERIFICATION.md: a fresh clone, every command and every long search. To be run again if main moves before the merge.'
 unfinished:
-- path: build/
-  lacks: "Final verification (build/VERIFICATION.md), and the owner's word on the reclassification."
+- path: RECLASSIFICATION-2026-12-30.md
+  lacks: "The owner's word on the reclassification (OWNER-PAGE-2027-01-03.md), and on the merge."
 exceptions: []

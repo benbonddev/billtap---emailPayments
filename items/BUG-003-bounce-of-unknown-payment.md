@@ -87,3 +87,5 @@ Each through scenarios written and worked blind from the biller's ledger, on a f
 ## Effect on C12, checked on 2026-12-28 (DC-18, condition 4)
 
 **It does not undermine C12, and it adds to it.** Run on C12's trial with the unseen payment put on record: (a) gives September $100 and October $0, (b) gives $40, each right. What is missing comes before C12: the email leaves nothing for it to read.
+
+**Also to be held against the repair** (FEAT-001-S3, 2027-01-03): X79's remaining form, where the receipt of a second equal payment was taken for the user's mark of the first, so that the second one's bounce bears a number on no record; and the histories of `items/FEAT-001-S3/cycle24/DIAGNOSIS.md`, groups 3 and 6.

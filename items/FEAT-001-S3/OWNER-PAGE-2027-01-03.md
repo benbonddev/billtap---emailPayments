@@ -8,7 +8,7 @@ For the owner, 2027-01-03.
 
 **1. The repair you approved (X55 and X68) is done.** $100 paid a month ahead, used by the biller for a late month, then returned: BillTap no longer says "paid" on the late month.
 
-**2. The closing review went five rounds.** Each found less, and each finding was repaired:
+**2. The closing review went six rounds,** and every serious or medium finding was repaired, with two exceptions. One waits for X71, a blocker below. Of the other, a rare part is left (X79, below):
 
 | Round | Serious | Medium | An example |
 | --- | ---: | ---: | --- |
@@ -16,11 +16,12 @@ For the owner, 2027-01-03.
 | 20 | 0 | 4 | A card with a $40 minimum, paid. A reminder prints the $1,000 balance, and the card reopened |
 | 21 | 0 | 2 | You pay twice, and both payments bounce. The second bounce was ignored |
 | 22 | 1 | 0 | The biller writes "received" on Monday and "posted" on Thursday with a new number. BillTap took the second email for next week's payment |
-| 23 | 0 | 0 | **Clear** |
+| 23 | 0 | 0 | Clear. A last long search of 60,000 made-up accounts then found one more small defect, and I had it repaired |
+| 24 | 0 | 0 | **Clear** |
 
 They were all about *which payment or month an email means*. The rules you approved for what is owed held in every round.
 
-**3. The measurements were run again.** Nothing got worse. Of 318,243 hard cases, 38 still read paid with money owed, the same ones as in the design you approved. Of 40,000 ordinary months, none read too low.
+**3. The measurements were run again.** Nothing got worse. Of 318,243 hard cases, 38 still read paid with money owed. Your approved design had 32; they all come from limits you approved. Of 40,000 ordinary months, none read too low.
 
 ## What BillTap now asks more often
 
@@ -39,6 +40,11 @@ The list you asked me to keep had 18 defects, and one was found since, so 19. Fo
 | 1. Don't say "paid" against a verified email | X67, X69, X70, X71, X72 | An email says money is owed or came back, and BillTap can't work out the amount: it keeps the reminder on and asks |
 | 2. More than one month open | X64, X66, X75, X78 | The bill's past-due amount is all that is owed from before. BillTap doesn't put it on the wrong month, or take a card's minimum for the whole balance |
 | 3. Bounces in any order | X39, X42, X43 | A payment that an email says bounced is never recorded as paid without a question |
+
+**Two rare leftovers that are not on the list.** I name them because each can read "paid" wrongly.
+
+- **X79.** You make two equal payments within five days and mark only one of them. BillTap takes the other one's receipt for the one you marked. If that one bounces, the bounce can go unnoticed. Seen in about 1 of 1,000 made-up accounts that bounce often (67 of 60,000). Piece 1 has to cover it, since the bounce names a payment that BillTap has no record of.
+- **X81.** A biller sends two emails with two numbers for one payment, BillTap reads them in the wrong order, and you mark the payment in between. The next month then reads paid. Seen in 1 of 709 accounts at such a biller. I would leave it as a ticket.
 
 **Move 3 to later**
 

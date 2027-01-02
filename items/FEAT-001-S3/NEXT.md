@@ -33,7 +33,7 @@ DC-10 and DC-11 are answered (OWNER-2026-12-24.md). Repairs 1 to 4 are built and
 | 9h. Outer cycle 23: the same reviewer on A43 alone | **CLEAR.** The closing code review of S3 is passed, at d732126. 23 of 31 used | `cycle23/REVIEW-23.md` |
 | 10. Measurements of DC-22 point 5 | done on `0ab153d`, and again on A32 to A36: no difference. A last short run on the final code | `build/C18-X55-MEASURES.md` |
 | 9i. The last deep search found 15 of 60,000 drawn histories with no named limit | one small defect, repaired; **outer cycle 24 CLEAR** at 8cc8727. 24 of 31 used. One line of the test is being made truer | `cycle24/` |
-| 11. Final verification, then the page for the owner with the reclassification | the deep searches run again (`.work/c24/`), a last short measurement (`/tmp/meas8`); then `build/VERIFICATION.md` from a clean checkout | `OWNER-PAGE-2027-01-03.md` (draft, not sent) |
+| 11. Final verification, then the page for the owner with the reclassification | **verification passed** at cfaa2e0 (`build/VERIFICATION.md`). **Waiting for the owner:** may X65, X76 and X77 move to later? Nothing else is under way. The merge, the release and the host integration are his separate decisions | `OWNER-PAGE-2027-01-03.md` |
 
 A session that takes over: finish the step that is under way, from its files; repeat nothing that is marked done.
 
