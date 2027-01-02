@@ -58,12 +58,11 @@ gates:
   cleared_commit: f0685cc
   record: Review 3/14 cleared, build/C18-S4-REVIEW-3.md, C18-S4-ADJ-4.md (the design holds on both findings) and C18-S4-DISPOSITION-3.md. Production code unchanged since f0685cc. Earlier reviews C18-S4-REVIEW-1.md and -2.md, adjudications 2 and 3.
 - gate: code-review-S3
-  result: passed
-  cleared_commit: d732126
-  record: 'Cleared at outer cycle 23 of 31 (cycle23/REVIEW-23.md): nothing above P3. Cycles 19 to 22 each found less and were repaired:
-    three P1 and three P2 (cycle19/), four P2 (cycle20/), two P2 (cycle21/), one older P1 (cycle22/). Cycles 20 and 21 were fresh blind
-    reviewers of the whole engine; 22 and 23 are the reviewer of 21 on the repairs, what they touch, and what was not reached before.
-    Earlier cycles: build/S3-REVIEW.md. C11 withdrawn after C12. Verification remains due.'
+  result: pending
+  cleared_commit: null
+  record: 'Cleared at outer cycle 23 of 31 at d732126 (cycle23/REVIEW-23.md): nothing above P3. Open again: the deep search that ended after
+    it found one more defect (cycle24/RULING.md, group 1), being repaired; cycle 24 reads the three edits. Cycles 19 to 22 each found less
+    and were repaired (cycle19/ to cycle22/). Earlier cycles: build/S3-REVIEW.md. Verification remains due.'
 - gate: repair-X55
   result: passed
   cleared_commit: 0ab153d

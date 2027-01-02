@@ -32,7 +32,8 @@ DC-10 and DC-11 are answered (OWNER-2026-12-24.md). Repairs 1 to 4 are built and
 | 9g. A43 | **built:** 46 suites, 4,701 tests pass | `cycle22/REPORT.md`, `RULING-REPORT.md` |
 | 9h. Outer cycle 23: the same reviewer on A43 alone | **CLEAR.** The closing code review of S3 is passed, at d732126. 23 of 31 used | `cycle23/REVIEW-23.md` |
 | 10. Measurements of DC-22 point 5 | done on `0ab153d`, and again on A32 to A36: no difference. A last short run on the final code | `build/C18-X55-MEASURES.md` |
-| 11. Final verification, then the page for the owner with the reclassification | **held up:** the last deep search (60,000 drawn histories) found about a dozen that read too low with no named limit, `.work/c22/deepmail.txt`. The developer diagnoses them (`/home/claude/build13`). The gate `code-review-S3` stands on that answer. Then `build/VERIFICATION.md` from a clean checkout; the page is drafted | `OWNER-PAGE-2027-01-03.md` (draft, not sent) |
+| 9i. The last deep search found 15 of 60,000 drawn histories with no named limit | one defect, a small one, **with the developer**; the rest belong to X42, X69, X71, a stated limit, or the test. Then cycle 24, the same reviewer on three edits | `cycle24/` |
+| 11. Final verification, then the page for the owner with the reclassification | after 9i: all deep searches again, `build/VERIFICATION.md` from a clean checkout | `OWNER-PAGE-2027-01-03.md` (draft, not sent) |
 
 A session that takes over: finish the step that is under way, from its files; repeat nothing that is marked done.
 

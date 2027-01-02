@@ -678,3 +678,7 @@ $100 stated, $90 paid, and the user says "That was the whole bill". A reminder t
 - **"A second one" gives no choice of month** where several are open (H3): to S6.
 - **A posted email five days late can confirm the next autopay** (H4): that week reads paid two days early; a failure reopens it. 03's own test (from two days before the scheduled day). No repair planned.
 - **An autopay keeps its scheduled day, not its receipt's** (`../cycle22/REPORT.md`, point 3; read in the code, not run): a posted email may lie more than five days from it. With X81.
+
+## Note to X42 and X69 from the last deep search (2027-01-03)
+
+Weekly, $100. A receipt of Sep 18 with no number, returned Sep 22 (#R3). Paid again the same day: receipt #Q4. The next bill shows $0.00 past due. #Q4 is returned Sep 24: the week reads $0, and $100 is owed. The second receipt was kept as evidence of the first payment (`R9.kept_as_evidence`) and stored nothing, so its bounce found a payment already ended. X42's repair, and form (c) of X69, have to hold against it. Four more histories of the kind, and the other groups: `../cycle24/DIAGNOSIS.md`.
