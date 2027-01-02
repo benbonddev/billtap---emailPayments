@@ -48,6 +48,7 @@ Found by the check of the expected results, and run on today's code. A card owes
 - **X75 has a second form,** the bill itself sent again after its due date. It fits piece 2.
 - **X68 has two more forms** (g and h). They fit piece 4.
 - **X55 and X68 are repaired and cleared** (2027-01-01), by the owner's yes of Dec 31 (DC-23). Piece 4 is done. **So 15 are open:** 12 to keep, as pieces 1 to 3, and 3 to move.
-- **X71 has two more forms** (k and l in `BUG-005`). They fit piece 1.
+- **X71 has four more forms** (h2, k, l and m in `BUG-005`), and X42 one more (`fix-C18/CHIPS.md`, 2027-01-02). They fit pieces 1 and 3.
+- **The short version for the decision:** `OWNER-PAGE-2027-01-03.md`.
 
 **What this asks of the owner:** a yes to moving X65 (with its condition), X76 and X77 to later tickets, and to treating the rest as these four pieces.
