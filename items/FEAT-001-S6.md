@@ -36,3 +36,4 @@ What the decision engine expects of this slice, or leaves to it. Sources in `ite
 - **The card "Record this early payment?"** names a near mark of the user's on another month, where there is one: one tap could otherwise let one payment pay two months (`cycle20/RULING-REPORT.md`, point 1).
 - **Time for one email on long accounts** is measured on a device, and it is settled how many past cycles a bill hands to the engine (`fix-C18/CHIPS.md`, "Time on a bill that asks in nearly every cycle"; `cycle19/REVIEW-19.md`, 7).
 - **The question "the same payment, or a second one?"** names the mark nearest to the receipt, where several fit on two months (`cycle22/REVIEW-22.md`, G2).
+- **After "a second one"** the user can say which month, where more than one could own the payment (`cycle23/REVIEW-23.md`, H3). The card "Record this early payment?" also names a payment of the same amount on the month before (H2).

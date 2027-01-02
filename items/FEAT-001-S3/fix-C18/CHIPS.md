@@ -670,3 +670,11 @@ One more history that X42's repair must be held against. September and October a
 ## X80. A mere reminder undoes "That was the whole bill", with a high alert (P3, ticket, usability; found by outer cycle 21, 2027-01-02)
 
 $100 stated, $90 paid, and the user says "That was the whole bill". A reminder then prints "$100.00 due Oct 15": October shows $10, and "payment reopened", high. 03 lets "a later verified statement" change a settled amount, and the biller does still ask for $100, so it is safe. Whether a reminder of the same amount should be silent goes with FEAT-003. `../cycle21/REVIEW-21.md`, F5.
+
+## Notes from outer cycle 23 (2027-01-03; all P3, tickets; `../cycle23/REVIEW-23.md`)
+
+- **X81. The posted email read first, then the user's mark, then the first email** (H1): the next month reads paid, though one payment was made. One account in 709 at a biller that renumbers; the emails must come in reverse, with a mark between. With X71 and X42, or when A35 is opened again: what it leaves out should follow A43.
+- **A posted email before the next month's window opens** asks "Record this early payment?" (H2), and one tap makes that month read paid. The card names the payment that is there: to S6.
+- **"A second one" gives no choice of month** where several are open (H3): to S6.
+- **A posted email five days late can confirm the next autopay** (H4): that week reads paid two days early; a failure reopens it. 03's own test (from two days before the scheduled day). No repair planned.
+- **An autopay keeps its scheduled day, not its receipt's** (`../cycle22/REPORT.md`, point 3; read in the code, not run): a posted email may lie more than five days from it. With X81.
