@@ -1,5 +1,7 @@
 # Outer cycle 21: dispositions, rules and expected results (the coordinator, 2027-01-02)
 
+**Corrected by `../cycle22/DISPOSITIONS.md` (A43):** two different numbers don't attach by themselves; they don't prove two payments. Row 89-12 changes with it.
+
 Review: `REVIEW-21.md`. Not clear: two P2, three P3. Cycle 19 had three P1, cycle 20 four P2. Each finding was read against the code and the specs, and is as the review says.
 
 | # | By the owner's table (DC-22) | Disposition |

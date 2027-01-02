@@ -777,5 +777,9 @@ Full text: `../cycle20/RULING-S-88.md` (second form, governs), `../cycle20/DISPO
 ## Amendments A41 and A42 (outer cycle 21, 2027-01-02)
 
 Full text: `../cycle21/DISPOSITIONS.md`.
-- **A41** two different confirmation numbers are never one transfer, for the user's mark as for an email payment, unless the user has said so.
+- **A41** two payments with different confirmation numbers don't attach by themselves, for the user's mark as for an email payment, unless the user has said they are one. It doesn't prove two payments (A43).
 - **A42** a later month that could own a receipt counts also where there are several.
+
+## Amendment A43 (outer cycle 22, 2027-01-02)
+
+Full text: `../cycle22/DISPOSITIONS.md`. Before a receipt pays another month by itself, and another month holds a payment of its amount within five days, BillTap asks: the same payment, or a second one? Whatever the numbers.

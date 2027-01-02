@@ -533,3 +533,5 @@ Cycle 20's repair built (`../cycle20/REPORT.md`). Outer cycle 21 of 31, a fresh 
 Outer cycle 21: not clear, two P2 (`../cycle21/REVIEW-21.md`). A41, A42 and a line of A39; then cycle 22, the same reviewer on the repair.
 
 Outer cycle 22 of 31: the reviewer of cycle 21 on the repair and what it touches (`/home/claude/rv22`), dispatched 2027-01-02.
+
+Outer cycle 22: the repair is right; not clear, one older P1 (`../cycle22/REVIEW-22.md`). A43; then cycle 23, the same reviewer on that change.
